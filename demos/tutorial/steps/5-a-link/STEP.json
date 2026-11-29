@@ -3,7 +3,15 @@
   "title": "Log every mail with a *link*",
   "concept": "port",
   "lede": "We log every mail without touching the handler or the mailer. A class that implements the mailer and asks for it stands in front of it.",
-  "fig": "Around a capability, not inside it.",
+  "todo": [
+    {
+      "files": [
+        "fronds/blog/services/AuditMailer.ts"
+      ],
+      "do": "Create `fronds/blog/services/AuditMailer.ts`: a class that implements `Mailer`, asks for a `Mailer`, and logs before passing the mail on.",
+      "why": "A class that implements `Mailer` and asks for one stands in front of the real mailer. Every mail now goes through it, and neither `PostHandler` nor `ConsoleMailer` changes."
+    }
+  ],
   "try": {
     "command": "curl -X POST localhost:4100/api/blog/posts/$ID/publish",
     "output": "INF [app:blog:AuditMailer] (blog:PostHandler.publish) sending Published: Hi\nmail: Published: Hi",

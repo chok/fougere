@@ -17,6 +17,7 @@ const names = readdirSync(STEPS).filter((name) => !name.startsWith('.')).sort();
 
 interface Step {
   try?: { request?: { method: string; path: string; body?: unknown; twice?: boolean }; status?: number; contains?: string; log?: string };
+  todo?: { files: string[]; do: string; why: string }[];
 }
 
 const stepOf = (name: string): Step => JSON.parse(readFileSync(join(STEPS, name, 'STEP.json'), 'utf8'));
@@ -48,8 +49,36 @@ const filesUnder = (root: string, directory: string): Map<string, string> => {
 
 afterEach(() => vi.restoreAllMocks());
 
+/** What a reader sees of a step: its files, the tooling around them and the manifest aside. */
+const shownFiles = (root: string): Map<string, string> => {
+  const files = new Map<string, string>();
+  const walk = (here: string) => {
+    for (const name of readdirSync(here)) {
+      if (name.startsWith('.') || name === 'node_modules') continue;
+      const path = join(here, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (name !== 'STEP.json' && name !== 'tsconfig.json') files.set(relative(root, path), readFileSync(path, 'utf8'));
+    }
+  };
+  walk(root);
+
+  return files;
+};
+
 describe.each(names)('step %s', (name) => {
   const step = stepOf(name);
+
+  const before = names[names.indexOf(name) - 1];
+
+  it.runIf(before !== undefined)('lists a task for every file it writes, and only those', () => {
+    const now = shownFiles(join(STEPS, name));
+    const previous = shownFiles(join(STEPS, before!));
+    const written = [...now.keys()].filter((path) => previous.get(path) !== now.get(path));
+    const listed = (step.todo ?? []).flatMap((task) => task.files);
+
+    expect(listed.filter((path) => !written.includes(path))).toEqual([]);
+    expect(written.filter((path) => !path.endsWith('package.json') && !listed.includes(path))).toEqual([]);
+  });
 
   it.runIf(step.try?.request !== undefined)('answers "try it" as the page prints it', async () => {
     const logged: string[] = [];

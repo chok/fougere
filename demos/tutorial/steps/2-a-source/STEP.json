@@ -3,7 +3,15 @@
   "title": "Add a *SQL source*",
   "concept": "configuration",
   "lede": "Posts kept in memory are lost at every restart. Importing *@fougere/adapter-sql* and one line in sources store them in SQLite. The app then refuses to start until the table exists, and *fougere migrate* creates it.",
-  "fig": "PostHandler does not change. Only fougere.config.ts says where posts are stored: the import makes *sqlite* a source type, without it the line does not typecheck.",
+  "todo": [
+    {
+      "files": [
+        "fougere.config.ts"
+      ],
+      "do": "In `fougere.config.ts`, import `@fougere/adapter-sql` and add a `main` source of type `sqlite`.",
+      "why": "Posts kept in memory are lost at every restart. This line stores them in a SQLite file, and `PostHandler` does not change. The app then refuses to start until the table exists: the command below creates it."
+    }
+  ],
   "try": {
     "command": "npx fougere migrate --latest --apply",
     "output": "◇  create posts\n◆  1 change(s) applied."

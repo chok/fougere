@@ -3,7 +3,36 @@
   "title": "Add a *Nuxt app*",
   "concept": "facade",
   "lede": "We add a Nuxt app in apps/nuxt with the @fougere/nuxt module and write a page. The page calls the blog by its name, and the fronds run inside Nuxt.",
-  "fig": "The page names post and an operation. Its data, its form and its refusals are read from what you already wrote.",
+  "todo": [
+    {
+      "files": [
+        "package.json"
+      ],
+      "do": "In the root `package.json`, add `\"workspaces\": [\"apps/*\"]`.",
+      "why": "The project and the app then install one copy of each Fougere package, which both share."
+    },
+    {
+      "files": [
+        "apps/nuxt/nuxt.config.ts"
+      ],
+      "do": "In `apps/nuxt/nuxt.config.ts`, add `'@fougere/nuxt'` to `modules`.",
+      "why": "The module runs the fronds inside Nuxt: no second server to start. It also lets pages import `@fronds/facade`."
+    },
+    {
+      "files": [
+        "apps/nuxt/app/app.vue"
+      ],
+      "do": "Replace the content of `app/app.vue` with `<NuxtPage />`.",
+      "why": "Nuxt's starter shows a welcome page. `<NuxtPage />` shows the page matching the URL instead, here `/posts`."
+    },
+    {
+      "files": [
+        "apps/nuxt/app/pages/posts.vue"
+      ],
+      "do": "Create `app/pages/posts.vue`: a form to write a draft, and the posts, each with a Publish button.",
+      "why": "`post` is the blog's `PostHandler`, called by its name. `useFormFor(Post)` builds the form from the entity, so the page refuses an empty title with the same message as the API, with no rule written here."
+    }
+  ],
   "try": {
     "command": "cd apps/nuxt && npm run dev   # then open localhost:3000/posts",
     "output": "a form with one field, title — and the posts, each with Publish"

@@ -52,7 +52,7 @@ export default defineContentConfig({
         heading: z.string(),
         concept: z.string(),
         lede: z.string(),
-        fig: z.union([z.string(), z.array(z.object({ term: z.string(), text: z.string() }))]),
+        todo: z.array(z.object({ files: z.array(z.string()), do: z.string(), why: z.string() })),
         files: z.array(z.object({ path: z.string(), state: z.string() })),
         code: z.array(z.object({
           path: z.string(),

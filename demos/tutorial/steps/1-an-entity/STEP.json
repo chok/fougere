@@ -3,22 +3,27 @@
   "title": "Create your first *entity* and a *simple CRUD*",
   "concept": "entity",
   "lede": "We write a Post entity and the associated handler to expose operations to the rest of the world.",
-  "fig": [
+  "todo": [
     {
-      "term": "Post",
-      "text": "is an entity. It describes a post. Validation, forms and APIs are read from it."
+      "files": [
+        "fronds/blog/entities/Post.ts"
+      ],
+      "do": "Create `fronds/blog/entities/Post.ts` and declare a `Post` with an `id`, a `title` and a `status`.",
+      "why": "An entity describes a thing once. Validation, the database table, forms and APIs are all read from it: `text({ min: 1, max: 160 })` is enough to refuse an empty title everywhere."
     },
     {
-      "term": "PostHandler",
-      "text": "is a handler. Its public methods are operations anyone can call."
+      "files": [
+        "fronds/blog/handlers/PostHandler.ts"
+      ],
+      "do": "Create `fronds/blog/handlers/PostHandler.ts`, a class that extends `Repository<Post>`.",
+      "why": "The public methods of a handler are operations anyone can call. Extending `Repository<Post>` gives five at once: list, find by id, create, update and delete. Posts stay in memory for now."
     },
     {
-      "term": "Repository<Post>",
-      "text": "is a repository. It stores posts in memory. *PostHandler* extends it, so it already lists, reads, creates, updates and deletes."
-    },
-    {
-      "term": "@fougere/adapter-rest",
-      "text": "is imported by fougere.config.ts, which then says *protocols: { rest: {} }*. Without the import, that line does not typecheck and the app refuses to start."
+      "files": [
+        "fougere.config.ts"
+      ],
+      "do": "In `fougere.config.ts`, import `@fougere/adapter-rest` and add `protocols: { rest: {} }`.",
+      "why": "The import teaches Fougere what REST is, the line turns it on. Each operation then answers at a URL under `/api/blog/`, read from its name and its parameters."
     }
   ],
   "start": "npx fougere dev",

@@ -3,7 +3,29 @@
   "title": "Mail the author through a *port*",
   "concept": "port",
   "lede": "We mail the author without naming a provider. The handler asks for a mailer, and a class that extends it is enough to provide one.",
-  "fig": "The handler names the capability; the config, if ever needed, names who answers.",
+  "todo": [
+    {
+      "files": [
+        "fronds/blog/services/Mailer.ts"
+      ],
+      "do": "Create `fronds/blog/services/Mailer.ts`, an abstract class with one `send(subject)` method.",
+      "why": "`Mailer` names a capability, not a provider. Code that sends mail asks for a `Mailer` and never knows which one answers."
+    },
+    {
+      "files": [
+        "fronds/blog/services/ConsoleMailer.ts"
+      ],
+      "do": "Create `ConsoleMailer.ts` beside it, a class that extends `Mailer` and prints the subject.",
+      "why": "Extending `Mailer` is the whole registration, nothing to declare in a config. A real provider later is another class that extends `Mailer`."
+    },
+    {
+      "files": [
+        "fronds/blog/handlers/PostHandler.ts"
+      ],
+      "do": "In `PostHandler.ts`, ask for a `Mailer` in the constructor and call `send` in `publish`.",
+      "why": "The handler is handed the one class that extends `Mailer`, here `ConsoleMailer`. If two classes did, the app would refuse to start and name both."
+    }
+  ],
   "try": {
     "command": "curl -X POST localhost:4100/api/blog/posts/$ID/publish",
     "output": "mail: Published: Hi",

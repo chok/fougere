@@ -3,7 +3,15 @@
   "title": "Run mail in its *own process*",
   "concept": "configuration",
   "lede": "Mail is slow, so we run it in its own process. Only where it runs changes, not the code.",
-  "fig": "Your code says what a thing is. One line of config says which process runs it.",
+  "todo": [
+    {
+      "files": [
+        "fougere.config.ts"
+      ],
+      "do": "In `fougere.config.ts`, add a `mail` process that runs the `mail` frond at `http://127.0.0.1:4100`.",
+      "why": "Mail is slow, so it runs apart. No line of code changes: the blog still announces, and the announcement now crosses to the other process."
+    }
+  ],
   "try": {
     "command": "npx fougere dev mail   # then publish from localhost:3000/posts",
     "output": "INF [app:mail:AuditMailer] (mail:MailHandler.onPublished) sending Published: Hi"

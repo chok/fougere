@@ -12,10 +12,9 @@ import { saidBy } from './managers';
  * were added. Nothing on the page is a copy of the code, and `demos/tutorial/tests` checks every claim the JSON makes.
  */
 
-type Fig = string | { term: string; text: string }[];
-
 interface Step {
-  name: string; title: string; concept: string; lede: string; fig: Fig;
+  name: string; title: string; concept: string; lede: string;
+  todo?: { files: string[]; do: string; why: string }[];
   try?: { command: string; output: string };
   install?: string;
   start?: string;
@@ -144,7 +143,7 @@ function pageOf(index: number, slug: string, step: Step, files: Map<string, stri
     name: step.name,
     concept: step.concept,
     lede: step.lede,
-    fig: step.fig,
+    todo: step.todo ?? [],
     heading: step.title,
     files: [...[...files.keys()].sort(byReading).map((path) => ({ path, state: stateOf(path) })), ...empty.map((path) => ({ path, state: '' }))],
     code,

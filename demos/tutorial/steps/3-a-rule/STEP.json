@@ -3,7 +3,22 @@
   "title": "Add a *publish* operation",
   "concept": "handler",
   "lede": "A post is published only once. We write that rule as a method and make status readOnly, so nothing else can change it, not even update.",
-  "fig": "A state changes through an operation, never through a field write.",
+  "todo": [
+    {
+      "files": [
+        "fronds/blog/entities/Post.ts"
+      ],
+      "do": "In `Post.ts`, wrap the `status` field in `readOnly(…)`.",
+      "why": "Without `readOnly`, editing a post with `{ status: 'published' }` would be enough to publish it. Now that edit is refused: only the `publish` method, written next, can change the status."
+    },
+    {
+      "files": [
+        "fronds/blog/handlers/PostHandler.ts"
+      ],
+      "do": "In `PostHandler.ts`, add a `publish(id)` method that refuses a post already published.",
+      "why": "This method answers right away at `POST /api/blog/posts/:id/publish`: every public method of a handler is served, with no route to write. Its two refusals become HTTP errors: 404 if the post does not exist, 409 if it is already published."
+    }
+  ],
   "try": {
     "command": "curl -X POST localhost:4100/api/blog/posts/$ID/publish   # twice",
     "output": "409  CONFLICT  Already published",

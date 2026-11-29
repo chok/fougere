@@ -3,7 +3,38 @@
   "title": "Move mail to its own *frond*",
   "concept": "fact",
   "lede": "The blog announces that a post was published, and a second frond receives it. The mailer and its log move into that frond.",
-  "fig": "The blog names nobody. Accepting a Fact<T> is the subscription.",
+  "todo": [
+    {
+      "files": [
+        "fronds/mail/services/Mailer.ts",
+        "fronds/mail/services/ConsoleMailer.ts",
+        "fronds/mail/services/AuditMailer.ts"
+      ],
+      "do": "Move the three files of `fronds/blog/services/` to `fronds/mail/services/`.",
+      "why": "Sending mail is not the blog's job. A frond is a folder under `fronds/`: creating `mail/` is enough to make a second domain."
+    },
+    {
+      "files": [
+        "fronds/blog/entities/PostPublished.ts"
+      ],
+      "do": "Create `fronds/blog/entities/PostPublished.ts`: the `id` and the `title` of a `Post`.",
+      "why": "This is what the blog will announce. `Post.pick` keeps two fields, so what travels is exactly what other domains may read."
+    },
+    {
+      "files": [
+        "fronds/blog/handlers/PostHandler.ts"
+      ],
+      "do": "In `PostHandler.ts`, replace the `Mailer` with an `Emit<PostPublished>`, and announce the post instead of mailing it.",
+      "why": "The blog now says what happened and names nobody. It no longer knows that mail exists."
+    },
+    {
+      "files": [
+        "fronds/mail/handlers/MailHandler.ts"
+      ],
+      "do": "Create `fronds/mail/handlers/MailHandler.ts` with an `onPublished` method that takes a `Fact<PostPublished>` and sends the mail.",
+      "why": "Taking a `Fact<PostPublished>` is the whole subscription: no topic, nothing to register. Every post the blog publishes reaches this method."
+    }
+  ],
   "try": {
     "command": "curl -X POST localhost:4100/api/blog/posts/$ID/publish",
     "output": "INF [app:mail:AuditMailer] (mail:MailHandler.onPublished) sending Published: Hi\nmail: Published: Hi",
