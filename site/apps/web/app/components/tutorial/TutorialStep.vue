@@ -87,6 +87,17 @@ function tick(at: number) {
   } catch { /* storage refused: the ticks last the visit */ }
 }
 
+/** Moves an explanation left by what it would overflow, so the page never scrolls sideways. */
+function place(event: Event) {
+  const tip = (event.currentTarget as HTMLElement).closest('.why')?.querySelector<HTMLElement>('.tip');
+  if (!tip) return;
+  tip.style.setProperty('--shift', '0px');
+  requestAnimationFrame(() => {
+    const overflow = tip.getBoundingClientRect().right - (document.documentElement.clientWidth - 16);
+    if (overflow > 0) tip.style.setProperty('--shift', `${-overflow}px`);
+  });
+}
+
 /** The `?` whose explanation stays open after a click, until the next click elsewhere. */
 const pinned = ref<number | null>(null);
 const unpin = () => { pinned.value = null; };
@@ -250,8 +261,8 @@ onBeforeUnmount(() => removeEventListener('keydown', onKey));
           <p class="say">
             <span>
               <span class="do" v-html="inline(task.do)" />
-              <span class="why" :class="{ open: pinned === at }">
-                <button type="button" class="q" aria-label="Why" @click.stop="pinned = pinned === at ? null : at">?</button>
+              <span class="why" :class="{ open: pinned === at }" @mouseenter="place" @focusin="place">
+                <button type="button" class="q" aria-label="Why" @click.stop="(event) => { pinned = pinned === at ? null : at; place(event); }">?</button>
                 <span class="tip" role="tooltip" @click.stop v-html="inline(task.why)" />
               </span>
             </span>
@@ -393,10 +404,11 @@ onBeforeUnmount(() => removeEventListener('keydown', onKey));
 .why { position: relative; display: inline-block; vertical-align: 1px; }
 .q { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1px solid var(--ui-border-accented); border-radius: 50%; background: var(--ui-bg-elevated); font: 500 11px/1 var(--font-mono); color: var(--ui-text-dimmed); cursor: help; }
 .why:hover .q, .why.open .q, .q:focus-visible { border-color: var(--ui-primary); color: var(--ui-primary); outline: none; }
-.tip { position: absolute; z-index: 20; top: calc(100% + 10px); left: -14px; width: min(360px, calc(100vw - 32px)); padding: 12px 16px; border: 1px solid var(--ui-border-accented); border-radius: var(--radius-small); background: var(--ui-bg-elevated); box-shadow: 0 16px 36px -18px rgb(23 32 26 / 0.35); font: 400 var(--text-interface)/1.6 var(--font-sans); color: var(--ui-text-muted); cursor: text; user-select: text; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity 0.14s, transform 0.14s, visibility 0s 0.14s; }
+.tip { position: absolute; z-index: 20; top: calc(100% + 10px); left: -14px; width: min(360px, calc(100vw - 32px)); padding: 12px 16px; border: 1px solid var(--ui-border-accented); border-radius: var(--radius-small); background: var(--ui-bg-elevated); box-shadow: 0 16px 36px -18px rgb(23 32 26 / 0.35); font: 400 var(--text-interface)/1.6 var(--font-sans); color: var(--ui-text-muted); cursor: text; user-select: text; display: none; transform: translateX(var(--shift, 0px)); }
 .tip::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; }
 .tip :deep(code) { padding: 0 4px; border-radius: 4px; background: var(--ui-bg-muted); color: var(--ui-text); font-family: var(--font-mono); font-size: 0.875em; }
-.why:hover .tip, .why:focus-within .tip, .why.open .tip { opacity: 1; visibility: visible; transform: translateY(0); transition: opacity 0.14s, transform 0.14s, visibility 0s; }
+.why:hover .tip, .why:focus-within .tip, .why.open .tip { display: block; animation: rise 0.14s ease-out; }
+@keyframes rise { from { opacity: 0; translate: 0 -4px; } }
 
 .run { margin-top: 40px; }
 .run.first { margin-top: 32px; }
