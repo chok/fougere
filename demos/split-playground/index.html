@@ -1,0 +1,146 @@
+<title>Fougère, le split en direct</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — a technical demo shown to engineers
+   IDEA an engineering datasheet: the config line is the switch, the drawing is the system
+   PICTURE the processes drawn live, fronds inside, calls as edges that light up as they cross
+   COLOUR white, black ink, cobalt #1240e0 strip and wires, pale #eef2ff zones, red for refusals
+   TYPE Space Grotesk 600 titles + Inter text + JetBrains Mono code
+   LAYOUT laptop: picture left, config + call + result right; phone: title, picture, config, result */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--quiet:light-dark(#5b6170,#97a0b5);--cobalt:light-dark(#1240e0,#5b7dff);--zone:light-dark(#eef2ff,#141a2e);--edge:light-dark(#c9d2ec,#2a3350);--red:light-dark(#d1221b,#ff6b5e);--code:light-dark(#f6f7fb,#11152a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1240px;margin:0 auto}
+.strip{background:var(--cobalt);color:#fff;padding-block:22px}
+.strip h1{font:600 clamp(30px,4vw,46px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.strip p{margin:0;max-width:62ch;color:#dfe6ff}
+.first{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.fig{position:relative;height:430px;background:var(--zone);border-radius:16px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.process{fill:var(--bg);stroke:var(--edge);stroke-width:1.5}
+.remote .process{stroke:var(--cobalt);stroke-width:2}
+.remote.dead .process{stroke:var(--red);stroke-dasharray:6 5}
+.name{font:600 13px 'Space Grotesk',sans-serif;fill:var(--quiet)}
+.remote.dead .name{fill:var(--red)}
+.chip rect{fill:var(--zone);stroke:var(--ink);stroke-width:1.5}
+.chip.caller rect{fill:var(--ink)}
+.chip.caller text{fill:var(--bg)}
+.browser .process{stroke:var(--cobalt);stroke-dasharray:2 4}
+.grow{flex:1 1 0}
+.fixed{flex:none;width:38px;height:22px}
+.chip.local rect{fill:var(--bg);stroke:var(--cobalt)}
+.chip.gone rect{stroke:var(--red);fill:var(--bg)}
+.chip text{font:600 14px 'Space Grotesk',sans-serif;fill:var(--ink);text-anchor:middle}
+.edge path{stroke:var(--ink);stroke-width:2;fill:none}
+.edge.wire path{stroke:var(--cobalt);stroke-width:3;stroke-dasharray:10 6}
+.edge.dead path{stroke:var(--red)}
+.edge text{font:500 13px Inter,sans-serif;fill:var(--quiet);text-anchor:middle;paint-order:stroke;stroke:var(--zone);stroke-width:5px}
+.edge.wire text{fill:var(--cobalt)}
+.edge.dead text{fill:var(--red)}
+.edge.hot path{animation:hot .7s ease-out}
+@keyframes hot{from{stroke-width:8}to{stroke-width:3}}
+@media(prefers-reduced-motion:reduce){.edge.hot path{animation:none}}
+h2{font:600 22px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.01em;margin:0 0 10px}
+.panel{border:1px solid var(--edge);border-radius:14px;padding:16px;margin-bottom:16px}
+.config{font:13px/1.7 'JetBrains Mono',ui-monospace,monospace;background:var(--code);border-radius:10px;padding:12px 14px}
+.config code{display:block;white-space:pre}
+.config .indent{padding-left:2ch}
+.line.top{padding-left:2ch}
+.line{display:flex;align-items:flex-start;gap:10px;padding-left:2ch;margin-block:4px}
+.line .switch{margin-top:1px}
+.line code{color:var(--quiet);white-space:pre-wrap;overflow-wrap:anywhere}
+.line.on code{color:var(--ink)}
+.switch{flex:none;width:38px;height:22px;border-radius:11px;border:0;background:var(--edge);position:relative;cursor:pointer}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-pressed=true]{background:var(--cobalt)}
+.switch[aria-pressed=true]::after{left:19px}
+.switch:focus-visible,button:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+.hint{font-size:14px;color:var(--quiet);margin:8px 0 0}
+button.primary{font:600 16px Inter,sans-serif;background:var(--cobalt);color:#fff;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;min-height:44px}
+button.primary:disabled{opacity:.55;cursor:default}
+button.ghost{font:500 14px Inter,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px}
+button.ghost:hover{border-color:var(--cobalt)}
+.result{min-height:92px}
+.figure{font:600 clamp(26px,3vw,34px)/1.1 'Space Grotesk',sans-serif;margin:4px 0 6px}
+.refused{color:var(--red)}
+.quiet{color:var(--quiet);font-size:14px;margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:16px;margin-top:16px}
+.knobs label{display:block;font-size:14px;color:var(--quiet);margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--cobalt)}
+select{font:16px Inter,sans-serif;padding:6px 8px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=number]{font:16px Inter,sans-serif;width:8em;padding:6px 8px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink)}
+.radio{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}
+.radio label{color:var(--ink);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--edge);white-space:nowrap}
+th{font-weight:600;color:var(--quiet)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.92em}
+.second{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
+.files{display:grid;gap:14px}
+figure{margin:0}
+figcaption{font:600 13px 'Space Grotesk',sans-serif;color:var(--quiet);margin-bottom:4px}
+pre{background:var(--code);border-radius:10px;padding:12px 14px;margin:0;overflow-x:auto;font-size:13px;line-height:1.55}
+.note{font-size:14px;color:var(--quiet);max-width:80ch}
+@media(max-width:900px){.first,.second{grid-template-columns:minmax(0,1fr)}.fig{height:500px}}
+</style>
+
+<header class="band strip"><div class="inner">
+  <h1>Déplacer une frond, pas son code</h1>
+  <p>Quatre fronds d'une app Fougère : trois côté serveur, chaque process un Web Worker, et une dans l'onglet lui-même. Activez une ligne de <code>processes:</code>, appelez le panier, puis arrêtez le process dont il dépend.</p>
+</div></header>
+
+<main class="band"><div class="inner">
+  <section class="first">
+    <div>
+      <div class="fig"><svg id="picture" role="img" aria-label="Les process et les appels entre eux"></svg></div>
+      <div class="knobs">
+        <div><label for="latency">Latence réseau, dans chaque sens : <b id="latency-value">20 ms</b></label><input id="latency" type="range" min="0" max="1500" step="10" value="20"></div>
+        <div><label for="timeout">L'appelant abandonne après (ms)</label><input id="timeout" type="number" min="100" step="100" value="1000"></div>
+        <div><label>Le réseau</label><button class="ghost" id="lose">Perdre le prochain message</button></div>
+        <div><label>Un process arrêté</label><div class="radio"><label><input type="radio" name="dead" value="silent" checked> reste muet</label><label><input type="radio" name="dead" value="refuse"> refuse la connexion</label></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>fougere.config.ts</h2>
+        <div class="config" id="config"></div>
+        <p class="hint">Un interrupteur décommente une ligne. L'app redémarre, comme quand sa config change. <code>platform:</code> est la ligne de l'exploitant : ce que chaque process embarque, hors du code des fronds.</p>
+      </div>
+      <div class="panel">
+        <h2>Préférences, une frond chez le client</h2>
+        <div class="row"><label for="currency">Devise affichée</label><select id="currency"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select></div>
+        <p class="hint" id="prefs-boot"></p>
+        <p class="hint" id="prefs-note"></p>
+        <div class="row" style="flex-wrap:nowrap;margin-top:10px"><button class="switch" id="client-transport" aria-pressed="true" aria-label="Charger le transport client"></button><span class="grow">Canal client ouvert : la page tient une connexion SSE ou WebSocket vers le serveur (<code>platform/transports/client.ts</code>)</span></div>
+        <p class="hint">Elle tourne dans l'onglet, pas dans un worker : ses lignes vont dans <code>localStorage</code> et survivent au rechargement. Rien ne la synchronise. <code>cart</code>, côté serveur, lui demande la devise par <code>client://web</code> : le canal que la page a ouvert vers le serveur, et par lequel le serveur la rappelle. Sans ce transport, la frond revient dans l'app, sur le serveur : ses lignes vont dans la source du serveur et deviennent communes à tous. Les taux de change sont fixes, pour la démo.</p>
+      </div>
+      <div class="panel">
+        <div class="row"><button class="primary" id="call">Appeler cart.checkout()</button><span id="processes" class="row"></span></div>
+        <div class="result" id="result"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="second" style="margin-top:28px">
+    <div>
+      <h2>Ce qui a traversé entre process</h2>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Trajet</th><th>Message</th><th>Issue</th><th class="num">ms</th></tr></thead><tbody id="log"></tbody></table></div>
+    </div>
+    <div>
+      <h2>Le code, qu'aucun interrupteur ne touche</h2>
+      <p class="hint" style="margin-top:0">Les quatre fronds sont écrites par le développeur. <code>platform/retryReads.ts</code> et <code>platform/localStorage.ts</code> sont écrits par l'exploitant : le premier retente une fois une lecture restée sans réponse, jamais une écriture, et reconnaît une lecture à sa carte ; le second range des lignes dans le navigateur.</p>
+      <div class="files" id="code"></div>
+    </div>
+  </section>
+
+  <p class="note" style="margin-top:28px">Fougère tourne sans modification dans chaque worker : le même <code>@fougere/core</code>, le même transport JSON-RPC qu'un process Node. Seul le réseau entre les workers est joué par cette page : sa latence, un process qui reste muet, une connexion refusée.</p>
+</div></main>
+
+<script src="main.js"></script>

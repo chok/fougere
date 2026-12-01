@@ -44,6 +44,7 @@ pnpm -C demos/transport-chain dev  # one handler, six behaviours — the links t
 pnpm -C demos/config-reload dev     # one boot, a real SIGHUP, a drain — and what a re-read cannot change
 pnpm -C demos/mirror-catalog dev    # two passes over a source that only answers ?page=&since=
 pnpm -C demos/sse-live dev         # live fan-out to readers who are not trusted peers
+pnpm -C demos/split-playground dev  # the processes as Web Workers in one tab: split, fail, an operator's rule, client://
 pnpm -C demos/log-destinations dev # two destinations for one line, and the frond that names neither
 pnpm -C demos/shared-parent dev    # one frond holds what a family shares, and answers nothing
 pnpm -C demos/two-apps dev         # two apps and a process over one project — what each one carries
@@ -182,6 +183,7 @@ demos/
   rust-frond/          the far side is not TypeScript, and the validator is still ours
   cloudflare-d1/       the edge rung — scan emitted, no tsc shipped
   sse-live/            live fan-out to readers who are not trusted peers
+  split-playground/    the gradient in a tab — workers as processes, a frond in the page, client://
   log-destinations/    where a line goes is the operator's line, not the domain's
   shared-parent/       a service and a middleware two fronds inherit, named by neither
   two-apps/            two apps named by their directory, a process, and the platform each carries

@@ -1449,6 +1449,31 @@ importers:
         specifier: ^4.0.0
         version: 4.21.0
 
+  demos/split-playground:
+    dependencies:
+      '@fougere/adapter-memory':
+        specifier: workspace:*
+        version: link:../../packages/adapter/memory
+      '@fougere/container':
+        specifier: workspace:*
+        version: link:../../packages/container
+      '@fougere/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@fougere/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+      '@fougere/transport-http':
+        specifier: workspace:*
+        version: link:../../packages/transport/http
+    devDependencies:
+      '@playwright/test':
+        specifier: 1.62.1
+        version: 1.62.1
+      esbuild:
+        specifier: ^0.25.12
+        version: 0.25.12
+
   demos/sse-live:
     dependencies:
       '@fougere/adapter-memory':
