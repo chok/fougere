@@ -11,14 +11,13 @@ export function runMiddlewares(
   ctx: OperationContext,
   handler: AppNext,
 ): Promise<unknown> {
-  let index = 0;
-  const next = (): Promise<unknown> => {
+  const from = (index: number): AppNext => () => {
     if (index < middlewares.length) {
-      return middlewares[index++](ctx, next);
+      return middlewares[index](ctx, from(index + 1));
     }
 
     return handler();
   };
 
-  return next();
+  return from(0)();
 }

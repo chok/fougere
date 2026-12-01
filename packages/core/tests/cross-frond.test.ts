@@ -54,4 +54,20 @@ describe('frond → frond, through the façade', () => {
 
     expect(out).toBe(true);
   });
+
+  it('tells a middleware what the operation is, in process and once moved out', async () => {
+    const seen = async (app: Awaited<ReturnType<typeof createApp>>) => {
+      const kinds: string[] = [];
+      app.use('article', async (ctx, next) => { kinds.push(`${ctx.operation}:${ctx.kind}`); return next(); });
+      await createAppRunner(app)({ address: 'commande', op: 'servable' }, Invocation.empty);
+
+      return kinds;
+    };
+    await using together = await createApp({ fronds: both, createContainer });
+    const remote = await stockOnAnotherProcess();
+    await using split = await createApp({ fronds: [commande], createContainer, remotes: { stock: 'stub://stock' }, remoteTransport: () => remote });
+
+    expect(await seen(together)).toEqual(['onHand:query']);
+    expect(await seen(split)).toEqual(['onHand:query']);
+  });
 });

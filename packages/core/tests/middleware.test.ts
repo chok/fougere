@@ -8,6 +8,7 @@ function ctx(overrides?: Partial<OperationContext>): OperationContext {
   return {
     address: 'product',
     operation: 'create',
+    kind: 'command',
     args: [{ name: 'Fern' }],
     state: {},
     ...overrides,
@@ -17,6 +18,16 @@ function ctx(overrides?: Partial<OperationContext>): OperationContext {
 // ── runMiddlewares ──────────────────────────────
 
 describe('runMiddlewares', () => {
+  it('runs the rest of the chain again when a middleware calls next twice', async () => {
+    const ran: string[] = [];
+    const twice: AppMiddleware = async (_ctx, next) => { await next(); return next(); };
+    const inner: AppMiddleware = async (_ctx, next) => { ran.push('inner'); return next(); };
+
+    await runMiddlewares([twice, inner], ctx(), async () => { ran.push('handler'); });
+
+    expect(ran).toEqual(['inner', 'handler', 'inner', 'handler']);
+  });
+
   it('calls handler when no middlewares', async () => {
     const handler = vi.fn(async () => 'ok');
     const result = await runMiddlewares([], ctx(), handler);

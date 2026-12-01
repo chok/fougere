@@ -142,7 +142,7 @@ describe('a statement is charged upward without a span of its own', () => {
   const kept: FinishedSpan[] = [];
   const quiet = tracing([(span) => kept.push(span)]);
   const call = (ran: number[]) => quiet.middleware(
-    { address: 'product', operation: 'list', args: [], state: {} },
+    { address: 'product', operation: 'list', kind: 'query', args: [], state: {} },
     async () => {
       await new Promise((wake) => setTimeout(wake, SLOW));
       for (const ms of ran) quiet.statement({ subject: 'product', verb: 'select', ms, failed: false });

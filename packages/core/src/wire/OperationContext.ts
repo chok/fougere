@@ -1,3 +1,5 @@
+import type { OperationKind } from './OperationKind.js';
+
 export interface OperationContext {
   /** The address the operation answers at — `checkout` in `checkout.pay`. */
   address: string;
@@ -7,6 +9,8 @@ export interface OperationContext {
   handler?: string;
   /** Operation name (e.g. 'create', 'findById', 'searchByTitle'). */
   operation: string;
+  /** What the operation's card says it is — a query, safe to run again, or a command. */
+  kind: OperationKind;
   /** Arguments passed to the operation. */
   args: unknown[];
   /** Extensible bag — middlewares deposit data here (user, permissions, etc.). */

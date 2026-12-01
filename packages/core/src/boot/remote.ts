@@ -19,6 +19,7 @@ import { Transports, transportsOf } from '../extension/Transports.js';
 import { identityFromEnv } from '../identity/CallIdentity.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 import { addressOf, isFacadeKey } from '../wire/Facade.js';
+import type { OperationKind } from '../wire/OperationKind.js';
 import { remoteRoutes } from '../dispatch/remoteRoutes.js';
 import { facadeOperations } from '../entry/facade.js';
 
@@ -29,6 +30,8 @@ interface Route {
   outputs: Map<string, SchemaView>;
   /** The ops an announcement calls there — what its card says each one `listens` to. */
   listening: Set<string>;
+  /** What its card says each operation is. */
+  kinds: Map<string, OperationKind>;
 }
 
 export interface RemoteRouter {
@@ -116,13 +119,13 @@ export function createRemoteFacade(
   shape: StateShape,
 ): Facade {
   const opFn = (op: string) => async (received: InvocationContext = Invocation.empty) => {
-    const { frond, transport, outputs } = await router.route(address);
+    const { frond, transport, outputs, kinds } = await router.route(address);
     const call: FrondCall = { frond, address, op };
     const state = received.fromAnotherProcess ? { ...received.state } : shape.judge(received.state, address, op);
     const invocation = { ...received, state };
     const entered = { ...state };
     const ctx: OperationContext = {
-      address, frond, operation: op, args: [], state, invocation, toAnotherProcess: true,
+      address, frond, operation: op, kind: kinds.get(op) ?? 'command', args: [], state, invocation, toAnotherProcess: true,
     };
     const addressed = (error: unknown): never => { throw error instanceof FougereError ? error.at(address, op) : error; };
     const answer = await runMiddlewares(middlewaresFor(address), ctx, () =>
@@ -169,6 +172,7 @@ function registerRemoteFacades(
         outputs: new Map(facade.ops.flatMap((op) =>
           op.output ? [[op.name, Card.fromDescriptor(op.output).toSchema()] as const] : [])),
         listening: new Set(facade.ops.flatMap((op) => (op.listens ? [op.name] : []))),
+        kinds: new Map(facade.ops.map((op) => [op.name, op.kind])),
       });
     }
   }

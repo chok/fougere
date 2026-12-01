@@ -73,12 +73,13 @@ export class HandlerFacade {
     const state = received.fromAnotherProcess ? { ...received.state } : this.facade.state.judge(received.state, address, op);
     const invocation = received.withState(state);
     const entered = { ...state };
-    const { className, method } = this.effectiveOperations.get(op)!.implementation;
+    const { implementation: { className, method }, kind } = this.effectiveOperations.get(op)!;
     const context: OperationContext = {
       address,
       frond: this.facade.frond,
       handler: className,
       operation: op,
+      kind,
       args: [],
       state: invocation.state,
       invocation,
