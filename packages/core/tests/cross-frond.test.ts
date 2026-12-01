@@ -70,4 +70,16 @@ describe('frond → frond, through the façade', () => {
     expect(await seen(together)).toEqual(['onHand:query']);
     expect(await seen(split)).toEqual(['onHand:query']);
   });
+
+  it('says why the moved frond could not be reached, rather than only that it was not', async () => {
+    await using app = await createApp({
+      fronds: [commande],
+      createContainer,
+      remotes: { stock: 'stub://stock' },
+      remoteTransport: () => async () => { throw new Error('Parse error'); },
+    });
+
+    await expect(createAppRunner(app)({ address: 'commande', op: 'servable' }, Invocation.empty))
+      .rejects.toThrow("Not reachable: stock (rpc.discover: Parse error).");
+  });
 });

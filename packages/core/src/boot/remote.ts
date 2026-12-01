@@ -50,6 +50,7 @@ export function createRemoteRouter(
   const stored = new Map<string, SchemaView>();
   const byFact = new Map<string, RemoteListener[]>();
   const pending = new Map(Object.entries(remotes));
+  const refusedBy = new Map<string, string>();
 
   const remoteOfFacade = new Map<string, string>();
 
@@ -59,9 +60,12 @@ export function createRemoteRouter(
         const transport = transportAt(url);
         try {
           const answer = await transport({ address: RPC_ADDRESS, op: 'discover' }, Invocation.empty);
+          refusedBy.delete(label);
 
           return { label, url, transport, answer };
-        } catch {
+        } catch (error) {
+          refusedBy.set(label, (error as Error)?.message ?? String(error));
+
           return undefined;
         }
       }),
@@ -76,6 +80,9 @@ export function createRemoteRouter(
       listenedBy(reached, byFact);
     }
   };
+
+  const unreachableAs = (label: string): string =>
+    (refusedBy.has(label) ? `${label} (rpc.discover: ${refusedBy.get(label)})` : label);
 
   return {
     async schemaOf(entity) {
@@ -95,7 +102,7 @@ export function createRemoteRouter(
       if (pending.size > 0) {
         throw new FougereError({
           code: ErrorCode.SERVICE_UNAVAILABLE,
-          message: `No remote answered for '${address}'. Not reachable: ${[...pending.keys()].join(', ')}.`,
+          message: `No remote answered for '${address}'. Not reachable: ${[...pending.keys()].map(unreachableAs).join(', ')}.`,
           address,
         });
       }
