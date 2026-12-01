@@ -4,14 +4,15 @@ import { Box, Card, CardContent, Chip, Skeleton, Typography, type Theme } from '
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { Title, useTranslate } from 'react-admin';
 import { CALL_ENDPOINT, fetcher as browserFetcher, type Fetcher } from '@fougere/app/client';
-import { type Edge, type TopologyReport } from '@fougere/core';
+import { type Edge } from '@fougere/core';
+import type { AdminTopology } from './frond/AdminTopology.js';
 import { ErrorCode } from '@fougere/core/contract';
 import { fetchTopology, figureOf, isOpaque, layoutOf, nodesOf } from './Drawing.js';
 import { type TopologyNode } from './TopologyNode.js';
 
 type State =
   | { status: 'loading' }
-  | { status: 'served'; report: TopologyReport }
+  | { status: 'served'; report: AdminTopology }
   | { status: 'unobserved' }
   | { status: 'refused' }
   | { status: 'failed'; error: unknown };
@@ -259,15 +260,15 @@ export function FougereTopology({ endpoint = CALL_ENDPOINT, fetcher = browserFet
         {title}
         <Card>
           <CardContent sx={{ display: 'grid', gap: 1.5 }}>
-            <Typography variant="h6">{label('topology.unobservedTitle', 'This app is not observing itself')}</Typography>
+            <Typography variant="h6">{label('topology.unobservedTitle', 'This app runs no admin frond')}</Typography>
             <Typography variant="body2" color="text.secondary">
               {label(
                 'topology.unobservedBody',
-                'The shape of a system is read from inside the process it describes, and this one publishes none. Install @fougere/observability and declare it as an extension of the boot.',
+                'The shape of a system is read on the server, by the admin frond, once it knows who may read it. Extend it, and say who that is with a class extending AdminAccess.',
               )}
             </Typography>
             <Typography component="pre" variant="caption" sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'action.hover', overflowX: 'auto' }}>
-              {"import { observability } from '@fougere/observability';\n\nextensions: [observability()]"}
+              {"fronds: {\n  '@fougere/admin/frond': {},\n  admin: { extends: '@fougere/admin/frond' },\n}"}
             </Typography>
           </CardContent>
         </Card>
@@ -281,11 +282,11 @@ export function FougereTopology({ endpoint = CALL_ENDPOINT, fetcher = browserFet
         {title}
         <Card>
           <CardContent sx={{ display: 'grid', gap: 1.5 }}>
-            <Typography variant="h6">{label('topology.refusedTitle', 'The topology is not read from a page')}</Typography>
+            <Typography variant="h6">{label('topology.refusedTitle', 'Administrators only')}</Typography>
             <Typography variant="body2" color="text.secondary">
               {label(
                 'topology.refusedBody',
-                'rpc.topology answers another process only, since it maps the system. This page cannot ask for it.',
+                "The topology maps the system, and the admin frond's access let this caller no further.",
               )}
             </Typography>
           </CardContent>
@@ -320,6 +321,11 @@ export function FougereTopology({ endpoint = CALL_ENDPOINT, fetcher = browserFet
   return (
     <Box sx={{ p: 3, display: 'grid', gap: 2 }}>
       {title}
+      {!state.report.counted && (
+        <Typography variant="body2" color="text.secondary">
+          {label('topology.uncounted', 'Where each frond runs, as the config declares it. Install @fougere/observability to see the calls between them.')}
+        </Typography>
+      )}
       <Row>
         <Typography variant="body2" color="text.secondary">
           {label('topology.here_count', `${nodes.length - elsewhere - unheard} here`, { smart_count: nodes.length - elsewhere - unheard })}

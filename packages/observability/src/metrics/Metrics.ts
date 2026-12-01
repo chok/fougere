@@ -95,13 +95,15 @@ function bucketOf(seconds: number, bounds: readonly number[]): number {
   return bounds.length;
 }
 
-/** Serves the topology on `rpc.topology`. */
+/** Serves the topology on `rpc.topology` to another process, and hands it to this one as `TopologyReport`. */
 export function serveTopology(app: App, measured: Metrics): void {
-  app.serveRpc('topology', (): TopologyReport => {
+  const report = (): TopologyReport => {
     const { since, active, topology, edges } = measured.snapshot();
 
     return { since, active, fronds: topology, edges, declared: declaredTopologyOf(app) };
-  });
+  };
+  app.serveRpc('topology', report);
+  app.container.registerValue('TopologyReport', report);
 }
 
 /** One snapshot, as OTLP/JSON spells metrics. Cumulative, which is what Prometheus reads. */

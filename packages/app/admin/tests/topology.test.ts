@@ -84,10 +84,21 @@ describe('fetchTopology', () => {
     expect(await fetchTopology('/call', answering(report) as never)).toEqual(report);
   });
 
-  /** The package not being wired is an ANSWER — the panel explains it, it does not fail. */
-  it('reads a refused op as "nothing observes here", not as a failure', async () => {
-    const refusal = new FougereError({ code: ErrorCode.NOT_FOUND, message: "Unknown rpc operation 'topology'. It serves discover." });
+  /** The admin frond not being extended is an ANSWER — the panel explains it, it does not fail. */
+  it('reads an app with no admin frond as an answer, not as a failure', async () => {
+    const refusal = new FougereError({ code: ErrorCode.NOT_FOUND, message: "Nothing serves 'admin', here or at any address in `fronds:`." });
     expect(await fetchTopology('/call', refusing(refusal) as never)).toBeUndefined();
+  });
+
+  it('asks the admin frond, never an rpc message', async () => {
+    const asked: string[] = [];
+    const fetcher = async (_url: string, init: { body: { method: string } }) => {
+      asked.push(init.body.method);
+
+      return { jsonrpc: '2.0', id: 1, result: report };
+    };
+    await fetchTopology('/call', fetcher as never);
+    expect(asked).toEqual(['admin.readTopology']);
   });
 
   it('lets anything else stay a failure — an app that is down must not read as unobserved', async () => {

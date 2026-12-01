@@ -108,7 +108,7 @@ const collections: Record<string, Record<string, unknown>[]> = {
   ],
 };
 
-/** Flip to false to see the panel's answer when nothing observes the app. */
+/** Flip to false to see the panel's answer when nothing counts the app's calls: the declared half alone. */
 const observed = true;
 
 /**
@@ -162,12 +162,6 @@ const topology: TopologyReport = {
   },
 };
 
-/** The refusal a real app answers when the package was never wired — carried on `data`. */
-const unserved = {
-  code: 'NOT_FOUND',
-  message: "Unknown rpc operation 'topology'. It serves discover.",
-};
-
 type DemoRequest = {
   id: number;
   method: string;
@@ -187,13 +181,13 @@ const demoFetcher: Fetcher = async <T,>(
     return { jsonrpc: '2.0', id: request.id, result: card } as T;
   }
   /*
-   * What an app running `@fougere/observability` answers. Set `observed` to false to see the
-   * other half: the page then explains which two lines are missing, rather than failing.
+   * What the admin frond answers once its access let the caller in. Set `observed` to false to see
+   * an app without `@fougere/observability`: the declared half alone, and the page says so.
    */
-  if (request.method === 'rpc.topology') {
-    return (observed
-      ? { jsonrpc: '2.0', id: request.id, result: topology }
-      : { jsonrpc: '2.0', id: request.id, error: { code: -32004, message: unserved.message, data: unserved } }) as T;
+  if (request.method === 'admin.readTopology') {
+    return { jsonrpc: '2.0', id: request.id, result: observed
+      ? { ...topology, counted: true }
+      : { ...topology, fronds: [], edges: [], active: 0, counted: false } } as T;
   }
 
   const [resource, operation] = request.method.split('.');
@@ -365,8 +359,11 @@ const messages = {
         silent: "Déclaré sur %{at} — rien n'en a jamais répondu.",
         legend: "Un trait pointillé est déclaré et n'a jamais servi. Cliquez sur un frond pour voir ce qu'il contient.",
         noEdges: "Aucun appel entre fronds observé — une arête apparaît au premier appel de l'un vers l'autre.",
-        unobservedTitle: "Cette application ne s'observe pas",
-        unobservedBody: "La forme d'un système se lit depuis l'intérieur du processus qu'elle décrit, et celui-ci n'en publie aucune. Installez @fougere/observability et déclarez-le comme extension du boot.",
+        unobservedTitle: "Cette application ne fait pas tourner la frond d'admin",
+        unobservedBody: "La forme d'un système se lit sur le serveur, par la frond d'admin, une fois qu'elle sait qui a le droit de la lire. Étendez-la, et dites qui c'est avec une classe qui étend AdminAccess.",
+        refusedTitle: 'Réservé aux administrateurs',
+        refusedBody: "La topologie décrit le système, et l'accès de la frond d'admin n'a pas laissé passer cet appel.",
+        uncounted: "Où tourne chaque frond, d'après la config. Installez @fougere/observability pour voir les appels entre elles.",
         failedTitle: "L'application n'a pas répondu",
       },
       structure: {

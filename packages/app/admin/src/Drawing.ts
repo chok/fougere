@@ -6,23 +6,24 @@ import {
   type Fetcher,
 } from '@fougere/app/client';
 import { ErrorCode, type FrondPlacement, type TopologyReport, Invocation } from '@fougere/core/contract';
+import type { AdminTopology } from './frond/AdminTopology.js';
 import type { TopologyNode } from './TopologyNode.js';
 import type { Point } from './Point.js';
 import type { PlacedNode } from './PlacedNode.js';
 import type { PlacedEdge } from './PlacedEdge.js';
 
-/** The report, or `undefined` when the app serves no topology at all. */
+/** The topology the admin frond reads, or `undefined` when the app runs no admin frond. */
 export async function fetchTopology(
   endpoint = CALL_ENDPOINT,
   fetcher: Fetcher = browserFetcher,
-): Promise<TopologyReport | undefined> {
+): Promise<AdminTopology | undefined> {
   try {
     return await sendCall(
       fetcher,
-      { address: 'rpc', op: 'topology' },
+      { address: 'admin', op: 'readTopology' },
       Invocation.empty,
       endpoint,
-    ) as TopologyReport;
+    ) as AdminTopology;
   } catch (error) {
     if ((error as { code?: unknown })?.code === ErrorCode.NOT_FOUND) return undefined;
     throw error;
