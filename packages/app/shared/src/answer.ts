@@ -1,5 +1,5 @@
 /** Every door an app opens on HTTP, answered from a Web-standard `Request` — on any runtime, a Worker included. */
-import { createAppRunner, FougereError, maxBodyBytes, Protocols, readWithin, type App } from '@fougere/core';
+import { bodyTextOf, createAppRunner, FougereError, maxBodyBytes, Protocols, type App } from '@fougere/core';
 import { pageDoor, PARSE_ERROR } from '@fougere/transport-http/receive';
 import { stateFor } from './state.js';
 
@@ -33,7 +33,7 @@ export function surfaceOf(path: string): string | undefined {
 async function call(app: App, request: Request, state: Record<string, unknown>): Promise<Response> {
   let body: unknown;
   try {
-    body = JSON.parse(await readWithin(request.body, maxBodyBytes(), request.headers.get('content-length')));
+    body = JSON.parse(await bodyTextOf(request, maxBodyBytes()));
   } catch (failure) {
     if (failure instanceof FougereError) return Response.json({ message: 'Payload too large' }, { status: 413 });
 

@@ -19,6 +19,14 @@ describe('a web door reading a body', () => {
     await expect(jsonBodyOf(post(JSON.stringify({ query: '{ posts { id title body } }' })))).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
   });
 
+  it('reads a body where the runtime hands no Request.body over, and still refuses it past the limit', async () => {
+    const withoutStream = (request: Request) => Object.defineProperty(request, 'body', { value: undefined });
+
+    expect(await jsonBodyOf(withoutStream(post('{"title":"Fern"}')))).toEqual({ title: 'Fern' });
+    setMaxBodyBytes(8);
+    await expect(jsonBodyOf(withoutStream(post('{"title":"Fern"}')))).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
+  });
+
   it('reads a POST with no body as nothing, and malformed JSON as a 400', async () => {
     expect(await jsonBodyOf(new Request('http://localhost/x', { method: 'POST' }))).toBeUndefined();
     await expect(jsonBodyOf(post('{ not json'))).rejects.toMatchObject({ code: 'BAD_REQUEST' });

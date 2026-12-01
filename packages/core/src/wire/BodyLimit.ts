@@ -54,12 +54,23 @@ export async function readWithin(
   return new TextDecoder().decode(all);
 }
 
+/** A request's body as text, refused past `max`, streamed wherever the runtime hands `Request.body` over. */
+export async function bodyTextOf(request: Request, max: number): Promise<string> {
+  const declared = request.headers.get('content-length');
+  if (request.body !== undefined) return readWithin(request.body, max, declared);
+  if (Number(declared) > max) throw tooLarge(max);
+
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (bytes.byteLength > max) throw tooLarge(max);
+
+  return new TextDecoder().decode(bytes);
+}
+
 /** The JSON body of a request, within `maxBodyBytes`; no body reads as `undefined`, another type is refused. */
 export async function jsonBodyOf(request: Request): Promise<unknown> {
-  const declared = request.headers.get('content-length');
-  if (!request.body || declared === '0') return undefined;
+  if (request.body === null || request.headers.get('content-length') === '0') return undefined;
 
-  const raw = await readWithin(request.body, maxBodyBytes(), declared);
+  const raw = await bodyTextOf(request, maxBodyBytes());
   if (!raw) return undefined;
 
   const contentType = request.headers.get('content-type') ?? '';
