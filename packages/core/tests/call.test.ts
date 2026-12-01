@@ -1,7 +1,7 @@
 import fronds from './fixtures/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner, callValueOf, FougereError, ErrorCode } from '../src/index.js';
+import { createApp, createLocalRunner, createPeerRunner, callValueOf, FougereError, ErrorCode } from '../src/index.js';
 import type { IdentityCard, StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
@@ -93,12 +93,14 @@ describe('createLocalRunner', () => {
         .rejects.toThrow(/Unknown rpc operation 'topology'\. It serves discover, holds, dependents, refuses, forget, release\./);
     });
 
-    it('serves what a package declared, on the same wire as the card', async () => {
+    it('serves what a package declared to another process, and to no one else', async () => {
       await using app = await createApp({ fronds, createContainer, storageFactory });
       app.serveRpc('topology', () => ({ fronds: [{ frond: 'catalog', placement: 'local' }] }));
 
-      expect(await createLocalRunner(app)({ address: 'rpc', op: 'topology' }, Invocation.empty))
+      expect(await createPeerRunner(app)({ address: 'rpc', op: 'topology' }, Invocation.empty))
         .toEqual({ fronds: [{ frond: 'catalog', placement: 'local' }] });
+      await expect(createLocalRunner(app)({ address: 'rpc', op: 'topology' }, Invocation.empty))
+        .rejects.toThrow(/rpc\.topology is spoken between processes/);
     });
 
     it('refuses a second declaration rather than replacing the first', async () => {

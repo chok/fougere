@@ -7,6 +7,7 @@ import {
   RouteAddress,
   createApp,
   createAppRunner,
+  createPeerRunner,
   type StorageFactory,
 } from '@fougere/core';
 import { scannedAppOptions } from '@fougere/compiler';
@@ -116,7 +117,7 @@ describe('the extension', () => {
     await app.dispatch(callTo('order', 'list'));
     await app.dispatch(callTo('crate', 'list'));
 
-    const page = await createAppRunner(app)(
+    const page = await createPeerRunner(app)(
       { address: 'rpc', op: 'calls' },
       { params: {}, query: {}, input: { since: 0 }, state: {} },
     ) as CallPage;
@@ -137,7 +138,7 @@ describe('the extension', () => {
 
     const older = await boot();
     const newer = await boot();
-    const read = (app: Awaited<ReturnType<typeof boot>>) => createAppRunner(app)(
+    const read = (app: Awaited<ReturnType<typeof boot>>) => createPeerRunner(app)(
       { address: 'rpc', op: 'calls' },
       { params: {}, query: {}, input: { since: 0 }, state: {} },
     ) as Promise<CallPage>;
@@ -166,7 +167,7 @@ describe('the extension', () => {
 
     await app.dispatch(callTo('order', 'list'));
 
-    const page = await createAppRunner(app)(
+    const page = await createPeerRunner(app)(
       { address: 'rpc', op: 'calls' },
       { params: {}, query: {}, input: { since: 0 }, state: {} },
     ) as CallPage;

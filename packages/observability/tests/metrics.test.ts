@@ -5,7 +5,7 @@
 import { scannedAppOptions } from '@fougere/compiler';
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import { join } from 'node:path';
-import { createApp, createLocalRunner } from '@fougere/core';
+import { createPeerRunner, createApp, createLocalRunner } from '@fougere/core';
 import type { App } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { tracing, metrics, activeCalls, type Metrics, type SpanSink } from '../src/index.js';
@@ -113,7 +113,7 @@ describe('saturation and topology', () => {
   it('answers rpc.topology once this package is wired, and not before', async () => {
     collect();
     serveTopology(app, measured);
-    const run = createLocalRunner(app);
+    const run = createPeerRunner(app);
     await app.resolve<Facade>('Facade<ProductHandler>').list();
 
     const report = await run({ address: 'rpc', op: 'topology' }, { params: {}, query: {}, input: undefined, state: {} }) as {

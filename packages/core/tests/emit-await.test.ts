@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner, frond } from '../src/index.js';
+import { createApp, createLocalRunner, createPeerRunner, frond } from '../src/index.js';
 import { entity, text, bool, optional, created } from '@fougere/schema';
 
 class CanBook extends entity({
@@ -138,7 +138,7 @@ describe('an announcement that waits on another process', () => {
       fronds: [frond('booking', { entities: [CanBook, Verdict], handlers: [booking] })],
       createContainer,
       remotes: { s0: 'http://127.0.0.1:9' },
-      remoteTransport: () => createLocalRunner(far),
+      remoteTransport: () => createPeerRunner(far),
     });
 
     const answers = await announce(near)({ room: 'atrium' });

@@ -13,7 +13,7 @@
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { bootApp } from '@fougere/defaults';
-import { createAppRunner, createLocalRunner, Invocation, RPC_ADDRESS, type App } from '@fougere/core';
+import { createAppRunner, createLocalRunner, Invocation, type App } from '@fougere/core';
 import { serve } from '@fougere/transport-http';
 import { bootApi } from '../apps/api/boot.js';
 import { bootOps } from '../apps/ops/boot.js';
@@ -47,12 +47,9 @@ const now = await createAppRunner(api)({ address: 'clock', op: 'now' }, Invocati
 console.log('\n  ops lists the notes\n');
 const listed = await createAppRunner(ops)({ address: 'note', op: 'list' }, Invocation.empty) as { items: { title: string }[] };
 
-const kept = await createLocalRunner(api)({ address: RPC_ADDRESS, op: 'calls' }, Invocation.empty) as { calls: unknown[] };
-
 console.log(`
   clock.now, from api   → ${String(now)}   (crossed to :4710)
   note.list, from ops   → ${listed.items.map((note) => `"${note.title}"`).join(', ')}   (one SQLite file, two apps)
-  api's ring kept ${kept.calls.length} call(s); ops carries no ring, since nothing in its platform keeps one
 `);
 
 await ops.dispose();

@@ -10,7 +10,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer, type Container } from '@fougere/container';
 import { entity, optional, primary, ref, text, type SchemaView } from '@fougere/schema';
-import { createApp, createLocalRunner, Repository, frond, Invocation, storageOver, togetherKeyOf, type Storage, type Store } from '../src/index.js';
+import { createApp, createLocalRunner, createPeerRunner, Repository, frond, Invocation, storageOver, togetherKeyOf, type Storage, type Store } from '../src/index.js';
 
 class User extends entity({ id: primary(text()), name: text() }) {}
 class Post extends entity({
@@ -416,7 +416,7 @@ describe('the rows live in another process', () => {
       createContainer, storageFactory,
       fronds: declared(),
       remotes: { blog: 'http://blog.test' },
-      remoteTransport: () => createLocalRunner(blog),
+      remoteTransport: () => createPeerRunner(blog),
     });
     for (const spy of spies) spy.mockRestore();
 

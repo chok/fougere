@@ -19,7 +19,7 @@ import {
 } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createMemorySource } from '@fougere/adapter-memory';
-import { Collect, createApp, createAppRunner, createLocalRunner, Repository, ErrorCode, frond, Invocation, migrating, Present, togetherKeyOf, type App, type Call, type Dispatcher, type Storage, type Transport } from '@fougere/core';
+import { Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, Repository, ErrorCode, frond, Invocation, migrating, Present, togetherKeyOf, type App, type Call, type Dispatcher, type Storage, type Transport } from '@fougere/core';
 import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
 
 class Author extends entity({
@@ -251,12 +251,12 @@ async function world(placement: Placement): Promise<World> {
     people = await createApp({
       createContainer, ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door],
       remotes: { writing: 'http://writing.test' },
-      remoteTransport: (): Transport => (c, i) => createLocalRunner(writing)(c, i),
+      remoteTransport: (): Transport => (c, i) => createPeerRunner(writing)(c, i),
     } as never);
     writing = await createApp({
       createContainer, ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door],
       remotes: { people: 'http://people.test' },
-      remoteTransport: (): Transport => (c, i) => createLocalRunner(people)(c, i),
+      remoteTransport: (): Transport => (c, i) => createPeerRunner(people)(c, i),
     } as never);
   } else {
     people = writing = await createApp({ createContainer, ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door] } as never);

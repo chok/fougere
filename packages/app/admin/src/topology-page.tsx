@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { Title, useTranslate } from 'react-admin';
 import { CALL_ENDPOINT, fetcher as browserFetcher, type Fetcher } from '@fougere/app/client';
 import { type Edge, type TopologyReport } from '@fougere/core';
+import { ErrorCode } from '@fougere/core/contract';
 import { fetchTopology, figureOf, isOpaque, layoutOf, nodesOf } from './Drawing.js';
 import { type TopologyNode } from './TopologyNode.js';
 
@@ -12,6 +13,7 @@ type State =
   | { status: 'loading' }
   | { status: 'served'; report: TopologyReport }
   | { status: 'unobserved' }
+  | { status: 'refused' }
   | { status: 'failed'; error: unknown };
 
 function useLabels() {
@@ -237,7 +239,10 @@ export function FougereTopology({ endpoint = CALL_ENDPOINT, fetcher = browserFet
     let live = true;
     fetchTopology(endpoint, fetcher)
       .then((report) => { if (live) setState(report ? { status: 'served', report } : { status: 'unobserved' }); })
-      .catch((error: unknown) => { if (live) setState({ status: 'failed', error }); });
+      .catch((error: unknown) => {
+        if (!live) return;
+        setState((error as { code?: unknown })?.code === ErrorCode.FORBIDDEN ? { status: 'refused' } : { status: 'failed', error });
+      });
 
     return () => { live = false; };
   }, [endpoint, fetcher]);
@@ -263,6 +268,25 @@ export function FougereTopology({ endpoint = CALL_ENDPOINT, fetcher = browserFet
             </Typography>
             <Typography component="pre" variant="caption" sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'action.hover', overflowX: 'auto' }}>
               {"import { observability } from '@fougere/observability';\n\nextensions: [observability()]"}
+            </Typography>
+          </CardContent>
+        </Card>
+      </Box>
+    );
+  }
+
+  if (state.status === 'refused') {
+    return (
+      <Box sx={{ p: 3, maxWidth: 620 }}>
+        {title}
+        <Card>
+          <CardContent sx={{ display: 'grid', gap: 1.5 }}>
+            <Typography variant="h6">{label('topology.refusedTitle', 'The topology is not read from a page')}</Typography>
+            <Typography variant="body2" color="text.secondary">
+              {label(
+                'topology.refusedBody',
+                'rpc.topology answers another process only, since it maps the system. This page cannot ask for it.',
+              )}
             </Typography>
           </CardContent>
         </Card>

@@ -70,7 +70,7 @@ export type { AppNext } from './wire/AppNext.js';
 export type { OperationContext } from './wire/OperationContext.js';
 export { assertIdentityCard, RPC_ADDRESS, bodyTextOf, ENVELOPE_BYTES, maxBodyBytes, jsonBodyOf, maxFrameBytes, readWithin, setMaxBodyBytes } from './contract.js';
 export { OPERATION_KINDS, CARDINALITIES, PLACEMENTS, type OperationKind, type Cardinality, type Placement } from './contract.js';
-export { createLocalRunner, createAppRunner } from './boot/runner.js';
+export { createLocalRunner, createPeerRunner, createAppRunner } from './boot/runner.js';
 
 export { frond } from './frond/FrondDeclaration.js';
 export type { Declared } from './frond/Declared.js';

@@ -8,8 +8,8 @@ import { facadeKeyOf } from '../wire/Facade.js';
 
 type AnyFacade = Record<string, (...args: unknown[]) => Promise<unknown>>;
 
-/** Serialize what the app hosts, for one audience. */
-export function identityCardOf(app: App, surface?: string): IdentityCard {
+/** Serialize what the app hosts, for one audience — a page reads only what it may call. */
+export function identityCardOf(app: App, surface?: string, reader: 'process' | 'page' = 'process'): IdentityCard {
   const declared = app.fronds.schemas();
   const entityNames = new Map<unknown, string>([
     ...[...declared].map(([name, schema]) => [schema, name] as const),
@@ -22,7 +22,7 @@ export function identityCardOf(app: App, surface?: string): IdentityCard {
 
       const reached = new Set<string>();
       const facades = addresses.flatMap((address) => {
-        const ops = facadeOps(app, address, entityNames, reached, surface);
+        const ops = facadeOps(app, address, entityNames, reached, reader, surface);
 
         return ops.length === 0 ? [] : [{ name: address, ops }];
       });
@@ -35,7 +35,7 @@ export function identityCardOf(app: App, surface?: string): IdentityCard {
         })),
         facades,
         /** What leaves on its own — the same list on every surface, deliberately. */
-        facts: factsAnnouncedBy(frond.handlers).map((name) => {
+        facts: reader === 'page' ? [] : factsAnnouncedBy(frond.handlers).map((name) => {
           const entityClass = declared.get(name);
 
           return { name, ...(entityClass ? { schema: Card.fromSchema(entityClass, name).descriptor } : {}) };
@@ -50,6 +50,7 @@ function facadeOps(
   address: string,
   entityNames: Map<unknown, string>,
   reached: Set<string>,
+  reader: 'process' | 'page',
   surface?: string,
 ): CardOp[] {
   let facade: AnyFacade;
@@ -67,7 +68,7 @@ function facadeOps(
     );
   }
 
-  return Object.keys(facade).map((name) => {
+  return Object.keys(facade).flatMap((name): CardOp[] => {
     const contract = effective.get(name);
     if (!contract) {
       throw new Error(
@@ -77,13 +78,14 @@ function facadeOps(
     }
 
     const listens = contract.binding.flatMap((bound) => (bound.source.kind === 'fact' ? [bound.source.factName] : []))[0];
+    if (listens && reader === 'page') return [];
 
     for (const view of [contract.input, contract.output]) {
       const entity = entityNames.get(view);
       if (entity) reached.add(entity);
     }
 
-    return {
+    return [{
       name,
       ...(contract?.description && { description: contract.description }),
       ...(contract?.input && { input: Card.fromSchema(contract.input, entityNames.get(contract.input) ?? name).descriptor }),
@@ -92,6 +94,6 @@ function facadeOps(
       ...(contract.errors?.length ? { errors: contract.errors } : {}),
       ...(listens && { listens }),
       kind: contract.kind,
-    };
+    }];
   });
 }

@@ -10,7 +10,7 @@
 import { scannedAppOptions } from '@fougere/compiler';
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { createApp, createLocalRunner } from '@fougere/core';
+import { createPeerRunner, createApp, createLocalRunner } from '@fougere/core';
 import type { App, InvocationContext, TopologyReport } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { tracing, metrics, type Metrics, type SpanSink } from '../src/index.js';
@@ -34,7 +34,7 @@ async function watched(remotes?: Record<string, string>): Promise<{ app: App; me
 }
 
 const topologyOf = async (app: App): Promise<TopologyReport> =>
-  await createLocalRunner(app)({ address: 'rpc', op: 'topology' }, empty) as TopologyReport;
+  await createPeerRunner(app)({ address: 'rpc', op: 'topology' }, empty) as TopologyReport;
 
 describe('the edge that is counted', () => {
   it('names both ends when one frond reaches another', async () => {

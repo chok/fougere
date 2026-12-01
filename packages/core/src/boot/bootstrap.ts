@@ -247,7 +247,7 @@ export async function createApp(options: CreateAppOptions): Promise<App> {
     };
 
     container.registerValue('Releasing', releasing(hosting));
-    serveCoreRpc(app, hosting, storageFor);
+    serveCoreRpc(app, routeRegistry, hosting, storageFor);
 
     createdApp = app;
     await appLifecycle.up(app);

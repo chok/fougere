@@ -8,7 +8,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner } from '../src/index.js';
+import { createApp, createLocalRunner, createPeerRunner } from '../src/index.js';
 import emitted, { blog } from './fixtures-emit/fronds.js';
 import cycle from './fixtures-emit-cycle/fronds.js';
 import { emitKeyOf, factOfEmitKey } from '../src/wire/Emit.js';
@@ -153,7 +153,7 @@ describe('a listener whose code this process never read', () => {
       fronds: [blog],
       createContainer,
       remotes: { search: 'http://127.0.0.1:9' },
-      remoteTransport: () => createLocalRunner(far),
+      remoteTransport: () => createPeerRunner(far),
     });
 
     await createLocalRunner(near)({ address: 'post', op: 'publish' }, { ...Invocation.empty, params: { id: '7' } });
@@ -170,7 +170,7 @@ describe('a listener whose code this process never read', () => {
       fronds: [blog],
       createContainer,
       remotes: { search: 'http://127.0.0.1:9' },
-      remoteTransport: () => createLocalRunner(far),
+      remoteTransport: () => createPeerRunner(far),
     });
 
     expect(await near.listens('index', 'reindex')).toBe(true);
@@ -187,7 +187,7 @@ describe('a listener whose code this process never read', () => {
       remoteTransport: () => (call, invocation) => {
         if (call.address !== 'rpc') wire.push(`${call.address}.${call.op}`);
 
-        return createLocalRunner(far)(call, invocation);
+        return createPeerRunner(far)(call, invocation);
       },
     });
 

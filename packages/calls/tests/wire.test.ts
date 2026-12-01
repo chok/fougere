@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { createContainer } from '@fougere/container';
 import { describe, expect, it, vi } from 'vitest';
-import { Call, RouteAddress, createApp, createAppRunner, createLocalRunner, type CallPage, type StorageFactory } from '@fougere/core';
+import { createPeerRunner, Call, RouteAddress, createApp, createAppRunner, createLocalRunner, type CallPage, type StorageFactory } from '@fougere/core';
 import { scannedAppOptions } from '@fougere/compiler';
 import { serve } from '@fougere/transport-http';
 import { createHttpTransport } from '@fougere/transport-http/client';
@@ -86,7 +86,7 @@ describe('two apps against one hosted frond', () => {
         await consumer.dispatch(new Call(new RouteAddress({ address: 'order', operation: 'list' })));
       }
 
-      const read = (app: (typeof consumers)[number]) => createAppRunner(app)(
+      const read = (app: (typeof consumers)[number]) => createPeerRunner(app)(
         { address: 'rpc', op: 'calls' },
         { params: {}, query: {}, input: { since: 0 }, state: {} },
       ) as Promise<CallPage>;

@@ -10,7 +10,7 @@
 import piped from './fixtures-pipe/fronds.js';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner, Invocation, frond, type App } from '../src/index.js';
+import { createApp, createLocalRunner, createPeerRunner, Invocation, frond, type App } from '../src/index.js';
 import { entity, primary, text, created } from '@fougere/schema';
 
 
@@ -163,7 +163,7 @@ describe('a link in another process', () => {
     const near = await createApp({
       fronds: [subject(), links(link)],
       remotes: { links: 'http://links.test' },
-      remoteTransport: () => (call, invocation) => createLocalRunner(far)(call, invocation),
+      remoteTransport: () => (call, invocation) => createPeerRunner(far)(call, invocation),
       createContainer,
     });
     far = await createApp({ fronds: [subject(), links(link)], createContainer });

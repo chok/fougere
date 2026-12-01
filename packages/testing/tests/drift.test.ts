@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { createLocalRunner, type IdentityCard } from '@fougere/core';
+import { createPeerRunner, createLocalRunner, type IdentityCard } from '@fougere/core';
 import { Invocation } from '@fougere/core/contract';
 import { testApp, driftOf, agrees, explain } from '../src/index.js';
 
@@ -18,7 +18,7 @@ import { testApp, driftOf, agrees, explain } from '../src/index.js';
 const cardOf = async (fixture: string): Promise<IdentityCard> => {
   await using app = await testApp({ root: join(import.meta.dirname, fixture) });
 
-  return await createLocalRunner(app)({ address: 'rpc', op: 'discover' }, Invocation.empty) as IdentityCard;
+  return await createPeerRunner(app)({ address: 'rpc', op: 'discover' }, Invocation.empty) as IdentityCard;
 };
 
 describe('a card against the one it was copied from', () => {

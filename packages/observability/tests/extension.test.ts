@@ -5,7 +5,7 @@
 import { scannedAppOptions } from '@fougere/compiler';
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { createApp, createLocalRunner } from '@fougere/core';
+import { createPeerRunner, createApp, createLocalRunner } from '@fougere/core';
 import type { AppMiddleware, InvocationContext } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { observability, tracing, activeCalls, flushTelemetry, registerFlush } from '../src/index.js';
@@ -25,7 +25,7 @@ describe('observability as an extension', () => {
     await using app = await boot([observability()]);
 
     expect(app.extensions()).toContain('observability');
-    const report = await createLocalRunner(app)({ address: 'rpc', op: 'topology' }, EMPTY) as {
+    const report = await createPeerRunner(app)({ address: 'rpc', op: 'topology' }, EMPTY) as {
       fronds: { frond: string; placement: string }[];
     };
     expect(report.fronds).toEqual([{ frond: 'catalog', placement: 'local', entities: 1, facades: 1 }]);

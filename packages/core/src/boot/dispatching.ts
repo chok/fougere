@@ -18,13 +18,17 @@ import { Dispatcher } from '../dispatch/Dispatcher.js';
 import { LocalRoutePolicy } from '../dispatch/LocalRoutePolicy.js';
 import { OperationRoute } from '../dispatch/OperationRoute.js';
 import { RouteRegistry } from '../dispatch/RouteRegistry.js';
+import { ErrorCode } from '../wire/ErrorCode.js';
+import { FougereError } from '../wire/FougereError.js';
 
 export function serveCoreRpc(
   app: App,
+  routeRegistry: RouteRegistry,
   rowHosts: RowHosts,
   storageFor: (entity: string) => Storage | undefined,
 ): void {
-  app.serveRpc('discover', (_invocation, surface) => identityCardOf(app, surface));
+  routeRegistry.register(new OperationRoute('system', new RouteAddress({ address: RPC_ADDRESS, operation: 'discover' }),
+    (call) => identityCardOf(app, call.address.surface, call.invocation.fromAnotherProcess ? 'process' : 'page')));
   serveRelationReadings(app.serveRpc, rowHosts, storageFor);
 }
 
@@ -96,6 +100,19 @@ export function serveRpcOn(routeRegistry: RouteRegistry): App['serveRpc'] {
       );
     }
 
-    routeRegistry.register(new OperationRoute('system', address, (call) => answer(call.invocation, call.address.surface)));
+    routeRegistry.register(new OperationRoute('system', address, (call) => {
+      if (!call.invocation.fromAnotherProcess) throw spokenBetweenProcesses(op);
+
+      return answer(call.invocation, call.address.surface);
+    }));
   };
+}
+
+function spokenBetweenProcesses(op: string): FougereError {
+  return new FougereError({
+    code: ErrorCode.FORBIDDEN,
+    message: `${RPC_ADDRESS}.${op} is spoken between processes: neither a page nor the app itself sends it.`,
+    address: RPC_ADDRESS,
+    operation: op,
+  });
 }

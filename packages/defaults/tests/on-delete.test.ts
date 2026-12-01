@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { createContainer } from '@fougere/container';
 import { entity, optional, primary, ref, text } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
-import { createApp, createLocalRunner, Repository, frond, migrating, type App, type Storage, type Transport } from '@fougere/core';
+import { createApp, createLocalRunner, createPeerRunner, Repository, frond, migrating, type App, type Storage, type Transport } from '@fougere/core';
 import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
 
 class User extends entity({ id: primary(text()), name: text() }) {}
@@ -121,12 +121,12 @@ async function bench({ together = false, split = false, apart = false }: Placeme
     people = await createApp({
       createContainer, ...counted, fronds: fronds(together), extensions: [migrating(storage.migrate)],
       remotes: { blog: 'http://blog.test' },
-      remoteTransport: (): Transport => (call, invocation) => createLocalRunner(blog!)(call, invocation),
+      remoteTransport: (): Transport => (call, invocation) => createPeerRunner(blog!)(call, invocation),
     } as never);
     blog = await createApp({
       createContainer, ...counted, fronds: fronds(together), extensions: [migrating(storage.migrate)],
       remotes: { people: 'http://people.test' },
-      remoteTransport: (): Transport => (call, invocation) => createLocalRunner(people!)(call, invocation),
+      remoteTransport: (): Transport => (call, invocation) => createPeerRunner(people!)(call, invocation),
     } as never);
   } else {
     people = blog = await createApp({ createContainer, ...counted, fronds: fronds(together), extensions: [migrating(storage.migrate)] } as never);
@@ -262,7 +262,7 @@ describe('a chain cut twice, and code that is not here', () => {
     const talk = frond('talk', { entities: [Comment], handlers: [{ ctor: CommentHandler, repository: Comment }] });
 
     let a: App; let b: App; let c: App;
-    const to = (get: () => App): Transport => (call, invocation) => createLocalRunner(get())(call, invocation);
+    const to = (get: () => App): Transport => (call, invocation) => createPeerRunner(get())(call, invocation);
     /**
      * What a process CARRIES is not what it hosts. `fougere sync` writes a card and no sources,
      * so a process may declare a remote whose entities it has never seen — and then it cannot
