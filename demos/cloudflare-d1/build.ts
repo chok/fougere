@@ -16,15 +16,14 @@ const here = new URL('.', import.meta.url).pathname;
 //    regenerable, which is the test that decides whether an artefact belongs in a tree.
 execFileSync('node', [fileURLToPath(import.meta.resolve('@fougere/cli/bin')), 'build'], { cwd: here, stdio: 'inherit' });
 
-// 2. The bundle. `conditions: ['workerd']` is what makes `#ambient` resolve to the queue
-//    rather than AsyncLocalStorage — one line, and no `node:async_hooks` in the output.
+// 2. The bundle. No condition names the runtime: core asks for `node:async_hooks` and
+//    `node:crypto` when it runs, and a Worker without `nodejs_compat` hands over neither.
 await build({
   entryPoints: [`${here}src/worker.ts`],
   outfile: `${here}dist/worker.mjs`,
   bundle: true,
   format: 'esm',
   platform: 'neutral',
-  conditions: ['workerd'],
   mainFields: ['module', 'main'],
   // Provided BY workerd, so it is external the way `node:` is for a Node bundle. This is
   // not the same category as the check below: `cloudflare:workers` exists on the target,

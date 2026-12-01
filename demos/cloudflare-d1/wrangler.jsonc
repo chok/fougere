@@ -1,8 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "fougere-catalog",
-  // The bundle is built by `pnpm build` — esbuild with `--conditions=workerd`, which is
-  // what picks the queue realization of `#ambient` and the Web door of the transport.
+  // The bundle is built by `pnpm build` — esbuild, naming no runtime: what core realizes is
+  // picked when it runs, by what the Worker hands over.
   "main": "dist/worker.mjs",
   "compatibility_date": "2026-08-01",
   // Deliberately EMPTY. `nodejs_compat` would make this run by shipping a Node shim, and

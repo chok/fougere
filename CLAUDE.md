@@ -1059,10 +1059,13 @@ own contract. A GraphQL TYPE is built from a schema an op returns, once per enti
 **What runs now is carried by ONE context, and each package keeps its own slot in it** — `Ambient`
 (`core/src/boot/ambient-port.ts`), `ambient.slot<T>(name)`: core keeps `operation` and `request`
 (`boot/slots.ts`) and the fact chain, `@fougere/observability` its `span` (`traceContext.ts`), and a
-name answers the same slot each time it is asked. The realization is chosen once, by `#ambient` —
-an `AsyncLocalStorage` on Node; on a Worker, `ambient.worker.ts` picks at RUN time, since
-`nodejs_compat` hands `AsyncLocalStorage` over through `process.getBuiltinModule` and a bundle
-imports no `node:` module. Without the flag a slot holds no value and `degraded` says so, naming
+name answers the same slot each time it is asked. The realization is picked at RUN time, by
+what the runtime hands over (`nodeBuiltin`, `core/src/nodeBuiltin.ts`), and never by a build
+condition: `#ambient` takes `AsyncLocalStorage` where `process.getBuiltinModule` answers it — Node,
+Bun, a Worker with `nodejs_compat` — and the queue elsewhere, a browser included; `#crypto` takes
+`node:crypto` the same way and WebCrypto elsewhere, since Node signs faster through its own
+(~46 µs against ~64 for a sign and a verify, measured 2026-11-30). A `workerd` condition used to
+choose, so a browser build fell to the Node files. Without the flag a slot holds no value and `degraded` says so, naming
 `nodejs_compat` — measured 2026-10-19 in workerd: `nodejs_als` alone hands nothing over, which is
 what the warnings used to advise.
 Core still holds no span: it carries values whose type it never sees. Observability used to keep a

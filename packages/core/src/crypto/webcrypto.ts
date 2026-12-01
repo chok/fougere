@@ -1,4 +1,3 @@
-/** Ed25519 through WebCrypto — what a runtime with no `node:` builtin has. */
 import { bytesOf, derOf } from './encoding.js';
 import type { CryptoPort } from './CryptoPort.js';
 import type { PublicJwk } from './PublicJwk.js';
@@ -24,7 +23,8 @@ const HMAC = { name: 'HMAC', hash: 'SHA-256' } as const;
 const subtle = (): WebSubtle =>
   (globalThis as unknown as { crypto: { subtle: WebSubtle } }).crypto.subtle;
 
-export const crypto: CryptoPort = {
+/** Ed25519 through WebCrypto — what a runtime with no `node:` builtin has. */
+export const webCrypto: CryptoPort = {
   async sha256(data) {
     return new Uint8Array(await subtle().digest('SHA-256', data));
   },
@@ -49,5 +49,3 @@ export const crypto: CryptoPort = {
     return async (data) => new Uint8Array(await subtle().sign(HMAC, key, data));
   },
 };
-
-export type { CryptoPort, PublicJwk, Signer, Verifier };

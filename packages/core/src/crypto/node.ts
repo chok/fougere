@@ -1,11 +1,10 @@
-/** Ed25519 through `node:crypto` — the default realization, and the fast one. */
-import { createHash, createHmac, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
+import type * as NodeCrypto from 'node:crypto';
 import type { CryptoPort } from './CryptoPort.js';
-import type { PublicJwk } from './PublicJwk.js';
 import type { Signer } from './Signer.js';
 import type { Verifier } from './Verifier.js';
 
-export const crypto: CryptoPort = {
+/** Ed25519 through `node:crypto`, the module handed over rather than imported. */
+export const nodeCrypto = ({ createHash, createHmac, createPrivateKey, createPublicKey, sign, verify }: typeof NodeCrypto): CryptoPort => ({
   async sha256(data) {
     return new Uint8Array(createHash('sha256').update(data).digest());
   },
@@ -27,6 +26,4 @@ export const crypto: CryptoPort = {
   async macOf(secret) {
     return async (data) => new Uint8Array(createHmac('sha256', secret).update(data).digest());
   },
-};
-
-export type { CryptoPort, PublicJwk, Signer, Verifier };
+});

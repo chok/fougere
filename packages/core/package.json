@@ -45,14 +45,12 @@
   },
   "imports": {
     "#ambient": {
-      "types": "./src/boot/ambient.als.ts",
-      "workerd": "./dist/boot/ambient.worker.js",
-      "default": "./dist/boot/ambient.als.js"
+      "types": "./src/boot/ambient.ts",
+      "default": "./dist/boot/ambient.js"
     },
     "#crypto": {
-      "types": "./src/crypto/node.ts",
-      "workerd": "./dist/crypto/webcrypto.js",
-      "default": "./dist/crypto/node.js"
+      "types": "./src/crypto/crypto.ts",
+      "default": "./dist/crypto/crypto.js"
     }
   },
   "files": [
