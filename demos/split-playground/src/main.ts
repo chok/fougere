@@ -302,7 +302,11 @@ function onServer(op: string, params: Record<string, string>): Promise<{ currenc
   const id = ++nextCall;
 
   return new Promise((resolve, reject) => {
-    answers.set(id, (data) => { answers.delete(id); data.refused ? reject(new Error(data.refused.message)) : resolve(data.answer); });
+    answers.set(id, (data) => {
+      answers.delete(id);
+      if (data.refused) reject(new Error(data.refused.message));
+      else resolve(data.answer);
+    });
     app.worker.postMessage({ type: 'call', id, address: 'preference', op, params });
   });
 }

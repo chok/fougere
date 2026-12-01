@@ -1,6 +1,6 @@
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { isExtension } from '../descriptor/ExtensionEntry.js';
-import { statesModule, statesPackage, type FrondEntries } from '../config/FrondEntries.js';
+import { statesPackage, type FrondEntries } from '../config/FrondEntries.js';
 import { keyedFrondEntries, namedModules, type NamedModule } from '../config/KeyedFrondEntry.js';
 import { getModuleLoader, type ModuleLoader } from '../loader.js';
 

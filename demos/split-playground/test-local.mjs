@@ -16,9 +16,6 @@ console.log('1er chargement :', await prefs());
 await page.selectOption('#currency', 'USD'); await page.waitForTimeout(300);
 console.log('après choix USD :', await prefs());
 await page.click('#call'); await settle(); console.log('checkout :', (await page.locator('#result').innerText()).split('\n')[0]);
-const times = await page.evaluate(async () => {
-  const t = []; for (let i = 0; i < 3; i++) { const s = performance.now(); document.getElementById('currency').value = i % 2 ? 'EUR' : 'USD'; document.getElementById('currency').dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 50)); t.push(performance.now() - s); } return t;
-});
 await page.selectOption('#currency', 'GBP'); await page.waitForTimeout(300);
 await page.reload(); await settle();
 console.log('après rechargement :', await prefs());

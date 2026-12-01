@@ -6,6 +6,7 @@ createServer(async (req, res) => {
     if (req.url === '/' || req.url === '/index.html') {
       const page = await readFile(here + 'index.html', 'utf8');
       res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${page}</body></html>`);
+
       return;
     }
     const script = await readFile(here + 'out' + req.url);
