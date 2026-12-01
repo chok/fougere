@@ -17,7 +17,7 @@ function topologyOf(app: App): AdminTopology {
 
 /**
  * The admin's server half, extended by the project to say who may read it.
- * Ex: `fronds: { '@fougere/admin/frond': {}, admin: { extends: '@fougere/admin/frond' } }`.
+ * Ex: `fronds: { admin: { extends: '@fougere/admin/frond' } }`.
  */
 export default function adminFrond(): FrondDescriptor {
   return frond('@fougere/admin/frond', {

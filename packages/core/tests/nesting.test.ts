@@ -142,3 +142,20 @@ describe('the declared topology', () => {
     expect(declared.fronds.map((one) => one.frond)).toEqual(['blog', 'cart']);
   });
 });
+
+describe('what a frond tree cannot hold', () => {
+  const named = (name: string, path: string): FrondDescriptor => ({ ...nested[0]!, name, source: { ...nested[0]!.source, path } });
+
+  it('refuses two fronds of one name, naming where each came from', () => {
+    const { refused } = nestingOf(undefined, Fronds.list([named('mail', 'fronds.ts'), named('mail', '@acme/mail')]), undefined);
+
+    expect(codesOf(refused)).toContain('frond-named-twice');
+    expect(refused.find((one) => one.code === 'frond-named-twice')?.message).toContain('fronds.ts and @acme/mail');
+  });
+
+  it('refuses an extends that names no frond, rather than calling it left out', () => {
+    const { refused } = nestingOf({ cart: { extends: 'shpo' } }, Fronds.list([named('cart', 'fronds/cart')]), undefined);
+
+    expect(codesOf(refused)).toEqual(['frond-extends-unknown']);
+  });
+});

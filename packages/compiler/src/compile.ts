@@ -2,7 +2,7 @@
 import { loadTS } from './scan/TypeProgram.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { resolveConventions, statesModule, type ScanResult } from '@fougere/core';
+import { namedModules, resolveConventions, type ScanResult } from '@fougere/core';
 import { ALIASES, configFileIn, frondAliases, loadConfig, MODULES, appOptionsFileIn } from '@fougere/core/node';
 import { emitAppOptions } from './scan/appOptions.js';
 
@@ -21,7 +21,7 @@ export async function compileProject(root: string, scan: ScanResult, out: string
   const sources = new Map<string, string>();
   if (!existsSync(statement)) sources.set(statement, emitAppOptions(scan, { outFile: statement }));
 
-  const keys = Object.keys(config.fronds ?? {}).filter(statesModule);
+  const keys = namedModules(config.fronds).map((module) => module.key);
   const local = keys.filter((key) => key.startsWith('.')).map((key) => resolve(root, key));
   const pending = [configFileIn(root), statement, ...local].filter((path): path is string => path !== undefined);
   const reached = new Set<string>();

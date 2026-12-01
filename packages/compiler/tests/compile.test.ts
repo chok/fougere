@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { compileProject, scanProject } from '../src/index.js';
@@ -33,6 +33,22 @@ describe('the project as JavaScript', () => {
 
       expect(JSON.parse(readFileSync(join(out, 'aliases.json'), 'utf8'))).toEqual({ '@shop/orders': 'domains/orders' });
     } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it('imports a package a frond extends, though no key of fronds: writes it', async () => {
+    const project = mkdtempSync(join(tmpdir(), 'fougere-extends-'));
+    const out = mkdtempSync(join(tmpdir(), 'fougere-compiled-'));
+    try {
+      mkdirSync(join(project, 'fronds'));
+      writeFileSync(join(project, 'fougere.config.ts'), "export default { fronds: { mine: { extends: '@acme/mail' } } };\n");
+      writeFileSync(join(project, 'fronds.ts'), 'export default [];\n');
+      await compileProject(project, await scanProject(project), out);
+
+      expect(readFileSync(join(out, 'modules.js'), 'utf8')).toContain('"@acme/mail": () => import("@acme/mail")');
+    } finally {
+      rmSync(project, { recursive: true, force: true });
       rmSync(out, { recursive: true, force: true });
     }
   });

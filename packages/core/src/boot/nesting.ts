@@ -44,6 +44,19 @@ export function nestingOf(
 ): { under: Map<string, string>; refused: Diagnostic[] } {
   const refused: Diagnostic[] = [];
   const under = new Map<string, string>();
+  for (const name of new Set(fronds.map((frond) => frond.name))) {
+    const named = fronds.filter((frond) => frond.name === name);
+    if (named.length < 2) continue;
+    refused.push({
+      severity: 'blocking',
+      code: 'frond-named-twice',
+      filePath: named[1]!.source.path,
+      frond: name,
+      subject: name,
+      message: `Two fronds are named '${name}', from ${named.map((frond) => frond.source.path).join(' and ')}. `
+        + 'A package extended by a frond is imported for it: list it once, in fronds.ts or in fougere.config.ts.',
+    });
+  }
   if (entries === undefined) return { under, refused };
 
   const statements = keyedFrondEntries(entries);
@@ -111,12 +124,12 @@ export function nestingOf(
     if (statement.extends !== undefined && !here.has(statement.extends)) {
       refused.push({
         severity: 'blocking',
-        code: 'frond-family-split',
+        code: 'frond-extends-unknown',
         filePath: frond.source.path,
         frond: frond.name,
         subject: statement.path,
-        message: `The frond '${statement.key}' extends '${statement.extends}', which this process leaves out. `
-          + `Run the two in the same process, or remove extends: '${statement.extends}'.`,
+        message: `The frond '${statement.key}' extends '${statement.extends}', and no frond is named so. `
+          + `This project has: ${[...here.keys()].map((one) => `'${one}'`).join(', ')}.`,
       });
       continue;
     }

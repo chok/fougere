@@ -268,7 +268,7 @@ export function FougereTopology({ endpoint = CALL_ENDPOINT, fetcher = browserFet
               )}
             </Typography>
             <Typography component="pre" variant="caption" sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'action.hover', overflowX: 'auto' }}>
-              {"fronds: {\n  '@fougere/admin/frond': {},\n  admin: { extends: '@fougere/admin/frond' },\n}"}
+              {"fronds: {\n  admin: { extends: '@fougere/admin/frond' },\n}"}
             </Typography>
           </CardContent>
         </Card>

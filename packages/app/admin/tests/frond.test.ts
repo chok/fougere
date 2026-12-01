@@ -14,7 +14,7 @@ class StaffOnly extends AdminAccess {
 const KEY = '@fougere/admin/frond';
 const booted = () => createApp({
   fronds: [adminFrond(), frond('admin', { providers: [StaffOnly] })],
-  under: { [KEY]: {}, admin: { extends: KEY } },
+  under: { admin: { extends: KEY } },
   extensions: [{ name: 'auth', state: { role: text() } }],
 });
 const asking = (role: string) => ({ ...Invocation.empty, state: { role } });

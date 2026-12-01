@@ -1,4 +1,4 @@
-import { statesModule, type FrondAttributes, type FrondEntry, type FrondEntries } from './FrondEntries.js';
+import { statesModule, statesPackage, type FrondAttributes, type FrondEntry, type FrondEntries } from './FrondEntries.js';
 import { isFrondDescriptor, type FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 
 /** One entry of the config, read whole. */
@@ -59,6 +59,11 @@ export function keyedFrondEntries(fronds: FrondEntries | undefined): KeyedFrondE
 
     const attributes = attributesOf(value, key);
     const above = attributes.extends;
+    if (!statesModule(key) && attributes.options !== undefined) {
+      const module = above !== undefined && statesModule(above) ? `'${above}'` : 'the module it names';
+      throw new Error(`fougere.config.ts: the entry '${key}' carries options, which a module takes, not a frond. `
+        + `Write them on ${module}: '${above ?? '<module>'}': { options: '${attributes.options}' }.`);
+    }
     const carries = statesModule(key) ? attributes.options : undefined;
 
     return {
@@ -74,4 +79,35 @@ export function keyedFrondEntries(fronds: FrondEntries | undefined): KeyedFrondE
   const all = entries.map(read).filter(stands);
 
   return [...all.filter((one) => one.extends === undefined), ...all.filter((one) => one.extends !== undefined)];
+}
+
+/** A module the host imports for the config, and the entry that named it. */
+export interface NamedModule {
+  key: string;
+  /** The entry that named it — its own key, or a frond that extends it. */
+  path: string;
+  value?: string;
+}
+
+/**
+ * The modules a host imports for the config, each once: every module key, and every package an `extends` names.
+ * Ex: `admin: { extends: '@fougere/admin/frond' }` imports '@fougere/admin/frond' with no entry of its own.
+ */
+export function namedModules(fronds: FrondEntries | undefined): NamedModule[] {
+  const entries = keyedFrondEntries(fronds);
+  const written: NamedModule[] = entries
+    .filter((entry) => entry.descriptor === undefined && statesModule(entry.key))
+    .map((entry) => ({ key: entry.key, path: entry.path, ...(entry.value !== undefined ? { value: entry.value } : {}) }));
+  const named = new Map(written.map((module) => [module.key, module]));
+
+  for (const entry of entries) {
+    if (entry.extends === undefined || !statesModule(entry.extends)) continue;
+    if (!statesPackage(entry.extends)) {
+      throw new Error(`fougere.config.ts: the entry '${entry.key}' extends '${entry.extends}', a file. `
+        + 'extends names a frond of the project or an installed package.');
+    }
+    if (!named.has(entry.extends)) named.set(entry.extends, { key: entry.extends, path: entry.key });
+  }
+
+  return [...named.values()];
 }

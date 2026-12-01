@@ -12,7 +12,7 @@ import {
 } from '@nuxt/kit';
 import type { Nuxt } from '@nuxt/schema';
 import { Fronds, Protocols, Topology, WITHOUT_GLOBAL_INSTALL, orderSeeds, type ScanResult } from '@fougere/core';
-import { frondPackage, resolveConventions, keyedFrondEntries, statesModule, type Conventions } from '@fougere/core';
+import { frondPackage, resolveConventions, namedModules, type Conventions } from '@fougere/core';
 import { emitFacade, emitNames, frondAliases, frondNamesOf, NAMES, REMOTES, appOptionsFileIn, appOptionsIn, setModuleLoader, loadNearestConfig, configFileNear, projectRootOf, appNameOf, refuseUnknownApps } from '@fougere/core/node';
 import { declaresStorage } from '@fougere/defaults';
 import type { SeedEntry, FougereConfig } from '@fougere/core';
@@ -260,7 +260,7 @@ export function generateBootPlugin(
 
   const appArg = app === undefined ? '' : `, app: ${JSON.stringify(app)}`;
 
-  const moduleKeys = keyedFrondEntries(config.fronds).map((entry) => entry.key).filter(statesModule);
+  const moduleKeys = namedModules(config.fronds).map((module) => module.key);
   if (moduleKeys.length > 0) {
     lines.push(`import { getModuleLoader, setModuleLoader } from '@fougere/core/node';`);
     moduleKeys.forEach((key, i) => {

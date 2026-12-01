@@ -740,10 +740,15 @@ about the right to CALL: two fronds still reach each other through a façade or 
 `verify()` exempts an ancestor and no one else. A frond a family inherits from serves nothing itself,
 may not be placed at an address (`frond-parent-remote`), and may not declare rows
 (`frond-parent-entities`) — with no façade nothing can call it, so nothing can move it, and it stands
-in every process holding one of its children. A frond a PACKAGE brings is named by its key
-(`statesPackage`, `project/ConfigModules.ts`), so `mail: { extends: '@acme/mail' }` extends it; two
-children of one package refuse (`frond-key-taken`) until each answers under its own name. Pinned by
-`core/tests/extends-package.test.ts`. An entry is an object, never a string — `{ extends }` for a frond, `{ options }` for a
+in every process holding one of its children. A frond a PACKAGE brings is named by the package
+(`statesPackage`, `project/ConfigModules.ts`), and `mail: { extends: '@acme/mail' }` alone imports it:
+`namedModules` (`config/KeyedFrondEntry.ts`) lists every module key and every package an `extends`
+names, each once, and the three importers read it — `configModules`, Nuxt's `generateBootPlugin` and
+`compileProject` — since one of them left out is a package Nuxt or `fougere build` never imports.
+Options stay on the package's own entry; on a frond they refuse. Two children of one package refuse
+(`frond-key-taken`) until each answers under its own name, a package listed in `fronds.ts` and imported
+again refuses (`frond-named-twice`), and an `extends` naming nothing says so (`frond-extends-unknown`).
+Pinned by `core/tests/extends-package.test.ts` and `core/tests/stated-modules.test.ts`. An entry is an object, never a string — `{ extends }` for a frond, `{ options }` for a
 module key — and `keyedFrondEntries` refuses a string, naming where an address is written now. A module key is imported by the HOST, never
 by core, and where it lands is read off its form — `up`/`down` means an extension. Pinned by
 `core/tests/{fronds-stated,nesting,stated-modules}.test.ts`.

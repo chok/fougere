@@ -57,3 +57,45 @@ describe('configModules', () => {
     await expect(configModules({ login: frond('auth') })).rejects.toThrow("Rename the entry 'auth'");
   });
 });
+
+describe('a package named only by extends', () => {
+  const imported: string[] = [];
+  beforeEach(() => {
+    imported.length = 0;
+    setModuleLoader(async (id: string) => {
+      imported.push(id);
+      if (id === '@acme/absent') throw Object.assign(new Error(`Cannot find package '${id}'`), { code: 'ERR_MODULE_NOT_FOUND' });
+
+      return modules[id] ?? {};
+    });
+  });
+
+  it('is imported for the frond that extends it, once for two of them', async () => {
+    const { fronds } = await configModules({ mine: { extends: '@acme/audit' }, theirs: { extends: '@acme/audit' } });
+
+    expect(imported).toEqual(['@acme/audit']);
+    expect(fronds.map((one) => one.name)).toEqual(['@acme/audit']);
+  });
+
+  it('keeps the options of the entry that writes the package out', async () => {
+    const { fronds } = await configModules({ '@acme/audit': { options: './lines.jsonl' }, mine: { extends: '@acme/audit' } });
+
+    expect(imported).toEqual(['@acme/audit']);
+    expect(fronds).toEqual([{ name: '@acme/audit', path: './lines.jsonl', handlers: [] }]);
+  });
+
+  it('refuses options on a frond, naming the module they belong to', async () => {
+    await expect(configModules({ mine: { extends: '@acme/audit', options: 'x' } }))
+      .rejects.toThrow("Write them on '@acme/audit': '@acme/audit': { options: 'x' }.");
+  });
+
+  it('refuses a package this project cannot import, naming the entry that extends it', async () => {
+    await expect(configModules({ mine: { extends: '@acme/absent' } }))
+      .rejects.toThrow("the entry 'mine' extends '@acme/absent', which this project cannot import");
+  });
+
+  it('refuses a file named by extends', async () => {
+    await expect(configModules({ mine: { extends: './fronds/local.ts' } }))
+      .rejects.toThrow("extends './fronds/local.ts', a file");
+  });
+});
