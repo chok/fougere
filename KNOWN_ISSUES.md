@@ -209,13 +209,6 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 - **A process listens on the port of its `url`** — `ServeCommand.portOf`. The `url` is where the others
   REACH it, which behind a proxy, in a container or through `binding://` is not where it listens; `--port`
   is the way out today. Stated 2026-11-25.
-- **A bundle that renames classes breaks every name Fougère reads** — `frond()` derives a handler's
-  address from `ctor.name` (`frond/FrondDeclaration.ts`), an entity's name from its class, a port's key
-  from the prototype chain (`basesOf`), while a dependency is a name the scan wrote as text. Minified
-  without `keepNames`, `cart.checkout` was not found and the call failed on `Cannot read properties of
-  undefined (reading 'dispatch')` rather than a refusal at boot. Nitro, Vite and Next keep class names;
-  a bundle of fronds for the browser must too (esbuild `keepNames`, terser `keep_classnames`). Measured
-  2026-11-30 on `demos/split-playground`.
 - **A frond runs in one process of `processes:`**, so the same frond cannot be deployed
   twice. A name is a frond, a type, while a deployment has instances. Not implemented.
 - **A `list` the handler writes itself carries no `total` in the admin** — `@fougere/admin`. An array has
