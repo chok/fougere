@@ -21,11 +21,12 @@
  * resolver. `DOOR_HOSTS` and `DOOR_MANAGERS` narrow the matrix (`nuxt,react`, `npm,bun`).
  */
 import { execFileSync, spawn, type ChildProcess, type ExecFileSyncOptions } from 'node:child_process';
-import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { CHECKED } from '../packages/cli/src/composer/Offered.ts';
 import { PackageManager } from '../packages/cli/src/scaffold/PackageManager.ts';
+import { fromTarballs, packAll } from './tarballs.ts';
 
 const ROOT = process.cwd();
 const PORT = process.env.DOOR_PORT ?? '3210';
@@ -64,55 +65,6 @@ const devOf: Record<PackageManager['name'], string[]> = {
   pnpm: ['pnpm', 'dev', '--port', PORT],
   bun: ['bun', 'run', 'dev', '--port', PORT],
   yarn: ['yarn', 'dev', '--port', PORT],
-};
-
-/**
- * Every `@fougere/*` the project names, pointed at this commit's tarball — directly, and as an override
- * for the packages that name each other. npm refuses an override that disagrees with a direct dependency,
- * so both say the same `file:`.
- */
-function fromTarballs(app: string, manager: PackageManager, tarball: Record<string, string>): void {
-  const manifests = [path.join(app, 'package.json'), ...readdirSync(path.join(app, 'apps')).map((dir) => path.join(app, 'apps', dir, 'package.json'))];
-  for (const file of manifests.filter((candidate) => existsSync(candidate))) {
-    const pkg = JSON.parse(readFileSync(file, 'utf8')) as Record<string, Record<string, string> | undefined>;
-    for (const list of ['dependencies', 'devDependencies'] as const) {
-      for (const name of Object.keys(pkg[list] ?? {})) if (tarball[name]) pkg[list]![name] = `file:${tarball[name]}`;
-    }
-    writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
-  }
-
-  const specs = Object.fromEntries(Object.entries(tarball).map(([name, file]) => [name, `file:${file}`]));
-  if (manager.name === 'pnpm') {
-    // pnpm 11 stopped reading `overrides` from package.json: they belong in the workspace file.
-    const lines = Object.entries(specs).map(([name, spec]) => `  '${name}': ${spec}`).join('\n');
-    appendFileSync(path.join(app, 'pnpm-workspace.yaml'), `\noverrides:\n${lines}\n`);
-
-    return;
-  }
-  const root = path.join(app, 'package.json');
-  const pkg = JSON.parse(readFileSync(root, 'utf8')) as Record<string, unknown>;
-  pkg[manager.name === 'yarn' ? 'resolutions' : 'overrides'] = specs;
-  writeFileSync(root, JSON.stringify(pkg, null, 2) + '\n');
-}
-
-/** A package this repo publishes, and where it sits. */
-interface Publishable {
-  name: string;
-  dir: string;
-}
-
-/** A package is packed when it publishes — the derivation `publish-check` also makes. */
-const publishable = (dir: string, found: Publishable[] = []): Publishable[] => {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === 'node_modules' || e.name.startsWith('.') || e.name === 'templates' || e.name === 'tests') continue;
-    if (e.isDirectory()) publishable(path.join(dir, e.name), found);
-    else if (e.name === 'package.json') {
-      const pkg = JSON.parse(readFileSync(path.join(dir, e.name), 'utf8'));
-      if (pkg.name && pkg.private !== true) found.push({ name: pkg.name, dir });
-    }
-  }
-
-  return found;
 };
 
 let launcher: ReturnType<typeof zipped> | undefined;
@@ -257,12 +209,7 @@ async function open(host: string, name: PackageManager['name'], tarball: Record<
 }
 
 try {
-  const pkgs = publishable(path.join(ROOT, 'packages'));
-  console.log(`packing ${pkgs.length} packages`);
-  const tarball: Record<string, string> = {};
-  for (const { name, dir } of pkgs) {
-    tarball[name] = run('pnpm', ['pack', '--pack-destination', store], { cwd: dir }).trim().split('\n').at(-1)!;
-  }
+  const tarball = packAll(ROOT, store);
   for (const host of hosts) for (const name of managers) await open(host, name, tarball);
 } finally {
   rmSync(work, { recursive: true, force: true });

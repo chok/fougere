@@ -54,5 +54,5 @@
       "path": "/docs/adopt/an-app"
     }
   ],
-  "install": "npm create nuxt@latest apps/nuxt -- --template minimal"
+  "install": "npm create nuxt@latest apps/nuxt -- --template minimal --no-gitInit --no-install --no-modules --packageManager npm"
 }

@@ -30,6 +30,7 @@
     "command": "ID=$(curl -s localhost:4100/api/blog/posts -H 'content-type: application/json' -d '{\"title\":\"Hi\"}' | jq -r .id)\ncurl -X POST localhost:4100/api/blog/posts/$ID/publish",
     "output": "200  {\"id\":\"…\",\"title\":\"Hi\",\"status\":\"published\"}",
     "notice": "The line comes from `ConsoleMailer`: `PostHandler` asked for a `Mailer` and was handed the one class that extends it.",
+    "contains": "\"status\":\"published\"",
     "request": {
       "method": "POST",
       "path": "/api/blog/posts/:id/publish"

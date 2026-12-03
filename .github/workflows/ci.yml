@@ -161,6 +161,22 @@ jobs:
           DOOR_HOSTS: ${{ matrix.host }}
           DOOR_MANAGERS: ${{ matrix.manager }}
 
+  # `demos/tutorial/tests` checks what each step claims; this runs what the page prints, as a
+  # reader types it, on a project installed from this commit's tarballs outside the workspace.
+  tutorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm tutorial:check
+
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10

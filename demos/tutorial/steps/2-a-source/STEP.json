@@ -15,7 +15,8 @@
   "try": {
     "command": "npx fougere migrate --latest --apply",
     "output": "◇  create posts\n◆  1 change(s) applied.",
-    "notice": "The table `posts` now exists: the posts outlive a restart of the server."
+    "notice": "The table `posts` now exists: the posts outlive a restart of the server.",
+    "contains": "1 change(s) applied"
   },
   "links": [
     {

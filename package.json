@@ -16,6 +16,7 @@
     "knip": "knip",
     "publish:check": "node tools/publish-check.ts",
     "door:check": "node tools/door-check.ts",
+    "tutorial:check": "node tools/tutorial-check.ts",
     "import:check": "node tools/import-check.ts",
     "concept:check": "node tools/concept-check.ts",
     "story:check": "node tools/story-check.ts",
