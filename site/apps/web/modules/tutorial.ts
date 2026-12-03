@@ -1,3 +1,4 @@
+import { watch } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { PackageManager } from '@fougere/cli/package-manager';
@@ -14,8 +15,8 @@ import { saidBy } from './managers';
 
 interface Step {
   name: string; title: string; concept: string; lede: string;
-  todo?: { files: string[]; do: string; why: string }[];
-  try?: { command: string; output: string };
+  todo?: { files: string[]; do: string; doWith?: Record<string, string>; why: string }[];
+  try?: { command: string; output: string; notice?: string; log?: string };
   install?: string;
   start?: string;
   links: { title: string; path: string }[];
@@ -113,7 +114,7 @@ const rank = (path: string) => {
 };
 const byReading = (one: string, other: string) => rank(one) - rank(other) || one.localeCompare(other);
 
-function pageOf(index: number, slug: string, step: Step, files: Map<string, string>, previous: Map<string, string>, empty: string[]) {
+function pageOf(index: number, slug: string, step: Step, files: Map<string, string>, previous: Map<string, string>, empty: string[], server: string | undefined) {
   const gone = [...previous.keys()].filter((path) => !files.has(path));
   const stateOf = (path: string) => {
     if (index === 0) return 'new';
@@ -147,7 +148,7 @@ function pageOf(index: number, slug: string, step: Step, files: Map<string, stri
     heading: step.title,
     files: [...[...files.keys()].sort(byReading).map((path) => ({ path, state: stateOf(path) })), ...empty.map((path) => ({ path, state: '' }))],
     code,
-    ...(step.try ? { tryIt: { command: step.try.command, said: saidIn(step.try.command), output: step.try.output } } : {}),
+    ...(step.try ? { tryIt: { command: step.try.command, said: saidIn(step.try.command), output: step.try.output, ...(step.try.notice ? { notice: step.try.notice } : {}), ...(step.try.log && server ? { log: step.try.log, printedBy: saidIn(server) } : {}) } } : {}),
     ...(install ? { install: saidIn(install) } : {}),
     ...(step.start ? { start: saidIn(step.start) } : {}),
     links: step.links,
@@ -160,10 +161,14 @@ function pageOf(index: number, slug: string, step: Step, files: Map<string, stri
 
 /** The command of "try it" in each package manager's words, one gesture of a `&&` chain at a time. */
 function saidIn(command: string): Record<string, string> {
-  const [, line = '', comment = ''] = command.match(/^(.*?)(\s+#.*)?$/) ?? [];
-  const say = (manager: PackageManager) => line.split(' && ').map((part) => saidBy(part.trim(), manager)[0]).join(' && ');
+  const sayLine = (manager: PackageManager, text: string) => {
+    const [, line = '', comment = ''] = text.match(/^(.*?)(\s+#.*)?$/) ?? [];
 
-  return Object.fromEntries(PackageManager.names.map((name) => [name, say(new PackageManager(name)) + comment]));
+    return line.split(' && ').map((part) => saidBy(part.trim(), manager)[0]).join(' && ') + comment;
+  };
+  const say = (manager: PackageManager) => command.split('\n').map((text) => sayLine(manager, text)).join('\n');
+
+  return Object.fromEntries(PackageManager.names.map((name) => [name, say(new PackageManager(name))]));
 }
 
 export default defineNuxtModule({
@@ -176,23 +181,38 @@ export default defineNuxtModule({
 
     const project = async () => {
       const names = (await readdir(steps)).filter((name) => !name.startsWith('.')).sort();
-      await rm(pages, { recursive: true, force: true });
-      await mkdir(pages, { recursive: true });
+      const written = new Map<string, string>();
       let previous = new Map<string, string>();
+      let server: string | undefined;
       for (const [index, name] of names.entries()) {
         const root = join(steps, name);
         const step = JSON.parse(await readFile(join(root, 'STEP.json'), 'utf8')) as Step;
+        const unknown = (step.todo ?? []).flatMap((task) => Object.keys(task.doWith ?? {})).filter((key) => !(PackageManager.names as readonly string[]).includes(key));
+        if (unknown.length) throw new Error(`${name}/STEP.json: doWith names ${unknown.join(', ')}, not a package manager (${PackageManager.names.join(', ')})`);
         const files = await filesOf(root, version);
-        await writeFile(join(pages, `${name}.md`), pageOf(index, name, step, files, previous, await emptyFoldersOf(root, files)));
+        server = step.start ?? server;
+        written.set(`${name}.md`, pageOf(index, name, step, files, previous, await emptyFoldersOf(root, files), server));
         previous = files;
       }
+
+      await rm(pages, { recursive: true, force: true });
+      await mkdir(pages, { recursive: true });
+      for (const [file, page] of written) await writeFile(join(pages, file), page);
 
       return names.length;
     };
 
     console.info(`[tutorial] ${await project()} steps projected into content/tutorial`);
-    nuxt.hook('builder:watch', async (_event, path) => {
-      if (path.includes('demos/tutorial/')) await project();
+    if (!nuxt.options.dev) return;
+
+    let projecting = Promise.resolve(0);
+    const watcher = watch(steps, { recursive: true }, () => {
+      projecting = projecting.then(project).catch((error: Error) => {
+        console.error(`[tutorial] ${error.message}`);
+
+        return 0;
+      });
     });
+    nuxt.hook('close', () => watcher.close());
   },
 });

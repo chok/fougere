@@ -17,7 +17,7 @@ const names = readdirSync(STEPS).filter((name) => !name.startsWith('.')).sort();
 
 interface Step {
   try?: { request?: { method: string; path: string; body?: unknown; twice?: boolean }; status?: number; contains?: string; log?: string };
-  todo?: { files: string[]; do: string; why: string }[];
+  todo?: { files: string[]; do: string; doWith?: Record<string, string>; why: string }[];
 }
 
 const stepOf = (name: string): Step => JSON.parse(readFileSync(join(STEPS, name, 'STEP.json'), 'utf8'));
@@ -82,7 +82,9 @@ describe.each(names)('step %s', (name) => {
 
   it.runIf(step.try?.request !== undefined)('answers "try it" as the page prints it', async () => {
     const logged: string[] = [];
-    vi.spyOn(console, 'log').mockImplementation((...args) => { logged.push(args.join(' ')); });
+    for (const method of ['log', 'info'] as const) {
+      vi.spyOn(console, method).mockImplementation((...args) => { logged.push(args.join(' ')); });
+    }
     const app = await testApp({ root: join(STEPS, name) });
     const request = step.try!.request!;
     let path = request.path;
@@ -95,7 +97,9 @@ describe.each(names)('step %s', (name) => {
 
     expect(answered.status).toBe(step.try!.status);
     if (step.try!.contains) expect(answered.text).toContain(step.try!.contains);
-    if (step.try!.log) expect(logged).toContain(step.try!.log);
+    for (const line of step.try!.log?.split('\n') ?? []) {
+      expect(logged.some((written) => written.endsWith(line)), line).toBe(true);
+    }
     await app.dispose();
   });
 });

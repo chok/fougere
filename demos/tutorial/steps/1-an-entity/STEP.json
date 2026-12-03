@@ -28,8 +28,9 @@
   ],
   "start": "npx fougere dev",
   "try": {
-    "command": "curl -X POST localhost:4100/api/blog/posts -d '{\"title\":\"\"}'",
+    "command": "curl -X POST localhost:4100/api/blog/posts -H 'content-type: application/json' -d '{\"title\":\"\"}'",
     "output": "422  VALIDATION_FAILED  title: String is too short (0 < 1).",
+    "notice": "The refusal comes from the entity alone: it says a title is required, and no code of yours ran.",
     "request": {
       "method": "POST",
       "path": "/api/blog/posts",

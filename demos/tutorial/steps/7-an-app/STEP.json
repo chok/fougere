@@ -9,6 +9,9 @@
         "package.json"
       ],
       "do": "In the root `package.json`, add `\"workspaces\": [\"apps/*\"]`.",
+      "doWith": {
+        "pnpm": "In `pnpm-workspace.yaml`, add `packages: ['apps/*']`."
+      },
       "why": "The project and the app then install one copy of each Fougere package, which both share."
     },
     {
@@ -34,7 +37,7 @@
     }
   ],
   "try": {
-    "command": "cd apps/nuxt && npm run dev   # then open localhost:3000/posts",
+    "command": "cd apps/nuxt && npm install @fougere/nuxt && npm run dev   # then open localhost:3000/posts\n# then stop the npx fougere dev of step 1 with Ctrl+C: Nuxt runs the fronds itself now",
     "output": "a form with one field, title — and the posts, each with Publish"
   },
   "links": [
@@ -51,5 +54,5 @@
       "path": "/docs/adopt/an-app"
     }
   ],
-  "install": "npm create nuxt@latest apps/nuxt && cd apps/nuxt && npm install @fougere/nuxt"
+  "install": "npm create nuxt@latest apps/nuxt -- --template minimal"
 }

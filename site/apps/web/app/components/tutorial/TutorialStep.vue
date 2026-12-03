@@ -5,13 +5,13 @@ import { PackageManager } from '@fougere/cli/package-manager';
  * One step of the tutorial: the project in an editor, the tasks that change it right under, then the commands that run it.
  */
 interface Line { text: string; added: boolean }
-interface Task { files: string[]; do: string; why: string }
+interface Task { files: string[]; do: string; doWith?: Record<string, string>; why: string }
 interface Step {
   step: number; name: string; heading: string; lede: string;
   todo: Task[];
   files: { path: string; state: string }[];
   code: { path: string; state: string; lines: Line[] }[];
-  tryIt?: { command: string; said: Record<string, string>; output: string };
+  tryIt?: { command: string; said: Record<string, string>; output: string; notice?: string; log?: string; printedBy?: Record<string, string> };
   install?: Record<string, string>;
   start?: Record<string, string>;
   links: { title: string; path: string }[];
@@ -76,7 +76,6 @@ watch(current, (at) => {
   const file = props.step.todo[at]?.files[0];
   if (file) open(file);
 });
-const show = (at: number) => { chosen.value = at; };
 function tick(at: number) {
   const next = new Set(done.value);
   if (!next.delete(keyOf(at))) next.add(keyOf(at));
@@ -250,7 +249,7 @@ onBeforeUnmount(() => removeEventListener('keydown', onKey));
       </div>
 
       <ol v-if="step.todo.length" class="tasks">
-        <li v-for="(task, at) in step.todo" :key="at" class="task" :class="{ current: at === current, done: isDone(at) }" @click="show(at)">
+        <li v-for="(task, at) in step.todo" :key="at" class="task" :class="{ current: at === current, done: isDone(at) }" @click="tick(at)">
           <div class="where">
             <label class="box" @click.stop>
               <input type="checkbox" :checked="isDone(at)" aria-label="Done" @change="tick(at)">
@@ -260,7 +259,7 @@ onBeforeUnmount(() => removeEventListener('keydown', onKey));
           </div>
           <p class="say">
             <span>
-              <span class="do" v-html="inline(task.do)" />
+              <span class="do" v-html="inline(task.doWith?.[manager] ?? task.do)" />
               <span class="why" :class="{ open: pinned === at }" @mouseenter="place" @focusin="place">
                 <button type="button" class="q" aria-label="Why" @click.stop="(event) => { pinned = pinned === at ? null : at; place(event); }">?</button>
                 <span class="tip" role="tooltip" @click.stop v-html="inline(task.why)" />
@@ -295,9 +294,12 @@ onBeforeUnmount(() => removeEventListener('keydown', onKey));
           <span v-else class="label">Terminal</span>
           <button type="button" class="copy" @click="copy('try', said!)">{{ copied === 'try' ? 'Copied' : 'Copy' }}</button>
         </div>
-        <pre><span class="prompt">$ </span>{{ said }}
-<span class="out">{{ step.tryIt.output }}</span></pre>
+        <pre><template v-for="(line, at) in said!.split('\n')" :key="at"><span class="prompt">$ </span>{{ line }}
+</template><span class="out">{{ step.tryIt.output }}</span><template v-if="step.tryIt.log">
+<span class="note"># in the terminal running {{ step.tryIt.printedBy?.[manager] }}</span>
+<span class="out">{{ step.tryIt.log }}</span></template></pre>
       </div>
+      <p v-if="step.tryIt.notice" class="notice" v-html="inline(step.tryIt.notice)" />
     </section>
 
     <nav class="after" :class="{ two: !previous }" aria-label="Continue">
@@ -422,6 +424,8 @@ onBeforeUnmount(() => removeEventListener('keydown', onKey));
 .term pre { margin: 0; padding: 16px 20px 18px; font: 13px/22px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .prompt { color: var(--code-number); user-select: none; }
 .out { color: var(--code-muted); }
+pre .note { color: var(--code-muted); font-style: italic; }
+.notice { margin: 12px 0 0; color: var(--ui-text-muted); }
 
 .after { display: grid; grid-template-columns: 1fr 1.4fr 1fr; margin: 56px 0 32px; border-top: 1px solid var(--ui-border); border-bottom: 1px solid var(--ui-border); }
 .after.two { grid-template-columns: 1.4fr 1fr; }

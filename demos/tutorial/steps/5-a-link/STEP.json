@@ -13,14 +13,15 @@
     }
   ],
   "try": {
-    "command": "curl -X POST localhost:4100/api/blog/posts/$ID/publish",
-    "output": "INF [app:blog:AuditMailer] (blog:PostHandler.publish) sending Published: Hi\nmail: Published: Hi",
+    "command": "ID=$(curl -s localhost:4100/api/blog/posts -H 'content-type: application/json' -d '{\"title\":\"Hi\"}' | jq -r .id)\ncurl -X POST localhost:4100/api/blog/posts/$ID/publish",
+    "output": "200  {\"id\":\"…\",\"title\":\"Hi\",\"status\":\"published\"}",
+    "notice": "`AuditMailer` writes its line, then hands the mail to `ConsoleMailer`: `PostHandler` did not change.",
     "request": {
       "method": "POST",
       "path": "/api/blog/posts/:id/publish"
     },
     "status": 200,
-    "log": "mail: Published: Hi"
+    "log": "INF [app:blog:AuditMailer] (blog:PostHandler.publish) sending Published: Hi\nmail: Published: Hi"
   },
   "links": [
     {

@@ -20,8 +20,9 @@
     }
   ],
   "try": {
-    "command": "curl -X POST localhost:4100/api/blog/posts/$ID/publish   # twice",
+    "command": "ID=$(curl -s localhost:4100/api/blog/posts -H 'content-type: application/json' -d '{\"title\":\"Hi\"}' | jq -r .id)\ncurl -X POST localhost:4100/api/blog/posts/$ID/publish\ncurl -X POST localhost:4100/api/blog/posts/$ID/publish",
     "output": "409  CONFLICT  Already published",
+    "notice": "The first call publishes the post, the second is refused: the `409` is the refusal written in `publish`.",
     "request": {
       "method": "POST",
       "path": "/api/blog/posts/:id/publish",
