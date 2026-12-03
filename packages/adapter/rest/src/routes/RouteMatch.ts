@@ -29,13 +29,23 @@ export function tableOf(app: App): Matchable[] {
   return table;
 }
 
+/** The segments of a request path, an empty one kept where it stands: `/posts//publish` is not `/posts/publish`. */
+export function segmentsOf(path: string): string[] {
+  const segments = path.split('/').slice(1);
+
+  return segments.at(-1) === '' ? segments.slice(0, -1) : segments;
+}
+
 function paramsOf(row: Matchable, segments: string[]): Record<string, string> | null {
   if (row.segments.length !== segments.length) return null;
 
   const params: Record<string, string> = {};
   for (let i = 0; i < segments.length; i++) {
     const pattern = row.segments[i]!;
-    if (pattern.startsWith(':')) params[pattern.slice(1)] = decodeURIComponent(segments[i]!);
+    if (pattern.startsWith(':')) {
+      if (segments[i] === '') return null;
+      params[pattern.slice(1)] = decodeURIComponent(segments[i]!);
+    }
     else if (pattern !== segments[i]) return null;
   }
 

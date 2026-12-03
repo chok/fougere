@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { matchRoute, tableOf, type Matchable } from '../src/routes/RouteMatch.js';
+import { matchRoute, segmentsOf, tableOf, type Matchable } from '../src/routes/RouteMatch.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
 class Secret extends entity({ id: primary(), token: text() }) {}
@@ -57,7 +57,6 @@ function appOf(options: { exposed?: boolean; overrides?: Record<string, { kind?:
 }
 
 const table = tableOf(appOf());
-const segmentsOf = (path: string) => path.split('/').filter(Boolean);
 const match = (method: string, path: string) => matchRoute(table, method, segmentsOf(`/api/${path}`));
 
 describe('the verb decides, not the operation name', () => {
@@ -97,6 +96,11 @@ describe('the verb decides, not the operation name', () => {
 });
 
 describe('what the table does not serve', () => {
+  it('reads an empty segment as empty, never as the next one', () => {
+    expect(match('POST', 'blog/posts//publish')).toBeNull();
+    expect(match('GET', 'blog/posts/')).toMatchObject({ kind: 'match' });
+  });
+
   it('lets a path it does not know through, so the app keeps its own /api routes', () => {
     expect(match('GET', 'newsletter/subscribe')).toBeNull();
     expect(match('GET', 'blog/comments')).toBeNull();

@@ -2,7 +2,7 @@ import { jsonBodyOf, type App } from '@fougere/core';
 import { responseOf } from '@fougere/http';
 import { describedAt } from './openapi/described.js';
 import { restDoor } from './door.js';
-import { matchRoute, tableOf } from './routes/RouteMatch.js';
+import { matchRoute, segmentsOf, tableOf } from './routes/RouteMatch.js';
 
 /** What REST answers to the request — its description, then the route its path and method name — or `undefined`. */
 export async function answer(app: App, request: Request, state: () => Promise<Record<string, unknown>>): Promise<Response | undefined> {
@@ -11,7 +11,7 @@ export async function answer(app: App, request: Request, state: () => Promise<Re
   const described = describedAt(app, method, url.pathname);
   if (described) return responseOf(described);
 
-  const match = matchRoute(tableOf(app), method, url.pathname.split('/').filter(Boolean));
+  const match = matchRoute(tableOf(app), method, segmentsOf(url.pathname));
   if (!match) return undefined;
 
   if (match.kind === 'method-not-allowed') {
