@@ -35,24 +35,10 @@ export function withManagers(markdown: string): string {
 }
 
 /** One npm line in another tool's words, its comment set aside. A line that is not npm's keeps its own. */
-export function saidBy(line: string, manager: PackageManager): [string, string] {
+function saidBy(line: string, manager: PackageManager): [string, string] {
   const [, command = '', comment = ''] = line.match(/^(.*?)(?:\s+(#.*))?$/) ?? [];
-  const forms: [RegExp, (...parts: string[]) => string][] = [
-    [/^npm install$/, () => manager.install()],
-    [/^npm install (?:-D|--save-dev) (.+)$/, (packages) => manager.add(packages, true)],
-    [/^npm install (.+)$/, (packages) => manager.add(packages)],
-    [/^npm run (\S+)(.*)$/, (script, rest) => manager.script(script) + rest],
-    [/^npm test(.*)$/, (rest) => manager.script('test') + rest],
-    [/^npx -y (.+)$/, (command) => manager.x(command)],
-    [/^npx (.+)$/, (command) => manager.bin(command)],
-    [/^npm create (\S+)((?: \S+)*)$/, (entry, args) => manager.create(args.split(' ').filter((arg) => arg && arg !== '--'), entry)],
-  ];
-  for (const [form, say] of forms) {
-    const parts = command.match(form);
-    if (parts) return [say(...parts.slice(1)), comment];
-  }
 
-  return [command, comment];
+  return [manager.said(command), comment];
 }
 
 /** The comments of a block in one column, wherever the longest command now ends. */

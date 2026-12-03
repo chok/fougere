@@ -3,7 +3,6 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path';
 import { PackageManager } from '@fougere/cli/package-manager';
 import { defineNuxtModule } from 'nuxt/kit';
-import { saidBy } from './managers';
 
 /**
  * `demos/tutorial/steps/*` → `content/tutorial/<step>.md`, at build — the sibling of `demo.ts`.
@@ -164,11 +163,31 @@ function saidIn(command: string): Record<string, string> {
   const sayLine = (manager: PackageManager, text: string) => {
     const [, line = '', comment = ''] = text.match(/^(.*?)(\s+#.*)?$/) ?? [];
 
-    return line.split(' && ').map((part) => saidBy(part.trim(), manager)[0]).join(' && ') + comment;
+    return line.split(' && ').map((part) => manager.said(part.trim())).join(' && ') + comment;
   };
   const say = (manager: PackageManager) => command.split('\n').map((text) => sayLine(manager, text)).join('\n');
 
   return Object.fromEntries(PackageManager.names.map((name) => [name, say(new PackageManager(name))]));
+}
+
+/** Every page of the tutorial, by file name, as a reader sees it. */
+export async function tutorialPages(steps: string, version: string): Promise<Map<string, string>> {
+  const names = (await readdir(steps)).filter((name) => !name.startsWith('.')).sort();
+  const written = new Map<string, string>();
+  let previous = new Map<string, string>();
+  let server: string | undefined;
+  for (const [index, name] of names.entries()) {
+    const root = join(steps, name);
+    const step = JSON.parse(await readFile(join(root, 'STEP.json'), 'utf8')) as Step;
+    const unknown = (step.todo ?? []).flatMap((task) => Object.keys(task.doWith ?? {})).filter((key) => !(PackageManager.names as readonly string[]).includes(key));
+    if (unknown.length) throw new Error(`${name}/STEP.json: doWith names ${unknown.join(', ')}, not a package manager (${PackageManager.names.join(', ')})`);
+    const files = await filesOf(root, version);
+    server = step.start ?? server;
+    written.set(`${name}.md`, pageOf(index, name, step, files, previous, await emptyFoldersOf(root, files), server));
+    previous = files;
+  }
+
+  return written;
 }
 
 export default defineNuxtModule({
@@ -180,26 +199,12 @@ export default defineNuxtModule({
     const pages = join(nuxt.options.rootDir, 'content', 'tutorial');
 
     const project = async () => {
-      const names = (await readdir(steps)).filter((name) => !name.startsWith('.')).sort();
-      const written = new Map<string, string>();
-      let previous = new Map<string, string>();
-      let server: string | undefined;
-      for (const [index, name] of names.entries()) {
-        const root = join(steps, name);
-        const step = JSON.parse(await readFile(join(root, 'STEP.json'), 'utf8')) as Step;
-        const unknown = (step.todo ?? []).flatMap((task) => Object.keys(task.doWith ?? {})).filter((key) => !(PackageManager.names as readonly string[]).includes(key));
-        if (unknown.length) throw new Error(`${name}/STEP.json: doWith names ${unknown.join(', ')}, not a package manager (${PackageManager.names.join(', ')})`);
-        const files = await filesOf(root, version);
-        server = step.start ?? server;
-        written.set(`${name}.md`, pageOf(index, name, step, files, previous, await emptyFoldersOf(root, files), server));
-        previous = files;
-      }
-
+      const written = await tutorialPages(steps, version);
       await rm(pages, { recursive: true, force: true });
       await mkdir(pages, { recursive: true });
       for (const [file, page] of written) await writeFile(join(pages, file), page);
 
-      return names.length;
+      return written.size;
     };
 
     console.info(`[tutorial] ${await project()} steps projected into content/tutorial`);

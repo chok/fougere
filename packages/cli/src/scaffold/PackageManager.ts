@@ -81,6 +81,26 @@ export class PackageManager {
     return `${runners[this.name]} ${command}`;
   }
 
+  /** An npm command in this tool's words; a command that is not npm's keeps its own. */
+  said(command: string): string {
+    const forms: [RegExp, (...parts: string[]) => string][] = [
+      [/^npm install$/, () => this.install()],
+      [/^npm install (?:-D|--save-dev) (.+)$/, (packages) => this.add(packages, true)],
+      [/^npm install (.+)$/, (packages) => this.add(packages)],
+      [/^npm run (\S+)(.*)$/, (script, rest) => this.script(script) + rest],
+      [/^npm test(.*)$/, (rest) => this.script('test') + rest],
+      [/^npx -y (.+)$/, (bin) => this.x(bin)],
+      [/^npx (.+)$/, (bin) => this.bin(bin)],
+      [/^npm create (\S+)((?: \S+)*)$/, (entry, args) => this.create(args.replace(/--packageManager npm\b/, `--packageManager ${this.name}`).split(' ').filter((arg) => arg && arg !== '--'), entry)],
+    ];
+    for (const [form, say] of forms) {
+      const parts = command.match(form);
+      if (parts) return say(...parts.slice(1));
+    }
+
+    return command;
+  }
+
   /** A script of one app, run from the project's root. */
   inApp(app: string, script: string): string {
     const forms: Record<Name, string> = {

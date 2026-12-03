@@ -110,6 +110,17 @@ describe('workspace project scaffold', () => {
     ]);
   });
 
+  it('says an npm command in each tool\u2019s words, and leaves a command that is not npm\u2019s as written', () => {
+    const said = PackageManager.names.map((name) => new PackageManager(name)).map((manager) =>
+      ['npm create nuxt@latest apps/nuxt -- --template minimal --packageManager npm', 'npm run dev', 'curl localhost:4100'].map((command) => manager.said(command)));
+    expect(said).toEqual([
+      ['npm create nuxt@latest apps/nuxt -- --template minimal --packageManager npm', 'npm run dev', 'curl localhost:4100'],
+      ['pnpm create nuxt@latest apps/nuxt --template minimal --packageManager pnpm', 'pnpm dev', 'curl localhost:4100'],
+      ['bun create nuxt@latest apps/nuxt --template minimal --packageManager bun', 'bun run dev', 'curl localhost:4100'],
+      ['yarn create nuxt@latest apps/nuxt --template minimal --packageManager yarn', 'yarn dev', 'curl localhost:4100'],
+    ]);
+  });
+
   it('takes what the command stated first, then the launcher, then the project the new one sits in', async () => {
     const around = mkdtempSync(join(tmpdir(), 'fougere-around-'));
     try {
