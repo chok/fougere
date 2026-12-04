@@ -290,6 +290,12 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   `moduleCache: false` both report the real error. `fougere dev` loads without the cache and `fougere
   serve` natively, so `check`, `call` and `migrate` under Bun are where it shows. Turning the cache off
   for the scan is not the fix: an entity class is compared by identity across the modules that import it.
+- **`contains` and `ne` do not mean the same thing in memory and in SQL** — memory searches the
+  characters (`includes`, `core/src/storage/Store.ts`), SQL builds an unescaped `like`
+  (`adapter/sql/src/crud/SqlStorage.ts`), so `%` and `_` become wildcards: `contains: '%'` on a title
+  `abc` returns 0 rows in memory, 1 in SQL. Measured 2026-12-04. `ne` keeps `null` rows in memory
+  (`Object.is`) and SQL `!=` drops them (read, not executed). The memory fake is the reference; SQL
+  must follow. Reasoning: `fougere-notes/docs/notes/la-condition-est-une-donnee-2026-12-04.md`.
 
 ## Settled
 
