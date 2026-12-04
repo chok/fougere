@@ -1,4 +1,5 @@
 import type { Port } from '../stub/Port.js';
+import type { Answers } from './Neighbours.js';
 
 export interface TestAppOptions {
   /** The project to scan. */
@@ -11,6 +12,9 @@ export interface TestAppOptions {
   db?: string;
   /** Boots as the app `processes:` describes, the fronds it places reached at their url; false by default. */
   topology?: boolean;
-  /** Ports answered by a double that returns nothing until the test says what. */
-  stub?: Port[];
+  /**
+   * Ports answered by a double, and what an operation of a frond the test does not mount answers.
+   * Ex: `stub: [Pricing, { 'price.total': 4242 }]`.
+   */
+  stub?: readonly (Port | Answers)[] | Answers;
 }

@@ -1,13 +1,13 @@
 import '@fougere/adapter-memory';
-import { migrating, type App } from '@fougere/core';
+import { identityCardOf, migrating, type App, type IdentityCard } from '@fougere/core';
 import { loadConfig, projectRootOf } from '@fougere/core/node';
-import { boot } from '@fougere/defaults';
-import { resolveStorage } from '@fougere/defaults';
+import { appOptionsOf, boot, resolveStorage } from '@fougere/defaults';
 import { installStubs, type Stub } from '../stub/Stub.js';
 import type { Port } from '../stub/Port.js';
 import { scopeOfRun } from '../scope.js';
 import { lowerFirst } from '@fougere/schema';
 import type { TestAppOptions } from './TestAppOptions.js';
+import { Neighbours, type Answers } from './Neighbours.js';
 
 /** An app, plus the doubles standing in front of its ports and the facts it announced. */
 export interface TestApp extends App {
@@ -24,20 +24,52 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
 
   const heard: { fact: string; payload: unknown }[] = [];
   const root = options.root ?? scope?.root ?? projectRootOf(process.cwd());
-  const named = options.db !== undefined || Object.keys((await loadConfig(root)).sources ?? {}).length > 0;
-  const storage = resolveStorage({ main: named ? { type: 'sqlite', path: options.db ?? ':memory:' } : { type: 'memory' } });
+  const config = await loadConfig(root);
+  const named = options.db !== undefined || Object.keys(config.sources ?? {}).length > 0;
+  const storageOf = () => resolveStorage({ main: named ? { type: 'sqlite', path: options.db ?? ':memory:' } : { type: 'memory' } });
+  const storage = storageOf();
+  const stubs = Array.isArray(options.stub) ? options.stub : options.stub ? [options.stub as Answers] : [];
+  const ports = stubs.filter((one): one is Port => typeof one === 'function');
+  const answers: Answers = Object.assign({}, ...stubs.filter((one) => typeof one !== 'function'));
+  const only = options.fronds ?? (scope?.frond ? [scope.frond] : undefined);
+
+  const unmounted = only === undefined ? [] : (await appOptionsOf(root, { conventions: config.conventions })).fronds
+    .map((frond) => frond.name)
+    .filter((name) => !only.includes(name));
+  let card: Promise<IdentityCard> | undefined;
+  const cardOfWholeProject = (): Promise<IdentityCard> => card ??= (async () => {
+    const whole = storageOf();
+    const project = await boot({
+      root,
+      remotes: {},
+      config: { fronds: {}, platform: [] },
+      storage: () => whole,
+      extensions: [migrating(whole.migrate)],
+    });
+    try {
+      return identityCardOf(project);
+    } finally {
+      await project.dispose();
+    }
+  })();
+  const neighbours = new Neighbours(cardOfWholeProject, answers);
 
   const app = await boot({
     onEmit: (fact, payload) => { heard.push({ fact, payload }); },
     root: options.root ?? scope?.root,
     ...(options.topology
       ? {}
-      : { only: options.fronds ?? (scope?.frond ? [scope.frond] : undefined), remotes: {}, config: { fronds: {}, platform: [] } }),
+      : {
+        only,
+        remotes: Object.fromEntries(unmounted.map((name) => [name, Neighbours.urlOf(name)])),
+        remoteTransport: (url: string) => neighbours.transport(url),
+        config: { fronds: {}, platform: [] },
+      }),
     storage: () => storage,
     extensions: [migrating(storage.migrate)],
   });
 
-  const doubles = installStubs(app, options.stub ?? []);
+  const doubles = installStubs(app, ports);
 
   return Object.assign(app, {
     announced(fact: { name: string } | string): unknown[] {

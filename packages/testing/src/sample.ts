@@ -55,3 +55,11 @@ export function sampleInput(
 
   return input;
 }
+
+/** A row a server could legitimately answer, built from what the entity declares. */
+export function sampleOutput(entity: SchemaView, options: SampleOptions = {}): Record<string, unknown> {
+  const seed = options.seed ?? seedOf(entity.name ?? 'anonymous');
+
+  return Object.fromEntries(Object.entries(Visibility.of(entity.getFields()).output).map(([name, field], nth) =>
+    [name, generateSync((field as Field).shape as JsonSchema, { seed: seed + nth })]));
+}
