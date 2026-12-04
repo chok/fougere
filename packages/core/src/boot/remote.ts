@@ -52,7 +52,7 @@ export function createRemoteRouter(
   const pending = new Map(Object.entries(remotes));
   const refusedBy = new Map<string, string>();
 
-  const remoteOfFacade = new Map<string, string>();
+  const remoteOfFacade = new Map<string, { label: string; url: string }>();
 
   const discover = async (): Promise<void> => {
     const cards = await Promise.all(
@@ -155,24 +155,24 @@ interface RemoteAnswer {
 function registerRemoteFacades(
   { label, url, transport, answer }: RemoteAnswer,
   byAddress: Map<string, Route>,
-  remoteOfFacade: Map<string, string>,
+  remoteOfFacade: Map<string, { label: string; url: string }>,
 ): void {
   const card = assertIdentityCard(answer, `Remote '${label}' (${url})`);
 
   for (const frond of card.fronds) {
     for (const facade of frond.facades) {
       const first = remoteOfFacade.get(facade.name);
-      if (first !== undefined && first !== label) {
+      if (first !== undefined && first.url !== url) {
         throw new FougereError({
           code: ErrorCode.INTERNAL_ERROR,
           message:
-            `[claim] Two remotes serve '${facade.name}': '${first}' and '${label}'. `
+            `[claim] Two remotes serve '${facade.name}': '${first.label}' and '${label}'. `
             + 'Give only one of them an address in `fronds:`, or rename the handler in one of them.',
           address: facade.name,
         });
       }
 
-      remoteOfFacade.set(facade.name, label);
+      remoteOfFacade.set(facade.name, { label, url });
       byAddress.set(facade.name, {
         frond: frond.name,
         transport,

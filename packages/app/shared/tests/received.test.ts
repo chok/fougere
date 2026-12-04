@@ -13,7 +13,6 @@ import type { Fetcher } from '../src/Fetcher.js';
 class Post extends entity({ id: primary(), title: text(), publishedAt: created() }) {}
 
 const card = {
-  app: 'test',
   fronds: [{
     name: 'blog',
     entities: [{ name: 'post', schema: Card.fromSchema(Post, 'post').descriptor }],

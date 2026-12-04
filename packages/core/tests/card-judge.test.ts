@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { assertIdentityCard, CARD_FORMAT } from '../src/index.js';
+
+const post = { type: 'object', properties: { id: { type: 'string' } }, 'x-fougere-version': 1 };
+const cardOf = (op: Record<string, unknown>, format?: string) => ({
+  ...(format && { 'x-fougere-card': format }),
+  fronds: [{ name: 'blog', entities: [], facades: [{ name: 'post', ops: [op] }], facts: [] }],
+});
+const judged = (op: Record<string, unknown>, format?: string) => () => assertIdentityCard(cardOf(op, format), 'The card');
+
+describe('an op on a card is judged, whoever wrote the card', () => {
+  it('lets a whole op through', () => {
+    expect(judged({ name: 'find', kind: 'query', cardinality: 'one', output: post, errors: ['NOT_FOUND'] })).not.toThrow();
+  });
+
+  it.each([
+    ['an op with no name', { kind: 'query' }, /fronds\.'blog'\.facades\.'post'\.ops\.0/],
+    ['an op with no kind', { name: 'find' }, /ops\.'find'/],
+    ['a kind no version knows', { name: 'find', kind: 'banane' }, /ops\.'find'\.kind/],
+    ['a cardinality this format does not have', { name: 'find', kind: 'query', cardinality: 'beaucoup' }, /ops\.'find'\.cardinality/],
+    ['a refusal code this format does not have', { name: 'find', kind: 'query', errors: ['NAWAK'] }, /ops\.'find'\.errors/],
+    ['a key this format does not have', { name: 'find', kind: 'query', retries: 3 }, /ops\.'find'/],
+  ])('refuses %s', (_, op, where) => {
+    expect(judged(op)).toThrow(where);
+  });
+
+  it('sets aside the words a newer minor added, and judges the rest', () => {
+    const [major, minor] = CARD_FORMAT.split('.').map(Number);
+    const newer = `${major}.${minor + 1}`;
+    const read = assertIdentityCard(cardOf({ name: 'find', kind: 'query', cardinality: 'beaucoup', errors: ['NOT_FOUND', 'NAWAK'], retries: 3 }, newer), 'The card');
+
+    expect(read.fronds[0]?.facades[0]?.ops[0]).toEqual({ name: 'find', kind: 'query', errors: ['NOT_FOUND'] });
+    expect(judged({ name: 'find' }, newer)).toThrow(/ops\.'find'/);
+  });
+
+  it('refuses a card written in another major, saying which', () => {
+    expect(judged({ name: 'find', kind: 'query' }, '2.0')).toThrow(/card format 2, and this version reads format 1/);
+  });
+});

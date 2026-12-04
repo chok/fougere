@@ -247,7 +247,7 @@ describe('remote façade (repli)', () => {
     // `card.fronds is not iterable` was what this produced: a TypeError naming neither
     // the remote nor its address, on the one path where the value came from another process.
     await expect(createAppRunner(app)({ address: 'post', op: 'list' }, Invocation.empty))
-      .rejects.toThrow(/Remote 'catalog' \(http:\/\/catalog.test\).*frond 'blog' has no valid facades array/s);
+      .rejects.toThrow(/Remote 'catalog' \(http:\/\/catalog.test\).*fronds\.'blog': Instance does not have required property "facades"\. Check/s);
   });
 
 
@@ -351,6 +351,25 @@ describe('two remotes serving one entity', () => {
     // Routing is lazy, so the refusal lands on the first call that misses — the same
     // place every other routing answer lands.
     await expect(facade.list()).rejects.toThrow(/Two remotes serve 'product': 'east' and 'west'/);
+  });
+
+  it('reads two fronds placed at one address as the one process they are', async () => {
+    const shelf: Transport = async (call) => (call.address === 'rpc'
+      ? { fronds: [
+        { name: 'catalog', entities: [], facades: [{ name: 'product', ops: [{ name: 'list', kind: 'query' }] }], facts: [] },
+        { name: 'pricing', entities: [], facades: [{ name: 'price', ops: [{ name: 'list', kind: 'query' }] }], facts: [] },
+      ] }
+      : []);
+
+    await using consumer = await createApp({
+      fronds: [],
+      createContainer,
+      remotes: { catalog: 'mem://shelf', pricing: 'mem://shelf' },
+      remoteTransport: () => shelf,
+    });
+
+    const facade = consumer.resolve<Record<string, () => Promise<unknown>>>('Facade<ProductHandler>');
+    await expect(facade.list()).resolves.toEqual([]);
   });
 
   it('says the same thing whichever remote answers first', async () => {

@@ -137,7 +137,7 @@ describe('remote frond sync', () => {
 
     try {
       await expect(new SyncHandler().execute({ frond: 'blog', from: 'https://example.test' }))
-        .rejects.toThrow(/valid facades array/);
+        .rejects.toThrow(/fronds\.'blog'\.facades/);
       expect(existsSync(join(root, 'remotes'))).toBe(false);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -205,6 +205,7 @@ describe('remote frond sync', () => {
     process.chdir(root);
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
       result: {
+        'x-fougere-card': '1.1',
         fronds: [{
           name: 'blog',
           facades: [{

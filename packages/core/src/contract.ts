@@ -49,7 +49,7 @@ export { CARDINALITIES, type Cardinality } from './wire/Cardinality.js';
 export { PLACEMENTS, type Placement } from './wire/Placement.js';
 export type { FrondPlacement } from './wire/topology/FrondPlacement.js';
 export type { TopologyReport } from './wire/topology/TopologyReport.js';
-export { assertIdentityCard } from './wire/card/IdentityCard.js';
+export { assertIdentityCard, CARD_FORMAT } from './wire/card/IdentityCard.js';
 export { decoded } from './dispatch/decoded.js';
 
 /** The key a class name is filed under — 'Post' → 'post'. */

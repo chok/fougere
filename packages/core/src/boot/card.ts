@@ -3,7 +3,7 @@ import { Card } from '@fougere/schema';
 import type { App } from './App.js';
 import { factsAnnouncedBy } from '../wire/Emit.js';
 import { type CardOp } from '../wire/card/CardOp.js';
-import { type IdentityCard } from '../wire/card/IdentityCard.js';
+import { CARD_FORMAT, type IdentityCard } from '../wire/card/IdentityCard.js';
 import { facadeKeyOf } from '../wire/Facade.js';
 
 type AnyFacade = Record<string, (...args: unknown[]) => Promise<unknown>>;
@@ -17,6 +17,7 @@ export function identityCardOf(app: App, surface?: string, reader: 'process' | '
   ]);
 
   return {
+    'x-fougere-card': CARD_FORMAT,
     fronds: app.fronds.filter((frond) => !frond.fromExtension).map((frond) => {
       const addresses = [...new Set(frond.handlers.map((handler) => handler.address))];
 
