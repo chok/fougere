@@ -1,5 +1,7 @@
 import '@fougere/adapter-memory';
-import { identityCardOf, migrating, type App, type IdentityCard } from '@fougere/core';
+import { assertIdentityCard, identityCardOf, migrating, Topology, type App, type IdentityCard } from '@fougere/core';
+import { createHttpTransport } from '@fougere/transport-http';
+import { inject } from 'vitest';
 import { loadConfig, projectRootOf } from '@fougere/core/node';
 import { appOptionsOf, boot, resolveStorage } from '@fougere/defaults';
 import { installStubs, type Stub } from '../stub/Stub.js';
@@ -8,6 +10,14 @@ import { scopeOfRun } from '../scope.js';
 import { lowerFirst } from '@fougere/schema';
 import type { TestAppOptions } from './TestAppOptions.js';
 import { Neighbours, type Answers } from './Neighbours.js';
+import { Apart } from './Apart.js';
+
+declare module 'vitest' {
+  interface ProvidedContext {
+    fougereProcess?: string;
+    fougerePlatform?: boolean;
+  }
+}
 
 /** An app, plus the doubles standing in front of its ports and the facts it announced. */
 export interface TestApp extends App {
@@ -33,9 +43,20 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   const answers: Answers = Object.assign({}, ...stubs.filter((one) => typeof one !== 'function'));
   const only = options.fronds ?? (scope?.frond ? [scope.frond] : undefined);
 
-  const unmounted = only === undefined ? [] : (await appOptionsOf(root, { conventions: config.conventions })).fronds
-    .map((frond) => frond.name)
-    .filter((name) => !only.includes(name));
+  const written = options.card === undefined ? undefined : assertIdentityCard(options.card, 'The card handed to testApp');
+  const everyFrond = async () => (await appOptionsOf(root, { conventions: config.conventions })).fronds.map((frond) => frond.name);
+  const placedApart = only === undefined ? options.process ?? inject('fougereProcess') : undefined;
+  const apartFronds = placedApart ? Topology.of(config).placement(placedApart).only ?? [] : [];
+  const mounted = options.platform ?? inject('fougerePlatform') ?? false;
+  const apart = placedApart
+    ? await Apart.start(root, apartFronds, named, mounted ? Topology.of(config).placement(placedApart).platform : [])
+    : undefined;
+  const described = written?.fronds.map((frond) => frond.name) ?? [];
+  const here = apart || written
+    ? (only ?? await everyFrond()).filter((name) => !apartFronds.includes(name) && !described.includes(name))
+    : only;
+  const unmounted = written ? described : only === undefined ? [] : (await everyFrond()).filter((name) => !only.includes(name));
+
   let card: Promise<IdentityCard> | undefined;
   const cardOfWholeProject = (): Promise<IdentityCard> => card ??= (async () => {
     const whole = storageOf();
@@ -52,7 +73,7 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
       await project.dispose();
     }
   })();
-  const neighbours = new Neighbours(cardOfWholeProject, answers);
+  const neighbours = new Neighbours(written ? async () => written : cardOfWholeProject, answers);
 
   const app = await boot({
     onEmit: (fact, payload) => { heard.push({ fact, payload }); },
@@ -60,13 +81,15 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
     ...(options.topology
       ? {}
       : {
-        only,
-        remotes: Object.fromEntries(unmounted.map((name) => [name, Neighbours.urlOf(name)])),
-        remoteTransport: (url: string) => neighbours.transport(url),
-        config: { fronds: {}, platform: [] },
+        only: here,
+        remotes: apart
+          ? Object.fromEntries(apartFronds.map((name) => [name, apart.url]))
+          : Object.fromEntries(unmounted.map((name) => [name, Neighbours.urlOf(name)])),
+        remoteTransport: (url: string) => (apart ? createHttpTransport(url) : neighbours.transport(url)),
+        config: { fronds: {}, ...(!mounted && { platform: [] }) },
       }),
     storage: () => storage,
-    extensions: [migrating(storage.migrate)],
+    extensions: [migrating(storage.migrate), ...(apart ? [{ name: 'apart', down: apart.close }] : [])],
   });
 
   const doubles = installStubs(app, ports);

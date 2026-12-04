@@ -10,6 +10,12 @@ export interface TestAppOptions {
   testPath?: string;
   /** Where the rows go. */
   db?: string;
+  /** A card written before any code: each frond it describes answers from it, judged as any card is. */
+  card?: unknown;
+  /** Mount what `platform:` gives each side; by default what the Vitest config provides, which is off. */
+  platform?: boolean;
+  /** A process of `processes:` started apart and reached over HTTP; by default the one the Vitest project provides. */
+  process?: string;
   /** Boots as the app `processes:` describes, the fronds it places reached at their url; false by default. */
   topology?: boolean;
   /**

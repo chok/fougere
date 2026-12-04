@@ -2,10 +2,15 @@ import { createRequire } from 'node:module';
 import { resolveConventions } from '@fougere/core';
 import { frondAliases, loadConfig, projectRootOf } from '@fougere/core/node';
 
-/** The vitest configuration a Fougère project needs, `@fronds/<name>` included. */
-export async function fougereTest(overrides: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+/**
+ * The vitest configuration a Fougère project needs, `@fronds/<name>` included.
+ * Ex: `fougereTest({ platform: true })` mounts what `platform:` gives each side, for a run whose services are up.
+ */
+export async function fougereTest({ platform = false, ...overrides }: Record<string, unknown> & { platform?: boolean } = {}): Promise<Record<string, unknown>> {
   const root = projectRootOf(process.cwd());
-  const fronds = await frondAliases(root, resolveConventions((await loadConfig(root)).conventions));
+  const config = await loadConfig(root);
+  const fronds = await frondAliases(root, resolveConventions(config.conventions));
+  const processes = Object.keys(config.processes ?? {});
   const require = createRequire(import.meta.url);
   let graphqlDir: string | undefined;
   try {
@@ -22,10 +27,22 @@ export async function fougereTest(overrides: Record<string, unknown> = {}): Prom
     },
   };
 
+  const test = { ...base.test, ...(overrides.test as object), provide: { fougerePlatform: platform } };
+
   return {
     ...base,
     ...overrides,
     resolve: { ...base.resolve, ...(overrides.resolve as object ?? {}) },
-    test: { ...base.test, ...(overrides.test as object ?? {}) },
+    test: processes.length === 0 ? test : { ...test, projects: projectsOf(processes) },
   };
+}
+
+function projectsOf(processes: readonly string[]): Record<string, unknown>[] {
+  return [
+    { extends: true, test: { name: 'monolith' } },
+    ...processes.map((name) => ({
+      extends: true,
+      test: { name, include: ['tests/**/*.test.ts'], provide: { fougereProcess: name } },
+    })),
+  ];
 }
