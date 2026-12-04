@@ -4,6 +4,7 @@ import { statesPackage } from '../config/FrondEntries.js';
 import type { Diagnostic } from '../diagnostic.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { HOST_PORTS } from './ports.js';
+import { subjectsOf } from '../wire/SubjectKey.js';
 
 /** What a constructor asks for that nothing in its frond's scope answers. */
 export function unregistered(
@@ -51,12 +52,19 @@ export function unregistered(
               + (statesPackage(frond.name)
                 ? `Extend it — mine: { extends: '${frond.name}' } — and write a class that extends ${missing} in fronds/mine/services/.`
                 : `Write a class that extends ${missing} in ${directoryOf(frond.name, 'services', conventions)}.`)
-            : `${ctor.name} asks for ${missing}, and nothing in the frond '${frond.name}' provides it. `
-              + `Add a class named ${missing} in ${directoryOf(frond.name, 'services', conventions)}, or check the spelling.`,
+            : `${ctor.name} asks for ${missing}, and nothing in the frond '${frond.name}' provides it. ${remedyFor(missing, frond.name, conventions)}`,
         });
       }
     }
   }
 
   return [...refused.values()];
+}
+
+function remedyFor(missing: string, frond: string, conventions: Conventions): string {
+  const [handler] = subjectsOf(missing, 'Facade') ?? [];
+  if (handler) return `No frond this process loads serves ${handler}: load the one that does, or place it in processes:.`;
+  if (missing.includes('<')) return 'Check the spelling of the type it asks for.';
+
+  return `Add a class named ${missing} in ${directoryOf(frond, 'services', conventions)}, or check the spelling.`;
 }

@@ -35,6 +35,11 @@ describe('a dependency nothing answers', () => {
       .rejects.toThrow(/Add a class named Mailer in domains\/shop\/domain\//);
   });
 
+  it('names where a facade comes from rather than a class no name can hold', async () => {
+    await expect(createApp({ fronds: [shop([{ ctor: Notifier, deps: ['Facade<PriceHandler>'] }])], createContainer }))
+      .rejects.toThrow(/asks for Facade<PriceHandler>, and nothing in the frond 'shop' provides it\. No frond this process loads serves PriceHandler: load the one that does, or place it in processes:\./);
+  });
+
   it('boots once something answers it', async () => {
     await using app = await createApp({ fronds: [shop([Mailer, { ctor: Notifier, deps: ['Mailer'] }])], createContainer });
 
