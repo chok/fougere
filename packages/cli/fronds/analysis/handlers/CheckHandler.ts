@@ -6,7 +6,7 @@ import {
   resolveEffectiveOperations,
   type Diagnostic,
 } from '@fougere/core';
-import { adaptersOf, crossFrondImports, handlerDeclarations, outsideConventions } from '@fougere/compiler';
+import { adaptersOf, crossFrondImports, handlerDeclarations, outsideConventions, testsReachingCode } from '@fougere/compiler';
 import { resolveConventions } from '@fougere/core';
 import ProjectScan from '../services/ProjectScan.js';
 import { readFileSync, statSync } from 'node:fs';
@@ -100,6 +100,16 @@ export default class CheckHandler {
     }
 
     const conventions = resolveConventions(config.conventions);
+
+    for (const reach of await testsReachingCode(root, fronds, conventions)) {
+      findings.push({
+        severity: 'warning',
+        code: reach.rule,
+        filePath: reach.filePath,
+        subject: reach.target,
+        message: reach.message,
+      });
+    }
 
     for (const unplaced of await outsideConventions(fronds, conventions)) {
       findings.push({

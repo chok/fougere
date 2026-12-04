@@ -1,5 +1,6 @@
 /** A frond reaching into another one by FILE PATH. */
 import { type FrondDescriptor } from '@fougere/core/descriptor';
+import type { Conventions } from '@fougere/core';
 import { loadTS } from './scan/TypeProgram.js';
 import { readdir, readFile } from 'node:fs/promises';
 import { join, resolve, dirname, relative, isAbsolute } from 'node:path';
@@ -79,4 +80,69 @@ export async function crossFrondImports(
   }
 
   return found;
+}
+
+export interface TestReachingCode {
+  rule: 'test-reaches-frond-code';
+  filePath: string;
+  specifier: string;
+  /** The frond whose code the test reaches. */
+  target: string;
+  message: string;
+}
+
+/** Where the tests that see an app from outside sit, below the project root. */
+export const OUTSIDE_TESTS = ['tests', 'e2e'] as const;
+
+/** Every import a test outside the fronds makes into a frond's code rather than its declarations. */
+export async function testsReachingCode(
+  root: string,
+  fronds: readonly Pick<FrondDescriptor, 'name' | 'source'>[],
+  conventions: Conventions,
+): Promise<TestReachingCode[]> {
+  const typescript = await loadTS();
+  const roots = fronds.map((frond) => ({ name: frond.name, path: resolve(frond.source.path) }));
+  const declarations = [conventions.dirs.entities, conventions.dirs.vocabulary];
+  const found: TestReachingCode[] = [];
+
+  for (const directory of OUTSIDE_TESTS) {
+    for (const filePath of await sourcesUnder(join(root, directory))) {
+      const text = await readFile(filePath, 'utf8').catch(() => undefined);
+      if (text === undefined) continue;
+
+      for (const { fileName: specifier } of typescript.preProcessFile(text, true, true).importedFiles) {
+        const landed = landingOf(specifier, filePath, roots, conventions.scope);
+        if (!landed) continue;
+        const target = roots.find((frond) => inside(frond.path, landed));
+        if (!target) continue;
+        if (declarations.some((declared) => inside(join(target.path, declared), landed))) continue;
+
+        found.push({
+          rule: 'test-reaches-frond-code',
+          filePath,
+          specifier,
+          target: target.name,
+          message: `'${specifier}' reaches into the code of the frond '${target.name}'. A test under `
+            + `${OUTSIDE_TESTS.map((one) => `${one}/`).join(' or ')} sees the app from outside: call it through `
+            + `'${conventions.scope}/facade', and import only its ${declarations.join(' or ')}.`,
+        });
+      }
+    }
+  }
+
+  return found;
+}
+
+function landingOf(
+  specifier: string,
+  filePath: string,
+  roots: readonly { name: string; path: string }[],
+  scope: string,
+): string | undefined {
+  if (specifier.startsWith('.')) return resolve(dirname(filePath), specifier);
+  if (!specifier.startsWith(`${scope}/`)) return undefined;
+  const [name, ...rest] = specifier.slice(scope.length + 1).split('/');
+  const frond = roots.find((one) => one.name === name);
+
+  return frond ? join(frond.path, ...rest) : undefined;
 }
