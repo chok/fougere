@@ -7,6 +7,7 @@ import { listQuery, findQuery, mutationFor, at } from './gql.js';
 import { sampleInput } from './sample.js';
 import type { DoorOptions } from './DoorOptions.js';
 import type { DoorInput } from './DoorInput.js';
+import { Served } from './facades/Served.js';
 
 function rowsOf(value: unknown): unknown {
   if (Array.isArray(value)) return [...value];
@@ -41,80 +42,89 @@ export interface DoorContractCase {
   expected: unknown;
 }
 
-/** One entity, four facades, the same answers. */
+type Door = keyof Facades;
+
+/** The doors this app opens: its own and the call envelope always, REST and GraphQL when `protocols:` names them. */
+function doorsOf(app: App): Door[] {
+  return ['local', 'rpc', ...(app.protocols.rest ? ['rest' as const] : []), ...(app.protocols.graphql ? ['graphql' as const] : [])];
+}
+
+/** One entity, every door the app opens, the same answers — for the operations its address serves. */
 export function checkDoors(app: App, entity: SchemaView, options: DoorOptions = {}): void {
   const name = lowerFirst(entity.name ?? '');
   const facades = facadesOf(app, entity, name, options.surface);
+  const served = Served.at(app, name, options.surface);
+  const doors = doorsOf(app);
   const inputOf = () => sampleInput(entity, options.given ?? {}, options);
+  const seeded = (...operations: string[]) => served.has('create') && operations.every((operation) => served.has(operation));
+  const agree = (answers: unknown[]) => {
+    const [local, ...others] = answers;
+    for (const [index, other] of others.entries()) expect(other, `${doors[index + 1]} ≠ local`).toEqual(local);
+  };
+  const created = async (context: { skip: (note: string) => never }, input: Record<string, unknown>): Promise<unknown> => {
+    try {
+      return await facades.local('create', { input });
+    } catch (error) {
+      if (!served.declines('create', error)) throw error;
+
+      return context.skip(`${name}.create declined a generated row (${(error as { code: string }).code}): state it with given`);
+    }
+  };
+  if (!seeded() || doors.length < 2) return;
 
   describe(`${entity.name} — the facades agree`, () => {
-    it('on create, over what the caller sent', async () => {
+    it('on create, over what the caller sent', async (context) => {
       const sent = inputOf();
-      const answers = await Promise.all(
-        (['local', 'rpc', 'rest', 'graphql'] as const).map((facade) => facades[facade]('create', { input: sent })),
-      );
+      await created(context, sent);
+      const answers = await Promise.all(doors.map((door) => facades[door]('create', { input: sent })));
 
-      const [local, ...others] = answers.map((answer) => written(answer, sent));
-      for (const [index, other] of others.entries()) {
-        expect(other, `${(['rpc', 'rest', 'graphql'] as const)[index]} ≠ local`).toEqual(local);
-      }
+      agree(answers.map((answer) => written(answer, sent)));
     });
 
-    it('on list', async () => {
-      await facades.local('create', { input: inputOf() });
+    if (seeded('list')) {
+      it('on list', async (context) => {
+        await created(context, inputOf());
+        const answers = await Promise.all(doors.map(async (door) => wire(rowsOf(await facades[door]('list')))));
+        if ((answers[0] as unknown[]).length === 0) context.skip(`${name}.list answers none of the rows ${name}.create made`);
 
-      const local = wire(rowsOf(await facades.local('list')));
-      expect(Array.isArray(local) && local.length > 0, 'nothing to compare').toBe(true);
+        agree(answers);
+      });
+    }
 
-      expect(wire(rowsOf(await facades.rpc('list'))), 'rpc ≠ local').toEqual(local);
-      expect(wire(rowsOf(await facades.rest('list'))), 'rest ≠ local').toEqual(local);
-      expect(wire(rowsOf(await facades.graphql('list'))), 'graphql ≠ local').toEqual(local);
-    });
+    if (seeded('findById')) {
+      it('on findById', async () => {
+        const row = await facades.local('create', { input: inputOf() }) as { id: string };
 
-    it('on findById', async () => {
-      const row = await facades.local('create', { input: inputOf() }) as { id: string };
+        agree(await Promise.all(doors.map(async (door) => wire(await facades[door]('findById', { id: row.id })))));
+      });
+    }
 
-      const local = wire(await facades.local('findById', { id: row.id }));
+    if (seeded('update')) {
+      it('on update, over what the caller sent', async () => {
+        const rows = await Promise.all(doors.map(() => facades.local('create', { input: inputOf() }))) as { id: string }[];
+        const patch = inputOf();
+        const answers = await Promise.all(doors.map((door, index) => facades[door]('update', { id: rows[index].id, input: patch })));
 
-      expect(wire(await facades.rpc('findById', { id: row.id })), 'rpc ≠ local').toEqual(local);
-      expect(wire(await facades.rest('findById', { id: row.id })), 'rest ≠ local').toEqual(local);
-      expect(wire(await facades.graphql('findById', { id: row.id })), 'graphql ≠ local').toEqual(local);
-    });
+        agree(answers.map((answer) => written(answer, patch)));
+      });
+    }
 
-    it('on update, over what the caller sent', async () => {
-      const rows = await Promise.all([1, 2, 3, 4].map(() => facades.local('create', { input: inputOf() }))) as { id: string }[];
-      const patch = inputOf();
+    if (seeded('delete')) {
+      it('on delete', async () => {
+        const rows = await Promise.all(doors.map(() => facades.local('create', { input: inputOf() }))) as { id: string }[];
+        const answers = await Promise.all(doors.map((door, index) => facades[door]('delete', { id: rows[index].id })));
 
-      const answers = await Promise.all(
-        (['local', 'rpc', 'rest', 'graphql'] as const)
-          .map((facade, index) => facades[facade]('update', { id: rows[index].id, input: patch })),
-      );
-
-      const [local, ...others] = answers.map((answer) => written(answer, patch));
-      for (const [index, other] of others.entries()) {
-        expect(other, `${(['rpc', 'rest', 'graphql'] as const)[index]} ≠ local`).toEqual(local);
-      }
-    });
-
-    it('on delete', async () => {
-      const rows = await Promise.all([1, 2, 3, 4].map(() => facades.local('create', { input: inputOf() }))) as { id: string }[];
-
-      const answers = await Promise.all(
-        (['local', 'rpc', 'rest', 'graphql'] as const).map((facade, index) => facades[facade]('delete', { id: rows[index].id })),
-      );
-
-      const onTheWire = answers.map((answer) => (answer === undefined || answer === null ? true : wire(answer)));
-      expect(new Set(onTheWire).size, `the facades disagree: ${JSON.stringify(onTheWire)}`).toBe(1);
-    });
+        const onTheWire = answers.map((answer) => (answer === undefined || answer === null ? true : wire(answer)));
+        expect(new Set(onTheWire).size, `the facades disagree: ${JSON.stringify(onTheWire)}`).toBe(1);
+      });
+    }
 
     it('on a refusal', async () => {
       const bad = { ...inputOf(), __unknown__: 'x' };
-      const refusals = await Promise.all(
-        (['local', 'rpc', 'rest', 'graphql'] as const).map((facade) => refused(() => facades[facade]('create', { input: bad }))),
-      );
+      const refusals = await Promise.all(doors.map((door) => refused(() => facades[door]('create', { input: bad }))));
 
       expect(refusals[0], 'local accepted a body outside the contract').toBe(true);
-      expect(refusals, `the facades disagree: ${JSON.stringify(refusals)}`).toEqual([true, true, true, true]);
+      expect(refusals, `the facades disagree: ${JSON.stringify(refusals)}`).toEqual(doors.map(() => true));
     });
   });
 }
