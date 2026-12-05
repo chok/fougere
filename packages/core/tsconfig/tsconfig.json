@@ -2,7 +2,9 @@
   "include": [
     "${configDir}/fronds",
     "${configDir}/fougere.config.ts",
-    "${configDir}/.fougere/names.generated.d.ts"
+    "${configDir}/tests",
+    "${configDir}/.fougere/names.generated.d.ts",
+    "${configDir}/.fougere/facade.generated.ts"
   ],
   "compilerOptions": {
     "paths": {

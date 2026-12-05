@@ -11,7 +11,7 @@ refusal, it tells you what to do.
 fronds/<frond>/entities/   one class per entity: what a row IS, and its rules
 fronds/<frond>/handlers/   one class per address: its public methods are the operations
 tests/                     tests that see the app from outside: they import entities and
-                           @fronds/facade, never a handler or a service
+                           call operations with app.call, never a handler or a service
 fougere.config.ts          processes: — which process runs which frond, and where it answers
 ```
 
@@ -81,17 +81,18 @@ export default class PostHandler {
 ## Tests
 
 ```ts
-import { createAppRunner, Invocation } from '@fougere/core';
 import { down, testApp } from '@fougere/testing';
 
 await using app = await testApp();
-const call = createAppRunner(app);
 
-await call({ address: 'post', op: 'create' }, Invocation.from({ input: { title: 'Hello', authorId, tags: [] } }));
-await call({ address: 'post', op: 'find' }, Invocation.from({ params: { id } }));
+await app.call('post.create', { input: { title: 'Hello', authorId, tags: [] } });
+await app.call('post.find', { params: { id } });
 
 await using split = await testApp({ split: true, faults: { 'author.find': down() } });
 ```
+
+- `app.call('address.op', { input, params })` calls through the facade a caller meets; a refusal
+  rejects with its `code` (`await expect(app.call(…)).rejects.toMatchObject({ code: 'NOT_FOUND' })`).
 
 - `testApp()` boots the app in memory; a file under `fronds/<frond>/tests/` boots that frond alone.
 - `testApp({ split: true })` starts every process of `processes:` apart, as deployed.

@@ -1,5 +1,5 @@
 import '@fougere/adapter-memory';
-import { assertIdentityCard, identityCardOf, migrating, Topology, type App, type IdentityCard } from '@fougere/core';
+import { assertIdentityCard, createAppRunner, identityCardOf, Invocation, migrating, Topology, type App, type IdentityCard, type PartialInvocation } from '@fougere/core';
 import { createHttpTransport } from '@fougere/transport-http';
 import { inject, type ProvidedContext } from 'vitest';
 import { loadConfig, projectRootOf } from '@fougere/core/node';
@@ -13,6 +13,7 @@ import { Neighbours, type Answers } from './Neighbours.js';
 import { Apart } from './Apart.js';
 import { faulty } from '../fault/Fault.js';
 import { Crossings } from '../fault/Crossings.js';
+import type { Answered, Operation } from './Operation.js';
 
 declare module 'vitest' {
   interface ProvidedContext {
@@ -27,6 +28,11 @@ export interface TestApp extends App {
   stub<T>(port: abstract new (...args: never[]) => T): Stub<T>;
   /** What was announced under a fact's name, in order. */
   announced(fact: { name: string } | string): unknown[];
+  /**
+   * Call an operation by its name, through the facade a caller meets, wherever the topology places it.
+   * Ex: `app.call('post.find', { params: { id } })`.
+   */
+  call<Name extends Operation>(operation: Name, sent?: PartialInvocation): Promise<Answered<Name>>;
 }
 
 /** An app to ask questions of, wired the conventional way. */
@@ -106,7 +112,15 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
 
   const doubles = installStubs(app, ports);
 
+  const run = createAppRunner(app);
+
   return Object.assign(app, {
+    call<Name extends Operation>(operation: Name, sent: PartialInvocation = {}): Promise<Answered<Name>> {
+      const dot = operation.lastIndexOf('.');
+      if (dot <= 0) throw new Error(`[call] '${operation}' names no operation: write it 'address.op', as in 'post.create'.`);
+
+      return run({ address: operation.slice(0, dot), op: operation.slice(dot + 1) }, Invocation.from(sent)) as Promise<Answered<Name>>;
+    },
     announced(fact: { name: string } | string): unknown[] {
       const wanted = lowerFirst(typeof fact === 'string' ? fact : fact.name);
 

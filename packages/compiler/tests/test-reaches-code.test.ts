@@ -34,7 +34,7 @@ describe('a test outside the fronds sees the app from outside', () => {
         '../fronds/blog/handlers/PostHandler.js',
         '@fronds/blog/handlers/PostHandler.js',
       ]);
-      expect(reached[0]?.message).toContain("call it through '@fronds/facade'");
+      expect(reached[0]?.message).toContain("call it with `app.call('address.op')`");
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

@@ -42,3 +42,11 @@ describe('a process that calls another process, both apart', () => {
     await expect(createAppRunner(app)(checkout, Invocation.empty)).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
   });
 });
+
+describe('an operation called by its name, the app split', () => {
+  it('crosses the processes the topology places', async () => {
+    await using app = await testApp({ root: join(import.meta.dirname, 'fixtures-chain'), split: true });
+
+    expect(await app.call('cart.checkout')).toEqual({ items: 0, cents: 0 });
+  });
+});

@@ -1,14 +1,16 @@
 import { createRequire } from 'node:module';
 import { CrossingsReporter } from './fault/CrossingsReporter.js';
 import { resolveConventions } from '@fougere/core';
+import { writeDerived } from '@fougere/compiler';
 import { frondAliases, loadConfig, projectRootOf } from '@fougere/core/node';
 
 /**
- * The vitest configuration a Fougère project needs, `@fronds/<name>` included.
+ * The vitest configuration a Fougère project needs, `@fronds/<name>` included, its facade written first.
  * Ex: `fougereTest({ platform: true })` mounts what `platform:` gives each side, for a run whose services are up.
  */
 export async function fougereTest({ platform = false, ...overrides }: Record<string, unknown> & { platform?: boolean } = {}): Promise<Record<string, unknown>> {
   const root = projectRootOf(process.cwd());
+  await writeDerived(root);
   const config = await loadConfig(root);
   const fronds = await frondAliases(root, resolveConventions(config.conventions));
   const processes = Object.keys(config.processes ?? {});

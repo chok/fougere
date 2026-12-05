@@ -123,8 +123,8 @@ export async function testsReachingCode(
           specifier,
           target: target.name,
           message: `'${specifier}' reaches into the code of the frond '${target.name}'. A test under `
-            + `${OUTSIDE_TESTS.map((one) => `${one}/`).join(' or ')} sees the app from outside: call it through `
-            + `'${conventions.scope}/facade', and import only its ${declarations.join(' or ')}.`,
+            + `${OUTSIDE_TESTS.map((one) => `${one}/`).join(' or ')} sees the app from outside: call it with `
+            + `\`app.call('address.op')\`, and import only its ${declarations.join(' or ')}.`,
         });
       }
     }
