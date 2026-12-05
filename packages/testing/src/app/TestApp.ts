@@ -11,6 +11,8 @@ import { lowerFirst } from '@fougere/schema';
 import type { TestAppOptions } from './TestAppOptions.js';
 import { Neighbours, type Answers } from './Neighbours.js';
 import { Apart } from './Apart.js';
+import { faulty } from '../fault/Fault.js';
+import { Crossings } from '../fault/Crossings.js';
 
 declare module 'vitest' {
   interface ProvidedContext {
@@ -51,6 +53,8 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   const apart = placedApart
     ? await Apart.start(root, apartFronds, named, mounted ? Topology.of(config).placement(placedApart).platform : [])
     : undefined;
+  const crossings = new Crossings(root);
+  if (apart) crossings.broken(Object.keys(options.faults ?? {}));
   const described = written?.fronds.map((frond) => frond.name) ?? [];
   const here = apart || written
     ? (only ?? await everyFrond()).filter((name) => !apartFronds.includes(name) && !described.includes(name))
@@ -85,7 +89,7 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
         remotes: apart
           ? Object.fromEntries(apartFronds.map((name) => [name, apart.url]))
           : Object.fromEntries(unmounted.map((name) => [name, Neighbours.urlOf(name)])),
-        remoteTransport: (url: string) => (apart ? createHttpTransport(url) : neighbours.transport(url)),
+        remoteTransport: (url: string) => faulty(apart ? crossings.noting(createHttpTransport(url)) : neighbours.transport(url), options.faults ?? {}),
         config: { fronds: {}, ...(!mounted && { platform: [] }) },
       }),
     storage: () => storage,

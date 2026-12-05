@@ -1,6 +1,7 @@
 export { sampleInput } from './sample.js';
 export { Cases, type ValidationCase } from '@fougere/schema';
 export { testApp } from './app/TestApp.js';
+export { down, slow, flaky, refused, faulty, type Fault } from './fault/Fault.js';
 export { checkContract, checkOutput, verdictOf, type Verdict } from './facades/Verdict.js';
 export { type Port } from './stub/Port.js';
 export { stubOf, type Stub } from './stub/Stub.js';

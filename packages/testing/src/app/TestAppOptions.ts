@@ -1,5 +1,6 @@
 import type { Port } from '../stub/Port.js';
 import type { Answers } from './Neighbours.js';
+import type { Fault } from '../fault/Fault.js';
 
 export interface TestAppOptions {
   /** The project to scan. */
@@ -10,6 +11,11 @@ export interface TestAppOptions {
   testPath?: string;
   /** Where the rows go. */
   db?: string;
+  /**
+   * What breaks on the way to another process, by operation.
+   * Ex: `faults: { 'price.total': down() }`.
+   */
+  faults?: Readonly<Record<string, Fault>>;
   /** A card written before any code: each frond it describes answers from it, judged as any card is. */
   card?: unknown;
   /** Mount what `platform:` gives each side; by default what the Vitest config provides, which is off. */
