@@ -1,7 +1,7 @@
 import '@fougere/adapter-memory';
 import { assertIdentityCard, identityCardOf, migrating, Topology, type App, type IdentityCard } from '@fougere/core';
 import { createHttpTransport } from '@fougere/transport-http';
-import { inject } from 'vitest';
+import { inject, type ProvidedContext } from 'vitest';
 import { loadConfig, projectRootOf } from '@fougere/core/node';
 import { appOptionsOf, boot, resolveStorage } from '@fougere/defaults';
 import { installStubs, type Stub } from '../stub/Stub.js';
@@ -47,9 +47,9 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
 
   const written = options.card === undefined ? undefined : assertIdentityCard(options.card, 'The card handed to testApp');
   const everyFrond = async () => (await appOptionsOf(root, { conventions: config.conventions })).fronds.map((frond) => frond.name);
-  const placedApart = only === undefined ? options.process ?? inject('fougereProcess') : undefined;
+  const placedApart = only === undefined ? options.process ?? provided('fougereProcess') : undefined;
   const apartFronds = placedApart ? Topology.of(config).placement(placedApart).only ?? [] : [];
-  const mounted = options.platform ?? inject('fougerePlatform') ?? false;
+  const mounted = options.platform ?? provided('fougerePlatform') ?? false;
   const apart = placedApart
     ? await Apart.start(root, apartFronds, named, mounted ? Topology.of(config).placement(placedApart).platform : [])
     : undefined;
@@ -117,8 +117,16 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   });
 }
 
-function currentTestPath(): string | undefined {
+function vitestWorker(): { filepath?: string } | undefined {
   const globals = globalThis as { __vitest_worker__?: { filepath?: string } };
 
-  return globals.__vitest_worker__?.filepath;
+  return globals.__vitest_worker__;
+}
+
+function currentTestPath(): string | undefined {
+  return vitestWorker()?.filepath;
+}
+
+function provided<K extends keyof ProvidedContext>(key: K): ProvidedContext[K] | undefined {
+  return vitestWorker() ? inject(key) : undefined;
 }
