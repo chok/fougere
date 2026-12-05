@@ -79,11 +79,13 @@ After every change to handlers, entities, Fronds, configuration, or topology:
 1. Run `fougere check`.
 2. Fix every deterministic error it reports before continuing.
 3. Run the relevant tests, then run the project typecheck.
+4. Before saying the work is done, run every test, the app split as `processes:` says included.
 
 ```bash
 fougere check
-__run__ test
+__run__ test          # the app in one process: while you work
 __run__ typecheck
+__run__ test:all      # one process, then split, then the calls no test broke: before you are done
 ```
 
 `fougere check` is the Fougere model barrier; tests and TypeScript come after it passes.

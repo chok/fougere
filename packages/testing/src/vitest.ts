@@ -35,14 +35,14 @@ export async function fougereTest({ platform = false, ...overrides }: Record<str
     ...overrides,
     resolve: { ...base.resolve, ...(overrides.resolve as object ?? {}) },
     test: processes.length === 0
-      ? test
-      : { ...test, projects: projectsOf(), reporters: [...((test as { reporters?: unknown[] }).reporters ?? ['default']), new CrossingsReporter(root)] },
+      ? { ...test, projects: projectsOf(processes) }
+      : { ...test, projects: projectsOf(processes), reporters: [...((test as { reporters?: unknown[] }).reporters ?? ['default']), new CrossingsReporter(root)] },
   };
 }
 
-function projectsOf(): Record<string, unknown>[] {
+function projectsOf(processes: readonly string[]): Record<string, unknown>[] {
   return [
     { extends: true, test: { name: 'monolith' } },
-    { extends: true, test: { name: 'split', include: ['tests/**/*.test.ts'], provide: { fougereSplit: true } } },
+    ...(processes.length === 0 ? [] : [{ extends: true, test: { name: 'split', include: ['tests/**/*.test.ts'], provide: { fougereSplit: true } } }]),
   ];
 }
