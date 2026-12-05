@@ -19,9 +19,10 @@ describe('agent templates describe the storage boundary', () => {
   });
 
   for (const file of claudeTemplates) {
-    it(`${file.slice(templatesRoot.length + 1)} points agents at Repository`, () => {
+    it(`${file.slice(templatesRoot.length + 1)} imports AGENTS.md and points agents at Repository`, () => {
       const contents = readFileSync(file, 'utf8');
 
+      expect(contents).toContain('@AGENTS.md');
       expect(contents).not.toContain('`Storage`, injected by type, is the only data access');
       expect(contents).toContain('Never inject `Storage` directly');
       expect(contents).toContain('Repository<Product>');
@@ -30,11 +31,13 @@ describe('agent templates describe the storage boundary', () => {
   }
 
   for (const file of agentsTemplates) {
-    it(`${file.slice(templatesRoot.length + 1)} delegates model guidance to CLAUDE.md`, () => {
+    it(`${file.slice(templatesRoot.length + 1)} says how to write, test and check, and leaves the model to CLAUDE.md`, () => {
       const contents = readFileSync(file, 'utf8');
 
       expect(contents).not.toContain('`Storage`, injected by type, is the only data access');
-      expect(contents).toContain('Read `CLAUDE.md`');
+      expect(contents).toContain('`CLAUDE.md` holds the model');
+      expect(contents).toContain('testApp({ split: true })');
+      expect(contents).toContain('__run__ test:all');
     });
   }
 });

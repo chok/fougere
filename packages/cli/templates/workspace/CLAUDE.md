@@ -1,7 +1,9 @@
 # Working in this application
 
-Built with **Fougere**. This file is read by coding agents before they touch anything — it states
-the few facts that change what they should write.
+@AGENTS.md
+
+Built with **Fougere**. `AGENTS.md`, imported above, says how to write and check each part; this file
+states the few facts of the model that change what an agent should write.
 
 ## One declaration, everything derives
 
@@ -71,21 +73,3 @@ Read a relation with `findAllBy`. Never read a whole table to filter it in memor
 When a query deserves a domain name, add `services/ProductRepository.ts` with
 `class ProductRepository extends Repository<Product>`, put the query there, and inject
 `ProductRepository`. A repository is registered as a provider and remains the only route to storage.
-
-## Checking your work
-
-After every change to handlers, entities, Fronds, configuration, or topology:
-
-1. Run `fougere check`.
-2. Fix every deterministic error it reports before continuing.
-3. Run the relevant tests, then run the project typecheck.
-4. Before saying the work is done, run every test, the app split as `processes:` says included.
-
-```bash
-fougere check
-__run__ test          # the app in one process: while you work
-__run__ typecheck
-__run__ test:all      # one process, then split, then the calls no test broke: before you are done
-```
-
-`fougere check` is the Fougere model barrier; tests and TypeScript come after it passes.

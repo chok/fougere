@@ -144,7 +144,7 @@ export default class ProjectWriter {
     setPackageName(dir, name);
     for (const file of ['AGENTS.md', 'CLAUDE.md']) {
       const path = join(dir, file);
-      writeFileSync(path, readFileSync(path, 'utf8').replace(/__run__ (\w+)/g, (_, script: string) => manager.script(script)));
+      writeFileSync(path, readFileSync(path, 'utf8').replace(/__run__ ([\w:]+)/g, (_, script: string) => manager.script(script)));
     }
 
     return { path: dir };

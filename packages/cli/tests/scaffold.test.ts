@@ -23,15 +23,15 @@ class RecordedShell extends Shell {
 
 const writer = () => new ProjectWriter(new RecordedShell());
 
-function expectFougereCheckWorkflow(root: string, typecheck: string): void {
-  for (const file of ['CLAUDE.md', 'AGENTS.md']) {
-    const guidance = readFileSync(join(root, file), 'utf8');
-    expect(guidance).toContain('After every change to handlers, entities, Fronds, configuration, or topology:');
-    expect(guidance).toContain('1. Run `fougere check`.');
-    expect(guidance).toContain('2. Fix every deterministic error it reports before continuing.');
-    expect(guidance).toContain('3. Run the relevant tests, then run');
-    expect(guidance).toContain(typecheck);
-  }
+function expectFougereCheckWorkflow(root: string, run: string): void {
+  const guidance = readFileSync(join(root, 'AGENTS.md'), 'utf8');
+  expect(guidance).toContain('After every change to handlers, entities, fronds, configuration or topology:');
+  expect(guidance).toContain('1. Run `fougere check`, and fix every error it reports before going on.');
+  expect(guidance).toContain(`${run} test`);
+  expect(guidance).toContain(`${run} typecheck`);
+  expect(guidance).toContain(`${run} test:all`);
+  expect(guidance).not.toContain('__run__');
+  expect(readFileSync(join(root, 'CLAUDE.md'), 'utf8')).toContain('@AGENTS.md');
 }
 
 describe('workspace project scaffold', () => {
@@ -49,7 +49,7 @@ describe('workspace project scaffold', () => {
       expect(pkg.packageManager).toBeUndefined();
       expect(existsSync(join(root, 'pnpm-workspace.yaml'))).toBe(false);
       expect(pkg.dependencies).not.toHaveProperty('@fougere/adapter-sql');
-      expectFougereCheckWorkflow(root, 'npm run typecheck');
+      expectFougereCheckWorkflow(root, 'npm run');
     } finally {
       rmSync(parent, { recursive: true, force: true });
     }
