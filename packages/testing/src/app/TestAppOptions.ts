@@ -20,8 +20,8 @@ export interface TestAppOptions {
   card?: unknown;
   /** Mount what `platform:` gives each side; by default what the Vitest config provides, which is off. */
   platform?: boolean;
-  /** A process of `processes:` started apart and reached over HTTP; by default the one the Vitest project provides. */
-  process?: string;
+  /** Every process of `processes:` started apart, each reaching the others over HTTP; by default what the Vitest project provides. */
+  split?: boolean;
   /** Boots as the app `processes:` describes, the fronds it places reached at their url; false by default. */
   topology?: boolean;
   /**

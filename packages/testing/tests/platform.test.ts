@@ -9,13 +9,13 @@ describe('what platform: gives each side, in a test', () => {
   beforeEach(() => { marks().length = 0; });
 
   it('is left out by default, so a run needs no service up', async () => {
-    await using app = await testApp({ root, process: 'shelf' });
+    await using app = await testApp({ root, split: true });
 
     expect(marks()).toEqual([]);
   });
 
   it('is mounted on each side when asked: the process its own, the app the config\'s', async () => {
-    await using app = await testApp({ root, process: 'shelf', platform: true });
+    await using app = await testApp({ root, split: true, platform: true });
 
     expect(marks().sort()).toEqual(['app', 'shelf']);
   });

@@ -16,7 +16,7 @@ import { Crossings } from '../fault/Crossings.js';
 
 declare module 'vitest' {
   interface ProvidedContext {
-    fougereProcess?: string;
+    fougereSplit?: boolean;
     fougerePlatform?: boolean;
   }
 }
@@ -47,17 +47,27 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
 
   const written = options.card === undefined ? undefined : assertIdentityCard(options.card, 'The card handed to testApp');
   const everyFrond = async () => (await appOptionsOf(root, { conventions: config.conventions })).fronds.map((frond) => frond.name);
-  const placedApart = only === undefined ? options.process ?? provided('fougereProcess') : undefined;
-  const apartFronds = placedApart ? Topology.of(config).placement(placedApart).only ?? [] : [];
+  const split = only === undefined && (options.split ?? provided('fougereSplit') ?? false);
   const mounted = options.platform ?? provided('fougerePlatform') ?? false;
-  const apart = placedApart
-    ? await Apart.start(root, apartFronds, named, mounted ? Topology.of(config).placement(placedApart).platform : [])
-    : undefined;
   const crossings = new Crossings(root);
-  if (apart) crossings.broken(Object.keys(options.faults ?? {}));
+  const outgoing = (url: string) => faulty(crossings.noting(createHttpTransport(url)), options.faults ?? {});
+  const processes = split ? Object.entries(config.processes ?? {}) : [];
+  const urls = await Promise.all(processes.map(async () => `http://127.0.0.1:${await Apart.freePort()}`));
+  const placedAt: Record<string, string> = Object.fromEntries(processes.flatMap(([, entry], index) => entry.fronds.map((frond) => [frond, urls[index]])));
+  const aparts = await Promise.all(processes.map(([name, entry], index) => Apart.start({
+    root,
+    fronds: entry.fronds,
+    port: Number(new URL(urls[index]).port),
+    remotes: Object.fromEntries(Object.entries(placedAt).filter(([frond]) => !entry.fronds.includes(frond))),
+    transport: outgoing,
+    named,
+    platform: mounted ? Topology.of(config).placement(name).platform : [],
+  })));
+  if (split) crossings.broken(Object.keys(options.faults ?? {}));
+  const placed = Object.keys(placedAt);
   const described = written?.fronds.map((frond) => frond.name) ?? [];
-  const here = apart || written
-    ? (only ?? await everyFrond()).filter((name) => !apartFronds.includes(name) && !described.includes(name))
+  const here = split || written
+    ? (only ?? await everyFrond()).filter((name) => !placed.includes(name) && !described.includes(name))
     : only;
   const unmounted = written ? described : only === undefined ? [] : (await everyFrond()).filter((name) => !only.includes(name));
 
@@ -86,14 +96,12 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
       ? {}
       : {
         only: here,
-        remotes: apart
-          ? Object.fromEntries(apartFronds.map((name) => [name, apart.url]))
-          : Object.fromEntries(unmounted.map((name) => [name, Neighbours.urlOf(name)])),
-        remoteTransport: (url: string) => faulty(apart ? crossings.noting(createHttpTransport(url)) : neighbours.transport(url), options.faults ?? {}),
+        remotes: split ? placedAt : Object.fromEntries(unmounted.map((name) => [name, Neighbours.urlOf(name)])),
+        remoteTransport: (url: string) => (split ? outgoing(url) : faulty(neighbours.transport(url), options.faults ?? {})),
         config: { fronds: {}, ...(!mounted && { platform: [] }) },
       }),
     storage: () => storage,
-    extensions: [migrating(storage.migrate), ...(apart ? [{ name: 'apart', down: apart.close }] : [])],
+    extensions: [migrating(storage.migrate), ...(split ? [{ name: 'apart', down: async () => { await Promise.all(aparts.map((one) => one.close())); } }] : [])],
   });
 
   const doubles = installStubs(app, ports);
