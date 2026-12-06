@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc",
-    "test": "vitest run --config tests/vitest.config.ts"
+    "test": "vitest run --config tests/vitest.config.ts --project monolith",
+    "test:all": "vitest run --config tests/vitest.config.ts"
   },
   "dependencies": {
     "@fougere/adapter-rest": "latest",
