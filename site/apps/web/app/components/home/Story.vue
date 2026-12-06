@@ -50,8 +50,17 @@ ports: { Moderation: 'ManualModeration' },`;
 
 const { data: highlighted } = await useAsyncData('home-code', async () => {
   const { highlight } = await import('~/home/code');
-  const snippets = { code: codeSnippet, schema: schemaSnippet, derivation: derivationSnippet, choices: choicesSnippet };
-  const rendered = await Promise.all(Object.entries(snippets).map(async ([key, code]) => [key, await highlight(code)] as const));
+  const snippets = {
+    code: codeSnippet,
+    schema: schemaSnippet,
+    derivation: derivationSnippet,
+    choices: choicesSnippet,
+  };
+  const rendered = await Promise.all(
+    Object.entries(snippets).map(
+      async ([key, code]) => [key, await highlight(code)] as const,
+    ),
+  );
 
   return Object.fromEntries(rendered) as Record<string, string>;
 });
@@ -63,23 +72,50 @@ interface Clip {
   caption: string;
 }
 
-const chapters = computed(() => [
-  { key: 'code', code: codeSnippet, doc: '/tutorial/3-a-rule' },
-  { key: 'schema', code: schemaSnippet, doc: '/docs/concepts/entity' },
-  { key: 'derivation', code: derivationSnippet, doc: '/tutorial/1-an-entity', legend: true, clip: { src: '/home/derivation.mp4', wide: '/home/derivation-wide.mp4', label: t('home.derivationVideo'), caption: t('home.derivationCaption') } },
-  { key: 'choices', code: choicesSnippet, doc: '/tutorial/8-split', clip: { src: '/home/gradient.mp4', wide: '/home/gradient-wide.mp4', label: t('home.choicesVideo'), caption: t('home.choicesCaption') } },
-  { key: 'rule', doc: '/docs' },
-].map((chapter) => ({
-  ...chapter,
-  docLabel: t(`home.${chapter.key}Doc`),
-  label: t(`home.${chapter.key}Label`),
-  title: t(`home.${chapter.key}Title`),
-  accent: t(`home.${chapter.key}Accent`),
-  after: te(`home.${chapter.key}After`) ? t(`home.${chapter.key}After`) : '',
-  text: t(`home.${chapter.key}Text`),
-})));
+const chapters = computed(() =>
+  [
+    { key: 'code', code: codeSnippet, doc: '/tutorial/3-a-rule' },
+    { key: 'schema', code: schemaSnippet, doc: '/docs/concepts/entity' },
+    {
+      key: 'derivation',
+      code: derivationSnippet,
+      doc: '/tutorial/1-an-entity',
+      legend: true,
+      clip: {
+        src: '/home/derivation.mp4',
+        wide: '/home/derivation-wide.mp4',
+        label: t('home.derivationVideo'),
+        caption: t('home.derivationCaption'),
+      },
+    },
+    {
+      key: 'choices',
+      code: choicesSnippet,
+      doc: '/tutorial/8-split',
+      clip: {
+        src: '/home/gradient.mp4',
+        wide: '/home/gradient-wide.mp4',
+        label: t('home.choicesVideo'),
+        caption: t('home.choicesCaption'),
+      },
+    },
+    { key: 'rule', doc: '/docs' },
+  ].map((chapter) => ({
+    ...chapter,
+    docLabel: t(`home.${chapter.key}Doc`),
+    label: t(`home.${chapter.key}Label`),
+    title: t(`home.${chapter.key}Title`),
+    accent: t(`home.${chapter.key}Accent`),
+    after: te(`home.${chapter.key}After`) ? t(`home.${chapter.key}After`) : '',
+    text: t(`home.${chapter.key}Text`),
+  })),
+);
 
-const rail = computed(() => ['railCode', 'railSchema', 'railDerivation', 'railChoices', 'railRule'].map((key) => t(`home.${key}`)));
+const rail = computed(() =>
+  ['railCode', 'railSchema', 'railDerivation', 'railChoices', 'railRule'].map((key) =>
+    t(`home.${key}`),
+  ),
+);
 
 const story = ref<HTMLElement>();
 const stage = ref<HTMLElement>();
@@ -100,7 +136,11 @@ function jump(id: string) {
 
 const range = () => story.value!.offsetHeight - stage.value!.clientHeight;
 const sticksAt = () => parseFloat(getComputedStyle(stage.value!).top);
-const scrollFor = (progress: number) => story.value!.getBoundingClientRect().top + window.scrollY - sticksAt() + range() * progress;
+const scrollFor = (progress: number) =>
+  story.value!.getBoundingClientRect().top +
+  window.scrollY -
+  sticksAt() +
+  range() * progress;
 
 function reach(anchor: string) {
   window.scrollTo({ top: scrollFor(progressOf(anchor)!), behavior: 'smooth' });
@@ -114,7 +154,8 @@ onMounted(() => {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const started = performance.now();
   const linked = progressOf(location.hash.slice(1));
-  if (linked !== undefined) window.scrollTo({ top: scrollFor(linked), behavior: 'instant' });
+  if (linked !== undefined)
+    window.scrollTo({ top: scrollFor(linked), behavior: 'instant' });
   let shown = linked ?? 0;
   let previous = started;
 
@@ -123,7 +164,14 @@ onMounted(() => {
     const bounds = story.value!.getBoundingClientRect();
     const height = stage.value!.clientHeight;
     const width = stage.value!.clientWidth;
-    const scrolled = Math.min(Math.max((stage.value!.getBoundingClientRect().top - bounds.top) / (bounds.height - height), 0), 1);
+    const scrolled = Math.min(
+      Math.max(
+        (stage.value!.getBoundingClientRect().top - bounds.top) /
+          (bounds.height - height),
+        0,
+      ),
+      1,
+    );
     shown += (scrolled - shown) * (1 - Math.exp(-(now - previous) / 200));
     previous = now;
     const phase = phasesAt(shown);
@@ -132,14 +180,21 @@ onMounted(() => {
       chapter.value = reached;
       if (bounds.bottom > height + sticksAt()) {
         const anchor = reached >= 1 ? `#${ANCHORS[reached - 1]}` : '';
-        history.replaceState(history.state, '', `${location.pathname}${location.search}${anchor}`);
+        history.replaceState(
+          history.state,
+          '',
+          `${location.pathname}${location.search}${anchor}`,
+        );
       }
     }
 
     const narrow = width < 760;
     const ratio = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
     const unit = narrow ? Math.min(height, width * 1.25) : height;
-    const center: [number, number] = [narrow ? 0 : Math.min((width / height) * 0.5 - 0.42, 0.3), narrow ? 0.27 : 0];
+    const center: [number, number] = [
+      narrow ? 0 : Math.min((width / height) * 0.5 - 0.42, 0.3),
+      narrow ? 0.27 : 0,
+    ];
     const time = still ? 0 : (now - started) / 1000;
 
     const fern = fernFrame(
@@ -154,13 +209,43 @@ onMounted(() => {
     fernOutline.value!.setAttribute('d', fern.outline);
     fernFill.value!.setAttribute('d', fern.outline);
     fernFill.value!.setAttribute('opacity', String(phase.fill));
-    for (const [name, value] of Object.entries({ x: fern.x, y: fern.y, width: fern.width, height: fern.height, opacity: phase.plate })) {
+    for (const [name, value] of Object.entries({
+      x: fern.x,
+      y: fern.y,
+      width: fern.width,
+      height: fern.height,
+      opacity: phase.plate,
+    })) {
       fernPlate.value!.setAttribute(name, String(value));
     }
     fernLayer.value!.style.opacity = String(phase.fern);
 
-    marble?.draw({ unit, time, center, appear: phase.appear, schema: phase.schema, fusion: phase.fusion, globe: phase.globe, split: phase.split }, ratio);
-    globe.draw({ unit, time, center, marble: phase.marble, sphere: phase.sphere, wound: phase.wound, split: phase.split, lines: phase.lines }, ratio);
+    marble?.draw(
+      {
+        unit,
+        time,
+        center,
+        appear: phase.appear,
+        schema: phase.schema,
+        fusion: phase.fusion,
+        globe: phase.globe,
+        split: phase.split,
+      },
+      ratio,
+    );
+    globe.draw(
+      {
+        unit,
+        time,
+        center,
+        marble: phase.marble,
+        sphere: phase.sphere,
+        wound: phase.wound,
+        split: phase.split,
+        lines: phase.lines,
+      },
+      ratio,
+    );
   };
   frame = requestAnimationFrame(tick);
 });
@@ -180,14 +265,23 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
             <clipPath id="fern-outline"><path ref="fernOutline" /></clipPath>
           </defs>
           <path ref="fernFill" fill="#8fa152" opacity="0" />
-          <image ref="fernPlate" href="/home/fern.png" preserveAspectRatio="none" clip-path="url(#fern-outline)" />
+          <image
+            ref="fernPlate"
+            href="/home/fern.png"
+            preserveAspectRatio="none"
+            clip-path="url(#fern-outline)"
+          />
         </svg>
 
         <div class="hero" :class="{ off: chapter !== 0 }">
           <h1>
             <i18n-t keypath="home.slogan" scope="global">
-              <template #code><em>{{ $t('home.sloganCode') }}</em></template>
-              <template #later><em>{{ $t('home.sloganLater') }}</em></template>
+              <template #code
+                ><em>{{ $t('home.sloganCode') }}</em></template
+              >
+              <template #later
+                ><em>{{ $t('home.sloganLater') }}</em></template
+              >
             </i18n-t>
           </h1>
           <p class="plate">
@@ -197,45 +291,67 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
         </div>
 
         <div class="chapters">
-          <article v-for="(item, index) in chapters" :key="item.key" class="chapter" :class="{ on: chapter === index + 1 }">
+          <article
+            v-for="(item, index) in chapters"
+            :key="item.key"
+            class="chapter"
+            :class="{ on: chapter === index + 1 }"
+          >
             <p class="label">{{ item.label }}</p>
-            <h2>{{ item.title }} <em :class="item.key">{{ item.accent }}</em>{{ item.after && ` ${item.after}` }}</h2>
+            <h2>
+              {{ item.title }} <em :class="item.key">{{ item.accent }}</em
+              >{{ item.after && ` ${item.after}` }}
+            </h2>
             <p class="text">{{ item.text }}</p>
-            <HomeCode v-if="item.code" class="snippet" :code="item.code" :html="highlighted?.[item.key]" />
+            <HomeCode
+              v-if="item.code"
+              class="snippet"
+              :code="item.code"
+              :html="highlighted?.[item.key]"
+            />
             <div v-if="item.legend" class="legend">
               <span><i class="calls" />{{ $t('home.derivationCalls') }}</span>
               <span><i class="called" />{{ $t('home.derivationCalled') }}</span>
             </div>
             <div class="more">
-              <button v-if="item.clip" type="button" class="play" @click="playing = item.clip">
+              <button
+                v-if="item.clip"
+                type="button"
+                class="play"
+                @click="playing = item.clip"
+              >
                 <UIcon name="i-lucide-circle-play" class="play-icon" />
                 {{ item.clip.label }}
               </button>
-              <NuxtLink :to="localePath(item.doc)" class="doc">{{ item.docLabel }} →</NuxtLink>
+              <NuxtLink :to="localePath(item.doc)" class="doc"
+                >{{ item.docLabel }} →</NuxtLink
+              >
             </div>
           </article>
         </div>
 
         <ol class="rail" :class="{ off: chapter < 1 }">
-          <li v-for="(name, index) in rail" :key="name" :class="{ on: Math.max(chapter, 1) === index + 1 }">
+          <li
+            v-for="(name, index) in rail"
+            :key="name"
+            :class="{ on: Math.max(chapter, 1) === index + 1 }"
+          >
             <button type="button" @click="reach(ANCHORS[index]!)">{{ name }}<i /></button>
           </li>
         </ol>
 
         <div class="shortcuts" :class="{ started: chapter >= 1 }">
-          <NuxtLink :to="localePath('/docs/adopt/an-app#ask-your-agent')">{{ $t('home.tryAgent') }}</NuxtLink>
           <button type="button" @click="jump('try')">{{ $t('home.skip') }}</button>
         </div>
-        <p v-if="chapter === 0" class="hint">{{ $t('home.scroll') }}<br>↓</p>
+        <p v-if="chapter === 0" class="hint">{{ $t('home.scroll') }}<br />↓</p>
       </div>
     </section>
-
 
     <div v-if="playing" class="clip" @click="playing = undefined">
       <figure @click.stop>
         <video autoplay controls playsinline>
-          <source :src="playing.wide" media="(min-aspect-ratio: 4/3)" type="video/mp4">
-          <source :src="playing.src" type="video/mp4">
+          <source :src="playing.wide" media="(min-aspect-ratio: 4/3)" type="video/mp4" />
+          <source :src="playing.src" type="video/mp4" />
         </video>
         <figcaption>{{ playing.caption }}</figcaption>
         <button type="button" @click="playing = undefined">{{ $t('home.close') }}</button>
@@ -258,18 +374,24 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
   line-height: 1.6;
 }
 
-h1, h2 {
+h1,
+h2 {
   margin: 0;
 }
 
-h1 em, h2 em {
+h1 em,
+h2 em {
   font-style: italic;
   color: var(--green);
 }
 
-h2 em.schema { color: var(--saffron); }
+h2 em.schema {
+  color: var(--saffron);
+}
 
-h2 em.code { display: block; }
+h2 em.code {
+  display: block;
+}
 
 .snippet {
   margin-top: 22px;
@@ -350,7 +472,9 @@ h2 em.code { display: block; }
   top: 50%;
   transform: translateY(-44%);
   opacity: 0;
-  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   pointer-events: none;
 }
 
@@ -402,8 +526,12 @@ h2 em.code { display: block; }
   border-radius: 2px;
 }
 
-.legend .calls { background: var(--terracotta); }
-.legend .called { background: var(--slate); }
+.legend .calls {
+  background: var(--terracotta);
+}
+.legend .called {
+  background: var(--slate);
+}
 
 .more {
   margin-top: 22px;
@@ -476,7 +604,9 @@ h2 em.code { display: block; }
   transition: color 0.3s;
 }
 
-.rail button:hover { color: var(--ink); }
+.rail button:hover {
+  color: var(--ink);
+}
 
 .rail i {
   width: 8px;
@@ -486,7 +616,9 @@ h2 em.code { display: block; }
   transition: all 0.3s;
 }
 
-.rail .on button { color: var(--ink); }
+.rail .on button {
+  color: var(--ink);
+}
 .rail .on i {
   background: var(--green);
   border-color: var(--green);
@@ -504,7 +636,7 @@ h2 em.code { display: block; }
   transition: opacity 0.4s ease;
 }
 
-.shortcuts button, .shortcuts a {
+.shortcuts button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -537,8 +669,15 @@ h2 em.code { display: block; }
 }
 
 @keyframes hint {
-  0%, 100% { transform: translateY(0); opacity: 0.5; }
-  50% { transform: translateY(6px); opacity: 1; }
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
 }
 
 .clip {
@@ -567,7 +706,10 @@ h2 em.code { display: block; }
   background: #000;
 }
 
-.clip figcaption { color: var(--code-ink); font-size: var(--text-interface); }
+.clip figcaption {
+  color: var(--code-ink);
+  font-size: var(--text-interface);
+}
 
 .clip button {
   align-self: flex-end;
@@ -589,7 +731,10 @@ h2 em.code { display: block; }
 }
 
 @media (max-width: 760px) and (max-height: 600px) {
-  .snippet, .legend { display: none; }
+  .snippet,
+  .legend {
+    display: none;
+  }
 }
 
 @media (max-width: 760px) {
@@ -615,9 +760,13 @@ h2 em.code { display: block; }
     transform: translateY(24px);
   }
 
-  .chapter.on { transform: none; }
+  .chapter.on {
+    transform: none;
+  }
 
-  .chapter h2 { font-size: 28px; }
+  .chapter h2 {
+    font-size: 28px;
+  }
 
   .text {
     margin-top: 12px;
@@ -629,7 +778,10 @@ h2 em.code { display: block; }
     padding: 12px 44px 12px 14px;
   }
 
-  .rail, .hint { display: none; }
+  .rail,
+  .hint {
+    display: none;
+  }
 
   .shortcuts {
     top: 12px;
@@ -639,7 +791,7 @@ h2 em.code { display: block; }
     justify-content: center;
   }
 
-  .shortcuts button, .shortcuts a {
+  .shortcuts button {
     padding: 8px 12px;
     font-size: var(--text-tiny);
   }

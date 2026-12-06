@@ -13,5 +13,6 @@
       "path": "/docs/adopt/an-app"
     }
   ],
+  "next": "We will continue by adding our first entity",
   "install": "npm create fougere my-blog -- --blank && cd my-blog && npm install"
 }

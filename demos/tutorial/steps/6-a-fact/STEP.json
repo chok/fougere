@@ -56,5 +56,6 @@
       "title": "Facade",
       "path": "/docs/concepts/facade"
     }
-  ]
+  ],
+  "next": "We will continue by adding a Nuxt app"
 }

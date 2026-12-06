@@ -27,5 +27,6 @@
       "title": "Configuration",
       "path": "/docs/concepts/configuration#where-data-is-stored"
     }
-  ]
+  ],
+  "next": "We will continue by adding a publish operation"
 }

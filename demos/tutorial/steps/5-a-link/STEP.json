@@ -33,5 +33,6 @@
       "title": "Run code before and after every call",
       "path": "/docs/behaviour/around-every-call"
     }
-  ]
+  ],
+  "next": "We will continue by moving mail to its own frond"
 }

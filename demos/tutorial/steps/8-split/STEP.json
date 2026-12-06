@@ -25,5 +25,6 @@
       "title": "Deploy a split",
       "path": "/docs/run/deploy"
     }
-  ]
+  ],
+  "next": "The tutorial ends here, you can continue with the docs"
 }

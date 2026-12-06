@@ -65,7 +65,6 @@
     "derivationDoc": "See what one entity gives you",
     "choicesDoc": "Split it yourself",
     "auditCopied": "Copied",
-    "tryAgent": "Ask your agent",
     "auditCopy": "Copy the prompt"
   },
   "docs": {

@@ -7,11 +7,15 @@ const localePath = useLocalePath();
     <h2>{{ $t('home.tryTitle') }} <em>Fougere</em></h2>
     <div class="actions">
       <HomeInstall />
-      <NuxtLink :to="localePath('/tutorial/0-start')" class="primary">{{ $t('home.tryButton') }} →</NuxtLink>
+      <NuxtLink :to="localePath('/docs/adopt/new-project')" class="primary"
+        >{{ $t('home.tryButton') }} →</NuxtLink
+      >
     </div>
     <p class="or">
       {{ $t('home.tryOr') }}
-      <NuxtLink :to="localePath('/docs/adopt/an-app')" class="doc">{{ $t('home.tryExisting') }}</NuxtLink>
+      <NuxtLink :to="localePath('/docs/adopt/an-app')" class="doc">{{
+        $t('home.tryExisting')
+      }}</NuxtLink>
     </p>
   </section>
 </template>
@@ -80,5 +84,4 @@ p {
   font-weight: 500;
   text-decoration: none;
 }
-
 </style>

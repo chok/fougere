@@ -58,5 +58,6 @@
       "title": "REST, OpenAPI, GraphQL",
       "path": "/docs/serve/rest-graphql"
     }
-  ]
+  ],
+  "next": "We will continue by storing our posts in SQLite"
 }

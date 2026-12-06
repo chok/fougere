@@ -19,6 +19,7 @@ interface Step {
   install?: string;
   start?: string;
   links: { title: string; path: string }[];
+  next: string;
 }
 
 /** What a reader opens: the project's own files, not the tooling around them. */
@@ -151,6 +152,7 @@ function pageOf(index: number, slug: string, step: Step, files: Map<string, stri
     ...(install ? { install: saidIn(install) } : {}),
     ...(step.start ? { start: saidIn(step.start) } : {}),
     links: step.links,
+    next: step.next,
     slug,
   };
   const head = Object.entries(data).map(([key, value]) => `${key}: ${JSON.stringify(value)}`);

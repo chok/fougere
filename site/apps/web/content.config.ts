@@ -31,14 +31,21 @@ export default defineContentConfig({
       source: { include: 'reference/**' },
       // A config page also carries its file written whole, a note per key — `modules/reference.ts`.
       schema: z.object({
-        file: z.object({
-          name: z.string(),
-          lines: z.array(z.object({ text: z.string(), key: z.string().optional() })),
-          notes: z.record(z.string(), z.object({
-            type: z.string(), optional: z.boolean(), doc: z.string(),
-            links: z.array(z.object({ label: z.string(), path: z.string() })),
-          })),
-        }).optional(),
+        file: z
+          .object({
+            name: z.string(),
+            lines: z.array(z.object({ text: z.string(), key: z.string().optional() })),
+            notes: z.record(
+              z.string(),
+              z.object({
+                type: z.string(),
+                optional: z.boolean(),
+                doc: z.string(),
+                links: z.array(z.object({ label: z.string(), path: z.string() })),
+              }),
+            ),
+          })
+          .optional(),
       }),
     }),
     // Written by `modules/tutorial.ts` from demos/tutorial — what each step changed, and what it grew.
@@ -52,18 +59,29 @@ export default defineContentConfig({
         heading: z.string(),
         concept: z.string(),
         lede: z.string(),
-        todo: z.array(z.object({ files: z.array(z.string()), do: z.string(), why: z.string() })),
+        todo: z.array(
+          z.object({ files: z.array(z.string()), do: z.string(), why: z.string() }),
+        ),
         files: z.array(z.object({ path: z.string(), state: z.string() })),
-        code: z.array(z.object({
-          path: z.string(),
-          state: z.string(),
-          lines: z.array(z.object({ text: z.string(), added: z.boolean() })),
-        })),
-        tryIt: z.object({ command: z.string(), said: z.record(z.string(), z.string()), output: z.string() }).optional(),
+        code: z.array(
+          z.object({
+            path: z.string(),
+            state: z.string(),
+            lines: z.array(z.object({ text: z.string(), added: z.boolean() })),
+          }),
+        ),
+        tryIt: z
+          .object({
+            command: z.string(),
+            said: z.record(z.string(), z.string()),
+            output: z.string(),
+          })
+          .optional(),
         install: z.record(z.string(), z.string()).optional(),
         start: z.record(z.string(), z.string()).optional(),
         aside: z.string().optional(),
         links: z.array(z.object({ title: z.string(), path: z.string() })),
+        next: z.string(),
       }),
     }),
   },
