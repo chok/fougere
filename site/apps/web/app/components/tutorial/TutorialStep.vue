@@ -568,11 +568,11 @@ onBeforeUnmount(() => removeEventListener('keydown', onKey));
       >
       <div v-if="step.links.length" class="cell further">
         <small>Go further</small>
-        <span class="links"
-          ><NuxtLink v-for="link in step.links" :key="link.path" :to="link.path">{{
+        <span class="links">
+          <NuxtLink v-for="link in step.links" :key="link.path" :to="link.path">{{
             link.title
-          }}</NuxtLink></span
-        >
+          }}</NuxtLink>
+        </span>
       </div>
       <NuxtLink v-if="next" class="cell next" :to="next.path"
         ><small>Next →</small><strong>{{ next.name }}</strong></NuxtLink
