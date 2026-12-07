@@ -1,5 +1,14 @@
 # fougere-demo-schema-ecommerce
 
+## 0.0.3-alpha.17
+
+### Patch Changes
+
+- @fougere/adapter-graphql@0.31.0-alpha.1
+- @fougere/adapter-sql@0.31.0-alpha.1
+- @fougere/core@0.31.0-alpha.1
+- @fougere/schema@0.31.0-alpha.1
+
 ## 0.0.3-alpha.16
 
 ### Patch Changes

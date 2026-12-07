@@ -97,6 +97,7 @@
     "a-parent-collects-too",
     "a-platform",
     "a-port-reaches-what-stands-behind-it",
+    "a-primary-is-read-by-its-name",
     "a-project-adds-exact-versions",
     "a-project-is-written-for-its-package-manager",
     "a-read-says-so",

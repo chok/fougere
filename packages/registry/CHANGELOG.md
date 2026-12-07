@@ -1,5 +1,7 @@
 # @fougere/registry
 
+## 0.31.0-alpha.1
+
 ## 0.31.0-alpha.0
 
 ## 0.30.0-alpha.7

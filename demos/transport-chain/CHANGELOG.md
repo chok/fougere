@@ -1,5 +1,17 @@
 # fougere-demo-transport-chain
 
+## 0.0.1-alpha.14
+
+### Patch Changes
+
+- Updated dependencies [b754a83]
+  - @fougere/compiler@0.31.0-alpha.1
+  - @fougere/defaults@0.31.0-alpha.1
+  - @fougere/log@0.31.0-alpha.1
+  - @fougere/container@0.31.0-alpha.1
+  - @fougere/core@0.31.0-alpha.1
+  - @fougere/schema@0.31.0-alpha.1
+
 ## 0.0.1-alpha.13
 
 ### Patch Changes

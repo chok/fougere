@@ -1,5 +1,12 @@
 # @fougere/log
 
+## 0.31.0-alpha.1
+
+### Patch Changes
+
+- @fougere/core@0.31.0-alpha.1
+- @fougere/schema@0.31.0-alpha.1
+
 ## 0.31.0-alpha.0
 
 ### Minor Changes

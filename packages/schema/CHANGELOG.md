@@ -1,5 +1,11 @@
 # @fougere/schema
 
+## 0.31.0-alpha.1
+
+### Patch Changes
+
+- @fougere/registry@0.31.0-alpha.1
+
 ## 0.31.0-alpha.0
 
 ### Patch Changes

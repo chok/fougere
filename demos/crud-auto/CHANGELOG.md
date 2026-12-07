@@ -1,5 +1,18 @@
 # fougere-demo-crud-auto
 
+## 0.0.3-alpha.17
+
+### Patch Changes
+
+- @fougere/app@0.31.0-alpha.1
+- @fougere/log@0.31.0-alpha.1
+- @fougere/adapter-graphql@0.31.0-alpha.1
+- @fougere/adapter-rest@0.31.0-alpha.1
+- @fougere/adapter-sql@0.31.0-alpha.1
+- @fougere/container@0.31.0-alpha.1
+- @fougere/core@0.31.0-alpha.1
+- @fougere/schema@0.31.0-alpha.1
+
 ## 0.0.3-alpha.16
 
 ### Patch Changes

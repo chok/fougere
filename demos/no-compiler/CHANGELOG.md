@@ -1,5 +1,13 @@
 # fougere-demo-no-compiler
 
+## 0.0.1-alpha.13
+
+### Patch Changes
+
+- @fougere/defaults@0.31.0-alpha.1
+- @fougere/core@0.31.0-alpha.1
+- @fougere/schema@0.31.0-alpha.1
+
 ## 0.0.1-alpha.12
 
 ### Patch Changes

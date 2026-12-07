@@ -1,5 +1,11 @@
 # fougere-demo-container-basics
 
+## 0.0.3-alpha.12
+
+### Patch Changes
+
+- @fougere/container@0.31.0-alpha.1
+
 ## 0.0.3-alpha.11
 
 ### Patch Changes

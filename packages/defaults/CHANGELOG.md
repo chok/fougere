@@ -1,5 +1,16 @@
 # @fougere/runtime
 
+## 0.31.0-alpha.1
+
+### Patch Changes
+
+- Updated dependencies [b754a83]
+  - @fougere/compiler@0.31.0-alpha.1
+  - @fougere/transport-http@0.31.0-alpha.1
+  - @fougere/adapter-memory@0.31.0-alpha.1
+  - @fougere/container@0.31.0-alpha.1
+  - @fougere/core@0.31.0-alpha.1
+
 ## 0.31.0-alpha.0
 
 ### Minor Changes
