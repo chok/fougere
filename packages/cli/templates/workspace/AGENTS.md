@@ -56,7 +56,7 @@ export default class PostHandler {
     return this.posts.create(input);
   }
 
-  async find(id: Post['id']): Promise<Post> {
+  async find(id: string): Promise<Post> {
     const post = await this.posts.findById(id);
     if (!post) throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });
 
@@ -72,8 +72,8 @@ export default class PostHandler {
 - `PostHandler` answers at the address `post`: `post.create`, `post.find`, `post.list`.
 - `Repository<Post>` gives `create`, `findById`, `findBy`, `findAllBy`, `list`, `update`, `delete`:
   filter with them, never by reading every row.
-- What a caller sends is a view of the entity (`Post.pick(...)`); a parameter typed by a field
-  (`id: Post['id']`) designates a row; an optional parameter is read from the query.
+- What a caller sends is a view of the entity (`Post.pick(...)`); in `PostHandler`, `id: string`
+  designates a post, and under another name it is typed (`postId: Post['id']`); an optional parameter is read from the query.
 - Another frond is reached through its facade (`Facade<AuthorHandler>`), never through its rows. The
   code is the same whether that frond runs here or in another process: `processes:` decides, and a
   call to a process that does not answer is refused `SERVICE_UNAVAILABLE` by itself.

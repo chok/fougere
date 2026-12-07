@@ -1220,8 +1220,10 @@ entity's primary (`id: Post['id']`) DESIGNATES a row and comes before the op —
 `/posts/:id/publish`; another required primitive comes after it, an optional one is left to the
 query string. The checker answers `string` for `Post['id']`, so the parser reads the SYNTAX
 (`fieldOf`, `scan/typeRef.ts`) and the scan marks it `identifies` when the field is the
-entity's primary (`identifying`, `scan/contract.ts`). `Repository` declares it on its three `byId`. A `ById`
-in a name used to decide, so `publish(id: string)` and `publishById` answered different paths for
+entity's primary (`identifying`, `scan/contract.ts`). In the handler named after the entity, a plain
+`id: string` carrying the primary's NAME reads the same (`ownPrimary`), so dropping `Post['id']` moves no
+URL; a `frond()` written by hand still states `[Post, 'id']`. `Repository` declares it on its three `byId`. A `ById`
+in a name used to decide, so `publish` and `publishById` answered different paths for
 one signature. Pinned by `adapter/rest/tests/routes.test.ts` and `compiler/tests/identifies.test.ts`.
 
 **The METHOD is read off the contract too, and the name only for a removal** — `deriveMethod` and

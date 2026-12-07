@@ -9,7 +9,7 @@ export default class PostHandler extends Repository<Post> {
   }
 
   /** The draft→published transition. */
-  async publish(id: Post['id']): Promise<Post> {
+  async publish(id: string): Promise<Post> {
     const post = await this.posts.findById(id);
     if (!post) {
       throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });

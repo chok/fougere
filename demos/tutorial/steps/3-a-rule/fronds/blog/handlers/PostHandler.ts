@@ -2,7 +2,7 @@ import { ErrorCode, FougereError, Repository } from '@fougere/core';
 import Post from '../entities/Post.js';
 
 export default class PostHandler extends Repository<Post> {
-  async publish(id: Post['id']): Promise<Post> {
+  async publish(id: string): Promise<Post> {
     const post = await this.findById(id);
 
     if (!post) {

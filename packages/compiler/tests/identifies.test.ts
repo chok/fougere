@@ -29,3 +29,25 @@ describe('a parameter typed by a field of an entity', () => {
     expect(diagnostics).toEqual([]);
   });
 });
+
+describe('a plain parameter of an entity\'s own handler', () => {
+  it('reads as the primary when it carries its name', async () => {
+    expect((await bindingOf('archive'))[0]?.source).toEqual((await bindingOf('publish'))[0]?.source);
+  });
+
+  it('stays a plain value under the name of any other field', async () => {
+    expect((await bindingOf('search'))[0]?.source).toEqual({ kind: 'param', name: 'title' });
+  });
+
+  it('never reads a list as one key', async () => {
+    expect((await bindingOf('merge'))[0]?.source).not.toHaveProperty('identifies');
+  });
+
+  it('designates nothing in a handler no entity is named after', async () => {
+    const { fronds } = await scanProject(project);
+    const handler = fronds[0].handlers.find((one) => one.address === 'feed')!;
+    const [binding] = computeBindingPlan(handler.operations.get('read')!.signature!.params, new Set());
+
+    expect(binding?.source).toEqual({ kind: 'param', name: 'id' });
+  });
+});

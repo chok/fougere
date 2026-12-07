@@ -7,7 +7,7 @@ export default class PostHandler extends Repository<Post> {
     super();
   }
 
-  async publish(id: Post['id']): Promise<Post> {
+  async publish(id: string): Promise<Post> {
     const post = await this.findById(id);
 
     if (!post) {

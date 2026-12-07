@@ -34,7 +34,7 @@ export default class Post extends entity({
 
 // fronds/blog/handlers/PostHandler.ts
 export default class PostHandler {
-  async publish(id: Post['id']) { … }
+  async publish(id: string) { … }
 }`;
 
 const derivationSnippet = `class PostHandler extends Repository<Post>  // five CRUD operations

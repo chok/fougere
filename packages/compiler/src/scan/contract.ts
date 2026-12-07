@@ -2,7 +2,7 @@ import { RouteAddress } from '@fougere/core';
 import { addressOf, cardinalityOf, computeBindingPlan, type OperationContract, type OperationsMap, type TypeRef } from '@fougere/core/descriptor';
 import type { ErrorCode } from '@fougere/core';
 import type { Param, Signature } from '@fougere/core/descriptor';
-import { FieldSet, type SchemaView } from '@fougere/schema';
+import { FieldSet, upperFirst, type SchemaView } from '@fougere/schema';
 import { record } from './run.js';
 import { parseAllHandlerMethods, parseRefusals } from './handler-parser.js';
 
@@ -131,7 +131,8 @@ function contractOf(parsed: Signature, read: Reading): OperationContract {
   return meta;
 }
 
-function identifying(param: Param, read: Reading): Param {
+function identifying(written: Param, read: Reading): Param {
+  const param = ownPrimary(written, read);
   const { field, ...type } = param.type;
   if (!field) return param;
 
@@ -142,6 +143,18 @@ function identifying(param: Param, read: Reading): Param {
 
   return primary === field.name ? { ...param, type: { ...param.type, identifies: field.entity } } : param;
 }
+
+function ownPrimary(param: Param, read: Reading): Param {
+  if (param.type.field || param.type.array || !KEY_TYPES.has(param.type.name)) return param;
+
+  const name = upperFirst(addressOf(read.handlerName));
+  const entity = read.moduleExports[name] as SchemaView | undefined;
+  if (typeof entity?.getFields !== 'function' || FieldSet.of(entity.getFields()).primary !== param.name) return param;
+
+  return { ...param, type: { ...param.type, field: { entity: name, name: param.name } } };
+}
+
+const KEY_TYPES = new Set(['string', 'number']);
 
 /** Parse ALL method signatures for unified binding. */
 export async function inferOperations(
