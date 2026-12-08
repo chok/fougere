@@ -52,6 +52,8 @@ export interface Assembly {
   rowHosts: RowHosts;
   /** What the model resolved before the boot performed any side effect. */
   operationModel: EffectiveOperationModel;
+  /** Every frond this process read, whichever process serves it. */
+  fronds: readonly FrondDescriptor[];
   entityByName: Map<string, SchemaView>;
   frondOf: Map<string, string>;
   contractsOf: (operations: EffectiveOperationsMap) => OperationsMap;

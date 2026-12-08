@@ -17,7 +17,7 @@ export interface Store {
   delete(key: string): Promise<boolean>;
   /** Everything it holds. A realization that cannot answer this cheaply says so in its doc. */
   all(): Promise<Values[]>;
-  /** Handed on as `Storage.client` — the Map, the directory, whatever it is. */
+  /** Handed on by `Storage.client()` — the Map, the directory, whatever it is. */
   readonly client: unknown;
 }
 
@@ -84,7 +84,7 @@ export function storageOver(open: (entity: SchemaView, name: string) => Store): 
       };
 
       return {
-        client: store.client,
+        client: () => store.client,
         async list(options?: any) {
           let items = await store.all();
           if (options?.where) items = items.filter((values) => matches(values, options.where));

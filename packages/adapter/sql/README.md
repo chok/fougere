@@ -6,7 +6,7 @@ per-entity scoped storage. Four dialects — SQLite, PostgreSQL, MySQL, SQL Serv
 Validation decides, storage realizes: this storage decides nothing of its own — it applies
 the `lifecycle` rules on the way in. The shape is still held on this path, twice: the
 DDL emits a `CHECK` for `oneOf`, `min` and `max`, and core's `StorageGuard` validates every
-write through the port. `storage.client` meets neither.
+write through the port. `client()` meets neither; `client({ post: Post })` only reads.
 
 ## Installation
 ```bash

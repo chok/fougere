@@ -176,7 +176,7 @@ export async function createApp(options: CreateAppOptions): Promise<App> {
     const keeping = await keepingOf(declaredState, storageFor, log);
     const assembly: Assembly = {
       container, routeRegistry, emissions, dispatcher, localDispatcher, effectiveByKey,
-      boundPorts, refused, relations, rowHosts: hosting, operationModel, entityByName, frondOf, contractsOf,
+      boundPorts, refused, relations, rowHosts: hosting, operationModel, fronds, entityByName, frondOf, contractsOf,
       getMiddlewares, use, middlewaresOf: new Map(), doorMiddlewaresOf: new Map(), doorMiddlewaresAt, hostPortsOf: new Map(), log, options,
       state: appLifecycle.state(),
       plugged,

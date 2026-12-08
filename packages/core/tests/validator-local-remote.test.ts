@@ -41,7 +41,7 @@ const storageFactory: StorageFactory = () => {
     updateByKeys: async () => new Map(),
     createAll: async () => [],
     delete: async () => true,
-    client: undefined,
+    client: () => undefined,
     output: () => storage,
   } as Storage;
 

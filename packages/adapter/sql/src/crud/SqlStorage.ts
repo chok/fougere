@@ -6,6 +6,8 @@ import { columnTypeFor, resolveDialect, type Dialect } from '../dialect/Dialect.
 import { type DialectName } from '../dialect/DialectName.js';
 import { comparisonOf, comparisonsIn, ErrorCode, FougereError, isChange, Turns, type Change, type Comparison } from '@fougere/core/contract';
 import { codecsOf, type ValueCodec } from '../values.js';
+import type { QueriedTable } from '@fougere/core';
+import { NamedTables } from '../query/NamedTables.js';
 import type { StorageFactoryOptions } from './StorageFactoryOptions.js';
 
 interface ListOptions {
@@ -88,6 +90,7 @@ export class SqlStorage {
   private dialect: Dialect;
   private maxBindings: number;
   private turns = new Turns();
+  private tableNameOf: (name: string) => string = toTableName;
   private readonly live: { types?: Promise<Map<string, string>> } = {};
   private static held = new WeakMap<object, Set<string>>();
   private uuids = new Set<string>();
@@ -119,9 +122,21 @@ export class SqlStorage {
     this.selectFields = selectFields;
   }
 
-  /** The Kysely instance this storage wraps — no validator sits behind it. See Storage.client. */
-  get client(): Kysely<any> {
+  /** The Kysely instance this storage wraps — no validator sits behind it. */
+  client(): Kysely<any> {
     return this.db;
+  }
+
+  /** A read-only Kysely over these tables, each under the name it was given. */
+  query(tables: Record<string, QueriedTable>): Pick<Kysely<any>, 'selectFrom'> {
+    const read = Object.entries(tables).map(([alias, { name, schema }]) => {
+      const { name: table, columns } = toTable(this.tableNameOf(name), schema);
+
+      return [alias, this.db.selectFrom(table).select(columns.map((column) => column.name)).toOperationNode()] as const;
+    });
+    const db = this.db.withPlugin(NamedTables.plugin(new Map(read)));
+
+    return { selectFrom: db.selectFrom.bind(db) as Kysely<any>['selectFrom'] };
   }
 
   /** Returns a scoped storage that restricts all read results to the fields of the given schema. */
@@ -673,9 +688,10 @@ export class SqlStorage {
     return row && this.fromRow(row);
   }
 
-  within(db: Kysely<any>): SqlStorage {
+  within(db: Kysely<any>, tableNameOf = this.tableNameOf): SqlStorage {
     const bound = Object.create(this) as SqlStorage;
     bound.db = db;
+    bound.tableNameOf = tableNameOf;
 
     return bound;
   }
@@ -711,19 +727,19 @@ export class SqlStorage {
 
 const built = new WeakMap<SchemaView, Map<string, SqlStorage>>();
 
-function storageOf(db: Kysely<any>, entity: SchemaView, tableName: string, dialect: DialectName): SqlStorage {
+function storageOf(db: Kysely<any>, entity: SchemaView, tableName: string, dialect: DialectName, resolve: (name: string) => string): SqlStorage {
   const byTable = built.get(entity) ?? new Map<string, SqlStorage>();
   built.set(entity, byTable);
   const key = `${dialect} ${tableName}`;
   const storage = byTable.get(key) ?? new SqlStorage(db, entity, tableName, undefined, dialect);
   byTable.set(key, storage);
 
-  return storage.within(db);
+  return storage.within(db, resolve);
 }
 
 /** Create a StorageFactory backed by Kysely — same call shape on every engine. */
 export function createStorageFactory(db: Kysely<any>, options?: StorageFactoryOptions, dialect: DialectName = 'sqlite') {
   const resolve = options?.tableName ?? toTableName;
 
-  return (entity: SchemaView, name: string) => storageOf(db, entity, resolve(name), dialect);
+  return (entity: SchemaView, name: string) => storageOf(db, entity, resolve(name), dialect, resolve);
 }

@@ -25,14 +25,14 @@ async function app() {
 describe('storage.client', () => {
   it("rend le client que le storage enveloppe", async () => {
     const { storage } = await app();
-    expect((storage as { client?: unknown }).client).toBeDefined();
+    expect(storage.client()).toBeDefined();
   });
 
   it('atteint les mêmes lignes que le port', async () => {
     const { storage } = await app();
     await storage.create({ name: 'Clavier', price_cents: 4990 });
 
-    const client = (storage as { client: any }).client;
+    const client = storage.client();
     const rows = await client.selectFrom('products').selectAll().execute();
     expect(rows).toHaveLength(1);
     expect(rows[0].name).toBe('Clavier');
@@ -40,7 +40,7 @@ describe('storage.client', () => {
 
   it('échappe au juge du domaine, pas à celui du stockage', async () => {
     const { storage } = await app();
-    const client = (storage as { client: any }).client;
+    const client = storage.client();
 
     // `price_cents` déclare `min: 0`. Le port le refuse par `StorageGuard` ; le client
     // ne rencontre pas ce juge-là — c'est le contrat de cette porte. Mais la borne est
@@ -52,17 +52,17 @@ describe('storage.client', () => {
 
   it("reste la porte de ce que le port n'offre pas", async () => {
     const { storage } = await app();
-    const client = (storage as { client: any }).client;
+    const client = storage.client();
     await storage.create({ name: 'A', price_cents: 100 });
     await storage.create({ name: 'B', price_cents: 300 });
 
     // Une agrégation : aucune méthode du port ne la rend, et c'est pour ça que le
     // client se nomme au lieu de s'offrir.
-    const { total } = await client
+    const answer = await client
       .selectFrom('products')
       .select((eb: any) => eb.fn.sum('price_cents').as('total'))
       .executeTakeFirst();
 
-    expect(Number(total)).toBe(400);
+    expect(Number((answer as { total: number }).total)).toBe(400);
   });
 });

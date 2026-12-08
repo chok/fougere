@@ -77,7 +77,7 @@ function makeMemoryStorage(): Storage & {
     async upsert(i: any) { return i; },
     async upsertAll(rows: any[]) { return rows.length; },
     /** What this storage wraps — the Kysely instance for the SQL one, the Map here. */
-    client: store,
+    client: () => store,
   };
 }
 

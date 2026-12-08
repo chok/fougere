@@ -28,7 +28,7 @@ function fakeStorage(overrides: Partial<Storage> = {}): Storage {
     updateByKeys: vi.fn(async () => new Map()),
     createAll: vi.fn(async () => []),
     delete: vi.fn(async () => true),
-    client: undefined,
+    client: () => undefined,
     output: () => storage,
     ...overrides,
   };

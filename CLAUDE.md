@@ -943,6 +943,16 @@ and wins whole: no scheme and no key is read then. `@fougere/defaults` imports t
 the conventional boot answers `http` with nothing in the config. Pinned by `core/tests/transports.test.ts`
 and `transport/http/tests/transports.test.ts`.
 
+**A query is typed by the entities it names, and core knows no builder** — `this.client({ post: Post })`
+on `Repository`. `FougereClient<Rows>` (`core/src/storage/FougereClient.ts`) is the empty interface
+`adapter/sql` augments with Kysely's `selectFrom` alone, and `Storage.query?(tables)` the gesture an engine
+brings. `withQueries` (`core/src/boot/queries.ts`) finds each entity by class, refuses one of another frond,
+and refuses two sources. It is a way out, not the way to read. `NamedTables` (`adapter/sql/src/query/`) replaces each name
+in FROM and JOIN by a subselect of the entity's own columns: a CTE named after its own table is refused by
+SQLite. `into(Schema)` ends the query on a schema, and duckdb's `read` converts through the same
+`rowsInto`. The precise types of `output` and `client` sit on `Repository`, never on `Storage`, which every
+adapter implements. Pinned by `defaults/tests/query.test.ts`.
+
 **`enforces?` is not a gesture but a promise** — the constraints a source refuses AT THE ROWS.
 Nothing at the door judges `unique`: the place rows live keeps it or nobody does.
 `declares(schema, 'unique')` is its dual, read by `module/frame/frame.ts` too. SQL states

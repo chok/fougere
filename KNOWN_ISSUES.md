@@ -223,13 +223,19 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 - **The cross-source read is raw SQL while `ref()` already declares the join.** A path in
   `orderBy` is REFUSED at the door now rather than swallowed, so the join it would need is
   named as missing instead of answered unordered. The next step is the two-source demo.
+- **`client({ … })` skips the links in front of `Storage`** — `withQueries` (`core/src/boot/queries.ts`)
+  asks the realization itself, so a tenant filter written as a `Storage` link does not apply to a query.
+  A `many()` field is typed as a column and has none. Stated 2026-12-07.
+- **`reads:` and `Reads` are wired by no host** — `CreateAppOptions.sourcesFactory` is given by tests only,
+  so a class asking for `Reads` refuses the boot. `connectSources` (`@fougere/adapter-duckdb`) works called
+  by hand. The docs no longer mention the key. Measured 2026-12-08.
 - **A computed field that reads still issues N queries — and it is now COUNTED.** The façade
   hands the presenter the PAGE (`module/presenter/PresenterExecutor.ts`), so one query per page is
   possible, and `Promise.all(rows.map(...))` inside the field body is still not refused. What
   changed is that nothing has to notice by reading: `statementsOf` (`@fougere/testing`) is the
   number in a test, `FinishedSpan.statements` is the same number in production. Refusing it
   remains open — a page size is not a constant, so there is no threshold to hard-code.
-- **`storage.client` remains the anonymous multi-statement path, validator off** — everything else
+- **`client()` remains the anonymous multi-statement path, validator off** — everything else
   writes through a guarded port, `Together<[…]>` included.
 - **`Mirror` holds a loop and a page contract, and nothing else** (`core/src/prefab/Mirror.ts`), on top of the repository it is.
   What it held of its own is gone — `StorageGuard` guards every write gesture now, so a page is

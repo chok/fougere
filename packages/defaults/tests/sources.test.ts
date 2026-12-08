@@ -81,9 +81,9 @@ describe('resolveStorage with a second source', () => {
 
       // Each engine holds its own table and only its own — the proof the two are
       // really two, and not one handle handed out twice.
-      const inMain = (t: string) => (readerStorage.client as any)
+      const inMain = (t: string) => (readerStorage.client() as any)
         .selectFrom('sqlite_master').select('name').where('name', '=', t).executeTakeFirst();
-      const inArchive = (t: string) => (bookStorage.client as any)
+      const inArchive = (t: string) => (bookStorage.client() as any)
         .selectFrom('sqlite_master').select('name').where('name', '=', t).executeTakeFirst();
 
       expect(await inMain('readers')).toBeDefined();

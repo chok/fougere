@@ -4,6 +4,8 @@ import type { ListOptions } from './ListOptions.js';
 import type { ListResult } from './ListResult.js';
 import type { SelectOption } from './SelectOption.js';
 import type { Change } from './Change.js';
+import type { QueriedTable } from './QueriedTable.js';
+import type { QueriedEntities } from './FougereClient.js';
 import { ErrorCode } from '../wire/ErrorCode.js';
 import { FougereError } from '../wire/FougereError.js';
 
@@ -77,6 +79,8 @@ export interface Storage<T = Record<string, unknown>> {
   delete(id: string): Promise<boolean>;
   /** Returns a scoped storage that restricts all read results to the fields of the given schema. */
   output(schema: SchemaView): Storage<T>;
+  /** What an engine that takes queries answers over these tables; absent where rows are only held. */
+  query?(tables: Record<string, QueriedTable>): unknown;
 }
 
 const BEHIND = Symbol('fougere.storage.behind');
@@ -124,7 +128,7 @@ export abstract class Storage<T = Record<string, unknown>> {
   delete(id: string): Promise<boolean> { return behind<T>(this).delete(id); }
   output(schema: SchemaView): Storage<T> { return behind<T>(this).output(schema); }
   /** What this storage wraps — the Kysely instance for the SQL one, something else elsewhere. */
-  get client(): unknown { return behind<T>(this).client; }
+  client(entities?: QueriedEntities): unknown { return behind<T>(this).client(entities); }
 }
 
 /** Container key of an entity's storage — 'reading' → 'ReadingStorage'. */

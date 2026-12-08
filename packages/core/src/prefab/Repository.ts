@@ -4,6 +4,8 @@ import type { ListOptions } from '../storage/ListOptions.js';
 import type { ListResult } from '../storage/ListResult.js';
 import type { SelectOption } from '../storage/SelectOption.js';
 import type { Change } from '../storage/Change.js';
+import type { OutputOf } from './OutputOf.js';
+import type { ClientOf, QueriedEntities } from '../storage/FougereClient.js';
 import type { Storage } from '../storage/Storage.js';
 import { storageKeyOf } from '../storage/Storage.js';
 import { crudOps } from './RepositoryOps.js';
@@ -37,8 +39,16 @@ export abstract class Repository<A, B = never, C = never, D = never> {
   update(id: string, input: Partial<A>, options?: SelectOption): Promise<A> { return one<A>(this as never).update(id, input, options); }
   updateByKeys(ids: readonly string[], change: Change<A>, options?: SelectOption): Promise<Map<string, A>> { return one<A>(this as never).updateByKeys(ids, change, options); }
   delete(id: string): Promise<boolean> { return one<A>(this as never).delete(id); }
-  output(schema: SchemaView): Storage<A> { return one<A>(this as never).output(schema); }
-  get client(): unknown { return one<A>(this as never).client; }
+  output<View extends SchemaView>(schema: View): Storage<OutputOf<View, A>> { return one<A>(this as never).output(schema) as never; }
+  /**
+   * The engine's own client, or a typed, read-only query over the entities named.
+   * Ex: `this.client({ post: Post }).selectFrom('post').select('title')`.
+   */
+  client(): unknown;
+  client<E extends QueriedEntities>(entities: E): ClientOf<E>;
+  client(entities?: QueriedEntities): unknown {
+    return rowsOf(this)[0]!.client(entities);
+  }
 }
 
 function rowsOf(repository: object): Storage[] {

@@ -18,6 +18,7 @@ import { refuseArityDrift } from './arity.js';
 import { StorageGuard } from '../dispatch/StorageGuard.js';
 import type { GuardReport } from '../dispatch/GuardReport.js';
 import { wrapping } from './ports.js';
+import { withQueries } from './queries.js';
 import { repositoryKeyOf, seatOf } from '../prefab/Repository.js';
 import { storageKeyOf, type Storage } from '../storage/Storage.js';
 import { declares } from '../extension/Source.js';
@@ -73,7 +74,9 @@ function rowsOf(
   const linked = wrapping('Storage', links, realization, (dep) => scope.resolve(dep));
   const related = relationGuardOf(assembly, entity, inUnitOfWork).guard(linked);
 
-  return new StorageGuard(entity.schema.getFields(), entity.name, report).guard(related);
+  const guarded = new StorageGuard(entity.schema.getFields(), entity.name, report).guard(related);
+
+  return withQueries(assembly, owner, entity.name, realization, guarded);
 }
 
 const relationGuards = new WeakMap<Assembly, Map<SchemaView, RelationGuard>>();

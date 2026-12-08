@@ -130,6 +130,8 @@ export type { SourceView } from './extension/SourceView.js';
 export { hasForeignKey, sourceViewOf } from './module/relation/sourceViewOf.js';
 export { Sources, type SourceType } from './extension/Source.js';
 export { Transports, type TransportType } from './extension/Transports.js';
+export type { ClientOf, FougereClient, QueriedEntities } from './storage/FougereClient.js';
+export type { QueriedTable } from './storage/QueriedTable.js';
 export type { FougereSources } from './extension/FougereSources.js';
 export { storageOver } from './storage/Store.js';
 export type { Store } from './storage/Store.js';
