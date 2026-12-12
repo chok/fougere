@@ -1,13 +1,14 @@
-import { ErrorCode, FougereError, Repository, type Emit } from '@fougere/core';
+import { Crud, ErrorCode, FougereError, type Emit, type Repository } from '@fougere/core';
 import Post from '../entities/Post.js';
 import type PostPublished from '../entities/PostPublished.js';
+import type { Primary } from '@fougere/schema';
 
-export default class PostHandler extends Repository<Post> {
-  constructor(private published: Emit<PostPublished>) {
-    super();
+export default class PostHandler extends Crud<Post> {
+  constructor(rows: Repository<Post>, private published: Emit<PostPublished>) {
+    super(rows);
   }
 
-  async publish(id: string): Promise<Post> {
+  async publish(id: Primary<Post>): Promise<Post> {
     const post = await this.findById(id);
 
     if (!post) {
@@ -24,7 +25,7 @@ export default class PostHandler extends Repository<Post> {
       });
     }
 
-    const saved = await this.update(id, { status: 'published' });
+    const saved = await this.rows.update(id, { status: 'published' });
 
     await this.published({ id: post.id, title: post.title });
 

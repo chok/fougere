@@ -2,7 +2,7 @@ import { createContainer } from '@fougere/container';
 import { entity, optional, primary, ref, text } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { layerOf, storageFrom } from '@fougere/defaults';
-import { createApp, createLocalRunner, frond, Invocation, migrating, Repository, RPC_ADDRESS } from '@fougere/core';
+import { crud, Crud, createApp, createLocalRunner, frond, Invocation, migrating, RPC_ADDRESS } from '@fougere/core';
 import { workflow } from '@fougere/workflow';
 import { createHttpTransport, serve } from '../../../packages/transport/http/dist/index.js';
 import { fileURLToPath } from 'node:url';
@@ -45,23 +45,23 @@ function descriptors() {
     peerId: optional(ref(CycleUser, { onDelete: 'cascade' })),
   }) {}
   class UserBadge extends entity({ id: primary(text()), userId: ref(User) }) {}
-  class UserHandler extends Repository {}
-  class OrderHandler extends Repository {}
-  class LineHandler extends Repository {}
-  class CycleUserHandler extends Repository {}
-  class CycleOrderHandler extends Repository {}
+  class UserHandler extends Crud {}
+  class OrderHandler extends Crud {}
+  class LineHandler extends Crud {}
+  class CycleUserHandler extends Crud {}
+  class CycleOrderHandler extends Crud {}
 
   return [
     frond('users', {
       entities: [User, CycleUser, ...(model === 'local-veto' ? [UserBadge] : [])],
-      handlers: [{ ctor: UserHandler, repository: User }, { ctor: CycleUserHandler, repository: CycleUser }],
+      handlers: [crud(UserHandler, User), crud(CycleUserHandler, CycleUser)],
     }),
     frond('orders', {
       entities: [Order, Line, CycleOrder],
       handlers: [
-        { ctor: OrderHandler, repository: Order },
-        { ctor: LineHandler, repository: Line },
-        { ctor: CycleOrderHandler, repository: CycleOrder },
+        crud(OrderHandler, Order),
+        crud(LineHandler, Line),
+        crud(CycleOrderHandler, CycleOrder),
       ],
     }),
   ];

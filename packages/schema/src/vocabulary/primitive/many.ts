@@ -9,10 +9,10 @@ const ADMITS = admits('many', {}, DESCRIBED);
 export function many<E extends Entity>(
   target: E | (() => E),
   opts?: Described,
-): Field<InstanceType<E>[]> {
+): Field<InstanceType<E>[], 'readOnly' | 'collection'> {
   judgeOptions('many', ADMITS, opts);
 
-  return new Field<InstanceType<E>[]>({
+  return new Field<InstanceType<E>[], 'readOnly' | 'collection'>({
     shape: { type: 'array' },
     role: { relation: Relation.many(target) },
   }).setShared(opts);

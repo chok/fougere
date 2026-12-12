@@ -102,19 +102,6 @@ function declarationFileOf(node: ts.Node, checker: ts.TypeChecker): string | und
 }
 
 /** The methods a base class contributes, read from the INSTANTIATED type. */
-function isCoreRepository(base: ts.ExpressionWithTypeArguments, checker: ts.TypeChecker): boolean {
-  const symbol = checker.getTypeAtLocation(base).getSymbol();
-
-  return symbol?.name === 'Repository'
-    && (symbol.declarations ?? []).some((one) => /[\\/](core[\\/](src|dist)|@fougere[\\/]core)[\\/]/.test(one.getSourceFile().fileName));
-}
-
-function isCoreRepositoryMember(declaration: ts.Declaration): boolean {
-  const owner = declaration.parent as { name?: { text?: string } } | undefined;
-
-  return owner?.name?.text === 'Repository' && /[\\/](core[\\/](src|dist)|@fougere[\\/]core)[\\/]/.test(declaration.getSourceFile().fileName);
-}
-
 function inheritedFromBase(
   base: ts.ExpressionWithTypeArguments,
   checker: ts.TypeChecker,
@@ -127,7 +114,6 @@ function inheritedFromBase(
     if (skip.has(property.name)) continue;
 
     const declaration = property.declarations?.[0];
-    if (declaration && isCoreRepositoryMember(declaration)) continue;
     if (declaration && typescript.canHaveModifiers(declaration)
       && typescript.getModifiers(declaration)?.some((m) => m.kind === typescript.SyntaxKind.PrivateKeyword
         || m.kind === typescript.SyntaxKind.ProtectedKeyword)) continue;
@@ -174,7 +160,6 @@ function parseInheritedMethods(
     for (const base of clause.types) {
       const fromType = inheritedFromBase(base, checker, skip);
       if (fromType.length > 0) return fromType;
-      if (isCoreRepository(base, checker)) continue;
 
       const expression = base.expression;
       const declared = ts.isCallExpression(expression) && ts.isIdentifier(expression.expression)

@@ -1,5 +1,6 @@
-import { Repository, FougereError, ErrorCode, type ListResult } from '@fougere/core';
+import { Crud, FougereError, ErrorCode, type ListResult } from '@fougere/core';
 import Post from '../entities/Post.js';
+import type { Primary } from '@fougere/schema';
 
 /**
  * Ordinary user code. It imports `@fougere/core` and its own entity, and that is
@@ -7,7 +8,7 @@ import Post from '../entities/Post.js';
  * point of the demo: the same handler answers the envelope, REST and GraphQL, in
  * this process or behind JSON-RPC, under Nuxt or under Next.
  */
-export default class PostHandler extends Repository<Post> {
+export default class PostHandler extends Crud<Post> {
   /** Public reading: only published posts exist for the outside world. */
   async list(): Promise<ListResult<Post>> {
     const all = await super.list();
@@ -27,7 +28,7 @@ export default class PostHandler extends Repository<Post> {
    * `readOnly`, so no client can reach it through create or update; this is the one
    * facade, and it states its own rules.
    */
-  async publish(id: Post['id']): Promise<Post> {
+  async publish(id: Primary<Post>): Promise<Post> {
     const post = await super.findById(id);
     if (!post) {
       throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });
@@ -36,6 +37,6 @@ export default class PostHandler extends Repository<Post> {
       throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Already published' });
     }
 
-    return super.update(id, { status: 'published', publishedAt: new Date() });
+    return this.rows.update(id, { status: 'published', publishedAt: new Date() });
   }
 }

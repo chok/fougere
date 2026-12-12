@@ -1,4 +1,4 @@
-import { addressOf, opsOf, getPresenterFields, builtOn, outputOf, seated, seatsOf, targetOf, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, viewsOf, isExtension, type ExtensionEntry } from '@fougere/core/descriptor';
+import { addressOf, subjectKeyOf, subjectsOf, getPresenterFields, builtOn, outputOf, seated, seatsOf, targetOf, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, viewsOf, isExtension, type ExtensionEntry } from '@fougere/core/descriptor';
 import type { ErrorCode } from '@fougere/core';
 import { basename } from 'node:path';
 import { ANONYMOUS_SCHEMA_NAME, type SchemaView } from '@fougere/schema';
@@ -105,16 +105,17 @@ export async function toHandlerEntry(
     augmented,
     collectorTypeNames,
     explicitInputs,
-    opsOf(ctor),
     projectRoot,
   );
-  const deps = [...await depsOf(filePath), ...seatsOf(seat)];
+  const asked = await depsOf(filePath);
+  const view = asked.map((dep) => viewOf(dep, augmented)).find((one) => one !== undefined);
+  const deps = [...asked.map((dep) => anchoredKeyOf(dep, augmented)), ...seatsOf(seat)];
 
   const subject = targetOf(ctor);
   const declared = outputOf(ctor);
   const outputOverride = declared && subject && declared !== subject
     ? (declared as unknown as SchemaView)
-    : undefined;
+    : view;
 
   return {
     name: lowerFirst(ctor.name),
@@ -205,4 +206,19 @@ async function collectorRefusals(filePath: string, className: string): Promise<P
   const collecting = walked.get(collect);
 
   return { ...(refuses?.length ? { refuses } : {}), ...(collecting?.length ? { collecting } : {}) };
+}
+
+type Derived = SchemaView & { derivation?: { anchor: { name: string } }; anchored?: boolean };
+
+function viewOf(dep: string, exported: Record<string, unknown>): SchemaView | undefined {
+  const [named, ...more] = subjectsOf(dep, 'Repository') ?? [];
+  const value = named && more.length === 0 ? exported[named] as Derived | undefined : undefined;
+
+  return value?.derivation && !value.anchored ? value : undefined;
+}
+
+function anchoredKeyOf(dep: string, exported: Record<string, unknown>): string {
+  const view = viewOf(dep, exported) as Derived | undefined;
+
+  return view?.derivation ? subjectKeyOf('Repository', view.derivation.anchor.name) : dep;
 }

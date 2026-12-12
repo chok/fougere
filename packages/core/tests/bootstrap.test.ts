@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, frond, Invocation } from '../src/index.js';
 import fronds from './fixtures/fronds.js';
+import { op } from './contract.js';
 import TrapHandler from './fixtures-ctor-trap/fronds/shop/handlers/ItemHandler.js';
 import TrapItem from './fixtures-ctor-trap/fronds/shop/entities/Item.js';
 import type { Container } from '@fougere/container';
@@ -170,7 +171,6 @@ describe('handler facades', () => {
     const storageFactory: StorageFactory = vi.fn(() => storage);
 
     await using app = await createApp({ fronds, createContainer, storageFactory });
-    // ItemHandler extends Repository<Item> — it declares the five by inheriting them.
     const itemHandler = app.resolve<Record<string, Function>>('Facade<ItemHandler>');
 
     const page = await itemHandler.list();
@@ -198,7 +198,7 @@ describe('handler facades', () => {
 describe('a handler that extends Repository and declares a constructor', () => {
   it('is handed its own dependencies and the rows, in that order', async () => {
     await using app = await createApp({
-      fronds: [frond('shop', { entities: [TrapItem], handlers: [{ ctor: TrapHandler, repository: TrapItem, deps: ['Logger'] }] })],
+      fronds: [frond('shop', { entities: [TrapItem], handlers: [{ ctor: TrapHandler, repository: TrapItem, deps: ['Logger'], operations: { list: op({ output: TrapItem, cardinality: 'page' }) } }] })],
       createContainer,
       storageFactory: () => fakeStorage({ list: vi.fn(async () => [{ id: '1' }]) }),
     });

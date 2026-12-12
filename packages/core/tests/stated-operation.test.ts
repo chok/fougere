@@ -6,8 +6,9 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
-import { Collect, ErrorCode, Repository, createApp, createAppRunner, frond, identityCardOf, Invocation } from '../src/index.js';
+import { Collect, Crud, ErrorCode, createApp, createAppRunner, frond, identityCardOf, Invocation } from '../src/index.js';
 import { memory } from './memory.js';
+import { crud } from './contract.js';
 
 class Post extends entity({ id: primary(), title: text(), status: text() }) {}
 class User extends entity({ id: primary(), name: text() }) {}
@@ -16,7 +17,7 @@ class CurrentUserCollector extends Collect<User> {
   async collect() { return { id: 'u1', name: 'Ada' }; }
 }
 
-class PostHandler extends Repository<Post> {
+class PostHandler extends Crud<Post> {
   async publish(id: string, user?: { name: string }) {
     const post = await super.findById(id);
 
@@ -31,14 +32,12 @@ class PostHandler extends Repository<Post> {
 const blog = () => frond('blog', {
   entities: [Post, User],
   collectors: [{ ctor: CurrentUserCollector, collects: User }],
-  handlers: [{
-    ctor: PostHandler,
-    repository: Post,
+  handlers: [crud(PostHandler, Post, {
     operations: {
       publish: { params: { id: [Post, 'id'], user: { type: User, optional: true } }, output: Post, errors: [ErrorCode.CONFLICT] },
       searchByTitle: { params: { input: Post.pick('title') }, input: Post.pick('title'), output: [Post.pick('id', 'title')] },
     },
-  }],
+  })],
 });
 
 describe('an operation written by hand', () => {

@@ -5,15 +5,15 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, ref, text } from '@fougere/schema';
-import { createApp, frond, Repository, type App } from '@fougere/core';
+import { crud, Crud, createApp, frond, type App } from '@fougere/core';
 import { createMemorySource } from '@fougere/adapter-memory';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
 
 class User extends entity({ id: primary(text()) }) {}
 class Order extends entity({ id: primary(text()), approverId: ref(User) }) {}
-class UserHandler extends Repository<User> {}
-class OrderHandler extends Repository<Order> {}
+class UserHandler extends Crud<User> {}
+class OrderHandler extends Crud<Order> {}
 
 interface World { app: App; people: ReturnType<typeof createSqliteSource>; shop: ReturnType<typeof createSqliteSource> }
 
@@ -26,8 +26,8 @@ async function booting(): Promise<World> {
     ...layerOf(storage),
     createContainer,
     fronds: [
-      frond('people', { entities: [User], handlers: [{ ctor: UserHandler, repository: User }] }),
-      frond('shop', { entities: [Order], handlers: [{ ctor: OrderHandler, repository: Order }] }),
+      frond('people', { entities: [User], handlers: [crud(UserHandler, User)] }),
+      frond('shop', { entities: [Order], handlers: [crud(OrderHandler, Order)] }),
     ],
     extensions: [{ name: 'schema' }],
   });
@@ -92,8 +92,8 @@ describe('two sources with no transaction', () => {
       ...layerOf(storage),
       createContainer,
       fronds: [
-        frond('people', { entities: [User], handlers: [{ ctor: UserHandler, repository: User }] }),
-        frond('shop', { entities: [Order], handlers: [{ ctor: OrderHandler, repository: Order }] }),
+        frond('people', { entities: [User], handlers: [crud(UserHandler, User)] }),
+        frond('shop', { entities: [Order], handlers: [crud(OrderHandler, Order)] }),
       ],
     });
     for (const spy of spies) spy.mockRestore();

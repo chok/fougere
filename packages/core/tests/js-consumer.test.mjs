@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '../../container/dist/index.js';
-import { createApp, createLocalRunner, frond, Invocation, Repository, storageOver } from '../dist/index.js';
+import { createApp, createLocalRunner, Crud, frond, Invocation, Repository, storageOver } from '../dist/index.js';
 import { entity, primary, text } from '../../schema/dist/index.js';
 
 const store = () => {
@@ -37,9 +37,15 @@ const booting = (handlers, providers = [Clock]) => createApp({
 
 describe('an app written in JavaScript', () => {
   it('boots from frond() alone — no scan, no compiler', async () => {
-    // JavaScript has no `<Note>` to write: the statement says what it extends the repository of.
-    class NoteHandler extends Repository {}
-    await using app = await booting([{ ctor: NoteHandler, repository: Note }]);
+    class NoteHandler extends Crud {}
+    await using app = await booting([{
+      ctor: NoteHandler,
+      deps: ['Repository<Note>'],
+      operations: {
+        create: { input: Note, output: Note, cardinality: 'one', binding: [{ name: 'input', source: { kind: 'input' }, optional: false }] },
+        list: { output: Note, cardinality: 'page', binding: [{ name: 'options', source: { kind: 'query' }, optional: true }] },
+      },
+    }]);
 
     const run = createLocalRunner(app);
     const written = await run({ address: 'note', op: 'create' }, { ...Invocation.empty, input: { body: 'Hello' } });

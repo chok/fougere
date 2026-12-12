@@ -16,7 +16,6 @@ import type { DeclaredSubject } from './DeclaredSubject.js';
 import type { DeclaredHandler } from './DeclaredHandler.js';
 import type { Declared, Seating } from './Declared.js';
 import { seated, seatsOf } from '../prefab/Repository.js';
-import { opsOf } from '../prefab/opsOf.js';
 import { builtOn, targetOf } from '../prefab/prefab.js';
 import { contractOf, isDeclaredOperation } from './DeclaredOperation.js';
 import type { Ctor } from '../Ctor.js';
@@ -55,8 +54,7 @@ const depsOf = (d: Declared | DeclaredHandler): string[] => [...(typeof d === 'f
 
 function declaredOperations(h: Ctor | DeclaredHandler): Map<string, OperationContract> {
   const declared = typeof h === 'function' ? undefined : h.operations;
-  const own = opsOf(ctorOf(h));
-  const merged = new Map<string, OperationContract>(Object.entries(own));
+  const merged = new Map<string, OperationContract>();
   for (const [op, contract] of declared instanceof Map ? declared : Object.entries(declared ?? {})) {
     merged.set(op, isDeclaredOperation(contract) ? contractOf(op, contract) : contract as OperationContract);
   }
@@ -119,6 +117,7 @@ export function frond(name: string, declared: FrondDeclaration = {}): FrondDescr
       filePath: fileOf(ctor),
       exposed: true,
       ...(surface ? { surface } : {}),
+      ...(typeof h !== 'function' && h.view ? { outputOverride: h.view } : {}),
     };
   });
 

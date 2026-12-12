@@ -32,6 +32,7 @@ export type { PresenterViews } from './prefab/PresenterViews.js';
 export { presentedFields } from './module/presenter/presented.js';
 export { Collect } from './prefab/collector.js';
 export { Repository } from './prefab/Repository.js';
+export { Crud } from './prefab/Crud.js';
 export { Invocation } from './contract.js';
 export type { InvocationContext } from './contract.js';
 export type { PartialInvocation } from './contract.js';
@@ -73,6 +74,7 @@ export { OPERATION_KINDS, CARDINALITIES, PLACEMENTS, type OperationKind, type Ca
 export { createLocalRunner, createPeerRunner, createAppRunner } from './boot/runner.js';
 
 export { frond } from './frond/FrondDeclaration.js';
+export { crud } from './frond/crud.js';
 export type { Declared } from './frond/Declared.js';
 export type { DeclaredSubject } from './frond/DeclaredSubject.js';
 export type { FrondDeclaration } from './frond/FrondDeclaration.js';

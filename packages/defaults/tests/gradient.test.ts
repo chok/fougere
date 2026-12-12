@@ -19,7 +19,7 @@ import {
 } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createMemorySource } from '@fougere/adapter-memory';
-import { Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, Repository, ErrorCode, frond, Invocation, migrating, Present, togetherKeyOf, type App, type Call, type Dispatcher, type Storage, type Transport } from '@fougere/core';
+import { crud, Crud, Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, ErrorCode, frond, Invocation, migrating, Present, togetherKeyOf, type App, type Call, type Dispatcher, type Storage, type Transport } from '@fougere/core';
 import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
 
 class Author extends entity({
@@ -42,8 +42,8 @@ class Article extends entity({
   authorId: ref(Author),
 }) {}
 
-class AuthorHandler extends Repository<Author> {}
-class ArticleHandler extends Repository<Article> {}
+class AuthorHandler extends Crud<Author> {}
+class ArticleHandler extends Crud<Article> {}
 
 /** Reads the authors through their repository — a service whose consumers name no frond. */
 class Directory {
@@ -189,7 +189,7 @@ const fronds = ({ together = false, moved = false, strandCollector = false, fram
   if (together) {
     return [frond('app', {
       entities: [Author, Article, AuthorJoined],
-      handlers: [{ ctor: AuthorHandler, repository: Author }, { ctor: ArticleHandler, repository: Article }, census, ...framed, announcer, listener],
+      handlers: [crud(AuthorHandler, Author), crud(ArticleHandler, Article), census, ...framed, announcer, listener],
       presenters: [{ ctor: AuthorPresenter, presents: Author }],
       collectors: [{ ctor: CallerCollector, collects: Caller }],
       providers: [service, audit],
@@ -199,7 +199,7 @@ const fronds = ({ together = false, moved = false, strandCollector = false, fram
   return [
     frond('people', {
       entities: [Author, AuthorJoined],
-      handlers: [{ ctor: AuthorHandler, repository: Author }, ...(moved ? [] : [census]), ...framed, announcer],
+      handlers: [crud(AuthorHandler, Author), ...(moved ? [] : [census]), ...framed, announcer],
       presenters: [{ ctor: AuthorPresenter, presents: Author }],
       // A collector lives in the frond that CONSUMES it — one in the wrong frond refuses the
       // boot, which is its own invariant and not something a placement may soften.
@@ -208,7 +208,7 @@ const fronds = ({ together = false, moved = false, strandCollector = false, fram
     }),
     frond('writing', {
       entities: [Article],
-      handlers: [{ ctor: ArticleHandler, repository: Article }, ...(moved ? [census] : []), listener],
+      handlers: [crud(ArticleHandler, Article), ...(moved ? [census] : []), listener],
       // Stranded: `census` moved here and its collector did not follow.
       collectors: moved && !strandCollector ? [{ ctor: CallerCollector, collects: Caller }] : [],
       providers: moved ? [service] : [],

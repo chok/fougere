@@ -171,15 +171,11 @@ describe('what the shape refuses, and what a sentence has to refuse instead', ()
     await expect(rejected).rejects.not.toThrow(/aggregate-storage-reached/);
   });
 
-  it('leaves an owned entity no automatic CRUD, and says so at boot', async () => {
-    // The shape alone already refuses — `Crud(Ledger)` asks for `LedgerRepository`, which an
-    // owned entity has none of. But LAZILY: measured, the app booted clean and answered every
-    // request with the container's `'LedgerRepository' is not registered`. A receiver that
-    // starts and then rejects everything is found in production, so it is said here.
+  it('refuses a Crud on an owned entity at boot, naming the owner to ask for', async () => {
     const rejected = boot('fixtures-aggregate-crud');
 
-    await expect(rejected).rejects.toThrow(/\[crud-on-owned-entity\]/);
-    await expect(rejected).rejects.toThrow(/belongs to AccountRepository\. Drop it/);
+    await expect(rejected).rejects.toThrow(/\[aggregate-storage-reached\]/);
+    await expect(rejected).rejects.toThrow(/asks for Repository<Ledger>, but ledger belongs to AccountRepository/);
     await expect(rejected).rejects.toThrow(/constructor\(private ledger: AccountRepository\)/);
   });
 });

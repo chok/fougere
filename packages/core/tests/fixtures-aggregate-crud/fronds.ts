@@ -1,5 +1,5 @@
 import { frond } from '../../src/index.js';
-import { op, param } from '../contract.js';
+import { op, param, crud } from '../contract.js';
 import Account from './fronds/bank/entities/Account.js';
 import Ledger from './fronds/bank/entities/Ledger.js';
 import AccountHandler from './fronds/bank/handlers/AccountHandler.js';
@@ -15,5 +15,5 @@ export default [frond('bank', {
       operations: {
         withdraw: op({ args: [param('id')], output: Account, cardinality: 'maybe', description: 'Take money out, and journal it.' }),
       },
-    }, { ctor: LedgerHandler, repository: Ledger }],
+    }, crud(LedgerHandler, Ledger)],
 })];

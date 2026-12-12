@@ -1,8 +1,9 @@
-import { ErrorCode, FougereError, Repository } from '@fougere/core';
+import { Crud, ErrorCode, FougereError } from '@fougere/core';
 import Post from '../entities/Post.js';
+import type { Primary } from '@fougere/schema';
 
-export default class PostHandler extends Repository<Post> {
-  async publish(id: string): Promise<Post> {
+export default class PostHandler extends Crud<Post> {
+  async publish(id: Primary<Post>): Promise<Post> {
     const post = await this.findById(id);
 
     if (!post) {
@@ -19,6 +20,6 @@ export default class PostHandler extends Repository<Post> {
       });
     }
 
-    return this.update(id, { status: 'published' });
+    return this.rows.update(id, { status: 'published' });
   }
 }

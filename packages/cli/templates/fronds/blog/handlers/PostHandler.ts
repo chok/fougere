@@ -1,15 +1,16 @@
-import { Repository, FougereError, ErrorCode } from '@fougere/core';
+import { Crud, FougereError, ErrorCode } from '@fougere/core';
 import Post from '../entities/Post.js';
 import type PostCard from '../entities/PostCard.js';
 import PostRepository from '../services/PostRepository.js';
+import type { Primary } from '@fougere/schema';
 
-export default class PostHandler extends Repository<Post> {
+export default class PostHandler extends Crud<Post> {
   constructor(private posts: PostRepository) {
-    super();
+    super(posts);
   }
 
   /** The draft→published transition. */
-  async publish(id: string): Promise<Post> {
+  async publish(id: Primary<Post>): Promise<Post> {
     const post = await this.posts.findById(id);
     if (!post) {
       throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });

@@ -27,14 +27,14 @@ And what the blog does with it:
 
 ```ts
 // fronds/blog/handlers/PostHandler.ts
-export default class PostHandler extends Repository<Post> {
-  async publish(id: string): Promise<Post> {
+export default class PostHandler extends Crud<Post> {
+  async publish(id: Primary<Post>): Promise<Post> {
     const post = await this.findById(id);
     if (post?.status === 'published') {
       throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Already published' });
     }
 
-    return this.update(id, { status: 'published' });
+    return this.rows.update(id, { status: 'published' });
   }
 }
 ```
@@ -95,7 +95,7 @@ What you declared is the argument of everything Fougere hands back, in one of th
 
 | Form | What you write |
 |---|---|
-| a class you **extend** | `extends Repository<Post>`, `extends Collect<User>` |
+| a class you **extend** | `extends Crud<Post>`, `extends Collect<User>` |
 | a value you **receive** | `constructor(posts: PostRepository, announce: Emit<PostPublished>)` |
 | a call you **write** | `useQuery(post, 'list')`, `useFormFor(Post)` |
 

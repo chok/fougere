@@ -31,6 +31,7 @@ function sourceOf(param: Param, collectorTypeNames: ReadonlySet<string>): Bindin
 
   const typeName = param.type.name;
   if (typeName === 'InvocationContext') return { kind: 'context' };
+  if (typeName === 'ListOptions') return { kind: 'query' };
   if (PRIMITIVES.has(typeName)) {
     const { field, identifies } = param.type;
 

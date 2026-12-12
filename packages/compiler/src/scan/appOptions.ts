@@ -146,6 +146,7 @@ function frondOf(frond: FrondDescriptor, imports: Imports): string {
       seating(h.ctor, h.deps, h.filePath, imports).deps,
       seating(h.ctor, h.deps, h.filePath, imports).repository,
       h.surface ? `surface: ${JSON.stringify(h.surface)}` : '',
+      h.outputOverride && seatOf(h.ctor).length === 0 ? `view: ${schemaRef(h.outputOverride, h.filePath, imports)}` : '',
       h.operations.size ? `operations: ${operationsOf(h.operations, h.filePath, imports, '      ')}` : '',
     )))}`);
   }

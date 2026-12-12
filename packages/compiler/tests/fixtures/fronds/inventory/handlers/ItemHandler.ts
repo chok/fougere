@@ -1,5 +1,5 @@
-import { Repository } from '@fougere/core';
+import { Crud } from '@fougere/core';
 import Item from '../entities/Item.js';
 
-/** Handler that extends Repository<Item> — tests heritage clause parsing. */
-export default class ItemHandler extends Repository<Item> {}
+/** Handler that extends Crud<Item> — tests heritage clause parsing. */
+export default class ItemHandler extends Crud<Item> {}

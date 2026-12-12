@@ -18,7 +18,7 @@ export function vocabulary(
   };
 }
 
-export type FieldWord = (field: Field<any>) => Field<any>;
+export type FieldWord = (field: Field<any, any>) => Field<any, any>;
 
 function merge(word: string, field: Field, changes: Partial<FieldDeclaration>): Partial<Field> {
   const merged: Record<string, unknown> = {};

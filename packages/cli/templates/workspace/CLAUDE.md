@@ -56,9 +56,10 @@ import Product from '../entities/Product.js';
 constructor(private products: Repository<Product>) {}
 ```
 
-If the handler extends `Repository<Product>`, it IS that repository — `this.findById(id)`, `super.list()` —
-and serves its five operations; do not ask for it in a constructor. The repository forwards the guarded
-storage gestures:
+A handler serves its public methods, inherited ones included. To serve the five operations of
+Product's rows as they are, extend `Crud<Product>`; it asks for `Repository<Product>` itself. A handler
+never extends `Repository<Product>`: it would serve every gesture below. The repository forwards the
+guarded storage gestures:
 
 ```
 list(options?)        every row — `options.where` filters, plus paging and sorting

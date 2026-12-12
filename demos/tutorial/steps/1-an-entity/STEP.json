@@ -15,8 +15,8 @@
       "files": [
         "fronds/blog/handlers/PostHandler.ts"
       ],
-      "do": "Create `fronds/blog/handlers/PostHandler.ts`, a class that extends `Repository<Post>`.",
-      "why": "The public methods of a handler are operations anyone can call. Extending `Repository<Post>` gives five at once: list, find by id, create, update and delete. Posts stay in memory for now."
+      "do": "Create `fronds/blog/handlers/PostHandler.ts`, a class that extends `Crud<Post>`.",
+      "why": "The public methods of a handler are operations anyone can call. Extending `Crud<Post>` gives five at once: list, find by id, create, update and delete. Posts stay in memory for now."
     },
     {
       "files": [

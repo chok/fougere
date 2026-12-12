@@ -1,6 +1,6 @@
 /**
- * A handler built on `Repository<Post>` serves the five operations it brings, beside its own, and
- * none of the other gestures of the rows — TypeScript erases `<Post>`, so the scan reads it.
+ * A handler built on `Crud<Post>` serves the five methods it inherits, beside its own — and its
+ * rows come from the repository its inherited constructor asks for.
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
@@ -24,15 +24,15 @@ import { scanProject, scannedAppOptions } from '../src/index.js';
 
 const root = join(import.meta.dirname, 'fixtures-handler-repository');
 
-describe('a handler that extends Repository<Post>', () => {
-  it('serves the five and its own, and no other gesture of the rows', async () => {
+describe('a handler that extends Crud<Post>', () => {
+  it('serves the five it inherits and its own', async () => {
     const { fronds } = await scanProject(root);
     const handler = fronds[0]!.handlers[0]!;
 
     expect([...handler.operations.keys()].sort()).toEqual(['create', 'delete', 'findById', 'list', 'publish', 'update']);
   }, 30_000);
 
-  it('answers through the rows the boot seats it on, booted from the written statement', async () => {
+  it('answers through the repository it asks for, booted from the written statement', async () => {
     await using app = await createApp({ ...(await scannedAppOptions(root)), createContainer, storageFactory });
     const run = createLocalRunner(app);
 

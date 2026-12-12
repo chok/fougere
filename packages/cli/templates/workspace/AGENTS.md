@@ -42,6 +42,7 @@ export default class Post extends entity({
 
 ```ts
 import { ErrorCode, FougereError, type Facade, type Repository } from '@fougere/core';
+import type { Primary } from '@fougere/schema';
 import type AuthorHandler from '@fronds/people/handlers/AuthorHandler.js';
 import Post from '../entities/Post.js';
 
@@ -56,7 +57,7 @@ export default class PostHandler {
     return this.posts.create(input);
   }
 
-  async find(id: string): Promise<Post> {
+  async find(id: Primary<Post>): Promise<Post> {
     const post = await this.posts.findById(id);
     if (!post) throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });
 
@@ -72,8 +73,9 @@ export default class PostHandler {
 - `PostHandler` answers at the address `post`: `post.create`, `post.find`, `post.list`.
 - `Repository<Post>` gives `create`, `findById`, `findBy`, `findAllBy`, `list`, `update`, `delete`:
   filter with them, never by reading every row.
-- What a caller sends is a view of the entity (`Post.pick(...)`); in `PostHandler`, `id: string`
-  designates a post, and under another name it is typed (`postId: Post['id']`); an optional parameter is read from the query.
+- What a caller sends is a view of the entity (`Post.pick(...)`); `id: Primary<Post>` designates a post
+  by its primary field, whatever its name; an optional parameter is read from the query.
+- To serve the five operations of the rows as they are, extend `Crud<Post>` instead of writing them.
 - Another frond is reached through its facade (`Facade<AuthorHandler>`), never through its rows. The
   code is the same whether that frond runs here or in another process: `processes:` decides, and a
   call to a process that does not answer is refused `SERVICE_UNAVAILABLE` by itself.

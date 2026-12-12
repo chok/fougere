@@ -1,13 +1,11 @@
 import { Field, type Described } from '../../field/Field.js';
-import { created } from './created.js';
+import { date } from '../primitive/date.js';
 import { DESCRIBED, admits, judgeOptions } from '../../field/Word.js';
 
 const ADMITS = admits('updated', {}, DESCRIBED);
 
-export function updated(opts?: Described): Field<Date> {
+export function updated(opts?: Described): Field<Date, 'filled'> {
   judgeOptions('updated', ADMITS, opts);
 
-  const base = created(opts);
-
-  return base.with({ lifecycle: { ...base.lifecycle, update: 'now' } });
+  return date(opts).with<Date, 'filled'>({ lifecycle: { create: 'now', update: 'now' } });
 }

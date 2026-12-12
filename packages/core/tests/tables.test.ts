@@ -6,7 +6,8 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, number, primary, text } from '@fougere/schema';
-import { createApp, createLocalRunner, frond, Invocation, Repository } from '../src/index.js';
+import { createApp, createLocalRunner, Crud, frond, Invocation } from '../src/index.js';
+import { crud } from './contract.js';
 import { tablesOf } from '../src/descriptor/tables.js';
 import { memory } from './memory.js';
 
@@ -34,22 +35,22 @@ describe('the table two fronds declare', () => {
   });
 
   it('refuses the boot when one field is declared two ways, naming it and both fronds', async () => {
-    class AuthorHandler extends Repository<never> {}
-    class SellerHandler extends Repository<never> {}
+    class AuthorHandler extends Crud<never> {}
+    class SellerHandler extends Crud<never> {}
     const booting = createApp({ createContainer, storageFactory: memory, migrates: true, fronds: [
-      frond('blog', { entities: [BlogAuthor], handlers: [{ ctor: AuthorHandler, repository: BlogAuthor as never }] }),
-      frond('shop', { entities: [Contradicting], handlers: [{ ctor: SellerHandler, repository: Contradicting as never }] }),
+      frond('blog', { entities: [BlogAuthor], handlers: [crud(AuthorHandler, BlogAuthor)] }),
+      frond('shop', { entities: [Contradicting], handlers: [crud(SellerHandler, Contradicting)] }),
     ] } as never);
 
     await expect(booting).rejects.toThrow(/'blog' and 'shop' both declare author\.name, differently/);
   });
 
   it('is published on the card once per frond, each its own view', async () => {
-    class AuthorHandler extends Repository<never> {}
-    class SellerHandler extends Repository<never> {}
+    class AuthorHandler extends Crud<never> {}
+    class SellerHandler extends Crud<never> {}
     await using app = await createApp({ createContainer, storageFactory: memory, migrates: true, fronds: [
-      frond('blog', { entities: [BlogAuthor], handlers: [{ ctor: AuthorHandler, repository: BlogAuthor as never }] }),
-      frond('shop', { entities: [ShopAuthor], handlers: [{ ctor: SellerHandler, repository: ShopAuthor as never }] }),
+      frond('blog', { entities: [BlogAuthor], handlers: [crud(AuthorHandler, BlogAuthor)] }),
+      frond('shop', { entities: [ShopAuthor], handlers: [crud(SellerHandler, ShopAuthor)] }),
     ] } as never);
     const card = await createLocalRunner(app)({ address: 'rpc', op: 'discover' }, Invocation.empty) as {
       fronds: { name: string; entities: { name: string; schema: { required?: string[] } }[] }[];

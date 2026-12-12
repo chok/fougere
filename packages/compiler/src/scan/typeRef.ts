@@ -153,6 +153,9 @@ export function parseCheckedType(type: ts.Type, raw: string, checker: ts.TypeChe
     return { ...inner, raw, array: true, arrayDepth: (inner.arrayDepth ?? 0) + 1 };
   }
 
+  const stood = stoodFor(type, raw, checker, depth);
+  if (stood) return stood;
+
   const primitive = fromCheckedFlags(type.flags, raw);
   if (primitive) return primitive;
 
@@ -286,4 +289,32 @@ function fromCheckedFlags(flags: ts.TypeFlags, raw: string): TypeRef | undefined
   if ((flags & typescript.TypeFlags.Unknown) !== 0) return { raw, name: 'unknown' };
 
   return undefined;
+}
+
+const SCHEMA_PACKAGE = /[\\/](schema[\\/](src|dist)|@fougere[\\/]schema)[\\/]/;
+
+function marksSchema(property: ts.Symbol): boolean {
+  const declared = property.declarations?.[0];
+
+  return String(property.escapedName).startsWith('__@SCHEMA@')
+    && declared !== undefined && SCHEMA_PACKAGE.test(declared.getSourceFile().fileName);
+}
+
+function stoodFor(type: ts.Type, raw: string, checker: ts.TypeChecker, depth: number): TypeRef | undefined {
+  const mark = checker.getPropertiesOfType(type).find(marksSchema);
+  const declared = mark?.declarations?.[0];
+  if (!mark || !declared) return undefined;
+
+  const [entity, how, field] = checker.getTypeArguments(checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(mark, declared)) as ts.TypeReference);
+  if (!entity || !how) return undefined;
+
+  const target = parseCheckedType(entity, checker.typeToString(entity), checker, depth + 1);
+  const kind = (how as ts.StringLiteralType).value;
+  if (kind === 'update') return { raw, name: 'Partial', generics: [target] };
+  if (kind !== 'primary') return { ...target, raw };
+
+  const members = type.isIntersection() ? type.types : [type];
+  const value = members.map((member) => fromCheckedFlags(member.flags, raw)).find((one) => one !== undefined);
+
+  return { ...(value ?? { raw, name: 'string' }), field: { entity: target.name, name: (field as ts.StringLiteralType).value } };
 }

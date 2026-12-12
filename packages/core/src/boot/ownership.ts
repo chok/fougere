@@ -1,10 +1,10 @@
 import { lowerFirst, upperFirst } from '@fougere/schema';
 import { nameOf, type FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { type ProviderEntry } from '../descriptor/ProviderEntry.js';
-import { extendsRepository } from '../prefab/RepositoryOps.js';
 import { targetOf } from '../prefab/prefab.js';
 import { ownedBy, seatOf } from '../prefab/Repository.js';
 import { entityOfStorageKey, membersOfTogetherKey } from '../storage/Storage.js';
+import { subjectsOf } from '../wire/SubjectKey.js';
 import type { Diagnostic } from '../diagnostic.js';
 
 /** One name, one file: two providers under one key and the second silently replaces the first. */
@@ -87,6 +87,12 @@ function refuseStorageReached(
       continue;
     }
 
+    const [repository, ...more] = subjectsOf(dep, 'Repository') ?? [];
+    if (repository && more.length === 0) {
+      if (known(lowerFirst(repository))) reachesOwned(decl, dep, lowerFirst(repository), frond, owners, refused);
+      continue;
+    }
+
     const entity = entityOfStorageKey(dep, known);
     if (!entity) continue;
     if (reachesOwned(decl, dep, entity, frond, owners, refused)) continue;
@@ -143,30 +149,5 @@ export function storageInUserCode(
 
   for (const decl of [...facades, ...holders]) {
     refuseStorageReached(decl, frond.name, owners, known, refused);
-  }
-}
-
-/** An owned entity has no automatic CRUD — said at boot, not at the first request. */
-export function crudOnOwned(
-  frond: FrondDescriptor,
-  owners: Map<string, string>,
-  refused: Diagnostic[],
-): void {
-  for (const handler of frond.handlers) {
-    const built = seatOf(handler.ctor).map((entity) => lowerFirst(entity.name));
-    const subject = built.find((entity) => owners.has(entity))
-      ?? (built.length === 0 && handler.deps.length === 0 && extendsRepository(handler.ctor) ? handler.address : undefined);
-    const owner = subject && owners.get(subject);
-    if (!subject || !owner || owners.get(subject) === handler.ctor.name) continue;
-
-    refused.push({
-      severity: 'blocking',
-      code: 'crud-on-owned-entity',
-      filePath: handler.filePath,
-      frond: frond.name,
-      subject: handler.ctor.name,
-      message: `${handler.ctor.name} extends Repository<${upperFirst(subject)}>, but ${subject} belongs to ${owner}. `
-        + `Drop it and ask for the owner: constructor(private ${subject}: ${owner}) {}.`,
-    });
   }
 }

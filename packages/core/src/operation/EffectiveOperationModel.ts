@@ -23,7 +23,6 @@ import type { EffectiveOperation } from './EffectiveOperation.js';
 import type { EffectiveOperationsMap } from './EffectiveOperationsMap.js';
 import type { EffectiveOperationOptions } from './EffectiveOperationOptions.js';
 import type { Placement } from '../wire/Placement.js';
-import { opsOf } from '../prefab/opsOf.js';
 import { normalizeBinding, validateProvenance, type BoundContract } from './bindingRefusals.js';
 
 function reachOf(
@@ -253,8 +252,7 @@ function implementationOf(
   const implementation = candidates[0]!;
   const method = override?.method ?? name;
   const declared = implementation.operations.has(method)
-    || typeof (implementation.ctor as { prototype?: Record<string, unknown> }).prototype?.[method] === 'function'
-    || method in opsOf(implementation.ctor);
+    || typeof (implementation.ctor as { prototype?: Record<string, unknown> }).prototype?.[method] === 'function';
   if (!declared) {
     diagnostics.push({
       severity: 'blocking',
@@ -320,11 +318,9 @@ function resolveContracts(
   overrides: Map<string, OperationOverrideEntry>,
   collectorTypeNames: Set<string>,
 ): OperationsMap {
-  const declared = opsOf(handler.ctor);
-  const contracts: OperationsMap = new Map(Object.entries(declared));
+  const contracts: OperationsMap = new Map();
 
   for (const [opName, scanned] of handler.operations) {
-    if (scanned.signature?.inherited && opName in declared) continue;
     contracts.set(opName, scanned.binding
       ? collectedInScope(scanned, collectorTypeNames)
       : { ...scanned, binding: scanned.signature ? computeBindingPlan(scanned.signature.params, collectorTypeNames) : undefined });

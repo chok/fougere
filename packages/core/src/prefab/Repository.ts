@@ -1,5 +1,5 @@
 import { subjectKeyOf } from '../wire/SubjectKey.js';
-import { lowerFirst, upperFirst, type Entity, type SchemaView } from '@fougere/schema';
+import { lowerFirst, upperFirst, type Create, type Entity, type Insert, type Primary, type SchemaView, type Update } from '@fougere/schema';
 import type { ListOptions } from '../storage/ListOptions.js';
 import type { ListResult } from '../storage/ListResult.js';
 import type { SelectOption } from '../storage/SelectOption.js';
@@ -8,7 +8,6 @@ import type { OutputOf } from './OutputOf.js';
 import type { ClientOf, QueriedEntities } from '../storage/FougereClient.js';
 import type { Storage } from '../storage/Storage.js';
 import { storageKeyOf } from '../storage/Storage.js';
-import { crudOps } from './RepositoryOps.js';
 
 const ROWS = Symbol.for('fougere.rows');
 
@@ -26,20 +25,20 @@ export abstract class Repository<A, B = never, C = never, D = never> {
     return rowsOf(this) as Rows<A, B, C, D>;
   }
 
-  list(options?: ListOptions & SelectOption): Promise<ListResult<A>> { return one<A>(this as never).list(options); }
-  findById(id: string, options?: SelectOption): Promise<A | undefined> { return one<A>(this as never).findById(id, options); }
-  findBy(criteria: Partial<A> | Record<string, unknown>, options?: SelectOption): Promise<A | undefined> { return one<A>(this as never).findBy(criteria, options); }
-  findAllBy(criteria: Partial<A> | Record<string, unknown>, options?: SelectOption): Promise<A[]> { return one<A>(this as never).findAllBy(criteria, options); }
-  findByKeys(ids: readonly string[], options?: SelectOption): Promise<Map<string, A>> { return one<A>(this as never).findByKeys(ids, options); }
-  findAllByKeys(field: string, keys: readonly string[], options?: SelectOption): Promise<Map<string, A[]>> { return one<A>(this as never).findAllByKeys(field, keys, options); }
-  create(input: Partial<A>, options?: SelectOption): Promise<A> { return one<A>(this as never).create(input, options); }
-  createAll(inputs: readonly Partial<A>[], options?: SelectOption): Promise<A[]> { return one<A>(this as never).createAll(inputs, options); }
-  upsert(input: Partial<A>, options?: SelectOption): Promise<A> { return one<A>(this as never).upsert(input, options); }
-  upsertAll(inputs: readonly Partial<A>[], options?: SelectOption): Promise<number> { return one<A>(this as never).upsertAll(inputs, options); }
-  update(id: string, input: Partial<A>, options?: SelectOption): Promise<A> { return one<A>(this as never).update(id, input, options); }
-  updateByKeys(ids: readonly string[], change: Change<A>, options?: SelectOption): Promise<Map<string, A>> { return one<A>(this as never).updateByKeys(ids, change, options); }
-  delete(id: string): Promise<boolean> { return one<A>(this as never).delete(id); }
-  output<View extends SchemaView>(schema: View): Storage<OutputOf<View, A>> { return one<A>(this as never).output(schema) as never; }
+  list(options?: ListOptions & SelectOption): Promise<ListResult<A>> { return one<A>(this).list(options); }
+  findById(id: string | Primary<A>, options?: SelectOption): Promise<A | undefined> { return one<A>(this).findById(id as string, options); }
+  findBy(criteria: Partial<A> | Record<string, unknown>, options?: SelectOption): Promise<A | undefined> { return one<A>(this).findBy(criteria, options); }
+  findAllBy(criteria: Partial<A> | Record<string, unknown>, options?: SelectOption): Promise<A[]> { return one<A>(this).findAllBy(criteria, options); }
+  findByKeys(ids: readonly string[], options?: SelectOption): Promise<Map<string, A>> { return one<A>(this).findByKeys(ids, options); }
+  findAllByKeys(field: string, keys: readonly string[], options?: SelectOption): Promise<Map<string, A[]>> { return one<A>(this).findAllByKeys(field, keys, options); }
+  create(input: Insert<A> | Create<A>, options?: SelectOption): Promise<A> { return one<A>(this).create(input as never, options); }
+  createAll(inputs: readonly Partial<A>[], options?: SelectOption): Promise<A[]> { return one<A>(this).createAll(inputs, options); }
+  upsert(input: Partial<A>, options?: SelectOption): Promise<A> { return one<A>(this).upsert(input, options); }
+  upsertAll(inputs: readonly Partial<A>[], options?: SelectOption): Promise<number> { return one<A>(this).upsertAll(inputs, options); }
+  update(id: string | Primary<A>, input: Partial<A> | Update<A>, options?: SelectOption): Promise<A> { return one<A>(this).update(id as string, input as Partial<A>, options); }
+  updateByKeys(ids: readonly string[], change: Change<A>, options?: SelectOption): Promise<Map<string, A>> { return one<A>(this).updateByKeys(ids, change, options); }
+  delete(id: string | Primary<A>): Promise<boolean> { return one<A>(this).delete(id as string); }
+  output<View extends SchemaView>(schema: View): Storage<OutputOf<View, A>> { return one<A>(this).output(schema) as never; }
   /**
    * The engine's own client, or a typed, read-only query over the entities named.
    * Ex: `this.client({ post: Post }).selectFrom('post').select('title')`.
@@ -61,7 +60,7 @@ function rowsOf(repository: object): Storage[] {
   return rows;
 }
 
-function one<A>(repository: Repository<A, unknown, unknown, unknown>): Storage<A> {
+function one<A>(repository: object): Storage<A> {
   const rows = rowsOf(repository);
   if (rows.length > 1) {
     throw new Error(`${repository.constructor.name} owns ${rows.length} entities, so it forwards no gesture: `
@@ -92,7 +91,6 @@ export function seated<T extends abstract new (...args: never[]) => unknown>(cto
     static readonly __entity = stored[0];
     static readonly __output = entities[0];
     static readonly __owns = count > 1 ? stored : undefined;
-    static readonly __ops = count === 1 ? crudOps(stored[0]!) : {};
     static readonly __seated = entities;
 
     constructor(...args: unknown[]) {

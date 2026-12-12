@@ -54,7 +54,7 @@ pnpm -C demos/observability dev    # three processes; `pnpm load` (k6) and `pnpm
 pnpm -C demos/together-frame dev   # two writes that stand or fall as one — then uncomment `sources:`
 pnpm -C demos/crossing-cost dev    # a chain of three, and the config line that decides what it costs
 pnpm -C demos/oclif-catalog dev --help  # a frond as a terminal — topics, flags and help derived
-pnpm -C demos/boot-refusals dev    # fourteen projects that do not hold — a code, a subject, a file
+pnpm -C demos/boot-refusals dev    # thirteen projects that do not hold — a code, a subject, a file
 pnpm -C demos/on-delete dev        # restrict, cascade, set null — the engine, then the guard
 pnpm -C demos/no-compiler dev      # fronds written by hand, booted by Node alone — no scan, no TypeScript
 pnpm -C demos/conventions dev      # all ten names changed — what the config moves, and what tsconfig must say
@@ -174,7 +174,7 @@ demos/
   oclif-catalog/       a frond as a terminal — every flag read off the entity, nothing declared
   observability/       three Fronds in three processes, one trace — and what the wire cost
   test-gradient/       what the declaration writes on its own, and the four rungs it runs at
-  boot-refusals/       fourteen projects that do not hold, and what each refusal names
+  boot-refusals/       thirteen projects that do not hold, and what each refusal names
   on-delete/           what a deletion does to the rows that name it — one line moves who does it
   no-compiler/         fronds written by hand: Node boots them, and neither the compiler nor TypeScript loads
   conventions/         every name a project may change, and the two TypeScript has to be told
@@ -333,11 +333,12 @@ class hierarchy at boot. `resolve` throws and lists what the process answers; `f
 thirteen gestures of the entity's rows. From TWO on — `Repository<Account, Ledger>`, four at most, the
 cap TypeScript itself refuses past — it is an aggregate: no default repository for any member, no
 forwarded gesture, `storages` the way in, and `ownersOf` refuses two aggregates over one entity. A
-handler extending the repository of an owned entity is refused at boot (`crudOnOwned`).
+class asking for `Repository<Ledger>` of an owned entity — a `Crud<Ledger>` does — is refused at boot
+naming the owner (`aggregate-storage-reached`, `refuseStorageReached`).
 TypeScript erases the type arguments, so the scan reads them (`compiler/src/scan/Seat.ts`, climbing
 `PostHandler extends PostRepository extends Repository<Post>`), `fronds.ts` writes them as VALUES
 (`repository: Post`, never a name), and `frond()` states them by hand; the boot SEATS the class
-(`seated`, `prefab/Repository.ts`) — the same class, carrying `__entity`, `__ops`, `__owns`, and handed
+(`seated`, `prefab/Repository.ts`) — the same class, carrying `__entity`, `__owns`, and handed
 each entity's rows after its own constructor's dependencies. A class nothing seats is refused at boot
 (`refuseUnseated`). `Storage<E>` is reached only by a class BUILT ON E (`entitiesOfPrefab`,
 `core/src/boot/ownership.ts`) — a seated class, which a `Mirror<BookCard>` is too: a repository
@@ -540,7 +541,7 @@ helpers) and `core/tests/refusals.test.ts`.
 **A page IMPORTS its facade, and the module is written by the scan** — `@fronds/facade`, one
 `const` per address carrying the handler that answers there as a TYPE. Compiled, the whole of
 `post` is `{ address: 'post' }`: the handler is named, never imported, so no server code reaches
-a bundle — 1.8 MB of core is reachable from `PostHandler`, and `extends Repository<Post>` is a class
+a bundle — 1.8 MB of core is reachable from `PostHandler`, and `extends Crud<Post>` is a class
 that would run in the browser. What the type buys is the page's whole contract: which operations
 exist, what each answers, and what each can refuse. Thirteen row shapes were written by hand
 across this tree before it, five of them incompatible versions of one Post. The address had to
@@ -1031,20 +1032,35 @@ whoever owns the gesture, so a run covers the whole thing. Pinned by `workflow/t
 `adapter/file` 142, two formats and the values included. `transacted` is deliberately not in the frame: a unit of work belongs to
 an engine that has one. `all()` reading everything is what bounds a file source.
 
-**A handler extends a repository, and exposes what it extends** — `PostHandler extends
-Repository<Post>`, or a `PostRepository` that names its queries. It serves the five the base declares
-(`__ops`, `prefab/RepositoryOps.ts`) beside its own public methods and those of a repository it
-extends; the rest of the rows' gestures (`findBy`, `upsert`…) are the class's to call and never
-served — the scan stops at core's base (`isCoreRepositoryMember`, `scan/classes.ts`). A handler that
-wants the five DIFFERENT — published only, a draft visible to its author — does not extend one:
-TypeScript refuses an inherited method a narrower answer or another parameter, so it asks for its
-repository and writes the ones it serves (`site/fronds/blog/handlers/PostHandler.ts`). An op answering
-a VIEW (`Page<PostCard>`, a derivation not anchored) closes its output — the façade projects onto it,
-a computed field included (`isView`, `EffectiveOperationModel.ts`); `Repository<PostPublic>` reads a
-whole handler through one, seated on the rows the view was cut from. A list a storage answered is
-marked in its type (`ListResult`, an optional brand) and the façade crosses it as a page, so `Answer`
-reads it as one (`wire/Answer.ts`). `Crud` is gone with its per-op view map: `Crud(Post, { list: PostCard
-})` was a second way to say what the return type says.
+**A handler serves its public methods, inherited ones included, and `Crud<E>` is an ordinary
+class** — `class TaskHandler extends Crud<Task> {}` serves `list`, `findById`, `create`, `update`,
+`delete` because `Crud` (`prefab/Crud.ts`) writes them, each handing over to the `Repository<E>` its
+constructor asks for; nothing in core or the scan knows its name, and a base a project writes works the
+same (`compiler/tests/generic-base.test.ts`, a base named `Archive`). There used to be a list: a handler
+extending `Repository<Post>` served five of its thirteen gestures through `__ops` while the scan skipped
+the rest, and `ClickHandler extends Repository<Click>`, meant only to record a click a fact announced,
+published `DELETE /clicks` to anyone — measured on a rewrite of iii's Linkly tutorial, 2026-12-11. A
+handler extending `Repository<Post>` now serves all thirteen, and the boot refuses those no request
+carries (`parameter-binding-unknown` on `findBy(criteria)`); one that only uses rows asks for them.
+What the five take is said by three TYPES of `@fougere/schema`, `Primary<E>`, `Create<E>` and
+`Update<E>` (`schema/src/entity/`), and a generic base needs them: `X.partial()` is a value, and `X` in
+`Crud<X>` is a type. They are computed from marks each word puts on its field's type — `'primary'`,
+`'filled'` (a `default` included, through `setShared`), `'readOnly'`, `'immutable'` — and each carries
+`[SCHEMA]`, naming its entity, which the scan reads off the checked type (`stoodFor`, `scan/typeRef.ts`)
+with no rule on a name. A mark is written beside the rule it mirrors, in the word's file, so
+`Create<E>` is pinned against `requires()` and `Update<E>` against `partial()`
+(`schema/tests/primary-create-update.test.ts`). The scan also reads a constructor a class inherits
+(`inheritedConstructorParams`, `scan/handler-parser.ts`). `this.rows` writes what the server may write,
+a `readOnly` status included, where `update` takes only what a caller may change. A handler that wants
+the five DIFFERENT — published only, a draft visible to its author — does not extend `Crud`: it asks
+for its repository and writes the ones it serves (`site/fronds/blog/handlers/PostHandler.ts`). An op
+answering a VIEW (`Page<PostCard>`, a derivation not anchored) closes its output — the façade projects
+onto it, a computed field included (`isView`, `EffectiveOperationModel.ts`); `Crud<PostPublic>` asks
+for `Repository<PostPublic>`, which the scan resolves to the rows of `Post` read through the view
+(`viewOf`, `scan/entries.ts`, written `view:` in `fronds.ts`). A list a storage answered is marked in
+its type (`ListResult`, an optional brand) and the façade crosses it as a page, so `Answer` reads it as
+one (`wire/Answer.ts`). A `fronds.ts` written by hand states such a handler with `crud(PostHandler,
+Post)` (`core/src/frond/crud.ts`).
 
 **A test states what it expects** — `@fougere/testing`. The CASES come from `InputRefusal`'s
 closed set read against the four axes (`Cases`, in `@fougere/schema` because deriving them
@@ -1226,13 +1242,14 @@ server, and every other host has middlewares of its own. Who is signed in is not
 
 **A REST path is read off the signature, never off the op's name** — `derivePath`
 (`adapter/rest/src/routes/RouteDefinition.ts`) over the binding plan. A primitive typed by an
-entity's primary (`id: Post['id']`) DESIGNATES a row and comes before the op —
+entity's primary (`id: Primary<Post>`, or `Post['id']`) DESIGNATES a row and comes before the op —
 `/posts/:id/publish`; another required primitive comes after it, an optional one is left to the
-query string. The checker answers `string` for `Post['id']`, so the parser reads the SYNTAX
-(`fieldOf`, `scan/typeRef.ts`) and the scan marks it `identifies` when the field is the
-entity's primary (`identifying`, `scan/contract.ts`). In the handler named after the entity, a plain
-`id: string` carrying the primary's NAME reads the same (`ownPrimary`), so dropping `Post['id']` moves no
-URL; a `frond()` written by hand still states `[Post, 'id']`. `Repository` declares it on its three `byId`. A `ById`
+query string. The checker answers `string` for `Post['id']`, so the parser reads its SYNTAX
+(`fieldOf`, `scan/typeRef.ts`), and `Primary<Post>` carries its entity and field in its type
+(`stoodFor`); the scan marks it `identifies` when the field is the entity's primary (`identifying`,
+`scan/contract.ts`). A plain `id: string` designates nothing, in any handler: the rule that read the
+primary's NAME in the handler named after its entity (`ownPrimary`) went with `Primary`, which says it
+without naming the field. A `frond()` written by hand still states `[Post, 'id']`. A `ById`
 in a name used to decide, so `publish` and `publishById` answered different paths for
 one signature. Pinned by `adapter/rest/tests/routes.test.ts` and `compiler/tests/identifies.test.ts`.
 
@@ -1257,10 +1274,11 @@ field the second, which is why `Post['title']` is no longer warned. Before, a pa
 coerced to `number` or `boolean`, and `z.uuid()` or `.int().positive()` on a query parameter had
 nothing to say it in. Pinned by `core/tests/argument-resolver.test.ts`.
 
-**Operation contract, three producers** — the façade consumes `OperationContract` and
-nothing else. A base DECLARES (`Repository`'s `__ops`, once seated), the scan DERIVES from source,
-`frond.config.ts` STATES and wins over both. Config also creates an op neither producer
-found — the answer for a method inherited from an installed base class. `description` is the
+**Operation contract, two producers** — the façade consumes `OperationContract` and
+nothing else. The scan DERIVES from source, `frond.config.ts` STATES and wins. A base used to DECLARE
+too (`Repository`'s `__ops`), for an installed app whose heritage the scan could not open; the scan now
+reads the installed package's types, `@extends {Crud<Note>}` in JavaScript included
+(`compiler/tests/crud-contract.test.ts`). Config also creates an op the scan did not find. `description` is the
 method's own doc sentence, read from the AST (`compiler/src/scan/classes.ts`, `docSentenceOf`).
 A `fronds.ts` written by hand states a method's contract as a `DeclaredOperation`
 (`core/src/frond/DeclaredOperation.ts`) — `{ params: { id: [Post, 'id'] }, output: Post }`, read by `frond()`

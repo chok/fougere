@@ -1,9 +1,9 @@
-import { Repository } from '@fougere/core';
+import { Crud } from '@fougere/core';
 import Category from '../entities/Category.js';
 
 export class StatsOutput extends Category.pick('id', 'name', 'postCount') {}
 
-export default class CategoryHandler extends Repository<Category> {
+export default class CategoryHandler extends Crud<Category> {
   async stats(): Promise<StatsOutput[]> {
     const all = await super.list();
 

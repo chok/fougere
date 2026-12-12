@@ -8,8 +8,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { entity, primary, text, writeOnly } from '@fougere/schema';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner, Repository, frond } from '../src/index.js';
-import { op } from './contract.js';
+import { createApp, createLocalRunner, Crud, frond } from '../src/index.js';
+import { op, crud } from './contract.js';
 import type { StorageFactory } from '../src/index.js';
 import { PresenterExecutor } from '../src/module/presenter/PresenterExecutor.js';
 
@@ -22,7 +22,7 @@ class Secret extends entity({
   passwordHash: writeOnly(text()),
 }) {}
 
-class SecretHandler extends Repository<Secret> {
+class SecretHandler extends Crud<Secret> {
   /** A handler legitimately reads the hash — it just must not leak it. */
   async audit() {
     const all = await super.list();
@@ -33,7 +33,7 @@ class SecretHandler extends Repository<Secret> {
 
 const vault = frond('vault', {
   entities: [Secret],
-  handlers: [{ ctor: SecretHandler, repository: Secret, operations: { audit: op({ cardinality: 'one' }) } }],
+  handlers: [crud(SecretHandler, Secret, { operations: { audit: op({ cardinality: 'one' }) } })],
   operationsOverrides: { 'secret.audit': { kind: 'query' } },
 });
 

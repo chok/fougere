@@ -10,7 +10,6 @@ import { operation } from '../slots.js';
 import { HandlerFacade } from '../dispatch/HandlerFacade.js';
 import { targetOf } from '../prefab/prefab.js';
 import { contractsKeyOf, facadeKeyOf } from '../wire/Facade.js';
-import { extendsRepository, subjectOf } from '../prefab/RepositoryOps.js';
 import { presented } from '../module/presenter/presented.js';
 import { RouteAddress } from '../wire/RouteAddress.js';
 import { servedSurfaces } from '../descriptor/surface.js';
@@ -44,17 +43,12 @@ function buildFacadeInto(
   targetScope: Container,
   facadeKey: string,
 ): void {
-  const { frond, assembly, ownLogger, frondLog } = building;
+  const { frond, assembly, ownLogger } = building;
   const {
     container, routeRegistry, emissions, dispatcher, localDispatcher, effectiveByKey,
     operationModel, getMiddlewares,
   } = assembly;
 
-  if (extendsRepository(handler.ctor) && !entity) {
-    frondLog.debug(`${handler.ctor.name} extends Crud() and no scanned entity is named `
-      + `'${subjectOf(handler.ctor, handler.address)}' — installed entity, or a missing `
-      + `one: no storage will be injected`);
-  }
 
   const facade = new HandlerFacade(handler, targetScope, {
     key: facadeKey,

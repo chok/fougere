@@ -1,4 +1,4 @@
-import { Field, type Shared } from '../../field/Field.js';
+import { Field, type Defaulted, type Shared } from '../../field/Field.js';
 import type { SchemaView } from '../../SchemaView.js';
 import type { Entity } from '../../entity/Entity.js';
 import { Boundary } from '../../axis/boundary/Boundary.js';
@@ -9,11 +9,11 @@ import { admits, judgeOptions } from '../../field/Word.js';
 const ADMITS = admits('json', {});
 
 
-export function json<T = unknown>(opts?: Shared<T>): Field<T>;
-export function json<E extends Entity>(
+export function json<T = unknown, O extends Shared<T> = never>(opts?: O): Field<T, Defaulted<O>>;
+export function json<E extends Entity, O extends Shared<InstanceType<E>> = never>(
   of: E,
-  opts?: Shared<InstanceType<E>>,
-): Field<InstanceType<E>>;
+  opts?: O,
+): Field<InstanceType<E>, Defaulted<O>>;
 
 /** A JSON value; `json(Address)` admits the fields of `Address` and no other key. */
 export function json(

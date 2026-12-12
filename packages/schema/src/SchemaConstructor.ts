@@ -4,10 +4,10 @@ import { type Fields } from './field/Fields.js';
 
 import { type EntityDeclarations } from './entity/EntityDeclarations.js';
 import type { SchemaView } from './SchemaView.js';
-import type { Values } from './field/Values.js';
+import type { Row, Values } from './field/Values.js';
 
 export interface SchemaConstructor<TFields extends Fields> extends SchemaView<TFields> {
-  new (data: Partial<Values<TFields>>): Values<TFields>;
+  new (data: Partial<Values<TFields>>): Row<TFields>;
   readonly '~standard': StandardSchemaV1.Props<Record<string, unknown>, Values<TFields>>;
   from(data: Record<string, unknown>): Values<TFields>;
   pick<K extends string & keyof TFields>(

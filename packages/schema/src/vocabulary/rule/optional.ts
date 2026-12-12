@@ -3,7 +3,7 @@ import { Shapes } from '../../axis/shape/Shape.js';
 import { type Field } from '../../field/Field.js';
 
 /** Admits `null` and absence, and keeps a `create` rule already stated. */
-export const optional: <T>(field: Field<T>) => Field<T | null> = vocabulary(
+export const optional: <T, Marks extends string>(field: Field<T, Marks>) => Field<T | null, Marks | 'filled'> = vocabulary(
   'optional',
   (field) => ({
     shape: Shapes.nullable(field.shape),

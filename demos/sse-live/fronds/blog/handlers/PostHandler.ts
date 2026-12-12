@@ -3,6 +3,7 @@ import type Post from '../entities/Post.js';
 import type PostDraft from '../entities/PostDraft.js';
 import type PostChanged from '../entities/PostChanged.js';
 import type User from '../entities/User.js';
+import type { Primary } from '@fougere/schema';
 
 /**
  * An ordinary handler. Nothing here knows a connection is being held open, and
@@ -38,7 +39,7 @@ export default class PostHandler {
   }
 
   /** Send it out, and say so. */
-  async publish(id: Post['id']): Promise<Post> {
+  async publish(id: Primary<Post>): Promise<Post> {
     const post = await this.posts.update(id, { status: 'published' });
     await this.changed({ id: post.id, author: post.author, status: post.status, at: new Date() });
 

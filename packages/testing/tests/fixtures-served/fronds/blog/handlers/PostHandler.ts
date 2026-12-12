@@ -1,5 +1,6 @@
 import { ErrorCode, FougereError, type Repository } from '@fougere/core';
 import Post from '../entities/Post.js';
+import type { Primary } from '@fougere/schema';
 
 export class CreatePost extends Post.pick('title', 'body', 'authorId') {}
 
@@ -10,7 +11,7 @@ export default class PostHandler {
     return this.posts.create(input);
   }
 
-  async publish(id: Post['id']): Promise<Post> {
+  async publish(id: Primary<Post>): Promise<Post> {
     const post = await this.posts.findById(id);
     if (!post) throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });
     if (post.status === 'published') throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Already published' });
@@ -18,7 +19,7 @@ export default class PostHandler {
     return this.posts.update(id, { status: 'published', publishedAt: new Date() });
   }
 
-  async find(id: Post['id']): Promise<Post> {
+  async find(id: Primary<Post>): Promise<Post> {
     const post = await this.posts.findById(id);
     if (!post || post.status !== 'published') throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });
 

@@ -3,6 +3,7 @@ import Post from '../entities/Post.js';
 import PostRepository from '../services/PostRepository.js';
 import User from '@fronds/user/entities/User.js';
 import { requireOwn, requireFreeSlug } from '../rules/post.js';
+import type { Primary } from '@fougere/schema';
 
 /** What an author may write — the io axes already exclude the server-owned fields. */
 export class PostDraft extends Post.pick('slug', 'title', 'summary', 'body') {}
@@ -37,7 +38,7 @@ export default class PostHandler {
   }
 
   /** A post is visible when published, or when it's the author's own. */
-  async findById(id: Post['id'], user?: User): Promise<Post | undefined> {
+  async findById(id: Primary<Post>, user?: User): Promise<Post | undefined> {
     const post = await this.posts.findById(id);
     if (!post) return undefined;
     const own = user && post.authorId === user.id;
@@ -67,7 +68,7 @@ export default class PostHandler {
   }
 
   /** Validate: the author only, free slug if it changes. */
-  async update(id: Post['id'], input: PostDraft, author: User): Promise<Post> {
+  async update(id: Primary<Post>, input: PostDraft, author: User): Promise<Post> {
     const post = await requireOwn(this.posts, id, author);
     if (input.slug && input.slug !== post.slug) await requireFreeSlug(this.posts, input.slug, id);
 
@@ -79,7 +80,7 @@ export default class PostHandler {
    * Validate: the author, a draft, a body worth publishing. Realize: the
    * server stamps the pair.
    */
-  async publish(id: Post['id'], author: User): Promise<Post> {
+  async publish(id: Primary<Post>, author: User): Promise<Post> {
     const post = await requireOwn(this.posts, id, author);
     if (post.status === 'published') {
       throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Already published' });
@@ -92,7 +93,7 @@ export default class PostHandler {
   }
 
   /** Validate: the author only. */
-  async delete(id: Post['id'], author: User): Promise<boolean> {
+  async delete(id: Primary<Post>, author: User): Promise<boolean> {
     await requireOwn(this.posts, id, author);
 
     return this.posts.delete(id);

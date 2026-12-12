@@ -1,7 +1,8 @@
+import type { Primary } from '@fougere/schema';
 import Post from '../entities/Post.js';
 
 export default class PostHandler {
-  async publish(id: Post['id']): Promise<string> {
+  async publish(id: Primary<Post>): Promise<string> {
     return id;
   }
 

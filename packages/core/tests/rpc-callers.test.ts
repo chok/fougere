@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, ref, text } from '@fougere/schema';
-import { createApp, createLocalRunner, createPeerRunner, frond, Invocation, Repository, storageOver, type Store, type Values } from '../src/index.js';
+import { crud, Crud, createApp, createLocalRunner, createPeerRunner, frond, Invocation, storageOver, type Store, type Values } from '../src/index.js';
 import emitted from './fixtures-emit/fronds.js';
 import type { IdentityCard } from '../src/wire/card/IdentityCard.js';
 
 class Author extends entity({ id: primary(), name: text() }) {}
 class Post extends entity({ id: primary(), title: text(), authorId: ref(Author, { onDelete: 'cascade' }) }) {}
-class AuthorHandler extends Repository<Author> {}
-class PostHandler extends Repository<Post> {}
+class AuthorHandler extends Crud<Author> {}
+class PostHandler extends Crud<Post> {}
 
 const mapStore = (): Store => {
   const rows = new Map<string, Values>();
@@ -30,7 +30,7 @@ const blog = async () => {
     storageFactory: storageOver((_entity, name) => stores.get(name) ?? stores.set(name, mapStore()).get(name)!),
     fronds: [frond('blog', {
       entities: [Author, Post],
-      handlers: [{ ctor: AuthorHandler, repository: Author }, { ctor: PostHandler, repository: Post }],
+      handlers: [crud(AuthorHandler, Author), crud(PostHandler, Post)],
     })],
   });
   await app.storageFor('author')!.create({ id: 'ada', name: 'Ada' });

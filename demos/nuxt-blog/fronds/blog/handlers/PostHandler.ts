@@ -1,6 +1,7 @@
 import { Repository, FougereError, ErrorCode, Page } from '@fougere/core';
 import Post from '../entities/Post.js';
 import User from '@fronds/user/entities/User.js';
+import type { Primary } from '@fougere/schema';
 
 export class SearchByTitleInput extends Post.pick('title') {}
 export class SearchByTitleOutput extends Post.pick('id', 'title') {}
@@ -20,7 +21,7 @@ export default class PostHandler {
   }
 
   /** A post is visible when published, or when it's the reader's own draft. */
-  async findById(id: Post['id'], user?: User): Promise<Post | undefined> {
+  async findById(id: Primary<Post>, user?: User): Promise<Post | undefined> {
     const post = await this.posts.findById(id);
     if (!post) return undefined;
     const own = user && post.authorId === user.id;
@@ -32,7 +33,7 @@ export default class PostHandler {
    * The draft→published transition.
    * Validate: author only, draft only. Realise: the server stamps the pair.
    */
-  async publish(id: Post['id'], user: User): Promise<Post> {
+  async publish(id: Primary<Post>, user: User): Promise<Post> {
     const post = await this.posts.findById(id);
     if (!post) {
       throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });
@@ -73,12 +74,12 @@ export default class PostHandler {
   }
 
   /** Change a post. */
-  async update(id: Post['id'], input: Partial<Post>): Promise<Post> {
+  async update(id: Primary<Post>, input: Partial<Post>): Promise<Post> {
     return this.posts.update(id, input);
   }
 
   /** Delete a post. */
-  async delete(id: Post['id']): Promise<boolean> {
+  async delete(id: Primary<Post>): Promise<boolean> {
     return this.posts.delete(id);
   }
 }

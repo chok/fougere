@@ -1,3 +1,3 @@
-import { Repository } from '../../../../../src/prefab/Repository.js';
+import { Crud } from '../../../../../src/prefab/Crud.js';
 import Ledger from '../entities/Ledger.js';
-export default class LedgerHandler extends Repository<Ledger> {}
+export default class LedgerHandler extends Crud<Ledger> {}

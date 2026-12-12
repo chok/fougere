@@ -1,10 +1,10 @@
-import { Repository } from '@fougere/core';
+import { Crud, type Repository } from '@fougere/core';
 import Product from '../entities/Product.js';
 import Pricing from '../services/Pricing.js';
 
-export default class ProductHandler extends Repository<Product> {
+export default class ProductHandler extends Crud<Product> {
   constructor(products: Repository<Product>, private pricing: Pricing) {
-    super();
+    super(products);
   }
 
   /** The price a buyer pays, rate included. */

@@ -55,10 +55,10 @@ describe('computeBindingPlan', () => {
     expect(plan[1].source).toEqual({ kind: 'input' });
   });
 
-  it('list(options?: ListOptions) → [input] optional', () => {
+  it('list(options?: ListOptions) → [query] optional', () => {
     const plan = computeBindingPlan([param('options', 'ListOptions', true)], noCollectors);
     expect(plan[0].optional).toBe(true);
-    expect(plan[0].source).toEqual({ kind: 'input' });
+    expect(plan[0].source).toEqual({ kind: 'query' });
   });
 
   it('searchByTitle(query: string, limit: number) → [param, param coerce number]', () => {

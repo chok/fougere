@@ -12,7 +12,7 @@ import type { CreateAppOptions } from './CreateAppOptions.js';
 import { registerFrames } from '../module/frame/together.js';
 import { lifetimeOf } from '../lifetime.js';
 import type { Diagnostic } from '../diagnostic.js';
-import { ownersOf, sharedNames, storageInUserCode, crudOnOwned } from './ownership.js';
+import { ownersOf, sharedNames, storageInUserCode } from './ownership.js';
 import { refuseValuesAsRows } from '../module/value/refusals.js';
 import { refuseArityDrift } from './arity.js';
 import { StorageGuard } from '../dispatch/StorageGuard.js';
@@ -239,7 +239,6 @@ export function ownershipOf(frond: FrondDescriptor, assembly: Assembly): Map<str
   const owners = ownersOf(frond.providers, frond.name, refused);
   const valued = (entity: string) => assembly.options.values?.sourceOf(entity) !== undefined;
   storageInUserCode(frond, owners, (entity) => entityByName.has(entity) && !valued(entity), refused);
-  crudOnOwned(frond, owners, refused);
   refuseValuesAsRows(frond, valued, new Set(entityByName.keys()), refused);
 
   return owners;

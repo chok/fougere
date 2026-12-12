@@ -195,7 +195,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   forgotten, and keeps every other one: a caller who never comes back leaves its row behind. Nothing
   expires it yet, which is why `session: {}` admits no `maxAge`. Stated 2026-10-20.
 - **The OpenAPI document reads a parameter as a string unless the signature coerces it** —
-  `openApiOf` (`adapter/rest/src/openapi/document.ts`) writes `{ type: 'string' }` for `id: Post['id']`
+  `openApiOf` (`adapter/rest/src/openapi/document.ts`) writes `{ type: 'string' }` for `id: Primary<Post>`
   rather than the field's own shape, and leaves out the list options (`limit`, `cursor`, `orderBy`) an
   op taking the query bag reads. Stated 2026-10-20.
 - **A SvelteKit page cannot import a frond `fougere sync` wrote** — `applyScaffold`
@@ -209,6 +209,10 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 - **A process listens on the port of its `url`** — `ServeCommand.portOf`. The `url` is where the others
   REACH it, which behind a proxy, in a container or through `binding://` is not where it listens; `--port`
   is the way out today. Stated 2026-11-25.
+- **A `Crud<E>` on an entity whose `readOnly` field nothing fills serves a broken `create`** — `Create<E>`
+  (`schema/src/entity/Create.ts`) is then the sentence naming that field, an editor error at every call, but the
+  scan reads the sentence as a plain string parameter and every call answers `input: Required`. The boot should
+  refuse it with the sentence; that is the `Create` marker's to do in the compiler chantier. Stated 2026-12-12.
 - **A frond runs in one process of `processes:`**, so the same frond cannot be deployed
   twice. A name is a frond, a type, while a deployment has instances. Not implemented.
 - **A `list` the handler writes itself carries no `total` in the admin** — `@fougere/admin`. An array has

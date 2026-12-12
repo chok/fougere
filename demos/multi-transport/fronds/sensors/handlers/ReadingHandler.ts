@@ -1,5 +1,6 @@
 import { FougereError, ErrorCode, type Repository } from '@fougere/core';
 import type Reading from '../entities/Reading.js';
+import type { Primary } from '@fougere/schema';
 
 /**
  * An ordinary handler. Nothing here names a protocol, a port or a broker —
@@ -13,7 +14,7 @@ export default class ReadingHandler {
   async list() { return this.readings.list(); }
 
   /** One reading by id. */
-  async findById(id: Reading['id']) { return this.readings.findById(id); }
+  async findById(id: Primary<Reading>) { return this.readings.findById(id); }
 
   /** Record a reading — validated by the façade before it lands here. */
   async create(input: Reading) { return this.readings.create(input); }

@@ -29,11 +29,15 @@ const refuseLooseOptions = (opts: unknown): void => {
 const registered = (): (keyof FieldDeclaration)[] => Axes.names as (keyof FieldDeclaration)[];
 
 /** A field: its shape, and one member per registered axis. */
-export interface Field<T = unknown> extends FougereFieldAxes {
+export interface Field<T = unknown, Marks extends string = never> extends FougereFieldAxes {
   readonly _type?: T;
+  _marks?(marks: Marks): void;
 }
 
-export class Field<T = unknown> {
+/** The mark a `default` sets: a field born with a value is filled for whoever creates a row. */
+export type Defaulted<O> = O extends { default: unknown } ? 'filled' : never;
+
+export class Field<T = unknown, Marks extends string = never> {
   readonly shape: Shape;
 
   constructor(init: FieldDeclaration, key?: string) {
@@ -87,12 +91,12 @@ export class Field<T = unknown> {
     return registered().some((name) => this.axis(name) !== undefined);
   }
 
-  with<U = T>(overrides: Partial<FieldDeclaration>): Field<U> {
-    return new Field<U>({ ...this, ...overrides });
+  with<U = T, Added extends string = never>(overrides: Partial<FieldDeclaration>): Field<U, Marks | Added> {
+    return new Field<U, Marks | Added>({ ...this, ...overrides });
   }
 
   /** Applies the options every word admits: `description` and `default`. */
-  setShared(opts?: Shared<T>): Field<T> {
+  setShared<O extends Shared<T> = never>(opts?: O): Field<T, Marks | Defaulted<O>> {
     if (opts === undefined) return this;
 
     refuseLooseOptions(opts);
@@ -106,6 +110,6 @@ export class Field<T = unknown> {
         : {}),
     };
 
-    return Object.keys(overrides).length ? this.with<T>(overrides) : this;
+    return Object.keys(overrides).length ? this.with<T, Defaulted<O>>(overrides) : this;
   }
 }

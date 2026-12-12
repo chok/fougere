@@ -10,7 +10,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer, type Container } from '@fougere/container';
 import { entity, optional, primary, ref, text, type SchemaView } from '@fougere/schema';
-import { createApp, createLocalRunner, createPeerRunner, Repository, frond, Invocation, storageOver, togetherKeyOf, type Storage, type Store } from '../src/index.js';
+import { createApp, createLocalRunner, createPeerRunner, Crud, frond, Invocation, storageOver, togetherKeyOf, type Storage, type Store } from '../src/index.js';
+import { crud } from './contract.js';
 
 class User extends entity({ id: primary(text()), name: text() }) {}
 class Post extends entity({
@@ -157,9 +158,9 @@ describe('restrict — the row stays until nothing names it', () => {
   });
 
   it('refuses through the facade, not only the storage', async () => {
-    class UserHandler extends Repository<User> {}
+    class UserHandler extends Crud<User> {}
     const world = await populated(await booting({
-      fronds: [frond('app', { entities: [User, Post, Comment], handlers: [{ ctor: UserHandler, repository: User }] })],
+      fronds: [frond('app', { entities: [User, Post, Comment], handlers: [crud(UserHandler, User)] })],
     }));
     const call = createLocalRunner(world.app);
 
@@ -402,12 +403,12 @@ describe('the rows live in another process', () => {
 
     // A facade per entity, because that is what a card carries and what the remote router
     // indexes an entity by — a frond with no handler is a frond a peer cannot find.
-    class UserHandler extends Repository<User> {}
-    class PostHandler extends Repository<Post> {}
-    class CommentHandler extends Repository<Comment> {}
+    class UserHandler extends Crud<User> {}
+    class PostHandler extends Crud<Post> {}
+    class CommentHandler extends Crud<Comment> {}
     const declared = () => [
-      frond('people', { entities: [User], handlers: [{ ctor: UserHandler, repository: User }] }),
-      frond('blog', { entities: [Post, Comment], handlers: [{ ctor: PostHandler, repository: Post }, { ctor: CommentHandler, repository: Comment }] }),
+      frond('people', { entities: [User], handlers: [crud(UserHandler, User)] }),
+      frond('blog', { entities: [Post, Comment], handlers: [crud(PostHandler, Post), crud(CommentHandler, Comment)] }),
     ];
 
     const blog = await createApp({ createContainer, storageFactory, fronds: declared() });

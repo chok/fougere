@@ -2,13 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { createMemorySource } from '@fougere/adapter-memory';
 import { entity, primary, ref, text } from '@fougere/schema';
-import { createApp, frond, Repository } from '@fougere/core';
+import { crud, Crud, createApp, frond } from '@fougere/core';
 import { answer } from '../src/answer.js';
 
 class Author extends entity({ id: primary(), name: text() }) {}
 class Post extends entity({ id: primary(), title: text(), authorId: ref(Author, { onDelete: 'cascade' }) }) {}
-class AuthorHandler extends Repository<Author> {}
-class PostHandler extends Repository<Post> {}
+class AuthorHandler extends Crud<Author> {}
+class PostHandler extends Crud<Post> {}
 
 const posted = (method: string, params: Record<string, unknown>) => new Request('http://site.test/_fougere/call', {
   method: 'POST',
@@ -23,7 +23,7 @@ describe('an rpc message sent by a page', () => {
       storageFactory: createMemorySource().storageFactory,
       fronds: [frond('blog', {
         entities: [Author, Post],
-        handlers: [{ ctor: AuthorHandler, repository: Author }, { ctor: PostHandler, repository: Post }],
+        handlers: [crud(AuthorHandler, Author), crud(PostHandler, Post)],
       })],
     });
     await app.storageFor('author')!.create({ id: 'ada', name: 'Ada' });

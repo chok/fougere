@@ -10,7 +10,6 @@ import type { OperationContract } from '../wire/OperationContract.js';
 import type { TypeRef } from '../wire/TypeRef.js';
 import type { EffectiveParameter } from './EffectiveParameter.js';
 import type { Binding } from './Binding.js';
-import { opsOf } from '../prefab/opsOf.js';
 
 /** A contract whose parameters are all bound. */
 export type BoundContract = OperationContract & { binding: BindingPlan };
@@ -80,9 +79,7 @@ export function validateProvenance(
   conventions: Conventions,
 ): boolean {
   let valid = true;
-  const declared = opsOf(handler.ctor)[name];
-  const explicitBinding = declared?.binding !== undefined
-    || handler.operations.get(name)?.binding !== undefined
+  const explicitBinding = handler.operations.get(name)?.binding !== undefined
     || OperationOverrides.of(frond).get(handler.address, name)?.binding !== undefined;
   const ambiguousInput = diagnostics.some((diagnostic) =>
     diagnostic.code === 'input-contract-ambiguous'

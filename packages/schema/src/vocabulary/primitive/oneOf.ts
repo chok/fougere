@@ -1,4 +1,4 @@
-import { Field, type Shared } from '../../field/Field.js';
+import { Field, type Defaulted, type Shared } from '../../field/Field.js';
 import type { Shape } from '../../axis/shape/Shape.js';
 import { isArrayOf, isObject } from '../../lib/utils.js';
 import { SchemaError } from '../../SchemaError.js';
@@ -10,9 +10,9 @@ type Values = readonly [string, ...string[]] | readonly [number, ...number[]];
 
 export function oneOf<const T extends Values>(...values: [...T]): Field<T[number]>;
 
-export function oneOf<const T extends Values>(
-  ...args: [...T, Shared<T[number]>]
-): Field<T[number]>;
+export function oneOf<const T extends Values, O extends Shared<T[number]>>(
+  ...args: [...T, O]
+): Field<T[number], Defaulted<O>>;
 
 /**
  * One of a fixed set of strings or numbers.

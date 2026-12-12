@@ -52,3 +52,5 @@ export function op(
 
 /** The caller's kept state — `state: State`. */
 export const kept = (name = 'state'): Argument => argument(name, { kind: 'state' });
+
+export { crud } from '../src/frond/crud.js';

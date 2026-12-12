@@ -1,5 +1,5 @@
-import { frond } from '@fougere/core';
+import { crud, frond } from '@fougere/core';
 import Note from './notes/Note.js';
 import NoteHandler from './notes/NoteHandler.js';
 
-export default [frond('notes', { entities: [Note], handlers: [{ ctor: NoteHandler, repository: Note }] })];
+export default [frond('notes', { entities: [Note], handlers: [crud(NoteHandler, Note)] })];

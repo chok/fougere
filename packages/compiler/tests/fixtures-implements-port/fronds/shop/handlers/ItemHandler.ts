@@ -1,4 +1,4 @@
-import { Repository } from '@fougere/core';
+import { Crud } from '@fougere/core';
 import Item from '../entities/Item.js';
 
-export default class ItemHandler extends Repository<Item> {}
+export default class ItemHandler extends Crud<Item> {}

@@ -8,8 +8,8 @@ const ADMITS = admits('primary', KEYS, DESCRIBED);
 
 type PrimaryOptions = OptionsIn<typeof KEYS> & Described;
 
-export function primary(opts?: PrimaryOptions): Field<string>;
-export function primary<T>(field: Field<T>): Field<T>;
+export function primary(opts?: PrimaryOptions): Field<string, 'primary' | 'filled' | 'immutable'>;
+export function primary<T, Marks extends string>(field: Field<T, Marks>): Field<T, Marks | 'primary' | 'immutable'>;
 /**
  * The key: a generated id, or a declared field.
  * Ex: `primary()` is a `uuidv7`, `primary(number())` keys on a number.

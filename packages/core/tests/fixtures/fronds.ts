@@ -1,5 +1,5 @@
 import { frond } from '../../src/index.js';
-import { input, op, param } from '../contract.js';
+import { input, op, param, crud } from '../contract.js';
 import Brand from './fronds/catalog/entities/Brand.js';
 import Product from './fronds/catalog/entities/Product.js';
 import ProductHandler, { SearchInput, SearchOutput } from './fronds/catalog/handlers/ProductHandler.js';
@@ -35,7 +35,7 @@ export default [
   frond('inventory', {
     entities: [Item],
     handlers: [
-      { ctor: ItemHandler, repository: Item },
+      crud(ItemHandler, Item),
       {
         ctor: StockHandler,
         repository: Item,

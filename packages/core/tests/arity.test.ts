@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
-import { createApp, Repository, frond, type FrondDeclaration } from '../src/index.js';
+import { crud, Crud, createApp, Repository, frond, type FrondDeclaration } from '../src/index.js';
 import { memory } from './memory.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
@@ -49,9 +49,9 @@ describe('a constructor asking for more than it is declared', () => {
   });
 
   it('reads an inherited constructor and a defaulted parameter as nothing to ask for', async () => {
-    class InheritedHandler extends Repository<Post> {}
+    class InheritedHandler extends Crud<Post> {}
 
-    await using inherited = await boot([{ ctor: InheritedHandler, repository: Post }]);
+    await using inherited = await boot([crud(InheritedHandler, Post)]);
     await using defaulted = await boot([{ ctor: DefaultedHandler, repository: Post, deps: [] }]);
 
     expect(inherited.fronds).toHaveLength(1);

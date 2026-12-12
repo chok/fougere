@@ -4,7 +4,7 @@ import type { DoorRequest } from './DoorRequest.js';
 
 /**
  * The caller's state, read and written by the names `state:` declares; signed before it leaves.
- * Ex: `addToCart(id: Product['id'], state: State)`.
+ * Ex: `addToCart(id: Primary<Product>, state: State)`.
  */
 export class State {
   constructor(private readonly request: DoorRequest | undefined) {}

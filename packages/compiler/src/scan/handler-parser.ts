@@ -1,9 +1,10 @@
 /** Handler signature parser — extracts method signatures from handler source files. */
+import type ts from '@typescript/typescript6';
 import { type Param, type Signature, type DeclaredAnswer } from '@fougere/core/descriptor';
 import { type ErrorCode } from '@fougere/core';
 import { refusalsIn } from './refusals.js';
-import { loadTS, checkedSourceOf, findDefaultClass, projectOf } from './TypeProgram.js';
-import { parsedParam } from './typeRef.js';
+import { loadTS, checkedSourceOf, findDefaultClass, projectOf, getTS } from './TypeProgram.js';
+import { parsedParam, parseCheckedType } from './typeRef.js';
 import { parseClassMethods, type HandlerParse } from './classes.js';
 
 export type { HandlerParse } from './classes.js';
@@ -44,7 +45,20 @@ export async function parseConstructorParams(filePath: string, projectRoot?: str
 
   const ctor = cls.members.find(ts.isConstructorDeclaration);
 
-  return ctor ? ctor.parameters.map((p) => parsedParam(p, source, checker)) : [];
+  return ctor ? ctor.parameters.map((p) => parsedParam(p, source, checker)) : inheritedConstructorParams(cls, checker);
+}
+
+function inheritedConstructorParams(cls: ts.ClassDeclaration, checker: ts.TypeChecker): Param[] {
+  const ts = getTS();
+  const symbol = cls.name && checker.getSymbolAtLocation(cls.name);
+  const constructed = symbol ? checker.getTypeOfSymbolAtLocation(symbol, cls).getConstructSignatures()[0] : undefined;
+  const required = (constructed?.getParameters() ?? []).filter((param) => (param.flags & ts.SymbolFlags.Optional) === 0);
+
+  return required.map((param) => {
+    const type = checker.getTypeOfSymbolAtLocation(param, cls);
+
+    return { name: param.name, type: parseCheckedType(type, checker.typeToString(type), checker), optional: false };
+  });
 }
 
 const CONSTRUCTOR_ONLY = new Set(['constructor']);

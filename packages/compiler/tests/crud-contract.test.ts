@@ -1,14 +1,7 @@
 /**
- * The contract of an op belongs to the façade, not to the scan that found it.
- *
- * A `Crud(E)` op arrives by prototype. The AST parser only sees it when it can
- * resolve the mixin's source — and it resolves `@fougere/core` as
- * `<workspaceRoot>/packages/core/src`, a layout that exists only inside this
- * monorepo. An installed app falls back to its own root, finds nothing, and
- * every inherited op would reach the storage unjudged.
- *
- * So both worlds are covered here: inside the workspace the scan discovers the
- * ops, outside it discovers nothing — and the façade must validate either way.
+ * A handler built on `Crud<E>` serves the five methods it inherits, read off the types of the
+ * package it imports — inside this workspace, and from an installed app written in JavaScript,
+ * whose `@extends {Crud<Note>}` is all the scan has. The façade judges what each one takes.
  */
 import { scannedAppOptions } from '../src/index.js';
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
@@ -70,15 +63,15 @@ import { entity, primary, text, readOnly, created } from ${JSON.stringify(schema
 export default class Note extends entity({
   id: primary(),
   title: text(),
-  ownerId: readOnly(text()),
+  ownerId: readOnly(text({ default: 'nobody' })),
   createdAt: created(),
 }) {}
 `);
   writeFileSync(join(frond, 'handlers', 'NoteHandler.js'), `
-import { Repository } from ${JSON.stringify(coreDist)};
+import { Crud } from ${JSON.stringify(coreDist)};
 import Note from '../entities/Note.js';
-/** @extends {Repository<Note>} */
-export default class NoteHandler extends Repository {}
+/** @extends {Crud<Note>} */
+export default class NoteHandler extends Crud {}
 `);
   // What an install puts there: the statement the scan writes imports `frond` from the package.
   mkdirSync(join(root, 'node_modules', '@fougere'), { recursive: true });
@@ -95,29 +88,20 @@ describe('inside the workspace, the scan discovers the inherited ops', () => {
   });
 });
 
-describe('as an installed app — the scan finds nothing, the façade validates anyway', () => {
+describe('as an installed app written in JavaScript — the scan reads the package\'s types', () => {
   let root: string;
   beforeAll(() => { root = writeInstalledApp(); });
   afterAll(() => { rmSync(root, { recursive: true, force: true }); });
 
-  /**
-   * The scan discovers nothing here — that is the real case, and the prefab answers it.
-   *
-   * The boot hands the RESOLVED contracts back onto the handler, so the five are there
-   * for every reader and not only for the façade. They used to be `0`, and this file
-   * asserted the `0`: an adapter reading `handler.operations` (both do) then published
-   * a schema missing four of the five CRUD ops while the façade served them.
-   */
-  it('stands on the real case: the scan finds none, and the prefab supplies the five', async () => {
+  it('finds the five a Crud handler inherits, each designating its row by the primary', async () => {
     const { app } = await boot(root);
     const ops = app.fronds[0].handlers[0].operations;
     expect([...ops.keys()].sort()).toEqual(['create', 'delete', 'findById', 'list', 'update']);
-    // Each carries the TYPES a GraphQL argument needs — `binding` only says where from.
     expect(ops.get('findById')!.signature!.params).toEqual([{
       name: 'id',
-      type: { raw: "Note['id']", name: 'string', field: { entity: 'Note', name: 'id' }, identifies: 'Note' },
+      type: { raw: 'Primary<Note>', name: 'string', field: { entity: 'Note', name: 'id' }, identifies: 'Note' },
+      optional: false,
     }]);
-    // The ops themselves still arrive by prototype, as they always did.
     expect(Object.keys(app.resolve('Facade<NoteHandler>') as object).sort())
       .toEqual(['create', 'delete', 'findById', 'list', 'update']);
     await app.dispose();
@@ -161,7 +145,7 @@ describe('as an installed app — the scan finds nothing, the façade validates 
 
     const created = await run({ address: 'note', op: 'create' }, call({ title: 'hello' }));
 
-    expect(storage.create).toHaveBeenCalledWith({ title: 'hello' }, undefined);
+    expect(storage.create).toHaveBeenCalledWith({ title: 'hello' });
     expect(created).toMatchObject({ title: 'hello' });
     await app.dispose();
   });
@@ -171,7 +155,7 @@ describe('as an installed app — the scan finds nothing, the façade validates 
 
     await run({ address: 'note', op: 'update' }, { ...call({ title: 'renamed' }), params: { id: 'note-1' } });
 
-    expect(storage.update).toHaveBeenCalledWith('note-1', { title: 'renamed' }, undefined);
+    expect(storage.update).toHaveBeenCalledWith('note-1', { title: 'renamed' });
     await app.dispose();
   });
 });

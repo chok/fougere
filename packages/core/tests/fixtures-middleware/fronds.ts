@@ -1,5 +1,5 @@
 import { frond } from '../../src/index.js';
-import { op } from '../contract.js';
+import { op, crud } from '../contract.js';
 import DigestHandler from './fronds/mail/handlers/DigestHandler.js';
 import Everywhere from './fronds/ops/services/Everywhere.js';
 import Note from './fronds/shop/entities/Note.js';
@@ -20,6 +20,6 @@ export default [
   frond('shop', {
     entities: [Note],
     providers: [Trail, { ctor: Audit, deps: ['Dispatcher', 'Trail'], implements: ['Dispatcher'] }],
-    handlers: [{ ctor: NoteHandler, repository: Note }],
+    handlers: [crud(NoteHandler, Note)],
   }),
 ];

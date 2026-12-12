@@ -5,7 +5,7 @@ import { dotted } from '../lib/ValidationResult.js';
 import { isObject } from '../lib/utils.js';
 import { JsonSchemaValidator } from '../validator/JsonSchemaValidator.js';
 import { SchemaError } from '../SchemaError.js';
-import { Field, type Shared } from './Field.js';
+import { Field, type Defaulted, type Shared } from './Field.js';
 
 /** One option of a word: the JSON Schema keyword it writes, the format of its value, and how it writes it. */
 export type WordOption = readonly [keyword: string, format: Format<any>, write?: (value: any) => unknown];
@@ -49,7 +49,7 @@ export function word<T>() {
   return <Table extends Record<string, WordOption>>(name: string, base: Shape, table: Table) => {
     const format = admits(name, Object.fromEntries(Object.entries(table).map(([key, [, value]]) => [key, value])));
 
-    return (opts?: OptionsOf<Table> & Shared<T>): Field<T> => {
+    return <O extends OptionsOf<Table> & Shared<T> = never>(opts?: O): Field<T, Defaulted<O>> => {
       judgeOptions(name, format, opts);
 
       const written = Object.entries(table)

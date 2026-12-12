@@ -2,7 +2,7 @@ import { RouteAddress } from '@fougere/core';
 import { addressOf, cardinalityOf, computeBindingPlan, type OperationContract, type OperationsMap, type TypeRef } from '@fougere/core/descriptor';
 import type { ErrorCode } from '@fougere/core';
 import type { Param, Signature } from '@fougere/core/descriptor';
-import { FieldSet, upperFirst, type SchemaView } from '@fougere/schema';
+import { FieldSet, type SchemaView } from '@fougere/schema';
 import { record } from './run.js';
 import { parseAllHandlerMethods, parseRefusals } from './handler-parser.js';
 
@@ -131,30 +131,19 @@ function contractOf(parsed: Signature, read: Reading): OperationContract {
   return meta;
 }
 
-function identifying(written: Param, read: Reading): Param {
-  const param = ownPrimary(written, read);
+function identifying(param: Param, read: Reading): Param {
   const { field, ...type } = param.type;
   if (!field) return param;
 
-  const entity = read.moduleExports[field.entity] as SchemaView | undefined;
-  if (typeof entity?.getFields !== 'function') return { ...param, type };
+  const written = read.moduleExports[field.entity] as (SchemaView & { derivation?: { anchor: SchemaView & { name: string } }; anchored?: boolean }) | undefined;
+  if (typeof written?.getFields !== 'function') return { ...param, type };
 
-  const primary = FieldSet.of(entity.getFields()).primary;
+  const entity = written.derivation && !written.anchored ? written.derivation.anchor : undefined;
+  const designated = entity ? { entity: entity.name, name: field.name } : field;
+  const primary = FieldSet.of((entity ?? written).getFields()).primary;
 
-  return primary === field.name ? { ...param, type: { ...param.type, identifies: field.entity } } : param;
+  return primary === field.name ? { ...param, type: { ...param.type, field: designated, identifies: designated.entity } } : param;
 }
-
-function ownPrimary(param: Param, read: Reading): Param {
-  if (param.type.field || param.type.array || !KEY_TYPES.has(param.type.name)) return param;
-
-  const name = upperFirst(addressOf(read.handlerName));
-  const entity = read.moduleExports[name] as SchemaView | undefined;
-  if (typeof entity?.getFields !== 'function' || FieldSet.of(entity.getFields()).primary !== param.name) return param;
-
-  return { ...param, type: { ...param.type, field: { entity: name, name: param.name } } };
-}
-
-const KEY_TYPES = new Set(['string', 'number']);
 
 /** Parse ALL method signatures for unified binding. */
 export async function inferOperations(
@@ -163,7 +152,6 @@ export async function inferOperations(
   moduleExports: Record<string, unknown>,
   collectorTypeNames: Set<string>,
   explicitInputs: ReadonlySet<string>,
-  declared: Record<string, OperationContract>,
   projectRoot?: string,
 ): Promise<OperationsMap> {
   const map = new Map<string, OperationContract>();
@@ -202,13 +190,8 @@ export async function inferOperations(
     map.set(method.name, contractOf(method, {
       handlerName, filePath, moduleExports, collectorTypeNames,
       refused: refusals.get(`${handlerName}.${method.name}`),
-      stated: declared[method.name]?.input !== undefined
-        || explicitInputs.has(new RouteAddress({ address: addressOf(handlerName), operation: method.name }).toString()),
+      stated: explicitInputs.has(new RouteAddress({ address: addressOf(handlerName), operation: method.name }).toString()),
     }));
-  }
-
-  for (const [name, contract] of Object.entries(declared)) {
-    if (!map.has(name)) map.set(name, contract);
   }
 
   return map;
