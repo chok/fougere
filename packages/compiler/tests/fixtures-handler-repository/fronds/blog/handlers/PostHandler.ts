@@ -6,6 +6,6 @@ import Post from '../entities/Post.js';
 export default class PostHandler extends Crud<Post> {
   /** Publish a draft. */
   async publish(id: Primary<Post>): Promise<Post> {
-    return this.rows.update(id, { status: 'published' });
+    return this.repository.update(id, { status: 'published' });
   }
 }

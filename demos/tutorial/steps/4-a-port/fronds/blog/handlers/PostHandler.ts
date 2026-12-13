@@ -4,8 +4,8 @@ import Mailer from '../services/Mailer.js';
 import type { Primary } from '@fougere/schema';
 
 export default class PostHandler extends Crud<Post> {
-  constructor(rows: Repository<Post>, private mailer: Mailer) {
-    super(rows);
+  constructor(repository: Repository<Post>, private mailer: Mailer) {
+    super(repository);
   }
 
   async publish(id: Primary<Post>): Promise<Post> {
@@ -25,7 +25,7 @@ export default class PostHandler extends Crud<Post> {
       });
     }
 
-    const saved = await this.rows.update(id, { status: 'published' });
+    const saved = await this.repository.update(id, { status: 'published' });
 
     await this.mailer.send(`Published: ${post.title}`);
 

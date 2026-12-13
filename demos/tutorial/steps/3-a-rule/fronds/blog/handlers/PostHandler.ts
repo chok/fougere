@@ -20,6 +20,6 @@ export default class PostHandler extends Crud<Post> {
       });
     }
 
-    return this.rows.update(id, { status: 'published' });
+    return this.repository.update(id, { status: 'published' });
   }
 }

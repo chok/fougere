@@ -8,7 +8,7 @@ class Account extends entity({ id: primary() }) {}
 class Ledger extends entity({ id: primary() }) {}
 
 class NoteHandler extends Crud<Note> {
-  async retitle(id: string, title: string) { return this.rows.update(id, { title }); }
+  async retitle(id: string, title: string) { return this.repository.update(id, { title }); }
   async read(_state: unknown, _limit: number, _on: boolean) { return 'read'; }
 }
 class UserHandler extends Crud<User> {}

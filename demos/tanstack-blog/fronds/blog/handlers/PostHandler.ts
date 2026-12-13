@@ -37,6 +37,6 @@ export default class PostHandler extends Crud<Post> {
       throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Already published' });
     }
 
-    return this.rows.update(id, { status: 'published', publishedAt: new Date() });
+    return this.repository.update(id, { status: 'published', publishedAt: new Date() });
   }
 }

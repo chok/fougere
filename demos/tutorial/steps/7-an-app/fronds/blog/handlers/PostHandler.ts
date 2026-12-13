@@ -4,8 +4,8 @@ import type PostPublished from '../entities/PostPublished.js';
 import type { Primary } from '@fougere/schema';
 
 export default class PostHandler extends Crud<Post> {
-  constructor(rows: Repository<Post>, private published: Emit<PostPublished>) {
-    super(rows);
+  constructor(repository: Repository<Post>, private published: Emit<PostPublished>) {
+    super(repository);
   }
 
   async publish(id: Primary<Post>): Promise<Post> {
@@ -25,7 +25,7 @@ export default class PostHandler extends Crud<Post> {
       });
     }
 
-    const saved = await this.rows.update(id, { status: 'published' });
+    const saved = await this.repository.update(id, { status: 'published' });
 
     await this.published({ id: post.id, title: post.title });
 

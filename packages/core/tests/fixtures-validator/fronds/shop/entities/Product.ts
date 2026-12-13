@@ -15,5 +15,5 @@ export default class Product extends entity({
   /** lifecycle — server-stamped, refused in a patch */
   createdAt: immutable(created()),
   /** boundary — computed by the frond, never accepted inbound */
-  slug: readOnly(text()),
+  slug: readOnly(text({ default: '' })),
 }) {}

@@ -352,7 +352,7 @@ naming the owner (`aggregate-storage-reached`, `refuseStorageReached`).
 `Repository` takes its storages in its constructor (`...storages`), so a class with none of its own
 inherits one asking for `Storage<Post>`, which the scan reads off the checker
 (`inheritedConstructorParams`, `compiler/src/scan/handler-parser.ts`) and the container hands over like
-any dependency; a class writing its own calls `super(rows)`. What a class ASKS FOR is not what it IS —
+any dependency; a class writing its own calls `super(storage)`. What a class ASKS FOR is not what it IS —
 `PostRepository` may name `Storage<User>` too — so its heritage travels beside, `extends:
 'Repository<Post>'`, climbed through `PostHandler extends PostRepository` and `Mirror<T> extends
 Repository<T>` (`compiler/src/scan/Seat.ts`), and `entitiesKeptBy` (`prefab/Repository.ts`) reads it.
@@ -1067,7 +1067,7 @@ What the five take is said by three TYPES of `@fougere/schema`, `Primary<E>`, `C
 with no rule on a name. A mark is written beside the rule it mirrors, in the word's file, so
 `Create<E>` is pinned against `requires()` and `Update<E>` against `partial()`
 (`schema/tests/primary-create-update.test.ts`). The scan also reads a constructor a class inherits
-(`inheritedConstructorParams`, `scan/handler-parser.ts`). `this.rows` writes what the server may write,
+(`inheritedConstructorParams`, `scan/handler-parser.ts`). `this.repository` writes what the server may write,
 a `readOnly` status included, where `update` takes only what a caller may change. A handler that wants
 the five DIFFERENT — published only, a draft visible to its author — does not extend `Crud`: it asks
 for its repository and writes the ones it serves (`site/fronds/blog/handlers/PostHandler.ts`). An op

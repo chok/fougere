@@ -47,6 +47,16 @@ const sell = (current: Record<string, unknown>) => {
   return { units: units - 1 };
 };
 
+describe.each(sources)('a change that changes nothing on %s', (_, open) => {
+  it('answers the row as it is, alone or over a set', async () => {
+    const { storage } = await stocked(open, 3);
+
+    await expect(storage.update('widget', {})).resolves.toMatchObject({ sku: 'widget', units: 3 });
+    expect((await storage.updateByKeys(['widget'], () => ({}))).get('widget')).toMatchObject({ units: 3 });
+    await expect(storage.update('absent', {})).rejects.toThrow(/No row/);
+  });
+});
+
 describe.each(sources)('update(id, change) on %s', (_, open) => {
   it('sells ten units to twenty buyers, ten times', async () => {
     const { storage } = await stocked(open, 10);

@@ -521,12 +521,7 @@ export class SqlStorage {
   ): Promise<Record<string, unknown>> {
     if (isChange(input)) return this.changed(id, input, options);
 
-    const data = applyUpdate(this.fields, input);
-    const write = this.wherePk(this.db.updateTable(this.table.name).set(this.toRow(data)) as any, id);
-
-    const updated = this.dialect.supportsReturning
-      ? await this.refusal(() => write.returningAll().executeTakeFirst()).then((row: any) => row && this.fromRow(row))
-      : await this.refusal(() => write.execute()).then(() => this.findById(id));
+    const updated = await this.writtenRow(id, this.toRow(applyUpdate(this.fields, input)));
     if (!updated) throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `No row in ${this.table.name} for ${JSON.stringify(id)}.` });
     const sel = this.resolveSelect(options);
 
@@ -599,15 +594,19 @@ export class SqlStorage {
     return new Map(rows.map((row) => [row.name, row.type]));
   }
 
+  /** One row changed and read back; a change of nothing only reads it. */
+  private async writtenRow(id: string | Record<string, unknown>, row: Record<string, unknown>): Promise<Record<string, unknown> | undefined> {
+    if (Object.keys(row).length === 0) return this.findById(id);
+
+    const write = this.wherePk(this.db.updateTable(this.table.name).set(row) as any, id);
+    if (!this.dialect.supportsReturning) return this.refusal(() => write.execute()).then(() => this.findById(id));
+
+    return this.refusal(() => write.returningAll().executeTakeFirst()).then((found: any) => found && this.fromRow(found));
+  }
+
   private async writtenOneByOne(patches: [string, Record<string, unknown>][]): Promise<Map<string, Record<string, unknown>>> {
     const written = new Map<string, Record<string, unknown>>();
-    for (const [key, row] of patches) {
-      const write = this.wherePk(this.db.updateTable(this.table.name).set(row) as any, key);
-      const updated = this.dialect.supportsReturning
-        ? await this.refusal(() => write.returningAll().executeTakeFirst()).then((one: any) => one && this.fromRow(one))
-        : await this.refusal(() => write.execute()).then(() => this.findById(key));
-      written.set(key, updated);
-    }
+    for (const [key, row] of patches) written.set(key, (await this.writtenRow(key, row))!);
 
     return written;
   }

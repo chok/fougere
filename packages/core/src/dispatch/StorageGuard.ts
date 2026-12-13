@@ -1,4 +1,4 @@
-import { FieldSet, FieldValueValidator, InputRefusal, Role, type Fields, type Verdict } from '@fougere/schema';
+import { dotted, FieldSet, FieldValueValidator, InputRefusal, InputValidator, type Fields, type Verdict } from '@fougere/schema';
 import { COMPARISONS, comparisonOf, unknownIn } from '../storage/Comparison.js';
 import { assertListOptions } from '../storage/Storage.js';
 import { isChange, type Change } from '../storage/Change.js';
@@ -170,15 +170,6 @@ export class StorageGuard {
     );
   }
 
-  private written(key: string, item: unknown): Verdict {
-    const field = this.fields[key];
-    if (!field) return { message: InputRefusal.unknownField };
-    if (Role.of(field).isCollection()) return { message: InputRefusal.readOnly };
-    if (item === undefined) return { value: item };
-
-    return FieldValueValidator.of(field).parse(item);
-  }
-
   private value(field: Fields[string], asked: unknown): Verdict {
     if (asked === null || asked === undefined) return { value: asked };
 
@@ -188,28 +179,21 @@ export class StorageGuard {
   private validated<T>(value: T, operation: string, index?: number): T {
     if (typeof value !== 'object' || value === null) return value;
 
-    const errors: string[] = [];
+    const result = InputValidator.of(this.fields, { byServer: true, patch: CHANGING.has(operation) }).validate(value);
+    if (result.success) return result.data as T;
+
     const where = index === undefined ? '' : `${this.rowAt(value, index)} — `;
-    const parsed: Record<string, unknown> = {};
-
-    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
-      const read = this.written(key, item);
-      if ('message' in read) errors.push(`${where}${key}: ${read.message}`);
-      else parsed[key] = read.value;
-    }
-
-    if (errors.length > 0) {
-      throw new FougereError({
-        code: ErrorCode.INTERNAL_ERROR,
-        message: `${this.entity}.${operation} was given an invalid row: ${errors.join(', ')}`,
-        details: errors,
-      });
-    }
-
-    return parsed as T;
+    const errors = result.errors.map(({ path, message }) => `${where}${dotted(path)}: ${message}`);
+    throw new FougereError({
+      code: ErrorCode.INTERNAL_ERROR,
+      message: `${this.entity}.${operation} was given an invalid row: ${errors.join(', ')}`,
+      details: errors,
+    });
   }
-
 }
+
+/** What states a change; every other write states the whole row, as a SQL engine asks even of an upsert. */
+const CHANGING = new Set(['update', 'updateByKeys']);
 
 const unwrap = (one: Verdict): unknown =>
   'value' in one ? one.value : undefined;

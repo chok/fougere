@@ -10,11 +10,11 @@ import type { Repository } from './Repository.js';
  * Documented: [handlers](https://fougere.dev/docs/concepts/handler).
  */
 export class Crud<X> {
-  constructor(protected rows: Repository<X>) {}
+  constructor(protected repository: Repository<X>) {}
 
-  list(options?: ListOptions): Promise<ListResult<X>> { return this.rows.list(options); }
-  findById(id: Primary<X>): Promise<X | undefined> { return this.rows.findById(id); }
-  create(input: Create<X>): Promise<X> { return this.rows.create(input); }
-  update(id: Primary<X>, input: Update<X>): Promise<X> { return this.rows.update(id, input); }
-  delete(id: Primary<X>): Promise<boolean> { return this.rows.delete(id); }
+  list(options?: ListOptions): Promise<ListResult<X>> { return this.repository.list(options); }
+  findById(id: Primary<X>): Promise<X | undefined> { return this.repository.findById(id); }
+  create(input: Create<X>): Promise<X> { return this.repository.create(input); }
+  update(id: Primary<X>, input: Update<X>): Promise<X> { return this.repository.update(id, input); }
+  delete(id: Primary<X>): Promise<boolean> { return this.repository.delete(id); }
 }
