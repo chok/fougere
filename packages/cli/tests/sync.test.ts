@@ -77,8 +77,8 @@ describe('remote frond sync', () => {
             // A health check owns no rows, so the card publishes ops and no entity. This
             // used to throw `has no valid schema descriptor` and take the card with it,
             // so ONE entity-less handler on the host made `sync` useless for the rest.
-            { name: 'health', ops: [{ name: 'check', kind: 'query' }] },
-            { name: 'ticket', ops: [{ name: 'list', kind: 'query' }] },
+            { name: 'health', ops: [{ name: 'check', kind: 'query', params: [] }] },
+            { name: 'ticket', ops: [{ name: 'list', kind: 'query', params: [] }] },
           ],
         }],
       },
@@ -162,10 +162,10 @@ describe('remote frond sync', () => {
           facades: [{
             name: 'post',
             ops: [
-              { name: 'list', kind: 'query' },
-              { name: 'findById', kind: 'query' },
-              { name: 'create', kind: 'command', input: { type: 'object', properties: {} } },
-              { name: 'publish', kind: 'command', description: 'Make the post public.' },
+              { name: 'list', kind: 'query', params: [] },
+              { name: 'findById', kind: 'query', params: [] },
+              { name: 'create', kind: 'command', params: [], input: { type: 'object', properties: {} } },
+              { name: 'publish', kind: 'command', params: [], description: 'Make the post public.' },
             ],
           }],
           entities: [{
@@ -205,14 +205,14 @@ describe('remote frond sync', () => {
     process.chdir(root);
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
       result: {
-        'x-fougere-card': '1.1',
+        'x-fougere-card': '2.9',
         fronds: [{
           name: 'blog',
           facades: [{
             name: 'post',
             ops: [
-              { name: 'list', kind: 'query' },
-              { name: 'publish', kind: 'command', errors: ['CONFLICT', 'FORBIDDEN', 'MADE_UP_CODE'] },
+              { name: 'list', kind: 'query', params: [] },
+              { name: 'publish', kind: 'command', params: [], errors: ['CONFLICT', 'FORBIDDEN', 'MADE_UP_CODE'] },
             ],
           }],
           entities: [{
@@ -254,7 +254,7 @@ describe('remote frond sync', () => {
         fronds: [{
           name: 'blog',
           entities: [{ name: 'post', schema: post }],
-          facades: [{ name: 'article', ops: [{ name: 'list', kind: 'query', cardinality: 'many', output: post }] }],
+          facades: [{ name: 'article', ops: [{ name: 'list', kind: 'query', params: [], cardinality: 'many', output: post }] }],
         }],
       },
     }), { status: 200 })));
@@ -264,7 +264,7 @@ describe('remote frond sync', () => {
       const handler = readFileSync(join(root, 'remotes', 'blog', 'handlers', 'ArticleHandler.ts'), 'utf8');
 
       expect(handler).toContain("import type { Post } from '../entities/Post.js';");
-      expect(handler).toContain('list(invocation?: Invocation): Promise<Post[]>;');
+      expect(handler).toContain('list(): Promise<Post[]>;');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -287,7 +287,7 @@ describe('remote frond sync', () => {
         fronds: [{
           name: 'blog',
           entities: names.map((name) => ({ name, schema: shape })),
-          facades: names.map((name) => ({ name, ops: [{ name: 'list', kind: 'query' }] })),
+          facades: names.map((name) => ({ name, ops: [{ name: 'list', kind: 'query', params: [] }] })),
           facts: [],
         }],
       },
@@ -342,7 +342,7 @@ describe('remote frond sync', () => {
         fronds: [{
           name: 'blog',
           entities: [{ name: 'post', schema: shape({ id: { type: 'string' } }) }],
-          facades: [{ name: 'post', ops: [{ name: 'list', kind: 'query' }] }],
+          facades: [{ name: 'post', ops: [{ name: 'list', kind: 'query', params: [] }] }],
           facts: [
             { name: 'postPublished', schema: shape({ id: { type: 'string' }, title: { type: 'string' } }) },
             // Announced without a declared shape: legal, and nothing to write. A class

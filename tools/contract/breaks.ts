@@ -62,5 +62,6 @@ export const breaks: Break[] = [
   { name: "[Post, 'title'] by hand", file: 'core/dist/frond/DeclaredOperation.js', from: 'field, ...identifies }', to: '...identifies }' },
   { name: 'errors by hand', file: 'core/dist/frond/DeclaredOperation.js', from: 'operation.errors ?', to: 'false ?' },
   { name: 'a description by hand', file: 'core/dist/frond/DeclaredOperation.js', from: 'operation.description ?', to: 'false ?' },
+  { name: "a parameter on the card", file: 'core/dist/boot/card.js', from: 'contract.binding.map(', to: '[].map(' },
   { name: 'frond.config.ts', file: emitted, from: 'if (config)', to: 'if (false)' },
 ];

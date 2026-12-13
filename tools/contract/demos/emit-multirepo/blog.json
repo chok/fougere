@@ -286,7 +286,23 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "title",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -346,7 +362,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "blog/default/Post.publish": {
@@ -508,7 +524,23 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "title",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -517,7 +549,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

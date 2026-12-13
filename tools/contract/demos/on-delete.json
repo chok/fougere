@@ -228,7 +228,7 @@
               "name": "people"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {},
         "pageCard": {
@@ -252,7 +252,7 @@
               "name": "people"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": []
       }

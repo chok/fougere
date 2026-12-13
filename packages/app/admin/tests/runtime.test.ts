@@ -12,7 +12,7 @@ const card: IdentityCard = {
     entities: [{ name: 'post', schema: Card.fromSchema(Post, 'post').descriptor }],
     facades: [{
       name: 'post',
-      ops: [{ name: 'list', kind: 'query', cardinality: 'page', output: Card.fromSchema(Post, 'post').descriptor }],
+      ops: [{ name: 'list', kind: 'query', params: [], cardinality: 'page', output: Card.fromSchema(Post, 'post').descriptor }],
     }],
     facts: [],
   }],

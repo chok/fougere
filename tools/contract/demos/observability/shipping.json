@@ -186,13 +186,15 @@
                       "cardinality": "one",
                       "description": "What shipping this basket would cost.",
                       "kind": "query",
-                      "name": "quote"
+                      "name": "quote",
+                      "params": []
                     },
                     {
                       "cardinality": "one",
                       "description": "Where a parcel is.",
                       "kind": "command",
-                      "name": "track"
+                      "name": "track",
+                      "params": []
                     }
                   ]
                 }
@@ -201,7 +203,7 @@
               "name": "shipping"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "shipping/default/Shipment.quote": {
@@ -271,13 +273,15 @@
                       "cardinality": "one",
                       "description": "What shipping this basket would cost.",
                       "kind": "query",
-                      "name": "quote"
+                      "name": "quote",
+                      "params": []
                     },
                     {
                       "cardinality": "one",
                       "description": "Where a parcel is.",
                       "kind": "command",
-                      "name": "track"
+                      "name": "track",
+                      "params": []
                     }
                   ]
                 }
@@ -286,7 +290,7 @@
               "name": "shipping"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

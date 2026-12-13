@@ -38,6 +38,7 @@ export type { FougereOperations } from './wire/FougereOperations.js';
 export type { HandlerOf } from './wire/HandlerOf.js';
 export type { Refused } from './wire/Refused.js';
 export type { Rows } from './wire/Rows.js';
+export type { CardParam } from './wire/card/CardParam.js';
 export type { CardOp } from './wire/card/CardOp.js';
 export type { IdentityCard } from './wire/card/IdentityCard.js';
 export type { DeclaredEdge } from './wire/topology/DeclaredEdge.js';

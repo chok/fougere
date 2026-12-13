@@ -902,6 +902,9 @@ importers:
       '@fougere/schema':
         specifier: workspace:*
         version: link:../../packages/schema
+      '@fougere/transport-http':
+        specifier: workspace:*
+        version: link:../../packages/transport/http
       '@hono/node-server':
         specifier: ^1.0.0
         version: 1.19.17(hono@4.13.0)

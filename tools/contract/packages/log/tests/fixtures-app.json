@@ -219,7 +219,13 @@
                       "cardinality": "none",
                       "kind": "command",
                       "listens": "logLine",
-                      "name": "record"
+                      "name": "record",
+                      "params": [
+                        {
+                          "from": "fact",
+                          "name": "line"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -237,7 +243,16 @@
                       "cardinality": "one",
                       "description": "Create an order, and say so.",
                       "kind": "command",
-                      "name": "create"
+                      "name": "create",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -250,7 +265,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "audit/default/Audit.record": {
@@ -347,7 +362,16 @@
                       "cardinality": "one",
                       "description": "Create an order, and say so.",
                       "kind": "command",
-                      "name": "create"
+                      "name": "create",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -356,7 +380,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

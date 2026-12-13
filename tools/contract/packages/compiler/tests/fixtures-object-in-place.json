@@ -267,7 +267,13 @@
                         "x-fougere-version": 1
                       },
                       "kind": "command",
-                      "name": "send"
+                      "name": "send",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
@@ -300,12 +306,24 @@
                         "x-fougere-version": 1
                       },
                       "kind": "command",
-                      "name": "ask"
+                      "name": "ask",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
                       "kind": "command",
-                      "name": "notify"
+                      "name": "notify",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -314,7 +332,7 @@
               "name": "team"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "team/default/Invite.ask": {
@@ -534,7 +552,13 @@
                         "x-fougere-version": 1
                       },
                       "kind": "command",
-                      "name": "send"
+                      "name": "send",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
@@ -567,12 +591,24 @@
                         "x-fougere-version": 1
                       },
                       "kind": "command",
-                      "name": "ask"
+                      "name": "ask",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
                       "kind": "command",
-                      "name": "notify"
+                      "name": "notify",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -581,7 +617,7 @@
               "name": "team"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

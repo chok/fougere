@@ -48,7 +48,7 @@ export class Card<T = Values<Fields>> {
     const required: string[] = [];
     for (const [key, field] of Object.entries(fields)) {
       properties[key] = describeField(field, key);
-      if (validator.requires(field)) required.push(key);
+      if (!schema.getOpts().patch && validator.requires(field)) required.push(key);
     }
     for (const kind of SchemaConstraints.kinds)
       for (const group of kind === 'unique' ? schema.getUnique() : schema.getIndex())

@@ -19,8 +19,8 @@ const card = {
     facades: [{
       name: 'post',
       ops: [
-        { name: 'list', kind: 'query', output: Card.fromSchema(Post, 'post').descriptor },
-        { name: 'findById', kind: 'query', output: Card.fromSchema(Post, 'post').descriptor },
+        { name: 'list', kind: 'query', params: [], output: Card.fromSchema(Post, 'post').descriptor },
+        { name: 'findById', kind: 'query', params: [], output: Card.fromSchema(Post, 'post').descriptor },
       ],
     }],
     facts: [],

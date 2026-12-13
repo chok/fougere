@@ -216,7 +216,8 @@
                     {
                       "cardinality": "many",
                       "kind": "query",
-                      "name": "list"
+                      "name": "list",
+                      "params": []
                     }
                   ]
                 }
@@ -233,7 +234,8 @@
                     {
                       "cardinality": "many",
                       "kind": "query",
-                      "name": "listLatest"
+                      "name": "listLatest",
+                      "params": []
                     }
                   ]
                 }
@@ -242,7 +244,7 @@
               "name": "digest"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "blog/default/Post.list": {
@@ -314,7 +316,8 @@
                     {
                       "cardinality": "many",
                       "kind": "query",
-                      "name": "list"
+                      "name": "list",
+                      "params": []
                     }
                   ]
                 }
@@ -331,7 +334,8 @@
                     {
                       "cardinality": "many",
                       "kind": "query",
-                      "name": "listLatest"
+                      "name": "listLatest",
+                      "params": []
                     }
                   ]
                 }
@@ -340,7 +344,7 @@
               "name": "digest"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

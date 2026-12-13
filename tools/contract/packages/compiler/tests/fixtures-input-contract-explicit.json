@@ -251,7 +251,17 @@
                         "x-fougere-version": 1
                       },
                       "kind": "command",
-                      "name": "settle"
+                      "name": "settle",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "source"
+                        },
+                        {
+                          "from": "input",
+                          "name": "destination"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -260,7 +270,7 @@
               "name": "ledger"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "ledger/default/Settlement.settle": {
@@ -387,7 +397,17 @@
                         "x-fougere-version": 1
                       },
                       "kind": "command",
-                      "name": "settle"
+                      "name": "settle",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "source"
+                        },
+                        {
+                          "from": "input",
+                          "name": "destination"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -396,7 +416,7 @@
               "name": "ledger"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

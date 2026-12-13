@@ -316,7 +316,8 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": []
                     },
                     {
                       "cardinality": "one",
@@ -383,7 +384,8 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": []
                     }
                   ]
                 }
@@ -392,7 +394,7 @@
               "name": "press"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "press/default/Article.ping": {
@@ -608,7 +610,8 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": []
                     },
                     {
                       "cardinality": "one",
@@ -675,7 +678,8 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": []
                     }
                   ]
                 }
@@ -684,7 +688,7 @@
               "name": "press"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

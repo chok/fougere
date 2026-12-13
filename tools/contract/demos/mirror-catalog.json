@@ -295,7 +295,8 @@
                       "cardinality": "one",
                       "description": "Run one pass and say what it wrote.",
                       "kind": "command",
-                      "name": "refresh"
+                      "name": "refresh",
+                      "params": []
                     },
                     {
                       "cardinality": "many",
@@ -350,7 +351,8 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": []
                     }
                   ]
                 }
@@ -359,7 +361,7 @@
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "catalog/default/Catalog.findCheapest": {
@@ -492,7 +494,8 @@
                       "cardinality": "one",
                       "description": "Run one pass and say what it wrote.",
                       "kind": "command",
-                      "name": "refresh"
+                      "name": "refresh",
+                      "params": []
                     },
                     {
                       "cardinality": "many",
@@ -547,7 +550,8 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": []
                     }
                   ]
                 }
@@ -556,7 +560,7 @@
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

@@ -191,7 +191,8 @@
                       "cardinality": "many",
                       "description": "The roles somebody may be invited as.",
                       "kind": "query",
-                      "name": "listRoles"
+                      "name": "listRoles",
+                      "params": []
                     },
                     {
                       "cardinality": "none",
@@ -248,7 +249,13 @@
                         "x-fougere-version": 1
                       },
                       "kind": "command",
-                      "name": "send"
+                      "name": "send",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -257,7 +264,7 @@
               "name": "team"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "team/default/Invite.listRoles": {
@@ -352,7 +359,8 @@
                       "cardinality": "many",
                       "description": "The roles somebody may be invited as.",
                       "kind": "query",
-                      "name": "listRoles"
+                      "name": "listRoles",
+                      "params": []
                     },
                     {
                       "cardinality": "none",
@@ -409,7 +417,13 @@
                         "x-fougere-version": 1
                       },
                       "kind": "command",
-                      "name": "send"
+                      "name": "send",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -418,7 +432,7 @@
               "name": "team"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

@@ -6,7 +6,8 @@ export interface EntityTypesOptions {
   exported?: boolean;
 }
 
-function typeOf(field: FieldDescriptor): string {
+/** The type of a value, as TypeScript writes it. */
+export function typeOf(field: FieldDescriptor): string {
   const types = Shapes.typesOf(field);
   const nullable = types.includes('null');
   const base = types.find((t) => t !== 'null');
@@ -36,7 +37,8 @@ function baseTypeOf(base: string | undefined, field: FieldDescriptor): string {
   }
 }
 
-function objectTypeOf(properties: Record<string, FieldDescriptor>, required: readonly string[]): string {
+/** An object type, its properties optional unless required. */
+export function objectTypeOf(properties: Record<string, FieldDescriptor>, required: readonly string[]): string {
   const members = Object.entries(properties).map(([name, field]) => {
     const optional = required.includes(name) ? '' : '?';
 

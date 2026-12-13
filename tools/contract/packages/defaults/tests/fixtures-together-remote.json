@@ -219,7 +219,30 @@
                       "cardinality": "one",
                       "description": "Never reached: the boot refuses before the first call.",
                       "kind": "command",
-                      "name": "move"
+                      "name": "move",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -228,7 +251,7 @@
               "name": "banking"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "banking/default/Transfer.move": {
@@ -309,7 +332,30 @@
                       "cardinality": "one",
                       "description": "Never reached: the boot refuses before the first call.",
                       "kind": "command",
-                      "name": "move"
+                      "name": "move",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -318,7 +364,7 @@
               "name": "banking"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

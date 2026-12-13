@@ -185,7 +185,8 @@
                     {
                       "cardinality": "none",
                       "kind": "query",
-                      "name": "totalPrice"
+                      "name": "totalPrice",
+                      "params": []
                     }
                   ]
                 }
@@ -194,7 +195,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "pricing/default/Price.totalPrice": {
@@ -235,7 +236,8 @@
                     {
                       "cardinality": "none",
                       "kind": "query",
-                      "name": "totalPrice"
+                      "name": "totalPrice",
+                      "params": []
                     }
                   ]
                 }
@@ -244,7 +246,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

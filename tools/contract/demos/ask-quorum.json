@@ -336,7 +336,13 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "fact",
+                          "name": "question"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -354,7 +360,16 @@
                       "cardinality": "one",
                       "description": "Reserve a room, if nobody objects.",
                       "kind": "command",
-                      "name": "reserve"
+                      "name": "reserve",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "room",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -426,7 +441,13 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "fact",
+                          "name": "question"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -498,7 +519,13 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "fact",
+                          "name": "question"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -507,7 +534,7 @@
               "name": "rooms"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "billing/default/Billing.check": {
@@ -723,7 +750,16 @@
                       "cardinality": "one",
                       "description": "Reserve a room, if nobody objects.",
                       "kind": "command",
-                      "name": "reserve"
+                      "name": "reserve",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "room",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -744,7 +780,7 @@
               "name": "rooms"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

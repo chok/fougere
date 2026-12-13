@@ -254,7 +254,8 @@
                       "cardinality": "one",
                       "description": "What is on the shelf, and what it costs.",
                       "kind": "query",
-                      "name": "checkout"
+                      "name": "checkout",
+                      "params": []
                     }
                   ]
                 }
@@ -275,7 +276,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "cart/default/Cart.checkout": {
@@ -394,7 +395,8 @@
                       "cardinality": "one",
                       "description": "What is on the shelf, and what it costs.",
                       "kind": "query",
-                      "name": "checkout"
+                      "name": "checkout",
+                      "params": []
                     }
                   ]
                 }
@@ -415,7 +417,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {
@@ -727,7 +729,8 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": []
                     }
                   ]
                 }
@@ -745,7 +748,8 @@
                       "cardinality": "none",
                       "description": "What the shelf is worth, in cents.",
                       "kind": "query",
-                      "name": "total"
+                      "name": "total",
+                      "params": []
                     }
                   ]
                 }
@@ -754,7 +758,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "catalog/default/Product.list": {
@@ -909,7 +913,8 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": []
                     }
                   ]
                 }
@@ -927,7 +932,8 @@
                       "cardinality": "none",
                       "description": "What the shelf is worth, in cents.",
                       "kind": "query",
-                      "name": "total"
+                      "name": "total",
+                      "params": []
                     }
                   ]
                 }
@@ -936,7 +942,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

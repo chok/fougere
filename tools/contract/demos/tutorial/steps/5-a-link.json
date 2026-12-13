@@ -353,7 +353,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "page",
@@ -405,7 +414,14 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "query",
+                          "name": "options",
+                          "optional": true
+                        }
+                      ]
                     },
                     {
                       "cardinality": "maybe",
@@ -457,7 +473,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -556,7 +581,13 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -599,9 +630,6 @@
                             "type": "string"
                           }
                         },
-                        "required": [
-                          "title"
-                        ],
                         "title": "update",
                         "type": "object",
                         "x-fougere-derived": {
@@ -663,7 +691,20 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
@@ -715,7 +756,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -724,7 +774,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "blog/default/Post.create": {
@@ -1170,7 +1220,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "page",
@@ -1222,7 +1281,14 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "query",
+                          "name": "options",
+                          "optional": true
+                        }
+                      ]
                     },
                     {
                       "cardinality": "maybe",
@@ -1274,7 +1340,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -1373,7 +1448,13 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -1416,9 +1497,6 @@
                             "type": "string"
                           }
                         },
-                        "required": [
-                          "title"
-                        ],
                         "title": "update",
                         "type": "object",
                         "x-fougere-derived": {
@@ -1480,7 +1558,20 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
@@ -1532,7 +1623,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -1541,7 +1641,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

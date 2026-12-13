@@ -194,7 +194,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {},
         "pageCard": {
@@ -206,7 +206,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": []
       }

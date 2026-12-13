@@ -191,13 +191,15 @@
                       "cardinality": "one",
                       "description": "Take a while — a call still running when the app is let go.",
                       "kind": "query",
-                      "name": "pingSlow"
+                      "name": "pingSlow",
+                      "params": []
                     },
                     {
                       "cardinality": "one",
                       "description": "Say something at every level, and report which logger took it.",
                       "kind": "query",
-                      "name": "check"
+                      "name": "check",
+                      "params": []
                     }
                   ]
                 }
@@ -206,7 +208,7 @@
               "name": "ops"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "ops/default/Health.check": {
@@ -276,13 +278,15 @@
                       "cardinality": "one",
                       "description": "Take a while — a call still running when the app is let go.",
                       "kind": "query",
-                      "name": "pingSlow"
+                      "name": "pingSlow",
+                      "params": []
                     },
                     {
                       "cardinality": "one",
                       "description": "Say something at every level, and report which logger took it.",
                       "kind": "query",
-                      "name": "check"
+                      "name": "check",
+                      "params": []
                     }
                   ]
                 }
@@ -291,7 +295,7 @@
               "name": "ops"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

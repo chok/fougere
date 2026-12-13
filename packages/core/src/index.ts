@@ -100,6 +100,7 @@ export type {
   Transport,
   IdentityCard,
   CardOp,
+  CardParam,
   TopologyReport,
   FrondPlacement,
   Edge,

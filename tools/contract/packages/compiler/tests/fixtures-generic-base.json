@@ -303,7 +303,14 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "query",
+                          "name": "options",
+                          "optional": true
+                        }
+                      ]
                     },
                     {
                       "cardinality": "maybe",
@@ -346,7 +353,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -427,7 +443,13 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -461,9 +483,6 @@
                             "type": "string"
                           }
                         },
-                        "required": [
-                          "title"
-                        ],
                         "title": "amend",
                         "type": "object",
                         "x-fougere-derived": {
@@ -516,7 +535,20 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -562,7 +594,14 @@
                         },
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "query",
+                          "name": "options",
+                          "optional": true
+                        }
+                      ]
                     },
                     {
                       "cardinality": "maybe",
@@ -603,7 +642,16 @@
                         },
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -680,7 +728,13 @@
                         },
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -704,9 +758,6 @@
                             "type": "string"
                           }
                         },
-                        "required": [
-                          "title"
-                        ],
                         "title": "amend",
                         "type": "object",
                         "x-fougere-derived": {
@@ -757,7 +808,20 @@
                         },
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -766,7 +830,7 @@
               "name": "shelf"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "shelf/default/Book.amend": {
@@ -1281,7 +1345,14 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "query",
+                          "name": "options",
+                          "optional": true
+                        }
+                      ]
                     },
                     {
                       "cardinality": "maybe",
@@ -1324,7 +1395,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -1405,7 +1485,13 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -1439,9 +1525,6 @@
                             "type": "string"
                           }
                         },
-                        "required": [
-                          "title"
-                        ],
                         "title": "amend",
                         "type": "object",
                         "x-fougere-derived": {
@@ -1494,7 +1577,20 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -1540,7 +1636,14 @@
                         },
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "query",
+                          "name": "options",
+                          "optional": true
+                        }
+                      ]
                     },
                     {
                       "cardinality": "maybe",
@@ -1581,7 +1684,16 @@
                         },
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -1658,7 +1770,13 @@
                         },
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -1682,9 +1800,6 @@
                             "type": "string"
                           }
                         },
-                        "required": [
-                          "title"
-                        ],
                         "title": "amend",
                         "type": "object",
                         "x-fougere-derived": {
@@ -1735,7 +1850,20 @@
                         },
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -1744,7 +1872,7 @@
               "name": "shelf"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

@@ -1,8 +1,10 @@
 /** What an app says about ITSELF — the `rpc.discover` answer, built from the app. */
-import { Card } from '@fougere/schema';
+import { Card, lowerFirst, type FieldDescriptor, type SchemaView } from '@fougere/schema';
 import type { App } from './App.js';
 import { factsAnnouncedBy } from '../wire/Emit.js';
+import type { BindingPlan } from '../wire/binding.js';
 import { type CardOp } from '../wire/card/CardOp.js';
+import type { CardParam } from '../wire/card/CardParam.js';
 import { CARD_FORMAT, type IdentityCard } from '../wire/card/IdentityCard.js';
 import { facadeKeyOf } from '../wire/Facade.js';
 
@@ -23,7 +25,7 @@ export function identityCardOf(app: App, surface?: string, reader: 'process' | '
 
       const reached = new Set<string>();
       const facades = addresses.flatMap((address) => {
-        const ops = facadeOps(app, address, entityNames, reached, reader, surface);
+        const ops = facadeOps(app, address, entityNames, declared, reached, reader, surface);
 
         return ops.length === 0 ? [] : [{ name: address, ops }];
       });
@@ -46,10 +48,22 @@ export function identityCardOf(app: App, surface?: string, reader: 'process' | '
   };
 }
 
+function paramOf({ name, optional, source }: BindingPlan[number], declared: Map<string, SchemaView>): CardParam {
+  const field = source.kind === 'param' && source.field ? declared.get(lowerFirst(source.field.entity))?.getFields()[source.field.name] : undefined;
+
+  return {
+    name,
+    from: source.kind,
+    ...(optional ? { optional } : {}),
+    ...(source.kind === 'param' ? { schema: (field?.shape ?? { type: source.coerce ?? 'string' }) as FieldDescriptor } : {}),
+  };
+}
+
 function facadeOps(
   app: App,
   address: string,
   entityNames: Map<unknown, string>,
+  declared: Map<string, SchemaView>,
   reached: Set<string>,
   reader: 'process' | 'page',
   surface?: string,
@@ -94,6 +108,7 @@ function facadeOps(
       ...(contract?.cardinality && { cardinality: contract.cardinality }),
       ...(contract.errors?.length ? { errors: contract.errors } : {}),
       ...(listens && { listens }),
+      params: contract.binding.map((bound) => paramOf(bound, declared)),
       kind: contract.kind,
     }];
   });

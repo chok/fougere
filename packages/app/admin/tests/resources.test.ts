@@ -18,6 +18,7 @@ class User extends entity({ id: primary(), name: text(), email: email(), role: o
 /** What a Crud facade publishes: its reads answer the entity, under the entity's name. */
 const ops = (rows: SchemaDescriptor | undefined, ...names: string[]): CardOp[] => names.map((name) => ({
   name,
+  params: [],
   kind: name === 'list' || name === 'findById' ? 'query' : 'command',
   ...(rows && (name === 'list' || name === 'findById') ? { output: rows } : {}),
 }));

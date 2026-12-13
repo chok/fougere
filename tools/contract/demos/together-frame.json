@@ -267,7 +267,8 @@
                       "cardinality": "one",
                       "description": "Pull the rates, record the pull, and fail after both.",
                       "kind": "command",
-                      "name": "syncAndFail"
+                      "name": "syncAndFail",
+                      "params": []
                     }
                   ]
                 }
@@ -285,19 +286,81 @@
                       "cardinality": "one",
                       "description": "Move an amount, and write the line that says so.",
                       "kind": "command",
-                      "name": "move"
+                      "name": "move",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "The same three writes, and the network dying after the last one.",
                       "kind": "command",
-                      "name": "moveAndFail"
+                      "name": "moveAndFail",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "The validator refusing the LAST write — `balance` may not go below zero.",
                       "kind": "command",
-                      "name": "transferOverdrawn"
+                      "name": "transferOverdrawn",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -306,7 +369,7 @@
               "name": "banking"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "accounting/default/Refresh.syncAndFail": {
@@ -515,7 +578,8 @@
                       "cardinality": "one",
                       "description": "Pull the rates, record the pull, and fail after both.",
                       "kind": "command",
-                      "name": "syncAndFail"
+                      "name": "syncAndFail",
+                      "params": []
                     }
                   ]
                 }
@@ -533,19 +597,81 @@
                       "cardinality": "one",
                       "description": "Move an amount, and write the line that says so.",
                       "kind": "command",
-                      "name": "move"
+                      "name": "move",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "The same three writes, and the network dying after the last one.",
                       "kind": "command",
-                      "name": "moveAndFail"
+                      "name": "moveAndFail",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "The validator refusing the LAST write — `balance` may not go below zero.",
                       "kind": "command",
-                      "name": "transferOverdrawn"
+                      "name": "transferOverdrawn",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -554,7 +680,7 @@
               "name": "banking"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

@@ -94,11 +94,15 @@ describe('card → TypeScript type', () => {
 describe('card → façade type', () => {
   const post = { type: 'object', title: 'post', properties: {} } as never;
   const ops = [
-    { name: 'list', cardinality: 'page' as const, description: 'Every post.', output: post },
-    { name: 'findById', cardinality: 'maybe' as const, output: post },
-    { name: 'create', cardinality: 'one' as const, output: post },
-    { name: 'delete', cardinality: 'none' as const },
-    { name: 'search', cardinality: 'many' as const, output: post },
+    { name: 'list', cardinality: 'page' as const, description: 'Every post.', output: post, params: [{ name: 'options', from: 'query' as const, optional: true as const }] },
+    { name: 'findById', cardinality: 'maybe' as const, output: post, params: [{ name: 'id', from: 'param' as const, schema: { type: 'string' as const } }] },
+    {
+      name: 'create', cardinality: 'one' as const, output: post,
+      input: { type: 'object', properties: { title: { type: 'string' }, views: { type: 'integer' } }, required: ['title'] } as never,
+      params: [{ name: 'input', from: 'input' as const }],
+    },
+    { name: 'delete', cardinality: 'none' as const, params: [{ name: 'id', from: 'param' as const, schema: { type: 'string' as const } }, { name: 'state', from: 'value' as const }] },
+    { name: 'search', cardinality: 'many' as const, output: post, params: [] },
   ];
 
   it('says how much comes back, not only what shape', () => {
@@ -106,13 +110,13 @@ describe('card → façade type', () => {
 
     // The trap this field exists to avoid: `list` does NOT return `Post[]`.
     // `ListResult<T> extends Array<T>` — an array carrying its own totals.
-    expect(source).toContain('list(invocation?: Invocation): Promise<Post[] & { total?: number; endCursor?: string; hasMore?: boolean }>;');
-    expect(source).toContain('findById(invocation?: Invocation): Promise<Post | undefined>;');
-    expect(source).toContain('create(invocation?: Invocation): Promise<Post>;');
-    expect(source).toContain('search(invocation?: Invocation): Promise<Post[]>;');
+    expect(source).toContain('list(options?: ListOptions): Promise<Post[] & { total?: number; endCursor?: string; hasMore?: boolean }>;');
+    expect(source).toContain('findById(id: string): Promise<Post | undefined>;');
+    expect(source).toContain('create(input: { title: string; views?: number }): Promise<Post>;');
+    expect(source).toContain('search(): Promise<Post[]>;');
     // `none` = no published shape. `unknown` says so; `void` would forbid reading a
     // boolean that does come back.
-    expect(source).toContain('delete(invocation?: Invocation): Promise<unknown>;');
+    expect(source).toContain('delete(id: string, state: unknown): Promise<unknown>;');
   });
 
   it('carries the operation\'s own doc sentence', () => {
@@ -121,8 +125,8 @@ describe('card → façade type', () => {
 
   it('does not guess when the card gives no cardinality', () => {
     // A silent card must produce `unknown`, not a guess that compiles.
-    expect(FacadeTypes.of([{ name: 'weekly' }]).render({ rows: { post: 'Post' } }))
-      .toContain('weekly(invocation?: Invocation): Promise<unknown>;');
+    expect(FacadeTypes.of([{ name: 'weekly', params: [] }]).render({ rows: { post: 'Post' } }))
+      .toContain('weekly(): Promise<unknown>;');
   });
 });
 
@@ -154,8 +158,14 @@ describe('a description cannot stop being a comment', () => {
     expect(source.split('*/').length - 1).toBe(1);
   });
 
+  it('never writes a parameter name that is no identifier', () => {
+    const source = FacadeTypes.of([{ name: 'list', params: [{ name: 'a): void } console.log(1); interface X { b(', from: 'param', schema: { type: 'string' } }] }]).render();
+
+    expect(source).toContain('list(arg0: string): Promise<unknown>;');
+  });
+
   it('escapes the terminator in an operation description', () => {
-    const source = FacadeTypes.of([{ name: 'list', cardinality: 'many', description: payload }]).render({
+    const source = FacadeTypes.of([{ name: 'list', cardinality: 'many', description: payload, params: [] }]).render({
       rows: { post: 'Post' },
     });
 

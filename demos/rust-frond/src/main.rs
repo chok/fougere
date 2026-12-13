@@ -335,9 +335,9 @@ async fn main() {
             Sensor::record("cuve-sud".into(), 5.1),
         ]),
         ops: json!([
-            { "name": "list",     "kind": "query",   "output": sensor_card(), "description": "Toutes les mesures connues, la plus récente d'abord." },
-            { "name": "findById", "kind": "query",   "output": sensor_card(), "description": "Une mesure, désignée par son identifiant." },
-            { "name": "record",   "kind": "command", "output": sensor_card(), "description": "Enregistre une mesure. Le frond estampille l'instant et le checksum." }
+            { "name": "list",     "kind": "query",   "params": [], "output": sensor_card(), "description": "Toutes les mesures connues, la plus récente d'abord." },
+            { "name": "findById", "kind": "query",   "params": [{ "name": "id", "from": "param", "schema": { "type": "string" } }], "output": sensor_card(), "description": "Une mesure, désignée par son identifiant." },
+            { "name": "record",   "kind": "command", "params": [{ "name": "input", "from": "input" }], "input": sensor_card(), "output": sensor_card(), "description": "Enregistre une mesure. Le frond estampille l'instant et le checksum." }
         ]),
     });
 

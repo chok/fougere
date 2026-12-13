@@ -21,7 +21,15 @@ export interface IdentityCard {
 }
 
 /** The card format this version writes and judges whole: a newer minor only adds words, which a reader sets aside. */
-export const CARD_FORMAT = '1.0';
+export const CARD_FORMAT = '2.0';
+
+const param = Format.of()
+  .key('name', Format.text)
+  .key('from', Format.text)
+  .key('optional', Format.flag)
+  .key('schema', Format.anything)
+  .needs('name', 'from')
+  .closed();
 
 const op = Format.of()
   .key('name', Format.text)
@@ -31,8 +39,9 @@ const op = Format.of()
   .key('cardinality', Format.tokens(CARDINALITIES))
   .key('errors', Format.listOf(Format.tokens(Object.values(ErrorCode))))
   .key('listens', Format.text)
+  .key('params', Format.listOf(param))
   .key('kind', Format.tokens(OPERATION_KINDS))
-  .needs('name', 'kind')
+  .needs('name', 'kind', 'params')
   .closed();
 
 const facade = Format.of().key('name', Format.text).key('ops', Format.listOf(op)).needs('name', 'ops').closed();
@@ -91,7 +100,7 @@ function withKnownWordsOnly(value: unknown): unknown {
 }
 
 function knownWordsOf(written: CardOp): Partial<CardOp> {
-  const { cardinality, errors, ...known } = kept(written, ['name', 'description', 'input', 'output', 'cardinality', 'errors', 'listens', 'kind']);
+  const { cardinality, errors, ...known } = kept(written, ['name', 'description', 'input', 'output', 'cardinality', 'errors', 'listens', 'params', 'kind']);
   const codes = new Set<string>(Object.values(ErrorCode));
 
   return {

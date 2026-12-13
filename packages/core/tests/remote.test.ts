@@ -333,7 +333,7 @@ describe('two remotes serving one entity', () => {
   /** A remote that answers `rpc.discover` with one facade of the given name, and nothing else. */
   const serving = (frond: string, facade: string): Transport => async (call) => {
     if (call.address === 'rpc') {
-      return { fronds: [{ name: frond, entities: [], facades: [{ name: facade, ops: [{ name: 'list', kind: 'query' }] }], facts: [] }] };
+      return { fronds: [{ name: frond, entities: [], facades: [{ name: facade, ops: [{ name: 'list', kind: 'query', params: [] }] }], facts: [] }] };
     }
 
     return [];
@@ -356,8 +356,8 @@ describe('two remotes serving one entity', () => {
   it('reads two fronds placed at one address as the one process they are', async () => {
     const shelf: Transport = async (call) => (call.address === 'rpc'
       ? { fronds: [
-        { name: 'catalog', entities: [], facades: [{ name: 'product', ops: [{ name: 'list', kind: 'query' }] }], facts: [] },
-        { name: 'pricing', entities: [], facades: [{ name: 'price', ops: [{ name: 'list', kind: 'query' }] }], facts: [] },
+        { name: 'catalog', entities: [], facades: [{ name: 'product', ops: [{ name: 'list', kind: 'query', params: [] }] }], facts: [] },
+        { name: 'pricing', entities: [], facades: [{ name: 'price', ops: [{ name: 'list', kind: 'query', params: [] }] }], facts: [] },
       ] }
       : []);
 

@@ -594,7 +594,8 @@ beside the module, the Nuxt module adds a third template, and the Vite plugin wr
 module from the CARD: a frond in another repository has no sources here, and the card carries the
 three facts the module needs — the addresses, the operations, and what each one refuses. The
 handler's CLASS is the one thing it cannot carry, so the synthetic interface `sync` already wrote
-stands in its place, exported by NAME rather than by default — which is why `Served.handler` is
+stands in its place, its parameters written off `CardOp.params` so `Facade<PostHandler>` is called as it is here
+(`posts.findById(id)`; pinned by `demos/multi-frond/test.ts`), exported by NAME rather than by default — which is why `Served.handler` is
 the whole type EXPRESSION and not a path, and why `facadeModule` is shared rather than copied:
 two spellings of one format drift the day either gains a member. A code the card names and this
 version has no member for is DROPPED, because the far side may be newer and a name resolving to

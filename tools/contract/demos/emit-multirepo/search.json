@@ -274,7 +274,13 @@
                       },
                       "kind": "command",
                       "listens": "postPublished",
-                      "name": "reindex"
+                      "name": "reindex",
+                      "params": [
+                        {
+                          "from": "fact",
+                          "name": "fact"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -283,7 +289,7 @@
               "name": "search"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "search/default/Index.reindex": {
@@ -342,7 +348,7 @@
               "name": "search"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": []
       }

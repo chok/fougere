@@ -385,7 +385,13 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "product"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -448,7 +454,13 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "customer"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "maybe",
@@ -487,7 +499,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "maybe",
@@ -521,13 +542,23 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "How many reads each cache answered without asking the repository.",
                       "kind": "query",
-                      "name": "countServed"
+                      "name": "countServed",
+                      "params": []
                     }
                   ]
                 }
@@ -536,7 +567,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "shop/default/Shop.addCustomer": {
@@ -923,7 +954,13 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "product"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
@@ -986,7 +1023,13 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "customer"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "maybe",
@@ -1025,7 +1068,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "maybe",
@@ -1059,13 +1111,23 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "How many reads each cache answered without asking the repository.",
                       "kind": "query",
-                      "name": "countServed"
+                      "name": "countServed",
+                      "params": []
                     }
                   ]
                 }
@@ -1074,7 +1136,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

@@ -147,12 +147,12 @@
       "default": {
         "card": {
           "fronds": [],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {},
         "pageCard": {
           "fronds": [],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": []
       }

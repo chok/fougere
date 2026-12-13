@@ -184,7 +184,16 @@
                     {
                       "cardinality": "none",
                       "kind": "command",
-                      "name": "price"
+                      "name": "price",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "cents",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -193,7 +202,7 @@
               "name": "orders"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "orders/default/Order.price": {
@@ -246,7 +255,16 @@
                     {
                       "cardinality": "none",
                       "kind": "command",
-                      "name": "price"
+                      "name": "price",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "cents",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -255,7 +273,7 @@
               "name": "orders"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

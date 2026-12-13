@@ -275,7 +275,8 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": []
                     },
                     {
                       "cardinality": "one",
@@ -312,7 +313,18 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        },
+                        {
+                          "from": "collector",
+                          "name": "user",
+                          "optional": true
+                        }
+                      ]
                     }
                   ]
                 }
@@ -321,7 +333,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "blog/default/Observed.getBaseline": {
@@ -499,7 +511,8 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": []
                     },
                     {
                       "cardinality": "one",
@@ -536,7 +549,18 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        },
+                        {
+                          "from": "collector",
+                          "name": "user",
+                          "optional": true
+                        }
+                      ]
                     }
                   ]
                 }
@@ -545,7 +569,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

@@ -243,7 +243,13 @@
                         "UNAUTHORIZED"
                       ],
                       "kind": "query",
-                      "name": "mine"
+                      "name": "mine",
+                      "params": [
+                        {
+                          "from": "collector",
+                          "name": "visitor"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
@@ -253,7 +259,14 @@
                         "FORBIDDEN"
                       ],
                       "kind": "command",
-                      "name": "maybe"
+                      "name": "maybe",
+                      "params": [
+                        {
+                          "from": "collector",
+                          "name": "visitor",
+                          "optional": true
+                        }
+                      ]
                     }
                   ]
                 }
@@ -262,7 +275,7 @@
               "name": "desk"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "desk/default/Desk.maybe": {
@@ -384,7 +397,13 @@
                         "UNAUTHORIZED"
                       ],
                       "kind": "query",
-                      "name": "mine"
+                      "name": "mine",
+                      "params": [
+                        {
+                          "from": "collector",
+                          "name": "visitor"
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
@@ -394,7 +413,14 @@
                         "FORBIDDEN"
                       ],
                       "kind": "command",
-                      "name": "maybe"
+                      "name": "maybe",
+                      "params": [
+                        {
+                          "from": "collector",
+                          "name": "visitor",
+                          "optional": true
+                        }
+                      ]
                     }
                   ]
                 }
@@ -403,7 +429,7 @@
               "name": "desk"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

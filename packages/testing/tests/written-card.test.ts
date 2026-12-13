@@ -18,8 +18,8 @@ const card = {
     facades: [{
       name: 'post',
       ops: [
-        { name: 'find', kind: 'query', cardinality: 'one', output: post, errors: ['NOT_FOUND'] },
-        { name: 'count', kind: 'query' },
+        { name: 'find', kind: 'query', params: [], cardinality: 'one', output: post, errors: ['NOT_FOUND'] },
+        { name: 'count', kind: 'query', params: [] },
       ],
     }],
     facts: [],
@@ -44,7 +44,7 @@ describe('a card written before any code', () => {
   });
 
   it('is judged before anything answers from it', async () => {
-    const broken = { fronds: [{ ...card.fronds[0], facades: [{ name: 'post', ops: [{ name: 'find' }] }] }] };
+    const broken = { fronds: [{ ...card.fronds[0], facades: [{ name: 'post', ops: [{ name: 'find', params: [] }] }] }] };
 
     await expect(testApp({ root, card: broken })).rejects.toThrow(/The card handed to testApp.*ops\.'find'.*"kind"/s);
   });

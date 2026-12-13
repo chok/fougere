@@ -217,7 +217,8 @@
                       "cardinality": "none",
                       "description": "How many are on the shelf.",
                       "kind": "query",
-                      "name": "onHand"
+                      "name": "onHand",
+                      "params": []
                     }
                   ]
                 }
@@ -235,7 +236,8 @@
                       "cardinality": "none",
                       "description": "Whether the shelf can serve this cart.",
                       "kind": "query",
-                      "name": "servable"
+                      "name": "servable",
+                      "params": []
                     }
                   ]
                 }
@@ -244,7 +246,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "catalog/default/Stock.onHand": {
@@ -319,7 +321,8 @@
                       "cardinality": "none",
                       "description": "How many are on the shelf.",
                       "kind": "query",
-                      "name": "onHand"
+                      "name": "onHand",
+                      "params": []
                     }
                   ]
                 }
@@ -337,7 +340,8 @@
                       "cardinality": "none",
                       "description": "Whether the shelf can serve this cart.",
                       "kind": "query",
-                      "name": "servable"
+                      "name": "servable",
+                      "params": []
                     }
                   ]
                 }
@@ -346,7 +350,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

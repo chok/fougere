@@ -232,7 +232,16 @@
                         "UNPROCESSABLE_ENTITY"
                       ],
                       "kind": "command",
-                      "name": "pay"
+                      "name": "pay",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "cents",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
@@ -243,13 +252,15 @@
                         "PRECONDITION_FAILED"
                       ],
                       "kind": "command",
-                      "name": "ship"
+                      "name": "ship",
+                      "params": []
                     },
                     {
                       "cardinality": "none",
                       "description": "Reaches nothing that refuses — an op with no refusal of its own is the ordinary case.",
                       "kind": "query",
-                      "name": "quote"
+                      "name": "quote",
+                      "params": []
                     },
                     {
                       "cardinality": "none",
@@ -258,13 +269,15 @@
                         "UNPROCESSABLE_ENTITY"
                       ],
                       "kind": "command",
-                      "name": "reserve"
+                      "name": "reserve",
+                      "params": []
                     },
                     {
                       "cardinality": "none",
                       "description": "A masked refusal is not a contract: its message never leaves.",
                       "kind": "command",
-                      "name": "audit"
+                      "name": "audit",
+                      "params": []
                     }
                   ]
                 }
@@ -273,7 +286,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "shop/default/Order.audit": {
@@ -452,7 +465,16 @@
                         "UNPROCESSABLE_ENTITY"
                       ],
                       "kind": "command",
-                      "name": "pay"
+                      "name": "pay",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "cents",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
@@ -463,13 +485,15 @@
                         "PRECONDITION_FAILED"
                       ],
                       "kind": "command",
-                      "name": "ship"
+                      "name": "ship",
+                      "params": []
                     },
                     {
                       "cardinality": "none",
                       "description": "Reaches nothing that refuses — an op with no refusal of its own is the ordinary case.",
                       "kind": "query",
-                      "name": "quote"
+                      "name": "quote",
+                      "params": []
                     },
                     {
                       "cardinality": "none",
@@ -478,13 +502,15 @@
                         "UNPROCESSABLE_ENTITY"
                       ],
                       "kind": "command",
-                      "name": "reserve"
+                      "name": "reserve",
+                      "params": []
                     },
                     {
                       "cardinality": "none",
                       "description": "A masked refusal is not a contract: its message never leaves.",
                       "kind": "command",
-                      "name": "audit"
+                      "name": "audit",
+                      "params": []
                     }
                   ]
                 }
@@ -493,7 +519,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

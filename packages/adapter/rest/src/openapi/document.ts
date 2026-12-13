@@ -33,7 +33,6 @@ export function openApiOf(app: AppLike): OpenApiDocument {
     if (!name) {
       const { 'x-fougere-derived': derived, ...descriptor } = Card.fromSchema(view).descriptor;
       const patch = view.getOpts().patch === true;
-      if (patch) delete descriptor.required;
       descriptor.properties = writtenBy(descriptor.properties as Record<string, Schema>, patch) as typeof descriptor.properties;
       const shape = JSON.stringify(descriptor);
       name = Object.keys(schemas).find((one) => JSON.stringify(schemas[one]) === shape);

@@ -6,7 +6,7 @@ import { createContainer } from '@fougere/container';
 import { createApp, createAppRunner, Transports, type Transport } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
-const card = { fronds: [{ name: 'catalog', facades: [{ name: 'product', ops: [{ name: 'list', kind: 'query' }] }], entities: [] }] };
+const card = { fronds: [{ name: 'catalog', facades: [{ name: 'product', ops: [{ name: 'list', kind: 'query', params: [] }] }], entities: [] }] };
 
 const answering: Transport = async (call) => (call.op === 'discover' ? card : ['p1']);
 

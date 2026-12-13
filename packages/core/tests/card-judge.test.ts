@@ -4,7 +4,7 @@ import { assertIdentityCard, CARD_FORMAT } from '../src/index.js';
 const post = { type: 'object', properties: { id: { type: 'string' } }, 'x-fougere-version': 1 };
 const cardOf = (op: Record<string, unknown>, format?: string) => ({
   ...(format && { 'x-fougere-card': format }),
-  fronds: [{ name: 'blog', entities: [], facades: [{ name: 'post', ops: [op] }], facts: [] }],
+  fronds: [{ name: 'blog', entities: [], facades: [{ name: 'post', ops: [{ params: [], ...op }] }], facts: [] }],
 });
 const judged = (op: Record<string, unknown>, format?: string) => () => assertIdentityCard(cardOf(op, format), 'The card');
 
@@ -19,6 +19,7 @@ describe('an op on a card is judged, whoever wrote the card', () => {
     ['a kind no version knows', { name: 'find', kind: 'banane' }, /ops\.'find'\.kind/],
     ['a cardinality this format does not have', { name: 'find', kind: 'query', cardinality: 'beaucoup' }, /ops\.'find'\.cardinality/],
     ['a refusal code this format does not have', { name: 'find', kind: 'query', errors: ['NAWAK'] }, /ops\.'find'\.errors/],
+    ['an op that does not say what it takes', { name: 'find', kind: 'query', params: undefined }, /ops\.'find'/],
     ['a key this format does not have', { name: 'find', kind: 'query', retries: 3 }, /ops\.'find'/],
   ])('refuses %s', (_, op, where) => {
     expect(judged(op)).toThrow(where);
@@ -29,11 +30,18 @@ describe('an op on a card is judged, whoever wrote the card', () => {
     const newer = `${major}.${minor + 1}`;
     const read = assertIdentityCard(cardOf({ name: 'find', kind: 'query', cardinality: 'beaucoup', errors: ['NOT_FOUND', 'NAWAK'], retries: 3 }, newer), 'The card');
 
-    expect(read.fronds[0]?.facades[0]?.ops[0]).toEqual({ name: 'find', kind: 'query', errors: ['NOT_FOUND'] });
+    expect(read.fronds[0]?.facades[0]?.ops[0]).toEqual({ name: 'find', kind: 'query', errors: ['NOT_FOUND'], params: [] });
     expect(judged({ name: 'find' }, newer)).toThrow(/ops\.'find'/);
   });
 
+  it('keeps the parameters of an op, and judges each', () => {
+    const params = [{ name: 'id', from: 'param', schema: { type: 'string' } }];
+
+    expect(assertIdentityCard(cardOf({ name: 'find', kind: 'query', params }, CARD_FORMAT), 'The card').fronds[0]?.facades[0]?.ops[0]).toMatchObject({ params });
+    expect(judged({ name: 'find', kind: 'query', params: [{ from: 'param' }] })).toThrow(/ops\.'find'\.params/);
+  });
+
   it('refuses a card written in another major, saying which', () => {
-    expect(judged({ name: 'find', kind: 'query' }, '2.0')).toThrow(/card format 2, and this version reads format 1/);
+    expect(judged({ name: 'find', kind: 'query' }, '1.0')).toThrow(/card format 1, and this version reads format 2/);
   });
 });

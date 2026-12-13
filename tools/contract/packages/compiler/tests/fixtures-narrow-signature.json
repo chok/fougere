@@ -252,7 +252,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
@@ -287,7 +296,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -296,7 +314,7 @@
               "name": "billing"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "billing/default/Invoice.doubleCents": {
@@ -466,7 +484,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "none",
@@ -501,7 +528,16 @@
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
-                      }
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -510,7 +546,7 @@
               "name": "billing"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

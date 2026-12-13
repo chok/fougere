@@ -288,13 +288,15 @@
                       "cardinality": "one",
                       "description": "Pull the rates, write the line that records the pull, and fail after both.",
                       "kind": "command",
-                      "name": "syncAndFail"
+                      "name": "syncAndFail",
+                      "params": []
                     },
                     {
                       "cardinality": "one",
                       "description": "The same, without the failure.",
                       "kind": "command",
-                      "name": "sync"
+                      "name": "sync",
+                      "params": []
                     }
                   ]
                 }
@@ -312,7 +314,8 @@
                       "cardinality": "one",
                       "description": "The inner frame fails; what happens to the outer one's writes is the question.",
                       "kind": "command",
-                      "name": "nest"
+                      "name": "nest",
+                      "params": []
                     }
                   ]
                 },
@@ -323,31 +326,139 @@
                       "cardinality": "one",
                       "description": "Announcing from INSIDE the block — refused: the writes can still be taken back.",
                       "kind": "command",
-                      "name": "moveAndAnnounceInside"
+                      "name": "moveAndAnnounceInside",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "Announcing AFTER it returns — which is when it is true.",
                       "kind": "command",
-                      "name": "moveAndAnnounceAfter"
+                      "name": "moveAndAnnounceAfter",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "Move an amount, and write the line that says so.",
                       "kind": "command",
-                      "name": "move"
+                      "name": "move",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "The same three writes, and a failure after the last one.",
                       "kind": "command",
-                      "name": "moveAndFail"
+                      "name": "moveAndFail",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "The validator refuses the LAST write — balance may not go below 0.",
                       "kind": "command",
-                      "name": "overdraw"
+                      "name": "overdraw",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -396,7 +507,7 @@
               "name": "banking"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "operations": {
           "accounting/default/Refresh.sync": {
@@ -777,13 +888,15 @@
                       "cardinality": "one",
                       "description": "Pull the rates, write the line that records the pull, and fail after both.",
                       "kind": "command",
-                      "name": "syncAndFail"
+                      "name": "syncAndFail",
+                      "params": []
                     },
                     {
                       "cardinality": "one",
                       "description": "The same, without the failure.",
                       "kind": "command",
-                      "name": "sync"
+                      "name": "sync",
+                      "params": []
                     }
                   ]
                 }
@@ -801,7 +914,8 @@
                       "cardinality": "one",
                       "description": "The inner frame fails; what happens to the outer one's writes is the question.",
                       "kind": "command",
-                      "name": "nest"
+                      "name": "nest",
+                      "params": []
                     }
                   ]
                 },
@@ -812,31 +926,139 @@
                       "cardinality": "one",
                       "description": "Announcing from INSIDE the block — refused: the writes can still be taken back.",
                       "kind": "command",
-                      "name": "moveAndAnnounceInside"
+                      "name": "moveAndAnnounceInside",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "Announcing AFTER it returns — which is when it is true.",
                       "kind": "command",
-                      "name": "moveAndAnnounceAfter"
+                      "name": "moveAndAnnounceAfter",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "Move an amount, and write the line that says so.",
                       "kind": "command",
-                      "name": "move"
+                      "name": "move",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "The same three writes, and a failure after the last one.",
                       "kind": "command",
-                      "name": "moveAndFail"
+                      "name": "moveAndFail",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
                     },
                     {
                       "cardinality": "one",
                       "description": "The validator refuses the LAST write — balance may not go below 0.",
                       "kind": "command",
-                      "name": "overdraw"
+                      "name": "overdraw",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -845,7 +1067,7 @@
               "name": "banking"
             }
           ],
-          "x-fougere-card": "1.0"
+          "x-fougere-card": "2.0"
         },
         "routes": [
           {

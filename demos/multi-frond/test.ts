@@ -6,6 +6,10 @@
  * 3. Verifies generated files provide the same API as local entities
  * 4. Validates data through both local and synced schemas
  */
+import '@fougere/transport-http';
+import { createContainer } from '@fougere/container';
+import { createApp, createLocalRunner, frond, Invocation, type Facade } from '@fougere/core';
+import type { PostHandler } from './consumer/remotes/blog/handlers/PostHandler.js';
 import { execSync, spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,6 +19,13 @@ const REMOTE_DIR = join(ROOT, 'remote-blog');
 const CONSUMER_DIR = join(ROOT, 'consumer');
 const SYNCED_DIR = join(CONSUMER_DIR, 'remotes');
 const PORT = 4099; // Use non-standard port to avoid conflicts
+
+/** Calls the blog through the types `fougere sync` wrote, as a handler of this repository would. */
+class ReadingHandler {
+  constructor(private readonly posts: Facade<PostHandler>) {}
+
+  async findTitle(id: string): Promise<string | undefined> { return (await this.posts.findById(id))?.title; }
+}
 
 let server: ChildProcess | null = null;
 
@@ -156,6 +167,17 @@ async function main() {
       fail('Standard Schema v1 not correct');
     }
     pass('Post["~standard"] is Standard Schema v1');
+
+    // The blog called from here, by the arguments its handler takes
+    log('Calling the remote blog through the synced types...');
+    const reading = frond('reading', {
+      handlers: [{ ctor: ReadingHandler, deps: ['Facade<PostHandler>'], operations: { findTitle: { params: { id: 'string' }, output: 'string' } } }],
+    });
+    const app = await createApp({ createContainer, fronds: [reading], remotes: { blog: `http://localhost:${PORT}` } });
+    const title = await createLocalRunner(app)({ address: 'reading', op: 'findTitle' }, Invocation.from({ params: { id: posts[0].id } }));
+    await app.dispose();
+    if (title !== posts[0].title) fail(`posts.findById(id) answered ${String(title)} (expected: ${posts[0].title})`);
+    pass(`posts.findById(id) answers '${title}' from the other process`);
 
     // 7. Test local frond import
     log('Testing local frond...');

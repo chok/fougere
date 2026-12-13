@@ -1,7 +1,8 @@
-import type { CardOp } from '@fougere/core';
+import type { CardOp, CardParam } from '@fougere/core';
+import { objectTypeOf, typeOf } from './EntityTypes.js';
 import { docCommentOf, propertyKey } from './syntax.js';
 
-export type OpDescriptor = Pick<CardOp, 'name' | 'description' | 'output' | 'cardinality'>;
+export type OpDescriptor = Pick<CardOp, 'name' | 'description' | 'input' | 'output' | 'cardinality' | 'params'>;
 
 export interface FacadeTypesOptions {
   name?: string;
@@ -21,6 +22,24 @@ function returnTypeOf(op: OpDescriptor, rowType: string): string {
   }
 }
 
+function typeOfParam({ from, schema }: CardParam, input: CardOp['input']): string {
+  if (schema) return typeOf(schema);
+  if (from === 'query') return 'ListOptions';
+
+  return ['input', 'fact', 'pipe'].includes(from) && input ? objectTypeOf(input.properties, input.required ?? []) : 'unknown';
+}
+
+/** What the method takes, as its handler writes it. */
+function parametersOf({ params, input }: OpDescriptor): string {
+  return params.map((param, at) => {
+    const name = /^[A-Za-z_$][\w$]*$/.test(param.name) ? param.name : `arg${at}`;
+    const type = typeOfParam(param, input);
+    if (params.slice(at).every((later) => later.optional)) return `${name}?: ${type}`;
+
+    return `${name}: ${type}${param.optional ? ' | undefined' : ''}`;
+  }).join(', ');
+}
+
 export class FacadeTypes {
   private constructor(private readonly operations: readonly OpDescriptor[]) {}
 
@@ -35,7 +54,7 @@ export class FacadeTypes {
       const doc = docCommentOf(operation.description, '  ');
       const rowType = options.rows?.[operation.output?.title ?? ''] ?? 'unknown';
 
-      return `${doc}  ${propertyKey(operation.name)}(invocation?: Invocation): Promise<${returnTypeOf(operation, rowType)}>;`;
+      return `${doc}  ${propertyKey(operation.name)}(${parametersOf(operation)}): Promise<${returnTypeOf(operation, rowType)}>;`;
     });
 
     if (members.length === 0) return `${exported}interface ${name} {}`;

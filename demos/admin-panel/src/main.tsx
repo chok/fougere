@@ -40,11 +40,11 @@ const user = Card.fromSchema(User, 'user').descriptor;
 
 /** What a Crud facade publishes: its reads answer the entity, under the entity's name. */
 const crud = (rows: typeof post) => [
-  { name: 'list', kind: 'query' as const, cardinality: 'page' as const, output: rows },
-  { name: 'findById', kind: 'query' as const, cardinality: 'maybe' as const, output: rows },
-  { name: 'create', kind: 'command' as const, cardinality: 'one' as const },
-  { name: 'update', kind: 'command' as const, cardinality: 'one' as const },
-  { name: 'delete', kind: 'command' as const, cardinality: 'none' as const },
+  { name: 'list', kind: 'query' as const, cardinality: 'page' as const, output: rows, params: [{ name: 'options', from: 'query' as const, optional: true as const }] },
+  { name: 'findById', kind: 'query' as const, cardinality: 'maybe' as const, output: rows, params: [{ name: 'id', from: 'param' as const, schema: { type: 'string' as const } }] },
+  { name: 'create', kind: 'command' as const, cardinality: 'one' as const, params: [{ name: 'input', from: 'input' as const }] },
+  { name: 'update', kind: 'command' as const, cardinality: 'one' as const, params: [{ name: 'id', from: 'param' as const, schema: { type: 'string' as const } }, { name: 'input', from: 'input' as const }] },
+  { name: 'delete', kind: 'command' as const, cardinality: 'none' as const, params: [{ name: 'id', from: 'param' as const, schema: { type: 'string' as const } }] },
 ];
 
 const card: IdentityCard = {
@@ -60,6 +60,7 @@ const card: IdentityCard = {
             name: 'publish',
             kind: 'command',
             cardinality: 'one',
+            params: [{ name: 'id', from: 'param', schema: { type: 'string' } }],
             description: 'Publish a draft after the domain validator accepts the transition.',
           },
         ],
