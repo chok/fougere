@@ -74,7 +74,7 @@ function responseOf(route: RouteDefinition, result: unknown): ResponseResult {
     return result ? { status: route.successStatus ?? 204, data: null } : refused(notFound(route));
   }
   if (result == null && (route.cardinality === 'maybe' || route.cardinality === 'one')) return refused(notFound(route));
-  if (result === undefined) return { status: route.successStatus ?? 204, data: null };
+  if (result === undefined || (result === null && route.answersNothing)) return { status: route.successStatus ?? 204, data: null };
 
   const status = route.successStatus ?? (route.creates ? 201 : 200);
   if (route.cardinality === 'page' && Array.isArray(result)) {

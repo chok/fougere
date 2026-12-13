@@ -3,6 +3,9 @@ import { Field, json, Schema, Shapes, type Entity, type SchemaView, type Shape }
 import { getTS } from './TypeProgram.js';
 import { isSchema, type Bound, type TypeReader } from './TypeReader.js';
 
+/** An object type, written in place or under a name. */
+export type ObjectType = ts.TypeLiteralNode | ts.InterfaceDeclaration;
+
 interface Properties {
   shapes: Record<string, Shape>;
   required: string[];
@@ -10,13 +13,13 @@ interface Properties {
 
 /** An object type written in place, as a schema: nothing else of it is left once compiled. */
 export class ShapeReader {
-  constructor(private readonly reader: TypeReader) {}
+  constructor(private readonly reader: TypeReader, private readonly around: readonly ObjectType[] = []) {}
 
   /**
    * Nothing when one of its properties is no data, a function for one.
    * Ex: `{ email: string; age?: number }` → `email` required, `age` a number.
    */
-  async schema(node: ts.TypeLiteralNode, bound: Bound): Promise<SchemaView | undefined> {
+  async schema(node: ObjectType, bound: Bound): Promise<SchemaView | undefined> {
     const read = await this.properties(node, bound);
 
     return read && Schema.of({
@@ -25,19 +28,24 @@ export class ShapeReader {
     });
   }
 
-  private async object(node: ts.TypeLiteralNode, bound: Bound): Promise<Shape | undefined> {
+  private async object(node: ObjectType, bound: Bound): Promise<Shape | undefined> {
     const read = await this.properties(node, bound);
 
     return read && { type: 'object', properties: read.shapes, ...(read.required.length > 0 ? { required: read.required } : {}), additionalProperties: false };
   }
 
-  private async properties(node: ts.TypeLiteralNode, bound: Bound): Promise<Properties | undefined> {
+  /** Nothing for a type that holds itself, which no finite schema writes. */
+  private async properties(node: ObjectType, bound: Bound): Promise<Properties | undefined> {
+    if (this.around.includes(node)) return undefined;
     const typescript = getTS();
-    const shapes: Record<string, Shape> = {};
-    const required: string[] = [];
+    const inside = new ShapeReader(this.reader, [...this.around, node]);
+    const above = typescript.isInterfaceDeclaration(node) ? await inside.extended(node, bound) : { shapes: {}, required: [] };
+    if (!above) return undefined;
+    const { shapes } = above;
+    const required = above.required.filter((name) => !node.members.some((member) => member.name?.getText() === name));
     for (const member of node.members) {
       if (!typescript.isPropertySignature(member) || !member.type || !(typescript.isIdentifier(member.name) || typescript.isStringLiteral(member.name))) return undefined;
-      const shape = await this.shape(member.type, bound);
+      const shape = await inside.shape(member.type, bound);
       if (!shape) return undefined;
 
       shapes[member.name.text] = shape;
@@ -45,6 +53,19 @@ export class ShapeReader {
     }
 
     return { shapes, required };
+  }
+
+  /** What an interface takes from those it extends. */
+  private async extended(node: ts.InterfaceDeclaration, bound: Bound): Promise<Properties | undefined> {
+    const typescript = getTS();
+    const bases = await Promise.all((node.heritageClauses ?? []).flatMap((clause) => clause.types).map((base) => {
+      const declared = this.reader.symbolOf(base.expression)?.declarations?.find(typescript.isInterfaceDeclaration);
+
+      return declared && this.properties(declared, this.reader.bind(declared.typeParameters, base.typeArguments, bound));
+    }));
+    if (!bases.every((base) => base !== undefined)) return undefined;
+
+    return { shapes: Object.assign({}, ...bases.map((base) => base.shapes)), required: bases.flatMap((base) => base.required) };
   }
 
   private async shape(node: ts.TypeNode, bound: Bound): Promise<Shape | undefined> {
@@ -82,7 +103,7 @@ export class ShapeReader {
     return shape && node.types.some(isNull) ? Shapes.nullable(shape) : shape;
   }
 
-  /** A name TypeScript declares, or an alias of one of the project. */
+  /** A name TypeScript declares, or an alias or an interface of the project. */
   private async named(node: ts.TypeReferenceNode, bound: Bound): Promise<Shape | undefined> {
     const typescript = getTS();
     const symbol = this.reader.symbolOf(node.typeName);
@@ -97,7 +118,10 @@ export class ShapeReader {
 
       return values && { type: 'object', additionalProperties: values } as Shape;
     }
-    const alias = symbol && !(symbol.flags & typescript.SymbolFlags.Value) ? symbol.declarations?.find(typescript.isTypeAliasDeclaration) : undefined;
+    if (!symbol || symbol.flags & typescript.SymbolFlags.Value) return undefined;
+    const object = symbol.declarations?.find(typescript.isInterfaceDeclaration);
+    if (object) return this.object(object, this.reader.bind(object.typeParameters, node.typeArguments, bound));
+    const alias = symbol.declarations?.find(typescript.isTypeAliasDeclaration);
 
     return alias && this.shape(alias.type, this.reader.bind(alias.typeParameters, node.typeArguments, bound));
   }

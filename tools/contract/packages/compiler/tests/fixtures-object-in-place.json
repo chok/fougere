@@ -167,6 +167,8 @@
             "operations": [
               "send",
               "ask",
+              "print",
+              "plant",
               "notify"
             ]
           }
@@ -316,6 +318,76 @@
                     },
                     {
                       "cardinality": "none",
+                      "input": {
+                        "properties": {
+                          "note": {
+                            "type": "string"
+                          },
+                          "rows": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "title"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "since": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "size": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "width": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "width"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "since",
+                          "note",
+                          "rows",
+                          "size"
+                        ],
+                        "title": "print",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "print",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "plant",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
                       "kind": "command",
                       "name": "notify",
                       "params": [
@@ -389,6 +461,87 @@
               ]
             },
             "implementation": "InviteHandler.notify",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "team/default/Invite.plant": {
+            "cardinality": "none",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "InviteHandler.plant",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "team/default/Invite.print": {
+            "cardinality": "none",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "InviteHandler.print",
+            "input": {
+              "fields": [
+                "since",
+                "note",
+                "rows",
+                "size"
+              ],
+              "name": "Schema"
+            },
             "kind": "command",
             "outputClosed": false,
             "parameters": [
@@ -601,6 +754,76 @@
                     },
                     {
                       "cardinality": "none",
+                      "input": {
+                        "properties": {
+                          "note": {
+                            "type": "string"
+                          },
+                          "rows": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "title"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "since": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "size": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "width": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "width"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "since",
+                          "note",
+                          "rows",
+                          "size"
+                        ],
+                        "title": "print",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "print",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "plant",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
                       "kind": "command",
                       "name": "notify",
                       "params": [
@@ -631,6 +854,18 @@
             "creates": false,
             "operation": "invite.ask",
             "route": "POST /api/team/invites/ask"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "invite.print",
+            "route": "POST /api/team/invites/print"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "invite.plant",
+            "route": "POST /api/team/invites/plant"
           },
           {
             "cardinality": "none",

@@ -3,7 +3,7 @@ import type ts from '@typescript/typescript6';
 import type { SchemaView, TypeNode } from '@fougere/schema';
 import { isTypeNode, type DeclaredOutput, type DeclaredParam, type DeclaredType } from '@fougere/core/node';
 import { getTS } from './TypeProgram.js';
-import { ShapeReader } from './ShapeReader.js';
+import { ShapeReader, type ObjectType } from './ShapeReader.js';
 import { valueNamed, writtenBy } from './valueNamed.js';
 
 /** What a type parameter stands for: the type written for it, read where it was written. */
@@ -20,7 +20,7 @@ interface Written {
 
 export class TypeReader {
   private readonly unions = new WeakMap<object, readonly string[]>();
-  private readonly inPlace = new WeakMap<object, { node: ts.TypeLiteralNode; bound: Bound }>();
+  private readonly inPlace = new WeakMap<object, { node: ObjectType; bound: Bound }>();
   private readonly shapes = new ShapeReader(this);
 
   constructor(private readonly program: ts.Program, private readonly checker: ts.TypeChecker) {}
@@ -45,8 +45,8 @@ export class TypeReader {
     return this.checker.typeToTypeNode(type, undefined, getTS().NodeBuilderFlags.NoTruncation);
   }
 
-  private objectAt(node: ts.TypeLiteralNode, bound: Bound): DeclaredType {
-    const raw = this.raw(node);
+  private objectAt(written: ts.TypeNode, node: ObjectType, bound: Bound): DeclaredType {
+    const raw = this.raw(written);
     this.inPlace.set(raw, { node, bound });
 
     return raw;
@@ -79,7 +79,7 @@ export class TypeReader {
     if (primitive) return { type: primitive };
     if (typescript.isArrayTypeNode(node)) return { type: await this.listOf(node.elementType, bound) };
     if (typescript.isTypeOperatorNode(node) && node.operator === SyntaxKind.ReadonlyKeyword) return this.written(node.type, bound);
-    if (typescript.isTypeLiteralNode(node)) return { type: this.objectAt(node, bound) };
+    if (typescript.isTypeLiteralNode(node)) return { type: this.objectAt(node, node, bound) };
     if (typescript.isIndexedAccessTypeNode(node)) return { type: await this.field(node, bound) };
     if (typescript.isIntersectionTypeNode(node)) {
       const members = await Promise.all(node.types.map((member) => this.written(member, bound)));
@@ -141,6 +141,7 @@ export class TypeReader {
       const type = await this.value(symbol, node, bound);
       if (type) return { type };
     }
+    if (typescript.isInterfaceDeclaration(declared)) return { type: this.objectAt(node, declared, this.bind(declared.typeParameters, node.typeArguments, bound)) };
     if (!typescript.isTypeAliasDeclaration(declared)) return { type: this.raw(node) };
 
     return this.written(declared.type, this.bind(declared.typeParameters, node.typeArguments, bound));

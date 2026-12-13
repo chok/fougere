@@ -116,7 +116,7 @@ function sayUnchecked(params: DeclaredOperation['params'], subject: string, file
       code: 'input-unchecked',
       filePath,
       subject,
-      message: `${subject} takes ${name}: ${(type as { raw: string }).raw}, and something in it is no JSON, so nothing checks what it is sent. `
+      message: `${subject} takes ${name}: ${(type as { raw: string }).raw}, which holds itself or something JSON cannot carry, so nothing checks what it is sent. `
         + 'Leave that out of the request, or take an entity.',
     });
   }

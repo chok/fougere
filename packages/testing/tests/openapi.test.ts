@@ -7,6 +7,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { describedAt, openApiOf } from '@fougere/adapter-rest';
 import { answered } from './web.js';
+import { createContainer } from '@fougere/container';
+import { createApp, frond } from '@fougere/core';
 import { testApp } from '../src/index.js';
 
 const app = await testApp({ root: join(import.meta.dirname, 'fixtures'), fronds: ['press'] });
@@ -52,6 +54,38 @@ describe('the OpenAPI document', () => {
     expect(article).toMatchObject({ title: 'Article', type: 'object', properties: { id: { readOnly: true }, createdAt: { readOnly: true } } });
     expect(patch!.required).toBeUndefined();
     expect(Object.keys(patch!.properties)).not.toContain('id');
+  });
+});
+
+describe('an answer no entity describes', () => {
+  class ClockHandler {
+    async getZone() { return 'UTC'; }
+    async getHours() { return [1, 2]; }
+    async getParts() { return { hour: 3 }; }
+    async findAlarm() { return undefined; }
+    async reset() {}
+  }
+  const none = { params: {} };
+
+  it.each([
+    ['get-zone', 'GET', '200', { type: 'string' }],
+    ['get-hours', 'GET', '200', { type: 'array', items: { type: 'number' } }],
+    ['get-parts', 'GET', '200', {}],
+    ['find-alarm', 'GET', '200', { type: ['string', 'null'] }],
+    ['reset', 'POST', '204', undefined],
+  ])('%s is published at the status the door answers', async (op, method, status, schema) => {
+    await using clock = await createApp({
+      createContainer,
+      protocols: { rest: {} },
+      fronds: [frond('time', { handlers: [{ ctor: ClockHandler, operations: {
+        getZone: { ...none, output: 'string' }, getHours: { ...none, output: ['number'] }, getParts: { ...none, output: { raw: '{ hour: number }' } }, findAlarm: { ...none, output: { type: 'string', optional: true } }, reset: none,
+      } }] })],
+    });
+    const path = `/api/time/clocks/${op}`;
+    const published = openApiOf(clock).paths[path]![method.toLowerCase()]!.responses as Record<string, { content?: Record<string, { schema: unknown }> }>;
+
+    expect(published[status]?.content?.['application/json']?.schema).toEqual(schema);
+    expect(String((await answered(clock, method, path))?.status)).toBe(status);
   });
 });
 

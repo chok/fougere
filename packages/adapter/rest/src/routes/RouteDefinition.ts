@@ -25,6 +25,8 @@ export interface RouteDefinition {
   cardinality?: Cardinality;
   /** A POST on the collection answering one row: what it answers did not exist before, so 201. */
   creates?: boolean;
+  /** The method answers nothing, `void`: 204, where `null` is an answer. */
+  answersNothing?: boolean;
   /**
    * What the op may answer besides its own, as OpenAPI's `responses`.
    * Ex: a door link's redirect.
@@ -232,6 +234,7 @@ function routeFor({ protocols, frond, address, facade, opName, meta }: Projectin
     successStatus: stated.status,
     ...(stated.responses && { responses: stated.responses }),
     cardinality: meta.cardinality,
+    answersNothing: !meta.output && !meta.signature?.returnType,
     creates: method === 'POST' && meta.cardinality === 'one' && !designates(meta.binding),
     ...(meta.description && { description: meta.description }),
   };

@@ -1,5 +1,5 @@
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView } from '@fougere/schema';
-import { ErrorCode, FougereError, refusalsOf, toHttpError } from '@fougere/core';
+import { ErrorCode, FougereError, refusalsOf, toHttpError, type TypeRef } from '@fougere/core';
 import { generateRoutes, type AppLike, type RouteDefinition } from '../routes/RouteDefinition.js';
 import type { OperationMeta } from '../routes/OperationMeta.js';
 
@@ -118,6 +118,18 @@ function requestBodyOf(
   return { requestBody: { required: true, content: { 'application/json': { schema } } } };
 }
 
+const PRIMITIVES = new Set(['string', 'number', 'boolean']);
+
+/** An answer no schema describes: a primitive is named, anything else is any JSON. */
+function valueOf(written: TypeRef | undefined): Schema {
+  if (!written) return {};
+  const { name, array, nullable, undefined: absent } = written;
+  if (!PRIMITIVES.has(name)) return array ? { type: 'array', items: {} } : {};
+  if (array) return { type: 'array', items: { type: name } };
+
+  return { type: nullable || absent ? [name, 'null'] : name };
+}
+
 function responsesOf(route: RouteDefinition, meta: OperationMeta, designates: boolean, refOf: (view: SchemaView) => Schema): Record<string, Schema> {
   const responses: Record<string, Schema> = {};
   const answers = meta.output && meta.cardinality !== 'none' && route.method !== 'DELETE';
@@ -125,8 +137,10 @@ function responsesOf(route: RouteDefinition, meta: OperationMeta, designates: bo
     const row = refOf(meta.output!);
     const schema = meta.cardinality === 'page' ? pageOf(row) : meta.cardinality === 'many' ? { type: 'array', items: row } : row;
     responses[String(route.successStatus ?? (route.creates ? 201 : 200))] = { description: 'Answered.', content: { 'application/json': { schema } } };
-  } else {
+  } else if (route.answersNothing || route.method === 'DELETE') {
     responses[String(route.successStatus ?? 204)] = { description: 'Done, nothing to answer.' };
+  } else {
+    responses[String(route.successStatus ?? 200)] = { description: 'Answered.', content: { 'application/json': { schema: valueOf(meta.signature?.returnType) } } };
   }
 
   for (const answer of route.responses ?? []) {

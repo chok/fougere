@@ -39,9 +39,21 @@ describe('an object written in place', () => {
     await expect(call('ask', {})).rejects.toThrow('email: Required');
   });
 
-  it('says when it cannot check one, which holds something JSON does not', async () => {
+  it('reads an interface, what it extends and its type parameter', async () => {
+    const page = { since: '2026-12-13T10:00:00Z', note: 'Draft', rows: [{ title: 'Fern' }], size: { width: 3 } };
+
+    expect(await call('print', page)).toBe('Draft 2026 Fern 3');
+    await expect(call('print', { ...page, note: undefined })).rejects.toThrow('note: Required');
+    await expect(call('print', { ...page, since: undefined })).rejects.toThrow('since: Required');
+    await expect(call('print', { ...page, rows: [{}] })).rejects.toThrow(/rows\.0/);
+  });
+
+  it('says when it cannot check one, which holds itself or something JSON does not', async () => {
     const { diagnostics } = await scanProject(root);
 
-    expect(diagnostics).toMatchObject([{ code: 'input-unchecked', subject: 'InviteHandler.notify', message: expect.stringContaining('done: () => void') }]);
+    expect(diagnostics).toMatchObject([
+      { code: 'input-unchecked', subject: 'InviteHandler.plant' },
+      { code: 'input-unchecked', subject: 'InviteHandler.notify', message: expect.stringContaining('done: () => void') },
+    ]);
   }, 30_000);
 });
