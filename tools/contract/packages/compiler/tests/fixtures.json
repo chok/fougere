@@ -204,7 +204,6 @@
               {
                 "list": false,
                 "name": "isExpensive",
-                "nullable": false,
                 "params": [],
                 "returnType": "boolean"
               }

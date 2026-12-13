@@ -1,12 +1,14 @@
 /** The scan, written as the STATEMENT an author would have written. */
 import { type ScanResult } from '@fougere/core';
-import { lowerFirst } from '@fougere/schema';
+import { lowerFirst, type TypeNode } from '@fougere/schema';
 import { nameOf, refusalOf, targetOf, type FrondDescriptor, type PresenterEntry } from '@fougere/core/descriptor';
 import { frondConfigFileIn } from '@fougere/core/node';
-import { dirname, relative } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 
 import { type Aliases } from './Aliases.js';
 import { operationsOf, schemaRef, type Live } from './Live.js';
+import { originOf } from './valueNamed.js';
 
 function specifierOf(filePath: string, frond: FrondDescriptor, outFile: string | undefined): string {
   if (outFile) {
@@ -19,11 +21,21 @@ function specifierOf(filePath: string, frond: FrondDescriptor, outFile: string |
   return `${frond.source.package}/${inside}`;
 }
 
+/** The package a file belongs to, read off the nearest `package.json`. */
+function packageOf(filePath: string): string | undefined {
+  for (let directory = dirname(filePath); ; directory = dirname(directory)) {
+    const manifest = join(directory, 'package.json');
+    if (existsSync(manifest)) return (JSON.parse(readFileSync(manifest, 'utf8')) as { name?: string }).name;
+    if (dirname(directory) === directory) return undefined;
+  }
+}
+
 class Imports implements Aliases {
   private readonly byPath = new Map<string, string>();
   private readonly byValue = new Map<Live, string>();
   private readonly byClassName = new Map<string, Live>();
   private readonly lines: string[] = [];
+  private readonly writers = new Map<string, Set<string>>();
   private frondOfFile = new Map<string, FrondDescriptor>();
 
   private readonly declaredIn = new Map<string, Map<string, string>>();
@@ -69,17 +81,40 @@ class Imports implements Aliases {
   named(value: Live, filePath: string, name: string): string {
     const known = this.byValue.get(value);
     if (known) return known;
-    const frond = this.frondOfFile.get(filePath);
+    const alias = `_${this.byPath.size}_${name}`;
+    if (this.isOutside(filePath)) {
+      const exported = name === 'default' ? (value as { name: string }).name : name;
+      this.lines.push(`import { ${exported} as ${alias} } from '${packageOf(filePath)}';`);
+      this.remember(value, alias);
+
+      return alias;
+    }
+    const frond = this.frondOfFile.get(filePath)
+      ?? [...this.frondOfFile.values()].find((one) => filePath.startsWith(`${one.source.path}/`));
     if (!frond) {
       throw new Error(
         `fronds.ts cannot be written: ${name} in ${filePath} is not imported by any frond.`,
       );
     }
-    const alias = `_${this.byPath.size}_${name}`;
-    this.lines.push(`import { ${name} as ${alias} } from '${specifierOf(filePath, frond, this.outFile)}';`);
+    this.lines.push(`import ${name === 'default' ? alias : `{ ${name} as ${alias} }`} from '${specifierOf(filePath, frond, this.outFile)}';`);
     this.remember(value, alias);
 
     return alias;
+  }
+
+  /** A file of an installed package, reached by the package's name. */
+  private isOutside(filePath: string): boolean {
+    return relative(this.root, filePath).startsWith('..') || filePath.includes('/node_modules/');
+  }
+
+  typeWriter(type: TypeNode, args: string): string {
+    const origin = originOf(type);
+    const from = origin && this.isOutside(origin.filePath) ? packageOf(origin.filePath) : undefined;
+    if (!origin || !from || (origin.called && !args)) return `{ of: ${JSON.stringify(type.of)}, args: [${args}] }`;
+    const writers = this.writers.get(from) ?? new Set<string>();
+    this.writers.set(from, writers.add(origin.name));
+
+    return origin.called ? `${origin.name}(${args})` : origin.name;
   }
 
   aliasOf(value: Live): string | undefined { return this.byValue.get(value); }
@@ -92,7 +127,9 @@ class Imports implements Aliases {
   }
 
   render(): string {
-    return this.lines.join('\n');
+    const writers = [...this.writers].map(([from, names]) => `import { ${[...names].sort().join(', ')} } from '${from}';`);
+
+    return [...writers, ...this.lines].join('\n');
   }
 }
 

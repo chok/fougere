@@ -1,7 +1,6 @@
 import type { SchemaView } from '@fougere/schema';
 import type { BindingPlan } from './binding.js';
 import type { Signature } from './Signature.js';
-import type { TypeRef } from './TypeRef.js';
 import type { ErrorCode } from './ErrorCode.js';
 import type { OperationKind } from './OperationKind.js';
 import { Verbs } from './Verbs.js';
@@ -24,20 +23,6 @@ export interface OperationContract {
   /** The refusals this operation can reach, walked from every `throw` upward; the framework's are not here. */
   errors?: ErrorCode[];
 }
-
-/** Read an op's cardinality off its parsed return type. */
-export function cardinalityOf(type: TypeRef | undefined): OperationContract['cardinality'] {
-  if (!type) return undefined;
-  const inner = type.name === 'Promise' ? type.generics?.[0] : type;
-  if (!inner) return 'none';
-  if (inner.name === 'Page' || inner.name === 'ListResult') return 'page';
-  if (inner.array) return 'many';
-  if (PRIMITIVE_RETURNS.has(inner.name)) return 'none';
-
-  return inner.nullable || inner.undefined ? 'maybe' : 'one';
-}
-
-const PRIMITIVE_RETURNS = new Set(['boolean', 'string', 'number', 'void', 'undefined', 'unknown', 'any']);
 
 const COMPOUND_CONNECTORS = new Set(['and', 'or', 'then']);
 

@@ -2053,8 +2053,7 @@
             "input": {
               "fields": [
                 "id",
-                "name",
-                "email"
+                "name"
               ],
               "name": "Schema"
             },
@@ -7950,10 +7949,6 @@
                       "cardinality": "one",
                       "input": {
                         "properties": {
-                          "email": {
-                            "minLength": 3,
-                            "type": "string"
-                          },
                           "id": {
                             "type": "string",
                             "x-fougere": {
@@ -7975,15 +7970,14 @@
                           }
                         },
                         "required": [
-                          "name",
-                          "email"
+                          "name"
                         ],
                         "title": "update",
                         "type": "object",
                         "x-fougere-derived": {
                           "from": "Author",
                           "nameOf": {
-                            "email": "email",
+                            "email": null,
                             "id": "id",
                             "name": "name"
                           }
@@ -8787,8 +8781,7 @@
             "input": {
               "fields": [
                 "id",
-                "name",
-                "email"
+                "name"
               ],
               "name": "Schema"
             },
@@ -9310,10 +9303,6 @@
                       "cardinality": "one",
                       "input": {
                         "properties": {
-                          "email": {
-                            "minLength": 3,
-                            "type": "string"
-                          },
                           "id": {
                             "type": "string",
                             "x-fougere": {
@@ -9335,15 +9324,14 @@
                           }
                         },
                         "required": [
-                          "name",
-                          "email"
+                          "name"
                         ],
                         "title": "update",
                         "type": "object",
                         "x-fougere-derived": {
                           "from": "Author",
                           "nameOf": {
-                            "email": "email",
+                            "email": null,
                             "id": "id",
                             "name": "name"
                           }

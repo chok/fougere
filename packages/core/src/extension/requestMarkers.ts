@@ -21,7 +21,7 @@ export const listOptions: Marker = { request: () => ({ listOptions: true }) };
 
 export const invocationContext: Marker = { value: (context) => context };
 
-export const page: Marker = { answer: (row) => ({ schema: row!, cardinality: 'page' }) };
+export const page: Marker = { answer: (row) => ({ schema: row, cardinality: 'page' }) };
 
 function anchorOf(entity: SchemaView): SchemaView {
   return entity.derivation && !entity.anchored ? entity.derivation.anchor as SchemaView : entity;

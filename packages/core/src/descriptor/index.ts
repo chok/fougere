@@ -15,7 +15,7 @@ export * from './FrondDescriptor.js';
 export { Fronds } from './Fronds.js';
 export { FrondConfigReading } from './FrondConfigReading.js';
 
-export { cardinalityOf, type OperationContract } from '../wire/OperationContract.js';
+export { type OperationContract } from '../wire/OperationContract.js';
 export { type OperationsMap } from '../wire/OperationsMap.js';
 export { type Param } from '../wire/Param.js';
 export { type TypeRef } from '../wire/TypeRef.js';

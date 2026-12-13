@@ -73,9 +73,9 @@ import Note from '../entities/Note.js';
 /** @extends {Crud<Note>} */
 export default class NoteHandler extends Crud {}
 `);
-  // What an install puts there: the statement the scan writes imports `frond` from the package.
+  // What an install puts there: the file the scan writes imports both packages.
   mkdirSync(join(root, 'node_modules', '@fougere'), { recursive: true });
-  symlinkSync(join(import.meta.dirname, '..', '..', 'core'), join(root, 'node_modules', '@fougere', 'core'));
+  for (const name of ['core', 'schema']) symlinkSync(join(packagesDir, name), join(root, 'node_modules', '@fougere', name));
 
   return root;
 }
@@ -100,7 +100,6 @@ describe('as an installed app written in JavaScript — the scan reads the packa
     expect(ops.get('findById')!.signature!.params).toEqual([{
       name: 'id',
       type: { raw: 'Primary<Note>', name: 'string', field: { entity: 'Note', name: 'id' }, identifies: 'Note' },
-      optional: false,
     }]);
     expect(Object.keys(app.resolve('Facade<NoteHandler>') as object).sort())
       .toEqual(['create', 'delete', 'findById', 'list', 'update']);

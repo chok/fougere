@@ -12,9 +12,10 @@ export default class BuildCommand {
   constructor(private app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
+    const { json: _printed, ...input } = raw;
     const built = (await createAppRunner(this.app)(
       { address: 'build', op: 'execute' },
-      { params: {}, query: {}, input: raw, state: {} },
+      { params: {}, query: {}, input, state: {} },
     )) as BuildReport;
 
     if (machineWanted(raw)) return printMachine(built);

@@ -324,8 +324,12 @@ when none does (`State`, `InvocationContext`), `listens` that an announcement ca
 `answer` what an operation answering it answers (`Page`, `ListResult`, `Pipe`). There are no families of markers:
 core asks one question at a time and calls the member if it is there. The type has a value of the same name,
 `Create(Post)` for `Create<Post>` (`TypeNode`, `{ of: 'Create', args: [Post] }`), which a `fronds.ts` written by hand
-states and `crud()` is built of; `of` is a literal, since a bundler mangles a function's name. The scan still reduces
-`Create`, `Update` and `Primary` before core sees them (`stoodFor`) — it is to write the same values. What a
+states and `crud()` is built of; `of` is a literal, since a bundler mangles a function's name. The scan
+writes those same values: **the compiler copies a type and never says what it means** (`TypeReader`,
+`compiler/src/scan/`). It reads the SYNTAX, takes the value of the type's own name where its declaration sits
+(`valueNamed`), substitutes the generics of a base, unfolds an alias, and lets TypeScript write the type a method
+leaves out; it names no type but TypeScript's own (`Promise`, `Array`, `Partial`, `Pick`, `Omit`). A type no value
+stands for is kept as text, `{ raw: '…' }`, which the boot's refusal quotes. What a
 constructor asks for (`Repository`, `Emit`, `Facade`) is not a marker yet. Pinned by `core/tests/markers.test.ts`,
 and by `pnpm contract:prove`.
 
@@ -351,7 +355,7 @@ class asking for `Repository<Ledger>` of an owned entity — a `Crud<Ledger>` do
 naming the owner (`aggregate-storage-reached`, `refuseStorageReached`).
 `Repository` takes its storages in its constructor (`...storages`), so a class with none of its own
 inherits one asking for `Storage<Post>`, which the scan reads off the checker
-(`inheritedConstructorParams`, `compiler/src/scan/handler-parser.ts`) and the container hands over like
+(`compiler/src/scan/deps.ts`) and the container hands over like
 any dependency; a class writing its own calls `super(storage)`. What a class ASKS FOR is not what it IS —
 `PostRepository` may name `Storage<User>` too — so its heritage travels beside, `extends:
 'Repository<Post>'`, climbed through `PostHandler extends PostRepository` and `Mirror<T> extends
@@ -550,7 +554,7 @@ writing them per op would be one fact in two places. The two halves are put toge
 are READ. `INTERNAL_ERROR` is in neither: `toPublicError` replaces its message, so it is a bug
 rather than a refusal. `FougereError<Code>` carries the narrowing, defaulting to every code so a
 thrower writes what it always wrote — the gain is a `switch` with a `never` default that stops
-compiling when an op learns to refuse something else. `contract.ts` writes `errors` into the
+compiling when an op learns to refuse something else. `readOperations` writes `errors` into the
 emitted scan like every other member: a contract that loses a field on disk answers differently
 depending on how it was booted. Pinned by `compiler/tests/refusals.test.ts` (two hops through
 helpers) and `core/tests/refusals.test.ts`.
@@ -1062,12 +1066,10 @@ carries (`parameter-binding-unknown` on `findBy(criteria)`); one that only uses 
 What the five take is said by three TYPES of `@fougere/schema`, `Primary<E>`, `Create<E>` and
 `Update<E>` (`schema/src/entity/`), and a generic base needs them: `X.partial()` is a value, and `X` in
 `Crud<X>` is a type. They are computed from marks each word puts on its field's type — `'primary'`,
-`'filled'` (a `default` included, through `setShared`), `'readOnly'`, `'immutable'` — and each carries
-`[SCHEMA]`, naming its entity, which the scan reads off the checked type (`stoodFor`, `scan/typeRef.ts`)
-with no rule on a name. A mark is written beside the rule it mirrors, in the word's file, so
+`'filled'` (a `default` included, through `setShared`), `'readOnly'`, `'immutable'`. A mark is written beside the rule it mirrors, in the word's file, so
 `Create<E>` is pinned against `requires()` and `Update<E>` against `partial()`
 (`schema/tests/primary-create-update.test.ts`). The scan also reads a constructor a class inherits
-(`inheritedConstructorParams`, `scan/handler-parser.ts`). `this.repository` writes what the server may write,
+(`scan/deps.ts`). `this.repository` writes what the server may write,
 a `readOnly` status included, where `update` takes only what a caller may change. A handler that wants
 the five DIFFERENT — published only, a draft visible to its author — does not extend `Crud`: it asks
 for its repository and writes the ones it serves (`site/fronds/blog/handlers/PostHandler.ts`). An op
@@ -1261,10 +1263,8 @@ server, and every other host has middlewares of its own. Who is signed in is not
 (`adapter/rest/src/routes/RouteDefinition.ts`) over the binding plan. A primitive typed by an
 entity's primary (`id: Primary<Post>`, or `Post['id']`) DESIGNATES a row and comes before the op —
 `/posts/:id/publish`; another required primitive comes after it, an optional one is left to the
-query string. The checker answers `string` for `Post['id']`, so the parser reads its SYNTAX
-(`fieldOf`, `scan/typeRef.ts`), and `Primary<Post>` carries its entity and field in its type
-(`stoodFor`); the scan marks it `identifies` when the field is the entity's primary (`identifying`,
-`scan/contract.ts`). A plain `id: string` designates nothing, in any handler: the rule that read the
+query string. The scan copies `[Post, 'id']` or `Primary(Post)` out of the syntax, and core
+reads that it designates (`fieldRef`, `core/src/frond/DeclaredOperation.ts`; the `Primary` marker). A plain `id: string` designates nothing, in any handler: the rule that read the
 primary's NAME in the handler named after its entity (`ownPrimary`) went with `Primary`, which says it
 without naming the field. A `frond()` written by hand still states `[Post, 'id']`. A `ById`
 in a name used to decide, so `publish` and `publishById` answered different paths for
@@ -1296,7 +1296,7 @@ nothing else. The scan DERIVES from source, `frond.config.ts` STATES and wins. A
 too (`Repository`'s `__ops`), for an installed app whose heritage the scan could not open; the scan now
 reads the installed package's types, `@extends {Crud<Note>}` in JavaScript included
 (`compiler/tests/crud-contract.test.ts`). Config also creates an op the scan did not find. `description` is the
-method's own doc sentence, read from the AST (`compiler/src/scan/classes.ts`, `docSentenceOf`).
+method's own doc sentence, read from the AST (`docSentenceOf`, `compiler/src/scan/docSentence.ts`).
 A `fronds.ts` written by hand states a method's contract as a `DeclaredOperation`
 (`core/src/frond/DeclaredOperation.ts`) — `{ params: { id: [Post, 'id'] }, output: Post }`, read by `frond()`
 into the signature the boot binds from. Nothing is guessed: what the file does not list is not served,
@@ -1348,7 +1348,7 @@ dependency where a subscriber is not — a subscriber that throws is
 logged and the announcer goes on, a link that throws stops the announcement, and behind
 `fronds:` that makes announcing depend on another process. Pinned by `tests/pipe.test.ts`
 and `demos/pipe-split`. `Fact` and `Pipe` are both transparent (`= T`), so the scan keeps
-them by NAME (`scan/typeRef.ts`, `ANNOUNCED`) — the checker keeps nothing of an alias.
+them by NAME in the syntax (`TypeReader`) — the checker keeps nothing of an alias.
 
 **`Emit<T>` / `Fact<T>`** (`core/src/wire/emit.ts`, dispatched by `module/fact/Emissions.ts`) — every
 other call names ONE recipient; an emission names a SUBJECT. Accepting a `Fact<T>` IS the

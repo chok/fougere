@@ -211,7 +211,6 @@
               {
                 "list": false,
                 "name": "canEdit",
-                "nullable": false,
                 "params": [
                   {
                     "name": "user",

@@ -1,6 +1,9 @@
 import { type OperationContract } from '@fougere/core/descriptor';
+import { isTypeNode, type DeclaredOperation, type DeclaredParam, type DeclaredType } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView } from '@fougere/schema';
 import type { Aliases } from './Aliases.js';
+import { operationOf } from './operations.js';
+import { originOf } from './valueNamed.js';
 
 /** A value that ends up as an import in the module being written. */
 export type Live = object;
@@ -23,7 +26,7 @@ export function schemaRef(
   const name = (schema as { name?: string }).name;
   const imported = name ? imports.classNamed(name) : undefined;
   if (imported) return imports.aliasOf(imported)!;
-  if (name && name !== ANONYMOUS_SCHEMA_NAME) return imports.named(schema as Live, declaredIn, name);
+  if (name && name !== ANONYMOUS_SCHEMA_NAME) return imports.named(schema as Live, originOf(schema)?.filePath ?? declaredIn, originOf(schema)?.name ?? name);
 
   const card = Card.fromSchema(schema);
   const source = card.origin?.from ?? card.descriptor.title;
@@ -55,36 +58,52 @@ function derivationOf(schema: SchemaView, imports: Aliases): string | undefined 
     + (schema.getOpts().patch ? '.partial()' : '');
 }
 
-/** One entry of an operations Map, as its module spells it. */
-export function contractOf(
-  op: string,
-  contract: OperationContract,
-  declaredIn: string,
-  imports: Aliases,
-): string {
-  const parts: string[] = [];
-  const input = schemaRef(contract.input, declaredIn, imports);
-  const output = schemaRef(contract.output, declaredIn, imports);
-  if (input) parts.push(`input: ${input}`);
-  if (output) parts.push(`output: ${output}`);
-  if (contract.binding !== undefined) parts.push(`binding: ${lit(contract.binding)}`);
-  if (contract.description !== undefined) parts.push(`description: ${lit(contract.description)}`);
-  if (contract.cardinality !== undefined) parts.push(`cardinality: ${lit(contract.cardinality)}`);
-  if (contract.signature !== undefined) parts.push(`signature: ${lit(contract.signature)}`);
-  if (contract.errors !== undefined) parts.push(`errors: [${contract.errors.map((code) => `ErrorCode.${code}`).join(', ')}]`);
+/** One operation, as an author writes it: `publish: { params: { id: Primary(Post) }, output: Post }`. */
+function operationText(name: string, operation: DeclaredOperation, declaredIn: string, imports: Aliases): string {
+  const typed = (declared: DeclaredParam): string => paramText(declared, declaredIn, imports);
+  const params = Object.entries(operation.params).map(([param, declared]) => `${param}: ${typed(declared)}`);
+  const parts = [
+    `params: ${params.length > 0 ? `{ ${params.join(', ')} }` : '{}'}`,
+    ...(operation.output === undefined ? [] : [`output: ${typed(operation.output)}`]),
+    ...(operation.errors ? [`errors: [${operation.errors.map((code) => `ErrorCode.${code}`).join(', ')}]`] : []),
+    ...(operation.description ? [`description: ${lit(operation.description)}`] : []),
+  ];
 
-  return `[${lit(op)}, { ${parts.join(', ')} }]`;
+  return `${name}: { ${parts.join(', ')} }`;
 }
 
-/** The operations of one handler, as the Map its reader builds. */
+function paramText(declared: DeclaredParam, declaredIn: string, imports: Aliases): string {
+  if (typeof declared !== 'object' || Array.isArray(declared) || !('type' in declared)) return typeText(declared as DeclaredType, declaredIn, imports);
+  const { type, optional, nullable } = declared;
+
+  return `{ type: ${typeText(type, declaredIn, imports)}${optional ? ', optional: true' : ''}${nullable ? ', nullable: true' : ''} }`;
+}
+
+function typeText(type: DeclaredType, declaredIn: string, imports: Aliases): string {
+  if (typeof type === 'string') return lit(type);
+  if (isTypeNode(type)) {
+    const args = type.args.map((schema) => schemaRef(schema, declaredIn, imports));
+
+    return imports.typeWriter(type, args.join(', '));
+  }
+  if (Array.isArray(type)) return `[${type.map((one) => typeText(one as DeclaredType, declaredIn, imports)).join(', ')}]`;
+  if ('raw' in type) return lit(type);
+
+  return schemaRef(type as SchemaView, declaredIn, imports)!;
+}
+
+/** The operations of one handler, as its `fronds.ts` writes them. */
 export function operationsOf(
   operations: ReadonlyMap<string, OperationContract>,
   declaredIn: string,
   imports: Aliases,
   indent: string,
 ): string {
-  const ops = [...operations].map((entry) => contractOf(entry[0], entry[1], declaredIn, imports));
+  const written = [...operations].flatMap(([name, contract]) => {
+    const operation = operationOf(contract);
 
-  return `new Map([\n${indent}  ${ops.join(`,\n${indent}  `)}\n${indent}])`;
+    return operation ? [operationText(name, operation, declaredIn, imports)] : [];
+  });
+
+  return `{\n${indent}  ${written.join(`,\n${indent}  `)},\n${indent}}`;
 }
-

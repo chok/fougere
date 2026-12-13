@@ -36,6 +36,9 @@ export default class FormHandler {
   async aliased(reader: CurrentReader): Promise<void> { void reader; }
   async many(): Promise<Book[]> { return this.books.findAllBy({}); }
   async viewed(id: Primary<Book>): Promise<BookCard | undefined> { return this.books.findById(id); }
+  async picked(input: Pick<Book, 'title' | 'pages'>): Promise<void> { void input; }
+  async omitted(input: Omit<Book, 'note'>): Promise<void> { void input; }
+  async inferred(id: Primary<Book>, depth = 1) { void depth; return this.books.findById(id); }
   async renamed(): Promise<BookLabel[]> { return []; }
   /** Said by the source. */
   async described(): Promise<void> {}

@@ -538,6 +538,9 @@
               "aliased",
               "many",
               "viewed",
+              "picked",
+              "omitted",
+              "inferred",
               "renamed",
               "described",
               "plain"
@@ -649,7 +652,6 @@
               {
                 "list": false,
                 "name": "long",
-                "nullable": false,
                 "params": [],
                 "returnType": "boolean"
               },
@@ -4673,6 +4675,264 @@
                       }
                     },
                     {
+                      "cardinality": "none",
+                      "input": {
+                        "properties": {
+                          "pages": {
+                            "minimum": 1,
+                            "type": "number"
+                          },
+                          "title": {
+                            "format": "shelfmark",
+                            "maxLength": 80,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "pages"
+                        ],
+                        "title": "picked",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Book",
+                          "nameOf": {
+                            "authorId": null,
+                            "createdAt": null,
+                            "id": null,
+                            "lent": null,
+                            "note": null,
+                            "pages": "pages",
+                            "rank": null,
+                            "title": "title",
+                            "updatedAt": null
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "picked"
+                    },
+                    {
+                      "cardinality": "none",
+                      "input": {
+                        "properties": {
+                          "authorId": {
+                            "type": "string",
+                            "x-fougere": {
+                              "role": {
+                                "relation": {
+                                  "kind": "one",
+                                  "to": "author"
+                                }
+                              }
+                            }
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "lent": {
+                            "type": "boolean",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "value": false
+                                }
+                              }
+                            }
+                          },
+                          "pages": {
+                            "minimum": 1,
+                            "type": "number"
+                          },
+                          "rank": {
+                            "type": "number",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": 0
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "format": "shelfmark",
+                            "maxLength": 80,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "now"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "pages",
+                          "authorId"
+                        ],
+                        "title": "omitted",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Book",
+                          "nameOf": {
+                            "authorId": "authorId",
+                            "createdAt": "createdAt",
+                            "id": "id",
+                            "lent": "lent",
+                            "note": null,
+                            "pages": "pages",
+                            "rank": "rank",
+                            "title": "title",
+                            "updatedAt": "updatedAt"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "omitted"
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "command",
+                      "name": "inferred",
+                      "output": {
+                        "properties": {
+                          "authorId": {
+                            "type": "string",
+                            "x-fougere": {
+                              "role": {
+                                "relation": {
+                                  "kind": "one",
+                                  "to": "author"
+                                }
+                              }
+                            }
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "lent": {
+                            "type": "boolean",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "value": false
+                                }
+                              }
+                            }
+                          },
+                          "note": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "pages": {
+                            "minimum": 1,
+                            "type": "number"
+                          },
+                          "rank": {
+                            "type": "number",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": 0
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "format": "shelfmark",
+                            "maxLength": 80,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "now"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "pages",
+                          "authorId"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
                       "cardinality": "many",
                       "kind": "command",
                       "name": "renamed",
@@ -6569,6 +6829,76 @@
               "undefined": "absence"
             }
           },
+          "library/default/Form.inferred": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "FormHandler.inferred",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "pages",
+                "lent",
+                "note",
+                "rank",
+                "authorId",
+                "createdAt",
+                "updatedAt"
+              ],
+              "name": "Book"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Book",
+                    "name": "id"
+                  },
+                  "identifies": "Book",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "coerce": "number",
+                  "kind": "param",
+                  "name": "depth"
+                },
+                "name": "depth",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "library/default/Form.listed": {
             "cardinality": "page",
             "collectors": [],
@@ -6760,6 +7090,58 @@
               "undefined": "absence"
             }
           },
+          "library/default/Form.omitted": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "FormHandler.omitted",
+            "input": {
+              "fields": [
+                "id",
+                "title",
+                "pages",
+                "lent",
+                "rank",
+                "authorId",
+                "createdAt",
+                "updatedAt"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "library/default/Form.optional": {
             "cardinality": "none",
             "collectors": [],
@@ -6895,6 +7277,52 @@
                 "optional": false,
                 "undefinable": false
               },
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "library/default/Form.picked": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "FormHandler.picked",
+            "input": {
+              "fields": [
+                "title",
+                "pages"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
               {
                 "binding": {
                   "kind": "input"
@@ -11039,6 +11467,264 @@
                       }
                     },
                     {
+                      "cardinality": "none",
+                      "input": {
+                        "properties": {
+                          "pages": {
+                            "minimum": 1,
+                            "type": "number"
+                          },
+                          "title": {
+                            "format": "shelfmark",
+                            "maxLength": 80,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "pages"
+                        ],
+                        "title": "picked",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Book",
+                          "nameOf": {
+                            "authorId": null,
+                            "createdAt": null,
+                            "id": null,
+                            "lent": null,
+                            "note": null,
+                            "pages": "pages",
+                            "rank": null,
+                            "title": "title",
+                            "updatedAt": null
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "picked"
+                    },
+                    {
+                      "cardinality": "none",
+                      "input": {
+                        "properties": {
+                          "authorId": {
+                            "type": "string",
+                            "x-fougere": {
+                              "role": {
+                                "relation": {
+                                  "kind": "one",
+                                  "to": "author"
+                                }
+                              }
+                            }
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "lent": {
+                            "type": "boolean",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "value": false
+                                }
+                              }
+                            }
+                          },
+                          "pages": {
+                            "minimum": 1,
+                            "type": "number"
+                          },
+                          "rank": {
+                            "type": "number",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": 0
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "format": "shelfmark",
+                            "maxLength": 80,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "now"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "pages",
+                          "authorId"
+                        ],
+                        "title": "omitted",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Book",
+                          "nameOf": {
+                            "authorId": "authorId",
+                            "createdAt": "createdAt",
+                            "id": "id",
+                            "lent": "lent",
+                            "note": null,
+                            "pages": "pages",
+                            "rank": "rank",
+                            "title": "title",
+                            "updatedAt": "updatedAt"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "omitted"
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "command",
+                      "name": "inferred",
+                      "output": {
+                        "properties": {
+                          "authorId": {
+                            "type": "string",
+                            "x-fougere": {
+                              "role": {
+                                "relation": {
+                                  "kind": "one",
+                                  "to": "author"
+                                }
+                              }
+                            }
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "lent": {
+                            "type": "boolean",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "value": false
+                                }
+                              }
+                            }
+                          },
+                          "note": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "pages": {
+                            "minimum": 1,
+                            "type": "number"
+                          },
+                          "rank": {
+                            "type": "number",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": 0
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "format": "shelfmark",
+                            "maxLength": 80,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "now"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "pages",
+                          "authorId"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
                       "cardinality": "many",
                       "kind": "command",
                       "name": "renamed",
@@ -11621,6 +12307,24 @@
             "creates": false,
             "operation": "form.viewed",
             "route": "POST /api/shelf/forms/:id/viewed"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "form.picked",
+            "route": "POST /api/shelf/forms/picked"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "form.omitted",
+            "route": "POST /api/shelf/forms/omitted"
+          },
+          {
+            "cardinality": "maybe",
+            "creates": false,
+            "operation": "form.inferred",
+            "route": "POST /api/shelf/forms/:id/inferred"
           },
           {
             "cardinality": "many",

@@ -14,7 +14,7 @@ import { served } from './served.js';
  * `excerpt(posts: Post[]): string[]` and both were announced as a lone `String`: a client
  * asking for `tags` got a schema saying one value where the row carried several.
  *
- * The scan measures it (`arrayDepth` in the parser, `list` on the field meta); this file is
+ * The scan measures it (`list` on the field meta); this file is
  * the projection reading it.
  */
 class Post extends entity({ id: primary(), body: text() }) {}

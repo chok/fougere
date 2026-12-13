@@ -12,9 +12,10 @@ export default class MigrateCommand {
   constructor(private app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
+    const { json: _printed, ...input } = raw;
     const result = (await createAppRunner(this.app)(
       { address: 'migrate', op: 'execute' },
-      { params: {}, query: {}, input: raw, state: {} },
+      { params: {}, query: {}, input, state: {} },
     )) as MigrationPlan;
 
     if (result.refusals.length > 0) process.exitCode = 1;

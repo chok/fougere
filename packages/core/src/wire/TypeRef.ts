@@ -4,10 +4,8 @@ export interface TypeRef {
   raw: string;
   /** Base type name (e.g. 'Pagination', 'string', 'Post'). */
   name: string;
-  /** Whether this is an array (T[] or Array<T>) — true at any depth. */
+  /** Whether this is an array (T[] or Array<T>). */
   array?: boolean;
-  /** How MANY array levels. */
-  arrayDepth?: number;
   /** What a union is made of, its absences left out (e.g. `Post | Comment` → ['Post', 'Comment']). */
   members?: string[];
   /** Generic type arguments (e.g. for Pagination<Post> → [{ name: 'Post' }]). */

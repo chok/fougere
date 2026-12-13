@@ -12,3 +12,4 @@ export { emitNames, NAMES } from './projection/NamesModule.js';
 export { FACADE } from './projection/FacadeModule.js';
 export { appOptionsIn } from './project/appOptionsIn.js';
 export { RUNTIME_PACKAGES } from './project/RuntimePackages.js';
+export { bodiesOf, contractOf, isTypeNode, type DeclaredOperation, type DeclaredOutput, type DeclaredParam, type DeclaredType, type RawType } from './frond/DeclaredOperation.js';

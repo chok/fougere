@@ -23,9 +23,10 @@ export default class PortsCommand {
   constructor(private app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
+    const { json: _printed, ...input } = raw;
     const ports = (await createAppRunner(this.app)(
       { address: 'ports', op: 'execute' },
-      { params: {}, query: {}, input: raw, state: {} },
+      { params: {}, query: {}, input, state: {} },
     )) as Plugged[];
 
     if (machineWanted(raw)) return printMachine(ports);

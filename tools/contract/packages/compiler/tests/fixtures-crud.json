@@ -347,6 +347,52 @@
                     },
                     {
                       "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "ownerId": {
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "kind": "command",
                       "name": "create",
                       "output": {
@@ -574,6 +620,15 @@
               ]
             },
             "implementation": "NoteHandler.create",
+            "input": {
+              "fields": [
+                "id",
+                "title",
+                "ownerId",
+                "createdAt"
+              ],
+              "name": "Note"
+            },
             "kind": "command",
             "output": {
               "fields": [
@@ -588,8 +643,7 @@
             "parameters": [
               {
                 "binding": {
-                  "kind": "param",
-                  "name": "input"
+                  "kind": "input"
                 },
                 "name": "input",
                 "nullable": false,
@@ -993,6 +1047,52 @@
                     },
                     {
                       "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "ownerId": {
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "kind": "command",
                       "name": "create",
                       "output": {
@@ -1225,7 +1325,7 @@
             "cardinality": "one",
             "creates": true,
             "operation": "note.create",
-            "route": "POST /api/shop/notes/:input"
+            "route": "POST /api/shop/notes"
           },
           {
             "cardinality": "one",

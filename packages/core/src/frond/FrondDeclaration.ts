@@ -62,11 +62,11 @@ function repositoryOf(d: Declared | DeclaredHandler): { extends?: string } {
   return {};
 }
 
-function declaredOperations(h: Ctor | DeclaredHandler): Map<string, OperationContract> {
+function declaredOperations(h: Ctor | DeclaredHandler, collected: ReadonlySet<string>): Map<string, OperationContract> {
   const declared = typeof h === 'function' ? undefined : h.operations;
   const merged = new Map<string, OperationContract>();
   for (const [op, contract] of declared instanceof Map ? declared : Object.entries(declared ?? {})) {
-    merged.set(op, isDeclaredOperation(contract) ? contractOf(op, contract) : contract as OperationContract);
+    merged.set(op, isDeclaredOperation(contract) ? contractOf(op, contract, collected) : contract as OperationContract);
   }
 
   return merged;
@@ -112,6 +112,7 @@ export function frond(name: string, declared: FrondDeclaration = {}): FrondDescr
     };
   });
 
+  const collected = new Set((declared.collectors ?? []).map((c) => lowerFirst(subjectOf(ctorOf(c), 'collector').name)));
   const handlers: HandlerEntry[] = (declared.handlers ?? []).map((h) => {
     const ctor = ctorOf(h);
     const surface = typeof h === 'function' ? undefined : h.surface;
@@ -122,7 +123,7 @@ export function frond(name: string, declared: FrondDeclaration = {}): FrondDescr
       address,
       ctor,
       entityName: address,
-      operations: declaredOperations(h),
+      operations: declaredOperations(h, collected),
       deps: depsOf(h),
       ...repositoryOf(h),
       filePath: fileOf(ctor),

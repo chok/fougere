@@ -6,8 +6,9 @@ import { lowerFirst } from '@fougere/schema';
 import { loadModule, loadOnce, record } from './run.js';
 import { loadClass, loadDefault, seatOf, isEntityClass } from './project.js';
 import { depsOf } from './deps.js';
-import { inferOperations } from './contract.js';
-import { parseRefusals, parsePresenterMethods, parseDeclaredAnswers } from './handler-parser.js';
+import { readOperations } from './operations.js';
+import { readFields } from './fields.js';
+import { parseRefusals, parseDeclaredAnswers } from './handler-parser.js';
 import { parseAbstract } from './Abstract.js';
 import { parseExtendedPort, parseImplements } from './Implemented.js';
 
@@ -96,14 +97,7 @@ export async function toHandlerEntry(
   }
 
   const address = addressOf(ctor.name);
-  const operations = await inferOperations(
-    filePath,
-    ctor.name,
-    augmented,
-    collectorTypeNames,
-    explicitInputs,
-    projectRoot,
-  );
+  const operations = await readOperations(filePath, ctor.name, collectorTypeNames, explicitInputs, projectRoot);
   const asked = await depsOf(filePath);
   const view = asked.map((dep) => viewOf(dep, augmented)).find((one) => one !== undefined);
   const rows = await rowsAskedBy(filePath, asked.map((dep) => anchoredKeyOf(dep, augmented)), projectRoot);
@@ -150,26 +144,19 @@ export async function toPresenterEntry(filePath: string): Promise<PresenterEntry
 
   let fieldMeta: PresenterEntry['fieldMeta'] = [];
   try {
-    const parsed = await parsePresenterMethods(filePath);
-    fieldMeta = parsed.map((m) => ({
-      name: m.name,
-      returnType: m.returnType?.name,
-      list: (m.returnType?.arrayDepth ?? 0) > 1,
-      nullable: m.returnType?.nullable,
-      params: m.params.slice(1),
-    }));
+    const computed = await readFields(filePath);
+    fieldMeta = computed.map(({ meta }) => meta);
 
-    for (const method of parsed) {
-      const rows = method.params[0];
-      if (rows && rows.type.array === true) continue;
+    for (const { rows, meta: { name } } of computed) {
+      if (rows?.type.array === true) continue;
       record({
         severity: 'blocking',
         code: 'presenter-field-not-page',
         filePath,
-        subject: `${(ctor as { name?: string }).name ?? 'Presenter'}.${method.name}`,
-        message: `${method.name}(${rows ? `${rows.name}: ${rows.type.raw}` : ''}) is a computed `
+        subject: `${(ctor as { name?: string }).name ?? 'Presenter'}.${name}`,
+        message: `${name}(${rows ? `${rows.name}: ${rows.type.raw}` : ''}) is a computed `
           + `field: it receives all the rows of a page and returns one value per row. Declare `
-          + `${method.name}(${rows?.name ?? 'rows'}: ${(target as { name?: string }).name ?? 'Entity'}[]) `
+          + `${name}(${rows?.name ?? 'rows'}: ${(target as { name?: string }).name ?? 'Entity'}[]) `
           + `and return an array of the same length.`,
       });
     }

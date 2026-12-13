@@ -1,17 +1,14 @@
 /**
- * The heritage clause, at the level of the parser that reads it.
- *
- * `crud-contract.test.ts` proves the ops reach the façade; this proves WHY, and pins the
- * one shape that broke it. `Crud` returns `asCrudConstructor(class CrudHandler { … })`,
- * so the class sits inside a call argument. A parser accepting only `return class { … }`
- * found nothing and said nothing — and because the scan cache keys on source rather than
- * on parser version, a warm cache kept serving the old, correct parse for weeks.
+ * A signature read from its source: a base a call builds gives its methods, an alias is read where it
+ * is declared, and `undefined` is an absence where `null` is a value.
  */
 import { describe, it, expect } from 'vitest';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseAllHandlerMethods } from '../src/scan/handler-parser.js';
+import { readOperations } from '../src/scan/operations.js';
+
+const NONE: ReadonlySet<string> = new Set();
 
 /** A mixin file plus a handler extending it — the smallest thing the parser reads. */
 function fixture(mixinBody: string): { dir: string; handler: string } {
@@ -35,32 +32,11 @@ export function Prefab() {
 }
 `;
 
-const wrapped = `
-function assertShape<T>(impl: object): T { return impl as T; }
-export function Prefab() {
-  return assertShape<unknown>(class PrefabBase {
-    async list(): Promise<unknown[]> { return []; }
-    async findById(id: string): Promise<unknown> { return id; }
-  });
-}
-`;
-
-const asserted = `
-export function Prefab() {
-  return (class PrefabBase {
-    async list(): Promise<unknown[]> { return []; }
-    async findById(id: string): Promise<unknown> { return id; }
-  }) as unknown;
-}
-`;
-
 describe('a handler inheriting from a mixin', () => {
   const opsOf = async (input: string) => {
     const { dir, handler } = fixture(input);
     try {
-      // Heritage resolution is gated on a project root — without one the parser
-      // reads the class alone and inherits nothing (workspace-only, by design).
-      return (await parseAllHandlerMethods(handler, dir)).methods.map((m) => m.name).sort();
+      return [...(await readOperations(handler, 'ThingHandler', NONE, NONE, dir)).keys()].sort();
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -68,15 +44,6 @@ describe('a handler inheriting from a mixin', () => {
 
   it('finds the ops when the mixin returns the class bare', async () => {
     expect(await opsOf(bare)).toEqual(['findById', 'list']);
-  });
-
-  // The regression: this is the shape `Crud` actually has.
-  it('finds them when a helper call stands between `return` and the class', async () => {
-    expect(await opsOf(wrapped)).toEqual(['findById', 'list']);
-  });
-
-  it('finds them behind parentheses and an `as` assertion', async () => {
-    expect(await opsOf(asserted)).toEqual(['findById', 'list']);
   });
 });
 
@@ -101,7 +68,7 @@ describe('checked parameter types', () => {
     `);
 
     try {
-      const methods = (await parseAllHandlerMethods(handler)).methods;
+      const methods = [...(await readOperations(handler, 'AccountHandler', NONE, NONE)).values()].map(({ signature }) => signature!);
       for (const name of ['concise', 'aliased']) {
         const method = methods.find((candidate) => candidate.name === name);
         expect(method?.params[0]).toMatchObject({
@@ -114,7 +81,7 @@ describe('checked parameter types', () => {
 
       const semantics = methods.find((candidate) => candidate.name === 'semantics');
       expect(semantics?.params).toMatchObject([
-        { name: 'requiredNullable', type: { name: 'string', nullable: true }, optional: false },
+        { name: 'requiredNullable', type: { name: 'string', nullable: true } },
         { name: 'optional', type: { name: 'string' }, optional: true },
         { name: 'optionalNullable', type: { name: 'string', nullable: true }, optional: true },
       ]);

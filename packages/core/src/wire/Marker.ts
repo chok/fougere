@@ -22,5 +22,5 @@ export interface Marker {
   /** Its operation runs when its argument is announced, and no request calls it. */
   listens?: true;
   /** What an operation answering it answers. */
-  answer?(...args: readonly SchemaView[]): { schema: SchemaView; cardinality: 'one' | 'many' | 'page' };
+  answer?(...args: readonly SchemaView[]): { schema: SchemaView | undefined; cardinality: 'one' | 'many' | 'page' };
 }

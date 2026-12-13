@@ -1,5 +1,5 @@
 /**
- * A narrow type retains its name, but does not acquire a provenance by accident.
+ * A narrow type is the primitive it narrows: `amount: Cents` is read where `amount: number` is.
  *
  * `gardes-par-signature` proposes that a rule live on the operation, spelled as a
  * tighter type in the signature — `charge(amount: Cents)` rather than a guard in the
@@ -10,9 +10,8 @@
  * the parameter's type is written:
  *
  *   - `amount: number` binds BY NAME, from the route params or the query string.
- *   - `amount: Cents` has no derivable primitive provenance, so the frond states its
- *     `param` binding explicitly. The effective model then treats it exactly like the
- *     plain number instead of silently handing it the whole input.
+ *   - `amount: Cents`, `number & { __unit: 'cents' }`, binds the same way: the alias is read
+ *     where it is declared, and the brand names no other place in a request.
  */
 import { scannedAppOptions } from '../src/index.js';
 import { describe, expect, it } from 'vitest';
@@ -32,14 +31,13 @@ async function billing() {
 }
 
 describe('a narrow type in an operation signature', () => {
-  it('reaches the framework: the scan records the name that was written', async () => {
+  it('is read as the primitive it narrows', async () => {
     const { app } = await billing();
     const ops = app.fronds[0]!.handlers[0]!.operations;
     const typeOf = (op: string) => ops.get(op)?.signature?.params?.[0]?.type?.name;
 
-    // Nothing is lost at the AST — which is what makes the proposal buildable at all.
     expect(typeOf('doublePlain')).toBe('number');
-    expect(typeOf('doubleCents')).toBe('Cents');
+    expect(typeOf('doubleCents')).toBe('number');
 
     await app.dispose();
   });

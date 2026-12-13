@@ -307,7 +307,36 @@
                       },
                       "kind": "query",
                       "listens": "canBook",
-                      "name": "check"
+                      "name": "check",
+                      "output": {
+                        "properties": {
+                          "because": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "from": {
+                            "type": "string"
+                          },
+                          "ok": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "ok"
+                        ],
+                        "title": "verdict",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
                     }
                   ]
                 }
@@ -368,7 +397,36 @@
                       },
                       "kind": "query",
                       "listens": "canBook",
-                      "name": "check"
+                      "name": "check",
+                      "output": {
+                        "properties": {
+                          "because": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "from": {
+                            "type": "string"
+                          },
+                          "ok": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "ok"
+                        ],
+                        "title": "verdict",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
                     }
                   ]
                 }
@@ -411,7 +469,36 @@
                       },
                       "kind": "query",
                       "listens": "canBook",
-                      "name": "check"
+                      "name": "check",
+                      "output": {
+                        "properties": {
+                          "because": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "from": {
+                            "type": "string"
+                          },
+                          "ok": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "ok"
+                        ],
+                        "title": "verdict",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
                     }
                   ]
                 }
@@ -442,6 +529,14 @@
               "name": "CanBook"
             },
             "kind": "query",
+            "output": {
+              "fields": [
+                "from",
+                "ok",
+                "because"
+              ],
+              "name": "Verdict"
+            },
             "outputClosed": false,
             "parameters": [
               {
@@ -526,6 +621,14 @@
               "name": "CanBook"
             },
             "kind": "query",
+            "output": {
+              "fields": [
+                "from",
+                "ok",
+                "because"
+              ],
+              "name": "Verdict"
+            },
             "outputClosed": false,
             "parameters": [
               {
@@ -571,6 +674,14 @@
               "name": "CanBook"
             },
             "kind": "query",
+            "output": {
+              "fields": [
+                "from",
+                "ok",
+                "because"
+              ],
+              "name": "Verdict"
+            },
             "outputClosed": false,
             "parameters": [
               {

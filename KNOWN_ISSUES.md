@@ -122,12 +122,6 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   audit destination loses every `info` a service writes. What a destination receives then depends
   on the command that started the process. Measured 2026-10-01. The fix is one line: push to the
   carry first and test the threshold only before `console[method]`.
-- **A type alias of a port does not bind** — `type Log = Emit<LogLine>` then
-  `constructor(private log: Log)` resolves to the key `Log`, and the boot refuses
-  `'Log' is not registered`. The checker keeps the OUTER alias symbol and drops
-  `<LogLine>`, so `depKeyOf` never sees the port. Recovering it means reading the alias's
-  own declaration in `scan/typeRef.ts` (`parseCheckedType`). Measured 2026-09-10; the
-  alias was removed rather than shipped broken.
 - **`onQuery` is still a module-level list, and the path between its ends is the CONTEXT** —
   `adapter/sql/src/query/QuerySink.ts`. The producer is a Kysely built by `createSqliteSource()` BEFORE
   any app exists, and no object path runs to the consumer: an app holds `db`, never the
@@ -209,10 +203,6 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 - **A process listens on the port of its `url`** — `ServeCommand.portOf`. The `url` is where the others
   REACH it, which behind a proxy, in a container or through `binding://` is not where it listens; `--port`
   is the way out today. Stated 2026-11-25.
-- **A `Crud<E>` on an entity whose `readOnly` field nothing fills serves a broken `create`** — `Create<E>`
-  (`schema/src/entity/Create.ts`) is then the sentence naming that field, an editor error at every call, but the
-  scan reads the sentence as a plain string parameter and every call answers `input: Required`. The boot should
-  refuse it with the sentence; that is the `Create` marker's to do in the compiler chantier. Stated 2026-12-12.
 - **A frond runs in one process of `processes:`**, so the same frond cannot be deployed
   twice. A name is a frond, a type, while a deployment has instances. Not implemented.
 - **A `list` the handler writes itself carries no `total` in the admin** — `@fougere/admin`. An array has
