@@ -1,5 +1,5 @@
 import { Collect, crud, Crud, ErrorCode, Fact, frond, InvocationContext, ListOptions, ListResult, Page, Pipe, Present, Repository, State } from '@fougere/core';
-import { Create, entity, primary, Primary, text, Update } from '@fougere/schema';
+import { Create, entity, optional, primary, Primary, text, Update } from '@fougere/schema';
 
 class Note extends entity({ id: primary(), title: text() }) {}
 class NoteCard extends Note.pick('id', 'title') {}
@@ -20,6 +20,7 @@ class FormHandler {
   async designated(_id: string) { return undefined; }
   async listed(_options: unknown) { return []; }
   async paged() { return { items: [] }; }
+  async noted(_input: unknown) { return 'noted'; }
   async context(_context: unknown) {}
   async heard(_fact: unknown) {}
   async finished(fact: unknown) { return fact; }
@@ -48,6 +49,7 @@ export default [
         designated: { params: { id: Primary(Note) }, output: { type: Note, optional: true } },
         listed: { params: { options: { type: ListOptions, optional: true } }, output: ListResult(Note) },
         paged: { params: {}, output: Page(NoteCard) },
+        noted: { params: { input: entity({ to: text(), tone: optional(text()) }) }, output: 'string' },
         context: { params: { context: InvocationContext } },
         heard: { params: { fact: Fact(NoteKept) } },
         finished: { params: { fact: Pipe(NoteKept) }, output: NoteKept },

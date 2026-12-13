@@ -12,6 +12,7 @@ import type { CreateAppOptions } from './CreateAppOptions.js';
 import { lifetimeOf } from '../lifetime.js';
 import type { Diagnostic } from '../diagnostic.js';
 import type { DoorAround } from '../entry/door.js';
+import { isEnvKey } from '../module/value/Env.js';
 import { linkOf, ownKeyOf, portBindings, hostPortChains, HOST_PORTS } from './ports.js';
 import type { Assembly } from './install.js';
 import { registerRepositories } from './storages.js';
@@ -127,7 +128,7 @@ export function registerProviders(
 function innermostOf(port: string): string {
   const step = DISPATCH.covers(port) ? DISPATCH : doorStepOf(port);
   if (step) return step.innermost;
-  if (port.startsWith('Env<')) return 'the source';
+  if (isEnvKey(port)) return 'the source';
 
   return `the ${port} the frond had`;
 }

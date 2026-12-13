@@ -279,7 +279,6 @@
           "shop/default/Order.audit": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "A masked refusal is not a contract: its message never leaves.",
             "exposure": {
               "adapters": [],
@@ -307,7 +306,6 @@
           "shop/default/Order.pay": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Through a port: what refuses is each realization behind it, the link's own guard included.",
             "errors": [
               "FORBIDDEN",
@@ -351,7 +349,6 @@
           "shop/default/Order.quote": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Reaches nothing that refuses — an op with no refusal of its own is the ordinary case.",
             "exposure": {
               "adapters": [],
@@ -379,7 +376,6 @@
           "shop/default/Order.reserve": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Across a module boundary: the guard is imported, not declared beside the handler.",
             "errors": [
               "UNPROCESSABLE_ENTITY"
@@ -410,7 +406,6 @@
           "shop/default/Order.ship": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Two hops away: ship → requireOpen → requirePaid.",
             "errors": [
               "CONFLICT",

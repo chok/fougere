@@ -485,6 +485,7 @@
             "deps": [],
             "exposed": true,
             "operations": [
+              "sendNote",
               "answered"
             ]
           },
@@ -940,7 +941,6 @@
           "library/default/Author.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -994,7 +994,6 @@
           "library/default/Author.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -1047,7 +1046,6 @@
           "library/default/Author.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -1100,7 +1098,6 @@
           "library/default/Author.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -1147,7 +1144,6 @@
           "library/default/Author.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -1806,6 +1802,44 @@
                 {
                   "name": "aside",
                   "ops": [
+                    {
+                      "cardinality": "none",
+                      "input": {
+                        "properties": {
+                          "lines": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "to": {
+                            "type": "string"
+                          },
+                          "tone": {
+                            "enum": [
+                              "kind",
+                              "dry"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "to",
+                          "lines"
+                        ],
+                        "title": "sendNote",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "sendNote"
+                    },
                     {
                       "cardinality": "none",
                       "kind": "command",
@@ -5436,7 +5470,6 @@
           "desk/default/Ticket.about": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -5493,7 +5526,6 @@
           "desk/default/Ticket.lent": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -5553,7 +5585,6 @@
           "desk/default/Ticket.listRecent": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -5594,7 +5625,6 @@
           "library/default/Aside.answered": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -5620,10 +5650,55 @@
               "undefined": "absence"
             }
           },
+          "library/default/Aside.sendNote": {
+            "cardinality": "none",
+            "collectors": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "AsideHandler.sendNote",
+            "input": {
+              "fields": [
+                "to",
+                "tone",
+                "lines"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "library/default/Author.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -5677,7 +5752,6 @@
           "library/default/Author.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -5730,7 +5804,6 @@
           "library/default/Author.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -5783,7 +5856,6 @@
           "library/default/Author.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -5830,7 +5902,6 @@
           "library/default/Author.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -5899,7 +5970,6 @@
           "library/default/Book.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -5966,7 +6036,6 @@
           "library/default/Book.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6025,7 +6094,6 @@
           "library/default/Book.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6092,7 +6160,6 @@
                 "typeName": "reader"
               }
             ],
-            "contexts": [],
             "description": "Hands a book to the reader who calls.",
             "errors": [
               "CONFLICT",
@@ -6167,7 +6234,6 @@
           "library/default/Book.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6220,7 +6286,6 @@
           "library/default/Book.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6310,7 +6375,6 @@
                 "typeName": "reader"
               }
             ],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6350,7 +6414,6 @@
           "library/default/Form.borrowed": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6409,7 +6472,6 @@
           "library/default/Form.changes": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6491,9 +6553,6 @@
           "library/default/Form.context": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [
-              "context"
-            ],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6533,7 +6592,6 @@
           "library/default/Form.counted": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6574,7 +6632,6 @@
           "library/default/Form.creates": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6641,7 +6698,6 @@
           "library/default/Form.defaulted": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6682,7 +6738,6 @@
           "library/default/Form.described": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Said by the source.",
             "exposure": {
               "adapters": [
@@ -6712,7 +6767,6 @@
           "library/default/Form.designated": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6786,7 +6840,6 @@
           "library/default/Form.drafted": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6853,7 +6906,6 @@
           "library/default/Form.flagged": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6894,7 +6946,6 @@
           "library/default/Form.indexed": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -6953,7 +7004,6 @@
           "library/default/Form.inferred": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7023,7 +7073,6 @@
           "library/default/Form.listed": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7076,7 +7125,6 @@
           "library/default/Form.many": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7127,7 +7175,6 @@
                 "typeName": "reader"
               }
             ],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7174,7 +7221,6 @@
           "library/default/Form.nullable": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7214,7 +7260,6 @@
           "library/default/Form.omitted": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7266,7 +7311,6 @@
           "library/default/Form.optional": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7306,7 +7350,6 @@
           "library/default/Form.paged": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7342,7 +7385,6 @@
           "library/default/Form.patches": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7424,7 +7466,6 @@
           "library/default/Form.picked": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7470,7 +7511,6 @@
           "library/default/Form.plain": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7499,7 +7539,6 @@
           "library/default/Form.renamed": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7535,7 +7574,6 @@
           "library/default/Form.replaces": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7625,7 +7663,6 @@
                 "typeName": "reader"
               }
             ],
-            "contexts": [],
             "errors": [
               "UNAUTHORIZED"
             ],
@@ -7675,7 +7712,6 @@
           "library/default/Form.retitle": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7748,7 +7784,6 @@
           "library/default/Form.state": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7792,7 +7827,6 @@
           "library/default/Form.text": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7832,7 +7866,6 @@
           "library/default/Form.viewed": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7884,7 +7917,6 @@
           "library/default/Judge.judge": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7936,7 +7968,6 @@
           "library/default/Mask.mask": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -7992,7 +8023,6 @@
           "library/default/Reader.open": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -8044,7 +8074,6 @@
           "library/default/Reader.put": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -8097,7 +8126,6 @@
           "library/default/Review.count": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -8133,7 +8161,6 @@
           "library/default/Stamp.stamp": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -8189,7 +8216,6 @@
           "library/default/Welcome.greet": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -8672,6 +8698,44 @@
                 {
                   "name": "aside",
                   "ops": [
+                    {
+                      "cardinality": "none",
+                      "input": {
+                        "properties": {
+                          "lines": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "to": {
+                            "type": "string"
+                          },
+                          "tone": {
+                            "enum": [
+                              "kind",
+                              "dry"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "to",
+                          "lines"
+                        ],
+                        "title": "sendNote",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "sendNote"
+                    },
                     {
                       "cardinality": "none",
                       "kind": "command",
@@ -12243,6 +12307,12 @@
           {
             "cardinality": "none",
             "creates": false,
+            "operation": "aside.sendNote",
+            "route": "POST /api/shelf/asides/send-note"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
             "operation": "aside.answered",
             "route": "POST /api/shelf/asides/answered"
           },
@@ -12979,7 +13049,6 @@
           "library/public/Book.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -13032,7 +13101,6 @@
           "library/public/Book.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -13084,7 +13152,6 @@
           "library/public/Book.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -13136,7 +13203,6 @@
           "library/public/Book.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -13182,7 +13248,6 @@
           "library/public/Book.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"

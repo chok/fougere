@@ -520,7 +520,6 @@
           "shop/default/Item.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -571,7 +570,6 @@
           "shop/default/Item.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -621,7 +619,6 @@
           "shop/default/Item.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -671,7 +668,6 @@
           "shop/default/Item.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -715,7 +711,6 @@
           "shop/default/Item.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

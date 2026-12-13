@@ -234,7 +234,6 @@
           "banking/default/Transfer.move": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Never reached: the boot refuses before the first call.",
             "exposure": {
               "adapters": [],

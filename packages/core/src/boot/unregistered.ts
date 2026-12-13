@@ -4,7 +4,7 @@ import { statesPackage } from '../config/FrondEntries.js';
 import type { Diagnostic } from '../diagnostic.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { HOST_PORTS } from './ports.js';
-import { subjectsOf } from '../wire/SubjectKey.js';
+import { handlerOfFacade } from '../wire/Facade.js';
 
 /** What a constructor asks for that nothing in its frond's scope answers. */
 export function unregistered(
@@ -62,7 +62,7 @@ export function unregistered(
 }
 
 function remedyFor(missing: string, frond: string, conventions: Conventions): string {
-  const [handler] = subjectsOf(missing, 'Facade') ?? [];
+  const handler = handlerOfFacade(missing);
   if (handler) return `No frond this process loads serves ${handler}: load the one that does, or place it in processes:.`;
   if (missing.includes('<')) return 'Check the spelling of the type it asks for.';
 

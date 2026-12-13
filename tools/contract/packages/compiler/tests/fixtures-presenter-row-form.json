@@ -299,7 +299,6 @@
           "orders/default/Order.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

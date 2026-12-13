@@ -402,7 +402,6 @@
           "accounting/default/Refresh.sync": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "The same, without the failure.",
             "exposure": {
               "adapters": [],
@@ -430,7 +429,6 @@
           "accounting/default/Refresh.syncAndFail": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Pull the rates, write the line that records the pull, and fail after both.",
             "exposure": {
               "adapters": [],
@@ -458,7 +456,6 @@
           "banking/default/Nested.nest": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "The inner frame fails; what happens to the outer one's writes is the question.",
             "exposure": {
               "adapters": [],
@@ -486,7 +483,6 @@
           "banking/default/Transfer.move": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Move an amount, and write the line that says so.",
             "exposure": {
               "adapters": [],
@@ -546,7 +542,6 @@
           "banking/default/Transfer.moveAndAnnounceAfter": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Announcing AFTER it returns — which is when it is true.",
             "exposure": {
               "adapters": [],
@@ -606,7 +601,6 @@
           "banking/default/Transfer.moveAndAnnounceInside": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Announcing from INSIDE the block — refused: the writes can still be taken back.",
             "exposure": {
               "adapters": [],
@@ -666,7 +660,6 @@
           "banking/default/Transfer.moveAndFail": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "The same three writes, and a failure after the last one.",
             "exposure": {
               "adapters": [],
@@ -726,7 +719,6 @@
           "banking/default/Transfer.overdraw": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "The validator refuses the LAST write — balance may not go below 0.",
             "exposure": {
               "adapters": [],

@@ -1,6 +1,6 @@
-import { createAppRunner } from '@fougere/core';
 import type { App } from '@fougere/core';
 import type { ui as createUi } from '../../src/ui.js';
+import { ask } from '../../src/ask.js';
 import type { BuildReport } from '../../fronds/analysis/handlers/BuildHandler.js';
 import pc from 'picocolors';
 import { machineWanted, printMachine } from '../../src/machine.js';
@@ -12,11 +12,7 @@ export default class BuildCommand {
   constructor(private app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
-    const { json: _printed, ...input } = raw;
-    const built = (await createAppRunner(this.app)(
-      { address: 'build', op: 'execute' },
-      { params: {}, query: {}, input, state: {} },
-    )) as BuildReport;
+    const built = await ask<BuildReport>(this.app, 'build', raw);
 
     if (machineWanted(raw)) return printMachine(built);
 

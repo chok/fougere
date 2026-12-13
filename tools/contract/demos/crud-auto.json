@@ -1684,7 +1684,6 @@
           "blog/default/Author.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1739,7 +1738,6 @@
           "blog/default/Author.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1793,7 +1791,6 @@
           "blog/default/Author.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1847,7 +1844,6 @@
           "blog/default/Author.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1895,7 +1891,6 @@
           "blog/default/Author.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1966,7 +1961,6 @@
           "blog/default/Post.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2026,7 +2020,6 @@
           "blog/default/Post.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2082,7 +2075,6 @@
           "blog/default/Post.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2138,7 +2130,6 @@
           "blog/default/Post.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2188,7 +2179,6 @@
           "blog/default/Post.publish": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2242,7 +2232,6 @@
           "blog/default/Post.searchByTitle": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2295,7 +2284,6 @@
           "blog/default/Post.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2370,7 +2358,6 @@
           "tasks/default/Task.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2428,7 +2415,6 @@
           "tasks/default/Task.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2483,7 +2469,6 @@
           "tasks/default/Task.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2538,7 +2523,6 @@
           "tasks/default/Task.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2587,7 +2571,6 @@
           "tasks/default/Task.toggle": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2641,7 +2624,6 @@
           "tasks/default/Task.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",

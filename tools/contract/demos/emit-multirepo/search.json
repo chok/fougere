@@ -289,7 +289,6 @@
           "search/default/Index.reindex": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Re-index a post that has just been published.",
             "exposure": {
               "adapters": [],

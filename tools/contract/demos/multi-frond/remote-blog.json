@@ -989,7 +989,6 @@
           "blog/default/Author.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1042,7 +1041,6 @@
           "blog/default/Author.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1093,7 +1091,6 @@
           "blog/default/Author.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1144,7 +1141,6 @@
           "blog/default/Author.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1189,7 +1185,6 @@
           "blog/default/Author.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1257,7 +1252,6 @@
           "blog/default/Post.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1314,7 +1308,6 @@
           "blog/default/Post.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1367,7 +1360,6 @@
           "blog/default/Post.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1420,7 +1412,6 @@
           "blog/default/Post.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1467,7 +1458,6 @@
           "blog/default/Post.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

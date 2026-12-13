@@ -375,7 +375,6 @@
           "shop/default/Item.add": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -426,7 +425,6 @@
           "shop/default/Item.list": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "description": "The page, and nothing more.",
             "exposure": {
               "adapters": [],
@@ -461,7 +459,6 @@
           "shop/default/Item.listOneByOne": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "description": "The same rows, read one at a time — and nothing in the code says so out loud.",
             "exposure": {
               "adapters": [],

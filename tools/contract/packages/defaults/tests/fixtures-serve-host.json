@@ -208,7 +208,6 @@
           "notes/default/Note.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -259,7 +258,6 @@
           "notes/default/Note.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -309,7 +307,6 @@
           "notes/default/Note.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -359,7 +356,6 @@
           "notes/default/Note.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -403,7 +399,6 @@
           "notes/default/Note.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -961,7 +956,6 @@
           "notes/default/Note.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1012,7 +1006,6 @@
           "notes/default/Note.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1062,7 +1055,6 @@
           "notes/default/Note.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1112,7 +1104,6 @@
           "notes/default/Note.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1156,7 +1147,6 @@
           "notes/default/Note.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

@@ -382,7 +382,6 @@
           "shop/default/Order.list": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "description": "Every order this shop holds.",
             "exposure": {
               "adapters": [],
@@ -417,7 +416,6 @@
           "warehouse/default/Crate.list": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "description": "Every crate this warehouse holds.",
             "exposure": {
               "adapters": [],

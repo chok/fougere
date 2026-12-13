@@ -1,6 +1,6 @@
 import type { App } from '@fougere/core';
-import { createAppRunner } from '@fougere/core';
 import type { ui as createUi } from '../../src/ui.js';
+import { ask } from '../../src/ask.js';
 import type {
   ExplainResult,
   ExplainListing,
@@ -20,7 +20,7 @@ export default class ExplainCommand {
 
     if (names || !operation) return this.listing(raw, names);
 
-    const result = await this.ask('execute', raw) as ExplainResult;
+    const result = await ask<ExplainResult>(this.app, 'explain', raw);
 
     if (raw.json === true) return printMachine(result);
 
@@ -28,7 +28,7 @@ export default class ExplainCommand {
   }
 
   private async listing(raw: Record<string, unknown>, names?: 'operations' | 'fronds') {
-    const listing = await this.ask('list', raw) as ExplainListing;
+    const listing = await ask<ExplainListing>(this.app, 'explain', raw, 'list');
 
     if (names) {
       const values = names === 'fronds'
@@ -42,13 +42,6 @@ export default class ExplainCommand {
     if (raw.json === true) return printMachine(listing);
 
     this.ui.note(renderListing(listing), 'what this project serves');
-  }
-
-  private ask(op: string, raw: Record<string, unknown>) {
-    return createAppRunner(this.app)(
-      { address: 'explain', op },
-      { params: {}, query: {}, input: raw, state: {} },
-    );
   }
 }
 

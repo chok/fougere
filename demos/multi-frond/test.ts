@@ -105,7 +105,7 @@ async function main() {
 
     // 4. Sync remote schemas
     log('Syncing remote schemas...');
-    execSync(`npx fougere sync --name blog --from http://localhost:${PORT}`, { cwd: CONSUMER_DIR, stdio: 'pipe' });
+    execSync(`npx fougere sync blog --from http://localhost:${PORT}`, { cwd: CONSUMER_DIR, stdio: 'pipe' });
 
     // Verify generated files
     const postFile = join(SYNCED_DIR, 'blog', 'entities', 'Post.ts');

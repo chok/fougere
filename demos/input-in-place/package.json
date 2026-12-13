@@ -1,0 +1,21 @@
+{
+  "name": "input-in-place",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@fougere/adapter-graphql": "workspace:*",
+    "@fougere/adapter-rest": "workspace:*",
+    "@fougere/app": "workspace:*",
+    "@fougere/compiler": "workspace:*",
+    "@fougere/core": "workspace:*",
+    "@fougere/defaults": "workspace:*",
+    "@fougere/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.0.0"
+  }
+}

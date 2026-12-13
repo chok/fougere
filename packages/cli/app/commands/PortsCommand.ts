@@ -1,6 +1,6 @@
-import { createAppRunner } from '@fougere/core';
 import type { App, Plugged } from '@fougere/core';
 import type { ui as createUi } from '../../src/ui.js';
+import { ask } from '../../src/ask.js';
 import pc from 'picocolors';
 import { machineWanted, printMachine } from '../../src/machine.js';
 
@@ -23,11 +23,7 @@ export default class PortsCommand {
   constructor(private app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
-    const { json: _printed, ...input } = raw;
-    const ports = (await createAppRunner(this.app)(
-      { address: 'ports', op: 'execute' },
-      { params: {}, query: {}, input, state: {} },
-    )) as Plugged[];
+    const ports = await ask<Plugged[]>(this.app, 'ports', raw);
 
     if (machineWanted(raw)) return printMachine(ports);
 

@@ -23,6 +23,8 @@ export const breaks: Break[] = [
   unmarked('Page'),
   unmarked('ListResult'),
   { name: 'T[]', file: reader, from: 'isArrayTypeNode(node)', to: 'isNamedTupleMember(node)' },
+  { name: 'an object written in place', file: reader, from: 'isTypeLiteralNode(node)', to: 'isNamedTupleMember(node)' },
+  { name: 'an optional property in place', file: 'compiler/dist/scan/ShapeReader.js', from: '!member.questionToken', to: 'true' },
   { name: 'T | undefined', file: reader, from: 'node.types.some(isAbsent)', to: 'false' },
   { name: 'T | null', file: reader, from: 'node.types.some(isNull)', to: 'false' },
   { name: 'an alias of the project', file: reader, from: '!typescript.isTypeAliasDeclaration(declared)', to: 'true' },

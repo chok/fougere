@@ -1201,7 +1201,6 @@
           "blog/default/Post.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1254,7 +1253,6 @@
           "blog/default/Post.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1305,7 +1303,6 @@
           "blog/default/Post.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1356,7 +1353,6 @@
           "blog/default/Post.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1401,7 +1397,6 @@
           "blog/default/Post.publish": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Publishes a post and says so.",
             "exposure": {
               "adapters": [],
@@ -1455,7 +1450,6 @@
           "blog/default/Post.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1523,7 +1517,6 @@
           "search/default/Indexed.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1576,7 +1569,6 @@
           "search/default/Indexed.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1627,7 +1619,6 @@
           "search/default/Indexed.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1678,7 +1669,6 @@
           "search/default/Indexed.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1723,7 +1713,6 @@
           "search/default/Indexed.reindex": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Indexes a post the moment it is published.",
             "exposure": {
               "adapters": [],
@@ -1778,7 +1767,6 @@
           "search/default/Indexed.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

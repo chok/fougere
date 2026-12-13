@@ -327,7 +327,6 @@
           "blog/default/Observed.getBaseline": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -372,7 +371,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",

@@ -475,7 +475,6 @@
           "cart/default/Cart.quote": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "What the basket comes to.",
             "exposure": {
               "adapters": [],
@@ -511,7 +510,6 @@
           "invoice/default/Invoice.quote": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "What the customer owes.",
             "exposure": {
               "adapters": [],

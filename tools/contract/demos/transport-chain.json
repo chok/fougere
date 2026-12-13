@@ -326,7 +326,6 @@
           "catalog/default/Product.charge": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "What the shelf costs, all of it.",
             "exposure": {
               "adapters": [],
@@ -362,7 +361,6 @@
           "catalog/default/Product.list": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "description": "Everything on the shelf.",
             "exposure": {
               "adapters": [],

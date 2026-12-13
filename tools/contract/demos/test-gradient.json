@@ -1359,7 +1359,6 @@
           "catalog/default/Product.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1421,7 +1420,6 @@
           "catalog/default/Product.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1478,7 +1476,6 @@
           "catalog/default/Product.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1535,7 +1532,6 @@
           "catalog/default/Product.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1586,7 +1582,6 @@
           "catalog/default/Product.quote": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "The price a buyer pays, rate included.",
             "exposure": {
               "adapters": [
@@ -1649,7 +1644,6 @@
           "catalog/default/Product.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1726,7 +1720,6 @@
           "orders/default/Order.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1784,7 +1777,6 @@
           "orders/default/Order.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1839,7 +1831,6 @@
           "orders/default/Order.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1894,7 +1885,6 @@
           "orders/default/Order.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1943,7 +1933,6 @@
           "orders/default/Order.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",

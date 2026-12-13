@@ -199,7 +199,6 @@
           "orders/default/Order.price": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

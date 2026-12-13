@@ -56,6 +56,8 @@ pnpm -C demos/crossing-cost dev    # a chain of three, and the config line that 
 pnpm -C demos/oclif-catalog dev --help  # a frond as a terminal — topics, flags and help derived
 pnpm -C demos/boot-refusals dev    # thirteen projects that do not hold — a code, a subject, a file
 pnpm -C demos/on-delete dev        # restrict, cascade, set null — the engine, then the guard
+pnpm -C demos/input-in-place dev   # `input: { email: string }` — the type in the signature, judged by REST and GraphQL
+pnpm -C demos/cache-per-entity dev # one class `Cache<T>`, built once per entity it is asked for
 pnpm -C demos/no-compiler dev      # fronds written by hand, booted by Node alone — no scan, no TypeScript
 pnpm -C demos/conventions dev      # all ten names changed — what the config moves, and what tsconfig must say
 pnpm -C demos/test-gradient test   # 53 tests, 44 of them from a one-line file
@@ -178,6 +180,8 @@ demos/
   on-delete/           what a deletion does to the rows that name it — one line moves who does it
   no-compiler/         fronds written by hand: Node boots them, and neither the compiler nor TypeScript loads
   conventions/         every name a project may change, and the two TypeScript has to be told
+  input-in-place/      an object type in a signature, judged like an entity at every door
+  cache-per-entity/    `Cache<T>` in a shared frond, one built per entity asked for
   anchor-chain/        a path with two stops — which derivations hold rows, and which say nothing
   emit-multirepo/      two repositories, one fact, and the ~80-line carrier that is not Fougere's
   rust-frond/          the far side is not TypeScript, and the validator is still ours
@@ -329,7 +333,9 @@ writes those same values: **the compiler copies a type and never says what it me
 `compiler/src/scan/`). It reads the SYNTAX, takes the value of the type's own name where its declaration sits
 (`valueNamed`), substitutes the generics of a base, unfolds an alias, and lets TypeScript write the type a method
 leaves out; it names no type but TypeScript's own (`Promise`, `Array`, `Partial`, `Pick`, `Omit`). A type no value
-stands for is kept as text, `{ raw: '…' }`, which the boot's refusal quotes. `bindingOf` (`core/src/frond/DeclaredOperation.ts`)
+stands for is kept as text — an object type of a parameter apart, which it reads as a schema with no name (`ShapeReader`)
+and writes as its card, `Card.fromDescriptor({ … }).toSchema()`, since nothing else of it is left once compiled, so `input: { email: string }` is
+judged like an entity (`compiler/tests/object-in-place.test.ts`) — `{ raw: '…' }`, which the boot's refusal quotes. `bindingOf` (`core/src/frond/DeclaredOperation.ts`)
 reads where each parameter gets its value with the type in hand, and nothing recognizes it by name after. What a
 constructor asks for (`Repository`, `Emit`, `Facade`) is not a marker yet. Pinned by `core/tests/markers.test.ts`,
 and by `pnpm contract:prove`.

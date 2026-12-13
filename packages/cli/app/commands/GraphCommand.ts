@@ -1,7 +1,7 @@
 import type { GraphResult } from '../../fronds/analysis/handlers/GraphHandler.js';
 import type { DeclaredTopology, EntityNode, DomainCluster, App } from '@fougere/core';
-import { createAppRunner } from '@fougere/core';
 import type { ui as createUi } from '../../src/ui.js';
+import { ask } from '../../src/ask.js';
 import pc from 'picocolors';
 import { machineWanted, printMachine } from '../../src/machine.js';
 
@@ -11,10 +11,7 @@ export default class GraphCommand {
   constructor(private app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
-    const result = await createAppRunner(this.app)(
-      { address: 'graph', op: 'execute' },
-      { params: {}, query: {}, input: raw, state: {} },
-    ) as GraphResult;
+    const result = await ask<GraphResult>(this.app, 'graph', raw);
 
     if (machineWanted(raw)) return printMachine(result);
 

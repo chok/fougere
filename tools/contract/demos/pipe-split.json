@@ -848,7 +848,6 @@
           "blog/default/Post.publish": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Publish a draft, and say so — with the author it knows.",
             "exposure": {
               "adapters": [],
@@ -901,7 +900,6 @@
           "index/default/Index.reindex": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Re-index what was published.",
             "exposure": {
               "adapters": [],
@@ -950,7 +948,6 @@
           "privacy/default/Hash.set": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Replace the author with what a reader may know of them.",
             "exposure": {
               "adapters": [],
@@ -1009,7 +1006,6 @@
           "tenant/default/Tenant.set": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Say which account published, before anyone can no longer tell.",
             "exposure": {
               "adapters": [],

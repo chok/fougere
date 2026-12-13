@@ -513,7 +513,6 @@
           "billing/default/Billing.check": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -566,7 +565,6 @@
           "booking/default/Booking.reserve": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Reserve a room, if nobody objects.",
             "exposure": {
               "adapters": [],
@@ -605,7 +603,6 @@
           "calendar/default/Calendar.check": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -658,7 +655,6 @@
           "rooms/default/Rooms.check": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

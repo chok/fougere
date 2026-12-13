@@ -779,7 +779,6 @@
           "catalog/default/Product.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -838,7 +837,6 @@
           "catalog/default/Product.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -893,7 +891,6 @@
           "catalog/default/Product.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -948,7 +945,6 @@
           "catalog/default/Product.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"
@@ -997,7 +993,6 @@
           "catalog/default/Product.toggle": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "description": "Flip whether a product is listed.",
             "exposure": {
               "adapters": [
@@ -1053,7 +1048,6 @@
           "catalog/default/Product.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "rest"

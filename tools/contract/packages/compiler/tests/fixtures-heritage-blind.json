@@ -398,7 +398,6 @@
           "press/default/Article.ping": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Une opération que le scan voit très bien.",
             "exposure": {
               "adapters": [],
@@ -436,7 +435,6 @@
           "press/default/Article.weekly": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Le rapport de la semaine.",
             "exposure": {
               "adapters": [],

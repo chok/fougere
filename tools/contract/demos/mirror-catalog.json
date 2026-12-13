@@ -365,7 +365,6 @@
           "catalog/default/Catalog.findCheapest": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "description": "Read the copy — an ordinary local query, which the source could not have served.",
             "exposure": {
               "adapters": [],
@@ -403,7 +402,6 @@
           "catalog/default/Catalog.refresh": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Run one pass and say what it wrote.",
             "exposure": {
               "adapters": [],

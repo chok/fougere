@@ -352,7 +352,6 @@
           "blog/default/Post.publish": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Publish a draft, and say so.",
             "exposure": {
               "adapters": [],

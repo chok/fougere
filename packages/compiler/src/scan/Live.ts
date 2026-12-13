@@ -29,6 +29,7 @@ export function schemaRef(
   if (name && name !== ANONYMOUS_SCHEMA_NAME) return imports.named(schema as Live, originOf(schema)?.filePath ?? declaredIn, originOf(schema)?.name ?? name);
 
   const card = Card.fromSchema(schema);
+  if (!schema.derivation) return `${imports.imported('Card', '@fougere/schema')}.fromDescriptor(${lit({ ...card.descriptor, title: undefined })}).toSchema()`;
   const source = card.origin?.from ?? card.descriptor.title;
   const from = source ? imports.classNamed(source) : undefined;
   if (from) return `${imports.aliasOf(from)}.partial()`;

@@ -512,7 +512,6 @@
           "sensors/default/Reading.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Record a reading — validated by the façade before it lands here.",
             "exposure": {
               "adapters": [],
@@ -568,7 +567,6 @@
           "sensors/default/Reading.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "description": "One reading by id.",
             "exposure": {
               "adapters": [],
@@ -621,7 +619,6 @@
           "sensors/default/Reading.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "description": "Every reading the station has sent.",
             "exposure": {
               "adapters": [],
@@ -658,7 +655,6 @@
           "sensors/default/Reading.sendCalibration": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "A deliberate business failure, to show a typed error crossing intact.",
             "errors": [
               "CONFLICT"

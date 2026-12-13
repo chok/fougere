@@ -140,7 +140,6 @@ function operations(app: Loose, surface?: string): unknown {
       binding: parameter.binding?.source,
     })),
     collectors: op.collectors,
-    contexts: op.contexts,
     protocols: op.protocols,
     placement: op.placement,
     reach: op.reach,

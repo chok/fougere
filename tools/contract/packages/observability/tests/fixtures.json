@@ -430,7 +430,6 @@
           "catalog/default/Product.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -483,7 +482,6 @@
           "catalog/default/Product.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -529,7 +527,6 @@
           "catalog/default/Product.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -564,7 +561,6 @@
           "catalog/default/Product.reserve": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "errors": [
               "CONFLICT"
             ],

@@ -266,7 +266,6 @@
           "ledger/default/Settlement.settle": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

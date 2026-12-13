@@ -256,7 +256,6 @@
           "audit/default/Audit.record": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -294,7 +293,6 @@
           "shop/default/Order.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Create an order, and say so.",
             "exposure": {
               "adapters": [],

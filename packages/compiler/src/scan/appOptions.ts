@@ -107,10 +107,15 @@ class Imports implements Aliases {
     const origin = originOf(type);
     const from = origin && this.isOutside(origin.filePath) ? packageOf(origin.filePath) : undefined;
     if (!origin || !from || (origin.called && !args)) return `{ of: ${JSON.stringify(type.of)}, args: [${args}] }`;
-    const writers = this.writers.get(from) ?? new Set<string>();
-    this.writers.set(from, writers.add(origin.name));
+    this.imported(origin.name, from);
 
     return origin.called ? `${origin.name}(${args})` : origin.name;
+  }
+
+  imported(name: string, from: string): string {
+    this.writers.set(from, (this.writers.get(from) ?? new Set<string>()).add(name));
+
+    return name;
   }
 
   aliasOf(value: Live): string | undefined { return this.byValue.get(value); }

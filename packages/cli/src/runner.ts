@@ -38,6 +38,7 @@ export async function run(app: App, root = new URL('..', import.meta.url).pathna
   for (const { name: cmdName, entity, handler: handlerEntry, positional } of cliCommandsOf(app)) {
     const fields = entity.entityClass.getFields();
     const args = entityToArgs(fields, positional);
+    const fieldOf = new Map(Object.keys(fields).map((field) => [kebabOf(field), field]));
 
     const appCommand = appCommands.get(cmdName);
 
@@ -61,6 +62,7 @@ export async function run(app: App, root = new URL('..', import.meta.url).pathna
         const input = Object.fromEntries(
           Object.entries(parsed as Record<string, unknown>)
             .filter(([key]) => key !== '_' && key !== '--')
+            .map(([flag, value]) => [fieldOf.get(flag) ?? flag, value] as const)
             .map(([key, value]) => [key, Shapes.fromText(fields[key]?.shape, value)]),
         );
 

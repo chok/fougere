@@ -33,7 +33,6 @@ export interface EffectiveOperation extends OperationContract {
   binding: BindingPlan;
   parameters: EffectiveParameter[];
   collectors: EffectiveCollector[];
-  contexts: string[];
   /** The frond that answers it, and where — `placement` says where it ANSWERS, `reach` where it GOES. */
   frond: string;
   placement: Placement;

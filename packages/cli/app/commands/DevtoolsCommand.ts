@@ -1,7 +1,7 @@
-import { createAppRunner } from '@fougere/core';
 import type { App, CallRecord } from '@fougere/core';
 import type { CallsView } from '../../fronds/analysis/handlers/DevtoolsHandler.js';
 import type { ui as createUi } from '../../src/ui.js';
+import { ask } from '../../src/ask.js';
 import { machineWanted, printMachine } from '../../src/machine.js';
 import pc from 'picocolors';
 
@@ -49,10 +49,7 @@ export default class DevtoolsCommand {
   }
 
   private view(raw: Record<string, unknown>, since: Record<string, number>): Promise<CallsView> {
-    return createAppRunner(this.app)(
-      { address: 'devtools', op: 'execute' },
-      { params: {}, query: {}, input: { ...raw, since }, state: {} },
-    ) as Promise<CallsView>;
+    return ask<CallsView>(this.app, 'devtools', { ...raw, since });
   }
 }
 

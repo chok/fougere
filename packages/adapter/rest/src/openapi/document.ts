@@ -1,4 +1,4 @@
-import { Card, type SchemaView } from '@fougere/schema';
+import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView } from '@fougere/schema';
 import { ErrorCode, FougereError, refusalsOf, toHttpError } from '@fougere/core';
 import { generateRoutes, type AppLike, type RouteDefinition } from '../routes/RouteDefinition.js';
 import type { OperationMeta } from '../routes/OperationMeta.js';
@@ -38,8 +38,8 @@ export function openApiOf(app: AppLike): OpenApiDocument {
       const shape = JSON.stringify(descriptor);
       name = Object.keys(schemas).find((one) => JSON.stringify(schemas[one]) === shape);
       if (!name) {
-        const title = descriptor.title ?? 'Row';
-        const wanted = derived ? title + usedAs : title;
+        const title = descriptor.title === ANONYMOUS_SCHEMA_NAME ? '' : descriptor.title ?? 'Row';
+        const wanted = derived || !title ? title + usedAs : title;
         name = wanted;
         for (let n = 2; schemas[name]; n++) name = `${wanted}${n}`;
         schemas[name] = { ...descriptor, title: name } as unknown as Schema;

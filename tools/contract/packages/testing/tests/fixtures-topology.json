@@ -776,7 +776,6 @@
           "billing/default/Order.pay": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Charges the order through whatever answers under Payment.",
             "exposure": {
               "adapters": [],
@@ -811,7 +810,6 @@
           "press/default/Article.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -870,7 +868,6 @@
           "press/default/Article.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -924,7 +921,6 @@
           "press/default/Article.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -978,7 +974,6 @@
           "press/default/Article.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1026,7 +1021,6 @@
           "press/default/Article.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1965,7 +1959,6 @@
           "billing/default/Order.pay": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Charges the order through whatever answers under Payment.",
             "exposure": {
               "adapters": [],

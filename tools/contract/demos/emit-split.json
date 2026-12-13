@@ -448,7 +448,6 @@
           "blog/default/Post.publish": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Publish a draft, and say so.",
             "exposure": {
               "adapters": [],
@@ -510,7 +509,6 @@
           "search/default/Index.reindex": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Re-index a post that has just been published.",
             "exposure": {
               "adapters": [],

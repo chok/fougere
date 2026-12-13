@@ -1,8 +1,8 @@
 import type { CheckResult } from '../../fronds/analysis/handlers/CheckHandler.js';
 import type { Diagnostic } from '@fougere/core';
 import type { App } from '@fougere/core';
-import { createAppRunner } from '@fougere/core';
 import type { ui as createUi } from '../../src/ui.js';
+import { ask } from '../../src/ask.js';
 import pc from 'picocolors';
 import { relative } from 'node:path';
 import { machineWanted, printMachine } from '../../src/machine.js';
@@ -13,10 +13,7 @@ export default class CheckCommand {
   constructor(private app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
-    const result = await createAppRunner(this.app)(
-      { address: 'check', op: 'execute' },
-      { params: {}, query: {}, input: raw, state: {} },
-    ) as CheckResult;
+    const result = await ask<CheckResult>(this.app, 'check', raw);
 
     const blocking = result.findings.filter((f) => f.severity === 'blocking').length;
     if (blocking > 0) process.exitCode = 1;

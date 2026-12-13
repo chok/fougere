@@ -49,7 +49,6 @@ export interface ExplainResult {
   output: { type: string; cardinality: Cardinality | null } | null;
   parameters: ExplainedParameter[];
   collectors: ExplainedCollector[];
-  contexts: string[];
   semantics: EffectiveOperation['semantics'];
   exposure: {
     surfaces: string[];
@@ -225,7 +224,6 @@ function project(operation: EffectiveOperation, root: string): ExplainResult {
       class: collector.className,
       file: relative(root, collector.filePath),
     })),
-    contexts: operation.contexts,
     semantics: operation.semantics,
     exposure: operation.exposure,
     frond: operation.frond,

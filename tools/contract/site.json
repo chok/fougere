@@ -1783,7 +1783,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1835,7 +1834,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "Validate: signed-in author, free slug.",
             "errors": [
               "CONFLICT",
@@ -1919,7 +1917,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "Validate: the author only.",
             "errors": [
               "FORBIDDEN",
@@ -2001,7 +1998,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "A post is visible when published, or when it's the author's own.",
             "exposure": {
               "adapters": [],
@@ -2070,7 +2066,6 @@
           "blog/default/Post.findBySlug": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Public reading: one published post, full body, designated by slug.",
             "errors": [
               "NOT_FOUND"
@@ -2132,7 +2127,6 @@
           "blog/default/Post.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "description": "Public reading: published only, newest first.",
             "exposure": {
               "adapters": [],
@@ -2179,7 +2173,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "The author's workbench: own posts, drafts first, newest first.",
             "exposure": {
               "adapters": [],
@@ -2241,7 +2234,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "The draft→published transition.",
             "errors": [
               "CONFLICT",
@@ -2324,7 +2316,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "Validate: the author only, free slug if it changes.",
             "errors": [
               "CONFLICT",

@@ -9,4 +9,6 @@ export interface Aliases {
   typeWriter(type: TypeNode, args: string): string;
   /** The entity class this name belongs to — what a `Partial<X>` names as its source. */
   classNamed(name: string): Live | undefined;
+  /** A name the generated file imports from a package, written as it is. */
+  imported(name: string, from: string): string;
 }

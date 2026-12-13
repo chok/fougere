@@ -45,7 +45,6 @@ describe('EffectiveOperation as the shared runtime contract', () => {
       frond: 'blog',
       placement: 'local',
       exposure: { surfaces: ['default'], adapters: ['rest'] },
-      contexts: [],
       semantics: EFFECTIVE_OPERATION_SEMANTICS,
     });
     expect(operation.parameters.map((parameter) => ({

@@ -593,7 +593,6 @@
           "keep/default/Keep.list": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "description": "What has been kept so far.",
             "exposure": {
               "adapters": [],
@@ -621,7 +620,6 @@
           "keep/default/Keep.record": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Keep one line.",
             "exposure": {
               "adapters": [],
@@ -660,7 +658,6 @@
           "shop/default/Order.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Place an order.",
             "exposure": {
               "adapters": [],
@@ -714,7 +711,6 @@
           "shop/default/Order.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -765,7 +761,6 @@
           "shop/default/Order.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -816,7 +811,6 @@
           "shop/default/Order.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -861,7 +855,6 @@
           "shop/default/Order.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

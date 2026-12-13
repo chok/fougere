@@ -1,0 +1,440 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Fact",
+          "Pipe"
+        ],
+        "by": "name",
+        "point": "marker"
+      },
+      {
+        "answers": [
+          "rest",
+          "graphql"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "team": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<InviteHandler>": [],
+          "InviteHandler": [],
+          "Logger": [],
+          "Repository<Member>": [],
+          "Rest": [],
+          "Rest<InviteHandler>": [],
+          "Storage<Member>": []
+        },
+        "entities": [
+          "member"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "invite",
+            "class": "InviteHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "listRoles",
+              "send"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "invite",
+                  "ops": [
+                    {
+                      "cardinality": "many",
+                      "description": "The roles somebody may be invited as.",
+                      "kind": "query",
+                      "name": "listRoles"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Invites somebody.",
+                      "input": {
+                        "properties": {
+                          "email": {
+                            "format": "email",
+                            "type": "string"
+                          },
+                          "role": {
+                            "enum": [
+                              "reader",
+                              "writer"
+                            ],
+                            "type": "string"
+                          },
+                          "teams": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "lead": {
+                                  "type": "boolean"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "until": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email",
+                          "role",
+                          "teams"
+                        ],
+                        "title": "send",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "send"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "team"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "team/default/Invite.listRoles": {
+            "cardinality": "many",
+            "collectors": [],
+            "description": "The roles somebody may be invited as.",
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "InviteHandler.listRoles",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "team/default/Invite.send": {
+            "cardinality": "none",
+            "collectors": [],
+            "description": "Invites somebody.",
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "InviteHandler.send",
+            "input": {
+              "fields": [
+                "email",
+                "role",
+                "until",
+                "teams"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "invite",
+                  "ops": [
+                    {
+                      "cardinality": "many",
+                      "description": "The roles somebody may be invited as.",
+                      "kind": "query",
+                      "name": "listRoles"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Invites somebody.",
+                      "input": {
+                        "properties": {
+                          "email": {
+                            "format": "email",
+                            "type": "string"
+                          },
+                          "role": {
+                            "enum": [
+                              "reader",
+                              "writer"
+                            ],
+                            "type": "string"
+                          },
+                          "teams": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "lead": {
+                                  "type": "boolean"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "until": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email",
+                          "role",
+                          "teams"
+                        ],
+                        "title": "send",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "send"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "team"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "many",
+            "creates": false,
+            "operation": "invite.listRoles",
+            "route": "GET /api/team/invites/list-roles"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "invite.send",
+            "route": "POST /api/team/invites/send"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "sync": "fougere sync --name blog --from http://localhost:4001",
+    "sync": "fougere sync blog --from http://localhost:4001",
     "dev": "nuxt dev apps/nuxt --port 3002",
     "build:synced": "nuxt build apps/nuxt",
     "typecheck": "tsc -p ."

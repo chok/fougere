@@ -200,7 +200,6 @@
           "pricing/default/Price.totalPrice": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

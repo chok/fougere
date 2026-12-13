@@ -850,7 +850,6 @@
           "blog/default/Post.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -906,7 +905,6 @@
           "blog/default/Post.find": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "errors": [
               "NOT_FOUND"
             ],
@@ -963,7 +961,6 @@
           "blog/default/Post.list": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1001,7 +998,6 @@
           "blog/default/Post.publish": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "errors": [
               "CONFLICT",
               "NOT_FOUND"
@@ -1059,7 +1055,6 @@
           "comment/default/Comment.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "errors": [
               "NOT_FOUND"
             ],
@@ -1121,7 +1116,6 @@
           "comment/default/Comment.list": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

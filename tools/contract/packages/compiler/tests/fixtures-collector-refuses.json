@@ -276,7 +276,6 @@
                 "typeName": "visitor"
               }
             ],
-            "contexts": [],
             "description": "The visitor's name, or nothing for someone not signed in.",
             "errors": [
               "CONFLICT",
@@ -327,7 +326,6 @@
                 "typeName": "visitor"
               }
             ],
-            "contexts": [],
             "description": "The visitor's own name.",
             "errors": [
               "CONFLICT",

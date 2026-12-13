@@ -42,7 +42,7 @@ describe('explain', () => {
     });
     expect(Object.keys(parsed)).toEqual([
       'operation', 'handler', 'kind', 'description', 'input', 'output',
-      'parameters', 'collectors', 'contexts', 'semantics', 'exposure', 'frond', 'placement', 'remote',
+      'parameters', 'collectors', 'semantics', 'exposure', 'frond', 'placement', 'remote',
       'reach',
     ]);
     expect(parsed.semantics).toEqual({

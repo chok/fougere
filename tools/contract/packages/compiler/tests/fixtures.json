@@ -1103,7 +1103,6 @@
           "catalog/default/Product.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1149,7 +1148,6 @@
           "catalog/default/Product.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1184,7 +1182,6 @@
           "catalog/default/Product.search": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "description": "Find products by name.",
             "exposure": {
               "adapters": [],
@@ -1235,7 +1232,6 @@
           "inventory/default/Item.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1288,7 +1284,6 @@
           "inventory/default/Item.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1339,7 +1334,6 @@
           "inventory/default/Item.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1390,7 +1384,6 @@
           "inventory/default/Item.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1435,7 +1428,6 @@
           "inventory/default/Item.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1503,7 +1495,6 @@
           "inventory/default/Stock.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1556,7 +1547,6 @@
           "inventory/default/Stock.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1599,7 +1589,6 @@
           "inventory/default/Stock.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1650,7 +1639,6 @@
           "inventory/default/Stock.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1685,7 +1673,6 @@
           "inventory/default/Stock.searchStock": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1736,7 +1723,6 @@
           "inventory/default/Stock.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

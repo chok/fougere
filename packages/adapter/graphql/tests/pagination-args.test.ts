@@ -1,18 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import SchemaBuilder from '@pothos/core';
 import { entity, primary, text } from '@fougere/schema';
+import { ListOptions, ListResult } from '@fougere/core';
+import { contractOf } from '@fougere/core/node';
 import { registerOperations } from '../src/OperationsConfig.js';
 import { registerType } from '../src/registerTypes.js';
 
-/**
- * `ListOptions` is classified twice, and the first classification wins.
- *
- * `SKIP_TYPES` (pothos.ts:123) holds 'ListOptions', and the skip branch runs
- * BEFORE the pagination branch — so `kind: 'pagination'` is never assigned,
- * `hasPagination` is never true, and the six arguments the code below builds are
- * never attached. A `list(options?: ListOptions)` op therefore paginates through
- * the façade and through REST, and cannot be paginated through GraphQL at all.
- */
 describe('a list op that declares ListOptions', () => {
   it('exposes the pagination arguments GraphQL builds for it', () => {
     class Post extends entity({ id: primary(), title: text() }) {}
@@ -27,11 +20,7 @@ describe('a list op that declares ListOptions', () => {
       operations: new Map([
         ['list', {
           kind: 'query',
-          signature: {
-            name: 'list',
-            params: [{ name: 'options', type: { raw: 'ListOptions', name: 'ListOptions' }, optional: true }],
-            returnType: { raw: 'ListResult<Post>', name: 'ListResult', generics: [{ raw: 'Post', name: 'Post' }] },
-          },
+          ...contractOf('list', { params: { options: { type: ListOptions, optional: true } }, output: ListResult(Post) }),
         }],
       ]) as any,
     });

@@ -299,7 +299,6 @@
           "cart/default/Cart.quote": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "What the cart costs.",
             "exposure": {
               "adapters": [],

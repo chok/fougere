@@ -525,7 +525,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -572,7 +571,6 @@
           "blog/default/Author.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -628,7 +626,6 @@
           "blog/default/Author.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -682,7 +679,6 @@
           "blog/default/Author.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -736,7 +732,6 @@
           "blog/default/Author.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -784,7 +779,6 @@
           "blog/default/Author.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -855,7 +849,6 @@
           "blog/default/Category.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -913,7 +906,6 @@
           "blog/default/Category.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -968,7 +960,6 @@
           "blog/default/Category.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1023,7 +1014,6 @@
           "blog/default/Category.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1072,7 +1062,6 @@
           "blog/default/Category.stats": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1110,7 +1099,6 @@
           "blog/default/Category.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1183,7 +1171,6 @@
           "blog/default/Post.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Write a post.",
             "exposure": {
               "adapters": [
@@ -1248,7 +1235,6 @@
           "blog/default/Post.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Delete a post.",
             "exposure": {
               "adapters": [
@@ -1315,7 +1301,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "A post is visible when published, or when it's the reader's own draft.",
             "exposure": {
               "adapters": [
@@ -1384,7 +1369,6 @@
           "blog/default/Post.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "description": "Public reading: only published posts exist for the outside world.",
             "exposure": {
               "adapters": [
@@ -1435,7 +1419,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "Returns posts created by the current user, or an empty list when unauthenticated.",
             "exposure": {
               "adapters": [
@@ -1497,7 +1480,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "The draft→published transition.",
             "errors": [
               "CONFLICT",
@@ -1572,7 +1554,6 @@
           "blog/default/Post.searchByTitle": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1625,7 +1606,6 @@
           "blog/default/Post.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Change a post.",
             "exposure": {
               "adapters": [
@@ -1849,7 +1829,6 @@
           "blog/public/Author.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1903,7 +1882,6 @@
           "blog/public/Author.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1956,7 +1934,6 @@
           "blog/public/Author.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2009,7 +1986,6 @@
           "blog/public/Author.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2056,7 +2032,6 @@
           "blog/public/Author.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2125,7 +2100,6 @@
           "blog/public/Post.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2183,7 +2157,6 @@
           "blog/public/Post.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2238,7 +2211,6 @@
           "blog/public/Post.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2293,7 +2265,6 @@
           "blog/public/Post.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -2342,7 +2313,6 @@
           "blog/public/Post.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -4678,7 +4648,6 @@
           "blog/default/Author.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -4734,7 +4703,6 @@
           "blog/default/Author.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -4788,7 +4756,6 @@
           "blog/default/Author.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -4842,7 +4809,6 @@
           "blog/default/Author.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -4890,7 +4856,6 @@
           "blog/default/Author.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -4961,7 +4926,6 @@
           "blog/default/Category.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -5019,7 +4983,6 @@
           "blog/default/Category.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -5074,7 +5037,6 @@
           "blog/default/Category.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -5129,7 +5091,6 @@
           "blog/default/Category.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -5178,7 +5139,6 @@
           "blog/default/Category.stats": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -5216,7 +5176,6 @@
           "blog/default/Category.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -5289,7 +5248,6 @@
           "blog/default/Post.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Write a post.",
             "exposure": {
               "adapters": [
@@ -5354,7 +5312,6 @@
           "blog/default/Post.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Delete a post.",
             "exposure": {
               "adapters": [
@@ -5421,7 +5378,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "A post is visible when published, or when it's the reader's own draft.",
             "exposure": {
               "adapters": [
@@ -5490,7 +5446,6 @@
           "blog/default/Post.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "description": "Public reading: only published posts exist for the outside world.",
             "exposure": {
               "adapters": [
@@ -5541,7 +5496,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "Returns posts created by the current user, or an empty list when unauthenticated.",
             "exposure": {
               "adapters": [
@@ -5603,7 +5557,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "The draft→published transition.",
             "errors": [
               "CONFLICT",
@@ -5678,7 +5631,6 @@
           "blog/default/Post.searchByTitle": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -5731,7 +5683,6 @@
           "blog/default/Post.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Change a post.",
             "exposure": {
               "adapters": [
@@ -5810,7 +5761,6 @@
           },
           "calls/default/Keep.record": {
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -5861,7 +5811,6 @@
           },
           "observability/default/Export.record": {
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -8594,7 +8543,6 @@
           "blog/public/Author.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -8648,7 +8596,6 @@
           "blog/public/Author.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -8701,7 +8648,6 @@
           "blog/public/Author.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -8754,7 +8700,6 @@
           "blog/public/Author.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -8801,7 +8746,6 @@
           "blog/public/Author.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -8870,7 +8814,6 @@
           "blog/public/Post.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -8928,7 +8871,6 @@
           "blog/public/Post.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -8983,7 +8925,6 @@
           "blog/public/Post.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -9038,7 +8979,6 @@
           "blog/public/Post.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -9087,7 +9027,6 @@
           "blog/public/Post.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",

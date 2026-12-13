@@ -1,7 +1,7 @@
 import type { App } from '@fougere/core';
-import { createAppRunner } from '@fougere/core';
 import type { LoadScenario } from '../../fronds/analysis/handlers/LoadHandler.js';
 import type { ui as createUi } from '../../src/ui.js';
+import { ask } from '../../src/ask.js';
 import pc from 'picocolors';
 import { machineWanted, printMachine } from '../../src/machine.js';
 
@@ -12,10 +12,7 @@ export default class LoadCommand {
   constructor(private app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
-    const result = await createAppRunner(this.app)(
-      { address: 'load', op: 'execute' },
-      { params: {}, query: {}, input: raw, state: {} },
-    ) as LoadScenario;
+    const result = await ask<LoadScenario>(this.app, 'load', raw);
 
     if (machineWanted(raw)) return printMachine(result);
 

@@ -509,7 +509,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "Body param first.",
             "exposure": {
               "adapters": [],
@@ -579,7 +578,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "Collector param first.",
             "exposure": {
               "adapters": [],
@@ -641,7 +639,6 @@
           "blog/default/User.register": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

@@ -602,7 +602,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "Write a draft, and say a post changed.",
             "errors": [
               "UNAUTHORIZED"
@@ -677,7 +676,6 @@
                 "typeName": "user"
               }
             ],
-            "contexts": [],
             "description": "What this caller may read — published posts, plus their own drafts.",
             "exposure": {
               "adapters": [],
@@ -725,7 +723,6 @@
           "blog/default/Post.publish": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Send it out, and say so.",
             "exposure": {
               "adapters": [],

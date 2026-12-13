@@ -381,7 +381,6 @@
           "semantics/default/Absence.getBaseline": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",
@@ -420,7 +419,6 @@
           "semantics/default/Absence.inspect": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [
                 "graphql",

@@ -1,0 +1,47 @@
+/** An object type written in a signature is judged like an entity: the scan writes it as JSON Schema. */
+import { join } from 'node:path';
+import { createContainer } from '@fougere/container';
+import { createApp, createLocalRunner, Invocation, type App } from '@fougere/core';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { scanProject, scannedAppOptions } from '../src/index.js';
+
+const root = join(import.meta.dirname, 'fixtures-object-in-place');
+
+describe('an object written in place', () => {
+  let app: App;
+  const call = (op: string, input: unknown) => createLocalRunner(app)({ address: 'invite', op }, Invocation.from({ input }));
+  const sent = { email: 'ada@example.com', role: 'reader', note: null, teams: [{ name: 'core' }] };
+
+  beforeAll(async () => {
+    app = await createApp({ ...(await scannedAppOptions(root)), createContainer, storageFactory: (() => ({})) as never });
+  }, 30_000);
+  afterAll(() => app.dispose());
+
+  it('lets what the type admits through, a date read on the way', async () => {
+    expect(await call('send', sent)).toEqual(sent);
+    expect(await call('send', { ...sent, seats: 3, until: '2026-12-13T10:00:00Z', limits: { day: 4 } }))
+      .toMatchObject({ seats: 3, until: 'a Date', limits: { day: 4 } });
+  });
+
+  it.each([
+    ['a property left out', { ...sent, email: undefined }, 'email: Required'],
+    ['one the type does not have', { ...sent, zip: 1 }, 'zip: Unknown field'],
+    ['the rule of the field it borrows', { ...sent, email: 'ada' }, /email: String does not match/],
+    ['a word out of the union', { ...sent, role: 'admin' }, /role: Instance does not match any of/],
+    ['null where the type says ?', { ...sent, seats: null }, /seats: Instance type "null"/],
+    ['an object inside it', { ...sent, teams: [{ size: 2 }] }, /teams\.0/],
+  ])('refuses %s', async (_what, input, message) => {
+    await expect(call('send', input)).rejects.toThrow(message);
+  });
+
+  it('reads one named by a type alias', async () => {
+    expect(await call('ask', { email: 'ada@example.com' })).toBe('reader');
+    await expect(call('ask', {})).rejects.toThrow('email: Required');
+  });
+
+  it('says when it cannot check one, which holds something JSON does not', async () => {
+    const { diagnostics } = await scanProject(root);
+
+    expect(diagnostics).toMatchObject([{ code: 'input-unchecked', subject: 'InviteHandler.notify', message: expect.stringContaining('done: () => void') }]);
+  }, 30_000);
+});

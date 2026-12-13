@@ -212,7 +212,6 @@
           "ops/default/Health.check": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Say something at every level, and report which logger took it.",
             "exposure": {
               "adapters": [],
@@ -240,7 +239,6 @@
           "ops/default/Health.pingSlow": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Take a while — a call still running when the app is let go.",
             "exposure": {
               "adapters": [],

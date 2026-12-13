@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import SchemaBuilder from '@pothos/core';
-import { entity, primary, text, number, created, ref, many, type Entity } from '@fougere/schema';
-import { Protocols, type EffectiveOperation } from '@fougere/core';
+import { entity, primary, text, number, created, ref, many, Primary, Update, type Entity } from '@fougere/schema';
+import { ListOptions, ListResult, Protocols, type EffectiveOperation } from '@fougere/core';
+import { contractOf, type DeclaredOperation } from '@fougere/core/node';
 import { registerAll } from '../src/index.js';
 
 // ─── Fixtures ──────────────────────────────────
@@ -29,58 +30,17 @@ function fakeCrud(data: Record<string, unknown>[] = []) {
   };
 }
 
-/** Build a standard CRUD OperationsMap with proper parsed signatures. */
-function crudOps(entityName: string, entityClass?: any): Map<string, any> {
+const operation = (name: string, kind: 'query' | 'command', declared: DeclaredOperation) =>
+  [name, { kind, ...contractOf(name, declared) }] as const;
+
+/** The five a `Crud<Entity>` serves. */
+function crudOps(schema: any): Map<string, any> {
   return new Map([
-    ['list', {
-      kind: 'query',
-      output: entityClass,
-      signature: {
-        name: 'list',
-        params: [{ name: 'options', type: { raw: 'ListOptions', name: 'ListOptions' }, optional: true }],
-        returnType: { raw: `ListResult<${entityName}>`, name: 'ListResult', generics: [{ raw: entityName, name: entityName }] },
-      },
-    }],
-    ['findById', {
-      kind: 'query',
-      output: entityClass,
-      signature: {
-        name: 'findById',
-        params: [{ name: 'id', type: { raw: 'string', name: 'string' } }],
-        returnType: { raw: `${entityName} | undefined`, name: entityName, nullable: true },
-      },
-    }],
-    ['create', {
-      kind: 'command',
-      input: entityClass,
-      output: entityClass,
-      signature: {
-        name: 'create',
-        params: [{ name: 'input', type: { raw: entityName, name: entityName } }],
-        returnType: { raw: entityName, name: entityName },
-      },
-    }],
-    ['update', {
-      kind: 'command',
-      input: entityClass,
-      output: entityClass,
-      signature: {
-        name: 'update',
-        params: [
-          { name: 'id', type: { raw: 'string', name: 'string' } },
-          { name: 'input', type: { raw: `Partial<${entityName}>`, name: 'Partial', generics: [{ raw: entityName, name: entityName }] } },
-        ],
-        returnType: { raw: entityName, name: entityName },
-      },
-    }],
-    ['delete', {
-      kind: 'command',
-      signature: {
-        name: 'delete',
-        params: [{ name: 'id', type: { raw: 'string', name: 'string' } }],
-        returnType: { raw: 'boolean', name: 'boolean' },
-      },
-    }],
+    operation('list', 'query', { params: { options: { type: ListOptions, optional: true } }, output: ListResult(schema) }),
+    operation('findById', 'query', { params: { id: Primary(schema) }, output: { type: schema, optional: true } }),
+    operation('create', 'command', { params: { input: schema }, output: schema }),
+    operation('update', 'command', { params: { id: Primary(schema), input: Update(schema) }, output: schema }),
+    operation('delete', 'command', { params: { id: Primary(schema) }, output: 'boolean' }),
   ]);
 }
 
@@ -98,7 +58,7 @@ function pickOps(ops: Map<string, any>, names: string[]): Map<string, any> {
 /** Add custom ops to an existing map. */
 function withCustomOps(
   base: Map<string, any>,
-  custom: Record<string, { kind: 'query' | 'command'; input?: any; output?: any; signature: any }>,
+  custom: Record<string, { kind: 'query' | 'command'; input?: any; output?: any; signature?: any }>,
 ): Map<string, any> {
   const result = new Map(base);
   for (const [name, meta] of Object.entries(custom)) {
@@ -118,7 +78,7 @@ function fakeApp(
     .filter((e) => facades[`${e.name}Handler`])
     .map((e) => ({
       address: e.name,
-      operations: crudOps(e.entityClass.name, e.entityClass),
+      operations: crudOps(e.entityClass),
     }));
 
   return {
@@ -296,7 +256,7 @@ describe('registerAll', () => {
     builder.mutationType({});
 
     const crud = fakeCrud();
-    const readOps = pickOps(crudOps('Post', Post), ['list', 'findById']);
+    const readOps = pickOps(crudOps(Post), ['list', 'findById']);
     const app = fakeApp(
       [{ name: 'post', entityClass: Post }],
       { postHandler: { list: crud.list, findById: crud.findById } },
@@ -326,7 +286,7 @@ describe('registerAll', () => {
     builder.mutationType({});
 
     const crud = fakeCrud();
-    const createOps = pickOps(crudOps('Author', Author), ['create']);
+    const createOps = pickOps(crudOps(Author), ['create']);
     const app = fakeApp(
       [{ name: 'author', entityClass: Author }],
       { authorHandler: { create: crud.create } },
@@ -351,7 +311,7 @@ describe('registerAll', () => {
     builder.mutationType({});
 
     const crud = fakeCrud();
-    const readOps = pickOps(crudOps('Author', Author), ['list', 'findById']);
+    const readOps = pickOps(crudOps(Author), ['list', 'findById']);
     const app = fakeApp(
       [{ name: 'author', entityClass: Author }],
       { authorHandler: { list: crud.list, findById: crud.findById } },
@@ -378,17 +338,11 @@ describe('registerAll', () => {
 
     const searchFn = vi.fn(async () => []);
     const ops = withCustomOps(
-      crudOps('Post', Post),
+      crudOps(Post),
       {
         searchByTitle: {
           kind: 'query',
-          input: Post.pick('title'),
-          output: Post.pick('id', 'title'),
-          signature: {
-            name: 'searchByTitle',
-            params: [{ name: 'input', type: { raw: 'SearchByTitleInput', name: 'SearchByTitleInput' } }],
-            returnType: { raw: 'SearchByTitleOutput[]', name: 'SearchByTitleOutput', array: true },
-          },
+          ...contractOf('searchByTitle', { params: { input: Post.pick('title') }, output: [Post.pick('id', 'title')] }),
         },
       },
     );
@@ -418,17 +372,11 @@ describe('registerAll', () => {
 
     const publishFn = vi.fn(async () => ({ id: '1' }));
     const ops = withCustomOps(
-      crudOps('Post', Post),
+      crudOps(Post),
       {
         publish: {
           kind: 'command',
-          input: Post.pick('id'),
-          output: Post.pick('id', 'title'),
-          signature: {
-            name: 'publish',
-            params: [{ name: 'input', type: { raw: 'PublishInput', name: 'PublishInput' } }],
-            returnType: { raw: 'PublishOutput', name: 'PublishOutput' },
-          },
+          ...contractOf('publish', { params: { input: Post.pick('id') }, output: Post.pick('id', 'title') }),
         },
       },
     );
@@ -455,7 +403,7 @@ describe('registerAll', () => {
     builder.mutationType({});
 
     const ops = withCustomOps(
-      pickOps(crudOps('Post', Post), ['list', 'findById']),
+      pickOps(crudOps(Post), ['list', 'findById']),
       {
         listFeatured: {
           kind: 'query',
@@ -689,7 +637,7 @@ describe('registerAll', () => {
  * demos/nuxt-blog, where `stats` was announced as `[Category]`.
  */
 describe('an operation that declares its return type', () => {
-  const declaredOp = (output: any) => withCustomOps(crudOps('Post', Post), {
+  const declaredOp = (output: any) => withCustomOps(crudOps(Post), {
     digest: {
       kind: 'query',
       output,
@@ -735,7 +683,7 @@ describe('the operation in words', () => {
     // The sentence reached this projection already — `handler.operations` is core's
     // Map<string, OperationContract>. It was dropped here, so an explorer showed every
     // field undocumented while the sentence sat one property away.
-    const ops = crudOps('Post', Post);
+    const ops = crudOps(Post);
     ops.set('list', { ...ops.get('list'), description: 'Every post, newest first.' });
 
     const builder = new SchemaBuilder({});
@@ -786,7 +734,7 @@ describe('a root field per address, a type per schema returned', () => {
     const app = fakeApp(
       [{ name: 'post', entityClass: Post }],
       { articleHandler: { list: vi.fn(async () => []) } },
-      [{ address: 'article', operations: pickOps(crudOps('Post', Post), ['list']) }],
+      [{ address: 'article', operations: pickOps(crudOps(Post), ['list']) }],
     );
 
     registerAll(builder, app);
@@ -820,8 +768,8 @@ describe('a root field per address, a type per schema returned', () => {
 
 describe('GraphQL answersAt', () => {
   it('names the root field the schema registers, under the root its kind decides', () => {
-    const operations = withCustomOps(crudOps('Post', Post), {
-      publish: { kind: 'command', output: Post, signature: { name: 'publish', params: [{ name: 'id', type: { raw: 'string', name: 'string' } }], returnType: { raw: 'Post', name: 'Post' } } },
+    const operations = withCustomOps(crudOps(Post), {
+      publish: { kind: 'command', ...contractOf('publish', { params: { id: 'string' }, output: Post }) },
       search: { kind: 'query', output: Post, signature: { name: 'search', params: [], returnType: { raw: 'Post', name: 'Post' } } },
     });
     operations.set('search', { ...operations.get('search'), protocols: { graphql: 'findPosts' } });

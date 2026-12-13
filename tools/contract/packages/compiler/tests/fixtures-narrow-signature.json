@@ -302,7 +302,6 @@
           "billing/default/Invoice.doubleCents": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Doubler un montant — écrit avec `Cents`.",
             "exposure": {
               "adapters": [],
@@ -349,7 +348,6 @@
           "billing/default/Invoice.doublePlain": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Doubler un montant — écrit avec `number`.",
             "exposure": {
               "adapters": [],

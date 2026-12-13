@@ -1,3 +1,5 @@
+import { subjectKeyOf, subjectsOf } from '../../wire/SubjectKey.js';
+
 /**
  * Where a value is read; a link in front of it changes what a source gave.
  * Ex: `implements Partial<Env<Meili>>`.
@@ -10,4 +12,6 @@ export abstract class Env<T> {
 }
 
 /** `Env<Meili>`, keyed as written — the key no class name can take. */
-export const envKeyOf = (entityClassName: string): string => `Env<${entityClassName}>`;
+export const envKeyOf = (entityClassName: string): string => subjectKeyOf('Env', entityClassName);
+
+export const isEnvKey = (key: string): boolean => subjectsOf(key, 'Env') !== undefined;

@@ -1,6 +1,7 @@
 /** The operations of a handler: its public methods, inherited ones included, each copied from its signature. */
 import { Markers, RouteAddress, type ErrorCode } from '@fougere/core';
 import { addressOf, type OperationsMap } from '@fougere/core/descriptor';
+import { ANONYMOUS_SCHEMA_NAME } from '@fougere/schema';
 import { bodiesOf, contractOf, isTypeNode, type DeclaredOperation, type DeclaredOutput, type DeclaredParam } from '@fougere/core/node';
 import type ts from '@typescript/typescript6';
 import { record } from './run.js';
@@ -43,6 +44,7 @@ export async function readOperations(
     const errors = refused.get(`${handlerName}.${method.name}`);
     const stated = explicitInputs.has(new RouteAddress({ address: addressOf(handlerName), operation: method.name }).toString());
     const operation = await read(method, reader, checker);
+    sayUnchecked(operation.params, `${handlerName}.${method.name}`, filePath);
     refuseUnions(method, operation, reader, { filePath, subject: `${handlerName}.${method.name}`, stated });
     const settled = { ...operation, params: settledBody(operation.params, `${handlerName}.${method.name}`, { filePath, collected, stated }), ...(errors?.length ? { errors } : {}) };
     const contract = contractOf(method.name, settled, collected);
@@ -104,6 +106,22 @@ function refuseUnions(
   });
 }
 
+/** An object holding something JSON cannot carry reaches the handler as it was sent. */
+function sayUnchecked(params: DeclaredOperation['params'], subject: string, filePath: string): void {
+  for (const [name, declared] of Object.entries(params)) {
+    const type = typeOf(declared);
+    if (typeof type !== 'object' || type === null || !('raw' in type) || !(type as { raw: string }).raw.includes('{')) continue;
+    record({
+      severity: 'warning',
+      code: 'input-unchecked',
+      filePath,
+      subject,
+      message: `${subject} takes ${name}: ${(type as { raw: string }).raw}, and something in it is no JSON, so nothing checks what it is sent. `
+        + 'Leave that out of the request, or take an entity.',
+    });
+  }
+}
+
 const typeOf = (declared: DeclaredParam | undefined): unknown =>
   (typeof declared === 'object' && 'type' in declared ? declared.type : declared);
 
@@ -161,7 +179,7 @@ function settledBody(
       filePath,
       subject,
       message: `Fougere cannot tell which parameter of ${subject} is its input: `
-        + `${[...bodies].map(([name, schema]) => `${name}: ${schema.name}`).join('; ')}. `
+        + `${[...bodies].map(([name, schema]) => (schema.name === ANONYMOUS_SCHEMA_NAME ? name : `${name}: ${schema.name}`)).join('; ')}. `
         + `Declare it in frond.config.ts: operations: { '${new RouteAddress({ address: addressOf(handler), operation: method })}': { input } }.`,
     });
   }

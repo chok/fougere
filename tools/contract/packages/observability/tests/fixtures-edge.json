@@ -250,7 +250,6 @@
           "catalog/default/Stock.onHand": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "How many are on the shelf.",
             "exposure": {
               "adapters": [],
@@ -278,7 +277,6 @@
           "shop/default/Cart.servable": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Whether the shelf can serve this cart.",
             "exposure": {
               "adapters": [],

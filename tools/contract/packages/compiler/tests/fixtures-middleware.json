@@ -598,7 +598,6 @@
           "mail/default/Digest.count": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Reached to prove a frond-scoped middleware next facade does NOT run here.",
             "exposure": {
               "adapters": [],
@@ -626,7 +625,6 @@
           "shop/default/Note.create": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -677,7 +675,6 @@
           "shop/default/Note.delete": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -727,7 +724,6 @@
           "shop/default/Note.findById": {
             "cardinality": "maybe",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -777,7 +773,6 @@
           "shop/default/Note.list": {
             "cardinality": "page",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -821,7 +816,6 @@
           "shop/default/Note.update": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

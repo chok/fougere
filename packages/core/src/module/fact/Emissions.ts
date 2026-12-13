@@ -1,6 +1,5 @@
-import { applyCreate, dotted, lowerFirst, upperFirst, type SchemaView } from '@fougere/schema';
-import { addressOf, facadeKeyOf } from '../../wire/Facade.js';
-import { subjectsOf } from '../../wire/SubjectKey.js';
+import { applyCreate, dotted, lowerFirst, type SchemaView } from '@fougere/schema';
+import { addressOf, facadeKeyOf, handlerOfFacade } from '../../wire/Facade.js';
 import type { Container } from '@fougere/container';
 import { validationErrorsOf } from '../../wire/FougereError.js';
 import { awaitKeysIn, emitKeyOf, factOfAwaitKey, factsAnnouncedBy, factsAwaitedBy } from '../../wire/Emit.js';
@@ -110,7 +109,7 @@ export class Emissions {
           filePath: this.fileOf.get(links[0]!.facade) ?? '',
           subject: fact,
           message: `${links.map(namedOf).join(' and ')} ${links.length === 2 ? 'both' : 'all'} change ${fact}, in no set order. Give the order in `
-            + `frond.config.ts of the frond that owns ${fact}: pipes: { ${fact}: [${links.map((one) => `'${subjectsOf(one.facade, 'Facade')![0]}'`).join(', ')}] }. `
+            + `frond.config.ts of the frond that owns ${fact}: pipes: { ${fact}: [${links.map((one) => `'${handlerOfFacade(one.facade)}'`).join(', ')}] }. `
             + 'Or, if only one of them changes it, make the others take Fact<…> instead.',
         });
         continue;

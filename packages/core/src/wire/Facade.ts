@@ -20,14 +20,19 @@ export function facadeKeyOf(entityName: string, surface?: string): string {
  * Ex: `PostHandler` → `post`.
  */
 export function addressOf(name: string): string {
-  const handler = subjectsOf(name, 'Facade')?.[0] ?? name;
+  const handler = handlerOfFacade(name) ?? name;
 
   return lowerFirst(handler.endsWith(HANDLER) ? handler.slice(0, -HANDLER.length) : handler);
 }
 
 /** A default facade's key — `Facade<PostHandler>`, never `admin:Facade<PostHandler>` nor `Storage<Post>`. */
 export function isFacadeKey(key: string): boolean {
-  return subjectsOf(key, 'Facade') !== undefined;
+  return handlerOfFacade(key) !== undefined;
+}
+
+/** The handler behind a facade's key — `PostHandler` of `Facade<PostHandler>`. */
+export function handlerOfFacade(key: string): string | undefined {
+  return subjectsOf(key, 'Facade')?.[0];
 }
 
 const HANDLER = 'Handler';

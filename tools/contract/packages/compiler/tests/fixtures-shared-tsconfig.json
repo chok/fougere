@@ -248,7 +248,6 @@
           "blog/default/Post.list": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -275,7 +274,6 @@
           "digest/default/Digest.listLatest": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

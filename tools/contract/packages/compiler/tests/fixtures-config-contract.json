@@ -393,7 +393,6 @@
         "operations": {
           "shop/default/Note.archive": {
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -441,7 +440,6 @@
           "shop/default/Note.retitle": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

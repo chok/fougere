@@ -376,6 +376,28 @@ importers:
         specifier: ^4.21.0
         version: 4.21.0
 
+  demos/cache-per-entity:
+    dependencies:
+      '@fougere/compiler':
+        specifier: workspace:*
+        version: link:../../packages/compiler
+      '@fougere/container':
+        specifier: workspace:*
+        version: link:../../packages/container
+      '@fougere/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@fougere/defaults':
+        specifier: workspace:*
+        version: link:../../packages/defaults
+      '@fougere/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+    devDependencies:
+      tsx:
+        specifier: ^4.0.0
+        version: 4.21.0
+
   demos/cloudflare-d1:
     dependencies:
       '@fougere/adapter-rest':
@@ -775,6 +797,34 @@ importers:
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
+
+  demos/input-in-place:
+    dependencies:
+      '@fougere/adapter-graphql':
+        specifier: workspace:*
+        version: link:../../packages/adapter/graphql
+      '@fougere/adapter-rest':
+        specifier: workspace:*
+        version: link:../../packages/adapter/rest
+      '@fougere/app':
+        specifier: workspace:*
+        version: link:../../packages/app/shared
+      '@fougere/compiler':
+        specifier: workspace:*
+        version: link:../../packages/compiler
+      '@fougere/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@fougere/defaults':
+        specifier: workspace:*
+        version: link:../../packages/defaults
+      '@fougere/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+    devDependencies:
+      tsx:
+        specifier: ^4.0.0
+        version: 4.21.0
 
   demos/log-destinations:
     dependencies:
@@ -9730,6 +9780,7 @@ packages:
   marked-terminal@7.3.0:
     resolution: {integrity: sha512-t4rBvPsHc57uE/2nJOLmMbZCQ4tgAccAED3ngXQqW6g+TxA488JzJ+FK3lQkzBQOI1mRV/r/Kq+1ZlJ4D0owQw==}
     engines: {node: '>=16.0.0'}
+    deprecated: Contains a bug, please upgrade to 7.3.1
     peerDependencies:
       marked: '>=1 <16'
 

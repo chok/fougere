@@ -1,7 +1,7 @@
-import { createAppRunner } from '@fougere/core';
 import type { Change } from '@fougere/schema';
 import type { App } from '@fougere/core';
 import type { ui as createUi } from '../../src/ui.js';
+import { ask } from '../../src/ask.js';
 import type { FreezeInspection } from '../../fronds/analysis/handlers/FreezeHandler.js';
 import pc from 'picocolors';
 import { machineWanted, printMachine } from '../../src/machine.js';
@@ -20,7 +20,7 @@ export default class FreezeCommand {
     }
 
     const freeze = (input: Record<string, unknown>) =>
-      createAppRunner(this.app)({ address: 'freeze', op: 'execute' }, { params: {}, query: {}, input, state: {} }) as Promise<FreezeInspection>;
+      ask<FreezeInspection>(this.app, 'freeze', input);
 
     const seen = await freeze(raw);
 

@@ -281,7 +281,6 @@
           "cart/default/Cart.checkout": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "What is on the shelf, and what it costs.",
             "exposure": {
               "adapters": [],
@@ -318,7 +317,6 @@
           "catalog/default/Product.list": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "description": "Everything on the shelf.",
             "exposure": {
               "adapters": [],
@@ -354,7 +352,6 @@
           "pricing/default/Price.total": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "What the shelf is worth, in cents.",
             "exposure": {
               "adapters": [],
@@ -763,7 +760,6 @@
           "catalog/default/Product.list": {
             "cardinality": "many",
             "collectors": [],
-            "contexts": [],
             "description": "Everything on the shelf.",
             "exposure": {
               "adapters": [],
@@ -799,7 +795,6 @@
           "pricing/default/Price.total": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "What the shelf is worth, in cents.",
             "exposure": {
               "adapters": [],

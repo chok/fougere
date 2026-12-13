@@ -207,7 +207,6 @@
           "shipping/default/Shipment.quote": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "What shipping this basket would cost.",
             "exposure": {
               "adapters": [],
@@ -235,7 +234,6 @@
           "shipping/default/Shipment.track": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Where a parcel is.",
             "exposure": {
               "adapters": [],

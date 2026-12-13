@@ -1,6 +1,6 @@
-import { createAppRunner } from '@fougere/core';
 import type { App } from '@fougere/core';
 import type { ui as createUi } from '../../src/ui.js';
+import { ask } from '../../src/ask.js';
 import type { MigrationPlan } from '../../fronds/analysis/handlers/MigrateHandler.js';
 import pc from 'picocolors';
 import { machineWanted, printMachine } from '../../src/machine.js';
@@ -12,11 +12,7 @@ export default class MigrateCommand {
   constructor(private app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
-    const { json: _printed, ...input } = raw;
-    const result = (await createAppRunner(this.app)(
-      { address: 'migrate', op: 'execute' },
-      { params: {}, query: {}, input, state: {} },
-    )) as MigrationPlan;
+    const result = await ask<MigrationPlan>(this.app, 'migrate', raw);
 
     if (result.refusals.length > 0) process.exitCode = 1;
     if (machineWanted(raw)) return printMachine(result);

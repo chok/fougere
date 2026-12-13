@@ -343,7 +343,6 @@
           "calendar/default/Event.passthrough": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -394,7 +393,6 @@
           "calendar/default/Event.schedule": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "exposure": {
               "adapters": [],
               "surfaces": [

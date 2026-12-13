@@ -158,9 +158,6 @@ function resolveOperation(resolving: Resolving, name: string, rawContract: Opera
     binding: contract.binding,
     parameters,
     collectors: collectorsOf(parameters, collectorsByType, frond),
-    contexts: parameters
-      .filter((parameter) => parameter.binding.source.kind === 'value' && parameter.binding.source.type === 'InvocationContext')
-      .map((parameter) => parameter.name),
     frond: frond.name,
     placement: remote ? 'remote' : 'local',
     ...(remote ? { remote } : {}),

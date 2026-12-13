@@ -51,7 +51,7 @@ const PRIMITIVES: Record<string, (t: any, required: boolean) => any> = {
   boolean: (t, r) => t.arg.boolean({ required: r }),
 };
 
-const SKIP_TYPES = new Set(['InvocationContext']);
+const ARGUMENT_OF = { query: 'pagination', param: 'primitive', input: 'input' } as const;
 
 interface ArgsResult {
   argsDef: (t: any) => Record<string, any>;
@@ -65,53 +65,13 @@ function buildArgsFromSignature(
   opName: string,
   entityName: string,
 ): ArgsResult {
-  const paramPlan: {
-    name: string;
-    kind: 'primitive' | 'input' | 'skip' | 'pagination';
-    typeName: string;
-    optional: boolean;
-    nullable: boolean;
-  }[] = [];
-  const bindings = new Map((meta.binding ?? []).map((binding) => [binding.name, binding]));
+  const typeOf = new Map(sig.params.map((param) => [param.name, param.type]));
+  const paramPlan = (meta.binding ?? []).flatMap(({ name, source, optional }) => {
+    const kind = source.kind in ARGUMENT_OF ? ARGUMENT_OF[source.kind as keyof typeof ARGUMENT_OF] : undefined;
+    const type = typeOf.get(name);
 
-  for (const param of sig.params) {
-    const typeName = param.type.name;
-    const binding = bindings.get(param.name);
-
-    if (binding) {
-      switch (binding.source.kind) {
-        case 'query':
-          paramPlan.push({ name: param.name, kind: 'pagination', typeName, optional: binding.optional, nullable: param.type.nullable === true });
-          continue;
-        case 'param':
-          paramPlan.push({ name: param.name, kind: 'primitive', typeName, optional: binding.optional, nullable: param.type.nullable === true });
-          continue;
-        case 'input':
-          paramPlan.push({ name: param.name, kind: 'input', typeName, optional: binding.optional, nullable: param.type.nullable === true });
-          continue;
-        default:
-          paramPlan.push({ name: param.name, kind: 'skip', typeName, optional: true, nullable: param.type.nullable === true });
-          continue;
-      }
-    }
-
-    if (SKIP_TYPES.has(typeName)) {
-      paramPlan.push({ name: param.name, kind: 'skip', typeName, optional: true, nullable: param.type.nullable === true });
-      continue;
-    }
-
-    if (typeName === 'ListOptions') {
-      paramPlan.push({ name: param.name, kind: 'pagination', typeName, optional: true, nullable: param.type.nullable === true });
-      continue;
-    }
-
-    if (typeName in PRIMITIVES) {
-      paramPlan.push({ name: param.name, kind: 'primitive', typeName, optional: param.optional ?? false, nullable: param.type.nullable === true });
-      continue;
-    }
-
-    paramPlan.push({ name: param.name, kind: 'input', typeName, optional: param.optional ?? false, nullable: param.type.nullable === true });
-  }
+    return kind && type ? [{ name, kind, typeName: type.name, optional, nullable: type.nullable === true }] : [];
+  });
 
   let inputRef: any;
   const inputParam = paramPlan.find((p) => p.kind === 'input');
@@ -201,7 +161,7 @@ function resolveOutputType(
   if (scalar) return { type: rt.array ? [scalar] : scalar, isList: false, nullable };
   if (rt?.name === 'void') return { type: 'Boolean', isList: false, nullable: true };
 
-  if (meta?.cardinality === 'page' || rt?.name === 'Page' || rt?.name === 'ListResult') {
+  if (meta?.cardinality === 'page') {
     return { type: 'list-wrapper', isList: true, nullable: false };
   }
 

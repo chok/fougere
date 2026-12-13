@@ -312,7 +312,6 @@
           "accounting/default/Refresh.syncAndFail": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Pull the rates, record the pull, and fail after both.",
             "exposure": {
               "adapters": [],
@@ -340,7 +339,6 @@
           "banking/default/Transfer.move": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Move an amount, and write the line that says so.",
             "exposure": {
               "adapters": [],
@@ -400,7 +398,6 @@
           "banking/default/Transfer.moveAndFail": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "The same three writes, and the network dying after the last one.",
             "exposure": {
               "adapters": [],
@@ -460,7 +457,6 @@
           "banking/default/Transfer.transferOverdrawn": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "The validator refusing the LAST write — `balance` may not go below zero.",
             "exposure": {
               "adapters": [],

@@ -504,7 +504,6 @@
           "billing/default/Checkout.pay": {
             "cardinality": "one",
             "collectors": [],
-            "contexts": [],
             "description": "Charge the cart.",
             "exposure": {
               "adapters": [],
@@ -532,7 +531,6 @@
           "billing/default/Invoice.record": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Record one invoice.",
             "exposure": {
               "adapters": [],
@@ -578,7 +576,6 @@
           "catalog/default/Product.add": {
             "cardinality": "none",
             "collectors": [],
-            "contexts": [],
             "description": "Put one product on the shelf.",
             "exposure": {
               "adapters": [],
