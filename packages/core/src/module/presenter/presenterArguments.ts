@@ -1,5 +1,5 @@
 import type { BindingPlan } from '../../wire/binding.js';
-import { computeBindingPlan } from '../../bindingPlan.js';
+import { bindingOf, type Collected } from '../../frond/DeclaredOperation.js';
 import type { InvocationContext } from '../../wire/InvocationContext.js';
 import type { PresenterEntry } from '../../descriptor/PresenterEntry.js';
 import type { ArgumentResolver } from '../../dispatch/ArgumentResolver.js';
@@ -8,12 +8,11 @@ import type { PresenterArgs } from './PresenterArgs.js';
 /** Where each computed field's extra arguments come from. */
 export function presenterPlans(
   meta: PresenterEntry,
-  collectorTypes: ReadonlySet<string>,
+  collected: Collected,
 ): Map<string, BindingPlan> {
   const plans = new Map<string, BindingPlan>();
   for (const field of meta.fieldMeta) {
-    if (!field.params?.length) continue;
-    plans.set(field.name, computeBindingPlan(field.params, collectorTypes));
+    if (field.params && Object.keys(field.params).length > 0) plans.set(field.name, bindingOf(field.params, collected));
   }
 
   return plans;

@@ -54,13 +54,6 @@
       },
       {
         "answers": [
-          "collector"
-        ],
-        "by": "name",
-        "point": "binding source"
-      },
-      {
-        "answers": [
           "Create",
           "Update",
           "Primary",
@@ -86,6 +79,13 @@
         "answers": [],
         "by": "name",
         "point": "state keeper"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
       },
       {
         "answers": [
@@ -211,22 +211,17 @@
               {
                 "list": false,
                 "name": "canEdit",
-                "params": [
-                  {
-                    "name": "user",
+                "params": {
+                  "user": {
                     "optional": true,
-                    "type": {
-                      "name": "User",
-                      "raw": "User"
-                    }
+                    "type": "[function User]"
                   }
-                ],
+                },
                 "returnType": "boolean"
               },
               {
                 "list": true,
                 "name": "tags",
-                "params": [],
                 "returnType": "string"
               }
             ],

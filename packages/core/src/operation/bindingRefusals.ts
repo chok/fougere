@@ -72,48 +72,15 @@ export function validateProvenance(
   frond: FrondDescriptor,
   handler: HandlerEntry,
   name: string,
-  contract: OperationContract & { binding: BindingPlan },
   parameters: EffectiveParameter[],
   localCollectors: Map<string, CollectorEntry[]>,
   diagnostics: Diagnostic[],
   conventions: Conventions,
 ): boolean {
   let valid = true;
-  const explicitBinding = handler.operations.get(name)?.binding !== undefined
-    || OperationOverrides.of(frond).get(handler.address, name)?.binding !== undefined;
   const ambiguousInput = diagnostics.some((diagnostic) =>
     diagnostic.code === 'input-contract-ambiguous'
     && diagnostic.subject === `${handler.ctor.name}.${name}`);
-  const fromInput = parameters.filter((parameter) => parameter.binding.source.kind === 'input');
-  const inferredBody = new Set<EffectiveParameter>();
-
-  if (!explicitBinding && !ambiguousInput && contract.input) {
-    if (fromInput.length === 1) {
-      inferredBody.add(fromInput[0]!);
-    } else if (fromInput.length > 1) {
-      const matches = fromInput.filter((parameter) =>
-        schemaMatches(contract.input!, contract.signature?.params[parameter.position]?.type));
-      if (matches.length > 1) {
-        diagnostics.push({
-          severity: 'blocking',
-          code: 'parameter-binding-ambiguous',
-          filePath: handler.filePath,
-          frond: frond.name,
-          subject: `${handler.ctor.name}.${name}`,
-          message: `Several parameters of ${handler.ctor.name}.${name} could take the request body: `
-            + `${matches.map((parameter) => `${parameter.name}: ${parameter.type ?? 'unknown'}`).join('; ')}. `
-            + 'Give it a binding that says which.',
-        });
-
-        return false;
-      }
-      if (matches.length === 1) inferredBody.add(matches[0]!);
-    }
-  }
-
-  for (const parameter of fromInput) {
-    if (structural(contract.signature?.params[parameter.position]?.type)) inferredBody.add(parameter);
-  }
 
   for (const parameter of parameters) {
     const source = parameter.binding.source;
@@ -132,18 +99,7 @@ export function validateProvenance(
       }
       continue;
     }
-    if (source.kind !== 'input' || explicitBinding || ambiguousInput) continue;
-
-    const typeName = lowerFirst(contract.signature?.params[parameter.position]?.type.name ?? '');
-    const inOtherFronds = fronds.flatMap((candidate) => candidate === frond
-      ? []
-      : candidate.collectors.filter((collector) => collector.typeName === typeName));
-    if (inOtherFronds.length > 0) {
-      continue;
-    }
-
-    const recognized = explicitBinding || inferredBody.has(parameter);
-    if (recognized) continue;
+    if (source.kind !== 'unknown' || ambiguousInput) continue;
     valid = false;
     diagnostics.push({
       severity: 'blocking',
@@ -159,13 +115,19 @@ export function validateProvenance(
   return valid;
 }
 
-function structural(type: TypeRef | undefined): boolean {
-  return type !== undefined && type.raw.includes('{');
+/** The body `frond.config.ts` states, given to the parameter it names — the only one nothing fills, or the one of its type. */
+export function withBody(contract: OperationContract, input: SchemaView): OperationContract {
+  const typeOf = (name: string) => contract.signature?.params.find((param) => param.name === name)?.type;
+  const unfilled = (contract.binding ?? []).filter(({ source }) => source.kind === 'unknown');
+  const taking = unfilled.length === 1 ? unfilled[0] : unfilled.find(({ name }) => schemaMatches(input, typeOf(name)));
+
+  return {
+    ...contract,
+    input,
+    ...(taking ? { binding: contract.binding!.map((entry) => (entry === taking ? { ...entry, source: { kind: 'input' as const } } : entry)) } : {}),
+  };
 }
 
 function schemaMatches(schema: SchemaView, type: TypeRef | undefined): boolean {
-  const names = new Set([schema.name, schema.derivation?.sourceName].filter(Boolean));
-  if (type?.name && names.has(type.name)) return true;
-
-  return type?.generics?.some((generic) => generic.name && names.has(generic.name)) ?? false;
+  return type !== undefined && [schema.name, schema.derivation?.sourceName].includes(type.name);
 }

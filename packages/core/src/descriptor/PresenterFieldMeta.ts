@@ -1,4 +1,4 @@
-import type { Param } from '../wire/Param.js';
+import type { DeclaredParams } from '../wire/DeclaredType.js';
 
 /** Return type metadata for a presenter computed field. */
 export interface PresenterFieldMeta {
@@ -10,5 +10,5 @@ export interface PresenterFieldMeta {
   /** Whether the return is nullable. */
   nullable?: boolean;
   /** The declared parameters AFTER the rows. */
-  params?: Param[];
+  params?: DeclaredParams;
 }

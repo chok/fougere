@@ -148,13 +148,13 @@ export async function toPresenterEntry(filePath: string): Promise<PresenterEntry
     fieldMeta = computed.map(({ meta }) => meta);
 
     for (const { rows, meta: { name } } of computed) {
-      if (rows?.type.array === true) continue;
+      if (rows && Array.isArray(rows.type)) continue;
       record({
         severity: 'blocking',
         code: 'presenter-field-not-page',
         filePath,
         subject: `${(ctor as { name?: string }).name ?? 'Presenter'}.${name}`,
-        message: `${name}(${rows ? `${rows.name}: ${rows.type.raw}` : ''}) is a computed `
+        message: `${name}(${rows ? `${rows.name}: ${rows.raw}` : ''}) is a computed `
           + `field: it receives all the rows of a page and returns one value per row. Declare `
           + `${name}(${rows?.name ?? 'rows'}: ${(target as { name?: string }).name ?? 'Entity'}[]) `
           + `and return an array of the same length.`,

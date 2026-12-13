@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
 import { type Aliases } from './Aliases.js';
-import { operationsOf, schemaRef, type Live } from './Live.js';
+import { operationsOf, paramsText, schemaRef, type Live } from './Live.js';
 import { originOf } from './valueNamed.js';
 
 function specifierOf(filePath: string, frond: FrondDescriptor, outFile: string | undefined): string {
@@ -150,10 +150,15 @@ function subject(alias: string, deps: string[], ...extra: string[]): string {
 
 const extendsOf = (entry: { extends?: string }): string => (entry.extends ? `extends: ${JSON.stringify(entry.extends)}` : '');
 
-function fieldMetaOf(presenter: PresenterEntry): string {
-  const typed = presenter.fieldMeta.filter((meta) => Object.keys(meta).length > 1);
+function fieldMetaOf(presenter: PresenterEntry, imports: Aliases): string {
+  const typed = presenter.fieldMeta.filter((meta) => Object.keys(meta).length > 1).map(({ params = {}, ...meta }) => {
+    const members = Object.entries(meta).filter(([, value]) => value !== undefined).map(([member, value]) => `${member}: ${JSON.stringify(value)}`);
+    const asked = Object.keys(params).length > 0 ? [`params: ${paramsText(params, presenter.filePath, imports)}`] : [];
 
-  return typed.length ? `fieldMeta: ${JSON.stringify(typed)}` : '';
+    return `{ ${[...members, ...asked].join(', ')} }`;
+  });
+
+  return typed.length ? `fieldMeta: [${typed.join(', ')}]` : '';
 }
 
 function frondOf(frond: FrondDescriptor, imports: Imports): string {
@@ -178,7 +183,7 @@ function frondOf(frond: FrondDescriptor, imports: Imports): string {
     )))}`);
   }
   if (frond.presenters.length) {
-    members.push(`presenters: ${list(frond.presenters.map((p) => subject(imports.default(p.filePath, frond), p.deps, builtOnOf(p, 'presents', imports), fieldMetaOf(p))))}`);
+    members.push(`presenters: ${list(frond.presenters.map((p) => subject(imports.default(p.filePath, frond), p.deps, builtOnOf(p, 'presents', imports), fieldMetaOf(p, imports))))}`);
   }
   if (frond.collectors.length) {
     members.push(`collectors: ${list(frond.collectors.map((c) => subject(

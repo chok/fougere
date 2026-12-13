@@ -54,13 +54,6 @@
       },
       {
         "answers": [
-          "collector"
-        ],
-        "by": "name",
-        "point": "binding source"
-      },
-      {
-        "answers": [
           "Create",
           "Update",
           "Primary",
@@ -86,6 +79,13 @@
         "answers": [],
         "by": "name",
         "point": "state keeper"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
       },
       {
         "answers": [
@@ -192,13 +192,11 @@
               {
                 "list": false,
                 "name": "label",
-                "params": [],
                 "returnType": "string"
               },
               {
                 "list": false,
                 "name": "shouted",
-                "params": [],
                 "returnType": "string"
               }
             ],

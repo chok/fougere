@@ -97,9 +97,10 @@ describe('as an installed app written in JavaScript — the scan reads the packa
     const { app } = await boot(root);
     const ops = app.fronds[0].handlers[0].operations;
     expect([...ops.keys()].sort()).toEqual(['create', 'delete', 'findById', 'list', 'update']);
-    expect(ops.get('findById')!.signature!.params).toEqual([{
+    expect(ops.get('findById')!.binding).toEqual([{
       name: 'id',
-      type: { raw: 'Primary<Note>', name: 'string', field: { entity: 'Note', name: 'id' }, identifies: 'Note' },
+      source: { kind: 'param', name: 'id', field: { entity: 'Note', name: 'id' }, identifies: 'Note' },
+      optional: false,
     }]);
     expect(Object.keys(app.resolve('Facade<NoteHandler>') as object).sort())
       .toEqual(['create', 'delete', 'findById', 'list', 'update']);

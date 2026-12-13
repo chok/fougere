@@ -54,13 +54,6 @@
       },
       {
         "answers": [
-          "collector"
-        ],
-        "by": "name",
-        "point": "binding source"
-      },
-      {
-        "answers": [
           "Create",
           "Update",
           "Primary",
@@ -86,6 +79,13 @@
         "answers": [],
         "by": "name",
         "point": "state keeper"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
       },
       {
         "answers": [
@@ -485,13 +485,6 @@
       },
       {
         "answers": [
-          "collector"
-        ],
-        "by": "name",
-        "point": "binding source"
-      },
-      {
-        "answers": [
           "Create",
           "Update",
           "Primary",
@@ -517,6 +510,13 @@
         "answers": [],
         "by": "name",
         "point": "state keeper"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
       },
       {
         "answers": [

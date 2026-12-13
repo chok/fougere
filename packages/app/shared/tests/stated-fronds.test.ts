@@ -73,8 +73,7 @@ describe('a host that states what it hosts', () => {
   });
 
   it('keys a collector the way a binding looks one up', async () => {
-    // The boot asks for the key `computeBindingPlan` derives from a parameter's type,
-    // and that key is lowerFirst. Stated as `User`, the set held `User` while every
+    // A parameter looks its collector up by the type's name, and that key is lowerFirst. Stated as `User`, the set held `User` while every
     // lookup asked for `user`: a handler taking one fell through to the request input,
     // and the boot refused a contract it had everything to resolve.
     class CurrentUser extends Collect<User> {
@@ -90,15 +89,7 @@ describe('a host that states what it hosts', () => {
         collectors: [{ ctor: CurrentUser, collects: User }],
         handlers: [{
           ctor: Reader,
-          operations: {
-            mine: {
-              cardinality: 'many',
-              signature: {
-                name: 'mine',
-                params: [{ name: 'user', type: { raw: 'User', name: 'User' }, optional: true }],
-              },
-            },
-          },
+          operations: { mine: { params: { user: { type: User, optional: true } }, output: [User] } },
         }],
       })],
     });

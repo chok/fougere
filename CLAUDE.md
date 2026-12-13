@@ -118,7 +118,7 @@ packages/
     src/project/         what a project is read from: `fronds.ts`, the aliases, the module keys
     src/identity/        who calls: the envelope a process signs, its keys, the verified call
     src/*.ts             the four entry points, what every family reads (`diagnostic`, `BootRefusal`,
-                         `Ctor`…), and `bindingPlan`, read by `wire/Emit.ts`
+                         `Ctor`…)
   http/                @fougere/http          the words every HTTP door speaks — HttpMethod, ResponseResult,
                                                 HttpCarrier. No router: an app mounts on an engine with `answer`
   observability/       @fougere/observability optional: a span per op, the four signals, OTLP. Core holds none of it
@@ -329,7 +329,8 @@ writes those same values: **the compiler copies a type and never says what it me
 `compiler/src/scan/`). It reads the SYNTAX, takes the value of the type's own name where its declaration sits
 (`valueNamed`), substitutes the generics of a base, unfolds an alias, and lets TypeScript write the type a method
 leaves out; it names no type but TypeScript's own (`Promise`, `Array`, `Partial`, `Pick`, `Omit`). A type no value
-stands for is kept as text, `{ raw: '…' }`, which the boot's refusal quotes. What a
+stands for is kept as text, `{ raw: '…' }`, which the boot's refusal quotes. `bindingOf` (`core/src/frond/DeclaredOperation.ts`)
+reads where each parameter gets its value with the type in hand, and nothing recognizes it by name after. What a
 constructor asks for (`Repository`, `Emit`, `Facade`) is not a marker yet. Pinned by `core/tests/markers.test.ts`,
 and by `pnpm contract:prove`.
 

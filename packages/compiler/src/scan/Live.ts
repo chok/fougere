@@ -1,5 +1,5 @@
 import { type OperationContract } from '@fougere/core/descriptor';
-import { isTypeNode, type DeclaredOperation, type DeclaredParam, type DeclaredType } from '@fougere/core/node';
+import { isTypeNode, type DeclaredOperation, type DeclaredParam, type DeclaredParams, type DeclaredType } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView } from '@fougere/schema';
 import type { Aliases } from './Aliases.js';
 import { operationOf } from './operations.js';
@@ -61,15 +61,21 @@ function derivationOf(schema: SchemaView, imports: Aliases): string | undefined 
 /** One operation, as an author writes it: `publish: { params: { id: Primary(Post) }, output: Post }`. */
 function operationText(name: string, operation: DeclaredOperation, declaredIn: string, imports: Aliases): string {
   const typed = (declared: DeclaredParam): string => paramText(declared, declaredIn, imports);
-  const params = Object.entries(operation.params).map(([param, declared]) => `${param}: ${typed(declared)}`);
   const parts = [
-    `params: ${params.length > 0 ? `{ ${params.join(', ')} }` : '{}'}`,
+    `params: ${paramsText(operation.params, declaredIn, imports)}`,
     ...(operation.output === undefined ? [] : [`output: ${typed(operation.output)}`]),
     ...(operation.errors ? [`errors: [${operation.errors.map((code) => `ErrorCode.${code}`).join(', ')}]`] : []),
     ...(operation.description ? [`description: ${lit(operation.description)}`] : []),
   ];
 
   return `${name}: { ${parts.join(', ')} }`;
+}
+
+/** The parameters of a method, by name: `{ id: Primary(_0), state: State }`. */
+export function paramsText(params: DeclaredParams, declaredIn: string, imports: Aliases): string {
+  const written = Object.entries(params).map(([name, declared]) => `${name}: ${paramText(declared, declaredIn, imports)}`);
+
+  return written.length > 0 ? `{ ${written.join(', ')} }` : '{}';
 }
 
 function paramText(declared: DeclaredParam, declaredIn: string, imports: Aliases): string {

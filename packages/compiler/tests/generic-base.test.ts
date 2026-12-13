@@ -4,7 +4,6 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { computeBindingPlan } from '@fougere/core/descriptor';
 import { scanProject } from '../src/scan/scanner.js';
 
 const project = join(import.meta.dirname, 'fixtures-generic-base');
@@ -25,7 +24,7 @@ describe('a handler that extends a generic class', () => {
 
   it('designates a row through Primary, by the field that is the primary', async () => {
     const { handler } = await book();
-    const [id] = computeBindingPlan(handler.operations.get('find')!.signature!.params, new Set());
+    const [id] = handler.operations.get('find')!.binding!;
 
     expect(id?.source).toEqual({ kind: 'param', name: 'id', field: { entity: 'Book', name: 'code' }, identifies: 'Book' });
   });
@@ -40,7 +39,7 @@ describe('a handler that extends a generic class', () => {
 
   it('reads ListOptions off the query string', async () => {
     const { handler } = await book();
-    const [options] = computeBindingPlan(handler.operations.get('list')!.signature!.params, new Set());
+    const [options] = handler.operations.get('list')!.binding!;
 
     expect(options?.source).toEqual({ kind: 'query' });
   });
@@ -53,7 +52,7 @@ describe('a handler that extends a generic class', () => {
     expect(card.deps).toEqual(['Repository<Book>']);
     expect(card.outputOverride).toBe(BookCard);
 
-    const [id] = computeBindingPlan(card.operations.get('find')!.signature!.params, new Set());
+    const [id] = card.operations.get('find')!.binding!;
     expect(id?.source).toEqual({ kind: 'param', name: 'id', field: { entity: 'Book', name: 'code' }, identifies: 'Book' });
   });
 });

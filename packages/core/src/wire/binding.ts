@@ -9,6 +9,8 @@ export type BindingSource =
   /** `field` is where the value's rules are declared; `identifies` names the entity whose row it designates. */
   | { kind: 'param'; name: string; coerce?: 'number' | 'boolean'; field?: { entity: string; name: string }; identifies?: string }
   | { kind: 'input' }
+  /** Nothing fills it: the boot refuses the operation, quoting the type as it is written. */
+  | { kind: 'unknown' }
   /** The whole query bag, for an op whose argument IS the options (list). */
   | { kind: 'query' }
   /** What the marker of this type gives, no request carrying it: `State`, `InvocationContext`. */

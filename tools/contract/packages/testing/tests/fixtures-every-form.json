@@ -56,13 +56,6 @@
       },
       {
         "answers": [
-          "collector"
-        ],
-        "by": "name",
-        "point": "binding source"
-      },
-      {
-        "answers": [
           "Create",
           "Update",
           "Primary",
@@ -90,6 +83,13 @@
         ],
         "by": "name",
         "point": "state keeper"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
       },
       {
         "answers": [
@@ -646,34 +646,27 @@
               {
                 "list": false,
                 "name": "length",
-                "params": [],
                 "returnType": "number"
               },
               {
                 "list": false,
                 "name": "long",
-                "params": [],
                 "returnType": "boolean"
               },
               {
                 "list": false,
                 "name": "author",
-                "params": [],
                 "returnType": "string"
               },
               {
                 "list": false,
                 "name": "mine",
-                "params": [
-                  {
-                    "name": "reader",
+                "params": {
+                  "reader": {
                     "optional": true,
-                    "type": {
-                      "name": "Reader",
-                      "raw": "Reader"
-                    }
+                    "type": "[function Reader]"
                   }
-                ],
+                },
                 "returnType": "string"
               }
             ],

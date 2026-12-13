@@ -2,6 +2,7 @@
  * `operations:` names an op the way every other place does — `post.tally`. A bare `tally` used to
  * reach every handler of the frond that had one.
  */
+import { contractOf } from '../src/frond/DeclaredOperation.js';
 import { describe, expect, it } from 'vitest';
 import { Format } from '@fougere/schema';
 import { Protocols, Verbs, resolveEffectiveOperations, type FrondDescriptor, type HandlerEntry } from '../src/index.js';
@@ -98,10 +99,7 @@ describe('a declared binding', () => {
   class InviteHandler { async inviteUser() { return 0; } }
   const invite = {
     ...handlerOf(InviteHandler, 'invite'),
-    operations: new Map([['inviteUser', { signature: { name: 'inviteUser', params: [
-      { name: 'user', type: { raw: 'User', name: 'User' } },
-      { name: 'role', type: { raw: 'string', name: 'string' } },
-    ] } }]]),
+    operations: new Map([['inviteUser', contractOf('inviteUser', { params: { user: { raw: 'User' }, role: 'string' } })]]),
   } as HandlerEntry;
   const declaring = (binding: unknown): FrondDescriptor =>
     ({ ...blog({ 'invite.inviteUser': { binding } as never }), handlers: [invite] });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { contractOf } from '../src/frond/DeclaredOperation.js';
 import { createContainer } from '@fougere/container';
 import { Format, entity, primary, text } from '@fougere/schema';
 import {
@@ -127,37 +128,17 @@ describe('deterministic operation resolution', () => {
     findAndArchive() {}
   }
 
-  const signature = (
-    name: string,
-    params: { name: string; raw: string; typeName: string }[] = [],
-  ): OperationContract => ({
-    signature: {
-      name,
-      params: params.map((parameter) => ({
-        name: parameter.name,
-        type: { raw: parameter.raw, name: parameter.typeName },
-        optional: false,
-      })),
-    },
-  });
-
   const handler: HandlerEntry = {
     name: 'Facade<PostHandler>',
     address: 'post',
     ctor: PostHandler,
     operations: new Map([
       ['publish', {
-        ...signature('publish', [
-          { name: 'input', raw: 'Post', typeName: 'Post' },
-          { name: 'id', raw: 'string', typeName: 'string' },
-        ]),
-        input: Post,
-        output: Post,
-        cardinality: 'one',
+        ...contractOf('publish', { params: { input: Post, id: 'string' }, output: Post }),
       }],
-      ['execute', signature('execute', [{ name: 'token', raw: 'OpaqueToken', typeName: 'OpaqueToken' }])],
-      ['computeReport', signature('computeReport')],
-      ['findAndArchive', signature('findAndArchive')],
+      ['execute', contractOf('execute', { params: { token: { raw: 'OpaqueToken' } } })],
+      ['computeReport', contractOf('computeReport', { params: {} })],
+      ['findAndArchive', contractOf('findAndArchive', { params: {} })],
     ]),
     deps: [],
     filePath: '/app/fronds/blog/handlers/PostHandler.ts',

@@ -1,6 +1,5 @@
 import { lowerFirst, upperFirst } from '@fougere/schema';
 import { subjectKeyOf, subjectsOf } from './SubjectKey.js';
-import { computeBindingPlan } from '../bindingPlan.js';
 import type { OperationContract } from './OperationContract.js';
 import type { OperationsMap } from './OperationsMap.js';
 
@@ -52,10 +51,7 @@ export function factsAwaitedBy(handlers: readonly { deps: readonly string[] }[])
 /** What a set of handlers listens to, read off their binding plans. */
 export function factsListenedTo(handlers: readonly { operations: OperationsMap }[]): string[] {
   const taken = (contract: OperationContract): string[] => {
-    const plan = contract.binding
-      ?? (contract.signature ? computeBindingPlan(contract.signature.params, NO_COLLECTOR) : []);
-
-    return plan.flatMap((bound) =>
+    return (contract.binding ?? []).flatMap((bound) =>
       bound.source.kind === 'fact' || bound.source.kind === 'pipe' ? [bound.source.factName] : []);
   };
 
@@ -66,8 +62,6 @@ export function factsListenedTo(handlers: readonly { operations: OperationsMap }
 export function listens(op: { binding?: readonly { source: { kind: string } }[] }): boolean {
   return (op.binding ?? []).some(({ source }) => source.kind === 'fact' || source.kind === 'pipe');
 }
-
-const NO_COLLECTOR = new Set<string>();
 
 function factsIn(
   handlers: readonly { deps: readonly string[] }[],

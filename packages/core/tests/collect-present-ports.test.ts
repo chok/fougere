@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, json, primary, text } from '@fougere/schema';
 import { Collect, createApp, createLocalRunner, frond, Invocation, Present, type InvocationContext } from '../src/index.js';
-import { op, typed } from './contract.js';
+import { op } from './contract.js';
 import WhoHandler from './fixtures-collector-split/fronds/blog/handlers/PostHandler.js';
 import BlogPost from './fixtures-collector-split/fronds/blog/entities/Post.js';
 import User from './fixtures-collector-split/fronds/identity/entities/User.js';
@@ -25,7 +25,7 @@ class CachedUser implements Partial<Collect<User>> {
 }
 
 const session = { name: 'session', state: { user: json(User) } };
-const asking = op({ params: [typed('user', 'User', { optional: true })], cardinality: 'none' });
+const asking = op({ params: { user: { type: User, optional: true } }, cardinality: 'none' });
 
 const blogWith = (providers: object[], collectors: object[] = [{ ctor: CurrentUserCollector, collects: User }]) => [frond('blog', {
   entities: [BlogPost, User],

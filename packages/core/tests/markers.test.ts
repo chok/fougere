@@ -9,7 +9,6 @@ import {
   createApp, createAppRunner, Fact, frond, InvocationContext, Invocation, ListOptions, Markers, Page, Pipe, State, type DeclaredOperation,
 } from '../src/index.js';
 import { contractOf } from '../src/frond/DeclaredOperation.js';
-import { computeBindingPlan } from '../src/bindingPlan.js';
 import { memory } from './memory.js';
 
 class Post extends entity({ id: primary(), title: text({ min: 1 }) }) {}
@@ -18,7 +17,7 @@ class PostCard extends Post.pick('id', 'title') {}
 const boundBy = (type: DeclaredOperation['params'][string]) => {
   const contract = contractOf('op', { params: { it: type } });
 
-  return { source: computeBindingPlan(contract.signature!.params, new Set(['post']))[0]!.source, input: contract.input };
+  return { source: contract.binding![0]!.source, input: contract.input };
 };
 
 describe('a type written as a value', () => {

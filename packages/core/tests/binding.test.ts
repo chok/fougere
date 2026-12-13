@@ -1,17 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import type { BindingPlan } from '../src/wire/binding.js';
-import { computeBindingPlan } from '../src/bindingPlan.js';
+import { bindingOf } from '../src/frond/DeclaredOperation.js';
+import { InvocationContext, ListOptions, type DeclaredParams } from '../src/index.js';
 import { ArgumentResolver } from '../src/dispatch/ArgumentResolver.js';
 import { createContainer } from '@fougere/container';
 import { collectorKeyOf } from '../src/prefab/collector.js';
 import type { CollectorResolver } from '../src/module/collector/CollectorResolver.js';
-import { lowerFirst } from '@fougere/schema';
-import type { Param } from '../src/wire/Param.js';
-import type { InvocationContext } from '../src/wire/InvocationContext.js';
-
-function param(name: string, typeName: string, optional = false): Param {
-  return { name, type: { raw: typeName, name: typeName }, optional };
-}
+import { Create, entity, primary, text } from '@fougere/schema';
 
 function ctx(overrides: Partial<InvocationContext> = {}): InvocationContext {
   return { params: {}, query: {}, input: undefined, state: {}, ...overrides };
@@ -28,83 +23,49 @@ function scopeWith(collectors: Record<string, CollectorResolver>) {
 const resolve = (plan: BindingPlan, invocation: InvocationContext, collectors: Record<string, CollectorResolver> = {}) =>
   new ArgumentResolver(scopeWith(collectors)).resolve(plan, invocation);
 
-describe('computeBindingPlan', () => {
-  const noCollectors = new Set<string>();
+describe('bindingOf', () => {
+  class Post extends entity({ id: primary(), title: text() }) {}
+  class AuthorUser extends entity({ id: primary(), name: text() }) {}
+  const boundBy = (params: DeclaredParams, collected: string[] = []) =>
+    bindingOf(params, new Set(collected)).map(({ source }) => source);
 
-  it('findById(id: string) → [param "id"]', () => {
-    const plan = computeBindingPlan([param('id', 'string')], noCollectors);
-    expect(plan).toEqual([
-      { name: 'id', source: { kind: 'param', name: 'id', coerce: undefined }, optional: false },
+  it('reads a primitive off the URL, by name', () => {
+    expect(bindingOf({ id: 'string' })).toEqual([{ name: 'id', source: { kind: 'param', name: 'id' }, optional: false }]);
+    expect(boundBy({ limit: 'number', on: 'boolean' })).toEqual([
+      { kind: 'param', name: 'limit', coerce: 'number' }, { kind: 'param', name: 'on', coerce: 'boolean' },
     ]);
   });
 
-  it('create(data: CreatePost) → [input]', () => {
-    const plan = computeBindingPlan([param('data', 'CreatePost')], noCollectors);
-    expect(plan).toEqual([
-      { name: 'data', source: { kind: 'input' }, optional: false },
-    ]);
+  it('takes an entity as the body, beside what designates a row', () => {
+    expect(boundBy({ id: 'string', data: Post })).toEqual([{ kind: 'param', name: 'id' }, { kind: 'input' }]);
   });
 
-  it('update(id: string, data: UpdatePost) → [param "id", input]', () => {
-    const plan = computeBindingPlan(
-      [param('id', 'string'), param('data', 'UpdatePost')],
-      noCollectors,
-    );
-    expect(plan).toHaveLength(2);
-    expect(plan[0].source).toEqual({ kind: 'param', name: 'id', coerce: undefined });
-    expect(plan[1].source).toEqual({ kind: 'input' });
+  it('keeps an optional parameter optional', () => {
+    expect(bindingOf({ options: { type: ListOptions, optional: true } })).toEqual([{ name: 'options', source: { kind: 'query' }, optional: true }]);
   });
 
-  it('list(options?: ListOptions) → [query] optional', () => {
-    const plan = computeBindingPlan([param('options', 'ListOptions', true)], noCollectors);
-    expect(plan[0].optional).toBe(true);
-    expect(plan[0].source).toEqual({ kind: 'query' });
+  it('takes a collected entity from its collector, and not from the body', () => {
+    expect(boundBy({ data: Post, author: AuthorUser }, ['authorUser'])).toEqual([{ kind: 'input' }, { kind: 'collector', typeName: 'authorUser' }]);
   });
 
-  it('searchByTitle(query: string, limit: number) → [param, param coerce number]', () => {
-    const plan = computeBindingPlan(
-      [param('query', 'string'), param('limit', 'number')],
-      noCollectors,
-    );
-    expect(plan[0].source).toEqual({ kind: 'param', name: 'query', coerce: undefined });
-    expect(plan[1].source).toEqual({ kind: 'param', name: 'limit', coerce: 'number' });
+  it('takes a collected class that is no entity the same way', () => {
+    expect(boundBy({ ability: { raw: 'Ability' } }, ['ability'])).toEqual([{ kind: 'collector', typeName: 'ability' }]);
   });
 
-  it('create(data: CreatePost, author: User) with UserCollector → [input, collector]', () => {
-    const collectors = new Set(['user']);
-    const plan = computeBindingPlan(
-      [param('data', 'CreatePost'), param('author', 'User')],
-      collectors,
-    );
-    expect(plan[0].source).toEqual({ kind: 'input' });
-    expect(plan[1].source).toEqual({ kind: 'collector', typeName: 'user' });
+  it('never takes what a request sends from a collector', () => {
+    expect(boundBy({ input: Create(AuthorUser) }, ['authorUser'])).toEqual([{ kind: 'input' }]);
   });
 
-  // The set is keyed by `lowerFirst`, the way the scan spells it. Looking a
-  // parameter up with `toLowerCase()` agreed on one word and diverged on two, so
-  // `AuthorUser` fell through to branch 4 and the parameter took the request input.
-  it('draft(author: AuthorUser) with AuthorUserCollector → [collector], not [input]', () => {
-    const collectors = new Set([lowerFirst('AuthorUser')]);
-    const plan = computeBindingPlan([param('author', 'AuthorUser')], collectors);
-    expect(plan[0].source).toEqual({ kind: 'collector', typeName: 'authorUser' });
+  it('says it knows nothing of a type no value stands for, unless it is an object written in place', () => {
+    expect(boundBy({ token: { raw: 'OpaqueToken' }, at: { raw: '{ x: number }' } })).toEqual([{ kind: 'unknown' }, { kind: 'input' }]);
   });
 
-  // A collector's target is a NAME, so a class with no fields answers like any other.
-  // The plan cannot tell them apart, which is the whole point: `Ability` is built from
-  // state at every call and never read from a row.
-  it('read(ability: Ability) with AbilityCollector → [collector], no entity involved', () => {
-    const plan = computeBindingPlan([param('ability', 'Ability')], new Set(['ability']));
-    expect(plan[0].source).toEqual({ kind: 'collector', typeName: 'ability' });
+  it('reads a list of primitives, and knows no request carrying a list of entities', () => {
+    expect(boundBy({ ids: ['string'], posts: [Post] })).toEqual([{ kind: 'param', name: 'ids' }, { kind: 'unknown' }]);
   });
 
-  it('handler(ctx: InvocationContext) → [value]', () => {
-    const plan = computeBindingPlan([param('ctx', 'InvocationContext')], noCollectors);
-    expect(plan[0].source).toEqual({ kind: 'value', type: 'InvocationContext' });
-  });
-
-  it('toggle(active: boolean) → [param coerce boolean]', () => {
-    const plan = computeBindingPlan([param('active', 'boolean')], noCollectors);
-    expect(plan[0].source).toEqual({ kind: 'param', name: 'active', coerce: 'boolean' });
+  it('hands the call itself to whoever asks for it', () => {
+    expect(boundBy({ context: InvocationContext })).toEqual([{ kind: 'value', type: 'InvocationContext' }]);
   });
 });
 

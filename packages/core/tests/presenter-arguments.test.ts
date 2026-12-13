@@ -6,14 +6,10 @@ import type { PresenterEntry } from '../src/descriptor/PresenterEntry.js';
 
 const meta = {
   fieldMeta: [
-    { name: 'label', params: [] },
+    { name: 'label', params: {} },
     {
       name: 'viewerLabel',
-      params: [{
-        name: 'prefix',
-        optional: false,
-        type: { raw: 'string', name: 'string' },
-      }],
+      params: { prefix: 'string' },
     },
   ],
 } as PresenterEntry;

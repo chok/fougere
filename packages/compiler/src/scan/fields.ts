@@ -1,6 +1,6 @@
 /** The computed fields of a presenter, each a method handed the page and answering one value per row. */
-import type { Param, PresenterFieldMeta } from '@fougere/core/descriptor';
-import { contractOf } from '@fougere/core/node';
+import type { PresenterFieldMeta } from '@fougere/core/descriptor';
+import { contractOf, type DeclaredParam } from '@fougere/core/node';
 import type ts from '@typescript/typescript6';
 import { checkedSourceOf, findDefaultClass, getTS, loadTS, projectOf } from './TypeProgram.js';
 import { TypeReader, UNBOUND } from './TypeReader.js';
@@ -8,7 +8,7 @@ import { TypeReader, UNBOUND } from './TypeReader.js';
 export interface ComputedField {
   meta: PresenterFieldMeta;
   /** Its first parameter, which the page fills. */
-  rows: Param | undefined;
+  rows: { name: string; type: DeclaredParam; raw: string } | undefined;
 }
 
 export async function readFields(filePath: string): Promise<ComputedField[]> {
@@ -26,18 +26,15 @@ export async function readFields(filePath: string): Promise<ComputedField[]> {
     const { depth, each } = perRow(method.type ?? (signature && reader.nodeOf(signature.getReturnType())), reader);
     const output = await reader.answer(each, UNBOUND);
     const params = await Promise.all(method.parameters.map(async (param) => [param.name.getText(), await reader.param(param, UNBOUND)] as const));
-    const [rows, ...others] = contractOf(name, { params: Object.fromEntries(params), input: NO_BODY }).signature!.params;
+    const [rows, ...others] = params;
     const answered = contractOf(name, { params: {}, output }).signature!.returnType;
 
     return {
-      rows,
-      meta: { name, returnType: answered?.name, list: depth > 1, ...(answered?.nullable ? { nullable: true } : {}), params: others },
+      rows: rows && { name: rows[0], type: rows[1], raw: method.parameters[0]!.type?.getText() ?? 'unknown' },
+      meta: { name, returnType: answered?.name, list: depth > 1, ...(answered?.nullable ? { nullable: true } : {}), ...(others.length > 0 ? { params: Object.fromEntries(others) } : {}) },
     };
   }));
 }
-
-/** A field takes no body: which of its parameters could be one is not asked. */
-const NO_BODY = {} as never;
 
 /** What a field answers for one row, and how many lists deep it sits. */
 function perRow(node: ts.TypeNode | undefined, reader: TypeReader, depth = 0): { depth: number; each: ts.TypeNode | undefined } {

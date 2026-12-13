@@ -4,7 +4,6 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { computeBindingPlan } from '@fougere/core/descriptor';
 import { scanProject } from '../src/scan/scanner.js';
 
 const project = join(import.meta.dirname, 'fixtures-identifies');
@@ -13,7 +12,7 @@ async function bindingOf(op: string) {
   const { fronds } = await scanProject(project);
   const handler = fronds[0].handlers.find((one) => one.address === 'post')!;
 
-  return computeBindingPlan(handler.operations.get(op)!.signature!.params, new Set());
+  return handler.operations.get(op)!.binding!;
 }
 
 describe('a parameter typed by a field of an entity', () => {
@@ -50,7 +49,7 @@ describe('a plain parameter of an entity\'s own handler', () => {
   it('designates nothing in a handler no entity is named after', async () => {
     const { fronds } = await scanProject(project);
     const handler = fronds[0].handlers.find((one) => one.address === 'feed')!;
-    const [binding] = computeBindingPlan(handler.operations.get('read')!.signature!.params, new Set());
+    const [binding] = handler.operations.get('read')!.binding!;
 
     expect(binding?.source).toEqual({ kind: 'param', name: 'id' });
   });

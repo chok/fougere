@@ -4,33 +4,8 @@ import type { ErrorCode } from '../wire/ErrorCode.js';
 import type { OperationContract } from '../wire/OperationContract.js';
 import type { Param } from '../wire/Param.js';
 import type { TypeRef } from '../wire/TypeRef.js';
-
-type Primitive = 'string' | 'number' | 'boolean';
-
-/**
- * A type no value stands for, kept as it is written: a refusal quotes it.
- * Ex: `{ raw: '{ carrier: string }' }`.
- */
-export interface RawType {
-  raw: string;
-  /** The first thing in it that is not data: its path and its type. */
-  notData?: string;
-}
-
-/**
- * What a parameter is: a schema, a field of an entity, a primitive or a list of them, or a type core has a marker for.
- * Ex: `Post`, `[Post, 'title']`, `'string'`, `Create(Post)`, `State`.
- */
-export type DeclaredType = SchemaView | readonly [SchemaView, string] | readonly [SchemaView | Primitive | RawType] | Primitive | TypeNode | RawType;
-
-/** A parameter, required unless it says otherwise. */
-export type DeclaredParam = DeclaredType | { type: DeclaredType; optional?: true; nullable?: true };
-
-/**
- * What an operation answers: one, several, or a type core has a marker for — `optional` when there may be none.
- * Ex: `Post`, `[Post]`, `Page(Post)`, `{ type: Post, optional: true }`, `'boolean'`.
- */
-export type DeclaredOutput = Exclude<DeclaredParam, readonly [SchemaView, string]>;
+import type { BindingPlan, BindingSource } from '../wire/binding.js';
+import type { DeclaredOutput, DeclaredParam, DeclaredParams, DeclaredType, Primitive, RawType } from '../wire/DeclaredType.js';
 
 /**
  * An operation written by hand: what TypeScript erases of its method.
@@ -38,7 +13,7 @@ export type DeclaredOutput = Exclude<DeclaredParam, readonly [SchemaView, string
  */
 export interface DeclaredOperation {
   /** Every parameter, in the order the method takes them. */
-  params: Record<string, DeclaredParam>;
+  params: DeclaredParams;
   /** What the request body is judged against, when several parameters could be it, or none. */
   input?: SchemaView;
   output?: DeclaredOutput;
@@ -68,49 +43,69 @@ function unwrapped(declared: DeclaredParam): Written {
   return wrapped ? declared as Written : { type: declared as DeclaredType };
 }
 
-/** The type as a signature carries it, and the body it states. */
+/** A type read once: how a signature names it, what fills a parameter of it, and the body it states. */
 interface Read {
   type: TypeRef;
+  from: Filling;
   body?: SchemaView;
 }
 
+/** Where a value comes from, before the parameter it fills is named. */
+type Filling = DistributiveOmit<BindingSource, 'name'>;
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
 function readType(type: DeclaredType): Read {
-  if (typeof type === 'string') return { type: { raw: type, name: type } };
+  if (typeof type === 'string') return { type: { raw: type, name: type }, from: fromRequest(type) };
   if (isTypeNode(type)) return readNode(type);
   if (Array.isArray(type)) {
-    if (type.length === 2) return { type: fieldRef(type as unknown as readonly [SchemaView, string]) };
-    const { type: each } = readType(type[0] as DeclaredType);
+    if (type.length === 2) return readField(type as unknown as readonly [SchemaView, string]);
+    const each = readType(type[0] as DeclaredType);
 
-    return { type: { ...each, raw: `${each.raw}[]`, array: true } };
+    return { from: each.from.kind === 'param' ? each.from : { kind: 'unknown' }, type: { ...each.type, raw: `${each.type.raw}[]`, array: true } };
   }
-  if (isRaw(type)) return { type: { raw: type.raw, name: type.raw } };
+  if (isRaw(type)) return { type: { raw: type.raw, name: type.raw }, from: { kind: type.raw.includes('{') ? 'input' : 'unknown' } };
   const schema = type as SchemaView;
 
-  return { type: { raw: schema.name, name: schema.name }, body: schema };
+  return { type: { raw: schema.name, name: schema.name }, from: { kind: 'input' }, body: schema };
 }
 
-function readNode({ of, args }: TypeNode): Read {
-  const raw = args.length > 0 ? `${of}<${args.map((one) => one.name).join(', ')}>` : of;
-  const marker = Markers.resolve(of);
-  const part = marker.listens || marker.value ? undefined : marker.request?.(...args);
-  if (part && 'body' in part) return { type: { raw, name: args[0]?.name ?? of, sent: true }, body: part.body };
-  if (part && 'field' in part) return { type: { ...fieldRef(part.field, part.designates), raw } };
+const fromRequest = (type: Primitive): Filling => ({ kind: 'param', ...(type === 'string' ? {} : { coerce: type }) });
 
-  return { type: { raw, name: of, ...(args.length > 0 ? { generics: args.map(({ name }) => ({ raw: name, name })) } : {}) } };
+function readNode({ of, args }: TypeNode): Read {
+  const marker = Markers.resolve(of);
+  const [argument] = args;
+  const type: TypeRef = {
+    raw: args.length > 0 ? `${of}<${args.map(({ name }) => name).join(', ')}>` : of,
+    name: of,
+  };
+  if (marker.listens) return { type, from: argument ? { kind: marker.answer ? 'pipe' : 'fact', factName: lowerFirst(argument.name) } : { kind: 'unknown' } };
+  if (marker.value) return { type, from: { kind: 'value', type: of } };
+
+  const part = marker.request?.(...args);
+  if (!part) return { type, from: { kind: 'unknown' } };
+  if ('listOptions' in part) return { type, from: { kind: 'query' } };
+  if ('field' in part) return { ...readField(part.field, part.designates), type: { ...type, name: spelled(part.field) } };
+
+  return { type: { ...type, name: argument?.name ?? of, sent: true }, from: { kind: 'input' }, body: part.body };
 }
 
 const SPELLED: Record<string, Primitive> = { number: 'number', integer: 'number', boolean: 'boolean' };
 
-function fieldRef([entity, field]: readonly [SchemaView, string], designates?: true): TypeRef {
-  const declared = entity.getFields()[field];
-  if (!declared) throw new Error(`${entity.name} has no field '${field}', so [${entity.name}, '${field}'] names nothing.`);
-  const shape = declared.shape as { type?: string };
+function spelled([entity, field]: readonly [SchemaView, string]): Primitive {
+  const shape = entity.getFields()[field]?.shape as { type?: string } | undefined;
+
+  return SPELLED[shape?.type ?? ''] ?? 'string';
+}
+
+function readField(written: readonly [SchemaView, string], designates?: true): Read {
+  const [entity, name] = written;
+  if (!entity.getFields()[name]) throw new Error(`${entity.name} has no field '${name}', so [${entity.name}, '${name}'] names nothing.`);
+  const field = { entity: entity.name, name };
+  const identifies = designates || FieldSet.of(entity.getFields()).primary === name ? { identifies: entity.name } : {};
 
   return {
-    raw: `${entity.name}['${field}']`,
-    name: SPELLED[shape.type ?? ''] ?? 'string',
-    field: { entity: entity.name, name: field },
-    ...(designates || FieldSet.of(entity.getFields()).primary === field ? { identifies: entity.name } : {}),
+    type: { raw: `${entity.name}['${name}']`, name: spelled(written) },
+    from: { ...fromRequest(spelled(written)), field, ...identifies } as Filling,
   };
 }
 
@@ -146,20 +141,39 @@ function returnTypeOf(output: DeclaredOutput): TypeRef {
   return { ...readType(type).type, ...(optional ? { undefined: true } : {}), ...(nullable ? { nullable: true } : {}) };
 }
 
-/** The parameters of an operation that could each be its body, by name: one is, several are for the author to settle. */
-export function bodiesOf(params: DeclaredOperation['params'], collected: ReadonlySet<string> = NONE): Map<string, SchemaView> {
-  return new Map(Object.entries(params).flatMap(([name, declared]) => {
-    const { type, body } = readType(unwrapped(declared).type);
-    const filled = !type.sent && collected.has(lowerFirst(type.name));
+/** The types a collector fills, by name: those of a frond, or whatever its scope answers. */
+export interface Collected {
+  has(typeName: string): boolean;
+}
 
-    return body && !filled ? [[name, body] as const] : [];
+const NONE: Collected = new Set<string>();
+
+/** A collector fills a type by its name, an entity or any class — never what a request sends, `Create<User>`. */
+const fills = (collected: Collected, { type, from, body }: Read): boolean =>
+  (body !== undefined || from.kind === 'unknown') && !type.sent && collected.has(lowerFirst(type.name));
+
+/** The parameters of an operation that could each be its body, by name: one is, several are for the author to settle. */
+export function bodiesOf(params: DeclaredParams, collected: Collected = NONE): Map<string, SchemaView> {
+  return new Map(Object.entries(params).flatMap(([name, declared]) => {
+    const read = readType(unwrapped(declared).type);
+
+    return read.body && !fills(collected, read) ? [[name, read.body] as const] : [];
   }));
 }
 
-const NONE: ReadonlySet<string> = new Set();
+/** Where each parameter gets its value, in the order the method takes them. */
+export function bindingOf(params: DeclaredParams, collected: Collected = NONE): BindingPlan {
+  return Object.entries(params).map(([name, declared]) => {
+    const { type, optional } = unwrapped(declared);
+    const read = readType(type);
+    const from = fills(collected, read) ? { kind: 'collector' as const, typeName: lowerFirst(read.type.name) } : read.from;
+
+    return { name, source: from.kind === 'param' ? { ...from, name } : from, optional: optional ?? false };
+  });
+}
 
 /** The contract of an operation, from what is stated of it; `collected` names the types a collector of its frond fills. */
-export function contractOf(name: string, operation: DeclaredOperation, collected: ReadonlySet<string> = NONE): OperationContract {
+export function contractOf(name: string, operation: DeclaredOperation, collected: Collected = NONE): OperationContract {
   const params: Param[] = Object.entries(operation.params).map(([param, declared]) => {
     const { type, optional, nullable } = unwrapped(declared);
 
@@ -183,6 +197,7 @@ export function contractOf(name: string, operation: DeclaredOperation, collected
       ...(typeof raw === 'object' && isRaw(raw) && raw.notData ? { notData: raw.notData } : {}),
       ...(operation.description ? { description: operation.description } : {}),
     },
+    binding: bindingOf(operation.params, collected),
     ...(input ? { input } : {}),
     ...answerOf(output),
     ...(operation.errors ? { errors: operation.errors } : {}),

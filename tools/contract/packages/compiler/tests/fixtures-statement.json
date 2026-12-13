@@ -54,13 +54,6 @@
       },
       {
         "answers": [
-          "collector"
-        ],
-        "by": "name",
-        "point": "binding source"
-      },
-      {
-        "answers": [
           "Create",
           "Update",
           "Primary",
@@ -86,6 +79,13 @@
         "answers": [],
         "by": "name",
         "point": "state keeper"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
       },
       {
         "answers": [
@@ -224,7 +224,6 @@
               {
                 "list": false,
                 "name": "spine",
-                "params": [],
                 "returnType": "string"
               }
             ],

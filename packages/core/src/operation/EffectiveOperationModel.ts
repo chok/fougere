@@ -3,7 +3,6 @@ import { resolveConventions } from '../config/Conventions.js';
 import { bindingDrift, operationsWithoutMethod } from './bindingDrift.js';
 import { reachedBy, servedBy } from '../module/topology/declared.js';
 import type { BindingPlan } from '../wire/binding.js';
-import { computeBindingPlan } from '../bindingPlan.js';
 import { keptEntityOf } from '../descriptor/keptEntity.js';
 import { EFFECTIVE_OPERATION_SEMANTICS } from './EffectiveOperationSemantics.js';
 import type { CollectorEntry } from '../descriptor/CollectorEntry.js';
@@ -23,7 +22,7 @@ import type { EffectiveOperation } from './EffectiveOperation.js';
 import type { EffectiveOperationsMap } from './EffectiveOperationsMap.js';
 import type { EffectiveOperationOptions } from './EffectiveOperationOptions.js';
 import type { Placement } from '../wire/Placement.js';
-import { normalizeBinding, validateProvenance, type BoundContract } from './bindingRefusals.js';
+import { normalizeBinding, validateProvenance, withBody, type BoundContract } from './bindingRefusals.js';
 
 function reachOf(
   deps: readonly string[],
@@ -125,7 +124,7 @@ function resolveOperation(resolving: Resolving, name: string, rawContract: Opera
   if (!implementation) return undefined;
 
   const parameters = parametersOf(contract);
-  if (!validateProvenance(fronds, frond, handler, name, contract, parameters, collectorsByType, diagnostics, options.conventions ?? resolveConventions())) {
+  if (!validateProvenance(fronds, frond, handler, name, parameters, collectorsByType, diagnostics, options.conventions ?? resolveConventions())) {
     return undefined;
   }
 
@@ -318,19 +317,17 @@ function resolveContracts(
   const contracts: OperationsMap = new Map();
 
   for (const [opName, scanned] of handler.operations) {
-    contracts.set(opName, scanned.binding
-      ? collectedInScope(scanned, collectorTypeNames)
-      : { ...scanned, binding: scanned.signature ? computeBindingPlan(scanned.signature.params, collectorTypeNames) : undefined });
+    contracts.set(opName, collectedInScope(scanned, collectorTypeNames));
   }
 
   for (const [opName, override] of overrides) {
     const { input, output, binding, description } = override;
     if (input === undefined && output === undefined && binding === undefined && description === undefined) continue;
+    const known = contracts.get(opName);
     contracts.set(opName, {
-      ...contracts.get(opName),
-      ...(input !== undefined && { input }),
+      ...(input === undefined ? known : withBody(known ?? {}, input)),
       ...(output !== undefined && { output }),
-      ...(binding !== undefined && { binding: mergedBinding(contracts.get(opName)?.binding, binding) }),
+      ...(binding !== undefined && { binding: mergedBinding(known?.binding, binding) }),
       ...(description !== undefined && { description }),
     });
   }
@@ -342,7 +339,7 @@ function collectedInScope(contract: OperationContract, collectorTypeNames: Set<s
   const params = contract.signature?.params ?? [];
   const typeOf = (name: string) => params.find((param) => param.name === name && !param.type.sent)?.type.name ?? '';
   const moved = (contract.binding ?? []).filter((entry) =>
-    entry.source.kind === 'input' && collectorTypeNames.has(lowerFirst(typeOf(entry.name))));
+    (entry.source.kind === 'input' || entry.source.kind === 'unknown') && collectorTypeNames.has(lowerFirst(typeOf(entry.name))));
   if (moved.length === 0) return contract;
 
   const binding = contract.binding!.map((entry) => moved.includes(entry)

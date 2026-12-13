@@ -18,8 +18,7 @@ import { presenterArguments, presenterPlans } from './presenterArguments.js';
 export function presented(presenter: PresenterEntry | undefined, fields: readonly string[], scope: Container): AnswerStep[] {
   if (!presenter) return [];
 
-  const asked = presenter.fieldMeta.flatMap((field) => field.params ?? []).map((param) => lowerFirst(param.type.name));
-  const plans = presenterPlans(presenter, new Set(asked.filter((type) => scope.has(collectorKeyOf(type)))));
+  const plans = presenterPlans(presenter, { has: (type) => scope.has(collectorKeyOf(type)) });
   const present: AnswerStep = async (answered, invocation, args) => {
     const executor = new PresenterExecutor(scope.resolve(presenterKeyOf(presenter.entityName)), fields);
 

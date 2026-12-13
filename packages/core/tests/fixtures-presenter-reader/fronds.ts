@@ -1,5 +1,5 @@
 import { frond, type FrondDescriptor } from '../../src/index.js';
-import { op, typed } from '../contract.js';
+import { op } from '../contract.js';
 import CurrentUserCollector from './fronds/listes/services/CurrentUserCollector.js';
 import List from './fronds/listes/entities/List.js';
 import User from './fronds/listes/entities/User.js';
@@ -19,7 +19,7 @@ export default [{
   presenters: listes.presenters.map((presenter) => ({
     ...presenter,
     fieldMeta: [
-      { name: 'canEdit', returnType: 'boolean', params: [typed('user', 'User', { optional: true })] },
+      { name: 'canEdit', returnType: 'boolean', params: { user: { type: User, optional: true } } },
       { name: 'tags', returnType: 'string', list: true },
     ],
   })),
