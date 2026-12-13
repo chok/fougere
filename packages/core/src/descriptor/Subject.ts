@@ -1,4 +1,5 @@
 import type { Ctor } from '../Ctor.js';
+import type { Extended } from '../prefab/Extended.js';
 
 /** A class the boot builds — what its constructor asks for, and where the scan found it. */
 export interface Subject {
@@ -7,9 +8,6 @@ export interface Subject {
   deps: string[];
   /** Absolute file path (for debugging). */
   filePath: string;
-  /**
-   * The repository it is, its entities named.
-   * Ex: `BookMirror extends Mirror<Book>` → `Repository<Book>`.
-   */
-  extends?: string;
+  /** The generic it is built on, with what it is built on it for. */
+  extends?: Extended;
 }

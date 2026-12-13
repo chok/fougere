@@ -34,7 +34,7 @@ describe('app.extensionPoints()', () => {
       fronds: [frond('blog', {
         entities: [Post],
         providers: [Payment, StripePayment, { ctor: Audit, deps: ['Dispatcher'], implements: ['Dispatcher'] }],
-        presenters: [{ ctor: PostPresenter, presents: Post }],
+        presenters: [{ ctor: PostPresenter, extends: [Present, Post] }],
         handlers: [{ ctor: PostHandler, deps: ['Payment'], operations: { list: op({ cardinality: 'many', output: Post }) } }],
       })],
     });

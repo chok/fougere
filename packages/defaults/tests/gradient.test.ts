@@ -190,8 +190,8 @@ const fronds = ({ together = false, moved = false, strandCollector = false, fram
     return [frond('app', {
       entities: [Author, Article, AuthorJoined],
       handlers: [crud(AuthorHandler, Author), crud(ArticleHandler, Article), census, ...framed, announcer, listener],
-      presenters: [{ ctor: AuthorPresenter, presents: Author }],
-      collectors: [{ ctor: CallerCollector, collects: Caller }],
+      presenters: [{ ctor: AuthorPresenter, extends: [Present, Author] }],
+      collectors: [{ ctor: CallerCollector, extends: [Collect, Caller] }],
       providers: [service, audit],
     })];
   }
@@ -200,17 +200,17 @@ const fronds = ({ together = false, moved = false, strandCollector = false, fram
     frond('people', {
       entities: [Author, AuthorJoined],
       handlers: [crud(AuthorHandler, Author), ...(moved ? [] : [census]), ...framed, announcer],
-      presenters: [{ ctor: AuthorPresenter, presents: Author }],
+      presenters: [{ ctor: AuthorPresenter, extends: [Present, Author] }],
       // A collector lives in the frond that CONSUMES it — one in the wrong frond refuses the
       // boot, which is its own invariant and not something a placement may soften.
-      collectors: [{ ctor: CallerCollector, collects: Caller }],
+      collectors: [{ ctor: CallerCollector, extends: [Collect, Caller] }],
       providers: moved ? [audit] : [service, audit],
     }),
     frond('writing', {
       entities: [Article],
       handlers: [crud(ArticleHandler, Article), ...(moved ? [census] : []), listener],
       // Stranded: `census` moved here and its collector did not follow.
-      collectors: moved && !strandCollector ? [{ ctor: CallerCollector, collects: Caller }] : [],
+      collectors: moved && !strandCollector ? [{ ctor: CallerCollector, extends: [Collect, Caller] }] : [],
       providers: moved ? [service] : [],
     }),
   ];
@@ -489,7 +489,7 @@ const visits = () => frond('visits', {
     deps: [],
     operations: { read: { binding: [{ name: 'member', optional: false, source: { kind: 'collector' as const, typeName: 'member' } }] } },
   }],
-  collectors: [{ ctor: MemberCollector, collects: Member }],
+  collectors: [{ ctor: MemberCollector, extends: [Collect, Member] }],
 });
 
 /** Who fills `user`, and so the one process that declares it. */

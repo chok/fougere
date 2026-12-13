@@ -172,6 +172,10 @@
               "Repository<Note>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Note]"
+            ],
             "operations": [
               "list",
               "findById",
@@ -655,6 +659,10 @@
               "Repository<Note>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Note]"
+            ],
             "operations": [
               "list",
               "findById",

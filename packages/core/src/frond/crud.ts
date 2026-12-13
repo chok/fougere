@@ -2,6 +2,7 @@ import { Create, Primary, Update, type Entity, type SchemaView } from '@fougere/
 import type { OperationContract } from '../wire/OperationContract.js';
 import { ListOptions } from '../storage/ListOptions.js';
 import { ListResult } from '../storage/ListResult.js';
+import { Crud } from '../prefab/Crud.js';
 import type { DeclaredOperation } from './DeclaredOperation.js';
 
 type Stated = { deps?: string[]; operations?: Record<string, OperationContract | DeclaredOperation>; surface?: string };
@@ -15,7 +16,6 @@ type Viewed = SchemaView & { name: string; partial(): SchemaView; derivation?: {
  * Documented: [handlers](https://fougere.dev/docs/concepts/handler).
  */
 export function crud<C>(ctor: C, entity: Viewed, stated: Stated = {}) {
-  const view = entity.derivation && !entity.anchored ? entity : undefined;
   const served: Record<string, DeclaredOperation> = {
     list: { params: { options: { type: ListOptions, optional: true } }, output: ListResult(entity) },
     findById: { params: { id: Primary(entity) }, output: { type: entity, optional: true } },
@@ -26,9 +26,9 @@ export function crud<C>(ctor: C, entity: Viewed, stated: Stated = {}) {
 
   return {
     ...(stated.surface ? { surface: stated.surface } : {}),
-    ...(view ? { view: view as unknown as Entity } : {}),
     ctor,
-    deps: [`Repository<${view?.derivation?.anchor.name ?? entity.name}>`, ...(stated.deps ?? [])],
+    extends: [Crud, entity as unknown as Entity] as const,
+    deps: [`Repository<${entity.name}>`, ...(stated.deps ?? [])],
     operations: { ...served, ...stated.operations } as Record<string, OperationContract | DeclaredOperation>,
   };
 }

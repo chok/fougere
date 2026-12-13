@@ -4,8 +4,6 @@ import type { Subject } from './Subject.js';
 export interface CollectorEntry extends Subject {
   /** Registration key of the TYPE this collector resolves — 'user', 'ability'. */
   typeName: string;
-  /** What its `missing()` refuses; it joins the `errors` of every op that requires the collector. */
-  refuses?: ErrorCode[];
-  /** What its `collect()` refuses — it runs for every op asking for it, so it joins all of their `errors`. */
-  collecting?: ErrorCode[];
+  /** What each of its methods refuses; those of `collect` and `missing` join the `errors` of the ops asking for it. */
+  errors?: Record<string, ErrorCode[]>;
 }

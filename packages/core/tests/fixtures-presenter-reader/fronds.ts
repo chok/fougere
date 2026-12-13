@@ -1,4 +1,4 @@
-import { frond, type FrondDescriptor } from '../../src/index.js';
+import { Collect, Present, frond, type FrondDescriptor } from '../../src/index.js';
 import { op } from '../contract.js';
 import CurrentUserCollector from './fronds/listes/services/CurrentUserCollector.js';
 import List from './fronds/listes/entities/List.js';
@@ -8,8 +8,8 @@ import ListPresenter from './fronds/listes/services/ListPresenter.js';
 
 const listes = frond('listes', {
   entities: [List, User],
-  collectors: [{ ctor: CurrentUserCollector, collects: User }],
-  presenters: [{ ctor: ListPresenter, presents: List }],
+  collectors: [{ ctor: CurrentUserCollector, extends: [Collect, User] }],
+  presenters: [{ ctor: ListPresenter, extends: [Present, List] }],
   handlers: [{ ctor: ListHandler, deps: ['Repository<List>'], operations: { list: op({ output: List, cardinality: 'many' }) } }],
 });
 

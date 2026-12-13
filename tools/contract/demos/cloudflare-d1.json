@@ -173,6 +173,10 @@
               "Repository<Product>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Product]"
+            ],
             "operations": [
               "toggle",
               "list",

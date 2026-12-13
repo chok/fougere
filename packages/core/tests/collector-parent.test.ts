@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { json } from '@fougere/schema';
-import { createApp, createLocalRunner, frond, Invocation } from '../src/index.js';
+import { Collect, createApp, createLocalRunner, frond, Invocation } from '../src/index.js';
 import { op } from './contract.js';
 import PostHandler from './fixtures-collector-split/fronds/blog/handlers/PostHandler.js';
 import Post from './fixtures-collector-split/fronds/blog/entities/Post.js';
@@ -10,7 +10,7 @@ import User from './fixtures-collector-split/fronds/identity/entities/User.js';
 import CurrentUserCollector from './fixtures-collector-split/fronds/identity/services/CurrentUserCollector.js';
 
 const family = [
-  frond('shared', { collectors: [{ ctor: CurrentUserCollector, collects: User }] }),
+  frond('shared', { collectors: [{ ctor: CurrentUserCollector, extends: [Collect, User] }] }),
   frond('blog', {
     entities: [Post, User],
     handlers: [{ ctor: PostHandler, operations: { whoOptional: op({ params: { user: { type: User, optional: true } }, cardinality: 'none' }) } }],

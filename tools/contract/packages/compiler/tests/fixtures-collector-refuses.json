@@ -154,13 +154,15 @@
         "collectors": [
           {
             "class": "VisitorCollector",
-            "collecting": [
-              "FORBIDDEN"
-            ],
             "deps": [],
-            "refuses": [
-              "UNAUTHORIZED"
-            ],
+            "errors": {
+              "collect": [
+                "FORBIDDEN"
+              ],
+              "missing": [
+                "UNAUTHORIZED"
+              ]
+            },
             "typeName": "visitor"
           }
         ],
@@ -168,6 +170,7 @@
           "Collect<Visitor>": [
             "VisitorCollector"
           ],
+          "Collect<Visitor>:collected": [],
           "DeskHandler": [],
           "Dispatcher": [],
           "Dispatcher<DeskHandler>": [],
@@ -202,13 +205,15 @@
         "providers": [
           {
             "class": "LockedVisitor",
-            "collecting": [
-              "CONFLICT",
-              "FORBIDDEN"
-            ],
             "deps": [
               "Collect<Visitor>"
             ],
+            "errors": {
+              "collect": [
+                "CONFLICT",
+                "FORBIDDEN"
+              ]
+            },
             "implements": [
               "Collect<Visitor>"
             ],
@@ -265,7 +270,7 @@
             "collectors": [
               {
                 "className": "VisitorCollector",
-                "filePath": "",
+                "filePath": "fronds/desk/services/VisitorCollector.ts",
                 "frond": "desk",
                 "parameter": "visitor",
                 "typeName": "visitor"
@@ -316,7 +321,7 @@
             "collectors": [
               {
                 "className": "VisitorCollector",
-                "filePath": "",
+                "filePath": "fronds/desk/services/VisitorCollector.ts",
                 "frond": "desk",
                 "parameter": "visitor",
                 "typeName": "visitor"

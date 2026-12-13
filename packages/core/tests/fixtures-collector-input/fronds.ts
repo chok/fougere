@@ -1,5 +1,5 @@
 import { Create } from '@fougere/schema';
-import { frond } from '../../src/index.js';
+import { Collect, frond } from '../../src/index.js';
 import { op } from '../contract.js';
 import CurrentUserCollector from './fronds/blog/services/CurrentUserCollector.js';
 import Post from './fronds/blog/entities/Post.js';
@@ -9,7 +9,7 @@ import PostHandler from './fronds/blog/handlers/PostHandler.js';
 export default [
   frond('blog', {
     entities: [Post, User],
-    collectors: [{ ctor: CurrentUserCollector, collects: User }],
+    collectors: [{ ctor: CurrentUserCollector, extends: [Collect, User] }],
     handlers: [{
       ctor: PostHandler,
       operations: {

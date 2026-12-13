@@ -29,28 +29,6 @@ export async function parseImplements(filePath: string, projectRoot?: string): P
 }
 
 /**
- * The port a class extends with a type argument, as the type is written.
- * Ex: `extends Rest<NoteHandler>` → `Rest<NoteHandler>`.
- */
-export async function parseExtendedPort(filePath: string, projectRoot?: string): Promise<Implemented | undefined> {
-  const typescript = await loadTS();
-  const { source, checker } = checkedSourceOf(filePath, projectRoot);
-  const clause = findDefaultClass(source)?.heritageClauses?.find((one) => one.token === typescript.SyntaxKind.ExtendsKeyword);
-  const base = clause?.types[0];
-  const subject = subjectIn(typescript, base?.typeArguments);
-  if (!base || !subject || !typescript.isIdentifier(base.expression)) return undefined;
-  const symbol = resolved(typescript, checker, base.expression);
-  const seat = SEATS.has(base.expression.text) && symbol?.declarations?.some((one) => CORE.test(one.getSourceFile().fileName));
-  if (seat) return undefined;
-
-  return { name: keyOf(base.expression.text, subject), isClass: isClass(typescript, checker, base.expression), partial: false };
-}
-
-const SEATS = new Set(['Repository', 'Collect', 'Present', 'Mirror']);
-
-const CORE = /[\\/](core[\\/](src|dist)|@fougere[\\/]core)[\\/]/;
-
-/**
  * A port key spelled as the type.
  * Ex: `keyOf('Rest', 'NoteHandler')` → `Rest<NoteHandler>`.
  */

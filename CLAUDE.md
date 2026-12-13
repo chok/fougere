@@ -358,13 +358,17 @@ naming the owner (`aggregate-storage-reached`, `refuseStorageReached`).
 inherits one asking for `Storage<Post>`, which the scan reads off the checker
 (`compiler/src/scan/deps.ts`) and the container hands over like
 any dependency; a class writing its own calls `super(storage)`. What a class ASKS FOR is not what it IS —
-`PostRepository` may name `Storage<User>` too — so its heritage travels beside, `extends:
-'Repository<Post>'`, climbed through `PostHandler extends PostRepository` and `Mirror<T> extends
-Repository<T>` (`compiler/src/scan/Seat.ts`), and `entitiesKeptBy` (`prefab/Repository.ts`) reads it.
-Written by hand, `frond()` needs it only when the constructor asks for several storages, and refuses
-without it. `Storage<E>` is reached only by a class keeping E's rows (`core/src/boot/ownership.ts`),
-which a `Mirror<BookCard>` is too: a repository that fills itself (`prefab/Mirror.ts`). The boot used
-to wrap each repository in a hidden subclass handed the rows under a symbol. A handler, a presenter, a collector
+`PostRepository` may name `Storage<User>` too — so its heritage travels beside, as
+values: `extends: [Repository, Post]` (`prefab/Extended.ts`). The scan writes the HIGHEST generic class a
+class is built on, whoever wrote it — climbed through `PostHandler extends PostRepository` and `Mirror<T>
+extends Repository<T>` (`compiler/src/scan/heritage.ts`) — and names none: `[Crud, Post]`, `[Collect, User]`,
+`[Present, Post]`, `[Rest, PostHandler]` are one reading. `entitiesKeptBy` (`prefab/Repository.ts`) reads it.
+Written by hand, `frond()` needs it for a collector, a presenter, and a repository whose constructor asks for
+several storages, and refuses without it. `Storage<E>` is reached only by a class keeping E's rows (`core/src/boot/ownership.ts`),
+which a `Mirror<BookCard>` is too: a repository that fills itself (`prefab/Mirror.ts`). The type
+a constructor asks for is the key, as written: `RankedStorage<Card>` is not `Storage<Card>`, and refuses
+unless something answers it — a class `RankedStorage<T>` of `services/` does, built once per type asked for
+(`withGenericProviders`, `boot/genericProviders.ts`; pinned by `core/tests/generic-provider.test.ts`). A handler, a presenter, a collector
 and a plain service are pointed at `<E>Repository`, and the aggregate check runs BEFORE the
 allowance, so an entity an aggregate owns refuses even the built-on case, naming the owner.
 The host is outside the rule: `app.storageFor()` and the `storageFactory` it hands in name
@@ -1076,8 +1080,8 @@ the five DIFFERENT — published only, a draft visible to its author — does no
 for its repository and writes the ones it serves (`site/fronds/blog/handlers/PostHandler.ts`). An op
 answering a VIEW (`Page<PostCard>`, a derivation not anchored) closes its output — the façade projects
 onto it, a computed field included (`isView`, `EffectiveOperationModel.ts`); `Crud<PostPublic>` asks
-for `Repository<PostPublic>`, which the scan resolves to the rows of `Post` read through the view
-(`viewOf`, `scan/entries.ts`, written `view:` in `fronds.ts`). A list a storage answered is marked in
+for `Repository<PostPublic>`, which is the rows of `Post` read through the view
+(`anchoredDeps`, `viewIn`, off `extends: [Crud, PostPublic]`). A list a storage answered is marked in
 its type (`ListResult`, an optional brand) and the façade crosses it as a page, so `Answer` reads it as
 one (`wire/Answer.ts`). A `fronds.ts` written by hand states such a handler with `crud(PostHandler,
 Post)` (`core/src/frond/crud.ts`).
@@ -1158,7 +1162,7 @@ request to the method named after its op (`adapter/rest/src/door.ts`) — a meth
 boot (`door-link-unknown-op`). Two are ordered by `ports: { Rest: [...] }`. A key with a subject is spelled
 as the type, `Rest<PostHandler>`: no class name holds a `<`, so none can take it, and the scan reads it the
 same on every side — a constructor asking for it, a class extending or implementing it
-(`compiler/src/scan/Implemented.ts`, `keyOf`; `depKeyOf`). A bare key core answers (`Dispatcher`, `Rest`)
+(`parseImplements`, `extendedBy`, `depsOf`, in `compiler/src/scan/`). A bare key core answers (`Dispatcher`, `Rest`)
 refuses a class of the frond named after it (`port-key-taken`). It runs when a door answers for ONE
 address (`Door.address`, a REST route), so not for a GraphQL document. At a door a refusal IS an answer:
 what a link throws leaves it as the door's answer (`answeringAtDoor`), so a link outside it still
@@ -1220,8 +1224,8 @@ the same way, and a collected one in its collector's words — `missing(ctx)`, w
 one absence from another (`BindingSourceType.missing`, `CollectorResolver.missing`). Without it the
 collector refuses with `Required` too. The handler used to check it: `if (!user) throw UNAUTHORIZED`
 in every op, a `requireUser` helper in the site. Because the check left the handler, the scan reads
-what `missing()` refuses — walked through its helpers like an op — onto `CollectorEntry.refuses`
-(stated by a `frond()` as `{ ctor, refuses }`, written into the emitted `fronds.ts`), and the operation
+what `missing()` refuses — walked through its helpers like an op — onto `CollectorEntry.errors`, by method
+(stated by a `frond()` as `{ ctor, errors: { missing } }`, written into the emitted `fronds.ts`), and the operation
 model folds it into the `errors` of every op requiring that collector (`refusalsWithCollected`), so the
 card and OpenAPI still promise the `401`. An input that arrived `undefined` used to reach the handler
 — `searchByTitle` answered 500, found by the smoke. Pinned by `core/tests/required-parameter.test.ts`

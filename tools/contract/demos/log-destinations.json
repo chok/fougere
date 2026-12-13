@@ -210,6 +210,10 @@
               "Emit<LogLine>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Order]"
+            ],
             "operations": [
               "create",
               "list",

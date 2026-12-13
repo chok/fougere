@@ -25,3 +25,8 @@ export function isCollect(ctor: unknown): boolean {
 export function collectorKeyOf(type: string): string {
   return subjectKeyOf('Collect', upperFirst(type));
 }
+
+/** Container key of what a collector collects, the class its answers are judged by. */
+export function collectedKeyOf(type: string): string {
+  return `${collectorKeyOf(type)}:collected`;
+}

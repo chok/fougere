@@ -144,7 +144,11 @@
       "blog": {
         "collectors": [],
         "container": {
+          "CardHandler": [
+            "Repository<Post>"
+          ],
           "Dispatcher": [],
+          "Dispatcher<CardHandler>": [],
           "Dispatcher<PostHandler>": [],
           "Logger": [],
           "PostHandler": [
@@ -152,6 +156,7 @@
           ],
           "Repository<Post>": [],
           "Rest": [],
+          "Rest<CardHandler>": [],
           "Rest<PostHandler>": [],
           "Storage<Post>": []
         },
@@ -162,12 +167,27 @@
         "fromExtension": false,
         "handlers": [
           {
+            "address": "card",
+            "class": "CardHandler",
+            "deps": [
+              "Repository<Post>"
+            ],
+            "exposed": true,
+            "operations": [
+              "list"
+            ]
+          },
+          {
             "address": "post",
             "class": "PostHandler",
             "deps": [
               "Repository<Post>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Post]"
+            ],
             "operations": [
               "publish",
               "list",
@@ -237,6 +257,52 @@
                 }
               ],
               "facades": [
+                {
+                  "name": "card",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "list",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Post",
+                          "nameOf": {
+                            "id": "id",
+                            "status": null,
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                },
                 {
                   "name": "post",
                   "ops": [
@@ -625,6 +691,40 @@
           "x-fougere-card": "1.0"
         },
         "operations": {
+          "blog/default/Card.list": {
+            "cardinality": "page",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "CardHandler.list",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "blog/default/Post.create": {
             "cardinality": "one",
             "collectors": [],
@@ -997,6 +1097,52 @@
                 }
               ],
               "facades": [
+                {
+                  "name": "card",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "list",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Post",
+                          "nameOf": {
+                            "id": "id",
+                            "status": null,
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                },
                 {
                   "name": "post",
                   "ops": [
@@ -1385,6 +1531,12 @@
           "x-fougere-card": "1.0"
         },
         "routes": [
+          {
+            "cardinality": "page",
+            "creates": false,
+            "operation": "card.list",
+            "route": "GET /api/blog/cards"
+          },
           {
             "cardinality": "one",
             "creates": false,

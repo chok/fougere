@@ -31,7 +31,7 @@ async function scanFrond(frondPath: string, name: string, source: FrondDescripto
   const providers = await Promise.all(plain.map(toProvider));
   const entities = await collect(entitiesDir, toEntityEntry);
   const extensions = await collect(conventions.dirs.extensions, toExtensionEntry);
-  const collectors = (await Promise.all(extending(isCollect).map(toCollectorEntry))).filter((entry) => entry !== null);
+  const collectors = await Promise.all(extending(isCollect).map(toCollectorEntry));
   const collectorTypeNames = new Set(collectors.map((collector) => collector.typeName));
   const frondConfig = await loadFrondConfig(frondPath);
   const explicitInputs = new Set(
@@ -40,18 +40,15 @@ async function scanFrond(frondPath: string, name: string, source: FrondDescripto
       .map(([operation]) => operation),
   );
 
-  const entityByClassName = new Map(
-    entities.map((e) => [(e.entityClass as { name: string }).name, e.entityClass]),
-  );
   const handlers = await collect(handlersDir, (f) =>
-    toHandlerEntry(f, entityByClassName, collectorTypeNames, explicitInputs, projectRoot));
+    toHandlerEntry(f, collectorTypeNames, explicitInputs, projectRoot));
 
   for (const surface of await dirs(join(frondPath, handlersDir))) {
     handlers.push(...await collect(join(handlersDir, surface), (f) =>
-      toHandlerEntry(f, entityByClassName, collectorTypeNames, explicitInputs, projectRoot, surface)));
+      toHandlerEntry(f, collectorTypeNames, explicitInputs, projectRoot, surface)));
   }
 
-  const presenters = (await Promise.all(extending(isPresent).map(toPresenterEntry))).filter((entry) => entry !== null);
+  const presenters = await Promise.all(extending(isPresent).map(toPresenterEntry));
   const seeds = await collect(seedsDir, toSeedEntry);
   const reading = new FrondConfigReading(frondConfig);
   reading.markExposed(entities, handlers);

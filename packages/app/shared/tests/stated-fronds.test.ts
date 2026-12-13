@@ -86,7 +86,7 @@ describe('a host that states what it hosts', () => {
     configureFougere({
       fronds: [frond('blog', {
         entities: [Post, User],
-        collectors: [{ ctor: CurrentUser, collects: User }],
+        collectors: [{ ctor: CurrentUser, extends: [Collect, User] }],
         handlers: [{
           ctor: Reader,
           operations: { mine: { params: { user: { type: User, optional: true } }, output: [User] } },

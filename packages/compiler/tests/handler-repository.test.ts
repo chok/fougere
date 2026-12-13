@@ -27,7 +27,7 @@ const root = join(import.meta.dirname, 'fixtures-handler-repository');
 describe('a handler that extends Crud<Post>', () => {
   it('serves the five it inherits and its own', async () => {
     const { fronds } = await scanProject(root);
-    const handler = fronds[0]!.handlers[0]!;
+    const handler = fronds[0]!.handlers.find((one) => one.address === 'post')!;
 
     expect([...handler.operations.keys()].sort()).toEqual(['create', 'delete', 'findById', 'list', 'publish', 'update']);
   }, 30_000);
@@ -42,5 +42,17 @@ describe('a handler that extends Crud<Post>', () => {
 
     expect(published).toMatchObject({ id: draft.id, status: 'published' });
     expect(listed).toMatchObject({ items: [{ id: draft.id, status: 'published' }] });
+  }, 30_000);
+});
+
+describe('a handler that asks for Repository<PostCard> and extends nothing', () => {
+  it('is given the rows of Post, and answers the card', async () => {
+    await using app = await createApp({ ...(await scannedAppOptions(root)), createContainer, storageFactory });
+    const run = createLocalRunner(app);
+
+    await run({ address: 'post', op: 'create' }, { ...Invocation.empty, input: { title: 'A post' } });
+    const { items } = await run({ address: 'card', op: 'list' }, Invocation.empty) as { items: object[] };
+
+    expect(items).toEqual([{ id: expect.any(String), title: 'A post' }]);
   }, 30_000);
 });

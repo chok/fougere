@@ -25,6 +25,7 @@ import Ledger from './fixtures-aggregate-trap/fronds/bank/entities/Ledger.js';
 import AccountRepository from './fixtures-aggregate-trap/fronds/bank/services/AccountRepository.js';
 import LedgerHandler from './fixtures-aggregate-trap/fronds/bank/handlers/LedgerHandler.js';
 import { repositoryKeyOf } from '../src/prefab/Repository.js';
+import type { Extended } from '../src/prefab/Extended.js';
 import { ownersOf } from '../src/boot/ownership.js';
 import { storageKeyOf } from '../src/storage/Storage.js';
 import type { Storage } from '../src/storage/Storage.js';
@@ -124,13 +125,13 @@ describe('an owned entity has no other facade', () => {
 function bankWith(repository: string[], handler: string[]): FrondDescriptor[] {
   return [frond('bank', {
     entities: [Account, Ledger],
-    providers: [{ ctor: AccountRepository, extends: 'Repository<Account, Ledger>', deps: ['Storage<Account>', 'Storage<Ledger>', ...repository] }],
+    providers: [{ ctor: AccountRepository, extends: [Repository, Account, Ledger], deps: ['Storage<Account>', 'Storage<Ledger>', ...repository] }],
     handlers: [{ ctor: LedgerHandler, deps: handler, operations: { all: op({ output: Ledger, cardinality: 'page' }) } }],
   })];
 }
 
 describe('storage is reached through a repository, never through the port', () => {
-  const reaching = (stated: { extends?: string }) => {
+  const reaching = (stated: { extends?: Extended }) => {
     class AccountQueries extends Repository<Account> {
       constructor(accounts: Storage<Account>, readonly ledgers: Storage<Ledger>) { super(accounts); }
     }
@@ -142,12 +143,12 @@ describe('storage is reached through a repository, never through the port', () =
   };
 
   it('refuses a repository that asks for the storage of an entity it does not keep', async () => {
-    await expect(createApp({ fronds: [reaching({ extends: 'Repository<Account>' })], createContainer, storageFactory }))
+    await expect(createApp({ fronds: [reaching({ extends: [Repository, Account] })], createContainer, storageFactory }))
       .rejects.toThrow(/storage-outside-repository[\s\S]*AccountQueries asks for Storage<Ledger>/);
   });
 
   it('refuses a hand-written repository asking for two storages and not saying which it keeps', () => {
-    expect(() => reaching({})).toThrow(/extends: 'Repository<Account, Ledger>'/);
+    expect(() => reaching({})).toThrow(/extends: \[Repository, Account, Ledger\]/);
   });
 
   it('refuses a facade that names the port, and points at the repository key', async () => {

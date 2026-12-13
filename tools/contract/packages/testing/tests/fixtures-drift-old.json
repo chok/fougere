@@ -173,6 +173,10 @@
               "Emit<PostPublished>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Post]"
+            ],
             "operations": [
               "publish",
               "list",

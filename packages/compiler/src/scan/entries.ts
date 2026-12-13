@@ -1,25 +1,28 @@
-import { addressOf, subjectKeyOf, subjectsOf, getPresenterFields, builtOn, targetOf, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, viewsOf, isExtension, type ExtensionEntry } from '@fougere/core/descriptor';
+import { addressOf, anchoredDeps, subjectKeyOf, getPresenterFields, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type Extended, viewIn, viewsOf, isExtension, type ExtensionEntry } from '@fougere/core/descriptor';
 import type { ErrorCode } from '@fougere/core';
 import { basename } from 'node:path';
 import { ANONYMOUS_SCHEMA_NAME, type SchemaView } from '@fougere/schema';
 import { lowerFirst } from '@fougere/schema';
 import { loadModule, loadOnce, record } from './run.js';
-import { loadClass, loadDefault, seatOf, isEntityClass } from './project.js';
+import { loadClass, loadDefault, isEntityClass } from './project.js';
 import { depsOf } from './deps.js';
 import { readOperations } from './operations.js';
 import { readFields } from './fields.js';
 import { parseRefusals, parseDeclaredAnswers } from './handler-parser.js';
-import { parseAbstract } from './Abstract.js';
-import { parseExtendedPort, parseImplements } from './Implemented.js';
+import { parseAbstract, parseGenerics } from './Abstract.js';
+import { extendedBy } from './heritage.js';
+import { parseImplements } from './Implemented.js';
 
 export async function toProvider(filePath: string): Promise<ProviderEntry> {
   const ctor = await loadClass(filePath);
   const name = ctor.name;
-  const { deps, extended: repository } = await rowsAskedBy(filePath, await depsOf(filePath));
+  const { deps, ...built } = await askedBy(filePath);
 
   const stated = await parseImplements(filePath);
-  const extended = await parseExtendedPort(filePath);
-  const ports = [...stated.filter((one) => one.isClass), ...(extended?.isClass ? [extended] : [])];
+  const ports = [
+    ...stated.filter((one) => one.isClass).map((one) => one.name),
+    ...(built.extends ? [subjectKeyOf(...built.extends.map((one) => one.name) as [string, ...string[]])] : []),
+  ];
 
   for (const { name: port, partial } of stated.filter((one) => one.isClass && !deps.includes(one.name))) {
     record({
@@ -34,20 +37,23 @@ export async function toProvider(filePath: string): Promise<ProviderEntry> {
           + `or take it — constructor(private inner: ${port}) — to stand in front of it.`,
     });
   }
-  const links = ports.filter((one) => deps.includes(one.name)).map((one) => one.name);
+  const links = ports.filter((port) => deps.includes(port));
   const answers = links.some((link) => link.includes('<')) ? Object.fromEntries(await parseDeclaredAnswers(filePath)) : {};
-  const refusing = links.some((link) => link.startsWith('Collect<')) ? await collectorRefusals(filePath, name) : {};
+  const errors = links.length > 0 ? await errorsOf(filePath, name) : {};
+
+  const generics = await parseGenerics(filePath);
 
   return {
     name,
     ctor,
     deps,
-    ...(repository ? { extends: repository } : {}),
+    ...built.extends ? { extends: built.extends } : {},
     filePath,
     ...(await parseAbstract(filePath) ? { abstract: true as const } : {}),
+    ...(generics.length > 0 ? { generics } : {}),
     ...(links.length > 0 ? { implements: links } : {}),
     ...(Object.keys(answers).length > 0 ? { answers } : {}),
-    ...refusing,
+    ...errors,
   };
 }
 
@@ -79,7 +85,6 @@ export async function toEntityEntry(filePath: string): Promise<EntityEntry | nul
 
 export async function toHandlerEntry(
   filePath: string,
-  entityByClassName: Map<string, SchemaView>,
   collectorTypeNames: Set<string>,
   explicitInputs: ReadonlySet<string>,
   projectRoot?: string,
@@ -91,26 +96,19 @@ export async function toHandlerEntry(
     throw new Error(`${filePath}: default export is not a class`);
   const ctor = written;
 
-  const augmented: Record<string, unknown> = { ...mod };
-  for (const [className, entityClass] of entityByClassName) {
-    if (!(className in augmented)) augmented[className] = entityClass;
-  }
-
   const address = addressOf(ctor.name);
   const operations = await readOperations(filePath, ctor.name, collectorTypeNames, explicitInputs, projectRoot);
-  const asked = await depsOf(filePath);
-  const view = asked.map((dep) => viewOf(dep, augmented)).find((one) => one !== undefined);
-  const rows = await rowsAskedBy(filePath, asked.map((dep) => anchoredKeyOf(dep, augmented)), projectRoot);
+  const built = await askedBy(filePath, projectRoot);
+  const view = built.extends && viewIn(built.extends);
 
   return {
     name: lowerFirst(ctor.name),
     address,
     ctor: ctor as ProviderEntry['ctor'],
     operations,
-    deps: rows.deps,
-    ...(rows.extended ? { extends: rows.extended } : {}),
+    ...built,
     filePath,
-    outputOverride: view ?? rows.view,
+    outputOverride: view as unknown as SchemaView | undefined,
     surface,
   };
 }
@@ -132,15 +130,12 @@ export async function toSeedEntry(filePath: string): Promise<SeedEntry | null> {
   return null;
 }
 
-export async function toPresenterEntry(filePath: string): Promise<PresenterEntry | null> {
-  const written = await loadClass(filePath);
-  const [presented] = await seatOf(filePath, undefined, 'Present');
-  const ctor = presented ? builtOn(written, presented) : written;
-  const target = targetOf(ctor);
-  if (!target) return null;
-  const entityName = lowerFirst((target as { name: string }).name);
+export async function toPresenterEntry(filePath: string): Promise<PresenterEntry> {
+  const ctor = await loadClass(filePath);
+  const built = await askedBy(filePath);
+  const target = subjectOf(built, filePath);
+  const entityName = lowerFirst(target.name);
   const fields = getPresenterFields(ctor);
-  const deps = await depsOf(filePath);
 
   let fieldMeta: PresenterEntry['fieldMeta'] = [];
   try {
@@ -156,64 +151,48 @@ export async function toPresenterEntry(filePath: string): Promise<PresenterEntry
         subject: `${(ctor as { name?: string }).name ?? 'Presenter'}.${name}`,
         message: `${name}(${rows ? `${rows.name}: ${rows.raw}` : ''}) is a computed `
           + `field: it receives all the rows of a page and returns one value per row. Declare `
-          + `${name}(${rows?.name ?? 'rows'}: ${(target as { name?: string }).name ?? 'Entity'}[]) `
+          + `${name}(${rows?.name ?? 'rows'}: ${target.name}[]) `
           + `and return an array of the same length.`,
       });
     }
   } catch { /* parse failure — fall back to untyped */ }
 
-  return { entityName, ctor, fields, fieldMeta, views: viewsOf(ctor), deps, filePath };
+  return { entityName, ctor, fields, fieldMeta, views: viewsOf(ctor), ...built, filePath };
 }
 
-export async function toCollectorEntry(filePath: string): Promise<CollectorEntry | null> {
-  const written = await loadClass(filePath);
-  const [collected] = await seatOf(filePath, undefined, 'Collect');
-  const ctor = collected ? builtOn(written, collected) : written;
-  const target = targetOf(ctor);
-  if (!target) return null;
-  const typeName = lowerFirst((target as { name: string }).name);
-  const deps = await depsOf(filePath);
+export async function toCollectorEntry(filePath: string): Promise<CollectorEntry> {
+  const ctor = await loadClass(filePath);
+  const built = await askedBy(filePath);
+  const typeName = lowerFirst(subjectOf(built, filePath).name);
 
-  return { typeName, ctor, deps, filePath, ...await collectorRefusals(filePath, (ctor as { name: string }).name) };
+  return { typeName, ctor, ...built, filePath, ...await errorsOf(filePath, ctor.name) };
 }
 
-async function collectorRefusals(filePath: string, className: string): Promise<Pick<CollectorEntry, 'refuses' | 'collecting'>> {
-  const missing = `${className}.missing`;
-  const collect = `${className}.collect`;
-  const walked = await parseRefusals(filePath, (name) => name === missing || name === collect).catch(() => new Map<string, ErrorCode[]>());
-  const refuses = walked.get(missing);
-  const collecting = walked.get(collect);
+/** What each method of a class refuses, by the method's name. */
+async function errorsOf(filePath: string, className: string): Promise<Pick<CollectorEntry, 'errors'>> {
+  const walked = await parseRefusals(filePath, (name) => name.startsWith(`${className}.`)).catch(() => new Map<string, ErrorCode[]>());
+  const errors = Object.fromEntries([...walked].map(([name, codes]) => [name.slice(className.length + 1), codes] as const).sort());
 
-  return { ...(refuses?.length ? { refuses } : {}), ...(collecting?.length ? { collecting } : {}) };
+  return walked.size > 0 ? { errors } : {};
 }
 
-type Derived = SchemaView & { derivation?: { anchor: { name: string } }; anchored?: boolean };
-
-function viewOf(dep: string, exported: Record<string, unknown>): SchemaView | undefined {
-  const [named, ...more] = subjectsOf(dep, 'Repository') ?? [];
-  const value = named && more.length === 0 ? exported[named] as Derived | undefined : undefined;
-
-  return value?.derivation && !value.anchored ? value : undefined;
+interface Asked {
+  deps: string[];
+  extends?: Extended;
 }
 
-function anchoredKeyOf(dep: string, exported: Record<string, unknown>): string {
-  const view = viewOf(dep, exported) as Derived | undefined;
+/** What the class of a file asks for, and what it is built on. */
+async function askedBy(filePath: string, projectRoot?: string): Promise<Asked> {
+  const extended = await extendedBy(filePath, projectRoot);
+  const { deps, named } = await depsOf(filePath);
 
-  return view?.derivation ? subjectKeyOf('Repository', view.derivation.anchor.name) : dep;
+  return { deps: anchoredDeps(deps, [...(extended?.slice(1) ?? []), ...named]), ...(extended ? { extends: extended } : {}) };
 }
 
-async function rowsAskedBy(filePath: string, asked: string[], projectRoot?: string): Promise<{ deps: string[]; extended?: string; view?: SchemaView }> {
-  const entities = await seatOf(filePath, projectRoot);
-  if (entities.length === 0) return { deps: asked };
+/** What a collector or a presenter is built on it for. */
+function subjectOf({ extends: extended }: Asked, filePath: string): Extended[number] {
+  const [, subject] = extended ?? [];
+  if (!subject) throw new Error(`${filePath}: what this class is built on it for is not a class its file exports.`);
 
-  const anchorOf = (entity: Derived & { name: string }) => (entity.derivation && !entity.anchored ? entity.derivation.anchor : entity);
-  const kept = entities.map((entity) => ({ entity, anchor: anchorOf(entity as unknown as Derived & { name: string }) }));
-  const anchored = new Map(kept.map(({ entity, anchor }) => [subjectKeyOf('Storage', entity.name), subjectKeyOf('Storage', anchor.name)]));
-  const [only, ...more] = kept;
-
-  return {
-    deps: asked.map((dep) => anchored.get(dep) ?? dep),
-    extended: subjectKeyOf('Repository', ...kept.map(({ anchor }) => anchor.name)),
-    ...(more.length === 0 && only!.anchor.name !== only!.entity.name ? { view: only!.entity } : {}),
-  };
+  return subject;
 }

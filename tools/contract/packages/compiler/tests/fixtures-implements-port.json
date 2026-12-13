@@ -187,6 +187,10 @@
               "Repository<Item>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Item]"
+            ],
             "operations": [
               "list",
               "findById",

@@ -1,7 +1,7 @@
 /** The scan, written as the STATEMENT an author would have written. */
 import { type ScanResult } from '@fougere/core';
-import { lowerFirst, type TypeNode } from '@fougere/schema';
-import { nameOf, refusalOf, targetOf, type FrondDescriptor, type PresenterEntry } from '@fougere/core/descriptor';
+import { lowerFirst, type SchemaView, type TypeNode } from '@fougere/schema';
+import { nameOf, refusalOf, type Extended, type FrondDescriptor, type PresenterEntry } from '@fougere/core/descriptor';
 import { frondConfigFileIn } from '@fougere/core/node';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -10,12 +10,13 @@ import { type Aliases } from './Aliases.js';
 import { operationsOf, paramsText, schemaRef, type Live } from './Live.js';
 import { originOf } from './valueNamed.js';
 
-function specifierOf(filePath: string, frond: FrondDescriptor, outFile: string | undefined): string {
+function specifierOf(filePath: string, frond: FrondDescriptor | undefined, outFile: string | undefined): string {
   if (outFile) {
     const path = relative(dirname(outFile), filePath).replace(/\.tsx?$/, '.js');
 
     return path.startsWith('.') ? path : `./${path}`;
   }
+  if (!frond) return filePath;
   const inside = relative(frond.source.path, filePath).replace(/\.tsx?$/, '.js');
 
   return `${frond.source.package}/${inside}`;
@@ -91,11 +92,6 @@ class Imports implements Aliases {
     }
     const frond = this.frondOfFile.get(filePath)
       ?? [...this.frondOfFile.values()].find((one) => filePath.startsWith(`${one.source.path}/`));
-    if (!frond) {
-      throw new Error(
-        `fronds.ts cannot be written: ${name} in ${filePath} is not imported by any frond.`,
-      );
-    }
     this.lines.push(`import ${name === 'default' ? alias : `{ ${name} as ${alias} }`} from '${specifierOf(filePath, frond, this.outFile)}';`);
     this.remember(value, alias);
 
@@ -133,12 +129,6 @@ class Imports implements Aliases {
   }
 }
 
-function builtOnOf(entry: { ctor: unknown; filePath: string }, key: 'presents' | 'collects', imports: Aliases): string {
-  const target = targetOf(entry.ctor);
-
-  return target ? `${key}: ${schemaRef(target, entry.filePath, imports)}` : '';
-}
-
 function subject(alias: string, deps: string[], ...extra: string[]): string {
   const parts = [
     ...(deps.length ? [`deps: ${JSON.stringify(deps)}`] : []),
@@ -148,7 +138,9 @@ function subject(alias: string, deps: string[], ...extra: string[]): string {
   return parts.length ? `{ ctor: ${alias}, ${parts.join(', ')} }` : alias;
 }
 
-const extendsOf = (entry: { extends?: string }): string => (entry.extends ? `extends: ${JSON.stringify(entry.extends)}` : '');
+/** `extends: [Collect, _1]`, what a class is built on. */
+const extendsOf = (entry: { extends?: Extended; filePath: string }, imports: Aliases): string =>
+  (entry.extends ? `extends: [${entry.extends.map((one) => schemaRef(one as unknown as SchemaView, entry.filePath, imports)).join(', ')}]` : '');
 
 function fieldMetaOf(presenter: PresenterEntry, imports: Aliases): string {
   const typed = presenter.fieldMeta.filter((meta) => Object.keys(meta).length > 1).map(({ params = {}, ...meta }) => {
@@ -176,35 +168,33 @@ function frondOf(frond: FrondDescriptor, imports: Imports): string {
     members.push(`handlers: ${list(frond.handlers.map((h) => subject(
       imports.default(h.filePath, frond, h.ctor as Live),
       h.deps,
-      extendsOf(h),
+      extendsOf(h, imports),
       h.surface ? `surface: ${JSON.stringify(h.surface)}` : '',
-      h.outputOverride ? `view: ${schemaRef(h.outputOverride, h.filePath, imports)}` : '',
       h.operations.size ? `operations: ${operationsOf(h.operations, h.filePath, imports, '      ')}` : '',
     )))}`);
   }
   if (frond.presenters.length) {
-    members.push(`presenters: ${list(frond.presenters.map((p) => subject(imports.default(p.filePath, frond), p.deps, builtOnOf(p, 'presents', imports), fieldMetaOf(p, imports))))}`);
+    members.push(`presenters: ${list(frond.presenters.map((p) => subject(imports.default(p.filePath, frond), p.deps, extendsOf(p, imports), fieldMetaOf(p, imports))))}`);
   }
   if (frond.collectors.length) {
     members.push(`collectors: ${list(frond.collectors.map((c) => subject(
       imports.default(c.filePath, frond),
       c.deps,
-      builtOnOf(c, 'collects', imports),
-      c.refuses ? `refuses: ${JSON.stringify(c.refuses)}` : '',
-      c.collecting?.length ? `collecting: ${JSON.stringify(c.collecting)}` : '',
+      extendsOf(c, imports),
+      c.errors ? `errors: ${JSON.stringify(c.errors)}` : '',
     )))}`);
   }
   if (frond.providers.length) {
     members.push(`providers: ${list(frond.providers.map((p) => subject(
       imports.default(p.filePath, frond, p.ctor as Live),
       p.deps,
-      extendsOf(p),
+      extendsOf(p, imports),
       `name: ${JSON.stringify(nameOf(p))}`,
       p.abstract ? 'abstract: true' : '',
+      p.generics ? `generics: ${JSON.stringify(p.generics)}` : '',
       p.implements?.length ? `implements: ${JSON.stringify(p.implements)}` : '',
       p.answers ? `answers: ${JSON.stringify(p.answers)}` : '',
-      p.refuses ? `refuses: ${JSON.stringify(p.refuses)}` : '',
-      p.collecting?.length ? `collecting: ${JSON.stringify(p.collecting)}` : '',
+      p.errors ? `errors: ${JSON.stringify(p.errors)}` : '',
     )))}`);
   }
   if (frond.extensions?.length) {

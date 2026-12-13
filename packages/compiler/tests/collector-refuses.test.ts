@@ -17,8 +17,7 @@ describe('a collector\'s missing() and collect()', () => {
     const { operations } = resolveEffectiveOperations(fronds, { diagnostics: [] });
     const errorsOf = (name: string) => operations.find((op) => op.frond === 'desk' && op.name === name)!.errors ?? [];
 
-    expect(desk.collectors[0]!.refuses).toEqual(['UNAUTHORIZED']);
-    expect(desk.collectors[0]!.collecting).toEqual(['FORBIDDEN']);
+    expect(desk.collectors[0]!.errors).toEqual({ missing: ['UNAUTHORIZED'], collect: ['FORBIDDEN'] });
     expect([...errorsOf('mine')].sort()).toEqual(['CONFLICT', 'FORBIDDEN', 'UNAUTHORIZED']);
     expect(errorsOf('maybe')).toEqual(['CONFLICT', 'FORBIDDEN']);
   }, 30_000);
@@ -27,6 +26,6 @@ describe('a collector\'s missing() and collect()', () => {
     const { fronds } = await scanProject(root);
     const desk = fronds.find((frond) => frond.name === 'desk')!;
 
-    expect(desk.providers.find((provider) => provider.name === 'LockedVisitor')).toMatchObject({ implements: ['Collect<Visitor>'], collecting: ['CONFLICT', 'FORBIDDEN'] });
+    expect(desk.providers.find((provider) => provider.name === 'LockedVisitor')).toMatchObject({ implements: ['Collect<Visitor>'], errors: { collect: ['CONFLICT', 'FORBIDDEN'] } });
   }, 30_000);
 });

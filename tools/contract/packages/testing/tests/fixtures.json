@@ -231,6 +231,10 @@
               "Repository<Article>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Article]"
+            ],
             "operations": [
               "publish",
               "list",

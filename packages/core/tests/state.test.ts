@@ -100,7 +100,7 @@ describe('the state of a call', () => {
           deps: [],
           operations: { read: { binding: [{ name: 'member', optional: false, source: { kind: 'collector' as const, typeName: 'member' } }] } },
         }],
-        collectors: [{ ctor: MemberCollector, collects: Member }],
+        collectors: [{ ctor: MemberCollector, extends: [Collect, Member] }],
       })],
       createContainer,
     });

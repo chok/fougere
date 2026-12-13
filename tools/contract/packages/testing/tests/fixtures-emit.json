@@ -178,6 +178,10 @@
               "Emit<PostPublished>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Post]"
+            ],
             "operations": [
               "publish",
               "list",
@@ -219,6 +223,10 @@
               "Repository<Indexed>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Indexed]"
+            ],
             "operations": [
               "reindex",
               "list",

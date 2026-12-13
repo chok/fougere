@@ -198,7 +198,10 @@
             "deps": [
               "Storage<RateCard>"
             ],
-            "extends": "Repository<RateCard>",
+            "extends": [
+              "[function Repository]",
+              "[function RateCard]"
+            ],
             "name": "RateMirror"
           }
         ],

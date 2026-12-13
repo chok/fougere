@@ -248,6 +248,9 @@
           "Dispatcher": [],
           "Dispatcher<TicketHandler>": [],
           "Logger": [],
+          "Recent<Ticket>": [
+            "Repository<Ticket>"
+          ],
           "Repository<Reader>": [],
           "Repository<Ticket>": [],
           "Rest": [],
@@ -256,7 +259,8 @@
           "Storage<Ticket>": [],
           "TicketHandler": [
             "Repository<Ticket>",
-            "Facade<BookHandler>"
+            "Facade<BookHandler>",
+            "Recent<Ticket>"
           ]
         },
         "entities": [
@@ -271,10 +275,12 @@
             "class": "TicketHandler",
             "deps": [
               "Repository<Ticket>",
-              "Facade<BookHandler>"
+              "Facade<BookHandler>",
+              "Recent<Ticket>"
             ],
             "exposed": true,
             "operations": [
+              "listRecent",
               "lent",
               "about"
             ]
@@ -288,6 +294,13 @@
               "Storage"
             ],
             "name": "CountedStorage"
+          },
+          {
+            "class": "Recent",
+            "deps": [
+              "Repository<Ticket>"
+            ],
+            "name": "Recent<Ticket>"
           }
         ],
         "seeds": []
@@ -297,9 +310,11 @@
           {
             "class": "ReaderCollector",
             "deps": [],
-            "refuses": [
-              "UNAUTHORIZED"
-            ],
+            "errors": {
+              "missing": [
+                "UNAUTHORIZED"
+              ]
+            },
             "typeName": "reader"
           }
         ],
@@ -332,6 +347,7 @@
           "Collect<Reader>": [
             "ReaderCollector"
           ],
+          "Collect<Reader>:collected": [],
           "Dispatcher": [
             "held:Dispatcher"
           ],
@@ -479,6 +495,10 @@
               "Repository<Author>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Author]"
+            ],
             "operations": [
               "list",
               "findById",
@@ -497,6 +517,10 @@
               "Emit<CanLend, Verdict>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Book]"
+            ],
             "operations": [
               "lend",
               "list",
@@ -571,6 +595,10 @@
               "ReaderRepository"
             ],
             "exposed": true,
+            "extends": [
+              "[function Shelf]",
+              "[function Reader]"
+            ],
             "operations": [
               "open",
               "put"
@@ -612,6 +640,10 @@
               "Repository<Book>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function BookCard]"
+            ],
             "operations": [
               "list",
               "findById",
@@ -709,7 +741,10 @@
             "deps": [
               "Storage<Book>"
             ],
-            "extends": "Repository<Book>",
+            "extends": [
+              "[function Repository]",
+              "[function Book]"
+            ],
             "name": "BookRepository"
           },
           {
@@ -741,6 +776,10 @@
             "deps": [
               "Rest<FormHandler>"
             ],
+            "extends": [
+              "[function Rest]",
+              "[function FormHandler]"
+            ],
             "implements": [
               "Rest<FormHandler>"
             ],
@@ -753,7 +792,11 @@
               "Storage<Fine>",
               "Together<[Loan, Fine]>"
             ],
-            "extends": "Repository<Loan, Fine>",
+            "extends": [
+              "[function Repository]",
+              "[function Loan]",
+              "[function Fine]"
+            ],
             "name": "LoanRepository"
           },
           {
@@ -785,7 +828,10 @@
               "Storage<Reader>",
               "Notifier"
             ],
-            "extends": "Repository<Reader>",
+            "extends": [
+              "[function Repository]",
+              "[function Reader]"
+            ],
             "name": "ReaderRepository"
           },
           {
@@ -793,6 +839,11 @@
             "deps": [
               "Notifier"
             ],
+            "errors": {
+              "send": [
+                "BAD_REQUEST"
+              ]
+            },
             "implements": [
               "Notifier"
             ],
@@ -803,7 +854,10 @@
             "deps": [
               "Storage<Review>"
             ],
-            "extends": "Repository<Review>",
+            "extends": [
+              "[function Repository]",
+              "[function Review]"
+            ],
             "name": "ReviewMirror"
           },
           {
@@ -1251,6 +1305,39 @@
                 {
                   "name": "ticket",
                   "ops": [
+                    {
+                      "cardinality": "many",
+                      "kind": "query",
+                      "name": "listRecent",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "subject": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "subject"
+                        ],
+                        "title": "ticket",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
                     {
                       "cardinality": "none",
                       "input": {
@@ -5463,6 +5550,47 @@
               "undefined": "absence"
             }
           },
+          "desk/default/Ticket.listRecent": {
+            "cardinality": "many",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "TicketHandler.listRecent",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "subject"
+              ],
+              "name": "Ticket"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [
+                {
+                  "frond": "library",
+                  "placement": "local"
+                }
+              ],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "library/default/Aside.answered": {
             "cardinality": "none",
             "collectors": [],
@@ -5958,7 +6086,7 @@
             "collectors": [
               {
                 "className": "ReaderCollector",
-                "filePath": "",
+                "filePath": "fronds/library/services/ReaderCollector.ts",
                 "frond": "library",
                 "parameter": "reader",
                 "typeName": "reader"
@@ -6176,7 +6304,7 @@
             "collectors": [
               {
                 "className": "ReaderCollector",
-                "filePath": "",
+                "filePath": "fronds/library/services/ReaderCollector.ts",
                 "frond": "library",
                 "parameter": "reader",
                 "typeName": "reader"
@@ -6993,7 +7121,7 @@
             "collectors": [
               {
                 "className": "ReaderCollector",
-                "filePath": "",
+                "filePath": "fronds/library/services/ReaderCollector.ts",
                 "frond": "library",
                 "parameter": "reader",
                 "typeName": "reader"
@@ -7491,7 +7619,7 @@
             "collectors": [
               {
                 "className": "ReaderCollector",
-                "filePath": "",
+                "filePath": "fronds/library/services/ReaderCollector.ts",
                 "frond": "library",
                 "parameter": "reader",
                 "typeName": "reader"
@@ -8139,6 +8267,39 @@
                 {
                   "name": "ticket",
                   "ops": [
+                    {
+                      "cardinality": "many",
+                      "kind": "query",
+                      "name": "listRecent",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "subject": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "subject"
+                        ],
+                        "title": "ticket",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
                     {
                       "cardinality": "maybe",
                       "kind": "command",
@@ -12067,6 +12228,12 @@
           "x-fougere-card": "1.0"
         },
         "routes": [
+          {
+            "cardinality": "many",
+            "creates": false,
+            "operation": "ticket.listRecent",
+            "route": "GET /api/desk/tickets/list-recent"
+          },
           {
             "cardinality": "maybe",
             "creates": false,

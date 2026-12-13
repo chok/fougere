@@ -167,6 +167,7 @@
         ],
         "container": {
           "Collect<User>": [],
+          "Collect<User>:collected": [],
           "CurrentUserCollector": [],
           "Dispatcher": [],
           "Dispatcher<ListHandler>": [],

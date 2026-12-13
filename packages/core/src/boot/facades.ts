@@ -8,7 +8,6 @@ import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import { operation } from '../slots.js';
 import { HandlerFacade } from '../dispatch/HandlerFacade.js';
-import { targetOf } from '../prefab/prefab.js';
 import { contractsKeyOf, facadeKeyOf } from '../wire/Facade.js';
 import { presented } from '../module/presenter/presented.js';
 import { RouteAddress } from '../wire/RouteAddress.js';
@@ -109,9 +108,7 @@ function sayFacade(building: Building, facadeKey: string, entity: EntityEntry | 
 
 export function buildDefaultFacades(building: Building, handlers: readonly HandlerEntry[]): void {
   for (const handler of handlers) {
-    const crudTarget = targetOf(handler.ctor);
-    const subject = crudTarget?.name ? lowerFirst(crudTarget.name) : handler.address;
-    const entity = building.frond.entities.find((e) => e.name === subject);
+    const entity = building.frond.entities.find((e) => e.name === handler.address);
     const facadeKey = facadeKeyOf(handler.address);
     buildFacadeInto(building, entity, handler, building.scope, facadeKey);
     sayFacade(building, facadeKey, entity);

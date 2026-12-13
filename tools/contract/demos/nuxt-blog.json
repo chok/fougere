@@ -177,6 +177,7 @@
         ],
         "container": {
           "Collect<User>": [],
+          "Collect<User>:collected": [],
           "Dispatcher": [],
           "Dispatcher<SessionHandler>": [],
           "Logger": [],
@@ -220,9 +221,11 @@
           {
             "class": "CurrentUserCollector",
             "deps": [],
-            "refuses": [
-              "UNAUTHORIZED"
-            ],
+            "errors": {
+              "missing": [
+                "UNAUTHORIZED"
+              ]
+            },
             "typeName": "user"
           }
         ],
@@ -241,6 +244,10 @@
               "Repository<Author>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Author]"
+            ],
             "operations": [
               "list",
               "findById",
@@ -256,6 +263,10 @@
               "Repository<Category>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Category]"
+            ],
             "operations": [
               "stats",
               "list",
@@ -290,6 +301,10 @@
               "Repository<Author>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function AuthorPublic]"
+            ],
             "operations": [
               "list",
               "findById",
@@ -307,6 +322,10 @@
               "Repository<Post>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Schema]"
+            ],
             "operations": [
               "list",
               "findById",
@@ -1290,7 +1309,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "user",
                 "typeName": "user"
@@ -1410,7 +1429,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "user",
                 "typeName": "user"
@@ -1472,7 +1491,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "user",
                 "typeName": "user"
@@ -2604,9 +2623,11 @@
           {
             "class": "CurrentUserCollector",
             "deps": [],
-            "refuses": [
-              "UNAUTHORIZED"
-            ],
+            "errors": {
+              "missing": [
+                "UNAUTHORIZED"
+              ]
+            },
             "typeName": "user"
           }
         ],
@@ -2618,6 +2639,7 @@
             "Repository<Category>"
           ],
           "Collect<User>": [],
+          "Collect<User>:collected": [],
           "CurrentUserCollector": [],
           "Dispatcher": [
             "held:Dispatcher",
@@ -2668,6 +2690,10 @@
               "Repository<Author>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Author]"
+            ],
             "operations": [
               "list",
               "findById",
@@ -2683,6 +2709,10 @@
               "Repository<Category>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Category]"
+            ],
             "operations": [
               "stats",
               "list",
@@ -2717,6 +2747,10 @@
               "Repository<Author>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function AuthorPublic]"
+            ],
             "operations": [
               "list",
               "findById",
@@ -2734,6 +2768,10 @@
               "Repository<Post>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Schema]"
+            ],
             "operations": [
               "list",
               "findById",
@@ -5377,7 +5415,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "user",
                 "typeName": "user"
@@ -5497,7 +5535,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "user",
                 "typeName": "user"
@@ -5559,7 +5597,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "user",
                 "typeName": "user"

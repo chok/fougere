@@ -37,7 +37,7 @@ class DeskHandler {
 
 const desk = frond('desk', {
   entities: [Visitor, Note, Guest],
-  collectors: [{ ctor: VisitorCollector, collects: Visitor }, { ctor: GuestCollector, collects: Guest }],
+  collectors: [{ ctor: VisitorCollector, extends: [Collect, Visitor] }, { ctor: GuestCollector, extends: [Collect, Guest] }],
   handlers: [{
     ctor: DeskHandler,
     operations: {

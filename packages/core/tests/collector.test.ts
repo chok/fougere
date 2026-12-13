@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Collect, collectorKeyOf } from '../src/prefab/collector.js';
-import { builtOn, targetOf } from '../src/prefab/prefab.js';
+import { frond } from '../src/index.js';
 
 /** No fields, no `getFields` — what a per-call value looks like. */
 class Ability {
@@ -8,12 +8,18 @@ class Ability {
 }
 
 describe('Collector', () => {
-  it('is built on a target that carries no schema, which the written class does not hold', () => {
-    class AbilityCollector extends Collect<Ability> {
-      async collect() { return new Ability(); }
-    }
-    expect(targetOf(AbilityCollector)).toBeUndefined();
-    expect(targetOf(builtOn(AbilityCollector, Ability as never))).toBe(Ability);
+  class AbilityCollector extends Collect<Ability> {
+    async collect() { return new Ability(); }
+  }
+
+  it('collects a class that carries no schema', () => {
+    const { collectors } = frond('shop', { collectors: [{ ctor: AbilityCollector, extends: [Collect, Ability] }] });
+
+    expect(collectors[0]).toMatchObject({ typeName: 'ability', ctor: AbilityCollector, extends: [Collect, Ability] });
+  });
+
+  it('refuses one written by hand that does not say what it collects', () => {
+    expect(() => frond('shop', { collectors: [AbilityCollector] })).toThrow(/ctor: AbilityCollector, extends: \[Collect, …\]/);
   });
 
   it('keys it by the type name, like any other', () => {

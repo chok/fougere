@@ -19,6 +19,6 @@ describe('a constructor asking through an alias', () => {
       }
     `);
 
-    await expect(depsOf(file)).resolves.toEqual(['Emit<Line>', 'Repository<Line>']);
+    await expect(depsOf(file)).resolves.toMatchObject({ deps: ['Emit<Line>', 'Repository<Line>'] });
   });
 });

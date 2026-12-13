@@ -182,6 +182,7 @@
         ],
         "container": {
           "Collect<User>": [],
+          "Collect<User>:collected": [],
           "Dispatcher": [],
           "Dispatcher<SessionHandler>": [],
           "Logger": [],
@@ -225,14 +226,17 @@
           {
             "class": "CurrentUserCollector",
             "deps": [],
-            "refuses": [
-              "UNAUTHORIZED"
-            ],
+            "errors": {
+              "missing": [
+                "UNAUTHORIZED"
+              ]
+            },
             "typeName": "user"
           }
         ],
         "container": {
           "Collect<User>": [],
+          "Collect<User>:collected": [],
           "CurrentUserCollector": [],
           "Dispatcher": [],
           "Dispatcher<PostHandler>": [],
@@ -282,7 +286,10 @@
             "deps": [
               "Storage<Post>"
             ],
-            "extends": "Repository<Post>",
+            "extends": [
+              "[function Repository]",
+              "[function Post]"
+            ],
             "name": "PostRepository"
           }
         ],
@@ -1822,7 +1829,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "author",
                 "typeName": "user"
@@ -1906,7 +1913,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "author",
                 "typeName": "user"
@@ -1988,7 +1995,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "user",
                 "typeName": "user"
@@ -2166,7 +2173,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "user",
                 "typeName": "user"
@@ -2228,7 +2235,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "author",
                 "typeName": "user"
@@ -2311,7 +2318,7 @@
             "collectors": [
               {
                 "className": "CurrentUserCollector",
-                "filePath": "",
+                "filePath": "fronds/blog/services/CurrentUserCollector.ts",
                 "frond": "blog",
                 "parameter": "author",
                 "typeName": "user"

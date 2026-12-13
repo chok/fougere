@@ -23,7 +23,7 @@ class CallerHandler {
 /** What an auth package declares a signed-in call carries — `betterAuth()` does the same. */
 const desk = frond('desk', {
   extensions: [{ name: 'members', state: { user: json(Member) } }],
-  collectors: [{ ctor: MemberCollector, collects: Member }],
+  collectors: [{ ctor: MemberCollector, extends: [Collect, Member] }],
   handlers: [{ ctor: CallerHandler, operations: { who: { params: { member: { type: Member, optional: true } }, output: Member } } }],
 });
 

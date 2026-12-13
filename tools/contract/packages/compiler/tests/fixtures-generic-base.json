@@ -173,6 +173,10 @@
               "Repository<Book>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Archive]",
+              "[function Book]"
+            ],
             "operations": [
               "list",
               "find",
@@ -187,6 +191,10 @@
               "Repository<Book>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Archive]",
+              "[function Schema]"
+            ],
             "operations": [
               "list",
               "find",

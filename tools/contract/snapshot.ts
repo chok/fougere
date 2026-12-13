@@ -92,7 +92,7 @@ function fronds(app: Loose): unknown {
     })),
     providers: frond.providers.map((provider: Loose) => ({
       class: provider.ctor.name,
-      ...told(provider, ['name', 'extends', 'deps', 'implements', 'abstract', 'answers', 'refuses', 'collecting']),
+      ...told(provider, ['name', 'extends', 'deps', 'implements', 'abstract', 'answers', 'errors']),
     })),
     presenters: frond.presenters.map((presenter: Loose) => ({
       class: presenter.ctor.name,
@@ -100,7 +100,7 @@ function fronds(app: Loose): unknown {
     })),
     collectors: frond.collectors.map((collector: Loose) => ({
       class: collector.ctor.name,
-      ...told(collector, ['typeName', 'deps', 'refuses', 'collecting']),
+      ...told(collector, ['typeName', 'deps', 'errors']),
     })),
     seeds: frond.seeds.map((seed: Loose) => seed.entityName),
     ...told(frond, ['pipes', 'surfaces', 'protocols', 'ports']),

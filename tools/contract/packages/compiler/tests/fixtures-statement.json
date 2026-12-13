@@ -200,6 +200,10 @@
               "Repository<Book>"
             ],
             "exposed": false,
+            "extends": [
+              "[function Crud]",
+              "[function Book]"
+            ],
             "operations": [
               "list",
               "findById",

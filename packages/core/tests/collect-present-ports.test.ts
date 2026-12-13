@@ -27,7 +27,7 @@ class CachedUser implements Partial<Collect<User>> {
 const session = { name: 'session', state: { user: json(User) } };
 const asking = op({ params: { user: { type: User, optional: true } }, cardinality: 'none' });
 
-const blogWith = (providers: object[], collectors: object[] = [{ ctor: CurrentUserCollector, collects: User }]) => [frond('blog', {
+const blogWith = (providers: object[], collectors: object[] = [{ ctor: CurrentUserCollector, extends: [Collect, User] }]) => [frond('blog', {
   entities: [BlogPost, User],
   providers: providers as never,
   collectors: collectors as never,
@@ -58,7 +58,7 @@ describe('a link in front of Collect<User>', () => {
 
     await expect(createApp({
       createContainer,
-      fronds: blogWith([], [{ ctor: CurrentUserCollector, collects: User }, { ctor: OtherUser, collects: User }]),
+      fronds: blogWith([], [{ ctor: CurrentUserCollector, extends: [Collect, User] }, { ctor: OtherUser, extends: [Collect, User] }]),
       extensions: [session],
     })).rejects.toThrow(/\[port-implemented-twice\][\s\S]*CurrentUserCollector and OtherUser both extend Collect<User>/);
   });
@@ -87,7 +87,7 @@ class PostHandler {
 const shelf = (link: Function) => [frond('blog', {
   entities: [Post],
   providers: [{ ctor: link as never, deps: ['Present<Post>'], implements: ['Present<Post>'] }],
-  presenters: [{ ctor: Shouting, presents: Post }],
+  presenters: [{ ctor: Shouting, extends: [Present, Post] }],
   handlers: [{ ctor: PostHandler, operations: { list: op({ cardinality: 'many', output: Post }) } }],
 })];
 

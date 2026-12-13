@@ -7,6 +7,7 @@ import { record } from './run.js';
 import { docSentenceOf } from './docSentence.js';
 import { parseRefusals } from './handler-parser.js';
 import { checkedSourceOf, findDefaultClass, getTS, loadTS, projectOf } from './TypeProgram.js';
+import { baseOf } from './heritage.js';
 import { answeredBy, notData } from './notData.js';
 import { TypeReader, UNBOUND, type Bound } from './TypeReader.js';
 
@@ -142,15 +143,6 @@ function methodsOf(
   if (built.length === 0) unread(base.expression.getText());
 
   return [...own, ...built];
-}
-
-/** What a class extends — `@extends {Crud<Note>}` in JavaScript, which has no type arguments. */
-function baseOf(cls: ts.ClassDeclaration): ts.ExpressionWithTypeArguments | undefined {
-  const typescript = getTS();
-  const tag = typescript.getJSDocAugmentsTag(cls);
-  if (tag) return tag.class as ts.ExpressionWithTypeArguments;
-
-  return cls.heritageClauses?.find((clause) => clause.token === typescript.SyntaxKind.ExtendsKeyword)?.types[0];
 }
 
 /** Of several parameters that could be the body, none is taken: the author says which, and each is kept as a name. */

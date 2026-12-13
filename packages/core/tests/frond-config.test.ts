@@ -38,7 +38,7 @@ describe('frond(), handed a computed field\'s type', () => {
   it('keeps what TypeScript erased, beside the field the class carries', () => {
     const shelf = frond('shelf', {
       entities: [Book],
-      presenters: [{ ctor: BookPresenter, presents: Book, fieldMeta: [{ name: 'spine', returnType: 'string', list: false }] }],
+      presenters: [{ ctor: BookPresenter, extends: [Present, Book], fieldMeta: [{ name: 'spine', returnType: 'string', list: false }] }],
     });
 
     expect(shelf.presenters[0]!.fieldMeta).toEqual([{ name: 'spine', returnType: 'string', list: false }]);

@@ -176,6 +176,10 @@
               "Repository<Author>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Author]"
+            ],
             "operations": [
               "list",
               "findById",
@@ -191,6 +195,10 @@
               "Repository<Post>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Post]"
+            ],
             "operations": [
               "list",
               "findById",

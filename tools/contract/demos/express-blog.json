@@ -175,6 +175,10 @@
               "Repository<Post>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Post]"
+            ],
             "operations": [
               "list",
               "listDrafts",

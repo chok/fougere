@@ -1,7 +1,6 @@
 import { lowerFirst, upperFirst } from '@fougere/schema';
 import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
 import type { Diagnostic } from '../../diagnostic.js';
-import { targetOf } from '../../prefab/prefab.js';
 import { repositoryKeyOf } from '../../prefab/Repository.js';
 import { storageKeyOf } from '../../storage/Storage.js';
 
@@ -21,11 +20,10 @@ export function refuseValuesAsRows(
   const declared: Declared[] = [...frond.handlers, ...frond.providers, ...frond.presenters, ...frond.collectors];
   const provided = new Set(frond.providers.map((provider) => provider.ctor.name));
 
-  for (const decl of declared) {
-    const builtOn = [targetOf(decl.ctor)].filter((one) => one !== undefined)
-      .map((entity) => lowerFirst((entity as { name: string }).name));
-    for (const entity of builtOn.filter(valued)) refused.push(asRows(frond, decl, entity, decl.ctor.name));
+  for (const presenter of frond.presenters) if (valued(presenter.entityName)) refused.push(asRows(frond, presenter, presenter.entityName, presenter.ctor.name));
+  for (const collector of frond.collectors) if (valued(collector.typeName)) refused.push(asRows(frond, collector, collector.typeName, collector.ctor.name));
 
+  for (const decl of declared) {
     for (const dep of decl.deps) {
       const entity = [...entities].find((name) => dep === repositoryKeyOf(name) || dep === storageKeyOf(name));
       if (entity && valued(entity)) refused.push(asRows(frond, decl, entity, dep));

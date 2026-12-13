@@ -1,4 +1,4 @@
-import { lowerFirst, type Entity, type SchemaView } from '@fougere/schema';
+import { lowerFirst, type SchemaView } from '@fougere/schema';
 import { addressOf } from '../wire/Facade.js';
 import type { CollectorEntry } from '../descriptor/CollectorEntry.js';
 import type { EntityEntry } from '../descriptor/EntityEntry.js';
@@ -11,55 +11,48 @@ import type { ExtensionEntry } from '../descriptor/ExtensionEntry.js';
 import { DEFAULT_CONVENTIONS } from '../config/Conventions.js';
 import { getPresenterFields } from '../prefab/presenter.js';
 import type { OperationContract } from '../wire/OperationContract.js';
-import type { ErrorCode } from '../wire/ErrorCode.js';
 import type { DeclaredSubject } from './DeclaredSubject.js';
 import type { DeclaredHandler } from './DeclaredHandler.js';
-import type { Declared, Seating } from './Declared.js';
-import { builtOn, targetOf } from '../prefab/prefab.js';
-import { isRepository, storagesAskedBy } from '../prefab/Repository.js';
+import type { Declared } from './Declared.js';
+import { viewIn, type Extended } from '../prefab/Extended.js';
+import { anchoredDeps, isRepository, storagesAskedBy } from '../prefab/Repository.js';
 import { contractOf, isDeclaredOperation } from './DeclaredOperation.js';
-import type { Ctor } from '../Ctor.js';
+import type { AbstractCtor, Ctor } from '../Ctor.js';
 import type { FrondConfig } from '../descriptor/FrondConfig.js';
 import type { PresenterFieldMeta } from '../descriptor/PresenterFieldMeta.js';
 import { FrondConfigReading } from '../descriptor/FrondConfigReading.js';
 
 
-const ctorOf = (d: Declared | DeclaredHandler): Ctor => {
-  const written = (typeof d === 'function' ? d : d.ctor) as Ctor;
-  const { collects, presents } = typeof d === 'function' ? {} : d as Seating;
-  if (collects ?? presents) return builtOn(written, (collects ?? presents) as Entity);
+const ctorOf = (d: Declared | DeclaredHandler): Ctor => (typeof d === 'function' ? d : d.ctor) as Ctor;
 
-  return written;
-};
+/** What a collector or a presenter is built on it for: `User`, of `Collect<User>`. */
+function subjectOf(d: Ctor | DeclaredSubject, base: string): AbstractCtor {
+  const [, subject] = (typeof d === 'function' ? undefined : d.extends) ?? [];
+  if (subject) return subject;
+  const { name } = ctorOf(d);
 
-function subjectOf(ctor: Ctor, kind: string): { name: string } {
-  const subject = targetOf(ctor);
-  if (!subject?.name) {
-    throw new Error(
-      `${ctor.name} is listed as a ${kind}, so it must say what it ${kind === 'presenter' ? 'presents' : 'collects'}: `
-        + `{ ctor: ${ctor.name}, ${kind === 'presenter' ? 'presents: Entity' : 'collects: Type'} }.`,
-    );
-  }
-
-  return subject;
+  throw new Error(`${name} extends ${base}, and TypeScript erases for what: { ctor: ${name}, extends: [${base}, …] }.`);
 }
 
-const depsOf = (d: Declared | DeclaredHandler): string[] => (typeof d === 'function' ? [] : [...d.deps ?? []]);
-
-function repositoryOf(d: Declared | DeclaredHandler): { extends?: string } {
-  const extended = typeof d === 'function' ? undefined : d.extends;
-  if (extended) return { extends: extended };
-
-  const ctor = ctorOf(d);
-  const asked = isRepository(ctor) ? storagesAskedBy(depsOf(d)) : [];
+/** What a class asks for and what it extends; a repository asking for several storages says which are its own. */
+function subjectRead(d: Declared | DeclaredHandler | DeclaredSubject): { deps: string[]; extends?: Extended } {
+  const { deps = [], extends: extended } = typeof d === 'function' ? {} : d;
+  const ctor = ctorOf(d as Declared);
+  const asked = isRepository(ctor) && !extended ? storagesAskedBy(deps) : [];
   if (asked.length > 1) {
     throw new Error(
       `${ctor.name} extends Repository and asks for ${asked.length} storages, so it must say which entities are its own: `
-        + `{ ctor: ${ctor.name}, extends: 'Repository<${asked.join(', ')}>', … }.`,
+        + `{ ctor: ${ctor.name}, extends: [Repository, ${asked.join(', ')}], … }.`,
     );
   }
 
-  return {};
+  return { deps: anchoredDeps(deps, extended?.slice(1) ?? []), ...(extended ? { extends: extended } : {}) };
+}
+
+function answeredView(h: Ctor | DeclaredHandler): { outputOverride?: SchemaView } {
+  const view = typeof h !== 'function' && h.extends ? viewIn(h.extends) : undefined;
+
+  return view ? { outputOverride: view as unknown as SchemaView } : {};
 }
 
 function declaredOperations(h: Ctor | DeclaredHandler, collected: ReadonlySet<string>): Map<string, OperationContract> {
@@ -78,8 +71,8 @@ export interface FrondDeclaration extends Pick<FrondConfig, 'pipes' | 'surfaces'
   entities?: (SchemaView | { entity: SchemaView; name: string })[];
   handlers?: (Ctor | DeclaredHandler)[];
   /** A computed field IS a method; what TypeScript erases of it — its type, its parameters — is `fieldMeta`. */
-  presenters?: (Ctor | DeclaredSubject & Seating & { fieldMeta?: PresenterFieldMeta[] })[];
-  collectors?: (Ctor | DeclaredSubject & Seating & { refuses?: ErrorCode[]; collecting?: ErrorCode[] })[];
+  presenters?: (Ctor | DeclaredSubject & { fieldMeta?: PresenterFieldMeta[] })[];
+  collectors?: (Ctor | DeclaredSubject & Pick<CollectorEntry, 'errors'>)[];
   providers?: Declared[];
   seeds?: { entityName: string; data: SeedEntry['data'] }[];
   /** The import scope this frond answers under. Defaults to the conventional one. */
@@ -112,7 +105,7 @@ export function frond(name: string, declared: FrondDeclaration = {}): FrondDescr
     };
   });
 
-  const collected = new Set((declared.collectors ?? []).map((c) => lowerFirst(subjectOf(ctorOf(c), 'collector').name)));
+  const collected = new Set((declared.collectors ?? []).map((c) => lowerFirst(subjectOf(c, 'Collect').name)));
   const handlers: HandlerEntry[] = (declared.handlers ?? []).map((h) => {
     const ctor = ctorOf(h);
     const surface = typeof h === 'function' ? undefined : h.surface;
@@ -124,12 +117,11 @@ export function frond(name: string, declared: FrondDeclaration = {}): FrondDescr
       ctor,
       entityName: address,
       operations: declaredOperations(h, collected),
-      deps: depsOf(h),
-      ...repositoryOf(h),
+      ...subjectRead(h),
       filePath: fileOf(ctor),
       exposed: true,
       ...(surface ? { surface } : {}),
-      ...(typeof h !== 'function' && h.view ? { outputOverride: h.view } : {}),
+      ...answeredView(h),
     };
   });
 
@@ -139,11 +131,11 @@ export function frond(name: string, declared: FrondDeclaration = {}): FrondDescr
     const written = typeof p === 'function' ? [] : p.fieldMeta ?? [];
 
     return {
-      entityName: lowerFirst(subjectOf(ctor, 'presenter').name),
+      entityName: lowerFirst(subjectOf(p, 'Present').name),
       ctor,
       fields,
       fieldMeta: fields.map((field) => written.find((meta) => meta.name === field) ?? { name: field }),
-      deps: depsOf(p),
+      ...subjectRead(p),
       filePath: fileOf(ctor),
     };
   });
@@ -152,26 +144,24 @@ export function frond(name: string, declared: FrondDeclaration = {}): FrondDescr
     const ctor = ctorOf(c);
 
     return {
-      typeName: lowerFirst(subjectOf(ctor, 'collector').name),
+      typeName: lowerFirst(subjectOf(c, 'Collect').name),
       ctor,
-      deps: depsOf(c),
+      ...subjectRead(c),
       filePath: fileOf(ctor),
-      ...(typeof c !== 'function' && c.refuses ? { refuses: c.refuses } : {}),
-      ...(typeof c !== 'function' && c.collecting ? { collecting: c.collecting } : {}),
+      ...(typeof c !== 'function' && c.errors ? { errors: c.errors } : {}),
     };
   });
 
   const providers: ProviderEntry[] = (declared.providers ?? []).map((p) => ({
     ...(typeof p === 'function' || !p.name ? {} : { name: p.name }),
     ctor: ctorOf(p),
-    deps: depsOf(p),
-    ...repositoryOf(p),
+    ...subjectRead(p),
     filePath: fileOf(ctorOf(p)),
     ...(typeof p !== 'function' && p.abstract ? { abstract: true as const } : {}),
+    ...(typeof p !== 'function' && p.generics?.length ? { generics: p.generics } : {}),
     ...(typeof p !== 'function' && p.implements?.length ? { implements: p.implements } : {}),
     ...(typeof p !== 'function' && p.answers ? { answers: p.answers } : {}),
-    ...(typeof p !== 'function' && p.refuses ? { refuses: p.refuses } : {}),
-    ...(typeof p !== 'function' && p.collecting ? { collecting: p.collecting } : {}),
+    ...(typeof p !== 'function' && p.errors ? { errors: p.errors } : {}),
   }));
 
   const seeds: SeedEntry[] = (declared.seeds ?? []).map((s) => ({

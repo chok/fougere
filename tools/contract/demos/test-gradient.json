@@ -187,6 +187,10 @@
               "Pricing"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Product]"
+            ],
             "operations": [
               "quote",
               "list",
@@ -239,6 +243,10 @@
               "Repository<Order>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Order]"
+            ],
             "operations": [
               "list",
               "findById",

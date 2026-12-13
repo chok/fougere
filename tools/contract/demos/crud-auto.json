@@ -183,6 +183,10 @@
               "Repository<Author>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Author]"
+            ],
             "operations": [
               "create",
               "list",
@@ -198,6 +202,10 @@
               "Repository<Post>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Post]"
+            ],
             "operations": [
               "searchByTitle",
               "publish",
@@ -240,6 +248,10 @@
               "Repository<Task>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Task]"
+            ],
             "operations": [
               "toggle",
               "list",

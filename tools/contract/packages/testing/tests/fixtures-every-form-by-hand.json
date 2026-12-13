@@ -170,9 +170,11 @@
           {
             "class": "CurrentUser",
             "deps": [],
-            "refuses": [
-              "UNAUTHORIZED"
-            ],
+            "errors": {
+              "missing": [
+                "UNAUTHORIZED"
+              ]
+            },
             "typeName": "user"
           }
         ],
@@ -182,10 +184,12 @@
             "Storage<Ledger>"
           ],
           "Collect<User>": [],
+          "Collect<User>:collected": [],
           "CurrentUser": [],
           "Dispatcher": [],
           "Dispatcher<FormHandler>": [],
           "Dispatcher<NoteHandler>": [],
+          "Dispatcher<RecentHandler>": [],
           "Dispatcher<UserHandler>": [],
           "FormHandler": [],
           "Logger": [],
@@ -197,6 +201,16 @@
             "Storage<Note>"
           ],
           "Present<Note>": [],
+          "Recent<Note>": [
+            "Repository<Note>"
+          ],
+          "Recent<User>": [
+            "Repository<User>"
+          ],
+          "RecentHandler": [
+            "Recent<Note>",
+            "Recent<User>"
+          ],
           "Repository<Note>": [
             "Storage<Note>"
           ],
@@ -206,6 +220,7 @@
           "Rest": [],
           "Rest<FormHandler>": [],
           "Rest<NoteHandler>": [],
+          "Rest<RecentHandler>": [],
           "Rest<UserHandler>": [],
           "Storage<Account>": [],
           "Storage<Ledger>": [],
@@ -235,6 +250,10 @@
               "Repository<Note>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Note]"
+            ],
             "operations": [
               "list",
               "findById",
@@ -252,12 +271,28 @@
               "Repository<User>"
             ],
             "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function User]"
+            ],
             "operations": [
               "list",
               "findById",
               "create",
               "update",
               "delete"
+            ]
+          },
+          {
+            "address": "recent",
+            "class": "RecentHandler",
+            "deps": [
+              "Recent<Note>",
+              "Recent<User>"
+            ],
+            "exposed": true,
+            "operations": [
+              "countRecent"
             ]
           },
           {
@@ -306,7 +341,25 @@
               "Storage<Account>",
               "Storage<Ledger>"
             ],
-            "extends": "Repository<Account, Ledger>"
+            "extends": [
+              "[function Repository]",
+              "[function Account]",
+              "[function Ledger]"
+            ]
+          },
+          {
+            "class": "Recent",
+            "deps": [
+              "Repository<Note>"
+            ],
+            "name": "Recent<Note>"
+          },
+          {
+            "class": "Recent",
+            "deps": [
+              "Repository<User>"
+            ],
+            "name": "Recent<User>"
           }
         ],
         "seeds": [
@@ -982,6 +1035,16 @@
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
                       }
+                    }
+                  ]
+                },
+                {
+                  "name": "recent",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "kind": "query",
+                      "name": "countRecent"
                     }
                   ]
                 },
@@ -2096,6 +2159,35 @@
               "undefined": "absence"
             }
           },
+          "notes/default/Recent.countRecent": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "RecentHandler.countRecent",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "notes/default/User.create": {
             "cardinality": "one",
             "collectors": [],
@@ -3035,6 +3127,16 @@
                   ]
                 },
                 {
+                  "name": "recent",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "kind": "query",
+                      "name": "countRecent"
+                    }
+                  ]
+                },
+                {
                   "name": "form",
                   "ops": [
                     {
@@ -3391,6 +3493,12 @@
             "creates": false,
             "operation": "user.delete",
             "route": "DELETE /api/notes/users/:id"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "recent.countRecent",
+            "route": "GET /api/notes/recents/count-recent"
           },
           {
             "cardinality": "one",

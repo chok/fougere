@@ -31,7 +31,7 @@ class PostHandler extends Crud<Post> {
 
 const blog = () => frond('blog', {
   entities: [Post, User],
-  collectors: [{ ctor: CurrentUserCollector, collects: User }],
+  collectors: [{ ctor: CurrentUserCollector, extends: [Collect, User] }],
   handlers: [crud(PostHandler, Post, {
     operations: {
       publish: { params: { id: [Post, 'id'], user: { type: User, optional: true } }, output: Post, errors: [ErrorCode.CONFLICT] },

@@ -3,9 +3,8 @@ import { type ProviderEntry } from '@fougere/core/descriptor';
 import { readdir } from 'node:fs/promises';
 import { existsSync, type Dirent } from 'node:fs';
 import { join, dirname, resolve as resolvePath } from 'node:path';
-import { type Entity, type SchemaView } from '@fougere/schema';
-import { loadModule, loadOnce, record } from './run.js';
-import { parseSeat } from './Seat.js';
+import { type SchemaView } from '@fougere/schema';
+import { loadModule, record } from './run.js';
 
 async function readEntries(path: string): Promise<Dirent[]> {
   try {
@@ -42,20 +41,6 @@ export async function loadDefault(filePath: string): Promise<unknown> {
   const mod = await loadModule(filePath);
 
   return mod.default;
-}
-
-/** The entities `Repository<…>` names, as the values this run loaded once. */
-export async function seatOf(filePath: string, projectRoot?: string, base: 'Repository' | 'Collect' | 'Present' = 'Repository'): Promise<Entity[]> {
-  const seats = await parseSeat(filePath, projectRoot, base);
-
-  return Promise.all(seats.map(async ({ name, exported: by, filePath: declaredIn }) => {
-    const module = await loadOnce(declaredIn);
-    const exported = module[by] ?? Object.values(module)
-      .find((value) => typeof value === 'function' && (value as { name?: string }).name === name);
-    if (!exported) throw new Error(`${filePath}: ${base}<${name}> names a class ${declaredIn} does not export.`);
-
-    return exported as Entity;
-  }));
 }
 
 export async function loadClass(filePath: string): Promise<ProviderEntry['ctor']> {

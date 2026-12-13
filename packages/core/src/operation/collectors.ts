@@ -7,7 +7,7 @@ import type { ErrorCode } from '../wire/ErrorCode.js';
 import { collectorKeyOf } from '../prefab/collector.js';
 
 /** What a member of a `Collect<User>` chain refuses: from its `missing()`, and from its `collect()`. */
-export type Refusing = Pick<CollectorEntry, 'refuses' | 'collecting'>;
+export type Refusing = Pick<CollectorEntry, 'errors'>;
 
 /** The collectors a frond's operations can be handed: its own, then its parent's. */
 export function collectorsInScope(frond: FrondDescriptor, fronds: readonly FrondDescriptor[]): CollectorEntry[] {
@@ -74,8 +74,8 @@ export function refusalsWithCollected(
 ): ErrorCode[] | undefined {
   const collected = binding.flatMap(({ source, optional }) => (source.kind === 'collector'
     ? (chainsByType.get(source.typeName) ?? []).flatMap((collector) => [
-      ...(optional ? [] : collector.refuses ?? []),
-      ...collector.collecting ?? [],
+      ...(optional ? [] : collector.errors?.missing ?? []),
+      ...collector.errors?.collect ?? [],
     ])
     : []));
   if (collected.length === 0) return errors ? [...errors] : undefined;

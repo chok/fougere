@@ -217,7 +217,10 @@
               "Storage<BookCard>",
               "PartnerApi"
             ],
-            "extends": "Repository<BookCard>",
+            "extends": [
+              "[function Repository]",
+              "[function BookCard]"
+            ],
             "name": "PartnerCatalog"
           }
         ],

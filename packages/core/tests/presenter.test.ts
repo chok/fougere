@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { Present, getPresenterFields } from '../src/prefab/presenter.js';
-import { builtOn, targetOf } from '../src/prefab/prefab.js';
+import { frond } from '../src/index.js';
 
 class FakeEntity extends entity({ id: primary(), name: text() }) {}
 
@@ -16,15 +16,10 @@ class ProductPresenter extends Present<FakeEntity> {
 }
 
 describe('Presenter', () => {
-  it('is built on the entity TypeScript erased, once and for all', () => {
-    expect(targetOf(ProductPresenter)).toBeUndefined();
-    expect(targetOf(builtOn(ProductPresenter, FakeEntity))).toBe(FakeEntity);
-    expect(builtOn(ProductPresenter, FakeEntity)).toBe(builtOn(ProductPresenter, FakeEntity));
-  });
+  it('is registered under the entity it says it is built on', () => {
+    const { presenters } = frond('shop', { presenters: [{ ctor: ProductPresenter, extends: [Present, FakeEntity] }] });
 
-  it('returns undefined for non-presenter classes', () => {
-    class NotAPresenter {}
-    expect(targetOf(NotAPresenter)).toBeUndefined();
+    expect(presenters[0]).toMatchObject({ entityName: 'fakeEntity', ctor: ProductPresenter });
   });
 
   it('lists computed field names (methods only, no constructor)', () => {

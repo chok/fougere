@@ -5,7 +5,8 @@ import type { PresenterEntry } from '../descriptor/PresenterEntry.js';
 import { hostedBy } from './hosted.js';
 import { termRefusals } from './terms.js';
 import { inherited, nestingOf } from './nesting.js';
-import type { Fronds } from '../descriptor/Fronds.js';
+import { Fronds } from '../descriptor/Fronds.js';
+import { withGenericProviders } from './genericProviders.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { refusalOf, type Diagnostic } from '../diagnostic.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
@@ -71,7 +72,8 @@ export async function readFronds(
   const refusal = refusalOf(refused, 'thing(s) the frond tree does not allow');
   if (refusal) throw refusal;
 
-  const ordered = inherited(fronds, under);
+  const nested = inherited(fronds, under);
+  const ordered = Fronds.list(nested.map((frond) => withGenericProviders(frond, nested.find((one) => one.name === frond.extends))));
 
   for (const term of options.vocabulary ?? []) term.register();
   const termRefusal = refusalOf(termRefusals(ordered, conventions), 'term(s) nothing in this process answers');

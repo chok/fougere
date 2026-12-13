@@ -26,9 +26,9 @@ export { addressOf } from '../wire/Facade.js';
 export { storageKeyOf } from '../storage/Storage.js';
 export { getPresenterFields, isPresent } from '../prefab/presenter.js';
 export { isCollect } from '../prefab/collector.js';
-export { builtOn } from '../prefab/prefab.js';
-export { targetOf, viewsOf, outputOf } from '../prefab/prefab.js';
-export { entitiesKeptBy, isRepository, repositoryKeyOf } from '../prefab/Repository.js';
+export { viewsOf } from '../prefab/prefab.js';
+export { viewIn, type Extended } from '../prefab/Extended.js';
+export { anchoredDeps, entitiesKeptBy, isRepository, repositoryKeyOf } from '../prefab/Repository.js';
 export { keptEntityOf } from './keptEntity.js';
 
 export { servedSurfaces } from './surface.js';

@@ -2,9 +2,8 @@ import { lowerFirst, upperFirst } from '@fougere/schema';
 import { nameOf, type FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { type ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { Subject } from '../descriptor/Subject.js';
-import { entitiesKeptBy } from '../prefab/Repository.js';
+import { entitiesKeptBy, entityOfRepositoryKey } from '../prefab/Repository.js';
 import { entityOfStorageKey, membersOfTogetherKey } from '../storage/Storage.js';
-import { subjectsOf } from '../wire/SubjectKey.js';
 import type { Diagnostic } from '../diagnostic.js';
 
 /** One name, one file: two providers under one key and the second silently replaces the first. */
@@ -79,8 +78,8 @@ function refuseStorageReached(
       continue;
     }
 
-    const [repository, ...more] = subjectsOf(dep, 'Repository') ?? [];
-    if (repository && more.length === 0) {
+    const repository = entityOfRepositoryKey(dep);
+    if (repository) {
       if (known(lowerFirst(repository))) reachesOwned(decl, dep, lowerFirst(repository), frond, owners, refused);
       continue;
     }

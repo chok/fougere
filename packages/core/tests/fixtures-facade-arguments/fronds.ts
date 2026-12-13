@@ -1,4 +1,4 @@
-import { frond } from '../../src/index.js';
+import { Collect, Present, frond } from '../../src/index.js';
 import { collected, fact, input, op, param } from '../contract.js';
 import Article from './fronds/stock/entities/Article.js';
 import Restock from './fronds/stock/entities/Restock.js';
@@ -9,8 +9,8 @@ import CurrentUserCollector from './fronds/stock/services/CurrentUserCollector.j
 
 export default frond('stock', {
   entities: [Article, User],
-  collectors: [{ ctor: CurrentUserCollector, collects: User }],
-  presenters: [{ ctor: ArticlePresenter, presents: Article }],
+  collectors: [{ ctor: CurrentUserCollector, extends: [Collect, User] }],
+  presenters: [{ ctor: ArticlePresenter, extends: [Present, Article] }],
   handlers: [{
     ctor: ArticleHandler,
     operations: {
