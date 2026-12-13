@@ -18,7 +18,7 @@ async function bindingOf(op: string) {
 describe('a parameter typed by a field of an entity', () => {
   it('designates a row of that entity through Primary', async () => {
     expect((await bindingOf('publish'))[0]?.source)
-      .toEqual({ kind: 'param', name: 'id', field: { entity: 'Post', name: 'id' }, identifies: 'Post' });
+      .toEqual({ kind: 'param', name: 'id', shape: { type: 'string' }, field: { entity: 'Post', name: 'id' }, identifies: 'Post' });
   });
 
   it('designates the same row when the primary field is named', async () => {
@@ -28,18 +28,18 @@ describe('a parameter typed by a field of an entity', () => {
   it('borrows the rules of any other field, and designates nothing', async () => {
     const { diagnostics } = await scanProject(project);
 
-    expect((await bindingOf('retitle'))[1]?.source).toEqual({ kind: 'param', name: 'title', field: { entity: 'Post', name: 'title' } });
+    expect((await bindingOf('retitle'))[1]?.source).toEqual({ kind: 'param', name: 'title', shape: { type: 'string' }, field: { entity: 'Post', name: 'title' } });
     expect(diagnostics).toEqual([]);
   });
 });
 
 describe('a plain parameter of an entity\'s own handler', () => {
   it('designates nothing, even under the primary\'s name', async () => {
-    expect((await bindingOf('archive'))[0]?.source).toEqual({ kind: 'param', name: 'id' });
+    expect((await bindingOf('archive'))[0]?.source).toEqual({ kind: 'param', name: 'id', shape: { type: 'string' } });
   });
 
   it('stays a plain value under the name of any other field', async () => {
-    expect((await bindingOf('search'))[0]?.source).toEqual({ kind: 'param', name: 'title' });
+    expect((await bindingOf('search'))[0]?.source).toEqual({ kind: 'param', name: 'title', shape: { type: 'string' } });
   });
 
   it('never reads a list as one key', async () => {
@@ -51,6 +51,6 @@ describe('a plain parameter of an entity\'s own handler', () => {
     const handler = fronds[0].handlers.find((one) => one.address === 'feed')!;
     const [binding] = handler.operations.get('read')!.binding!;
 
-    expect(binding?.source).toEqual({ kind: 'param', name: 'id' });
+    expect(binding?.source).toEqual({ kind: 'param', name: 'id', shape: { type: 'string' } });
   });
 });

@@ -1,9 +1,9 @@
 /** A signature, copied from the source as values: what a type names, and never what it means. */
 import type ts from '@typescript/typescript6';
-import type { SchemaView, TypeNode } from '@fougere/schema';
+import type { Field, SchemaView, TypeNode } from '@fougere/schema';
 import { isTypeNode, type DeclaredOutput, type DeclaredParam, type DeclaredType } from '@fougere/core/node';
 import { getTS } from './TypeProgram.js';
-import { ShapeReader, type ObjectType } from './ShapeReader.js';
+import { choiceOf, ShapeReader, type ObjectType } from './ShapeReader.js';
 import { valueNamed, writtenBy } from './valueNamed.js';
 
 /** What a type parameter stands for: the type written for it, read where it was written. */
@@ -37,7 +37,10 @@ export class TypeReader {
 
   /** What a method answers, past its promise. */
   async answer(node: ts.TypeNode | undefined, bound: Bound): Promise<DeclaredOutput | undefined> {
-    return node && wrapped(await this.written(node, bound)) as DeclaredOutput | undefined;
+    if (!node) return undefined;
+    const written = await this.written(node, bound);
+
+    return wrapped({ ...written, ...(written.type === undefined ? {} : { type: withoutRule(written.type) }) }) as DeclaredOutput | undefined;
   }
 
   /** The type as TypeScript would write it, where the source writes none. */
@@ -96,12 +99,13 @@ export class TypeReader {
     const isNull = (one: ts.TypeNode) => typescript.isLiteralTypeNode(one) && one.literal.kind === SyntaxKind.NullKeyword;
     const isAbsent = (one: ts.TypeNode) => one.kind === SyntaxKind.UndefinedKeyword || one.kind === SyntaxKind.VoidKeyword;
     const members = await Promise.all(node.types.filter((one) => !isNull(one) && !isAbsent(one)).map((one) => this.written(one, bound)));
+    const words = choiceOf(node.types.filter((one) => !isNull(one) && !isAbsent(one)));
     const [only] = members;
     const schemas = members.flatMap(({ type }) => (isSchema(type) ? [type.name] : []));
     const same = only && members.every(({ type }) => typeof type === 'string' && type === only.type);
 
     return {
-      ...(members.length === 1 || same ? only : { type: this.unionOf(node, schemas) }),
+      ...(words && node.types.length > 1 ? { type: words } : members.length === 1 || same ? only : { type: this.unionOf(node, schemas) }),
       ...(node.types.some(isAbsent) ? { optional: true } : {}),
       ...(node.types.some(isNull) ? { nullable: true } : {}),
     };
@@ -167,7 +171,7 @@ export class TypeReader {
 
   private async listOf(element: ts.TypeNode, bound: Bound): Promise<DeclaredType> {
     const { type } = await this.written(element, bound);
-    const each = type !== undefined && (isSchema(type) || typeof type === 'string' || (typeof type === 'object' && 'raw' in type));
+    const each = type !== undefined && (isSchema(type) || typeof type === 'string' || isField(type) || (typeof type === 'object' && 'raw' in type));
 
     return each ? [type] as DeclaredType : [this.raw(element)];
   }
@@ -233,6 +237,16 @@ function namesIn(node: ts.TypeNode | undefined): string[] | undefined {
     (typescript.isLiteralTypeNode(member) && typescript.isStringLiteral(member.literal) ? [member.literal.text] : []));
 
   return names.length > 0 && names.length === members.length ? names : undefined;
+}
+
+const isField = (value: unknown): value is Field => typeof value === 'object' && value !== null && 'shape' in value;
+
+/** An answer is a word or a number: which ones it may be is a rule on what arrives. */
+function withoutRule(type: DeclaredType): DeclaredType {
+  if (Array.isArray(type) && type.length === 1) return [withoutRule(type[0] as DeclaredType)] as DeclaredType;
+  if (!isField(type)) return type;
+
+  return type.shape.type === 'string' ? 'string' : 'number';
 }
 
 export const isSchema = (value: unknown): value is SchemaView =>

@@ -571,7 +571,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "reference"
+                  "name": "reference",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "reference",
                 "nullable": false,
@@ -616,7 +619,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "title"
+                  "name": "title",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "title",
                 "nullable": false,

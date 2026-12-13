@@ -95,6 +95,7 @@ function typeText(type: DeclaredType, declaredIn: string, imports: Aliases): str
   }
   if (Array.isArray(type)) return `[${type.map((one) => typeText(one as DeclaredType, declaredIn, imports)).join(', ')}]`;
   if ('raw' in type) return lit(type);
+  if ('shape' in type) return `${imports.imported('oneOf', '@fougere/schema')}(${type.shape.enum!.map(lit).join(', ')})`;
 
   return schemaRef(type as SchemaView, declaredIn, imports)!;
 }

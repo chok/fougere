@@ -26,7 +26,7 @@ describe('a handler that extends a generic class', () => {
     const { handler } = await book();
     const [id] = handler.operations.get('find')!.binding!;
 
-    expect(id?.source).toEqual({ kind: 'param', name: 'id', field: { entity: 'Book', name: 'code' }, identifies: 'Book' });
+    expect(id?.source).toEqual({ kind: 'param', name: 'id', shape: { type: 'string' }, field: { entity: 'Book', name: 'code' }, identifies: 'Book' });
   });
 
   it('takes the entity on Create and its patch on Update', async () => {
@@ -53,6 +53,6 @@ describe('a handler that extends a generic class', () => {
     expect(card.outputOverride).toBe(BookCard);
 
     const [id] = card.operations.get('find')!.binding!;
-    expect(id?.source).toEqual({ kind: 'param', name: 'id', field: { entity: 'Book', name: 'code' }, identifies: 'Book' });
+    expect(id?.source).toEqual({ kind: 'param', name: 'id', shape: { type: 'string' }, field: { entity: 'Book', name: 'code' }, identifies: 'Book' });
   });
 });

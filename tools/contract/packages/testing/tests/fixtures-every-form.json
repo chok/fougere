@@ -486,6 +486,7 @@
             "exposed": true,
             "operations": [
               "sendNote",
+              "listSorted",
               "answered"
             ]
           },
@@ -1022,7 +1023,10 @@
                   },
                   "identifies": "Author",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1074,7 +1078,10 @@
                   },
                   "identifies": "Author",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1179,7 +1186,10 @@
                   },
                   "identifies": "Author",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1859,6 +1869,46 @@
                         {
                           "from": "input",
                           "name": "input"
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "query",
+                      "name": "listSorted",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "sort",
+                          "schema": {
+                            "enum": [
+                              "date",
+                              "title"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "only",
+                          "schema": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "page",
+                          "optional": true,
+                          "schema": {
+                            "enum": [
+                              1,
+                              2
+                            ],
+                            "type": "integer"
+                          }
                         }
                       ]
                     },
@@ -3158,7 +3208,10 @@
                           "from": "param",
                           "name": "title",
                           "schema": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         }
                       ]
@@ -5892,7 +5945,10 @@
                   },
                   "identifies": "Ticket",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -6045,6 +6101,85 @@
               "undefined": "absence"
             }
           },
+          "library/default/Aside.listSorted": {
+            "cardinality": "none",
+            "collectors": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "AsideHandler.listSorted",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "sort",
+                  "shape": {
+                    "enum": [
+                      "date",
+                      "title"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "name": "sort",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "only",
+                  "shape": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "name": "only",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "page",
+                  "shape": {
+                    "enum": [
+                      1,
+                      2
+                    ],
+                    "type": "integer"
+                  }
+                },
+                "name": "page",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "library/default/Aside.sendNote": {
             "cardinality": "none",
             "collectors": [],
@@ -6175,7 +6310,10 @@
                   },
                   "identifies": "Author",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -6227,7 +6365,10 @@
                   },
                   "identifies": "Author",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -6332,7 +6473,10 @@
                   },
                   "identifies": "Author",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -6465,7 +6609,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -6523,7 +6670,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -6595,7 +6745,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -6729,7 +6882,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -6828,7 +6984,13 @@
                     "name": "title"
                   },
                   "kind": "param",
-                  "name": "title"
+                  "name": "title",
+                  "shape": {
+                    "format": "shelfmark",
+                    "maxLength": 80,
+                    "minLength": 1,
+                    "type": "string"
+                  }
                 },
                 "name": "title",
                 "nullable": false,
@@ -6837,13 +6999,16 @@
               },
               {
                 "binding": {
-                  "coerce": "number",
                   "field": {
                     "entity": "Book",
                     "name": "pages"
                   },
                   "kind": "param",
-                  "name": "pages"
+                  "name": "pages",
+                  "shape": {
+                    "minimum": 1,
+                    "type": "number"
+                  }
                 },
                 "name": "pages",
                 "nullable": false,
@@ -6915,7 +7080,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -7001,9 +7169,11 @@
             "parameters": [
               {
                 "binding": {
-                  "coerce": "number",
                   "kind": "param",
-                  "name": "amount"
+                  "name": "amount",
+                  "shape": {
+                    "type": "number"
+                  }
                 },
                 "name": "amount",
                 "nullable": false,
@@ -7107,9 +7277,11 @@
             "parameters": [
               {
                 "binding": {
-                  "coerce": "number",
                   "kind": "param",
-                  "name": "limit"
+                  "name": "limit",
+                  "shape": {
+                    "type": "number"
+                  }
                 },
                 "name": "limit",
                 "nullable": false,
@@ -7196,7 +7368,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -7315,9 +7490,11 @@
             "parameters": [
               {
                 "binding": {
-                  "coerce": "boolean",
                   "kind": "param",
-                  "name": "on"
+                  "name": "on",
+                  "shape": {
+                    "type": "boolean"
+                  }
                 },
                 "name": "on",
                 "nullable": false,
@@ -7375,7 +7552,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -7433,7 +7613,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -7442,9 +7625,11 @@
               },
               {
                 "binding": {
-                  "coerce": "number",
                   "kind": "param",
-                  "name": "depth"
+                  "name": "depth",
+                  "shape": {
+                    "type": "number"
+                  }
                 },
                 "name": "depth",
                 "nullable": false,
@@ -7631,7 +7816,13 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "title"
+                  "name": "title",
+                  "shape": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
                 },
                 "name": "title",
                 "nullable": true,
@@ -7721,7 +7912,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "title"
+                  "name": "title",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "title",
                 "nullable": false,
@@ -7828,7 +8022,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -8017,7 +8214,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -8141,7 +8341,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -8155,7 +8358,13 @@
                     "name": "title"
                   },
                   "kind": "param",
-                  "name": "title"
+                  "name": "title",
+                  "shape": {
+                    "format": "shelfmark",
+                    "maxLength": 80,
+                    "minLength": 1,
+                    "type": "string"
+                  }
                 },
                 "name": "title",
                 "nullable": false,
@@ -8237,7 +8446,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "title"
+                  "name": "title",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "title",
                 "nullable": false,
@@ -8288,7 +8500,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -8445,7 +8660,10 @@
                   },
                   "identifies": "Reader",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -8626,7 +8844,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "name"
+                  "name": "name",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "name",
                 "nullable": false,
@@ -9144,6 +9365,46 @@
                         {
                           "from": "input",
                           "name": "input"
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "query",
+                      "name": "listSorted",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "sort",
+                          "schema": {
+                            "enum": [
+                              "date",
+                              "title"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "only",
+                          "schema": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "page",
+                          "optional": true,
+                          "schema": {
+                            "enum": [
+                              1,
+                              2
+                            ],
+                            "type": "integer"
+                          }
                         }
                       ]
                     },
@@ -10443,7 +10704,10 @@
                           "from": "param",
                           "name": "title",
                           "schema": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         }
                       ]
@@ -13091,6 +13355,12 @@
           {
             "cardinality": "none",
             "creates": false,
+            "operation": "aside.listSorted",
+            "route": "GET /api/shelf/asides/list-sorted/:sort/:only"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
             "operation": "aside.answered",
             "route": "POST /api/shelf/asides/answered"
           },
@@ -13947,7 +14217,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -13998,7 +14271,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -14101,7 +14377,10 @@
                   },
                   "identifies": "Book",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,

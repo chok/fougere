@@ -336,9 +336,11 @@
             "parameters": [
               {
                 "binding": {
-                  "coerce": "number",
                   "kind": "param",
-                  "name": "cents"
+                  "name": "cents",
+                  "shape": {
+                    "type": "number"
+                  }
                 },
                 "name": "cents",
                 "nullable": false,

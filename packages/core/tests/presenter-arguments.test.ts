@@ -20,7 +20,7 @@ describe('a presenter reads its plan once and its values per call', () => {
 
     expect([...plans.keys()]).toEqual(['viewerLabel']);
     expect(plans.get('viewerLabel')).toEqual([
-      { name: 'prefix', source: { kind: 'param', name: 'prefix' }, optional: false },
+      { name: 'prefix', source: { kind: 'param', name: 'prefix', shape: { type: 'string' } }, optional: false },
     ]);
   });
 

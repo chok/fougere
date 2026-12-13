@@ -60,6 +60,7 @@ export function restDoor(route: RouteDefinition): Door<RestRequest, RestInvocati
 function inputOf(fields: Fields, query: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(fields).flatMap(([key, field]): [string, unknown][] => {
     if (query[key] === undefined) return [];
+    if (Array.isArray(query[key])) return [[key, query[key]]];
     const text = String(query[key]);
     const type = (field.shape as { type?: unknown }).type;
     if (type === 'number' || type === 'integer') return [[key, text.trim() === '' ? text : Number(text)]];

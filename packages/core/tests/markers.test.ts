@@ -27,7 +27,7 @@ describe('a type written as a value', () => {
   });
 
   it('designates a row of the entity, a view included', () => {
-    const designated = { kind: 'param', name: 'it', field: { entity: 'Post', name: 'id' }, identifies: 'Post' };
+    const designated = { kind: 'param', name: 'it', shape: { type: 'string' }, field: { entity: 'Post', name: 'id' }, identifies: 'Post' };
 
     expect(boundBy(Primary(Post)).source).toEqual(designated);
     expect(boundBy(Primary(PostCard)).source).toEqual(designated);

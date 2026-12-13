@@ -25,6 +25,8 @@ export default class InviteHandler {
 
   async print(input: Page<{ title: string }>) { return `${input.note} ${input.since.getFullYear()} ${input.rows.map((row) => row.title).join()} ${input.size.width}`; }
 
+  async findAll(role: Role, size?: 1 | 2) { return `${role} ${size ?? 0}`; }
+
   async plant(input: Tree) { return input.name; }
 
   async notify(input: { done: () => void }) { return typeof input; }

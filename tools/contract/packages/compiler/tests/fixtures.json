@@ -1220,7 +1220,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1406,7 +1409,10 @@
                   },
                   "identifies": "Item",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1456,7 +1462,10 @@
                   },
                   "identifies": "Item",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1558,7 +1567,10 @@
                   },
                   "identifies": "Item",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1661,7 +1673,10 @@
                   },
                   "identifies": "Item",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1711,7 +1726,10 @@
                   },
                   "identifies": "Item",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1853,7 +1871,10 @@
                   },
                   "identifies": "Item",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,

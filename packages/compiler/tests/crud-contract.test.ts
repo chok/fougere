@@ -99,7 +99,7 @@ describe('as an installed app written in JavaScript — the scan reads the packa
     expect([...ops.keys()].sort()).toEqual(['create', 'delete', 'findById', 'list', 'update']);
     expect(ops.get('findById')!.binding).toEqual([{
       name: 'id',
-      source: { kind: 'param', name: 'id', field: { entity: 'Note', name: 'id' }, identifies: 'Note' },
+      source: { kind: 'param', name: 'id', shape: { type: 'string' }, field: { entity: 'Note', name: 'id' }, identifies: 'Note' },
       optional: false,
     }]);
     expect(Object.keys(app.resolve('Facade<NoteHandler>') as object).sort())

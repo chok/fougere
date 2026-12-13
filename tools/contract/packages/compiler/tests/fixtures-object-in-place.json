@@ -168,6 +168,7 @@
               "send",
               "ask",
               "print",
+              "findAll",
               "plant",
               "notify"
             ]
@@ -377,6 +378,36 @@
                     },
                     {
                       "cardinality": "none",
+                      "kind": "query",
+                      "name": "findAll",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "role",
+                          "schema": {
+                            "enum": [
+                              "reader",
+                              "writer"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "size",
+                          "optional": true,
+                          "schema": {
+                            "enum": [
+                              1,
+                              2
+                            ],
+                            "type": "integer"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
                       "kind": "command",
                       "name": "plant",
                       "params": [
@@ -436,6 +467,67 @@
                 "nullable": false,
                 "optional": false,
                 "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "team/default/Invite.findAll": {
+            "cardinality": "none",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "InviteHandler.findAll",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "role",
+                  "shape": {
+                    "enum": [
+                      "reader",
+                      "writer"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "name": "role",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "size",
+                  "shape": {
+                    "enum": [
+                      1,
+                      2
+                    ],
+                    "type": "integer"
+                  }
+                },
+                "name": "size",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
               }
             ],
             "placement": "local",
@@ -813,6 +905,36 @@
                     },
                     {
                       "cardinality": "none",
+                      "kind": "query",
+                      "name": "findAll",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "role",
+                          "schema": {
+                            "enum": [
+                              "reader",
+                              "writer"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "size",
+                          "optional": true,
+                          "schema": {
+                            "enum": [
+                              1,
+                              2
+                            ],
+                            "type": "integer"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
                       "kind": "command",
                       "name": "plant",
                       "params": [
@@ -860,6 +982,12 @@
             "creates": false,
             "operation": "invite.print",
             "route": "POST /api/team/invites/print"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "invite.findAll",
+            "route": "GET /api/team/invites/find-all/:role"
           },
           {
             "cardinality": "none",

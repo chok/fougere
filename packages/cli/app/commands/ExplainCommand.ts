@@ -128,7 +128,7 @@ function bindingName(binding: ExplainedBinding | null): string {
   switch (binding.kind) {
     case 'collector': return `collector:${binding.typeName}`;
     case 'fact': return `fact:${binding.factName}`;
-    case 'param': return `param:${binding.name}${binding.coerce ? ` (${binding.coerce})` : ''}`;
+    case 'param': return `param:${binding.name}${typeof binding.shape?.type === 'string' && binding.shape.type !== 'string' ? ` (${binding.shape.type})` : ''}`;
     default: return binding.kind;
   }
 }

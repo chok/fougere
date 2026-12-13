@@ -79,7 +79,7 @@ function operationOf(route: RouteDefinition, meta: OperationMeta, frond: string,
       name: param.name,
       in: inPath.has(param.name) ? 'path' : 'query',
       required: inPath.has(param.name) || !param.optional,
-      schema: { type: param.coerce ?? 'string' },
+      schema: param.shape ?? { type: 'string' },
     }));
   const queried = route.method === 'GET' && meta.input ? queryOf(meta.input) : [];
 
@@ -103,7 +103,7 @@ function queryOf(view: SchemaView): Schema[] {
 
 function requestBodyOf(
   meta: OperationMeta,
-  carried: { name: string; coerce?: string; optional: boolean }[],
+  carried: { name: string; shape?: object; optional: boolean }[],
   refOf: (view: SchemaView) => Schema,
 ): Schema {
   if (meta.input) return { requestBody: { required: true, content: { 'application/json': { schema: refOf(meta.input) } } } };
@@ -111,7 +111,7 @@ function requestBodyOf(
 
   const schema: Schema = {
     type: 'object',
-    properties: Object.fromEntries(carried.map((param) => [param.name, { type: param.coerce ?? 'string' }])),
+    properties: Object.fromEntries(carried.map((param) => [param.name, param.shape ?? { type: 'string' }])),
     required: carried.filter((param) => !param.optional).map((param) => param.name),
   };
 

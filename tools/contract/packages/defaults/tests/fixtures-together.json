@@ -608,7 +608,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "from"
+                  "name": "from",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "from",
                 "nullable": false,
@@ -618,7 +621,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "to"
+                  "name": "to",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "to",
                 "nullable": false,
@@ -627,9 +633,11 @@
               },
               {
                 "binding": {
-                  "coerce": "number",
                   "kind": "param",
-                  "name": "amount"
+                  "name": "amount",
+                  "shape": {
+                    "type": "number"
+                  }
                 },
                 "name": "amount",
                 "nullable": false,
@@ -667,7 +675,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "from"
+                  "name": "from",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "from",
                 "nullable": false,
@@ -677,7 +688,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "to"
+                  "name": "to",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "to",
                 "nullable": false,
@@ -686,9 +700,11 @@
               },
               {
                 "binding": {
-                  "coerce": "number",
                   "kind": "param",
-                  "name": "amount"
+                  "name": "amount",
+                  "shape": {
+                    "type": "number"
+                  }
                 },
                 "name": "amount",
                 "nullable": false,
@@ -726,7 +742,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "from"
+                  "name": "from",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "from",
                 "nullable": false,
@@ -736,7 +755,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "to"
+                  "name": "to",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "to",
                 "nullable": false,
@@ -745,9 +767,11 @@
               },
               {
                 "binding": {
-                  "coerce": "number",
                   "kind": "param",
-                  "name": "amount"
+                  "name": "amount",
+                  "shape": {
+                    "type": "number"
+                  }
                 },
                 "name": "amount",
                 "nullable": false,
@@ -785,7 +809,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "from"
+                  "name": "from",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "from",
                 "nullable": false,
@@ -795,7 +822,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "to"
+                  "name": "to",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "to",
                 "nullable": false,
@@ -804,9 +834,11 @@
               },
               {
                 "binding": {
-                  "coerce": "number",
                   "kind": "param",
-                  "name": "amount"
+                  "name": "amount",
+                  "shape": {
+                    "type": "number"
+                  }
                 },
                 "name": "amount",
                 "nullable": false,
@@ -844,7 +876,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "from"
+                  "name": "from",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "from",
                 "nullable": false,
@@ -854,7 +889,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "to"
+                  "name": "to",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "to",
                 "nullable": false,

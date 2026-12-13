@@ -340,9 +340,11 @@
             "parameters": [
               {
                 "binding": {
-                  "coerce": "number",
                   "kind": "param",
-                  "name": "amount"
+                  "name": "amount",
+                  "shape": {
+                    "type": "number"
+                  }
                 },
                 "name": "amount",
                 "nullable": false,
@@ -386,9 +388,11 @@
             "parameters": [
               {
                 "binding": {
-                  "coerce": "number",
                   "kind": "param",
-                  "name": "amount"
+                  "name": "amount",
+                  "shape": {
+                    "type": "number"
+                  }
                 },
                 "name": "amount",
                 "nullable": false,

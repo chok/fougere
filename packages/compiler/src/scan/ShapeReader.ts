@@ -1,5 +1,5 @@
 import type ts from '@typescript/typescript6';
-import { Field, json, Schema, Shapes, type Entity, type SchemaView, type Shape } from '@fougere/schema';
+import { Field, json, oneOf, Schema, Shapes, type Entity, type SchemaView, type Shape } from '@fougere/schema';
 import { getTS } from './TypeProgram.js';
 import { isSchema, type Bound, type TypeReader } from './TypeReader.js';
 
@@ -75,7 +75,7 @@ export class ShapeReader {
     if (typescript.isTypeLiteralNode(node)) return this.object(node, bound);
     if (typescript.isUnionTypeNode(node)) return this.union(node, bound);
     if (typescript.isArrayTypeNode(node)) return this.list(node.elementType, bound);
-    if (typescript.isLiteralTypeNode(node)) return oneOf([node]);
+    if (typescript.isLiteralTypeNode(node)) return wordsOf([node]);
     if (typescript.isTypeReferenceNode(node)) {
       const named = await this.named(node, bound);
       if (named) return named;
@@ -98,7 +98,7 @@ export class ShapeReader {
     const typescript = getTS();
     const isNull = (one: ts.TypeNode) => typescript.isLiteralTypeNode(one) && one.literal.kind === typescript.SyntaxKind.NullKeyword;
     const members = node.types.filter((one) => !isNull(one) && one.kind !== typescript.SyntaxKind.UndefinedKeyword);
-    const shape = members.length === 1 ? await this.shape(members[0]!, bound) : oneOf(members);
+    const shape = members.length === 1 ? await this.shape(members[0]!, bound) : wordsOf(members);
 
     return shape && node.types.some(isNull) ? Shapes.nullable(shape) : shape;
   }
@@ -128,7 +128,7 @@ export class ShapeReader {
 }
 
 /** A choice between literals of one kind, `'small' | 'large'`. */
-function oneOf(members: readonly ts.TypeNode[]): Shape | undefined {
+function wordsOf(members: readonly ts.TypeNode[]): Shape | undefined {
   const typescript = getTS();
   const values = members.map((member): string | number | boolean | undefined => {
     if (!typescript.isLiteralTypeNode(member)) return undefined;
@@ -141,4 +141,11 @@ function oneOf(members: readonly ts.TypeNode[]): Shape | undefined {
   const [kind, ...others] = new Set(values.map((value) => typeof value));
 
   return others.length === 0 && (kind === 'string' || kind === 'number' || kind === 'boolean') ? { type: kind, enum: values } as Shape : undefined;
+}
+
+/** A parameter that is a choice between words or numbers, as an entity writes it: `oneOf('small', 'large')`. */
+export function choiceOf(members: readonly ts.TypeNode[]): Field | undefined {
+  const values = wordsOf(members)?.enum as [string, ...string[]] | undefined;
+
+  return values && typeof values[0] !== 'boolean' ? oneOf(...values) : undefined;
 }

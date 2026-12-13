@@ -784,7 +784,10 @@
                   },
                   "identifies": "Order",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -834,7 +837,10 @@
                   },
                   "identifies": "Order",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -936,7 +942,10 @@
                   },
                   "identifies": "Order",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,

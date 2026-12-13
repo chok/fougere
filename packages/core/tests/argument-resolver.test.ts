@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { entity, number, primary, text } from '@fougere/schema';
+import { entity, number, oneOf, primary, text } from '@fougere/schema';
+import { bindingOf } from '../src/frond/DeclaredOperation.js';
 import type { BindingPlan } from '../src/wire/binding.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { createContainer } from '@fougere/container';
@@ -35,27 +36,27 @@ describe('ArgumentResolver', () => {
   });
 
   it('refuses a required parameter the caller did not send', async () => {
-    const plan: BindingPlan = [{ name: 'cents', source: { kind: 'param', name: 'cents', coerce: 'number' }, optional: false }];
+    const plan: BindingPlan = [{ name: 'cents', source: { kind: 'param', name: 'cents', shape: { type: 'number' } }, optional: false }];
 
     await expect(new ArgumentResolver().resolve(plan, Invocation.from()))
       .rejects.toMatchObject({ code: 'VALIDATION_FAILED', message: 'cents: Required' });
   });
 
   it('hands an optional parameter the caller did not send as undefined', async () => {
-    const plan: BindingPlan = [{ name: 'cents', source: { kind: 'param', name: 'cents', coerce: 'number' }, optional: true }];
+    const plan: BindingPlan = [{ name: 'cents', source: { kind: 'param', name: 'cents', shape: { type: 'number' } }, optional: true }];
 
     await expect(new ArgumentResolver().resolve(plan, Invocation.from())).resolves.toEqual([undefined]);
   });
 
   it.each(['abc', '', ' '])('refuses %j where a number is expected', async (cents) => {
-    const plan: BindingPlan = [{ name: 'cents', source: { kind: 'param', name: 'cents', coerce: 'number' }, optional: false }];
+    const plan: BindingPlan = [{ name: 'cents', source: { kind: 'param', name: 'cents', shape: { type: 'number' } }, optional: false }];
 
     await expect(new ArgumentResolver().resolve(plan, Invocation.from({ query: { cents } })))
       .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
   });
 
   it('refuses a word that is not a boolean', async () => {
-    const plan: BindingPlan = [{ name: 'active', source: { kind: 'param', name: 'active', coerce: 'boolean' }, optional: false }];
+    const plan: BindingPlan = [{ name: 'active', source: { kind: 'param', name: 'active', shape: { type: 'boolean' } }, optional: false }];
 
     await expect(new ArgumentResolver().resolve(plan, Invocation.from({ query: { active: 'yes' } })))
       .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
@@ -68,7 +69,7 @@ describe('ArgumentResolver', () => {
     }) {}
     const plan: BindingPlan = [
       { name: 'sampleId', source: { kind: 'param', name: 'sampleId', field: { entity: 'Sample', name: 'id' }, identifies: 'Sample' }, optional: false },
-      { name: 'age', source: { kind: 'param', name: 'age', coerce: 'number', field: { entity: 'Sample', name: 'age' } }, optional: false },
+      { name: 'age', source: { kind: 'param', name: 'age', shape: { type: 'number' }, field: { entity: 'Sample', name: 'age' } }, optional: false },
     ];
     const resolver = new ArgumentResolver(undefined, (name) => name === 'Sample' ? Sample : undefined);
     const id = '3f2a8c1e-6d4b-4f7a-9c2e-1b5d8e0a7f63';
@@ -123,5 +124,32 @@ describe('ArgumentResolver', () => {
       await expect(new ArgumentResolver().resolve(retitle, Invocation.from({ params: { id: 'p1' }, input: { title: 'Hi', nawak: 1 } })))
         .rejects.toMatchObject({ code: 'VALIDATION_FAILED', message: 'nawak: Unknown field' });
     });
+  });
+});
+
+describe('a parameter outside the body is what its type says, whoever calls', () => {
+  const plan = bindingOf({ at: 'string', limit: 'number', on: { type: 'boolean', optional: true }, size: { type: oneOf('small', 'large'), nullable: true }, tags: ['string'] });
+  const whole = { at: 'a', limit: 3, on: true, size: 'small', tags: ['x'] };
+  const byRequest = (query: object) => new ArgumentResolver().resolve(plan, Invocation.from({ query: { ...whole, ...query } }));
+  const byCode = async (given: object) => new ArgumentResolver().given(plan, undefined, { ...Invocation.empty, args: Object.values({ ...whole, ...given }) });
+
+  it('reads the text of a request as what the parameter is', async () => {
+    await expect(byRequest({ limit: '12', on: 'false', tags: 'x' })).resolves.toEqual(['a', 12, false, 'small', ['x']]);
+    await expect(byCode({ size: null, on: undefined })).resolves.toEqual(['a', 3, undefined, null, ['x']]);
+  });
+
+  it.each([
+    ['at', { a: 1 }], ['at', 12], ['at', null], ['limit', 'twelve'], ['limit', true], ['on', 'yes'], ['on', null], ['size', 'huge'], ['tags', [1]],
+  ])('refuses %s: %j', async (name, value) => {
+    await expect(byRequest({ [name]: value })).rejects.toThrow(new RegExp(`^${name}`));
+    await expect(byCode({ [name]: value })).rejects.toThrow(new RegExp(`^${name}`));
+  });
+
+  it('reads no text for a caller that is code', async () => {
+    await expect(byCode({ limit: '12' })).rejects.toThrow('limit: ');
+  });
+
+  it('says all that is wrong at once', async () => {
+    await expect(byRequest({ limit: 'twelve', size: 'huge', at: undefined })).rejects.toThrow(/at: Required.*limit: .*size: /);
   });
 });

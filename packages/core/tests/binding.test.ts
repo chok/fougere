@@ -30,14 +30,14 @@ describe('bindingOf', () => {
     bindingOf(params, new Set(collected)).map(({ source }) => source);
 
   it('reads a primitive off the URL, by name', () => {
-    expect(bindingOf({ id: 'string' })).toEqual([{ name: 'id', source: { kind: 'param', name: 'id' }, optional: false }]);
+    expect(bindingOf({ id: 'string' })).toEqual([{ name: 'id', source: { kind: 'param', name: 'id', shape: { type: 'string' } }, optional: false }]);
     expect(boundBy({ limit: 'number', on: 'boolean' })).toEqual([
-      { kind: 'param', name: 'limit', coerce: 'number' }, { kind: 'param', name: 'on', coerce: 'boolean' },
+      { kind: 'param', name: 'limit', shape: { type: 'number' } }, { kind: 'param', name: 'on', shape: { type: 'boolean' } },
     ]);
   });
 
   it('takes an entity as the body, beside what designates a row', () => {
-    expect(boundBy({ id: 'string', data: Post })).toEqual([{ kind: 'param', name: 'id' }, { kind: 'input' }]);
+    expect(boundBy({ id: 'string', data: Post })).toEqual([{ kind: 'param', name: 'id', shape: { type: 'string' } }, { kind: 'input' }]);
   });
 
   it('keeps an optional parameter optional', () => {
@@ -61,7 +61,7 @@ describe('bindingOf', () => {
   });
 
   it('reads a list of primitives, and knows no request carrying a list of entities', () => {
-    expect(boundBy({ ids: ['string'], posts: [Post] })).toEqual([{ kind: 'param', name: 'ids' }, { kind: 'unknown' }]);
+    expect(boundBy({ ids: ['string'], posts: [Post] })).toEqual([{ kind: 'param', name: 'ids', shape: { type: 'array', items: { type: 'string' } } }, { kind: 'unknown' }]);
   });
 
   it('hands the call itself to whoever asks for it', () => {
@@ -71,7 +71,7 @@ describe('bindingOf', () => {
 
 describe('ArgumentResolver', () => {
   const optionalValue: BindingPlan = [
-    { name: 'value', source: { kind: 'param', name: 'value' }, optional: true },
+    { name: 'value', source: { kind: 'param', name: 'value', shape: { type: ['string', 'null'] } }, optional: true },
   ];
 
   it('resolves an absent optional parameter as undefined', async () => {
@@ -111,7 +111,7 @@ describe('ArgumentResolver', () => {
 
   it('coerces number from string', async () => {
     const plan: BindingPlan = [
-      { name: 'limit', source: { kind: 'param', name: 'limit', coerce: 'number' }, optional: false },
+      { name: 'limit', source: { kind: 'param', name: 'limit', shape: { type: 'number' } }, optional: false },
     ];
     const args = await resolve(plan, ctx({ query: { limit: '25' } }));
     expect(args).toEqual([25]);
@@ -119,7 +119,7 @@ describe('ArgumentResolver', () => {
 
   it('coerces boolean from string', async () => {
     const plan: BindingPlan = [
-      { name: 'active', source: { kind: 'param', name: 'active', coerce: 'boolean' }, optional: false },
+      { name: 'active', source: { kind: 'param', name: 'active', shape: { type: 'boolean' } }, optional: false },
     ];
     const args = await resolve(plan, ctx({ query: { active: 'true' } }));
     expect(args).toEqual([true]);

@@ -48,6 +48,14 @@ describe('an object written in place', () => {
     await expect(call('print', { ...page, rows: [{}] })).rejects.toThrow(/rows\.0/);
   });
 
+  it('judges a choice of words outside the body too', async () => {
+    const find = (query: object) => createLocalRunner(app)({ address: 'invite', op: 'findAll' }, Invocation.from({ query }));
+
+    expect(await find({ role: 'writer', size: '2' })).toBe('writer 2');
+    await expect(find({ role: 'admin' })).rejects.toThrow(/^role: /);
+    await expect(find({ role: 'reader', size: '3' })).rejects.toThrow(/^size: /);
+  });
+
   it('says when it cannot check one, which holds itself or something JSON does not', async () => {
     const { diagnostics } = await scanProject(root);
 

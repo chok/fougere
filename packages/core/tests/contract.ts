@@ -13,8 +13,8 @@ type Argument = BindingPlan[number];
 const argument = (name: string, source: Argument['source'], optional = false): Argument => ({ name, source, optional });
 
 /** A primitive read off the path or the query — `findById(id: string)`. */
-export const param = (name: string, options: { coerce?: 'number' | 'boolean'; optional?: boolean } = {}): Argument =>
-  argument(name, { kind: 'param', name, ...(options.coerce ? { coerce: options.coerce } : {}) }, options.optional);
+export const param = (name: string, options: { type?: 'number' | 'boolean'; optional?: boolean } = {}): Argument =>
+  argument(name, { kind: 'param', name, ...(options.type ? { shape: { type: options.type } } : {}) }, options.optional);
 
 /** The request input, judged against the contract's `input`. */
 export const input = (name = 'input'): Argument => argument(name, { kind: 'input' });

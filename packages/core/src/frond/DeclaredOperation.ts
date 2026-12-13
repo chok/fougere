@@ -1,4 +1,4 @@
-import { FieldSet, lowerFirst, type SchemaView, type TypeNode } from '@fougere/schema';
+import { FieldSet, lowerFirst, Shapes, type Field, type SchemaView, type Shape, type TypeNode } from '@fougere/schema';
 import { Markers } from '../extension/Markers.js';
 import type { ErrorCode } from '../wire/ErrorCode.js';
 import type { OperationContract } from '../wire/OperationContract.js';
@@ -55,13 +55,14 @@ type Filling = DistributiveOmit<BindingSource, 'name'>;
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 function readType(type: DeclaredType): Read {
-  if (typeof type === 'string') return { type: { raw: type, name: type }, from: fromRequest(type) };
+  if (typeof type === 'string') return { type: { raw: type, name: type }, from: { kind: 'param', shape: { type } } };
   if (isTypeNode(type)) return readNode(type);
+  if (isField(type)) return { type: { raw: writtenAs(type.shape), name: primitiveOf(type.shape) }, from: { kind: 'param', shape: type.shape } };
   if (Array.isArray(type)) {
     if (type.length === 2) return readField(type as unknown as readonly [SchemaView, string]);
     const each = readType(type[0] as DeclaredType);
 
-    return { from: each.from.kind === 'param' ? each.from : { kind: 'unknown' }, type: { ...each.type, raw: `${each.type.raw}[]`, array: true } };
+    return { from: each.from.kind === 'param' ? { kind: 'param', shape: { type: 'array', items: each.from.shape } } as Filling : { kind: 'unknown' }, type: { ...each.type, raw: `${each.type.raw}[]`, array: true } };
   }
   if (isRaw(type)) return { type: { raw: type.raw, name: type.raw }, from: { kind: type.raw.includes('{') ? 'input' : 'unknown' } };
   const schema = type as SchemaView;
@@ -69,7 +70,9 @@ function readType(type: DeclaredType): Read {
   return { type: { raw: schema.name, name: schema.name }, from: { kind: 'input' }, body: schema };
 }
 
-const fromRequest = (type: Primitive): Filling => ({ kind: 'param', ...(type === 'string' ? {} : { coerce: type }) });
+const isField = (type: object): type is Field => 'shape' in type;
+
+const writtenAs = (shape: Shape): string => shape.enum?.map((one) => JSON.stringify(one)).join(' | ') ?? primitiveOf(shape);
 
 function readNode({ of, args }: TypeNode): Read {
   const marker = Markers.resolve(of);
@@ -91,21 +94,20 @@ function readNode({ of, args }: TypeNode): Read {
 
 const SPELLED: Record<string, Primitive> = { number: 'number', integer: 'number', boolean: 'boolean' };
 
-function spelled([entity, field]: readonly [SchemaView, string]): Primitive {
-  const shape = entity.getFields()[field]?.shape as { type?: string } | undefined;
+const primitiveOf = (shape: Shape | undefined): Primitive => SPELLED[String(Shapes.of(shape).base?.type)] ?? 'string';
 
-  return SPELLED[shape?.type ?? ''] ?? 'string';
-}
+const spelled = ([entity, field]: readonly [SchemaView, string]): Primitive => primitiveOf(entity.getFields()[field]?.shape);
 
 function readField(written: readonly [SchemaView, string], designates?: true): Read {
   const [entity, name] = written;
-  if (!entity.getFields()[name]) throw new Error(`${entity.name} has no field '${name}', so [${entity.name}, '${name}'] names nothing.`);
+  const declared = entity.getFields()[name];
+  if (!declared) throw new Error(`${entity.name} has no field '${name}', so [${entity.name}, '${name}'] names nothing.`);
   const field = { entity: entity.name, name };
   const identifies = designates || FieldSet.of(entity.getFields()).primary === name ? { identifies: entity.name } : {};
 
   return {
     type: { raw: `${entity.name}['${name}']`, name: spelled(written) },
-    from: { ...fromRequest(spelled(written)), field, ...identifies } as Filling,
+    from: { kind: 'param', shape: declared.shape, field, ...identifies },
   };
 }
 
@@ -121,7 +123,7 @@ function answerOf(output: DeclaredOutput | undefined): Answer {
   const { type, optional, nullable } = unwrapped(output);
   const one = optional || nullable ? 'maybe' : 'one';
 
-  if (typeof type === 'string') return { cardinality: 'none' };
+  if (typeof type === 'string' || isField(type)) return { cardinality: 'none' };
   if (Array.isArray(type)) return { ...(isSchema(type[0]) ? { output: type[0] } : {}), cardinality: 'many' };
   if (isTypeNode(type)) {
     const answer = Markers.resolve(type.of).answer;
@@ -164,11 +166,11 @@ export function bodiesOf(params: DeclaredParams, collected: Collected = NONE): M
 /** Where each parameter gets its value, in the order the method takes them. */
 export function bindingOf(params: DeclaredParams, collected: Collected = NONE): BindingPlan {
   return Object.entries(params).map(([name, declared]) => {
-    const { type, optional } = unwrapped(declared);
+    const { type, optional, nullable } = unwrapped(declared);
     const read = readType(type);
     const from = fills(collected, read) ? { kind: 'collector' as const, typeName: lowerFirst(read.type.name) } : read.from;
 
-    return { name, source: from.kind === 'param' ? { ...from, name } : from, optional: optional ?? false };
+    return { name, source: from.kind === 'param' ? { ...from, ...(nullable ? { shape: Shapes.nullable(from.shape!) } : {}), name } : from, optional: optional ?? false };
   });
 }
 

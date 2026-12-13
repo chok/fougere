@@ -1295,13 +1295,16 @@ and a plain parameter never (`compiler/tests/narrow-signature.test.ts`). A `star
 decide, and `editorPick` would have answered `PUT`. Pinned by `adapter/rest/tests/routes.test.ts`
 and `core/tests/argument-resolver.test.ts`.
 
-**A parameter typed by a field obeys that field** — `age: Sample['age']` carries `field` on its
-binding, and `ArgumentResolver.judged` passes the value, once the query string is read, through
-`FieldValueValidator` against `Sample.age`: format, bounds, `integer`, the way a body is judged.
-Designating a row and borrowing a field's rules are two facts: the primary does both, any other
-field the second, which is why `Post['title']` is no longer warned. Before, a parameter was only
-coerced to `number` or `boolean`, and `z.uuid()` or `.int().positive()` on a query parameter had
-nothing to say it in. Pinned by `core/tests/argument-resolver.test.ts`.
+**What an op takes outside its body is ONE schema with no name** — `parametersSchema`
+(`core/src/dispatch/parametersSchema.ts`), a field per parameter, judged by the same `InputValidator` as a
+body, for a request and for code alike (`ArgumentResolver.judged`), so a call hears all that is wrong at
+once. A parameter carries its `shape` on the binding: a primitive, a list, a choice of words
+(`tri: 'date' | 'title'`, written `oneOf('date', 'title')`), or that of the field it borrows — `age:
+Sample['age']` obeys the format and the bounds of `Sample.age`, but not who fills it in a row. A request's
+text is read as what the shape says (`Shapes.fromText`); code hands a value, and nothing is read for it.
+Designating a row and borrowing a field's rules are two facts: the primary does both, any other field the
+second. The body keeps its own schema, whose refusals name `email` and not `input.email`. Pinned by
+`core/tests/argument-resolver.test.ts`.
 
 **Operation contract, two producers** — the façade consumes `OperationContract` and
 nothing else. The scan DERIVES from source, `frond.config.ts` STATES and wins. A base used to DECLARE

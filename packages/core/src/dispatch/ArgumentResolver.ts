@@ -1,4 +1,4 @@
-import { FieldValueValidator, InputRefusal, Shapes, type SchemaView, type Shape } from '@fougere/schema';
+import { InputRefusal, Shapes, type SchemaView, type Shape } from '@fougere/schema';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { BindingPlan } from '../wire/binding.js';
 import { ErrorCode } from '../wire/ErrorCode.js';
@@ -7,10 +7,9 @@ import type { Container } from '@fougere/container';
 import type { EntityLookup } from './EntityLookup.js';
 import { BindingSources } from '../extension/BindingSources.js';
 import { Markers } from '../extension/Markers.js';
+import { parametersSchema, type ParamSource } from './parametersSchema.js';
 import { validateInput } from './validateInput.js';
 import { ListQuery } from './ListQuery.js';
-
-type ParamSource = Extract<BindingPlan[number]['source'], { kind: 'param' }>;
 
 /** Resolves an operation's declared binding plan against one invocation. */
 export class ArgumentResolver {
@@ -22,6 +21,7 @@ export class ArgumentResolver {
   async resolve(plan: BindingPlan, ctx: InvocationContext, output?: SchemaView): Promise<unknown[]> {
     const args: unknown[] = [];
     const body = ArgumentResolver.bodyOf(plan, ctx);
+    const parameters = this.judged(plan, ctx, (source) => ArgumentResolver.sent(source, ctx, body));
 
     for (const binding of plan) {
       switch (binding.source.kind) {
@@ -30,7 +30,7 @@ export class ArgumentResolver {
           break;
         }
         case 'param': {
-          args.push(this.validatedByField(binding.source, ArgumentResolver.param(binding.source, binding.optional, ctx, body)));
+          args.push(parameters[binding.source.name]);
           break;
         }
         case 'fact':
@@ -63,6 +63,7 @@ export class ArgumentResolver {
   /** The arguments code wrote, judged as a door would have judged them. */
   given(plan: BindingPlan, input: SchemaView | undefined, ctx: InvocationContext): unknown[] {
     const args = ctx.args ?? [];
+    const parameters = this.judged(plan, ctx, (_source, at) => args[at]);
 
     return plan.map((binding, index) => {
       const value = args[index];
@@ -74,9 +75,7 @@ export class ArgumentResolver {
         case 'input':
           return validateInput(input, { ...ctx, input: value }).input;
         case 'param':
-          if (value === undefined && !binding.optional) throw refused(binding.source.name, 'Required');
-
-          return this.validatedByField(binding.source, value);
+          return parameters[binding.source.name];
         case 'query':
           return value;
         default:
@@ -103,36 +102,28 @@ export class ArgumentResolver {
     return Object.fromEntries(changed.map(({ name }) => [name, body[name]]));
   }
 
-  private static param(source: ParamSource, optional: boolean, ctx: InvocationContext, body?: Record<string, unknown>): unknown {
-    const { name, coerce } = source;
+  /** What the request carries for a parameter, a text read as what the parameter is. */
+  private static sent(source: ParamSource, ctx: InvocationContext, body?: Record<string, unknown>): unknown {
+    const { name, shape } = source;
     const value: unknown = [ctx.params[name], ctx.query[name], body?.[name]].find((one) => one !== undefined);
+    if (Shapes.of(shape).base?.type !== 'array') return Shapes.fromText(shape, value);
 
-    if (value === undefined) {
-      if (optional) return undefined;
-      throw refused(name, 'Required');
-    }
-    if (value === null || coerce === undefined) return value;
+    const read = Shapes.fromText(shape, value);
+    const items = shape?.items as Shape | undefined;
 
-    const coerced = Shapes.fromText(ArgumentResolver.SHAPES[coerce], value);
-    if (typeof coerced !== coerce) throw refused(name, `Expected a ${coerce}, got ${JSON.stringify(value)}`);
-
-    return coerced;
+    return read === undefined ? undefined : (Array.isArray(read) ? read : [read]).map((one) => Shapes.fromText(items, one));
   }
 
-  private static readonly SHAPES = { number: { type: 'number' }, boolean: { type: 'boolean' } } as const satisfies Record<string, Shape>;
+  /** Every parameter outside the body, judged at once so a call hears all that is wrong with it. */
+  private judged(plan: BindingPlan, ctx: InvocationContext, valueOf: (source: ParamSource, at: number) => unknown): Record<string, unknown> {
+    const input = Object.fromEntries(plan.flatMap(({ source }, at) => {
+      const value = source.kind === 'param' ? valueOf(source, at) : undefined;
 
-  private validatedByField(source: ParamSource, value: unknown): unknown {
-    if (value === undefined || !source.field) return value;
+      return source.kind === 'param' && value !== undefined ? [[source.name, value] as const] : [];
+    }));
 
-    const field = this.entities?.(source.field.entity)?.getFields()[source.field.name];
-    if (!field) return value;
-
-    const parsed = FieldValueValidator.of(field).parse(value);
-    if ('message' in parsed) throw refused(source.name, parsed.message);
-
-    return parsed.value;
+    return validateInput(parametersSchema(plan, this.entities), { ...ctx, input }).input as Record<string, unknown>;
   }
-
 }
 
 function refused(name: string, message: string): FougereError {

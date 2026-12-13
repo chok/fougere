@@ -1,4 +1,4 @@
-import type { SchemaView, TypeNode } from '@fougere/schema';
+import type { Field, SchemaView, TypeNode } from '@fougere/schema';
 
 export type Primitive = 'string' | 'number' | 'boolean';
 
@@ -13,10 +13,10 @@ export interface RawType {
 }
 
 /**
- * What a parameter is: a schema, a field of an entity, a primitive or a list of them, or a type core has a marker for.
- * Ex: `Post`, `[Post, 'title']`, `'string'`, `Create(Post)`, `State`.
+ * What a parameter is: a schema, a field of an entity, a primitive, a rule of its own, a list of either, or a type core has a marker for.
+ * Ex: `Post`, `[Post, 'title']`, `'string'`, `oneOf('small', 'large')`, `Create(Post)`, `State`.
  */
-export type DeclaredType = SchemaView | readonly [SchemaView, string] | readonly [SchemaView | Primitive | RawType] | Primitive | TypeNode | RawType;
+export type DeclaredType = SchemaView | readonly [SchemaView, string] | readonly [SchemaView | Primitive | Field | RawType] | Primitive | Field | TypeNode | RawType;
 
 /** A parameter, required unless it says otherwise. */
 export type DeclaredParam = DeclaredType | { type: DeclaredType; optional?: true; nullable?: true };

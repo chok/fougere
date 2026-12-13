@@ -6,7 +6,7 @@ export default {
       kind: 'query',
       binding: [{
         name: 'amount',
-        source: { kind: 'param', name: 'amount', coerce: 'number' },
+        source: { kind: 'param', name: 'amount', shape: { type: 'number' } },
         optional: false,
       }],
     },

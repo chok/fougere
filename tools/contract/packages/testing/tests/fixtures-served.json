@@ -977,7 +977,10 @@
                   },
                   "identifies": "Post",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1071,7 +1074,10 @@
                   },
                   "identifies": "Post",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1182,7 +1188,10 @@
                     "name": "postId"
                   },
                   "kind": "param",
-                  "name": "postId"
+                  "name": "postId",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "postId",
                 "nullable": false,

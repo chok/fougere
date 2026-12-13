@@ -654,7 +654,10 @@
                   },
                   "identifies": "Post",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -703,7 +706,10 @@
                   },
                   "identifies": "Post",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -802,7 +808,10 @@
                   },
                   "identifies": "Post",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,

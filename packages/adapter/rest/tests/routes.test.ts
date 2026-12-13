@@ -228,7 +228,7 @@ describe('generateRoutes', () => {
       ({ name, source: { kind: 'param', name, ...extra }, optional: false });
     const ops = {
       publish: [param('id', { identifies: 'Post' })],
-      move: [param('id', { identifies: 'Post' }), param('position', { coerce: 'number' })],
+      move: [param('id', { identifies: 'Post' }), param('position', { shape: { type: 'number' } })],
       byTag: [param('tag')],
       search: [{ ...param('term'), optional: true }],
       archiveById: [param('id')],

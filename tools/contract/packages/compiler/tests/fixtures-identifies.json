@@ -464,7 +464,10 @@
                           "from": "param",
                           "name": "id",
                           "schema": {
-                            "type": "string"
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
                           }
                         }
                       ]
@@ -495,7 +498,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -539,7 +545,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -583,7 +592,13 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -632,7 +647,10 @@
                   },
                   "identifies": "Post",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -681,7 +699,10 @@
                   },
                   "identifies": "Post",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -695,7 +716,10 @@
                     "name": "title"
                   },
                   "kind": "param",
-                  "name": "title"
+                  "name": "title",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "title",
                 "nullable": false,
@@ -739,7 +763,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "title"
+                  "name": "title",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "title",
                 "nullable": false,
@@ -1032,7 +1059,10 @@
                           "from": "param",
                           "name": "id",
                           "schema": {
-                            "type": "string"
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
                           }
                         }
                       ]

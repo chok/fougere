@@ -188,10 +188,8 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 - **A session row is never swept** — `@fougere/state-session` deletes a row once its names are all
   forgotten, and keeps every other one: a caller who never comes back leaves its row behind. Nothing
   expires it yet, which is why `session: {}` admits no `maxAge`. Stated 2026-10-20.
-- **The OpenAPI document reads a parameter as a string unless the signature coerces it** —
-  `openApiOf` (`adapter/rest/src/openapi/document.ts`) writes `{ type: 'string' }` for `id: Primary<Post>`
-  rather than the field's own shape, and leaves out the list options (`limit`, `cursor`, `orderBy`) an
-  op taking the query bag reads. Stated 2026-10-20.
+- **The OpenAPI document leaves out the list options** (`limit`, `cursor`, `orderBy`) an op taking the
+  query bag reads — `openApiOf` (`adapter/rest/src/openapi/document.ts`). Stated 2026-10-20.
 - **A SvelteKit page cannot import a frond `fougere sync` wrote** — `applyScaffold`
   (`cli/src/scaffold/Scaffold.ts`) states `@fronds` in `kit.alias`, which names ONE directory, and
   SvelteKit owns the `paths` of the tsconfig it generates, so the fallback onto `remotes/` has

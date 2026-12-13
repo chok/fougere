@@ -307,6 +307,7 @@
               "listed",
               "paged",
               "noted",
+              "listSorted",
               "context",
               "heard",
               "finished"
@@ -1477,6 +1478,34 @@
                     },
                     {
                       "cardinality": "none",
+                      "kind": "query",
+                      "name": "listSorted",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "sort",
+                          "schema": {
+                            "enum": [
+                              "date",
+                              "title"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "only",
+                          "schema": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
                       "kind": "command",
                       "name": "context",
                       "params": [
@@ -1598,7 +1627,10 @@
                   },
                   "identifies": "Note",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1749,7 +1781,10 @@
                   },
                   "identifies": "Note",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -1896,6 +1931,68 @@
                 "nullable": false,
                 "optional": true,
                 "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/Form.listSorted": {
+            "cardinality": "none",
+            "collectors": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "FormHandler.listSorted",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "sort",
+                  "shape": {
+                    "enum": [
+                      "date",
+                      "title"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "name": "sort",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "only",
+                  "shape": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "name": "only",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
               }
             ],
             "placement": "local",
@@ -2073,7 +2170,10 @@
                   },
                   "identifies": "Note",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -2124,7 +2224,10 @@
                   },
                   "identifies": "Note",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -2224,9 +2327,11 @@
               },
               {
                 "binding": {
-                  "coerce": "number",
                   "kind": "param",
-                  "name": "limit"
+                  "name": "limit",
+                  "shape": {
+                    "type": "number"
+                  }
                 },
                 "name": "limit",
                 "nullable": false,
@@ -2235,9 +2340,11 @@
               },
               {
                 "binding": {
-                  "coerce": "boolean",
                   "kind": "param",
-                  "name": "on"
+                  "name": "on",
+                  "shape": {
+                    "type": "boolean"
+                  }
                 },
                 "name": "on",
                 "nullable": false,
@@ -2292,7 +2399,10 @@
                   },
                   "identifies": "Note",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -2306,7 +2416,10 @@
                     "name": "title"
                   },
                   "kind": "param",
-                  "name": "title"
+                  "name": "title",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "title",
                 "nullable": false,
@@ -2364,7 +2477,10 @@
                   },
                   "identifies": "Note",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -2504,7 +2620,10 @@
                   },
                   "identifies": "User",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -2555,7 +2674,10 @@
                   },
                   "identifies": "User",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -2658,7 +2780,10 @@
                   },
                   "identifies": "User",
                   "kind": "param",
-                  "name": "id"
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "id",
                 "nullable": false,
@@ -3793,6 +3918,34 @@
                     },
                     {
                       "cardinality": "none",
+                      "kind": "query",
+                      "name": "listSorted",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "sort",
+                          "schema": {
+                            "enum": [
+                              "date",
+                              "title"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "only",
+                          "schema": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
                       "kind": "command",
                       "name": "context",
                       "params": [
@@ -3964,6 +4117,12 @@
             "creates": false,
             "operation": "form.noted",
             "route": "POST /api/notes/forms/noted"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "form.listSorted",
+            "route": "GET /api/notes/forms/list-sorted/:sort/:only"
           },
           {
             "cardinality": "none",

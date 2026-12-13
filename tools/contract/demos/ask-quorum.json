@@ -606,7 +606,10 @@
               {
                 "binding": {
                   "kind": "param",
-                  "name": "room"
+                  "name": "room",
+                  "shape": {
+                    "type": "string"
+                  }
                 },
                 "name": "room",
                 "nullable": false,

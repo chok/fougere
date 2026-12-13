@@ -1,3 +1,5 @@
+import type { Shape } from '@fougere/schema';
+
 /** Where each parameter of an operation gets its value, decided at boot and replayed per call. */
 
 export type BindingSource =
@@ -6,8 +8,8 @@ export type BindingSource =
   | { kind: 'fact'; factName: string }
   /** `Pipe<T>`: what this op answers is the fact every subscriber then receives. */
   | { kind: 'pipe'; factName: string }
-  /** `field` is where the value's rules are declared; `identifies` names the entity whose row it designates. */
-  | { kind: 'param'; name: string; coerce?: 'number' | 'boolean'; field?: { entity: string; name: string }; identifies?: string }
+  /** `shape` is what the value must be, a text when absent; `field` is where its rules are declared; `identifies` names the entity whose row it designates. */
+  | { kind: 'param'; name: string; shape?: Shape; field?: { entity: string; name: string }; identifies?: string }
   | { kind: 'input' }
   /** Nothing fills it: the boot refuses the operation, quoting the type as it is written. */
   | { kind: 'unknown' }

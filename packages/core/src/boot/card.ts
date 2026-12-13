@@ -55,7 +55,7 @@ function paramOf({ name, optional, source }: BindingPlan[number], declared: Map<
     name,
     from: source.kind,
     ...(optional ? { optional } : {}),
-    ...(source.kind === 'param' ? { schema: (field?.shape ?? { type: source.coerce ?? 'string' }) as FieldDescriptor } : {}),
+    ...(source.kind === 'param' ? { schema: (field?.shape ?? source.shape ?? { type: 'string' }) as FieldDescriptor } : {}),
   };
 }
 

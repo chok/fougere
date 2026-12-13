@@ -4,6 +4,9 @@ import { describedAt } from './openapi/described.js';
 import { restDoor } from './door.js';
 import { matchRoute, segmentsOf, tableOf } from './routes/RouteMatch.js';
 
+/** A key repeated in the query is a list, `?tag=a&tag=b`. */
+const one = (values: string[]): string | string[] => (values.length > 1 ? values : values[0]!);
+
 /** What REST answers to the request — its description, then the route its path and method name — or `undefined`. */
 export async function answer(app: App, request: Request, state: () => Promise<Record<string, unknown>>): Promise<Response | undefined> {
   const url = new URL(request.url);
@@ -27,7 +30,7 @@ export async function answer(app: App, request: Request, state: () => Promise<Re
     operation: route.operationName,
     headers: request.headers,
     params,
-    query: Object.fromEntries(url.searchParams),
+    query: Object.fromEntries([...url.searchParams.keys()].map((key) => [key, one(url.searchParams.getAll(key))])),
     body: () => jsonBodyOf(request),
     state: await state(),
   }));
