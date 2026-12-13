@@ -1,0 +1,706 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "shop": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<NoteHandler>": [],
+          "Logger": [],
+          "NoteHandler": [
+            "Repository<Note>"
+          ],
+          "Repository<Note>": [],
+          "Rest": [],
+          "Rest<NoteHandler>": [],
+          "Storage<Note>": []
+        },
+        "entities": [
+          "note"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "note",
+            "class": "NoteHandler",
+            "deps": [
+              "Repository<Note>"
+            ],
+            "exposed": true,
+            "operations": [
+              "retitle",
+              "archive"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "note",
+                  "schema": {
+                    "properties": {
+                      "body": {
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "ownerId": {
+                        "type": "string",
+                        "x-fougere": {
+                          "boundary": {
+                            "in": "closed"
+                          }
+                        }
+                      },
+                      "title": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "body"
+                    ],
+                    "title": "note",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "note",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "retitle",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Note",
+                          "nameOf": {
+                            "body": null,
+                            "createdAt": null,
+                            "id": null,
+                            "ownerId": null,
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "retitle",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "ownerId": {
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "kind": "command",
+                      "name": "archive",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "ownerId": {
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "shop/default/Note.archive": {
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "NoteHandler.archive",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "ownerId",
+                "createdAt"
+              ],
+              "name": "Note"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Note.retitle": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "NoteHandler.retitle",
+            "input": {
+              "fields": [
+                "title"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "ownerId",
+                "createdAt"
+              ],
+              "name": "Note"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "note",
+                  "schema": {
+                    "properties": {
+                      "body": {
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "ownerId": {
+                        "type": "string",
+                        "x-fougere": {
+                          "boundary": {
+                            "in": "closed"
+                          }
+                        }
+                      },
+                      "title": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "body"
+                    ],
+                    "title": "note",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "note",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "retitle",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Note",
+                          "nameOf": {
+                            "body": null,
+                            "createdAt": null,
+                            "id": null,
+                            "ownerId": null,
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "retitle",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "ownerId": {
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "kind": "command",
+                      "name": "archive",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "ownerId": {
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "note.retitle",
+            "route": "POST /api/shop/notes/retitle"
+          },
+          {
+            "creates": false,
+            "operation": "note.archive",
+            "route": "POST /api/shop/notes/archive/:id"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "<repo>/packages/compiler/tests/fixtures-unresolved-dep/fronds/digest/handlers/DigestHandler.ts: TypeScript cannot follow the import of 'posts: Facade<PostHandler>'. Add `\"extends\": \"@fougere/core/tsconfig\"` to the project's tsconfig.json."
+    }
+  }
+}

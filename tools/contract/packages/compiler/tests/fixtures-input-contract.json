@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "Fougere boot refused: 2 operation contract(s) the scan could not decide:\n  [input-contract-ambiguous] TransferHandler.transfer\n    Fougere cannot tell which parameter of TransferHandler.transfer is its input: source: Account; destination: Ledger. Declare it in frond.config.ts: operations: { 'transfer.transfer': { input } }.\n    <repo>/packages/compiler/tests/fixtures-input-contract/fronds/ledger/handlers/TransferHandler.ts\n  [input-contract-ambiguous] TransferHandler.transferReversed\n    Fougere cannot tell which parameter of TransferHandler.transferReversed is its input: destination: Ledger; source: Account. Declare it in frond.config.ts: operations: { 'transfer.transferReversed': { input } }.\n    <repo>/packages/compiler/tests/fixtures-input-contract/fronds/ledger/handlers/TransferHandler.ts"
+    }
+  }
+}

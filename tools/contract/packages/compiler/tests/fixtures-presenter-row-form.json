@@ -1,0 +1,416 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "OrderPresenter"
+        ],
+        "by": "type",
+        "frond": "orders",
+        "point": "Present<Order>"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "orders": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<OrderHandler>": [],
+          "Logger": [],
+          "OrderHandler": [
+            "Repository<Order>"
+          ],
+          "OrderPresenter": [],
+          "Present<Order>": [],
+          "Repository<Order>": [],
+          "Rest": [],
+          "Rest<OrderHandler>": [],
+          "Storage<Order>": []
+        },
+        "entities": [
+          "order"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "order",
+            "class": "OrderHandler",
+            "deps": [
+              "Repository<Order>"
+            ],
+            "exposed": true,
+            "operations": [
+              "list"
+            ]
+          }
+        ],
+        "presenters": [
+          {
+            "class": "OrderPresenter",
+            "deps": [],
+            "entityName": "order",
+            "fieldMeta": [
+              {
+                "list": false,
+                "name": "label",
+                "params": [],
+                "returnType": "string"
+              },
+              {
+                "list": false,
+                "name": "shouted",
+                "params": [],
+                "returnType": "string"
+              }
+            ],
+            "fields": [
+              "label",
+              "shouted"
+            ]
+          }
+        ],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "order",
+                  "schema": {
+                    "properties": {
+                      "holder": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "holder"
+                    ],
+                    "title": "order",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "order",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "holder": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "holder"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "orders"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "orders/default/Order.list": {
+            "cardinality": "page",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.list",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "holder"
+              ],
+              "name": "Order"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "order",
+                  "schema": {
+                    "properties": {
+                      "holder": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "holder"
+                    ],
+                    "title": "order",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "order",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "holder": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "holder"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "orders"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "page",
+            "creates": false,
+            "operation": "order.list",
+            "route": "GET /api/orders/orders"
+          }
+        ]
+      }
+    }
+  }
+}

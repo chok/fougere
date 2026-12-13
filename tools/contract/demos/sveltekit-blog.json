@@ -1,0 +1,2294 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory",
+          "sqlite",
+          "pg",
+          "mysql",
+          "mssql",
+          "d1"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds",
+          "log"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "blog": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<PostHandler>": [],
+          "Logger": [],
+          "PostHandler": [
+            "Repository<Post>"
+          ],
+          "Repository<Post>": [],
+          "Rest": [],
+          "Rest<PostHandler>": [],
+          "Storage<Post>": []
+        },
+        "entities": [
+          "post"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "post",
+            "class": "PostHandler",
+            "deps": [
+              "Repository<Post>"
+            ],
+            "exposed": true,
+            "operations": [
+              "list",
+              "listDrafts",
+              "publish",
+              "findById",
+              "create",
+              "update",
+              "delete"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": [
+          "post"
+        ]
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "post",
+                  "schema": {
+                    "properties": {
+                      "body": {
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "publishedAt": {
+                        "format": "date-time",
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "x-fougere": {
+                          "boundary": {
+                            "in": "closed"
+                          },
+                          "lifecycle": {
+                            "create": "optional"
+                          }
+                        }
+                      },
+                      "status": {
+                        "enum": [
+                          "draft",
+                          "published"
+                        ],
+                        "type": "string",
+                        "x-fougere": {
+                          "boundary": {
+                            "in": "closed"
+                          },
+                          "lifecycle": {
+                            "create": {
+                              "value": "draft"
+                            }
+                          }
+                        }
+                      },
+                      "title": {
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "body"
+                    ],
+                    "title": "post",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "post",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "description": "Public reading: only published posts exist for the outside world.",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "many",
+                      "description": "Everything, drafts included — what an author's own dashboard shows.",
+                      "kind": "query",
+                      "name": "listDrafts",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "The draft→published transition.",
+                      "errors": [
+                        "CONFLICT",
+                        "NOT_FOUND"
+                      ],
+                      "kind": "command",
+                      "name": "publish",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Post",
+                          "nameOf": {
+                            "body": "body",
+                            "createdAt": "createdAt",
+                            "id": "id",
+                            "publishedAt": "publishedAt",
+                            "status": "status",
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "blog"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "blog/default/Post.create": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "PostHandler.create",
+            "input": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "createdAt",
+                "status",
+                "publishedAt"
+              ],
+              "name": "Post"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "createdAt",
+                "status",
+                "publishedAt"
+              ],
+              "name": "Post"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "blog/default/Post.delete": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "PostHandler.delete",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "createdAt",
+                "status",
+                "publishedAt"
+              ],
+              "name": "Post"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Post",
+                    "name": "id"
+                  },
+                  "identifies": "Post",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "blog/default/Post.findById": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "PostHandler.findById",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "createdAt",
+                "status",
+                "publishedAt"
+              ],
+              "name": "Post"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Post",
+                    "name": "id"
+                  },
+                  "identifies": "Post",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "blog/default/Post.list": {
+            "cardinality": "page",
+            "collectors": [],
+            "contexts": [],
+            "description": "Public reading: only published posts exist for the outside world.",
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "PostHandler.list",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "createdAt",
+                "status",
+                "publishedAt"
+              ],
+              "name": "Post"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "blog/default/Post.listDrafts": {
+            "cardinality": "many",
+            "collectors": [],
+            "contexts": [],
+            "description": "Everything, drafts included — what an author's own dashboard shows.",
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "PostHandler.listDrafts",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "createdAt",
+                "status",
+                "publishedAt"
+              ],
+              "name": "Post"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "blog/default/Post.publish": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "description": "The draft→published transition.",
+            "errors": [
+              "CONFLICT",
+              "NOT_FOUND"
+            ],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "PostHandler.publish",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "createdAt",
+                "status",
+                "publishedAt"
+              ],
+              "name": "Post"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Post",
+                    "name": "id"
+                  },
+                  "identifies": "Post",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "blog/default/Post.update": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "PostHandler.update",
+            "input": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "createdAt",
+                "status",
+                "publishedAt"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "createdAt",
+                "status",
+                "publishedAt"
+              ],
+              "name": "Post"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Post",
+                    "name": "id"
+                  },
+                  "identifies": "Post",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "post",
+                  "schema": {
+                    "properties": {
+                      "body": {
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "publishedAt": {
+                        "format": "date-time",
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "x-fougere": {
+                          "boundary": {
+                            "in": "closed"
+                          },
+                          "lifecycle": {
+                            "create": "optional"
+                          }
+                        }
+                      },
+                      "status": {
+                        "enum": [
+                          "draft",
+                          "published"
+                        ],
+                        "type": "string",
+                        "x-fougere": {
+                          "boundary": {
+                            "in": "closed"
+                          },
+                          "lifecycle": {
+                            "create": {
+                              "value": "draft"
+                            }
+                          }
+                        }
+                      },
+                      "title": {
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "body"
+                    ],
+                    "title": "post",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "post",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "description": "Public reading: only published posts exist for the outside world.",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "many",
+                      "description": "Everything, drafts included — what an author's own dashboard shows.",
+                      "kind": "query",
+                      "name": "listDrafts",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "The draft→published transition.",
+                      "errors": [
+                        "CONFLICT",
+                        "NOT_FOUND"
+                      ],
+                      "kind": "command",
+                      "name": "publish",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Post",
+                          "nameOf": {
+                            "body": "body",
+                            "createdAt": "createdAt",
+                            "id": "id",
+                            "publishedAt": "publishedAt",
+                            "status": "status",
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "publishedAt": {
+                            "format": "date-time",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "boundary": {
+                                "in": "closed"
+                              },
+                              "lifecycle": {
+                                "create": {
+                                  "value": "draft"
+                                }
+                              }
+                            }
+                          },
+                          "title": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body"
+                        ],
+                        "title": "post",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "blog"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "page",
+            "creates": false,
+            "operation": "post.list",
+            "route": "GET /api/blog/posts"
+          },
+          {
+            "cardinality": "many",
+            "creates": false,
+            "operation": "post.listDrafts",
+            "route": "GET /api/blog/posts/list-drafts"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "post.publish",
+            "route": "POST /api/blog/posts/:id/publish"
+          },
+          {
+            "cardinality": "maybe",
+            "creates": false,
+            "operation": "post.findById",
+            "route": "GET /api/blog/posts/:id"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "post.create",
+            "route": "POST /api/blog/posts"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "post.update",
+            "route": "PATCH /api/blog/posts/:id"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "post.delete",
+            "route": "DELETE /api/blog/posts/:id"
+          }
+        ]
+      }
+    }
+  }
+}

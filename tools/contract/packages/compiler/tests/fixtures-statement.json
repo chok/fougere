@@ -1,0 +1,1163 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "Timing",
+          "Audit",
+          "the rest of the call"
+        ],
+        "by": "type",
+        "frond": "shelf",
+        "point": "Dispatcher"
+      },
+      {
+        "answers": [
+          "BookPresenter"
+        ],
+        "by": "type",
+        "frond": "shelf",
+        "point": "Present<Book>"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds",
+          "stamp"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "shelf": {
+        "collectors": [],
+        "container": {
+          "Audit": [
+            "held:Dispatcher"
+          ],
+          "BookHandler": [
+            "Repository<Book>"
+          ],
+          "BookPresenter": [],
+          "Dispatcher": [
+            "Audit"
+          ],
+          "Dispatcher<BookHandler>": [],
+          "held:Dispatcher": [],
+          "Logger": [],
+          "Present<Book>": [],
+          "Repository<Book>": [],
+          "Rest": [],
+          "Rest<BookHandler>": [],
+          "Storage<Book>": [],
+          "Timing": [
+            "Audit"
+          ]
+        },
+        "entities": [
+          "book"
+        ],
+        "extensions": [
+          "stamp"
+        ],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "book",
+            "class": "BookHandler",
+            "deps": [
+              "Repository<Book>"
+            ],
+            "exposed": false,
+            "operations": [
+              "list",
+              "findById",
+              "create",
+              "update",
+              "delete"
+            ]
+          }
+        ],
+        "ports": {
+          "Dispatcher": [
+            "Timing",
+            "Audit"
+          ]
+        },
+        "presenters": [
+          {
+            "class": "BookPresenter",
+            "deps": [],
+            "entityName": "book",
+            "fieldMeta": [
+              {
+                "list": false,
+                "name": "spine",
+                "params": [],
+                "returnType": "string"
+              }
+            ],
+            "fields": [
+              "spine"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "class": "Audit",
+            "deps": [
+              "Dispatcher"
+            ],
+            "implements": [
+              "Dispatcher"
+            ],
+            "name": "Audit"
+          },
+          {
+            "class": "Timing",
+            "deps": [
+              "Dispatcher"
+            ],
+            "implements": [
+              "Dispatcher"
+            ],
+            "name": "Timing"
+          }
+        ],
+        "seeds": [
+          "book"
+        ]
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "book",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "shelvedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "shelvedAt"
+                    ],
+                    "title": "book",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "book",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Book",
+                          "nameOf": {
+                            "id": "id",
+                            "shelvedAt": "shelvedAt",
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shelf"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "shelf/default/Book.create": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "BookHandler.create",
+            "input": {
+              "fields": [
+                "id",
+                "title",
+                "shelvedAt"
+              ],
+              "name": "Book"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "shelvedAt"
+              ],
+              "name": "Book"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shelf/default/Book.delete": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "BookHandler.delete",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "shelvedAt"
+              ],
+              "name": "Book"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Book",
+                    "name": "id"
+                  },
+                  "identifies": "Book",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shelf/default/Book.findById": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "BookHandler.findById",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "shelvedAt"
+              ],
+              "name": "Book"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Book",
+                    "name": "id"
+                  },
+                  "identifies": "Book",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shelf/default/Book.list": {
+            "cardinality": "page",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "BookHandler.list",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "shelvedAt"
+              ],
+              "name": "Book"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "query"
+                },
+                "name": "options",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shelf/default/Book.update": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "BookHandler.update",
+            "input": {
+              "fields": [
+                "id",
+                "title",
+                "shelvedAt"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "shelvedAt"
+              ],
+              "name": "Book"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Book",
+                    "name": "id"
+                  },
+                  "identifies": "Book",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "book",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "shelvedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "shelvedAt"
+                    ],
+                    "title": "book",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "book",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Book",
+                          "nameOf": {
+                            "id": "id",
+                            "shelvedAt": "shelvedAt",
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "shelvedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "shelvedAt"
+                        ],
+                        "title": "book",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shelf"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": []
+      }
+    }
+  }
+}

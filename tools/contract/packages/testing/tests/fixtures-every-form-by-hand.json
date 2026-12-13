@@ -1,0 +1,2356 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "NoteRepository"
+        ],
+        "by": "type",
+        "frond": "notes",
+        "point": "Repository<Note>"
+      },
+      {
+        "answers": [
+          "CurrentUser"
+        ],
+        "by": "type",
+        "frond": "notes",
+        "point": "Collect<User>"
+      },
+      {
+        "answers": [
+          "NotePresenter"
+        ],
+        "by": "type",
+        "frond": "notes",
+        "point": "Present<Note>"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "notes": {
+        "collectors": [
+          {
+            "class": "CurrentUser",
+            "deps": [],
+            "refuses": [
+              "UNAUTHORIZED"
+            ],
+            "typeName": "user"
+          }
+        ],
+        "container": {
+          "Bank": [
+            "Storage<Account>",
+            "Storage<Ledger>"
+          ],
+          "Collect<User>": [],
+          "CurrentUser": [],
+          "Dispatcher": [],
+          "Dispatcher<NoteHandler>": [],
+          "Dispatcher<UserHandler>": [],
+          "Logger": [],
+          "NoteHandler": [
+            "Repository<Note>"
+          ],
+          "NotePresenter": [],
+          "NoteRepository": [
+            "Storage<Note>"
+          ],
+          "Present<Note>": [],
+          "Repository<Note>": [
+            "Storage<Note>"
+          ],
+          "Repository<NoteCard>": [],
+          "Repository<User>": [],
+          "Rest": [],
+          "Rest<NoteHandler>": [],
+          "Rest<UserHandler>": [],
+          "Storage<Account>": [],
+          "Storage<Ledger>": [],
+          "Storage<Note>": [],
+          "Storage<NoteCard>": [],
+          "Storage<User>": [],
+          "UserHandler": [
+            "Repository<User>"
+          ]
+        },
+        "entities": [
+          "note",
+          "user",
+          "account",
+          "ledger",
+          "noteCard"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "note",
+            "class": "NoteHandler",
+            "deps": [
+              "Repository<Note>"
+            ],
+            "exposed": true,
+            "operations": [
+              "list",
+              "findById",
+              "create",
+              "update",
+              "delete",
+              "retitle",
+              "read"
+            ]
+          },
+          {
+            "address": "user",
+            "class": "UserHandler",
+            "deps": [
+              "Repository<User>"
+            ],
+            "exposed": true,
+            "operations": [
+              "list",
+              "findById",
+              "create",
+              "update",
+              "delete"
+            ]
+          }
+        ],
+        "presenters": [
+          {
+            "class": "NotePresenter",
+            "deps": [],
+            "entityName": "note",
+            "fieldMeta": [
+              {
+                "name": "shouted",
+                "returnType": "string"
+              }
+            ],
+            "fields": [
+              "shouted"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "class": "NoteRepository",
+            "deps": [
+              "Storage<Note>"
+            ]
+          },
+          {
+            "class": "Bank",
+            "deps": [
+              "Storage<Account>",
+              "Storage<Ledger>"
+            ],
+            "extends": "Repository<Account, Ledger>"
+          }
+        ],
+        "seeds": [
+          "note"
+        ]
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "note",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "title": "note",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                },
+                {
+                  "name": "user",
+                  "schema": {
+                    "properties": {
+                      "email": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "email"
+                    ],
+                    "title": "user",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                },
+                {
+                  "name": "noteCard",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "title": "noteCard",
+                    "type": "object",
+                    "x-fougere-derived": {
+                      "from": "Note",
+                      "nameOf": {
+                        "id": "id",
+                        "title": "title"
+                      }
+                    },
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "note",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Note",
+                          "nameOf": {
+                            "id": "id",
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Gives it another title.",
+                      "errors": [
+                        "NOT_FOUND"
+                      ],
+                      "kind": "command",
+                      "name": "retitle",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "read",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "noteCard",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Note",
+                          "nameOf": {
+                            "id": "id",
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "user",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "User",
+                          "nameOf": {
+                            "email": "email",
+                            "id": "id"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "notes"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "notes/default/Note.create": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "NoteHandler.create",
+            "input": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "Note"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "Note"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/Note.delete": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "NoteHandler.delete",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "Note"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Note",
+                    "name": "id"
+                  },
+                  "identifies": "Note",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/Note.findById": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "NoteHandler.findById",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "Note"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Note",
+                    "name": "id"
+                  },
+                  "identifies": "Note",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/Note.list": {
+            "cardinality": "page",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "NoteHandler.list",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "Note"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "query"
+                },
+                "name": "options",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/Note.read": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "NoteHandler.read",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "NoteCard"
+            },
+            "outputClosed": true,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "state"
+                },
+                "name": "state",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "coerce": "number",
+                  "kind": "param",
+                  "name": "limit"
+                },
+                "name": "limit",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "coerce": "boolean",
+                  "kind": "param",
+                  "name": "on"
+                },
+                "name": "on",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/Note.retitle": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "description": "Gives it another title.",
+            "errors": [
+              "NOT_FOUND"
+            ],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "NoteHandler.retitle",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "Note"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Note",
+                    "name": "id"
+                  },
+                  "identifies": "Note",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Note",
+                    "name": "title"
+                  },
+                  "kind": "param",
+                  "name": "title"
+                },
+                "name": "title",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/Note.update": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "NoteHandler.update",
+            "input": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "Note"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Note",
+                    "name": "id"
+                  },
+                  "identifies": "Note",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/User.create": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "UserHandler.create",
+            "input": {
+              "fields": [
+                "id",
+                "email"
+              ],
+              "name": "User"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "email"
+              ],
+              "name": "User"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/User.delete": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "UserHandler.delete",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "email"
+              ],
+              "name": "User"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "User",
+                    "name": "id"
+                  },
+                  "identifies": "User",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/User.findById": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "UserHandler.findById",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "email"
+              ],
+              "name": "User"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "User",
+                    "name": "id"
+                  },
+                  "identifies": "User",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/User.list": {
+            "cardinality": "page",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "UserHandler.list",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "email"
+              ],
+              "name": "User"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "query"
+                },
+                "name": "options",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "notes/default/User.update": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "UserHandler.update",
+            "input": {
+              "fields": [
+                "id",
+                "email"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "email"
+              ],
+              "name": "User"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "User",
+                    "name": "id"
+                  },
+                  "identifies": "User",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "note",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "title": "note",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                },
+                {
+                  "name": "user",
+                  "schema": {
+                    "properties": {
+                      "email": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "email"
+                    ],
+                    "title": "user",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                },
+                {
+                  "name": "noteCard",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "title": "noteCard",
+                    "type": "object",
+                    "x-fougere-derived": {
+                      "from": "Note",
+                      "nameOf": {
+                        "id": "id",
+                        "title": "title"
+                      }
+                    },
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "note",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Note",
+                          "nameOf": {
+                            "id": "id",
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Gives it another title.",
+                      "errors": [
+                        "NOT_FOUND"
+                      ],
+                      "kind": "command",
+                      "name": "retitle",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "note",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "read",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "noteCard",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Note",
+                          "nameOf": {
+                            "id": "id",
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "user",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "User",
+                          "nameOf": {
+                            "email": "email",
+                            "id": "id"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "user",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "notes"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "page",
+            "creates": false,
+            "operation": "note.list",
+            "route": "GET /api/notes/notes"
+          },
+          {
+            "cardinality": "maybe",
+            "creates": false,
+            "operation": "note.findById",
+            "route": "GET /api/notes/notes/:id"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "note.create",
+            "route": "POST /api/notes/notes"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "note.update",
+            "route": "PATCH /api/notes/notes/:id"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "note.delete",
+            "route": "DELETE /api/notes/notes/:id"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "note.retitle",
+            "route": "PATCH /api/notes/notes/:id/retitle"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "note.read",
+            "route": "GET /api/notes/notes/read/:limit/:on"
+          },
+          {
+            "cardinality": "page",
+            "creates": false,
+            "operation": "user.list",
+            "route": "GET /api/notes/users"
+          },
+          {
+            "cardinality": "maybe",
+            "creates": false,
+            "operation": "user.findById",
+            "route": "GET /api/notes/users/:id"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "user.create",
+            "route": "POST /api/notes/users"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "user.update",
+            "route": "PATCH /api/notes/users/:id"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "user.delete",
+            "route": "DELETE /api/notes/users/:id"
+          }
+        ]
+      }
+    }
+  }
+}

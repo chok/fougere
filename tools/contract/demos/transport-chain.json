@@ -1,0 +1,538 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "processes:, the url of 'catalog': Unknown transport 'memory'. Known: http, https, binding. To add one, import the package that provides it."
+    }
+  },
+  "catalog": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "catalog": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<ProductHandler>": [],
+          "Logger": [],
+          "ProductHandler": [
+            "Repository<Product>"
+          ],
+          "Repository<Product>": [],
+          "Rest": [],
+          "Rest<ProductHandler>": [],
+          "Storage<Product>": []
+        },
+        "entities": [
+          "product"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "product",
+            "class": "ProductHandler",
+            "deps": [
+              "Repository<Product>"
+            ],
+            "exposed": true,
+            "operations": [
+              "list",
+              "charge"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "product",
+                  "schema": {
+                    "properties": {
+                      "cents": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "title": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "cents"
+                    ],
+                    "title": "product",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "product",
+                  "ops": [
+                    {
+                      "cardinality": "many",
+                      "description": "Everything on the shelf.",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "cents"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "What the shelf costs, all of it.",
+                      "kind": "command",
+                      "name": "charge",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "cents"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "catalog/default/Product.charge": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "What the shelf costs, all of it.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.charge",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "cents"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "catalog/default/Product.list": {
+            "cardinality": "many",
+            "collectors": [],
+            "contexts": [],
+            "description": "Everything on the shelf.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.list",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "cents"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "product",
+                  "schema": {
+                    "properties": {
+                      "cents": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "title": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "cents"
+                    ],
+                    "title": "product",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "product",
+                  "ops": [
+                    {
+                      "cardinality": "many",
+                      "description": "Everything on the shelf.",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "cents"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "What the shelf costs, all of it.",
+                      "kind": "command",
+                      "name": "charge",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "cents"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "many",
+            "creates": false,
+            "operation": "product.list",
+            "route": "GET /api/catalog/products"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "product.charge",
+            "route": "POST /api/catalog/products/charge"
+          }
+        ]
+      }
+    }
+  }
+}

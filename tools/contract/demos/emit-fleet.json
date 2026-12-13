@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [rows-as-value] SensorHandler(Node)\n    SensorHandler asks for Node as one value, and Node is held as rows. Ask for its repository, or list 'Node' in the values: of a source.\n    fronds/node/handlers/SensorHandler.ts"
+    }
+  }
+}

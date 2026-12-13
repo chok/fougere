@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [together-write-uncovered] Together<[Item], [LineRepository]>\n    LineRepository writes line, which this Together does not list. Add it: Together<[…, Line], …>.\n    fronds/shop/services/LineRepository.ts"
+    }
+  }
+}

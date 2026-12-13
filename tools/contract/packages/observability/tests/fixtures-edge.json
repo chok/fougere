@@ -1,0 +1,357 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "catalog": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<StockHandler>": [],
+          "Logger": [],
+          "Rest": [],
+          "Rest<StockHandler>": [],
+          "StockHandler": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "stock",
+            "class": "StockHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "onHand"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
+      "shop": {
+        "collectors": [],
+        "container": {
+          "CartHandler": [
+            "Facade<StockHandler>"
+          ],
+          "Dispatcher": [],
+          "Dispatcher<CartHandler>": [],
+          "Logger": [],
+          "Rest": [],
+          "Rest<CartHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "cart",
+            "class": "CartHandler",
+            "deps": [
+              "Facade<StockHandler>"
+            ],
+            "exposed": true,
+            "operations": [
+              "servable"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "stock",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "How many are on the shelf.",
+                      "kind": "query",
+                      "name": "onHand"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "cart",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "Whether the shelf can serve this cart.",
+                      "kind": "query",
+                      "name": "servable"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "catalog/default/Stock.onHand": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "How many are on the shelf.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "StockHandler.onHand",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Cart.servable": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "Whether the shelf can serve this cart.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "CartHandler.servable",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [
+                {
+                  "frond": "catalog",
+                  "placement": "local"
+                }
+              ],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "stock",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "How many are on the shelf.",
+                      "kind": "query",
+                      "name": "onHand"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "cart",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "Whether the shelf can serve this cart.",
+                      "kind": "query",
+                      "name": "servable"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "stock.onHand",
+            "route": "GET /api/catalog/stocks/on-hand"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "cart.servable",
+            "route": "GET /api/shop/carts/servable"
+          }
+        ]
+      }
+    }
+  }
+}

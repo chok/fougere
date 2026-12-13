@@ -1,0 +1,351 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "blog": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<PostHandler>": [],
+          "Logger": [],
+          "PostHandler": [],
+          "Rest": [],
+          "Rest<PostHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "post",
+            "class": "PostHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "list"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
+      "digest": {
+        "collectors": [],
+        "container": {
+          "DigestHandler": [
+            "Facade<PostHandler>"
+          ],
+          "Dispatcher": [],
+          "Dispatcher<DigestHandler>": [],
+          "Logger": [],
+          "Rest": [],
+          "Rest<DigestHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "digest",
+            "class": "DigestHandler",
+            "deps": [
+              "Facade<PostHandler>"
+            ],
+            "exposed": true,
+            "operations": [
+              "listLatest"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "post",
+                  "ops": [
+                    {
+                      "cardinality": "many",
+                      "kind": "query",
+                      "name": "list"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "blog"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "digest",
+                  "ops": [
+                    {
+                      "cardinality": "many",
+                      "kind": "query",
+                      "name": "listLatest"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "digest"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "blog/default/Post.list": {
+            "cardinality": "many",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "PostHandler.list",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "digest/default/Digest.listLatest": {
+            "cardinality": "many",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "DigestHandler.listLatest",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [
+                {
+                  "frond": "blog",
+                  "placement": "local"
+                }
+              ],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "post",
+                  "ops": [
+                    {
+                      "cardinality": "many",
+                      "kind": "query",
+                      "name": "list"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "blog"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "digest",
+                  "ops": [
+                    {
+                      "cardinality": "many",
+                      "kind": "query",
+                      "name": "listLatest"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "digest"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "many",
+            "creates": false,
+            "operation": "post.list",
+            "route": "GET /api/blog/posts"
+          },
+          {
+            "cardinality": "many",
+            "creates": false,
+            "operation": "digest.listLatest",
+            "route": "GET /api/digest/digests/list-latest"
+          }
+        ]
+      }
+    }
+  }
+}

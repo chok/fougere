@@ -1,0 +1,3158 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest",
+          "graphql"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory",
+          "sqlite",
+          "pg",
+          "mysql",
+          "mssql",
+          "d1"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "VatPricing"
+        ],
+        "by": "type",
+        "frond": "catalog",
+        "point": "Pricing"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds",
+          "log"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "catalog": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<ProductHandler>": [],
+          "Logger": [],
+          "Pricing": [],
+          "ProductHandler": [
+            "Repository<Product>",
+            "Pricing"
+          ],
+          "Repository<Product>": [],
+          "Rest": [],
+          "Rest<ProductHandler>": [],
+          "Storage<Product>": [],
+          "VatPricing": []
+        },
+        "entities": [
+          "product"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "product",
+            "class": "ProductHandler",
+            "deps": [
+              "Repository<Product>",
+              "Pricing"
+            ],
+            "exposed": true,
+            "operations": [
+              "quote",
+              "list",
+              "findById",
+              "create",
+              "update",
+              "delete"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [
+          {
+            "class": "Pricing",
+            "deps": [],
+            "name": "Pricing"
+          },
+          {
+            "class": "VatPricing",
+            "deps": [],
+            "name": "VatPricing"
+          }
+        ],
+        "seeds": []
+      },
+      "orders": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<OrderHandler>": [],
+          "Logger": [],
+          "OrderHandler": [
+            "Repository<Order>"
+          ],
+          "Repository<Order>": [],
+          "Rest": [],
+          "Rest<OrderHandler>": [],
+          "Storage<Order>": []
+        },
+        "entities": [
+          "order"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "order",
+            "class": "OrderHandler",
+            "deps": [
+              "Repository<Order>"
+            ],
+            "exposed": true,
+            "operations": [
+              "list",
+              "findById",
+              "create",
+              "update",
+              "delete"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "product",
+                  "schema": {
+                    "properties": {
+                      "cents": {
+                        "maximum": 1000000,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "createdAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "name": {
+                        "maxLength": 60,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "sku": {
+                        "maxLength": 12,
+                        "minLength": 3,
+                        "type": "string"
+                      },
+                      "status": {
+                        "enum": [
+                          "draft",
+                          "listed",
+                          "withdrawn"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "sku",
+                      "name",
+                      "cents",
+                      "status"
+                    ],
+                    "title": "product",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "product",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "The price a buyer pays, rate included.",
+                      "input": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "query",
+                      "name": "quote",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Product",
+                          "nameOf": {
+                            "cents": "cents",
+                            "createdAt": "createdAt",
+                            "id": "id",
+                            "name": "name",
+                            "sku": "sku",
+                            "status": "status"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            },
+            {
+              "entities": [
+                {
+                  "name": "order",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "placedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "quantity": {
+                        "maximum": 99,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "sku": {
+                        "maxLength": 12,
+                        "minLength": 3,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "sku",
+                      "quantity"
+                    ],
+                    "title": "order",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "order",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Order",
+                          "nameOf": {
+                            "id": "id",
+                            "placedAt": "placedAt",
+                            "quantity": "quantity",
+                            "sku": "sku"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "orders"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "catalog/default/Product.create": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.create",
+            "input": {
+              "fields": [
+                "id",
+                "sku",
+                "name",
+                "cents",
+                "status",
+                "createdAt"
+              ],
+              "name": "Product"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "sku",
+                "name",
+                "cents",
+                "status",
+                "createdAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "catalog/default/Product.delete": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.delete",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "sku",
+                "name",
+                "cents",
+                "status",
+                "createdAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Product",
+                    "name": "id"
+                  },
+                  "identifies": "Product",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "catalog/default/Product.findById": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.findById",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "sku",
+                "name",
+                "cents",
+                "status",
+                "createdAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Product",
+                    "name": "id"
+                  },
+                  "identifies": "Product",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "catalog/default/Product.list": {
+            "cardinality": "page",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.list",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "sku",
+                "name",
+                "cents",
+                "status",
+                "createdAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "query"
+                },
+                "name": "options",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "catalog/default/Product.quote": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "description": "The price a buyer pays, rate included.",
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.quote",
+            "input": {
+              "fields": [
+                "id",
+                "sku",
+                "name",
+                "cents",
+                "status",
+                "createdAt"
+              ],
+              "name": "Product"
+            },
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "sku",
+                "name",
+                "cents",
+                "status",
+                "createdAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "catalog/default/Product.update": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.update",
+            "input": {
+              "fields": [
+                "id",
+                "sku",
+                "name",
+                "cents",
+                "status",
+                "createdAt"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "sku",
+                "name",
+                "cents",
+                "status",
+                "createdAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Product",
+                    "name": "id"
+                  },
+                  "identifies": "Product",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "orders/default/Order.create": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.create",
+            "input": {
+              "fields": [
+                "id",
+                "sku",
+                "quantity",
+                "placedAt"
+              ],
+              "name": "Order"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "sku",
+                "quantity",
+                "placedAt"
+              ],
+              "name": "Order"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "orders/default/Order.delete": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.delete",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "sku",
+                "quantity",
+                "placedAt"
+              ],
+              "name": "Order"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Order",
+                    "name": "id"
+                  },
+                  "identifies": "Order",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "orders/default/Order.findById": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.findById",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "sku",
+                "quantity",
+                "placedAt"
+              ],
+              "name": "Order"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Order",
+                    "name": "id"
+                  },
+                  "identifies": "Order",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "orders/default/Order.list": {
+            "cardinality": "page",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.list",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "sku",
+                "quantity",
+                "placedAt"
+              ],
+              "name": "Order"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "query"
+                },
+                "name": "options",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "orders/default/Order.update": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.update",
+            "input": {
+              "fields": [
+                "id",
+                "sku",
+                "quantity",
+                "placedAt"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "sku",
+                "quantity",
+                "placedAt"
+              ],
+              "name": "Order"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Order",
+                    "name": "id"
+                  },
+                  "identifies": "Order",
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "product",
+                  "schema": {
+                    "properties": {
+                      "cents": {
+                        "maximum": 1000000,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "createdAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "name": {
+                        "maxLength": 60,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "sku": {
+                        "maxLength": 12,
+                        "minLength": 3,
+                        "type": "string"
+                      },
+                      "status": {
+                        "enum": [
+                          "draft",
+                          "listed",
+                          "withdrawn"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "sku",
+                      "name",
+                      "cents",
+                      "status"
+                    ],
+                    "title": "product",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "product",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "The price a buyer pays, rate included.",
+                      "input": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "query",
+                      "name": "quote",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Product",
+                          "nameOf": {
+                            "cents": "cents",
+                            "createdAt": "createdAt",
+                            "id": "id",
+                            "name": "name",
+                            "sku": "sku",
+                            "status": "status"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "maximum": 1000000,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "name": {
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "listed",
+                              "withdrawn"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "name",
+                          "cents",
+                          "status"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            },
+            {
+              "entities": [
+                {
+                  "name": "order",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "placedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "quantity": {
+                        "maximum": 99,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "sku": {
+                        "maxLength": 12,
+                        "minLength": 3,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "sku",
+                      "quantity"
+                    ],
+                    "title": "order",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "order",
+                  "ops": [
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Order",
+                          "nameOf": {
+                            "id": "id",
+                            "placedAt": "placedAt",
+                            "quantity": "quantity",
+                            "sku": "sku"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "placedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "quantity": {
+                            "maximum": 99,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sku": {
+                            "maxLength": 12,
+                            "minLength": 3,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sku",
+                          "quantity"
+                        ],
+                        "title": "order",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "orders"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "product.quote",
+            "route": "GET /api/catalog/products/quote"
+          },
+          {
+            "cardinality": "page",
+            "creates": false,
+            "operation": "product.list",
+            "route": "GET /api/catalog/products"
+          },
+          {
+            "cardinality": "maybe",
+            "creates": false,
+            "operation": "product.findById",
+            "route": "GET /api/catalog/products/:id"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "product.create",
+            "route": "POST /api/catalog/products"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "product.update",
+            "route": "PATCH /api/catalog/products/:id"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "product.delete",
+            "route": "DELETE /api/catalog/products/:id"
+          },
+          {
+            "cardinality": "page",
+            "creates": false,
+            "operation": "order.list",
+            "route": "GET /api/orders/orders"
+          },
+          {
+            "cardinality": "maybe",
+            "creates": false,
+            "operation": "order.findById",
+            "route": "GET /api/orders/orders/:id"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "order.create",
+            "route": "POST /api/orders/orders"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "order.update",
+            "route": "PATCH /api/orders/orders/:id"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "order.delete",
+            "route": "DELETE /api/orders/orders/:id"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory",
+          "sqlite",
+          "pg",
+          "mysql",
+          "mssql",
+          "d1"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "blog": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Logger": [],
+          "Repository<Post>": [],
+          "Rest": [],
+          "Storage<Post>": []
+        },
+        "entities": [
+          "post"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
+      "discussion": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Logger": [],
+          "Repository<Comment>": [],
+          "Rest": [],
+          "Storage<Comment>": []
+        },
+        "entities": [
+          "comment"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
+      "people": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Logger": [],
+          "Repository<User>": [],
+          "Rest": [],
+          "Storage<User>": []
+        },
+        "entities": [
+          "user"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "blog"
+            },
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "discussion"
+            },
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "people"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {},
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "blog"
+            },
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "discussion"
+            },
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "people"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": []
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [frond-key-taken] Facade<ProductHandler>\n    The fronds 'catalog' and 'inventory' both have a handler answering Facade<ProductHandler>, the other in fronds/catalog/handlers/ProductHandler.ts. Rename one, or run one of them in another process (processes:).\n    fronds/inventory/handlers/ProductHandler.ts"
+    }
+  }
+}

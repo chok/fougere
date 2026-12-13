@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [port-implemented-twice] Payment\n    OgonePayment and StripePayment both extend Payment. Pick one in fougere.config.ts: ports: { Payment: 'OgonePayment' }.\n    fronds/shop/services/OgonePayment.ts"
+    }
+  }
+}

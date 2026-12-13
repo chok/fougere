@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "Fougere boot refused: 2 declaration(s) that do not hold:\n  [dependency-unregistered] CartHandler\n    CartHandler asks for Facade<ProductHandler>, and nothing in the frond 'shop' provides it. No frond this process loads serves ProductHandler: load the one that does, or place it in processes:.\n    fronds/shop/handlers/CartHandler.ts\n  [dependency-unregistered] CartHandler\n    CartHandler asks for Facade<ShipmentHandler>, and nothing in the frond 'shop' provides it. No frond this process loads serves ShipmentHandler: load the one that does, or place it in processes:.\n    fronds/shop/handlers/CartHandler.ts"
+    }
+  }
+}

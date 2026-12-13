@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [aggregate-storage-reached] LineHandler(Storage<Line>)\n    LineHandler asks for Storage<Line>, but line belongs to CatalogRepository. Ask for that instead: constructor(private line: CatalogRepository) {}.\n    fronds/shop/handlers/LineHandler.ts"
+    }
+  }
+}

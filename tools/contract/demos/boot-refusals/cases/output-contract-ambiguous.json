@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "Fougere boot refused: 1 operation contract(s) the scan could not decide:\n  [output-contract-ambiguous] AccountHandler.settle\n    Fougere cannot tell which view AccountHandler.settle answers through: Promise<Account | Receipt>. Write one operation per type, or declare it in frond.config.ts: operations: { 'account.settle': { output } }.\n    <repo>/demos/boot-refusals/cases/output-contract-ambiguous/fronds/shop/handlers/AccountHandler.ts"
+    }
+  }
+}

@@ -1,0 +1,672 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest",
+          "graphql"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory",
+          "sqlite",
+          "pg",
+          "mysql",
+          "mssql",
+          "d1"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "semantics": {
+        "collectors": [],
+        "container": {
+          "AbsenceHandler": [],
+          "Dispatcher": [],
+          "Dispatcher<AbsenceHandler>": [],
+          "Logger": [],
+          "Repository<Absence>": [],
+          "Repository<Presence>": [],
+          "Rest": [],
+          "Rest<AbsenceHandler>": [],
+          "Storage<Absence>": [],
+          "Storage<Presence>": []
+        },
+        "entities": [
+          "absence",
+          "presence"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "absence",
+            "class": "AbsenceHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "getBaseline",
+              "inspect"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "absence",
+                  "schema": {
+                    "properties": {
+                      "optionalNullable": {
+                        "type": "string"
+                      },
+                      "optionalOnly": {
+                        "type": "string"
+                      },
+                      "ownsOptionalNullable": {
+                        "type": "boolean"
+                      },
+                      "requiredNullable": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "optionalOnly",
+                      "requiredNullable",
+                      "optionalNullable",
+                      "ownsOptionalNullable"
+                    ],
+                    "title": "absence",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                },
+                {
+                  "name": "presence",
+                  "schema": {
+                    "properties": {
+                      "optionalNullable": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "optional"
+                          }
+                        }
+                      },
+                      "optionalOnly": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "optional"
+                          }
+                        }
+                      },
+                      "requiredNullable": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "requiredNullable"
+                    ],
+                    "title": "presence",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "absence",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "getBaseline",
+                      "output": {
+                        "properties": {
+                          "optionalNullable": {
+                            "type": "string"
+                          },
+                          "optionalOnly": {
+                            "type": "string"
+                          },
+                          "ownsOptionalNullable": {
+                            "type": "boolean"
+                          },
+                          "requiredNullable": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "optionalOnly",
+                          "requiredNullable",
+                          "optionalNullable",
+                          "ownsOptionalNullable"
+                        ],
+                        "title": "absence",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "optionalNullable": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "optionalOnly": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "requiredNullable": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "requiredNullable"
+                        ],
+                        "title": "presence",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "inspect",
+                      "output": {
+                        "properties": {
+                          "optionalNullable": {
+                            "type": "string"
+                          },
+                          "optionalOnly": {
+                            "type": "string"
+                          },
+                          "ownsOptionalNullable": {
+                            "type": "boolean"
+                          },
+                          "requiredNullable": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "optionalOnly",
+                          "requiredNullable",
+                          "optionalNullable",
+                          "ownsOptionalNullable"
+                        ],
+                        "title": "absence",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "semantics"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "semantics/default/Absence.getBaseline": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "AbsenceHandler.getBaseline",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "optionalOnly",
+                "requiredNullable",
+                "optionalNullable",
+                "ownsOptionalNullable"
+              ],
+              "name": "Absence"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "semantics/default/Absence.inspect": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "AbsenceHandler.inspect",
+            "input": {
+              "fields": [
+                "optionalOnly",
+                "requiredNullable",
+                "optionalNullable"
+              ],
+              "name": "Presence"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "optionalOnly",
+                "requiredNullable",
+                "optionalNullable",
+                "ownsOptionalNullable"
+              ],
+              "name": "Absence"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "absence",
+                  "schema": {
+                    "properties": {
+                      "optionalNullable": {
+                        "type": "string"
+                      },
+                      "optionalOnly": {
+                        "type": "string"
+                      },
+                      "ownsOptionalNullable": {
+                        "type": "boolean"
+                      },
+                      "requiredNullable": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "optionalOnly",
+                      "requiredNullable",
+                      "optionalNullable",
+                      "ownsOptionalNullable"
+                    ],
+                    "title": "absence",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                },
+                {
+                  "name": "presence",
+                  "schema": {
+                    "properties": {
+                      "optionalNullable": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "optional"
+                          }
+                        }
+                      },
+                      "optionalOnly": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "optional"
+                          }
+                        }
+                      },
+                      "requiredNullable": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "requiredNullable"
+                    ],
+                    "title": "presence",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "absence",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "getBaseline",
+                      "output": {
+                        "properties": {
+                          "optionalNullable": {
+                            "type": "string"
+                          },
+                          "optionalOnly": {
+                            "type": "string"
+                          },
+                          "ownsOptionalNullable": {
+                            "type": "boolean"
+                          },
+                          "requiredNullable": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "optionalOnly",
+                          "requiredNullable",
+                          "optionalNullable",
+                          "ownsOptionalNullable"
+                        ],
+                        "title": "absence",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "optionalNullable": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "optionalOnly": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "requiredNullable": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "requiredNullable"
+                        ],
+                        "title": "presence",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "inspect",
+                      "output": {
+                        "properties": {
+                          "optionalNullable": {
+                            "type": "string"
+                          },
+                          "optionalOnly": {
+                            "type": "string"
+                          },
+                          "ownsOptionalNullable": {
+                            "type": "boolean"
+                          },
+                          "requiredNullable": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "optionalOnly",
+                          "requiredNullable",
+                          "optionalNullable",
+                          "ownsOptionalNullable"
+                        ],
+                        "title": "absence",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "semantics"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "absence.getBaseline",
+            "route": "GET /api/semantics/absences/get-baseline"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "absence.inspect",
+            "route": "POST /api/semantics/absences/inspect"
+          }
+        ]
+      }
+    }
+  }
+}

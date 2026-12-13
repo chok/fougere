@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "[auth] better-auth writes user into user, and no frond in this process has that entity."
+    }
+  }
+}

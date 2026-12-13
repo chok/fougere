@@ -1,0 +1,361 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "audit": {
+        "collectors": [],
+        "container": {
+          "AuditHandler": [],
+          "Dispatcher": [],
+          "Dispatcher<AuditHandler>": [],
+          "Logger": [],
+          "Rest": [],
+          "Rest<AuditHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "audit",
+            "class": "AuditHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "record"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
+      "shop": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<OrderHandler>": [],
+          "Logger": [],
+          "OrderHandler": [
+            "Emit<LogLine>"
+          ],
+          "Rest": [],
+          "Rest<OrderHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "order",
+            "class": "OrderHandler",
+            "deps": [
+              "Emit<LogLine>"
+            ],
+            "exposed": true,
+            "operations": [
+              "create"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [
+      "logLine"
+    ],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "audit",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "listens": "logLine",
+                      "name": "record"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "audit"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "order",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Create an order, and say so.",
+                      "kind": "command",
+                      "name": "create"
+                    }
+                  ]
+                }
+              ],
+              "facts": [
+                {
+                  "name": "logLine"
+                }
+              ],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "audit/default/Audit.record": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "AuditHandler.record",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "factName": "logLine",
+                  "kind": "fact"
+                },
+                "name": "line",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Order.create": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "description": "Create an order, and say so.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.create",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "id"
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "audit"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "order",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Create an order, and say so.",
+                      "kind": "command",
+                      "name": "create"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "order.create",
+            "route": "POST /api/shop/orders/:id"
+          }
+        ]
+      }
+    }
+  }
+}

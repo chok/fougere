@@ -1,0 +1,302 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "ops": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<HealthHandler>": [],
+          "HealthHandler": [
+            "Logger:HealthHandler"
+          ],
+          "Logger": [],
+          "Logger:HealthHandler": [],
+          "Rest": [],
+          "Rest<HealthHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "health",
+            "class": "HealthHandler",
+            "deps": [
+              "Logger"
+            ],
+            "exposed": true,
+            "operations": [
+              "pingSlow",
+              "check"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "health",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Take a while — a call still running when the app is let go.",
+                      "kind": "query",
+                      "name": "pingSlow"
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Say something at every level, and report which logger took it.",
+                      "kind": "query",
+                      "name": "check"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "ops"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "ops/default/Health.check": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "description": "Say something at every level, and report which logger took it.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "HealthHandler.check",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "ops/default/Health.pingSlow": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "description": "Take a while — a call still running when the app is let go.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "HealthHandler.pingSlow",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "health",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Take a while — a call still running when the app is let go.",
+                      "kind": "query",
+                      "name": "pingSlow"
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Say something at every level, and report which logger took it.",
+                      "kind": "query",
+                      "name": "check"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "ops"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "health.pingSlow",
+            "route": "GET /api/ops/health/ping-slow"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "health.check",
+            "route": "GET /api/ops/health/check"
+          }
+        ]
+      }
+    }
+  }
+}

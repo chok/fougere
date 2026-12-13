@@ -1,0 +1,1 @@
+{ "extends": "@fougere/core/tsconfig", "compilerOptions": { "module": "Node16", "moduleResolution": "Node16", "target": "ES2022", "lib": ["ESNext", "DOM"], "strict": true, "noEmit": true, "skipLibCheck": true }, "include": ["fronds", "fougere.config.ts", "../fixtures-every-form-by-hand"] }

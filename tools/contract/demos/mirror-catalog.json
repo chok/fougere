@@ -1,0 +1,564 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory",
+          "sqlite",
+          "pg",
+          "mysql",
+          "mssql",
+          "d1",
+          "env"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "PartnerCatalog"
+        ],
+        "by": "type",
+        "frond": "catalog",
+        "point": "Repository<BookCard>"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds",
+          "log"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "catalog": {
+        "collectors": [],
+        "container": {
+          "CatalogHandler": [
+            "PartnerCatalog"
+          ],
+          "Dispatcher": [],
+          "Dispatcher<CatalogHandler>": [],
+          "Env<Partner>": [],
+          "Logger": [],
+          "Partner": [],
+          "PartnerApi": [
+            "Partner"
+          ],
+          "PartnerCatalog": [
+            "Storage<BookCard>",
+            "PartnerApi"
+          ],
+          "Repository<BookCard>": [
+            "Storage<BookCard>",
+            "PartnerApi"
+          ],
+          "Rest": [],
+          "Rest<CatalogHandler>": [],
+          "Storage<BookCard>": []
+        },
+        "entities": [
+          "bookCard",
+          "partner"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "catalog",
+            "class": "CatalogHandler",
+            "deps": [
+              "PartnerCatalog"
+            ],
+            "exposed": true,
+            "operations": [
+              "refresh",
+              "findCheapest"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [
+          {
+            "class": "PartnerApi",
+            "deps": [
+              "Partner"
+            ],
+            "name": "PartnerApi"
+          },
+          {
+            "class": "PartnerCatalog",
+            "deps": [
+              "Storage<BookCard>",
+              "PartnerApi"
+            ],
+            "extends": "Repository<BookCard>",
+            "name": "PartnerCatalog"
+          }
+        ],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "bookCard",
+                  "schema": {
+                    "properties": {
+                      "author": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "isbn": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "priceCents": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "pulledAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "now"
+                          }
+                        }
+                      },
+                      "title": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "author",
+                      "priceCents"
+                    ],
+                    "title": "bookCard",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "catalog",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Run one pass and say what it wrote.",
+                      "kind": "command",
+                      "name": "refresh"
+                    },
+                    {
+                      "cardinality": "many",
+                      "description": "Read the copy — an ordinary local query, which the source could not have served.",
+                      "kind": "query",
+                      "name": "findCheapest",
+                      "output": {
+                        "properties": {
+                          "author": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "isbn": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "priceCents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "pulledAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "now"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "author",
+                          "priceCents"
+                        ],
+                        "title": "bookCard",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "catalog/default/Catalog.findCheapest": {
+            "cardinality": "many",
+            "collectors": [],
+            "contexts": [],
+            "description": "Read the copy — an ordinary local query, which the source could not have served.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "CatalogHandler.findCheapest",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "isbn",
+                "title",
+                "author",
+                "priceCents",
+                "pulledAt"
+              ],
+              "name": "BookCard"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "catalog/default/Catalog.refresh": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "description": "Run one pass and say what it wrote.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "CatalogHandler.refresh",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "bookCard",
+                  "schema": {
+                    "properties": {
+                      "author": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "isbn": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "priceCents": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "pulledAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "now"
+                          }
+                        }
+                      },
+                      "title": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "author",
+                      "priceCents"
+                    ],
+                    "title": "bookCard",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "catalog",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Run one pass and say what it wrote.",
+                      "kind": "command",
+                      "name": "refresh"
+                    },
+                    {
+                      "cardinality": "many",
+                      "description": "Read the copy — an ordinary local query, which the source could not have served.",
+                      "kind": "query",
+                      "name": "findCheapest",
+                      "output": {
+                        "properties": {
+                          "author": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "isbn": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "priceCents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "pulledAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "now"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "author",
+                          "priceCents"
+                        ],
+                        "title": "bookCard",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "catalog.refresh",
+            "route": "POST /api/catalog/catalogs/refresh"
+          },
+          {
+            "cardinality": "many",
+            "creates": false,
+            "operation": "catalog.findCheapest",
+            "route": "GET /api/catalog/catalogs/find-cheapest"
+          }
+        ]
+      }
+    }
+  }
+}

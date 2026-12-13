@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "Fougere boot refused: 2 declaration(s) that do not hold:\n  [entity-owned-twice] item\n    item is in both CatalogRepository and StockRepository. Keep it in one.\n    fronds/shop/services/StockRepository.ts\n  [entity-owned-twice] line\n    line is in both CatalogRepository and StockRepository. Keep it in one.\n    fronds/shop/services/StockRepository.ts"
+    }
+  }
+}

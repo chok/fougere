@@ -1,0 +1,409 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "LockedVisitor",
+          "VisitorCollector"
+        ],
+        "by": "type",
+        "frond": "desk",
+        "point": "Collect<Visitor>"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "desk": {
+        "collectors": [
+          {
+            "class": "VisitorCollector",
+            "collecting": [
+              "FORBIDDEN"
+            ],
+            "deps": [],
+            "refuses": [
+              "UNAUTHORIZED"
+            ],
+            "typeName": "visitor"
+          }
+        ],
+        "container": {
+          "Collect<Visitor>": [
+            "VisitorCollector"
+          ],
+          "DeskHandler": [],
+          "Dispatcher": [],
+          "Dispatcher<DeskHandler>": [],
+          "LockedVisitor": [
+            "VisitorCollector"
+          ],
+          "Logger": [],
+          "Repository<Visitor>": [],
+          "Rest": [],
+          "Rest<DeskHandler>": [],
+          "Storage<Visitor>": [],
+          "VisitorCollector": []
+        },
+        "entities": [
+          "visitor"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "desk",
+            "class": "DeskHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "mine",
+              "maybe"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [
+          {
+            "class": "LockedVisitor",
+            "collecting": [
+              "CONFLICT",
+              "FORBIDDEN"
+            ],
+            "deps": [
+              "Collect<Visitor>"
+            ],
+            "implements": [
+              "Collect<Visitor>"
+            ],
+            "name": "LockedVisitor"
+          }
+        ],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "desk",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "The visitor's own name.",
+                      "errors": [
+                        "CONFLICT",
+                        "FORBIDDEN",
+                        "UNAUTHORIZED"
+                      ],
+                      "kind": "query",
+                      "name": "mine"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "The visitor's name, or nothing for someone not signed in.",
+                      "errors": [
+                        "CONFLICT",
+                        "FORBIDDEN"
+                      ],
+                      "kind": "command",
+                      "name": "maybe"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "desk"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "desk/default/Desk.maybe": {
+            "cardinality": "none",
+            "collectors": [
+              {
+                "className": "VisitorCollector",
+                "filePath": "",
+                "frond": "desk",
+                "parameter": "visitor",
+                "typeName": "visitor"
+              }
+            ],
+            "contexts": [],
+            "description": "The visitor's name, or nothing for someone not signed in.",
+            "errors": [
+              "CONFLICT",
+              "FORBIDDEN"
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "DeskHandler.maybe",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "collector",
+                  "typeName": "visitor"
+                },
+                "name": "visitor",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "desk/default/Desk.mine": {
+            "cardinality": "none",
+            "collectors": [
+              {
+                "className": "VisitorCollector",
+                "filePath": "",
+                "frond": "desk",
+                "parameter": "visitor",
+                "typeName": "visitor"
+              }
+            ],
+            "contexts": [],
+            "description": "The visitor's own name.",
+            "errors": [
+              "CONFLICT",
+              "FORBIDDEN",
+              "UNAUTHORIZED"
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "DeskHandler.mine",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "collector",
+                  "typeName": "visitor"
+                },
+                "name": "visitor",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "desk",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "The visitor's own name.",
+                      "errors": [
+                        "CONFLICT",
+                        "FORBIDDEN",
+                        "UNAUTHORIZED"
+                      ],
+                      "kind": "query",
+                      "name": "mine"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "The visitor's name, or nothing for someone not signed in.",
+                      "errors": [
+                        "CONFLICT",
+                        "FORBIDDEN"
+                      ],
+                      "kind": "command",
+                      "name": "maybe"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "desk"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "desk.mine",
+            "route": "GET /api/desk/desks/mine"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "desk.maybe",
+            "route": "POST /api/desk/desks/maybe"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -21,6 +21,8 @@
     "concept:check": "node tools/concept-check.ts",
     "story:check": "node tools/story-check.ts",
     "smoke": "node tools/smoke.ts",
+    "contract:check": "node tools/contract-check.ts",
+    "contract:prove": "node tools/contract-prove.ts",
     "arch": "depcruise packages --output-type err",
     "arch:cycles": "node tools/cycle-check.ts",
     "frond:check": "node tools/frond-check.ts",

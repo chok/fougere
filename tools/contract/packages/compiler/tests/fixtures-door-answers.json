@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "'Line<NoteHandler>' is not registered"
+    }
+  }
+}

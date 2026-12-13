@@ -1,0 +1,811 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "Attempted",
+          "the rest of the call"
+        ],
+        "by": "type",
+        "frond": "billing",
+        "point": "Dispatcher"
+      },
+      {
+        "answers": [
+          "StripePayment"
+        ],
+        "by": "type",
+        "frond": "billing",
+        "point": "Payment"
+      },
+      {
+        "answers": [
+          "Recording",
+          "the realization"
+        ],
+        "by": "type",
+        "frond": "catalog",
+        "point": "Storage"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds",
+          "log"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "billing": {
+        "collectors": [],
+        "container": {
+          "Attempted": [
+            "held:Dispatcher"
+          ],
+          "AuditingPayment": [
+            "Payment"
+          ],
+          "CheckoutHandler": [
+            "Payment",
+            "Ledger"
+          ],
+          "Dispatcher": [
+            "held:Dispatcher"
+          ],
+          "Dispatcher<CheckoutHandler>": [],
+          "Dispatcher<InvoiceHandler>": [],
+          "held:Dispatcher": [],
+          "InvoiceHandler": [
+            "Repository<Invoice>",
+            "Ledger"
+          ],
+          "Ledger": [],
+          "Logger": [],
+          "OgonePayment": [],
+          "Payment": [],
+          "Repository<Invoice>": [],
+          "Rest": [],
+          "Rest<CheckoutHandler>": [],
+          "Rest<InvoiceHandler>": [],
+          "Storage<Invoice>": [],
+          "StripePayment": []
+        },
+        "entities": [
+          "invoice"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "checkout",
+            "class": "CheckoutHandler",
+            "deps": [
+              "Payment",
+              "Ledger"
+            ],
+            "exposed": true,
+            "operations": [
+              "pay"
+            ]
+          },
+          {
+            "address": "invoice",
+            "class": "InvoiceHandler",
+            "deps": [
+              "Repository<Invoice>",
+              "Ledger"
+            ],
+            "exposed": true,
+            "operations": [
+              "record"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [
+          {
+            "class": "Attempted",
+            "deps": [
+              "Dispatcher"
+            ],
+            "implements": [
+              "Dispatcher"
+            ],
+            "name": "Attempted"
+          },
+          {
+            "class": "AuditingPayment",
+            "deps": [
+              "Payment"
+            ],
+            "name": "AuditingPayment"
+          },
+          {
+            "class": "Ledger",
+            "deps": [],
+            "name": "Ledger"
+          },
+          {
+            "class": "OgonePayment",
+            "deps": [],
+            "name": "OgonePayment"
+          },
+          {
+            "abstract": true,
+            "class": "Payment",
+            "deps": [],
+            "name": "Payment"
+          },
+          {
+            "class": "StripePayment",
+            "deps": [],
+            "name": "StripePayment"
+          }
+        ],
+        "seeds": []
+      },
+      "catalog": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<ProductHandler>": [],
+          "Logger": [],
+          "ProductHandler": [
+            "Repository<Product>"
+          ],
+          "Repository<Product>": [],
+          "Rest": [],
+          "Rest<ProductHandler>": [],
+          "Storage<Product>": []
+        },
+        "entities": [
+          "product"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "product",
+            "class": "ProductHandler",
+            "deps": [
+              "Repository<Product>"
+            ],
+            "exposed": true,
+            "operations": [
+              "add"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [
+          {
+            "class": "Recording",
+            "deps": [
+              "Storage"
+            ],
+            "name": "Recording"
+          }
+        ],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "invoice",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "reference": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "reference"
+                    ],
+                    "title": "invoice",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "checkout",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Charge the cart.",
+                      "kind": "command",
+                      "name": "pay"
+                    }
+                  ]
+                },
+                {
+                  "name": "invoice",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "Record one invoice.",
+                      "kind": "command",
+                      "name": "record",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "reference": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "reference"
+                        ],
+                        "title": "invoice",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "billing"
+            },
+            {
+              "entities": [
+                {
+                  "name": "product",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "title": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "title": "product",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "product",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "Put one product on the shelf.",
+                      "kind": "command",
+                      "name": "add",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "billing/default/Checkout.pay": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "description": "Charge the cart.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "CheckoutHandler.pay",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "billing/default/Invoice.record": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "Record one invoice.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "InvoiceHandler.record",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "reference"
+              ],
+              "name": "Invoice"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "reference"
+                },
+                "name": "reference",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "catalog/default/Product.add": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "Put one product on the shelf.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.add",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "title"
+                },
+                "name": "title",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "invoice",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "reference": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "reference"
+                    ],
+                    "title": "invoice",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "checkout",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Charge the cart.",
+                      "kind": "command",
+                      "name": "pay"
+                    }
+                  ]
+                },
+                {
+                  "name": "invoice",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "Record one invoice.",
+                      "kind": "command",
+                      "name": "record",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "reference": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "reference"
+                        ],
+                        "title": "invoice",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "billing"
+            },
+            {
+              "entities": [
+                {
+                  "name": "product",
+                  "schema": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "title": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "title": "product",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "product",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "Put one product on the shelf.",
+                      "kind": "command",
+                      "name": "add",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "checkout.pay",
+            "route": "POST /api/billing/checkouts/pay"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "invoice.record",
+            "route": "POST /api/billing/invoices/record/:reference"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "product.add",
+            "route": "POST /api/catalog/products/add/:title"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "accounting": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Logger": [],
+          "Repository<Ledger>": [],
+          "Rest": [],
+          "Storage<Ledger>": []
+        },
+        "entities": [
+          "ledger"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
+      "banking": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<TransferHandler>": [],
+          "Logger": [],
+          "Repository<Account>": [],
+          "Rest": [],
+          "Rest<TransferHandler>": [],
+          "Storage<Account>": [],
+          "Together<[Account, Ledger]>": [],
+          "TransferHandler": [
+            "Together<[Account, Ledger]>"
+          ]
+        },
+        "entities": [
+          "account"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "transfer",
+            "class": "TransferHandler",
+            "deps": [
+              "Together<[Account, Ledger]>"
+            ],
+            "exposed": true,
+            "operations": [
+              "move"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "accounting"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "transfer",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Never reached: the boot refuses before the first call.",
+                      "kind": "command",
+                      "name": "move"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "banking"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "banking/default/Transfer.move": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "description": "Never reached: the boot refuses before the first call.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "TransferHandler.move",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "from"
+                },
+                "name": "from",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "to"
+                },
+                "name": "to",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "coerce": "number",
+                  "kind": "param",
+                  "name": "amount"
+                },
+                "name": "amount",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "accounting"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "transfer",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Never reached: the boot refuses before the first call.",
+                      "kind": "command",
+                      "name": "move"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "banking"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "transfer.move",
+            "route": "POST /api/banking/transfers/move/:from/:to/:amount"
+          }
+        ]
+      }
+    }
+  }
+}

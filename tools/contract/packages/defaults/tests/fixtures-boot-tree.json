@@ -1,0 +1,429 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "cart": {
+        "collectors": [],
+        "container": {
+          "CartHandler": [
+            "Money"
+          ],
+          "Dispatcher": [],
+          "Dispatcher<CartHandler>": [],
+          "Logger": [],
+          "Money": [],
+          "Repository<Cart>": [],
+          "Rest": [],
+          "Rest<CartHandler>": [],
+          "Storage<Cart>": []
+        },
+        "entities": [
+          "cart"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "cart",
+            "class": "CartHandler",
+            "deps": [
+              "Money"
+            ],
+            "exposed": true,
+            "operations": [
+              "quote"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
+      "shop": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Logger": [],
+          "Money": [],
+          "Rest": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [],
+        "presenters": [],
+        "providers": [
+          {
+            "class": "Money",
+            "deps": [],
+            "name": "Money"
+          }
+        ],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "shop"
+            },
+            {
+              "entities": [
+                {
+                  "name": "cart",
+                  "schema": {
+                    "properties": {
+                      "cents": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "cents"
+                    ],
+                    "title": "cart",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "cart",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "What the cart costs.",
+                      "kind": "query",
+                      "name": "quote",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "cents"
+                        ],
+                        "title": "cart",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "cart"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "cart/default/Cart.quote": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "What the cart costs.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "CartHandler.quote",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "cents"
+              ],
+              "name": "Cart"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "shop"
+            },
+            {
+              "entities": [
+                {
+                  "name": "cart",
+                  "schema": {
+                    "properties": {
+                      "cents": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "cents"
+                    ],
+                    "title": "cart",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "cart",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "What the cart costs.",
+                      "kind": "query",
+                      "name": "quote",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "cents"
+                        ],
+                        "title": "cart",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "cart"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "cart.quote",
+            "route": "GET /api/cart/carts/quote"
+          }
+        ]
+      }
+    }
+  },
+  "blog": {
+    "refused": {
+      "message": "processes: has this process run 'blog', which the project has no frond for. It has 'cart', 'shop'."
+    }
+  }
+}

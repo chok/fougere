@@ -9,5 +9,6 @@
     "declaration": false,
     "declarationMap": false
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests"],
+  "exclude": ["tests/fixtures-every-form"]
 }

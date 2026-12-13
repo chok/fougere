@@ -1,0 +1,521 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "billing": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<InvoiceHandler>": [],
+          "InvoiceHandler": [],
+          "Logger": [],
+          "Repository<Invoice>": [],
+          "Rest": [],
+          "Rest<InvoiceHandler>": [],
+          "Storage<Invoice>": []
+        },
+        "entities": [
+          "invoice"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "invoice",
+            "class": "InvoiceHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "doublePlain",
+              "doubleCents"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "invoice",
+                  "schema": {
+                    "properties": {
+                      "cents": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "cents"
+                    ],
+                    "title": "invoice",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "invoice",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "Doubler un montant — écrit avec `number`.",
+                      "kind": "query",
+                      "name": "doublePlain",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "cents"
+                        ],
+                        "title": "invoice",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Doubler un montant — écrit avec `Cents`.",
+                      "kind": "query",
+                      "name": "doubleCents",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "cents"
+                        ],
+                        "title": "invoice",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "billing"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "billing/default/Invoice.doubleCents": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "Doubler un montant — écrit avec `Cents`.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "InvoiceHandler.doubleCents",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "cents"
+              ],
+              "name": "Invoice"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "coerce": "number",
+                  "kind": "param",
+                  "name": "amount"
+                },
+                "name": "amount",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "billing/default/Invoice.doublePlain": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "Doubler un montant — écrit avec `number`.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "InvoiceHandler.doublePlain",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "cents"
+              ],
+              "name": "Invoice"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "coerce": "number",
+                  "kind": "param",
+                  "name": "amount"
+                },
+                "name": "amount",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "invoice",
+                  "schema": {
+                    "properties": {
+                      "cents": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "cents"
+                    ],
+                    "title": "invoice",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "invoice",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "Doubler un montant — écrit avec `number`.",
+                      "kind": "query",
+                      "name": "doublePlain",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "cents"
+                        ],
+                        "title": "invoice",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Doubler un montant — écrit avec `Cents`.",
+                      "kind": "query",
+                      "name": "doubleCents",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "cents"
+                        ],
+                        "title": "invoice",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "billing"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "invoice.doublePlain",
+            "route": "GET /api/billing/invoices/double-plain/:amount"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "invoice.doubleCents",
+            "route": "GET /api/billing/invoices/double-cents/:amount"
+          }
+        ]
+      }
+    }
+  }
+}

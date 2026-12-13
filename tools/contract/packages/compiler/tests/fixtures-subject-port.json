@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [port-wrapped-twice] Gate<NoteHandler>\n    NoteGate and WatchGate both wrap Gate<NoteHandler>. Give the order in fougere.config.ts, outermost first: ports: { Gate<NoteHandler>: ['NoteGate', 'WatchGate'] }.\n    fronds/desk/services/NoteGate.ts"
+    }
+  }
+}

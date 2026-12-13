@@ -1,0 +1,525 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "CappedPayment",
+          "CardPayment"
+        ],
+        "by": "type",
+        "frond": "shop",
+        "point": "Payment"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "shop": {
+        "collectors": [],
+        "container": {
+          "CappedPayment": [
+            "CardPayment"
+          ],
+          "CardPayment": [],
+          "Dispatcher": [],
+          "Dispatcher<OrderHandler>": [],
+          "Logger": [],
+          "OrderHandler": [
+            "Payment"
+          ],
+          "Payment": [
+            "CardPayment"
+          ],
+          "Rest": [],
+          "Rest<OrderHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "order",
+            "class": "OrderHandler",
+            "deps": [
+              "Payment"
+            ],
+            "exposed": true,
+            "operations": [
+              "pay",
+              "ship",
+              "quote",
+              "reserve",
+              "audit"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [
+          {
+            "class": "CappedPayment",
+            "deps": [
+              "Payment"
+            ],
+            "name": "CappedPayment"
+          },
+          {
+            "class": "CardPayment",
+            "deps": [],
+            "name": "CardPayment"
+          },
+          {
+            "abstract": true,
+            "class": "Payment",
+            "deps": [],
+            "name": "Payment"
+          }
+        ],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "order",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "Through a port: what refuses is each realization behind it, the link's own guard included.",
+                      "errors": [
+                        "FORBIDDEN",
+                        "UNPROCESSABLE_ENTITY"
+                      ],
+                      "kind": "command",
+                      "name": "pay"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Two hops away: ship → requireOpen → requirePaid.",
+                      "errors": [
+                        "CONFLICT",
+                        "GONE",
+                        "PRECONDITION_FAILED"
+                      ],
+                      "kind": "command",
+                      "name": "ship"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Reaches nothing that refuses — an op with no refusal of its own is the ordinary case.",
+                      "kind": "query",
+                      "name": "quote"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Across a module boundary: the guard is imported, not declared beside the handler.",
+                      "errors": [
+                        "UNPROCESSABLE_ENTITY"
+                      ],
+                      "kind": "command",
+                      "name": "reserve"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "A masked refusal is not a contract: its message never leaves.",
+                      "kind": "command",
+                      "name": "audit"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "shop/default/Order.audit": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "A masked refusal is not a contract: its message never leaves.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.audit",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Order.pay": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "Through a port: what refuses is each realization behind it, the link's own guard included.",
+            "errors": [
+              "FORBIDDEN",
+              "UNPROCESSABLE_ENTITY"
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.pay",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "coerce": "number",
+                  "kind": "param",
+                  "name": "cents"
+                },
+                "name": "cents",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Order.quote": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "Reaches nothing that refuses — an op with no refusal of its own is the ordinary case.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.quote",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Order.reserve": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "Across a module boundary: the guard is imported, not declared beside the handler.",
+            "errors": [
+              "UNPROCESSABLE_ENTITY"
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.reserve",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Order.ship": {
+            "cardinality": "none",
+            "collectors": [],
+            "contexts": [],
+            "description": "Two hops away: ship → requireOpen → requirePaid.",
+            "errors": [
+              "CONFLICT",
+              "GONE",
+              "PRECONDITION_FAILED"
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.ship",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "order",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "description": "Through a port: what refuses is each realization behind it, the link's own guard included.",
+                      "errors": [
+                        "FORBIDDEN",
+                        "UNPROCESSABLE_ENTITY"
+                      ],
+                      "kind": "command",
+                      "name": "pay"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Two hops away: ship → requireOpen → requirePaid.",
+                      "errors": [
+                        "CONFLICT",
+                        "GONE",
+                        "PRECONDITION_FAILED"
+                      ],
+                      "kind": "command",
+                      "name": "ship"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Reaches nothing that refuses — an op with no refusal of its own is the ordinary case.",
+                      "kind": "query",
+                      "name": "quote"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Across a module boundary: the guard is imported, not declared beside the handler.",
+                      "errors": [
+                        "UNPROCESSABLE_ENTITY"
+                      ],
+                      "kind": "command",
+                      "name": "reserve"
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "A masked refusal is not a contract: its message never leaves.",
+                      "kind": "command",
+                      "name": "audit"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "order.pay",
+            "route": "POST /api/shop/orders/pay/:cents"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "order.ship",
+            "route": "POST /api/shop/orders/ship"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "order.quote",
+            "route": "GET /api/shop/orders/quote"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "order.reserve",
+            "route": "POST /api/shop/orders/reserve"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "order.audit",
+            "route": "POST /api/shop/orders/audit"
+          }
+        ]
+      }
+    }
+  }
+}

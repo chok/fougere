@@ -1,0 +1,7 @@
+{
+  "(app)": {
+    "refused": {
+      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [pipes-unordered] itemPriced\n    round.apply and tax.charge both change itemPriced, in no set order. Give the order in frond.config.ts of the frond that owns itemPriced: pipes: { itemPriced: ['RoundHandler', 'TaxHandler'] }. Or, if only one of them changes it, make the others take Fact<…> instead.\n    fronds/shop/handlers/RoundHandler.ts"
+    }
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "fact",
+          "pipe",
+          "collector",
+          "state"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "shipping": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<ShipmentHandler>": [],
+          "Logger": [],
+          "Rest": [],
+          "Rest<ShipmentHandler>": [],
+          "ShipmentHandler": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "shipment",
+            "class": "ShipmentHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "quote",
+              "track"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "shipment",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "What shipping this basket would cost.",
+                      "kind": "query",
+                      "name": "quote"
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Where a parcel is.",
+                      "kind": "command",
+                      "name": "track"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shipping"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "shipping/default/Shipment.quote": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "description": "What shipping this basket would cost.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ShipmentHandler.quote",
+            "kind": "query",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shipping/default/Shipment.track": {
+            "cardinality": "one",
+            "collectors": [],
+            "contexts": [],
+            "description": "Where a parcel is.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ShipmentHandler.track",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "shipment",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "What shipping this basket would cost.",
+                      "kind": "query",
+                      "name": "quote"
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Where a parcel is.",
+                      "kind": "command",
+                      "name": "track"
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shipping"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "shipment.quote",
+            "route": "GET /api/shipping/shipments/quote"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "shipment.track",
+            "route": "POST /api/shipping/shipments/track"
+          }
+        ]
+      }
+    }
+  }
+}
