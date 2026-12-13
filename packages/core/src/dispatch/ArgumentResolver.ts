@@ -6,6 +6,7 @@ import { FougereError } from '../wire/FougereError.js';
 import type { Container } from '@fougere/container';
 import type { EntityLookup } from './EntityLookup.js';
 import { BindingSources } from '../extension/BindingSources.js';
+import { Markers } from '../extension/Markers.js';
 import { validateInput } from './validateInput.js';
 import { ListQuery } from './ListQuery.js';
 
@@ -24,14 +25,16 @@ export class ArgumentResolver {
 
     for (const binding of plan) {
       switch (binding.source.kind) {
-        case 'context': {
-          args.push(ctx);
+        case 'value': {
+          args.push(Markers.resolve(binding.source.type).value!(ctx));
           break;
         }
         case 'param': {
           args.push(this.validatedByField(binding.source, ArgumentResolver.param(binding.source, binding.optional, ctx, body)));
           break;
         }
+        case 'fact':
+        case 'pipe':
         case 'input': {
           if (ctx.input === undefined && !binding.optional) throw refused(binding.name, 'Required');
           args.push(ctx.input);
@@ -64,8 +67,10 @@ export class ArgumentResolver {
     return plan.map((binding, index) => {
       const value = args[index];
       switch (binding.source.kind) {
-        case 'context':
-          return ctx;
+        case 'value':
+          return value ?? Markers.resolve(binding.source.type).value!(ctx);
+        case 'fact':
+        case 'pipe':
         case 'input':
           return validateInput(input, { ...ctx, input: value }).input;
         case 'param':

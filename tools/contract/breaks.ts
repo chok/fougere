@@ -9,13 +9,16 @@ export interface Break {
 const emitted = 'compiler/dist/scan/appOptions.js';
 const dropped = (name: string, from: string): Break => ({ name, file: emitted, from, to: from.replace(/^\S+/, 'false') });
 
+/** A type whose marker is gone, scanned or written by hand. */
+const unmarked = (name: string): Break => ({ name, file: 'core/dist/extension/Markers.js', from: `['${name}',`, to: `['No${name}',` });
+
 /** Every form a project may be written with, misread once. */
 export const breaks: Break[] = [
-  { name: 'Fact<T>', file: 'core/dist/module/fact/sources.js', from: "announcedIn(param, 'Fact')", to: 'undefined' },
-  { name: 'Pipe<T>', file: 'core/dist/module/fact/sources.js', from: "announcedIn(param, 'Pipe')", to: 'undefined' },
-  { name: 'State', file: 'core/dist/module/state/source.js', from: "=== 'State'", to: "=== ''" },
-  { name: 'ListOptions', file: 'core/dist/bindingPlan.js', from: "=== 'ListOptions'", to: "=== ''" },
-  { name: 'InvocationContext', file: 'core/dist/bindingPlan.js', from: "=== 'InvocationContext'", to: "=== ''" },
+  unmarked('Fact'),
+  unmarked('Pipe'),
+  unmarked('State'),
+  unmarked('ListOptions'),
+  unmarked('InvocationContext'),
   { name: 'Page<T>', file: 'core/dist/wire/OperationContract.js', from: "inner.name === 'Page'", to: 'false' },
   { name: 'ListResult<T>', file: 'core/dist/wire/OperationContract.js', from: "inner.name === 'ListResult'", to: 'false' },
   { name: 'T[]', file: 'core/dist/wire/OperationContract.js', from: 'inner.array', to: 'false' },
@@ -43,6 +46,7 @@ export const breaks: Break[] = [
   { name: 'a class exported after', file: 'compiler/dist/scan/TypeProgram.js', from: 'ts.isExportAssignment(stmt)', to: 'false' },
   { name: 'surfaces:', file: 'core/dist/descriptor/surface.js', from: 'frond.surfaces ?? {}', to: '{}' },
   { name: 'an operation sent to another handler', file: 'core/dist/operation/EffectiveOperationModel.js', from: 'override?.handlerName', to: 'undefined' },
+  ...['Create', 'Update', 'Primary', 'Page', 'ListResult'].map((name) => ({ ...unmarked(name), name: `${name}(Post) by hand` })),
   { name: "[Post, 'title'] by hand", file: 'core/dist/frond/DeclaredOperation.js', from: 'field: {', to: 'lost: {' },
   { name: 'errors by hand', file: 'core/dist/frond/DeclaredOperation.js', from: 'operation.errors ?', to: 'false ?' },
   { name: 'a description by hand', file: 'core/dist/frond/DeclaredOperation.js', from: 'operation.description ?', to: 'false ?' },

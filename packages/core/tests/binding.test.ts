@@ -97,9 +97,9 @@ describe('computeBindingPlan', () => {
     expect(plan[0].source).toEqual({ kind: 'collector', typeName: 'ability' });
   });
 
-  it('handler(ctx: InvocationContext) → [context]', () => {
+  it('handler(ctx: InvocationContext) → [value]', () => {
     const plan = computeBindingPlan([param('ctx', 'InvocationContext')], noCollectors);
-    expect(plan[0].source).toEqual({ kind: 'context' });
+    expect(plan[0].source).toEqual({ kind: 'value', type: 'InvocationContext' });
   });
 
   it('toggle(active: boolean) → [param coerce boolean]', () => {
@@ -179,7 +179,7 @@ describe('ArgumentResolver', () => {
   it('resolves context', async () => {
     const invocation = ctx({ state: { userId: 'u1' } });
     const plan: BindingPlan = [
-      { name: 'ctx', source: { kind: 'context' }, optional: false },
+      { name: 'ctx', source: { kind: 'value', type: 'InvocationContext' }, optional: false },
     ];
     const args = await resolve(plan, invocation);
     expect(args[0]).toBe(invocation);

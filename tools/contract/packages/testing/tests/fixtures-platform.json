@@ -54,13 +54,26 @@
       },
       {
         "answers": [
-          "fact",
-          "pipe",
-          "collector",
-          "state"
+          "collector"
         ],
         "by": "name",
         "point": "binding source"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Fact",
+          "Pipe"
+        ],
+        "by": "name",
+        "point": "marker"
       },
       {
         "answers": [
@@ -473,13 +486,26 @@
       },
       {
         "answers": [
-          "fact",
-          "pipe",
-          "collector",
-          "state"
+          "collector"
         ],
         "by": "name",
         "point": "binding source"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Fact",
+          "Pipe"
+        ],
+        "by": "name",
+        "point": "marker"
       },
       {
         "answers": [

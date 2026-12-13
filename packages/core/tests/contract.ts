@@ -29,7 +29,7 @@ export const fact = (name: string, factName: string): Argument => argument(name,
 export const pipe = (name: string, factName: string): Argument => argument(name, { kind: 'pipe', factName });
 
 /** The invocation itself — `ctx: InvocationContext`. */
-export const context = (name = 'ctx'): Argument => argument(name, { kind: 'context' });
+export const context = (name = 'ctx'): Argument => argument(name, { kind: 'value', type: 'InvocationContext' });
 
 /**
  * A parameter by its TYPE — for a contract whose binding the boot must derive the way it does from
@@ -51,6 +51,6 @@ export function op(
 }
 
 /** The caller's kept state — `state: State`. */
-export const kept = (name = 'state'): Argument => argument(name, { kind: 'state' });
+export const kept = (name = 'state'): Argument => argument(name, { kind: 'value', type: 'State' });
 
 export { crud } from '../src/frond/crud.js';

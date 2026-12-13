@@ -8,7 +8,7 @@ import '@fougere/state-cookie';
 import { describe, expect, it } from 'vitest';
 import { configureFougere, useFougereApp } from '@fougere/app';
 import { answered, called } from './web.js';
-import { frond, type State } from '@fougere/core';
+import { frond, State } from '@fougere/core';
 
 process.env.FOUGERE_STATE_KEY = 'a key for the test, long enough to sign with';
 
@@ -22,8 +22,8 @@ configureFougere({
   config: { protocols: { rest: {} }, state: { cart: { cookie: { maxAge: 3600 } } } },
   fronds: [frond('shop', {
     handlers: [{ ctor: CartHandler, operations: {
-      open: { params: { state: 'State' } },
-      current: { params: { state: 'State' } },
+      open: { params: { state: State } },
+      current: { params: { state: State } },
     } }],
   })],
 });

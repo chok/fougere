@@ -1,3 +1,5 @@
+import type { TypeNode } from '@fougere/schema';
+
 /** Options for list queries — pagination, sorting, counting. */
 export interface ListOptions {
   /** Number of records to return. */
@@ -27,3 +29,6 @@ export interface ListOptions {
    */
   where?: Record<string, unknown>;
 }
+
+/** `ListOptions` as a value, in a `fronds.ts` written by hand. */
+export const ListOptions: TypeNode = { of: 'ListOptions', args: [] };

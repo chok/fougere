@@ -26,7 +26,7 @@ export default function adminFrond(): FrondDescriptor {
       ctor: AdminHandler,
       deps: ['AdminAccess', 'AdminTopology'],
       operations: {
-        readTopology: { cardinality: 'none', binding: [{ name: 'call', optional: false, source: { kind: 'context' } }] },
+        readTopology: { cardinality: 'none', binding: [{ name: 'call', optional: false, source: { kind: 'value', type: 'InvocationContext' } }] },
       },
     }],
     extensions: [{

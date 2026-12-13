@@ -94,7 +94,7 @@ packages/
     src/storage/         where rows live from core's side: the port, the frame that derives its
                          thirteen gestures from four (store.ts), and what a criterion compares
     src/module/          a SUBJECT the kernel wires but does not know — `fact/` (the emission, and
-                         the `fact`/`pipe` binding sources), `collector/` (its binding source and its
+                         the `Fact`/`Pipe` markers), `collector/` (its binding source and its
                          realization), `presenter/` (the answer step of its chain), `relation/` (refs and onDelete
                          under the guard, `RowHosts`, the three readings it serves across processes),
                          `frame/` (Together), `topology/` (the
@@ -314,6 +314,20 @@ which is what had `Object.assign(this, init)` refused over `__proto__`. A card f
 `boundary` travel as themselves and used to write `(value) => value` twice. A class cannot
 `implements` an axis — the axis is its STATIC side — so `Axes.register` is where it is checked.
 Pinned by `schema/tests/axis-registration.test.ts`.
+
+**A type of a signature means one thing, written once: its MARKER** — `Markers`
+(`core/src/extension/Markers.ts`), by the name the type is written with. Core has a default — an entity is the
+body, a primitive the URL, a class of a constructor what the container builds — and a marker exists only where it
+does not fit. Four members, each optional, each there because core calls it (`wire/Marker.ts`): `request` says which
+part of the request fills the parameter (`Create`, `Update`, `Primary`, `ListOptions`), `value` what it is given
+when none does (`State`, `InvocationContext`), `listens` that an announcement calls the operation (`Fact`, `Pipe`),
+`answer` what an operation answering it answers (`Page`, `ListResult`, `Pipe`). There are no families of markers:
+core asks one question at a time and calls the member if it is there. The type has a value of the same name,
+`Create(Post)` for `Create<Post>` (`TypeNode`, `{ of: 'Create', args: [Post] }`), which a `fronds.ts` written by hand
+states and `crud()` is built of; `of` is a literal, since a bundler mangles a function's name. The scan still reduces
+`Create`, `Update` and `Primary` before core sees them (`stoodFor`) — it is to write the same values. What a
+constructor asks for (`Repository`, `Emit`, `Facade`) is not a marker yet. Pinned by `core/tests/markers.test.ts`,
+and by `pnpm contract:prove`.
 
 **A registry is an instance of `Registry<T>`** (`@fougere/registry`, the one package under schema).
 `StringFormats`, `Generators`, `CardForms`, the three of `Boundaries`, `Protocols`, `Verbs` and

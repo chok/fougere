@@ -80,11 +80,6 @@ function buildArgsFromSignature(
 
     if (binding) {
       switch (binding.source.kind) {
-        case 'collector':
-        case 'context':
-        case 'fact':
-          paramPlan.push({ name: param.name, kind: 'skip', typeName, optional: true, nullable: param.type.nullable === true });
-          continue;
         case 'query':
           paramPlan.push({ name: param.name, kind: 'pagination', typeName, optional: binding.optional, nullable: param.type.nullable === true });
           continue;
@@ -93,6 +88,9 @@ function buildArgsFromSignature(
           continue;
         case 'input':
           paramPlan.push({ name: param.name, kind: 'input', typeName, optional: binding.optional, nullable: param.type.nullable === true });
+          continue;
+        default:
+          paramPlan.push({ name: param.name, kind: 'skip', typeName, optional: true, nullable: param.type.nullable === true });
           continue;
       }
     }
@@ -196,13 +194,14 @@ function resolveOutputType(
   opName?: string,
 ): OutputType {
   const rt = sig.returnType;
-  const nullable = rt?.nullable === true || rt?.undefined === true;
+  const nullable = rt?.nullable === true || rt?.undefined === true || meta?.cardinality === 'maybe';
+  const many = rt?.array === true || meta?.cardinality === 'many';
 
   const scalar = rt && ANSWERED_SCALARS[rt.name];
   if (scalar) return { type: rt.array ? [scalar] : scalar, isList: false, nullable };
   if (rt?.name === 'void') return { type: 'Boolean', isList: false, nullable: true };
 
-  if (rt?.name === 'Page' || rt?.name === 'ListResult') {
+  if (meta?.cardinality === 'page' || rt?.name === 'Page' || rt?.name === 'ListResult') {
     return { type: 'list-wrapper', isList: true, nullable: false };
   }
 
@@ -210,11 +209,11 @@ function resolveOutputType(
     ? config.viewType(meta.output, opName)
     : undefined;
   if (!declared && (rt || !config.type)) {
-    return { type: rt?.array ? ['String'] : 'String', isList: false, nullable, serialized: true };
+    return { type: many ? ['String'] : 'String', isList: false, nullable, serialized: true };
   }
   const type = declared ?? config.type;
 
-  if (rt?.array) {
+  if (many) {
     return { type: [type], isList: false, nullable: false };
   }
 

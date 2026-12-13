@@ -56,13 +56,26 @@
       },
       {
         "answers": [
-          "fact",
-          "pipe",
-          "collector",
-          "state"
+          "collector"
         ],
         "by": "name",
         "point": "binding source"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Fact",
+          "Pipe"
+        ],
+        "by": "name",
+        "point": "marker"
       },
       {
         "answers": [
@@ -6114,7 +6127,8 @@
             "parameters": [
               {
                 "binding": {
-                  "kind": "context"
+                  "kind": "value",
+                  "type": "InvocationContext"
                 },
                 "name": "context",
                 "nullable": false,
@@ -7200,7 +7214,8 @@
             "parameters": [
               {
                 "binding": {
-                  "kind": "state"
+                  "kind": "value",
+                  "type": "State"
                 },
                 "name": "state",
                 "nullable": false,

@@ -1,7 +1,6 @@
 /**
- * Where a parameter's value comes from beyond the request: asked in order, before the request's
- * own parts — so a fact is never taken for the caller's input, and a source a module adds is asked
- * before the input is assumed.
+ * Where a parameter's value comes from: its type's marker first, so a fact is never taken for the
+ * caller's input, then a collector, and the request's own parts last.
  */
 import { describe, it, expect } from 'vitest';
 import { BindingSources } from '../src/extension/BindingSources.js';
@@ -17,10 +16,6 @@ const typed = (name: string, typeName: string, generic?: string): Param => ({
 });
 
 describe('BindingSources', () => {
-  it('asks the fact, the link, the collector and the state, in that order', () => {
-    expect(BindingSources.names).toEqual(['fact', 'pipe', 'collector', 'state']);
-  });
-
   it('takes a fact for a fact even when its type has a collector', () => {
     const [binding] = computeBindingPlan([typed('post', 'Fact', 'Post')], new Set(['fact']));
 
@@ -45,12 +40,12 @@ describe('BindingSources', () => {
     }
   });
 
-  it('leaves what no source claims to the request: the context, a primitive, then the input', () => {
+  it('leaves what no source claims to the request: a primitive, then the input', () => {
     const plan = computeBindingPlan(
-      [typed('ctx', 'InvocationContext'), typed('id', 'string'), typed('draft', 'PostDraft')],
+      [typed('id', 'string'), typed('draft', 'PostDraft')],
       new Set(),
     );
 
-    expect(plan.map((binding) => binding.source.kind)).toEqual(['context', 'param', 'input']);
+    expect(plan.map((binding) => binding.source.kind)).toEqual(['param', 'input']);
   });
 });

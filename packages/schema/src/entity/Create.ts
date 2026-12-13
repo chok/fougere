@@ -1,3 +1,5 @@
+import type { TypeNode } from './TypeNode.js';
+import type { SchemaView } from '../SchemaView.js';
 import type { Marked, FieldsOf, NotAnEntity, SCHEMA } from './Marked.js';
 
 type ServerWrites<E> = Exclude<Marked<E, 'readOnly'>, Marked<E, 'filled'> | Marked<E, 'collection'>>;
@@ -15,3 +17,8 @@ export type Create<E> = [FieldsOf<E>] extends [never] ? NotAnEntity : [ServerWri
     & { [K in Extract<Written<E>, Marked<E, 'filled'>> & keyof E]?: E[K] }
     & { readonly [SCHEMA]?: [E, 'create'] }
   : `${ServerWrites<E> & string} is written by the server only: write create() yourself`;
+
+/** `Create<Post>` as a value, in a `fronds.ts` written by hand. */
+export function Create(entity: SchemaView): TypeNode {
+  return { of: 'Create', args: [entity] };
+}

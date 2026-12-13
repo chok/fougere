@@ -7,6 +7,10 @@ import type { DoorRequest } from './DoorRequest.js';
  * Ex: `addToCart(id: Primary<Product>, state: State)`.
  */
 export class State {
+  /** `State` written as a type, in a `fronds.ts` written by hand. */
+  static readonly of = 'State';
+  static readonly args = [] as const;
+
   constructor(private readonly request: DoorRequest | undefined) {}
 
   get<T = unknown>(name: string): T | undefined {

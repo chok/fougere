@@ -1,5 +1,5 @@
-import { Collect, crud, Crud, ErrorCode, frond, Present, Repository } from '@fougere/core';
-import { entity, primary, text } from '@fougere/schema';
+import { Collect, crud, Crud, ErrorCode, Fact, frond, InvocationContext, ListOptions, ListResult, Page, Pipe, Present, Repository, State } from '@fougere/core';
+import { Create, entity, primary, Primary, text, Update } from '@fougere/schema';
 
 class Note extends entity({ id: primary(), title: text() }) {}
 class NoteCard extends Note.pick('id', 'title') {}
@@ -12,6 +12,18 @@ class NoteHandler extends Crud<Note> {
   async read(_state: unknown, _limit: number, _on: boolean) { return 'read'; }
 }
 class UserHandler extends Crud<User> {}
+class NoteKept extends entity({ title: text() }) {}
+/** One operation per type a hand may write. */
+class FormHandler {
+  async creates(input: unknown) { return input; }
+  async changes(_id: string, input: unknown) { return input; }
+  async designated(_id: string) { return undefined; }
+  async listed(_options: unknown) { return []; }
+  async paged() { return { items: [] }; }
+  async context(_context: unknown) {}
+  async heard(_fact: unknown) {}
+  async finished(fact: unknown) { return fact; }
+}
 class NoteRepository extends Repository<Note> {}
 class Bank extends Repository<Account, Ledger> {}
 class CurrentUser extends Collect<User> { collect() { return undefined; } }
@@ -19,13 +31,23 @@ class NotePresenter extends Present<Note> { shouted(notes: Note[]) { return note
 
 export default [
   frond('notes', {
-    entities: [Note, User, Account, Ledger, { entity: NoteCard, name: 'noteCard' }],
+    entities: [Note, User, Account, Ledger, NoteKept, { entity: NoteCard, name: 'noteCard' }],
     handlers: [
       crud(NoteHandler, Note, { operations: {
         retitle: { params: { id: [Note, 'id'], title: [Note, 'title'] }, output: Note, errors: [ErrorCode.NOT_FOUND], description: 'Gives it another title.' },
-        read: { params: { state: 'State', limit: 'number', on: 'boolean' }, output: NoteCard },
+        read: { params: { state: State, limit: 'number', on: 'boolean' }, output: NoteCard },
       } }),
       crud(UserHandler, User),
+      { ctor: FormHandler, operations: {
+        creates: { params: { input: Create(User) }, output: User },
+        changes: { params: { id: Primary(NoteCard), input: Update(Note) }, output: Note },
+        designated: { params: { id: Primary(Note) }, output: { type: Note, optional: true } },
+        listed: { params: { options: { type: ListOptions, optional: true } }, output: ListResult(Note) },
+        paged: { params: {}, output: Page(NoteCard) },
+        context: { params: { context: InvocationContext } },
+        heard: { params: { fact: Fact(NoteKept) } },
+        finished: { params: { fact: Pipe(NoteKept) }, output: NoteKept },
+      } },
     ],
     providers: [
       { ctor: NoteRepository, deps: ['Storage<Note>'] },

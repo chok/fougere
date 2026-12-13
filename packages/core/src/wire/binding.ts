@@ -9,11 +9,10 @@ export type BindingSource =
   /** `field` is where the value's rules are declared; `identifies` names the entity whose row it designates. */
   | { kind: 'param'; name: string; coerce?: 'number' | 'boolean'; field?: { entity: string; name: string }; identifies?: string }
   | { kind: 'input' }
-  | { kind: 'context' }
   /** The whole query bag, for an op whose argument IS the options (list). */
   | { kind: 'query' }
-  /** `State` — the caller's kept state, read and written through the request. */
-  | { kind: 'state' };
+  /** What the marker of this type gives, no request carrying it: `State`, `InvocationContext`. */
+  | { kind: 'value'; type: string };
 
 interface ParamBinding {
   name: string;

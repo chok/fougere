@@ -43,7 +43,7 @@ describe('app.extensionPoints()', () => {
     expect(points).toContainEqual({ point: 'Payment', by: 'type', frond: 'blog', answers: ['StripePayment'] });
     expect(points).toContainEqual({ point: 'Dispatcher', by: 'type', frond: 'blog', answers: ['Audit', 'the rest of the call'] });
     expect(points).toContainEqual({ point: 'Present<Post>', by: 'type', frond: 'blog', answers: ['PostPresenter'] });
-    expect(points).toContainEqual(expect.objectContaining({ point: 'binding source', by: 'name', answers: ['fact', 'pipe', 'collector', 'state'] }));
+    expect(points).toContainEqual(expect.objectContaining({ point: 'marker', by: 'name', answers: expect.arrayContaining(['Create', 'Fact', 'State']) }));
     expect(points).toContainEqual({ point: 'extension', by: 'name', answers: ['schema', 'values', 'seeds'] });
   });
 });
