@@ -9,8 +9,8 @@ import LedgerRepository from './fronds/bank/services/LedgerRepository.js';
 export default [frond('bank', {
   entities: [Account, Ledger],
   providers: [
-    { ctor: AccountRepository, repository: [Account, Ledger] },
-    { ctor: LedgerRepository, repository: [Ledger, Account] },
+    { ctor: AccountRepository, extends: 'Repository<Account, Ledger>', deps: ['Storage<Account>', 'Storage<Ledger>'] },
+    { ctor: LedgerRepository, extends: 'Repository<Ledger, Account>', deps: ['Storage<Ledger>', 'Storage<Account>'] },
   ],
   handlers: [{
       ctor: AccountHandler,

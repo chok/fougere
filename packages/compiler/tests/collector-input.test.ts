@@ -45,4 +45,16 @@ describe('an inferred input beside a collected entity', () => {
 
     expect(out).toEqual({ title: 'Ferns unfurl in silence', role: 'author' });
   });
+
+  it('creates the collected entity from what the request sends, never from who calls', async () => {
+    await using app = await createApp({ ...(await scannedAppOptions(root)), createContainer, extensions: [session] });
+    const sent = { email: 'bob@example.com', role: 'reader' };
+
+    const out = await createLocalRunner(app)(
+      { address: 'user', op: 'register' },
+      { ...Invocation.empty, input: sent, state },
+    );
+
+    expect(out).toMatchObject(sent);
+  });
 });

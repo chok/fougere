@@ -29,8 +29,8 @@ export function workflow({ sweepMs = SWEEP_MS }: WorkflowOptions = {}): Extensio
     fronds: [frond('workflow', {
       entities: [Run, Later],
       providers: [
-        { ctor: RunRepository, repository: Run },
-        { ctor: LaterRepository, repository: Later },
+        { ctor: RunRepository, deps: ['Storage<Run>'] },
+        { ctor: LaterRepository, deps: ['Storage<Later>'] },
         { ctor: RunJournal, deps: ['RunRepository', 'LaterRepository'], name: JOURNAL },
       ],
       handlers: [{

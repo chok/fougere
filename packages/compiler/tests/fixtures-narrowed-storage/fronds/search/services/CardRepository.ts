@@ -5,7 +5,7 @@ import type { RankedStorage } from '../storage.js';
 /** The constructor names the realization; the key it asks for is still `Card`'s storage. */
 export default class CardRepository extends Repository<Card> {
   constructor(private index: RankedStorage<Card>) {
-    super();
+    super(index);
   }
 
   ranked(query: string) {

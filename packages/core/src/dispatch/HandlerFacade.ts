@@ -3,7 +3,7 @@ import { upperFirst, type Fields } from '@fougere/schema';
 import type { Container } from '@fougere/container';
 import { runMiddlewares } from '../wire/AppMiddleware.js';
 import { type OperationContext } from '../wire/OperationContext.js';
-import { isRepository, seatOf } from '../prefab/Repository.js';
+import { isRepository, storagesAskedBy } from '../prefab/Repository.js';
 import type { OperationContract } from '../wire/OperationContract.js';
 import type { OperationsMap } from '../wire/OperationsMap.js';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
@@ -35,7 +35,7 @@ export class HandlerFacade {
     private readonly scope: Container,
     private readonly facade: Facade,
   ) {
-    this.refuseUnseated(handler);
+    this.refuseStorageless(handler);
     this.arguments = new ArgumentResolver(scope, facade.entities);
 
     scope.register(this.handlerKey, handler.ctor, { deps: this.depsOf(handler), lifetime: 'singleton' });
@@ -49,7 +49,7 @@ export class HandlerFacade {
     for (const [name, operation] of facade.operations) {
       if (this.isBaseImplementation(operation)) continue;
       const implementation = this.implementationHandler(name);
-      this.refuseUnseated(implementation);
+      this.refuseStorageless(implementation);
       const key = `${this.handlerKey}:implementation:${operation.implementation.className}`;
       if (!this.implementationKeys.has(operation.implementation.className)) {
         scope.register(key, implementation.ctor, { deps: this.depsOf(implementation) });
@@ -138,11 +138,11 @@ export class HandlerFacade {
     return handler.deps.length > 0 ? this.facade.ownLogger(handler.ctor.name, handler.deps) : [];
   }
 
-  private refuseUnseated(handler: HandlerEntry): void {
-    if (!isRepository(handler.ctor) || seatOf(handler.ctor).length > 0) return;
+  private refuseStorageless(handler: HandlerEntry): void {
+    if (!isRepository(handler.ctor) || storagesAskedBy(handler.deps).length > 0) return;
     throw new Error(
-      `${handler.ctor.name} extends Repository, and nothing says which entity: TypeScript erases its type argument. `
-      + `A frond written by hand states it — { ctor: ${handler.ctor.name}, repository: ${upperFirst(handler.address)} }.`,
+      `${handler.ctor.name} extends Repository, and its constructor asks for no storage: TypeScript erases its type argument. `
+      + `A frond written by hand states it — { ctor: ${handler.ctor.name}, deps: ['Storage<${upperFirst(handler.address)}>'] }.`,
     );
   }
 

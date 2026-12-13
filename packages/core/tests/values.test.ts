@@ -86,7 +86,7 @@ describe('a value held by a source', () => {
   it('has no repository: reaching it as rows refuses the boot', async () => {
     await expect(booting(valuesOf({ meili: { url: 'https://meili.test', key: 'k' } }), {
       entities: [Meili],
-      providers: [{ ctor: MeiliRepository, repository: Meili }],
+      providers: [{ ctor: MeiliRepository, deps: ['Storage<Meili>'] }],
     })).rejects.toThrow(/MeiliRepository reaches Meili as rows, and Meili is held as one value/);
   });
 

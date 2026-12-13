@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner, frond, Invocation } from '../src/index.js';
+import { createApp, createLocalRunner, frond, Invocation, Repository } from '../src/index.js';
 import fronds from './fixtures/fronds.js';
 import { op } from './contract.js';
 import TrapHandler from './fixtures-ctor-trap/fronds/shop/handlers/ItemHandler.js';
@@ -192,13 +192,13 @@ describe('handler facades', () => {
 });
 
 /**
- * A handler extending `Repository` takes what its constructor asks for, and the rows from the seat
- * after it — and one nothing seats is refused at boot, since TypeScript erased which entity it was.
+ * A handler extending `Repository` takes what its constructor asks for, the rows included — and one
+ * whose constructor asks for no storage is refused at boot, since TypeScript erased which entity it was.
  */
 describe('a handler that extends Repository and declares a constructor', () => {
-  it('is handed its own dependencies and the rows, in that order', async () => {
+  it('is handed the rows and its own dependencies, in the order its constructor names them', async () => {
     await using app = await createApp({
-      fronds: [frond('shop', { entities: [TrapItem], handlers: [{ ctor: TrapHandler, repository: TrapItem, deps: ['Logger'], operations: { list: op({ output: TrapItem, cardinality: 'page' }) } }] })],
+      fronds: [frond('shop', { entities: [TrapItem], handlers: [{ ctor: TrapHandler, deps: ['Storage<Item>', 'Logger'], operations: { list: op({ output: TrapItem, cardinality: 'page' }) } }] })],
       createContainer,
       storageFactory: () => fakeStorage({ list: vi.fn(async () => [{ id: '1' }]) }),
     });
@@ -206,13 +206,14 @@ describe('a handler that extends Repository and declares a constructor', () => {
     expect(await createLocalRunner(app)({ address: 'item', op: 'list' }, Invocation.empty)).toEqual({ items: [{ id: '1' }] });
   });
 
-  it('is refused when nothing says which entity, naming the line to write', async () => {
+  it('is refused when its constructor asks for no storage, naming the line to write', async () => {
+    class ItemHandler extends Repository<TrapItem> {}
     const boot = createApp({
-      fronds: [frond('shop', { entities: [TrapItem], handlers: [{ ctor: TrapHandler, deps: ['Logger'] }] })],
+      fronds: [frond('shop', { entities: [TrapItem], handlers: [{ ctor: ItemHandler, deps: [] }] })],
       createContainer,
       storageFactory: () => fakeStorage(),
     });
-    await expect(boot).rejects.toThrow(/ItemHandler extends Repository, and nothing says which entity/);
-    await expect(boot).rejects.toThrow(/\{ ctor: ItemHandler, repository: Item \}/);
+    await expect(boot).rejects.toThrow(/ItemHandler extends Repository, and its constructor asks for no storage/);
+    await expect(boot).rejects.toThrow(/\{ ctor: ItemHandler, deps: \['Storage<Item>'\] \}/);
   });
 });

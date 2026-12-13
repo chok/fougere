@@ -152,7 +152,7 @@ describe('every way a frond builds its rows', () => {
   class Restocking {}
   const shopWithEveryWay = [frond('shop', {
     entities: [Product],
-    providers: [{ ctor: Counting, deps: ['Storage'] }, { ctor: ProductRepository, repository: Product }],
+    providers: [{ ctor: Counting, deps: ['Storage'] }, { ctor: ProductRepository, deps: ['Storage<Product>'] }],
     handlers: [
       { ctor: Restocking, deps: [framed] },
       {

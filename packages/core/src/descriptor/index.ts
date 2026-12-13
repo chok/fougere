@@ -29,7 +29,8 @@ export { getPresenterFields, isPresent } from '../prefab/presenter.js';
 export { isCollect } from '../prefab/collector.js';
 export { builtOn } from '../prefab/prefab.js';
 export { targetOf, viewsOf, outputOf } from '../prefab/prefab.js';
-export { isRepository, ownedBy, repositoryKeyOf, seated, seatOf, seatsOf } from '../prefab/Repository.js';
+export { entitiesKeptBy, isRepository, repositoryKeyOf } from '../prefab/Repository.js';
+export { keptEntityOf } from './keptEntity.js';
 
 export { servedSurfaces } from './surface.js';
 export { basesOf } from './bases.js';

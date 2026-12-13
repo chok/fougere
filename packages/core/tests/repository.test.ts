@@ -13,8 +13,7 @@ import { entity, primary } from '@fougere/schema';
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, Repository } from '../src/index.js';
-import { repositoryKeyOf, seated } from '../src/prefab/Repository.js';
-import { targetOf } from '../src/prefab/prefab.js';
+import { entitiesKeptBy, repositoryKeyOf } from '../src/prefab/Repository.js';
 import type { StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
@@ -40,12 +39,12 @@ function makeStorage() {
 const storageFactory: StorageFactory = (() => makeStorage()) as unknown as StorageFactory;
 
 describe('Repository<Entity>', () => {
-  it('remembers the entity it is for', () => {
+  it('keeps the rows its constructor asks for', () => {
     class Thing extends entity({ id: primary() }) {}
     class ThingRepository extends Repository<Thing> {}
 
-    // TypeScript erases `<Thing>`: the scan reads it, a statement says it, and the boot seats the class on it.
-    expect(targetOf(seated(ThingRepository, [Thing]))).toBe(Thing);
+    expect(entitiesKeptBy({ ctor: ThingRepository, deps: ['Storage<Thing>'] })).toEqual(['Thing']);
+    expect(entitiesKeptBy({ ctor: Thing, deps: ['Storage<Thing>'] })).toEqual([]);
   });
 
   it('names its container key from the entity', () => {
@@ -56,7 +55,7 @@ describe('Repository<Entity>', () => {
     class Thing extends entity({ id: primary() }) {}
     const storage = makeStorage() as never;
     class ThingRepository extends Repository<Thing> {}
-    const repo = new (seated(ThingRepository, [Thing]) as unknown as new (storage: unknown) => ThingRepository)(storage);
+    const repo = new ThingRepository(storage);
 
     // The declared form and the default answer the same names: that is what makes a
     // handler read `this.things.list()` whether or not anyone wrote the file.

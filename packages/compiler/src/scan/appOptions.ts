@@ -1,7 +1,7 @@
 /** The scan, written as the STATEMENT an author would have written. */
 import { type ScanResult } from '@fougere/core';
 import { lowerFirst } from '@fougere/schema';
-import { nameOf, refusalOf, seatOf, seatsOf, targetOf, type FrondDescriptor, type PresenterEntry } from '@fougere/core/descriptor';
+import { nameOf, refusalOf, targetOf, type FrondDescriptor, type PresenterEntry } from '@fougere/core/descriptor';
 import { frondConfigFileIn } from '@fougere/core/node';
 import { dirname, relative } from 'node:path';
 
@@ -96,18 +96,6 @@ class Imports implements Aliases {
   }
 }
 
-function seating(ctor: unknown, deps: string[], filePath: string, imports: Aliases): { deps: string[]; repository: string } {
-  const seat = seatOf(ctor);
-  if (seat.length === 0) return { deps, repository: '' };
-
-  const aliases = seat.map((entity) => schemaRef(entity, filePath, imports)!);
-
-  return {
-    deps: deps.slice(0, deps.length - seatsOf(seat).length),
-    repository: `repository: ${aliases.length === 1 ? aliases[0] : `[${aliases.join(', ')}]`}`,
-  };
-}
-
 function builtOnOf(entry: { ctor: unknown; filePath: string }, key: 'presents' | 'collects', imports: Aliases): string {
   const target = targetOf(entry.ctor);
 
@@ -122,6 +110,8 @@ function subject(alias: string, deps: string[], ...extra: string[]): string {
 
   return parts.length ? `{ ctor: ${alias}, ${parts.join(', ')} }` : alias;
 }
+
+const extendsOf = (entry: { extends?: string }): string => (entry.extends ? `extends: ${JSON.stringify(entry.extends)}` : '');
 
 function fieldMetaOf(presenter: PresenterEntry): string {
   const typed = presenter.fieldMeta.filter((meta) => Object.keys(meta).length > 1);
@@ -143,10 +133,10 @@ function frondOf(frond: FrondDescriptor, imports: Imports): string {
   if (frond.handlers.length) {
     members.push(`handlers: ${list(frond.handlers.map((h) => subject(
       imports.default(h.filePath, frond, h.ctor as Live),
-      seating(h.ctor, h.deps, h.filePath, imports).deps,
-      seating(h.ctor, h.deps, h.filePath, imports).repository,
+      h.deps,
+      extendsOf(h),
       h.surface ? `surface: ${JSON.stringify(h.surface)}` : '',
-      h.outputOverride && seatOf(h.ctor).length === 0 ? `view: ${schemaRef(h.outputOverride, h.filePath, imports)}` : '',
+      h.outputOverride ? `view: ${schemaRef(h.outputOverride, h.filePath, imports)}` : '',
       h.operations.size ? `operations: ${operationsOf(h.operations, h.filePath, imports, '      ')}` : '',
     )))}`);
   }
@@ -165,8 +155,8 @@ function frondOf(frond: FrondDescriptor, imports: Imports): string {
   if (frond.providers.length) {
     members.push(`providers: ${list(frond.providers.map((p) => subject(
       imports.default(p.filePath, frond, p.ctor as Live),
-      seating(p.ctor, p.deps, p.filePath, imports).deps,
-      seating(p.ctor, p.deps, p.filePath, imports).repository,
+      p.deps,
+      extendsOf(p),
       `name: ${JSON.stringify(nameOf(p))}`,
       p.abstract ? 'abstract: true' : '',
       p.implements?.length ? `implements: ${JSON.stringify(p.implements)}` : '',

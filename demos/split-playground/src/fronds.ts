@@ -18,7 +18,7 @@ export const fronds = {
     entities: [Preference],
     handlers: [{
       ctor: PreferenceHandler,
-      repository: Preference,
+      deps: ['Storage<Preference>'],
       operations: {
         current: query,
         choose: { cardinality: 'none' as const, binding: [{ name: 'currency', source: { kind: 'param' as const, name: 'currency' }, optional: false }] },

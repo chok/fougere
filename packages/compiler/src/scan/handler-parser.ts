@@ -54,11 +54,22 @@ function inheritedConstructorParams(cls: ts.ClassDeclaration, checker: ts.TypeCh
   const constructed = symbol ? checker.getTypeOfSymbolAtLocation(symbol, cls).getConstructSignatures()[0] : undefined;
   const required = (constructed?.getParameters() ?? []).filter((param) => (param.flags & ts.SymbolFlags.Optional) === 0);
 
-  return required.map((param) => {
+  return required.flatMap((param) => {
     const type = checker.getTypeOfSymbolAtLocation(param, cls);
+    const spread = isRest(param) && checker.isTupleType(type) ? checker.getTypeArguments(type as ts.TypeReference) : undefined;
 
-    return { name: param.name, type: parseCheckedType(type, checker.typeToString(type), checker), optional: false };
+    return (spread ?? [type]).map((one, at) => ({
+      name: spread ? `${param.name}_${at}` : param.name,
+      type: parseCheckedType(one, checker.typeToString(one), checker),
+      optional: false,
+    }));
   });
+}
+
+function isRest(param: ts.Symbol): boolean {
+  const declared = param.valueDeclaration;
+
+  return declared !== undefined && getTS().isParameter(declared) && declared.dotDotDotToken !== undefined;
 }
 
 const CONSTRUCTOR_ONLY = new Set(['constructor']);

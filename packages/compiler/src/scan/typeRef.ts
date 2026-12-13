@@ -311,7 +311,7 @@ function stoodFor(type: ts.Type, raw: string, checker: ts.TypeChecker, depth: nu
   const target = parseCheckedType(entity, checker.typeToString(entity), checker, depth + 1);
   const kind = (how as ts.StringLiteralType).value;
   if (kind === 'update') return { raw, name: 'Partial', generics: [target] };
-  if (kind !== 'primary') return { ...target, raw };
+  if (kind !== 'primary') return { ...target, raw, sent: true };
 
   const members = type.isIntersection() ? type.types : [type];
   const value = members.map((member) => fromCheckedFlags(member.flags, raw)).find((one) => one !== undefined);

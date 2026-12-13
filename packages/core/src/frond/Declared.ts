@@ -8,11 +8,10 @@ export type Declared = AbstractCtor
   | (Omit<DeclaredSubject, 'ctor'> & { ctor: AbstractCtor } & Partial<Pick<ProviderEntry, 'name' | 'abstract' | 'implements' | 'answers' | 'refuses' | 'collecting'>> & Seating);
 
 /**
- * What a class built on `Repository<…>` is built on.
- * Ex: `repository: Post`.
+ * What a class built on `Collect<…>` or `Present<…>` is about, which TypeScript erases.
+ * Ex: `collects: User`.
  */
 export interface Seating {
-  repository?: Entity | readonly Entity[];
   /** What a `Collect<User>` collects — an entity, or a class a call builds (`Collect<Ability>`). */
   collects?: abstract new (...args: never[]) => unknown;
   /** What a `Present<Post>` presents. */

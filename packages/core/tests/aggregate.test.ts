@@ -24,8 +24,10 @@ import Account from './fixtures-aggregate-trap/fronds/bank/entities/Account.js';
 import Ledger from './fixtures-aggregate-trap/fronds/bank/entities/Ledger.js';
 import AccountRepository from './fixtures-aggregate-trap/fronds/bank/services/AccountRepository.js';
 import LedgerHandler from './fixtures-aggregate-trap/fronds/bank/handlers/LedgerHandler.js';
-import { ownedBy, repositoryKeyOf, seated } from '../src/prefab/Repository.js';
+import { repositoryKeyOf } from '../src/prefab/Repository.js';
+import { ownersOf } from '../src/boot/ownership.js';
 import { storageKeyOf } from '../src/storage/Storage.js';
+import type { Storage } from '../src/storage/Storage.js';
 import { type StorageFactory } from '../src/storage/StorageFactory.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
@@ -68,9 +70,13 @@ describe('the arity is the declaration', () => {
 
     // One entity is a place to name questions, not a boundary — so nothing is claimed and
     // every app that already declares a repository keeps behaving exactly as before.
-    expect(ownedBy(seated(class extends Repository<Account> {}, [Account]))).toEqual([]);
-    expect(ownedBy(seated(class extends Repository<Account, Ledger> {}, [Account, Ledger])))
-      .toEqual([Account, Ledger]);
+    class One extends Repository<Account> {}
+    class Two extends Repository<Account, Ledger> {}
+    const owners = (ctor: typeof One | typeof Two, deps: string[]) =>
+      ownersOf([{ ctor, deps, filePath: 'Bank.ts' }] as never, 'bank', []);
+
+    expect(owners(One, ['Storage<Account>'])).toEqual(new Map());
+    expect(owners(Two, ['Storage<Account>', 'Storage<Ledger>'])).toEqual(new Map([['account', 'Two'], ['ledger', 'Two']]));
   });
 });
 
@@ -118,19 +124,39 @@ describe('an owned entity has no other facade', () => {
 function bankWith(repository: string[], handler: string[]): FrondDescriptor[] {
   return [frond('bank', {
     entities: [Account, Ledger],
-    providers: [{ ctor: AccountRepository, repository: [Account, Ledger], deps: repository }],
+    providers: [{ ctor: AccountRepository, extends: 'Repository<Account, Ledger>', deps: ['Storage<Account>', 'Storage<Ledger>', ...repository] }],
     handlers: [{ ctor: LedgerHandler, deps: handler, operations: { all: op({ output: Ledger, cardinality: 'page' }) } }],
   })];
 }
 
 describe('storage is reached through a repository, never through the port', () => {
+  const reaching = (stated: { extends?: string }) => {
+    class AccountQueries extends Repository<Account> {
+      constructor(accounts: Storage<Account>, readonly ledgers: Storage<Ledger>) { super(accounts); }
+    }
+
+    return frond('bank', {
+      entities: [Account, Ledger],
+      providers: [{ ctor: AccountQueries, deps: ['Storage<Account>', 'Storage<Ledger>'], ...stated }],
+    });
+  };
+
+  it('refuses a repository that asks for the storage of an entity it does not keep', async () => {
+    await expect(createApp({ fronds: [reaching({ extends: 'Repository<Account>' })], createContainer, storageFactory }))
+      .rejects.toThrow(/storage-outside-repository[\s\S]*AccountQueries asks for Storage<Ledger>/);
+  });
+
+  it('refuses a hand-written repository asking for two storages and not saying which it keeps', () => {
+    expect(() => reaching({})).toThrow(/extends: 'Repository<Account, Ledger>'/);
+  });
+
   it('refuses a facade that names the port, and points at the repository key', async () => {
     const rejected = boot('fixtures-aggregate-trap');
     await expect(rejected).rejects.toThrow(/Storage<Ledger>/);
   });
 
-  it('seats a HOLDER on the rows of what it was built on', async () => {
-    // A Mirror writes the copy it owns, seated on its rows like any repository — the rule
+  it('hands a HOLDER the rows of what it was built on', async () => {
+    // A Mirror writes the copy it owns, handed its rows like any repository — the rule
     // separates a facade from a holder, not one directory from another.
     await using app = await boot('fixtures-holder');
     const catalog = app.resolve<Container>('frond:catalog');

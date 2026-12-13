@@ -20,6 +20,8 @@ export interface TypeRef {
   promise?: boolean;
   /** `Post['title']` — the field this type is read from, whose rules the value obeys. */
   field?: { entity: string; name: string };
+  /** `Create<Post>` — what a request sends, so no collector of `Post` fills it. */
+  sent?: true;
   /** The entity whose row this value designates — set by the scan when `field` is its primary. */
   identifies?: string;
 }

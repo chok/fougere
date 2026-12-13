@@ -7,7 +7,7 @@ import PartnerCatalog from './fronds/catalog/services/PartnerCatalog.js';
 
 export default [frond('catalog', {
   entities: [BookCard],
-  providers: [FileStorage, { ctor: PartnerCatalog, repository: BookCard }],
+  providers: [FileStorage, { ctor: PartnerCatalog, deps: ['Storage<BookCard>'] }],
   handlers: [{
     ctor: BookCardHandler,
     deps: ['Repository<BookCard>', 'FileStorage'],

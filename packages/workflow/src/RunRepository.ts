@@ -1,12 +1,12 @@
-import { Repository } from '@fougere/core';
+import { Repository, type Storage } from '@fougere/core';
 import Run from './Run.js';
 
 const LEASE_MS = 30_000;
 
 /** The runs, and the lease that says one process is driving. */
 export default class RunRepository extends Repository<Run> {
-  constructor(private now: () => number = Date.now) {
-    super();
+  constructor(storage: Storage<Run>, private now: () => number = Date.now) {
+    super(storage);
   }
 
   /** Take this release on, or say it is already someone's — the same row either way. */

@@ -16,6 +16,7 @@ function collectorIn(scope: Container | undefined, typeName: string): CollectorR
  */
 export const collector: BindingSourceType<'collector'> = {
   bind(param, collectorTypeNames) {
+    if (param.type.sent) return undefined;
     const typeName = lowerFirst(param.type.name);
 
     return collectorTypeNames.has(typeName) ? { kind: 'collector', typeName } : undefined;

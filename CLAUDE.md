@@ -335,14 +335,17 @@ cap TypeScript itself refuses past — it is an aggregate: no default repository
 forwarded gesture, `storages` the way in, and `ownersOf` refuses two aggregates over one entity. A
 class asking for `Repository<Ledger>` of an owned entity — a `Crud<Ledger>` does — is refused at boot
 naming the owner (`aggregate-storage-reached`, `refuseStorageReached`).
-TypeScript erases the type arguments, so the scan reads them (`compiler/src/scan/Seat.ts`, climbing
-`PostHandler extends PostRepository extends Repository<Post>`), `fronds.ts` writes them as VALUES
-(`repository: Post`, never a name), and `frond()` states them by hand; the boot SEATS the class
-(`seated`, `prefab/Repository.ts`) — the same class, carrying `__entity`, `__owns`, and handed
-each entity's rows after its own constructor's dependencies. A class nothing seats is refused at boot
-(`refuseUnseated`). `Storage<E>` is reached only by a class BUILT ON E (`entitiesOfPrefab`,
-`core/src/boot/ownership.ts`) — a seated class, which a `Mirror<BookCard>` is too: a repository
-that fills itself (`prefab/Mirror.ts`). A handler, a presenter, a collector
+`Repository` takes its storages in its constructor (`...storages`), so a class with none of its own
+inherits one asking for `Storage<Post>`, which the scan reads off the checker
+(`inheritedConstructorParams`, `compiler/src/scan/handler-parser.ts`) and the container hands over like
+any dependency; a class writing its own calls `super(rows)`. What a class ASKS FOR is not what it IS —
+`PostRepository` may name `Storage<User>` too — so its heritage travels beside, `extends:
+'Repository<Post>'`, climbed through `PostHandler extends PostRepository` and `Mirror<T> extends
+Repository<T>` (`compiler/src/scan/Seat.ts`), and `entitiesKeptBy` (`prefab/Repository.ts`) reads it.
+Written by hand, `frond()` needs it only when the constructor asks for several storages, and refuses
+without it. `Storage<E>` is reached only by a class keeping E's rows (`core/src/boot/ownership.ts`),
+which a `Mirror<BookCard>` is too: a repository that fills itself (`prefab/Mirror.ts`). The boot used
+to wrap each repository in a hidden subclass handed the rows under a symbol. A handler, a presenter, a collector
 and a plain service are pointed at `<E>Repository`, and the aggregate check runs BEFORE the
 allowance, so an entity an aggregate owns refuses even the built-on case, naming the owner.
 The host is outside the rule: `app.storageFor()` and the `storageFactory` it hands in name

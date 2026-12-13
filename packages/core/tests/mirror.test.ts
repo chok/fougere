@@ -7,9 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text, updated } from '@fougere/schema';
 import { Mirror } from '../src/prefab/Mirror.js';
-import { seated } from '../src/prefab/Repository.js';
 import { StorageGuard } from '../src/dispatch/StorageGuard.js';
-import { targetOf } from '../src/prefab/prefab.js';
 
 class Card extends entity({ id: primary(), title: text({ min: 1 }), pulledAt: updated() }) {}
 
@@ -39,11 +37,9 @@ function spyStorage(shape: { getFields(): never } | unknown, rows: Record<string
   ) as never;
 }
 
-/** What the boot does: seat the class on its shape, and hand it the rows after its own dependencies. */
-function built<M>(ctor: abstract new () => M, shape: never, storage: unknown): M {
-  const Seated = seated(ctor, [shape]) as unknown as new (rows: unknown) => M;
-
-  return new Seated(storage);
+/** What the boot does: hand the class the rows its constructor asks for. */
+function built<M>(ctor: new (storage: never) => M, storage: unknown): M {
+  return new ctor(storage as never);
 }
 
 describe('a mirror refreshes', () => {
@@ -52,7 +48,7 @@ describe('a mirror refreshes', () => {
     class M extends Mirror<Card> {
       async *pull() { yield [{ id: 'a', title: 'A' }]; yield [{ id: 'b', title: 'B' }]; }
     }
-    const done = await built(M, Card as never, storage).refresh();
+    const done = await built(M, storage).refresh();
 
     expect(done.written).toBe(2);
     expect((storage as any).written).toHaveLength(2);
@@ -67,7 +63,7 @@ describe('a mirror refreshes', () => {
     class M extends Mirror<Card> {
       async *pull(since?: Date) { asked = since; yield []; }
     }
-    const done = await built(M, Card as never, storage).refresh(mark);
+    const done = await built(M, storage).refresh(mark);
 
     // Never read off the rows: those carry when WE wrote them, not what the source
     // has changed since — and a pass that half-wrote would push the mark past its own gap.
@@ -87,7 +83,7 @@ describe('a mirror refreshes', () => {
         if (fail) { fail = false; throw new Error('source page failed'); }
       }
     }
-    const mirror = built(M, Card as never, storage);
+    const mirror = built(M, storage);
     let mark: Date | undefined;
 
     const pass = async () => {
@@ -108,7 +104,7 @@ describe('a mirror refreshes', () => {
     class M extends Mirror<Card> {
       async *pull() { yield [{ id: 'P-0', titre: 'oups' } as never]; }
     }
-    await expect(built(M, Card as never, storage).refresh())
+    await expect(built(M, storage).refresh())
       .rejects.toThrow(/row id "P-0" — titre: Unknown field/);
     // And nothing of that page was written.
     expect((storage as any).written).toHaveLength(0);
@@ -122,7 +118,7 @@ describe('a mirror refreshes', () => {
     class M extends Mirror<Book> {
       async *pull() { yield [{ isbn: '978-0', title: '' } as never]; }
     }
-    await expect(built(M, Book as never, spyStorage(Book)).refresh())
+    await expect(built(M, spyStorage(Book)).refresh())
       .rejects.toThrow(/row isbn "978-0" — title:/);
   });
 
@@ -131,7 +127,7 @@ describe('a mirror refreshes', () => {
     class M extends Mirror<Card> {
       async *pull() { yield [{ id: 'a', title: 'A' }]; }
     }
-    await built(M, Card as never, storage).refresh();
+    await built(M, storage).refresh();
     // The page written is the validator's output — the facade a boundary would decode at.
     expect((storage as any).written[0][0]).toEqual({ id: 'a', title: 'A' });
   });
@@ -141,23 +137,17 @@ describe('a mirror refreshes', () => {
     class M extends Mirror<Card> {
       async *pull() { yield []; yield [{ id: 'a', title: 'A' }]; }
     }
-    expect((await built(M, Card as never, storage).refresh()).written).toBe(1);
+    expect((await built(M, storage).refresh()).written).toBe(1);
     expect((storage as any).written).toHaveLength(1);
   });
 });
 
 describe('what a mirror states about itself', () => {
-  it('is seated like any repository: the shape it copies is read where TypeScript erased it', () => {
-    class M extends Mirror<Card> { async *pull() { yield []; } }
-    expect(targetOf(M)).toBeUndefined();
-    expect(targetOf(seated(M, [Card]))).toBe(Card);
-  });
-
   it('copies a shape that dates nothing — the mark was never the rows\' to carry', async () => {
     class Undated extends entity({ id: primary(), title: text() }) {}
     class M extends Mirror<Undated> {
       async *pull() { yield [{ id: 'a', title: 'A' }]; }
     }
-    expect((await built(M, Undated as never, spyStorage(Undated)).refresh()).written).toBe(1);
+    expect((await built(M, spyStorage(Undated)).refresh()).written).toBe(1);
   });
 });

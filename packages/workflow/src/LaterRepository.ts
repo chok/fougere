@@ -1,12 +1,12 @@
-import { Call, Repository, RouteAddress } from '@fougere/core';
+import { Call, Repository, RouteAddress, type Storage } from '@fougere/core';
 import Later from './Later.js';
 
 const TAKE_MS = 30_000;
 
 /** The calls waiting for their hour, and the take that says one process is making them. */
 export default class LaterRepository extends Repository<Later> {
-  constructor(private now: () => number = Date.now) {
-    super();
+  constructor(storage: Storage<Later>, private now: () => number = Date.now) {
+    super(storage);
   }
 
   async keep(call: Call, runAt: number): Promise<void> {

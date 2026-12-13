@@ -15,8 +15,8 @@ import type { ErrorCode } from '../wire/ErrorCode.js';
 import type { DeclaredSubject } from './DeclaredSubject.js';
 import type { DeclaredHandler } from './DeclaredHandler.js';
 import type { Declared, Seating } from './Declared.js';
-import { seated, seatsOf } from '../prefab/Repository.js';
 import { builtOn, targetOf } from '../prefab/prefab.js';
+import { isRepository, storagesAskedBy } from '../prefab/Repository.js';
 import { contractOf, isDeclaredOperation } from './DeclaredOperation.js';
 import type { Ctor } from '../Ctor.js';
 import type { FrondConfig } from '../descriptor/FrondConfig.js';
@@ -29,13 +29,7 @@ const ctorOf = (d: Declared | DeclaredHandler): Ctor => {
   const { collects, presents } = typeof d === 'function' ? {} : d as Seating;
   if (collects ?? presents) return builtOn(written, (collects ?? presents) as Entity);
 
-  return seatingOf(d).length > 0 ? seated(written, seatingOf(d)) : written;
-};
-
-const seatingOf = (d: Declared | DeclaredHandler): readonly Entity[] => {
-  const stated = typeof d === 'function' ? undefined : (d as Seating).repository;
-
-  return stated === undefined ? [] : Array.isArray(stated) ? stated : [stated as Entity];
+  return written;
 };
 
 function subjectOf(ctor: Ctor, kind: string): { name: string } {
@@ -50,7 +44,23 @@ function subjectOf(ctor: Ctor, kind: string): { name: string } {
   return subject;
 }
 
-const depsOf = (d: Declared | DeclaredHandler): string[] => [...(typeof d === 'function' ? [] : d.deps ?? []), ...seatsOf(seatingOf(d))];
+const depsOf = (d: Declared | DeclaredHandler): string[] => (typeof d === 'function' ? [] : [...d.deps ?? []]);
+
+function repositoryOf(d: Declared | DeclaredHandler): { extends?: string } {
+  const extended = typeof d === 'function' ? undefined : d.extends;
+  if (extended) return { extends: extended };
+
+  const ctor = ctorOf(d);
+  const asked = isRepository(ctor) ? storagesAskedBy(depsOf(d)) : [];
+  if (asked.length > 1) {
+    throw new Error(
+      `${ctor.name} extends Repository and asks for ${asked.length} storages, so it must say which entities are its own: `
+        + `{ ctor: ${ctor.name}, extends: 'Repository<${asked.join(', ')}>', … }.`,
+    );
+  }
+
+  return {};
+}
 
 function declaredOperations(h: Ctor | DeclaredHandler): Map<string, OperationContract> {
   const declared = typeof h === 'function' ? undefined : h.operations;
@@ -114,6 +124,7 @@ export function frond(name: string, declared: FrondDeclaration = {}): FrondDescr
       entityName: address,
       operations: declaredOperations(h),
       deps: depsOf(h),
+      ...repositoryOf(h),
       filePath: fileOf(ctor),
       exposed: true,
       ...(surface ? { surface } : {}),
@@ -153,6 +164,7 @@ export function frond(name: string, declared: FrondDeclaration = {}): FrondDescr
     ...(typeof p === 'function' || !p.name ? {} : { name: p.name }),
     ctor: ctorOf(p),
     deps: depsOf(p),
+    ...repositoryOf(p),
     filePath: fileOf(ctorOf(p)),
     ...(typeof p !== 'function' && p.abstract ? { abstract: true as const } : {}),
     ...(typeof p !== 'function' && p.implements?.length ? { implements: p.implements } : {}),

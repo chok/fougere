@@ -2,7 +2,7 @@ import { lowerFirst, upperFirst } from '@fougere/schema';
 import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
 import type { Diagnostic } from '../../diagnostic.js';
 import { targetOf } from '../../prefab/prefab.js';
-import { ownedBy, repositoryKeyOf } from '../../prefab/Repository.js';
+import { repositoryKeyOf } from '../../prefab/Repository.js';
 import { storageKeyOf } from '../../storage/Storage.js';
 
 interface Declared {
@@ -22,7 +22,7 @@ export function refuseValuesAsRows(
   const provided = new Set(frond.providers.map((provider) => provider.ctor.name));
 
   for (const decl of declared) {
-    const builtOn = [...ownedBy(decl.ctor), ...[targetOf(decl.ctor)].filter((one) => one !== undefined)]
+    const builtOn = [targetOf(decl.ctor)].filter((one) => one !== undefined)
       .map((entity) => lowerFirst((entity as { name: string }).name));
     for (const entity of builtOn.filter(valued)) refused.push(asRows(frond, decl, entity, decl.ctor.name));
 

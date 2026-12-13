@@ -38,7 +38,7 @@ export default [
       crud(ItemHandler, Item),
       {
         ctor: StockHandler,
-        repository: Item,
+        deps: ['Storage<Item>'],
         operations: {
           list: op({ output: Item, cardinality: 'page' }),
           searchStock: op({ args: [input()], input: StockSearchInput, output: StockSearchOutput, cardinality: 'many' }),

@@ -1,4 +1,3 @@
-import { seatOf } from '../prefab/Repository.js';
 import type { Diagnostic } from '../diagnostic.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 
@@ -17,10 +16,7 @@ export function refuseArityDrift(frond: FrondDescriptor, refused: Diagnostic[]):
     ...frond.providers,
   ];
 
-  for (const { ctor: built, deps: given, filePath } of constructed) {
-    const handed = seatOf(built).length;
-    const ctor = { name: built.name, length: built.length - handed };
-    const deps = given.slice(0, given.length - handed);
+  for (const { ctor, deps, filePath } of constructed) {
     if (ctor.length <= deps.length) continue;
 
     refused.push({

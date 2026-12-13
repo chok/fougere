@@ -7,7 +7,7 @@ import AccountRepository from './fronds/bank/services/AccountRepository.js';
 
 export default [frond('bank', {
   entities: [Account, Ledger],
-  providers: [{ ctor: AccountRepository, repository: [Account, Ledger] }],
+  providers: [{ ctor: AccountRepository, extends: 'Repository<Account, Ledger>', deps: ['Storage<Account>', 'Storage<Ledger>'] }],
   handlers: [{
       ctor: AccountHandler,
       deps: ['AccountRepository'],

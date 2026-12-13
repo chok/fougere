@@ -25,7 +25,7 @@ const boot = (extra: unknown[] = []) => createApp({
   migrates: true,
   fronds: [frond('blog', {
     entities: [Post],
-    providers: [{ ctor: PostQueries, repository: Post }, ...extra as never[], { ctor: Digest, deps: ['Repository<Post>', 'PostQueries'] }],
+    providers: [{ ctor: PostQueries, deps: ['Storage<Post>'] }, ...extra as never[], { ctor: Digest, deps: ['Repository<Post>', 'PostQueries'] }],
   })],
 } as never);
 
@@ -42,6 +42,6 @@ describe('a service extending Repository<Post>', () => {
   });
 
   it('refuses two, naming both', async () => {
-    await expect(boot([{ ctor: Drafts, repository: Post }])).rejects.toThrow(/PostQueries and Drafts both extend/);
+    await expect(boot([{ ctor: Drafts, deps: ['Storage<Post>'] }])).rejects.toThrow(/PostQueries and Drafts both extend/);
   });
 });

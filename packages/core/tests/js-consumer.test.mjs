@@ -56,14 +56,13 @@ describe('an app written in JavaScript', () => {
 
   it('injects what the declaration names', async () => {
     class NoteHandler extends Repository {
-      constructor(clock) { super(); this.clock = clock; }
+      constructor(storage, clock) { super(storage); this.clock = clock; }
       async readStamp() { return this.clock.now(); }
     }
 
     await using app = await booting([{
       ctor: NoteHandler,
-      repository: Note,
-      deps: ['Clock'],
+      deps: ['Storage<Note>', 'Clock'],
       operations: { readStamp: { binding: [] } },
     }]);
 
@@ -72,17 +71,17 @@ describe('an app written in JavaScript', () => {
 
   it('refuses a constructor asking for more than it is declared', async () => {
     class NoteHandler extends Repository {
-      constructor(clock) { super(); this.clock = clock; }
+      constructor(storage, clock) { super(storage); this.clock = clock; }
     }
 
-    await expect(booting([{ ctor: NoteHandler, repository: Note, deps: [] }]))
+    await expect(booting([{ ctor: NoteHandler, deps: ['Storage<Note>'] }]))
       .rejects.toThrow(/constructor-arity/);
   });
 
   it('refuses an operation with no method under its name', async () => {
     class NoteHandler extends Repository {}
 
-    await expect(booting([{ ctor: NoteHandler, repository: Note, deps: [], operations: { publish: { binding: [] } } }]))
+    await expect(booting([{ ctor: NoteHandler, deps: ['Storage<Note>'], operations: { publish: { binding: [] } } }]))
       .rejects.toThrow(/operation-without-method/);
   });
 });

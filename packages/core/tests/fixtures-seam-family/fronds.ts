@@ -9,7 +9,7 @@ export default [
   frond('ledger', { providers: [{ ctor: Stamping, deps: ['Storage'] }] }),
   frond('warehouse', {
     entities: [Crate],
-    providers: [{ ctor: CrateRepository, repository: Crate }],
+    providers: [{ ctor: CrateRepository, deps: ['Storage<Crate>'] }],
     handlers: [{
       ctor: CrateHandler,
       deps: ['CrateRepository'],

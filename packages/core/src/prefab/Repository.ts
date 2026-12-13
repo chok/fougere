@@ -1,5 +1,5 @@
-import { subjectKeyOf } from '../wire/SubjectKey.js';
-import { lowerFirst, upperFirst, type Create, type Entity, type Insert, type Primary, type SchemaView, type Update } from '@fougere/schema';
+import { subjectKeyOf, subjectsOf } from '../wire/SubjectKey.js';
+import { upperFirst, type Create, type Insert, type Primary, type SchemaView, type Update } from '@fougere/schema';
 import type { ListOptions } from '../storage/ListOptions.js';
 import type { ListResult } from '../storage/ListResult.js';
 import type { SelectOption } from '../storage/SelectOption.js';
@@ -7,9 +7,6 @@ import type { Change } from '../storage/Change.js';
 import type { OutputOf } from './OutputOf.js';
 import type { ClientOf, QueriedEntities } from '../storage/FougereClient.js';
 import type { Storage } from '../storage/Storage.js';
-import { storageKeyOf } from '../storage/Storage.js';
-
-const ROWS = Symbol.for('fougere.rows');
 
 type Rows<A, B, C, D> = [Storage<A>, ...([B] extends [never] ? [] : [Storage<B>]), ...([C] extends [never] ? [] : [Storage<C>]), ...([D] extends [never] ? [] : [Storage<D>])];
 
@@ -21,24 +18,26 @@ type Rows<A, B, C, D> = [Storage<A>, ...([B] extends [never] ? [] : [Storage<B>]
  */
 export abstract class Repository<A, B = never, C = never, D = never> {
   /** Each entity's rows, in the order the type arguments name them — what an aggregate writes through. */
-  protected get storages(): Rows<A, B, C, D> {
-    return rowsOf(this) as Rows<A, B, C, D>;
+  protected readonly storages: Rows<A, B, C, D>;
+
+  constructor(...storages: Rows<A, B, C, D>) {
+    this.storages = storages;
   }
 
-  list(options?: ListOptions & SelectOption): Promise<ListResult<A>> { return one<A>(this).list(options); }
-  findById(id: string | Primary<A>, options?: SelectOption): Promise<A | undefined> { return one<A>(this).findById(id as string, options); }
-  findBy(criteria: Partial<A> | Record<string, unknown>, options?: SelectOption): Promise<A | undefined> { return one<A>(this).findBy(criteria, options); }
-  findAllBy(criteria: Partial<A> | Record<string, unknown>, options?: SelectOption): Promise<A[]> { return one<A>(this).findAllBy(criteria, options); }
-  findByKeys(ids: readonly string[], options?: SelectOption): Promise<Map<string, A>> { return one<A>(this).findByKeys(ids, options); }
-  findAllByKeys(field: string, keys: readonly string[], options?: SelectOption): Promise<Map<string, A[]>> { return one<A>(this).findAllByKeys(field, keys, options); }
-  create(input: Insert<A> | Create<A>, options?: SelectOption): Promise<A> { return one<A>(this).create(input as never, options); }
-  createAll(inputs: readonly Partial<A>[], options?: SelectOption): Promise<A[]> { return one<A>(this).createAll(inputs, options); }
-  upsert(input: Partial<A>, options?: SelectOption): Promise<A> { return one<A>(this).upsert(input, options); }
-  upsertAll(inputs: readonly Partial<A>[], options?: SelectOption): Promise<number> { return one<A>(this).upsertAll(inputs, options); }
-  update(id: string | Primary<A>, input: Partial<A> | Update<A>, options?: SelectOption): Promise<A> { return one<A>(this).update(id as string, input as Partial<A>, options); }
-  updateByKeys(ids: readonly string[], change: Change<A>, options?: SelectOption): Promise<Map<string, A>> { return one<A>(this).updateByKeys(ids, change, options); }
-  delete(id: string | Primary<A>): Promise<boolean> { return one<A>(this).delete(id as string); }
-  output<View extends SchemaView>(schema: View): Storage<OutputOf<View, A>> { return one<A>(this).output(schema) as never; }
+  list(options?: ListOptions & SelectOption): Promise<ListResult<A>> { return this.one().list(options); }
+  findById(id: string | Primary<A>, options?: SelectOption): Promise<A | undefined> { return this.one().findById(id as string, options); }
+  findBy(criteria: Partial<A> | Record<string, unknown>, options?: SelectOption): Promise<A | undefined> { return this.one().findBy(criteria, options); }
+  findAllBy(criteria: Partial<A> | Record<string, unknown>, options?: SelectOption): Promise<A[]> { return this.one().findAllBy(criteria, options); }
+  findByKeys(ids: readonly string[], options?: SelectOption): Promise<Map<string, A>> { return this.one().findByKeys(ids, options); }
+  findAllByKeys(field: string, keys: readonly string[], options?: SelectOption): Promise<Map<string, A[]>> { return this.one().findAllByKeys(field, keys, options); }
+  create(input: Insert<A> | Create<A>, options?: SelectOption): Promise<A> { return this.one().create(input as never, options); }
+  createAll(inputs: readonly Partial<A>[], options?: SelectOption): Promise<A[]> { return this.one().createAll(inputs, options); }
+  upsert(input: Partial<A>, options?: SelectOption): Promise<A> { return this.one().upsert(input, options); }
+  upsertAll(inputs: readonly Partial<A>[], options?: SelectOption): Promise<number> { return this.one().upsertAll(inputs, options); }
+  update(id: string | Primary<A>, input: Partial<A> | Update<A>, options?: SelectOption): Promise<A> { return this.one().update(id as string, input as Partial<A>, options); }
+  updateByKeys(ids: readonly string[], change: Change<A>, options?: SelectOption): Promise<Map<string, A>> { return this.one().updateByKeys(ids, change, options); }
+  delete(id: string | Primary<A>): Promise<boolean> { return this.one().delete(id as string); }
+  output<View extends SchemaView>(schema: View): Storage<OutputOf<View, A>> { return this.one().output(schema) as never; }
   /**
    * The engine's own client, or a typed, read-only query over the entities named.
    * Ex: `this.client({ post: Post }).selectFrom('post').select('title')`.
@@ -46,28 +45,17 @@ export abstract class Repository<A, B = never, C = never, D = never> {
   client(): unknown;
   client<E extends QueriedEntities>(entities: E): ClientOf<E>;
   client(entities?: QueriedEntities): unknown {
-    return rowsOf(this)[0]!.client(entities);
-  }
-}
-
-function rowsOf(repository: object): Storage[] {
-  const rows = (repository as { [ROWS]?: Storage[] })[ROWS];
-  if (!rows) {
-    throw new Error(`${repository.constructor.name} reached its rows before the boot handed them over — `
-      + 'a constructor of its own cannot read them yet.');
+    return this.storages[0].client(entities);
   }
 
-  return rows;
-}
+  private one(): Storage<A> {
+    if (this.storages.length > 1) {
+      throw new Error(`${this.constructor.name} owns ${this.storages.length} entities, so it forwards no gesture: `
+        + 'write through this.storages.');
+    }
 
-function one<A>(repository: object): Storage<A> {
-  const rows = rowsOf(repository);
-  if (rows.length > 1) {
-    throw new Error(`${repository.constructor.name} owns ${rows.length} entities, so it forwards no gesture: `
-      + 'write through this.storages.');
+    return this.storages[0];
   }
-
-  return rows[0] as Storage<A>;
 }
 
 /** Whether a class extends `Repository` — read off its prototype by a name two copies of core share. */
@@ -78,57 +66,22 @@ export function isRepository(ctor: unknown): boolean {
 const REPOSITORY = Symbol.for('fougere.repository');
 Object.defineProperty(Repository.prototype, REPOSITORY, { value: true });
 
-/** The class the boot builds from one written on `Repository<…>`, handed each entity's rows after its own dependencies. */
-export function seated<T extends abstract new (...args: never[]) => unknown>(ctor: T, entities: readonly Entity[]): T {
-  const seats = SEATED.get(ctor) ?? [];
-  const known = seats.find((seat) => seat.entities.length === entities.length && seat.entities.every((one, i) => one === entities[i]));
-  if (known) return known.seated as T;
+/**
+ * The entities a class extending `Repository` keeps the rows of, in order.
+ * Ex: `Bank extends Repository<Account, Ledger>` → `['Account', 'Ledger']`.
+ */
+export function entitiesKeptBy(entry: { ctor: unknown; deps: readonly string[]; extends?: string }): string[] {
+  if (!isRepository(entry.ctor)) return [];
 
-  const Written = ctor as unknown as new (...args: unknown[]) => object;
-  const count = entities.length;
-  const stored = entities.map(storedOf);
-  const Seated = class extends Written {
-    static readonly __entity = stored[0];
-    static readonly __output = entities[0];
-    static readonly __owns = count > 1 ? stored : undefined;
-    static readonly __seated = entities;
-
-    constructor(...args: unknown[]) {
-      super(...args.slice(0, args.length - count));
-      Object.defineProperty(this, ROWS, { value: args.slice(args.length - count), enumerable: false });
-    }
-  };
-  Object.defineProperty(Seated, 'name', { value: Written.name });
-  Object.defineProperty(Seated, 'length', { value: Written.length + count });
-  SEATED.set(ctor, [...seats, { entities, seated: Seated }]);
-
-  return Seated as unknown as T;
+  return entry.extends ? subjectsOf(entry.extends, 'Repository') ?? [] : storagesAskedBy(entry.deps);
 }
 
-const SEATED = new WeakMap<object, { entities: readonly Entity[]; seated: unknown }[]>();
-
-/** The storage keys a seated class is handed after its own dependencies, in the order it owns them. */
-export function seatsOf(entities: readonly Entity[]): string[] {
-  return entities.map((entity) => storageKeyOf(lowerFirst(storedOf(entity).name)));
-}
-
-function storedOf(entity: Entity): Entity {
-  const { derivation, anchored } = entity as unknown as { derivation?: { anchor: Entity }; anchored?: boolean };
-
-  return derivation && !anchored ? derivation.anchor : entity;
-}
-
-/** The entities a class was seated on — empty for one that is not. */
-export function seatOf(ctor: unknown): readonly Entity[] {
-  return (ctor as { __seated?: readonly Entity[] } | undefined)?.__seated ?? [];
+/** The entities whose `Storage<…>` a constructor asks for, in order. */
+export function storagesAskedBy(deps: readonly string[]): string[] {
+  return deps.flatMap((dep) => subjectsOf(dep, 'Storage') ?? []);
 }
 
 /** Container key of an entity's repository — 'reading' → 'ReadingRepository'. */
 export function repositoryKeyOf(entity: string): string {
   return subjectKeyOf('Repository', upperFirst(entity));
-}
-
-/** The entities a class owns — empty for anything that is not an aggregate. */
-export function ownedBy(ctor: unknown): readonly Entity[] {
-  return (ctor as { __owns?: readonly Entity[] } | undefined)?.__owns ?? [];
 }

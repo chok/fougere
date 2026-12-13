@@ -19,7 +19,8 @@ import { StorageGuard } from '../dispatch/StorageGuard.js';
 import type { GuardReport } from '../dispatch/GuardReport.js';
 import { wrapping } from './ports.js';
 import { withQueries } from './queries.js';
-import { repositoryKeyOf, seatOf } from '../prefab/Repository.js';
+import { entitiesKeptBy, repositoryKeyOf } from '../prefab/Repository.js';
+import { keptEntityOf } from '../descriptor/keptEntity.js';
 import { storageKeyOf, type Storage } from '../storage/Storage.js';
 import { declares } from '../extension/Source.js';
 import { relationChecksOf, refuseUnwritableNull, releasing } from '../module/relation/relations.js';
@@ -142,7 +143,7 @@ export function registerStorages(
     const baseStorage = options.storageFactory(entity.entityClass, entity.name);
 
     const defaultHandler = frond.handlers.find((h) => h.address === entity.name && !h.surface);
-    const outputSchema = defaultHandler?.outputOverride ?? (defaultHandler?.ctor as { __output?: SchemaView } | undefined)?.__output;
+    const outputSchema = defaultHandler?.outputOverride ?? (defaultHandler && keptEntityOf(frond, defaultHandler));
     const scoped = outputSchema && outputSchema !== entity.entityClass
       ? baseStorage.output(outputSchema)
       : baseStorage;
@@ -185,9 +186,9 @@ function sourceMissing(frond: FrondDescriptor, entity: FrondDescriptor['entities
 export function registerRepositories(frond: FrondDescriptor, scope: Container, refused: Diagnostic[], ownLogger: OwnLogger, plugged: Plugged[]): void {
   const byKey = new Map<string, ProviderEntry[]>();
   for (const provider of frond.providers) {
-    const seat = seatOf(provider.ctor);
-    if (seat.length !== 1) continue;
-    const key = repositoryKeyOf(seat[0]!.name);
+    const [kept, ...more] = entitiesKeptBy(provider);
+    if (!kept || more.length > 0) continue;
+    const key = repositoryKeyOf(kept);
     byKey.set(key, [...(byKey.get(key) ?? []), provider]);
   }
   for (const [key, providers] of byKey) {
@@ -205,7 +206,7 @@ export function registerRepositories(frond: FrondDescriptor, scope: Container, r
     }
     const provider = providers[0]!;
     scope.register(key, provider.ctor, { deps: ownLogger(nameOf(provider), provider.deps), ...lifetimeOf(provider.ctor) });
-    plugged.push({ point: `Repository<${seatOf(provider.ctor)[0]!.name}>`, by: 'type', frond: frond.name, answers: [nameOf(provider)] });
+    plugged.push({ point: key, by: 'type', frond: frond.name, answers: [nameOf(provider)] });
   }
 }
 
@@ -220,7 +221,7 @@ export function registerSurfaceStorage(
   if (!options.storageFactory) return;
 
   const baseStorage = options.storageFactory(entity.entityClass, entity.name);
-  const outputSchema = handler.outputOverride ?? (handler.ctor as { __output?: SchemaView }).__output;
+  const outputSchema = handler.outputOverride ?? keptEntityOf(frond, handler);
   const narrowed = outputSchema && outputSchema !== entity.entityClass;
   const scoped = narrowed ? baseStorage.output(outputSchema) : baseStorage;
   const guarded = rowsOf(assembly, frond.name, surfaceScope, { name: entity.name, schema: entity.entityClass }, scoped, {

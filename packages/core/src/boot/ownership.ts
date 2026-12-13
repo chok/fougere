@@ -1,8 +1,8 @@
 import { lowerFirst, upperFirst } from '@fougere/schema';
 import { nameOf, type FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { type ProviderEntry } from '../descriptor/ProviderEntry.js';
-import { targetOf } from '../prefab/prefab.js';
-import { ownedBy, seatOf } from '../prefab/Repository.js';
+import type { Subject } from '../descriptor/Subject.js';
+import { entitiesKeptBy } from '../prefab/Repository.js';
 import { entityOfStorageKey, membersOfTogetherKey } from '../storage/Storage.js';
 import { subjectsOf } from '../wire/SubjectKey.js';
 import type { Diagnostic } from '../diagnostic.js';
@@ -37,10 +37,10 @@ export function ownersOf(
   const owners = new Map<string, string>();
   const contested = new Set<string>();
   for (const provider of providers) {
-    const owned = ownedBy(provider.ctor);
+    const owned = entitiesKeptBy(provider);
     if (owned.length < 2) continue;
     for (const entity of owned) {
-      const name = lowerFirst((entity as { name: string }).name);
+      const name = lowerFirst(entity);
       const first = owners.get(name);
       if (first && first !== provider.ctor.name) {
         refused.push({
@@ -62,22 +62,14 @@ export function ownersOf(
   return owners;
 }
 
-function entitiesOfPrefab(ctor: unknown): string[] {
-  const owned = ownedBy(ctor);
-  if (owned.length > 0) return owned.map((e) => lowerFirst((e as { name: string }).name));
-  const target = targetOf(ctor) as { name?: string } | undefined;
-
-  return target?.name ? [lowerFirst(target.name)] : [];
-}
-
 function refuseStorageReached(
-  decl: { ctor: { name: string }; deps: string[]; filePath: string; kind: string },
+  decl: Pick<Subject, 'ctor' | 'deps' | 'filePath' | 'extends'>,
   frond: string,
   owners: Map<string, string>,
   known: (entity: string) => boolean,
   refused: Diagnostic[],
 ): void {
-  const allowed = decl.kind === 'provider' || seatOf(decl.ctor).length > 0 ? entitiesOfPrefab(decl.ctor) : [];
+  const allowed = entitiesKeptBy(decl).map(lowerFirst);
 
   for (const dep of decl.deps) {
     const framed = membersOfTogetherKey(dep);
@@ -141,11 +133,11 @@ export function storageInUserCode(
   refused: Diagnostic[],
 ): void {
   const facades = [
-    ...frond.handlers.map((h) => ({ ...h, kind: 'handler' })),
-    ...frond.presenters.map((p) => ({ ...p, kind: 'presenter' })),
-    ...frond.collectors.map((c) => ({ ...c, kind: 'collector' })),
+    ...frond.handlers,
+    ...frond.presenters,
+    ...frond.collectors,
   ];
-  const holders = frond.providers.map((p) => ({ ...p, kind: 'provider' as const }));
+  const holders = frond.providers;
 
   for (const decl of [...facades, ...holders]) {
     refuseStorageReached(decl, frond.name, owners, known, refused);

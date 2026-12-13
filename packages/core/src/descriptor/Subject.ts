@@ -7,4 +7,9 @@ export interface Subject {
   deps: string[];
   /** Absolute file path (for debugging). */
   filePath: string;
+  /**
+   * The repository it is, its entities named.
+   * Ex: `BookMirror extends Mirror<Book>` → `Repository<Book>`.
+   */
+  extends?: string;
 }

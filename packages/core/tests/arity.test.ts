@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
-import { crud, Crud, createApp, Repository, frond, type FrondDeclaration } from '../src/index.js';
+import { crud, Crud, createApp, Repository, frond, type FrondDeclaration, type Storage } from '../src/index.js';
 import { memory } from './memory.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
@@ -18,14 +18,14 @@ class Clock {
 }
 
 class ClockedHandler extends Repository<Post> {
-  constructor(readonly clock: Clock) {
-    super();
+  constructor(storage: Storage<Post>, readonly clock: Clock) {
+    super(storage);
   }
 }
 
 class DefaultedHandler extends Repository<Post> {
-  constructor(readonly clock = new Clock()) {
-    super();
+  constructor(storage: Storage<Post>, readonly clock = new Clock()) {
+    super(storage);
   }
 }
 
@@ -38,12 +38,12 @@ const boot = (handlers: FrondDeclaration['handlers']) =>
 
 describe('a constructor asking for more than it is declared', () => {
   it('refuses the boot, naming the class and what was declared', async () => {
-    await expect(boot([{ ctor: ClockedHandler, repository: Post, deps: [] }]))
-      .rejects.toThrow(/\[constructor-arity\] ClockedHandler[\s\S]*takes 1 parameter\(s\), but only 0 are typed \(none\)/);
+    await expect(boot([{ ctor: ClockedHandler, deps: ['Storage<Post>'] }]))
+      .rejects.toThrow(/\[constructor-arity\] ClockedHandler[\s\S]*takes 2 parameter\(s\), but only 1 is typed \(Storage<Post>\)/);
   });
 
   it('boots once every parameter is declared', async () => {
-    await using app = await boot([{ ctor: ClockedHandler, repository: Post, deps: ['Clock'] }]);
+    await using app = await boot([{ ctor: ClockedHandler, deps: ['Storage<Post>', 'Clock'] }]);
 
     expect(app.fronds.map((one) => one.name)).toContain('blog');
   });
@@ -52,7 +52,7 @@ describe('a constructor asking for more than it is declared', () => {
     class InheritedHandler extends Crud<Post> {}
 
     await using inherited = await boot([crud(InheritedHandler, Post)]);
-    await using defaulted = await boot([{ ctor: DefaultedHandler, repository: Post, deps: [] }]);
+    await using defaulted = await boot([{ ctor: DefaultedHandler, deps: ['Storage<Post>'] }]);
 
     expect(inherited.fronds).toHaveLength(1);
     expect(defaulted.fronds).toHaveLength(1);

@@ -53,7 +53,7 @@ class PostRepository extends Repository<Post> {
 }
 
 const fronds: FrondDescriptor[] = [
-  frond('blog', { entities: [Post, Author], providers: [{ ctor: PostRepository, repository: Post }] }),
+  frond('blog', { entities: [Post, Author], providers: [{ ctor: PostRepository, deps: ['Storage<Post>'] }] }),
   frond('auth', { entities: [User] }),
 ];
 

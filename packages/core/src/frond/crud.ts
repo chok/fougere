@@ -41,11 +41,11 @@ export function crud<C>(ctor: C, entity: Viewed, stated: Stated = {}) {
       },
       create: {
         input: entity, output: entity, cardinality: 'one', binding: [body],
-        signature: { name: 'create', returnType: returns(name, name), params: [{ name: 'input', type: { raw: `Create<${name}>`, name } }] },
+        signature: { name: 'create', returnType: returns(name, name), params: [{ name: 'input', type: { raw: `Create<${name}>`, name, sent: true } }] },
       },
       update: {
         input: entity.partial(), output: entity, cardinality: 'one', binding: [id, body],
-        signature: { name: 'update', returnType: returns(name, name), params: [idType, { name: 'input', type: { raw: `Update<${name}>`, name } }] },
+        signature: { name: 'update', returnType: returns(name, name), params: [idType, { name: 'input', type: { raw: `Update<${name}>`, name, sent: true } }] },
       },
       delete: {
         cardinality: 'none', binding: [id],

@@ -4,7 +4,7 @@ import { bindingDrift, operationsWithoutMethod } from './bindingDrift.js';
 import { reachedBy, servedBy } from '../module/topology/declared.js';
 import type { BindingPlan } from '../wire/binding.js';
 import { computeBindingPlan } from '../bindingPlan.js';
-import { targetOf } from '../prefab/prefab.js';
+import { keptEntityOf } from '../descriptor/keptEntity.js';
 import { EFFECTIVE_OPERATION_SEMANTICS } from './EffectiveOperationSemantics.js';
 import type { CollectorEntry } from '../descriptor/CollectorEntry.js';
 import { chainsOf, collectorsInScope, collectorsOf, groupedCollectors, refusalsWithCollected, type Refusing } from './collectors.js';
@@ -281,13 +281,10 @@ function effectiveOutput(
   contract: OperationContract,
 ): { schema?: SchemaView; closed: boolean } {
   if (contract.output) return { schema: contract.output, closed: isView(contract.output) };
-  const handlerWide = handler.outputOverride
-    ?? (handler.ctor as { __output?: SchemaView }).__output;
+  const handlerWide = handler.outputOverride ?? keptEntityOf(frond, handler);
   if (handlerWide) return { schema: handlerWide, closed: false };
 
-  const target = targetOf(handler.ctor) as { name?: string } | undefined;
-  const address = target?.name ? lowerFirst(target.name) : handler.address;
-  const entity = frond.entities.find((candidate) => candidate.name === address);
+  const entity = frond.entities.find((candidate) => candidate.name === handler.address);
 
   return { ...(entity ? { schema: entity.entityClass } : {}), closed: false };
 }
@@ -343,7 +340,7 @@ function resolveContracts(
 
 function collectedInScope(contract: OperationContract, collectorTypeNames: Set<string>): OperationContract {
   const params = contract.signature?.params ?? [];
-  const typeOf = (name: string) => params.find((param) => param.name === name)?.type.name ?? '';
+  const typeOf = (name: string) => params.find((param) => param.name === name && !param.type.sent)?.type.name ?? '';
   const moved = (contract.binding ?? []).filter((entry) =>
     entry.source.kind === 'input' && collectorTypeNames.has(lowerFirst(typeOf(entry.name))));
   if (moved.length === 0) return contract;

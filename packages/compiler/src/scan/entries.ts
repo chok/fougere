@@ -1,4 +1,4 @@
-import { addressOf, subjectKeyOf, subjectsOf, getPresenterFields, builtOn, outputOf, seated, seatsOf, targetOf, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, viewsOf, isExtension, type ExtensionEntry } from '@fougere/core/descriptor';
+import { addressOf, subjectKeyOf, subjectsOf, getPresenterFields, builtOn, targetOf, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, viewsOf, isExtension, type ExtensionEntry } from '@fougere/core/descriptor';
 import type { ErrorCode } from '@fougere/core';
 import { basename } from 'node:path';
 import { ANONYMOUS_SCHEMA_NAME, type SchemaView } from '@fougere/schema';
@@ -14,7 +14,7 @@ import { parseExtendedPort, parseImplements } from './Implemented.js';
 export async function toProvider(filePath: string): Promise<ProviderEntry> {
   const ctor = await loadClass(filePath);
   const name = ctor.name;
-  const deps = await depsOf(filePath);
+  const { deps, extended: repository } = await rowsAskedBy(filePath, await depsOf(filePath));
 
   const stated = await parseImplements(filePath);
   const extended = await parseExtendedPort(filePath);
@@ -37,13 +37,11 @@ export async function toProvider(filePath: string): Promise<ProviderEntry> {
   const answers = links.some((link) => link.includes('<')) ? Object.fromEntries(await parseDeclaredAnswers(filePath)) : {};
   const refusing = links.some((link) => link.startsWith('Collect<')) ? await collectorRefusals(filePath, name) : {};
 
-  const seat = await seatOf(filePath);
-  if (seat.length > 0) deps.push(...seatsOf(seat));
-
   return {
     name,
-    ctor: seat.length > 0 ? seated(ctor, seat) : ctor,
+    ctor,
     deps,
+    ...(repository ? { extends: repository } : {}),
     filePath,
     ...(await parseAbstract(filePath) ? { abstract: true as const } : {}),
     ...(links.length > 0 ? { implements: links } : {}),
@@ -90,8 +88,7 @@ export async function toHandlerEntry(
   const written = mod.default;
   if (typeof written !== 'function' || !written.prototype)
     throw new Error(`${filePath}: default export is not a class`);
-  const seat = await seatOf(filePath, projectRoot);
-  const ctor = seat.length > 0 ? seated(written as ProviderEntry['ctor'], seat) : written;
+  const ctor = written;
 
   const augmented: Record<string, unknown> = { ...mod };
   for (const [className, entityClass] of entityByClassName) {
@@ -109,22 +106,17 @@ export async function toHandlerEntry(
   );
   const asked = await depsOf(filePath);
   const view = asked.map((dep) => viewOf(dep, augmented)).find((one) => one !== undefined);
-  const deps = [...asked.map((dep) => anchoredKeyOf(dep, augmented)), ...seatsOf(seat)];
-
-  const subject = targetOf(ctor);
-  const declared = outputOf(ctor);
-  const outputOverride = declared && subject && declared !== subject
-    ? (declared as unknown as SchemaView)
-    : view;
+  const rows = await rowsAskedBy(filePath, asked.map((dep) => anchoredKeyOf(dep, augmented)), projectRoot);
 
   return {
     name: lowerFirst(ctor.name),
     address,
     ctor: ctor as ProviderEntry['ctor'],
     operations,
-    deps,
+    deps: rows.deps,
+    ...(rows.extended ? { extends: rows.extended } : {}),
     filePath,
-    outputOverride,
+    outputOverride: view ?? rows.view,
     surface,
   };
 }
@@ -221,4 +213,20 @@ function anchoredKeyOf(dep: string, exported: Record<string, unknown>): string {
   const view = viewOf(dep, exported) as Derived | undefined;
 
   return view?.derivation ? subjectKeyOf('Repository', view.derivation.anchor.name) : dep;
+}
+
+async function rowsAskedBy(filePath: string, asked: string[], projectRoot?: string): Promise<{ deps: string[]; extended?: string; view?: SchemaView }> {
+  const entities = await seatOf(filePath, projectRoot);
+  if (entities.length === 0) return { deps: asked };
+
+  const anchorOf = (entity: Derived & { name: string }) => (entity.derivation && !entity.anchored ? entity.derivation.anchor : entity);
+  const kept = entities.map((entity) => ({ entity, anchor: anchorOf(entity as unknown as Derived & { name: string }) }));
+  const anchored = new Map(kept.map(({ entity, anchor }) => [subjectKeyOf('Storage', entity.name), subjectKeyOf('Storage', anchor.name)]));
+  const [only, ...more] = kept;
+
+  return {
+    deps: asked.map((dep) => anchored.get(dep) ?? dep),
+    extended: subjectKeyOf('Repository', ...kept.map(({ anchor }) => anchor.name)),
+    ...(more.length === 0 && only!.anchor.name !== only!.entity.name ? { view: only!.entity } : {}),
+  };
 }
