@@ -28,7 +28,7 @@ import { actionsOf, type AdminResource } from './AdminResource.js';
 import type { EditorialFacet } from './EditorialFacet.js';
 import type { UsersFacet } from './UsersFacet.js';
 
-import { Choices, formFieldsOf, type FormField, type TableColumn } from '@fougere/app/client';
+import { Choices, formFieldsOf, payloadOf, type FormField, type TableColumn } from '@fougere/app/client';
 import { Card as SchemaCard } from '@fougere/schema';
 import { FougereLayout, fougereDarkTheme, fougereLightTheme } from './theme.js';
 import { FougereTopology } from './topology-page.js';
@@ -152,14 +152,8 @@ function OperationButton({
   const [busy, setBusy] = useState(false);
   const [values, setValues] = useState<Record<string, unknown>>({});
 
-  const fields = useMemo(
-    () => (
-      operation.input
-        ? formFieldsOf(SchemaCard.fromDescriptor(operation.input).toSchema(), operation.name)
-        : []
-    ),
-    [operation],
-  );
+  const input = useMemo(() => (operation.input ? SchemaCard.fromDescriptor(operation.input).toSchema() : undefined), [operation]);
+  const fields = useMemo(() => (input ? formFieldsOf(input, operation.name) : []), [input, operation]);
   const asks = fields.length > 0 || !!operation.confirm;
   const label = t(operation.label, { _: operation.label });
 
@@ -171,7 +165,7 @@ function OperationButton({
       }).invoke(resource.name, {
         op: operation.name,
         ...(record?.id !== undefined ? { id: record.id } : {}),
-        ...(fields.length ? { data: values } : {}),
+        ...(input && fields.length ? { data: payloadOf(input, values) } : {}),
       });
       notify(t('fougere.admin.action.done', { _: '%{name} done', name: label }), { type: 'success' });
       setOpen(false);
@@ -220,7 +214,7 @@ function RowActions({ resource }: { resource: AdminResource }): ReactElement {
   const actions = useMemo(() => actionsOf(resource.operations), [resource]);
 
   return (
-    <Box sx={{ display: 'flex', gap: .5, justifyContent: 'flex-end' }}>
+    <Box sx={{ display: 'flex', gap: .5, justifyContent: 'flex-end' }} onClick={(event) => event.stopPropagation()}>
       {actions.filter((op) => op.kind === 'command').map((op) => (
         <OperationButton key={op.name} resource={resource} operation={op} />
       ))}
