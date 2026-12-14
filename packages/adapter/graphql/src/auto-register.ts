@@ -5,6 +5,7 @@ import type { Fields, SchemaView } from '@fougere/schema';
 import { Shapes } from '@fougere/schema';
 import { type OperationMeta } from './OperationMeta.js';
 import { listens, presentedFields, type ProviderEntry, type EntityEntry as CoreEntityEntry, type HandlerEntry as CoreHandlerEntry } from '@fougere/core';
+import { answerTypeName, typeNameOf } from './typeNames.js';
 import { registerOperations } from './OperationsConfig.js';
 import { registerType } from './registerTypes.js';
 
@@ -151,16 +152,18 @@ export interface RegisterAllOptions {
   surface?: string;
 }
 
-const viewTypes = new WeakMap<object, any>();
+const viewTypes = new WeakMap<object, WeakMap<object, any>>();
 function viewTypeOf(
   builder: InstanceType<typeof SchemaBuilder>,
   view: any,
   name: string,
 ): any {
-  const known = viewTypes.get(view);
+  const built = viewTypes.get(builder) ?? new WeakMap<object, any>();
+  viewTypes.set(builder, built);
+  const known = built.get(view);
   if (known) return known;
   const type = registerType(builder, { name, entity: view });
-  viewTypes.set(view, type);
+  built.set(view, type);
 
   return type;
 }
@@ -191,7 +194,7 @@ export function registerAll(
     entity,
     frond: frond.name,
     key: registryKey(entity.name, frond.name),
-    name: `${upperFirst(frond.name)}${upperFirst(entity.name)}`,
+    name: typeNameOf(frond.name, entity.name),
   })));
   const entityOf = (view: unknown) => entities.find(({ entity }) => entity.entityClass === view);
   const inputOwner = (view: SchemaView) => entityOf(view)?.name ?? entityOf(view.derivation?.source)?.name;
@@ -251,7 +254,7 @@ export function registerAll(
       if (operations.size === 0) continue;
 
       const name = upperFirst(address);
-      const typeName = `${upperFirst(frond.name)}${name}`;
+      const typeName = typeNameOf(frond.name, address);
       const rows = operations.get('list')?.output ?? operations.get('findById')?.output;
 
       const target = rows && entityOf(rows);
@@ -268,7 +271,7 @@ export function registerAll(
         operations,
         inputOwner,
         origin: `${frond.name}/${handler?.ctor?.name ?? `${name}Handler`}`,
-        viewType: (view, opName) => typeOf(view, `${typeName}${upperFirst(opName)}`),
+        viewType: (view, opName) => typeOf(view, answerTypeName(frond.name, address, opName)),
       });
     }
   }

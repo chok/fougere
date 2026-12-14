@@ -257,13 +257,10 @@
           ],
           "Dispatcher": [],
           "Dispatcher<CatalogHandler>": [],
-          "Dispatcher<ProductHandler>": [],
           "Logger": [],
-          "ProductHandler": [],
           "Repository<Product>": [],
           "Rest": [],
           "Rest<CatalogHandler>": [],
-          "Rest<ProductHandler>": [],
           "Storage<Product>": []
         },
         "entities": [
@@ -291,15 +288,6 @@
               "create",
               "update",
               "delete"
-            ]
-          },
-          {
-            "address": "product",
-            "class": "ProductHandler",
-            "deps": [],
-            "exposed": true,
-            "operations": [
-              "status"
             ]
           }
         ],
@@ -1393,43 +1381,6 @@
                       ]
                     }
                   ]
-                },
-                {
-                  "name": "product",
-                  "ops": [
-                    {
-                      "cardinality": "one",
-                      "kind": "query",
-                      "name": "status",
-                      "output": {
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "label": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "label"
-                        ],
-                        "title": "status",
-                        "type": "object",
-                        "x-fougere-vendor": "fougere",
-                        "x-fougere-version": 1
-                      },
-                      "params": [
-                        {
-                          "from": "param",
-                          "name": "id",
-                          "schema": {
-                            "type": "string"
-                          }
-                        }
-                      ]
-                    }
-                  ]
                 }
               ],
               "facts": [],
@@ -2194,61 +2145,6 @@
                   "kind": "input"
                 },
                 "name": "input",
-                "nullable": false,
-                "optional": false,
-                "undefinable": false
-              }
-            ],
-            "placement": "local",
-            "protocols": {},
-            "reach": {
-              "fronds": [],
-              "hops": 0
-            },
-            "semantics": {
-              "jsonObjectUndefined": "omitted",
-              "null": "explicit-value",
-              "optional": "undefined",
-              "undefined": "absence"
-            }
-          },
-          "shop/default/Product.status": {
-            "cardinality": "one",
-            "collectors": [],
-            "exposure": {
-              "adapters": [
-                "graphql",
-                "rest"
-              ],
-              "surfaces": [
-                "default"
-              ]
-            },
-            "implementation": "ProductHandler.status",
-            "kind": "query",
-            "output": {
-              "fields": [
-                "id",
-                "label"
-              ],
-              "name": "Schema"
-            },
-            "outputClosed": true,
-            "parameters": [
-              {
-                "binding": {
-                  "field": {
-                    "entity": "Product",
-                    "name": "id"
-                  },
-                  "identifies": "Product",
-                  "kind": "param",
-                  "name": "id",
-                  "shape": {
-                    "type": "string"
-                  }
-                },
-                "name": "id",
                 "nullable": false,
                 "optional": false,
                 "undefinable": false
@@ -3350,43 +3246,6 @@
                       ]
                     }
                   ]
-                },
-                {
-                  "name": "product",
-                  "ops": [
-                    {
-                      "cardinality": "one",
-                      "kind": "query",
-                      "name": "status",
-                      "output": {
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "label": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "label"
-                        ],
-                        "title": "status",
-                        "type": "object",
-                        "x-fougere-vendor": "fougere",
-                        "x-fougere-version": 1
-                      },
-                      "params": [
-                        {
-                          "from": "param",
-                          "name": "id",
-                          "schema": {
-                            "type": "string"
-                          }
-                        }
-                      ]
-                    }
-                  ]
                 }
               ],
               "facts": [],
@@ -3479,12 +3338,6 @@
             "creates": false,
             "operation": "catalog.delete",
             "route": "DELETE /api/shop/catalogs/:id"
-          },
-          {
-            "cardinality": "one",
-            "creates": false,
-            "operation": "product.status",
-            "route": "GET /api/shop/products/:id/status"
           }
         ]
       }

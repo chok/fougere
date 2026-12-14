@@ -1,3 +1,4 @@
+import { builtProtocols } from './protocols.js';
 import { tablesOf } from '../descriptor/tables.js';
 import { createContainer, type Container } from '@fougere/container';
 import { resolveConventions } from '../config/Conventions.js';
@@ -258,6 +259,7 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
     await appLifecycle.up(app);
     refuseWhatDoesNotHold(unregistered(container, fronds, facadeServedRemotely, resolveConventions(options.conventions)));
     refuseWhatDoesNotHold(dependencyCycles(container, fronds));
+    builtProtocols(app, options.protocols);
     stopAnnouncing = announceLines(emissions, container, lineBuffer);
 
     return app;

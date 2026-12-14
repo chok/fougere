@@ -1,11 +1,12 @@
 import { upperFirst, Role } from '@fougere/schema';
 import type SchemaBuilder from '@pothos/core';
 import type { Entity } from '@fougere/schema';
-import { Boundary } from '@fougere/schema';
+import { Boundary, Card } from '@fougere/schema';
+import { claimTypeName } from './typeNames.js';
 import type { TypeConfig } from './TypeConfig.js';
 import type { InputConfig } from './InputConfig.js';
 import type { ObjectFieldDef } from './ObjectFieldDef.js';
-import { enumNameFor, enumTypeFor, fieldToGraphQL, fieldToInput, nestedInputType, nestedObjectType } from './fieldTypes.js';
+import { enumTypeFor, fieldToGraphQL, fieldToInput, nestedInputType, nestedObjectType } from './fieldTypes.js';
 
 type ScalarName = 'string' | 'int' | 'float' | 'boolean';
 
@@ -27,6 +28,8 @@ export function registerObjectType(
   name: string,
   fieldDefs: Record<string, ObjectFieldDef>,
 ): any {
+  claimTypeName(builder, name, `the type ${name}`);
+
   return (builder as any).objectRef(name).implement({
     fields: (t: any) => {
       const result: Record<string, any> = {};
@@ -71,6 +74,8 @@ export function registerType(builder: InstanceType<typeof SchemaBuilder>, config
   const fields = schema.getFields();
   const exclude = new Set(config.exclude ?? []);
 
+  claimTypeName(builder, config.name, `the type of ${Card.fromSchema(schema).descriptor.title ?? config.name}`);
+
   return (builder as any).objectRef(config.name).implement({
     fields: (t: any) => {
       const result: Record<string, any> = {};
@@ -82,7 +87,7 @@ export function registerType(builder: InstanceType<typeof SchemaBuilder>, config
         if (Boundary.of(field).writeOnly()) continue;
 
         result[fieldName] = fieldToGraphQL(t, field, fieldName, (values) => {
-          return enumTypeFor(builder, enumNameFor(config.name, fieldName), values);
+          return enumTypeFor(builder, config.name, fieldName, values);
         }, (shape, suffix) => nestedObjectType(builder, shape, `${config.name}${upperFirst(fieldName)}${suffix}`));
       }
 
@@ -180,7 +185,7 @@ export function registerInput(builder: InstanceType<typeof SchemaBuilder>, confi
         result[fieldName] = fieldToInput(
           t, field, patch,
           (shape, suffix) => nestedInputType(builder, shape, `${config.name}${upperFirst(fieldName)}${suffix}`),
-          (values) => enumTypeFor(builder, enumNameFor(config.owner, fieldName), values),
+          (values) => enumTypeFor(builder, config.owner, fieldName, values),
         );
       }
 

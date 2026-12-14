@@ -21,24 +21,16 @@ describe('the enum of a status field', () => {
   });
 
   it.each(['Create', 'Update'])('uses the product enum for %s through the catalog handler', async (operation) => {
-    expect(await statusTypeOf('ShopProduct')).toBe('ShopProductStatusEnum');
-    expect(await statusTypeOf(`${operation}ShopCatalogInput`)).toBe('ShopProductStatusEnum');
+    expect(await statusTypeOf('ShopProduct')).toBe('ShopProductStatus');
+    expect(await statusTypeOf(`${operation}ShopCatalogInput`)).toBe('ShopProductStatus');
   });
 
   it('uses the article enum from the frond that declares the review input', async () => {
-    expect(await statusTypeOf('ReviewShopCatalogInput')).toBe('PressArticleStatusEnum');
+    expect(await statusTypeOf('ReviewShopCatalogInput')).toBe('PressArticleStatus');
   });
 
   it('names an anonymous input enum after the operation and its handler', async () => {
-    expect(await statusTypeOf('PreviewShopCatalogInput')).toBe('PreviewShopCatalogStatusEnum');
-  });
-
-  it('leaves an operation named after the field its own answer type', async () => {
-    expect(await statusTypeOf('ShopProduct')).toBe('ShopProductStatusEnum');
-    const query = '{ __type(name: "ShopProductStatus") { kind fields { name } } }';
-    const { data } = (await answered(app, 'POST', '/graphql', { body: { query } }))!.body as any;
-
-    expect(data.__type).toEqual({ kind: 'OBJECT', fields: [{ name: 'id' }, { name: 'label' }] });
+    expect(await statusTypeOf('PreviewShopCatalogInput')).toBe('PreviewShopCatalogStatus');
   });
 });
 

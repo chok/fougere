@@ -1,6 +1,7 @@
 import { upperFirst } from '@fougere/schema';
 import type SchemaBuilder from '@pothos/core';
 import { Shapes, type Shape } from '@fougere/schema';
+import { claimTypeName } from './typeNames.js';
 import type { Field } from '@fougere/schema';
 import { Boundary, Lifecycle } from '@fougere/schema';
 
@@ -193,9 +194,11 @@ function enumValuesOf(shape: Shape | undefined): string[] | undefined {
 
 export function enumTypeFor(
   builder: InstanceType<typeof SchemaBuilder>,
-  name: string,
+  owner: string,
+  fieldName: string,
   values: string[],
 ): any | undefined {
+  const name = enumNameFor(owner, fieldName);
   let perBuilder = enumTypes.get(builder as object);
   if (!perBuilder) enumTypes.set(builder as object, (perBuilder = new Map()));
 
@@ -206,6 +209,7 @@ export function enumTypeFor(
     return same ? known.ref : undefined;
   }
 
+  claimTypeName(builder, name, `the choices of ${owner}.${fieldName}`);
   const ref = (builder as any).enumType(name, { values });
   perBuilder.set(name, { ref, values });
 
@@ -213,7 +217,7 @@ export function enumTypeFor(
 }
 
 export function enumNameFor(owner: string, fieldName: string): string {
-  return `${owner}${upperFirst(fieldName)}Enum`;
+  return `${owner}${upperFirst(fieldName)}`;
 }
 
 export function fieldToInput(

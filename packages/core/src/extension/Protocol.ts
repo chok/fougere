@@ -19,6 +19,8 @@ export interface ProtocolType<Options = any, Application = any> {
   readonly port?: string;
   /** What the entry may not say of the fronds this app is made of — a sentence per refusal. */
   refusals?(options: Options, fronds: readonly FrondDescriptor[]): string[];
+  /** What the protocol cannot build of the app once it is built — a sentence per refusal. */
+  built?(app: Application, options: Options): string[];
   /**
    * Where an operation answers on this protocol, or `undefined`.
    * Ex: `PATCH /api/blog/posts/:id`.
