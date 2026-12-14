@@ -9,6 +9,8 @@ import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
+import { realizationsOf } from '../descriptor/bases.js';
+import { handlerOfFacade, isFacadeKey } from '../wire/Facade.js';
 import { lifetimeOf } from '../lifetime.js';
 import type { Diagnostic } from '../diagnostic.js';
 import type { DoorAround } from '../entry/door.js';
@@ -67,13 +69,11 @@ export function registerProviders(
   frond: FrondDescriptor,
   scope: Container,
   ports: CreateAppOptions['ports'],
-  boundPorts: Set<string>,
-  refused: Diagnostic[],
+  { container, fronds, options, boundPorts, refused, plugged }: Assembly,
   ownLogger: OwnLogger,
   frondLog: Logger,
-  plugged: Plugged[],
-  realizations: readonly ProviderEntry[],
 ): Map<string, ProviderEntry[]> {
+  const realizations = realizationsOf(frond);
   const hostPorts = hostPortChains(frond.providers, ports, refused);
   const links = new Set([...hostPorts.values()].flat());
   const registered = new Set<string>();
@@ -98,8 +98,13 @@ export function registerProviders(
     const realization = chain.at(-1)!;
     const wraps = realization.deps.includes(port);
     const wrappers = wraps ? chain : chain.slice(0, -1);
+    const facade = isFacadeKey(port) && (options.remotes || fronds.some((one) => one.handlers.some(({ ctor }) => ctor.name === handlerOfFacade(port))));
+    if (wraps && !facade && !scope.has(port)) {
+      refused.push(linkUnreached(realization, port, frond));
+      continue;
+    }
     let inner = wraps ? ownKeyOf(port) : nameOf(realization);
-    if (wraps) scope.registerValue(inner, scope.resolve(port));
+    if (wraps) scope.registerValue(inner, facade ? facadeLater(container, port) : scope.resolve(port));
     for (const wrapper of wrappers.slice(1).reverse()) {
       const deps = ownLogger(nameOf(wrapper), wrapper.deps).map((dep) => (dep === port ? inner : dep));
       inner = nameOf(wrapper);
@@ -123,6 +128,27 @@ export function registerProviders(
   }
 
   return hostPorts;
+}
+
+/** A facade found at the call: a link installs before the handlers it may stand in front of. */
+function facadeLater(container: Container, key: string): object {
+  return new Proxy({}, { get: (_, operation) => container.resolve<Record<PropertyKey, unknown>>(key)[operation] });
+}
+
+/** A link in front of something nothing answers. */
+function linkUnreached(link: ProviderEntry, port: string, frond: FrondDescriptor): Diagnostic {
+  const handler = handlerOfFacade(port);
+
+  return {
+    severity: 'blocking',
+    code: 'link-unreached',
+    frond: frond.name,
+    subject: nameOf(link),
+    filePath: link.filePath,
+    message: handler
+      ? `${nameOf(link)} stands in front of ${port}, and no frond this process loads serves ${handler}. Check its name.`
+      : `${nameOf(link)} stands in front of ${port}, and nothing in the frond '${frond.name}' answers ${port}.`,
+  };
 }
 
 function innermostOf(port: string): string {

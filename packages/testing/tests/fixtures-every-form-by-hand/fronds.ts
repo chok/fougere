@@ -29,7 +29,7 @@ class FormHandler {
 class NoteRepository extends Repository<Note> {}
 /** One per entity it is asked for. */
 class Recent<T> { constructor(readonly repository: Repository<T>) {} }
-class RecentHandler { constructor(readonly notes: Recent<Note>, readonly users: Recent<User>) {} async countRecent() { return 0; } }
+class RecentHandler { constructor(readonly notes: Recent<NoteCard>, readonly users: Recent<User>) {} async countRecent() { return 0; } }
 class Bank extends Repository<Account, Ledger> {}
 class CurrentUser extends Collect<User> { collect() { return undefined; } }
 class NotePresenter extends Present<Note> { shouted(notes: Note[]) { return notes.map((note) => note.title.toUpperCase()); } }
@@ -43,7 +43,7 @@ export default [
         read: { params: { state: State, limit: 'number', on: 'boolean' }, output: NoteCard },
       } }),
       crud(UserHandler, User),
-      { ctor: RecentHandler, deps: ['Recent<Note>', 'Recent<User>'], operations: { countRecent: { params: {}, output: 'number' } } },
+      { ctor: RecentHandler, deps: [['Recent', NoteCard], 'Recent<User>'], operations: { countRecent: { params: {}, output: 'number' } } },
       { ctor: FormHandler, operations: {
         creates: { params: { input: Create(User) }, output: User },
         changes: { params: { id: Primary(NoteCard), input: Update(Note) }, output: Note },
@@ -59,7 +59,7 @@ export default [
     ],
     providers: [
       { ctor: NoteRepository, deps: ['Storage<Note>'] },
-      { ctor: Recent, generics: ['T'], deps: ['Repository<T>'] },
+      { ctor: Recent, generics: ['T'], deps: [['Repository', 'T']] },
       { ctor: Bank, extends: [Repository, Account, Ledger], deps: ['Storage<Account>', 'Storage<Ledger>'] },
     ],
     collectors: [{ ctor: CurrentUser, extends: [Collect, User], errors: { missing: [ErrorCode.UNAUTHORIZED] } }],

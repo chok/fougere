@@ -23,6 +23,7 @@ const handlerOf = (ctor: new () => unknown, address: string): HandlerEntry => ({
   address,
   ctor,
   operations: new Map([['tally', { signature: { name: 'tally', params: [] }, binding: [] }]]),
+  asks: [],
   deps: [],
   filePath: `/app/fronds/blog/handlers/${ctor.name}.ts`,
   exposed: true,

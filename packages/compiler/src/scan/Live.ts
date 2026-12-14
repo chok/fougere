@@ -10,6 +10,13 @@ export type Live = object;
 
 export const lit = (value: unknown): string => JSON.stringify(value ?? null);
 
+/** An entity or a view by its own name, which a container key is spelled with. */
+export function namedRef(schema: SchemaView, declaredIn: string, imports: Aliases): string {
+  const origin = originOf(schema);
+
+  return imports.aliasOf(schema) ?? (origin ? imports.named(schema, origin.filePath, origin.name) : schemaRef(schema, declaredIn, imports)!);
+}
+
 /** What a schema slot becomes in the generated module. */
 export function schemaRef(
   schema: SchemaView | undefined,

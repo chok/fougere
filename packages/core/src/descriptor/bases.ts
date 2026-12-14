@@ -8,8 +8,8 @@ export { subjectKeyOf } from '../wire/SubjectKey.js';
 /** What realizes a port opened on an entity: a collector or a presenter. */
 export function realizationsOf(frond: Pick<FrondDescriptor, 'collectors' | 'presenters'>): ProviderEntry[] {
   return [
-    ...frond.collectors.map(({ ctor, deps, filePath, typeName }) => ({ ctor, deps, filePath, name: ctor.name, implements: [subjectKeyOf('Collect', upperFirst(typeName))] })),
-    ...frond.presenters.map(({ ctor, deps, filePath, entityName }) => ({ ctor, deps, filePath, name: ctor.name, implements: [subjectKeyOf('Present', upperFirst(entityName))] })),
+    ...frond.collectors.map(({ ctor, asks, deps, filePath, typeName }) => ({ ctor, asks, deps, filePath, name: ctor.name, implements: [subjectKeyOf('Collect', upperFirst(typeName))] })),
+    ...frond.presenters.map(({ ctor, asks, deps, filePath, entityName }) => ({ ctor, asks, deps, filePath, name: ctor.name, implements: [subjectKeyOf('Present', upperFirst(entityName))] })),
   ];
 }
 

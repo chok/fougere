@@ -14,8 +14,10 @@ import type { OperationContract } from '../wire/OperationContract.js';
 import type { DeclaredSubject } from './DeclaredSubject.js';
 import type { DeclaredHandler } from './DeclaredHandler.js';
 import type { Declared } from './Declared.js';
-import { viewIn, type Extended } from '../prefab/Extended.js';
-import { anchoredDeps, isRepository, storagesAskedBy } from '../prefab/Repository.js';
+import type { Subject } from '../descriptor/Subject.js';
+import { viewIn } from '../prefab/Extended.js';
+import { keyOf, parsed } from '../wire/Dependency.js';
+import { isRepository, storagesAskedBy } from '../prefab/Repository.js';
 import { contractOf, isDeclaredOperation } from './DeclaredOperation.js';
 import type { AbstractCtor, Ctor } from '../Ctor.js';
 import type { FrondConfig } from '../descriptor/FrondConfig.js';
@@ -35,9 +37,11 @@ function subjectOf(d: Ctor | DeclaredSubject, base: string): AbstractCtor {
 }
 
 /** What a class asks for and what it extends; a repository asking for several storages says which are its own. */
-function subjectRead(d: Declared | DeclaredHandler | DeclaredSubject): { deps: string[]; extends?: Extended } {
-  const { deps = [], extends: extended } = typeof d === 'function' ? {} : d;
+function subjectRead(d: Declared | DeclaredHandler | DeclaredSubject): Pick<Subject, 'asks' | 'deps' | 'extends'> {
+  const { deps: written = [], extends: extended } = typeof d === 'function' ? {} : d;
   const ctor = ctorOf(d as Declared);
+  const asks = written.map(parsed);
+  const deps = asks.map(keyOf);
   const asked = isRepository(ctor) && !extended ? storagesAskedBy(deps) : [];
   if (asked.length > 1) {
     throw new Error(
@@ -46,7 +50,7 @@ function subjectRead(d: Declared | DeclaredHandler | DeclaredSubject): { deps: s
     );
   }
 
-  return { deps: anchoredDeps(deps, extended?.slice(1) ?? []), ...(extended ? { extends: extended } : {}) };
+  return { asks, deps, ...(extended ? { extends: extended } : {}) };
 }
 
 function answeredView(h: Ctor | DeclaredHandler): { outputOverride?: SchemaView } {

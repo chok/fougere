@@ -1,44 +1,33 @@
 import type ts from '@typescript/typescript6';
-import { subjectKeyOf, type Extended } from '@fougere/core/descriptor';
-import { isClass } from './heritage.js';
+import { keyOf, type Dependency } from '@fougere/core/descriptor';
+import type { SchemaView } from '@fougere/schema';
 import { checkedSourceOf, findDefaultClass, getTS, loadTS, projectOf } from './TypeProgram.js';
-import { TypeReader } from './TypeReader.js';
+import { isSchema, TypeReader } from './TypeReader.js';
 import { valueNamed } from './valueNamed.js';
 
-/** What a constructor asks for. */
-interface Asking {
-  /** The container keys, each the type as it is written. */
-  deps: string[];
-  /** The classes those types name between their brackets, `PostCard` of `Repository<PostCard>`. */
-  named: Extended[number][];
-}
-
 /** What the constructor of a file's class asks for — the one it inherits when it writes none. */
-export async function depsOf(filePath: string): Promise<Asking> {
+export async function asksOf(filePath: string): Promise<Dependency[]> {
   const typescript = await loadTS();
   const { source, checker } = checkedSourceOf(filePath);
   const { program } = projectOf(filePath);
   const reader = new TypeReader(program, checker);
   const cls = findDefaultClass(source);
-  if (!cls) return { deps: [], named: [] };
+  if (!cls) return [];
 
   const own = cls.members.find(typescript.isConstructorDeclaration);
   const asked = own
     ? own.parameters.map((param) => ({ name: param.name.getText(), node: param.type }))
     : inherited(cls, checker, reader);
 
-  const symbols = new Set<ts.Symbol>();
-  const deps = asked.map(({ name, node }) => {
-    const key = node && keyOf(node, reader, symbols);
-    if (!key) {
+  return Promise.all(asked.map(async ({ name, node }) => {
+    const dependency = node && await dependencyOf(node, reader);
+    if (!dependency) {
       throw new Error(`${filePath}: TypeScript cannot follow the import of '${name}: ${node?.getSourceFile() ? node.getText() : 'unknown'}'. `
         + 'Add `"extends": "@fougere/core/tsconfig"` to the project\'s tsconfig.json.');
     }
 
-    return key;
-  });
-
-  return { deps, named: (await Promise.all([...symbols].map(valueNamed))).filter(isClass) };
+    return dependency;
+  }));
 }
 
 interface Asked {
@@ -72,36 +61,38 @@ function isDefault(node: ts.TypeNode): boolean {
     || (typescript.isTypeReferenceNode(node) && typescript.isIdentifier(node.typeName) && node.typeName.text === 'Record');
 }
 
-/** The key a type is in the container, its arguments named; nothing when the checker resolves no such name. */
-function keyOf(node: ts.TypeNode, reader: TypeReader, named: Set<ts.Symbol>): string | undefined {
+/** A type with its arguments, an entity among them as its class; nothing when the checker resolves no such name. */
+async function dependencyOf(node: ts.TypeNode, reader: TypeReader): Promise<Dependency | undefined> {
   const typescript = getTS();
-  if (typescript.isParenthesizedTypeNode(node)) return keyOf(node.type, reader, named);
+  if (typescript.isParenthesizedTypeNode(node)) return dependencyOf(node.type, reader);
   if (typescript.isUnionTypeNode(node)) {
     const present = node.types.filter((one) => one.kind !== typescript.SyntaxKind.UndefinedKeyword);
 
-    return present.length === 1 ? keyOf(present[0]!, reader, named) : undefined;
+    return present.length === 1 ? dependencyOf(present[0]!, reader) : undefined;
   }
   if (typescript.isTupleTypeNode(node)) {
-    const members = node.elements.map((member) => keyOf(typescript.isNamedTupleMember(member) ? member.type : member, reader, named));
+    const members = await Promise.all(node.elements.map((member) => dependencyOf(typescript.isNamedTupleMember(member) ? member.type : member, reader)));
 
-    return members.every((member) => member !== undefined) ? `[${members.join(', ')}]` : undefined;
+    return members.every((member) => member !== undefined) ? `[${members.map(keyOf).join(', ')}]` : undefined;
   }
   if (!typescript.isTypeReferenceNode(node)) return node.getSourceFile() ? node.getText() : undefined;
 
   const symbol = reader.symbolOf(node.typeName);
   const declared = symbol?.declarations?.[0];
   if (!symbol || !declared) return undefined;
-  const alias = typescript.isTypeAliasDeclaration(declared) && !declared.typeParameters?.length ? keyOf(declared.type, reader, named) : undefined;
+  const alias = typescript.isTypeAliasDeclaration(declared) && !declared.typeParameters?.length ? await dependencyOf(declared.type, reader) : undefined;
   if (alias) return alias;
 
   const name = symbol.name === 'default' ? (declared as { name?: ts.Identifier }).name?.text ?? node.typeName.getText() : symbol.name;
-  const stated = (node.typeArguments ?? []).filter((argument) => !isDefault(argument));
-  const subjects = stated.map((argument) => keyOf(argument, reader, named));
-  for (const argument of stated.filter(typescript.isTypeReferenceNode)) {
-    const subject = reader.symbolOf(argument.typeName);
-    if (subject && subject.flags & typescript.SymbolFlags.Class) named.add(subject);
-  }
-  if (subjects.some((subject) => subject === undefined)) return undefined;
+  const args = await Promise.all((node.typeArguments ?? []).filter((one) => !isDefault(one)).map((one) => argumentOf(one, reader)));
+  if (args.some((one) => one === undefined)) return undefined;
 
-  return subjects.length > 0 ? subjectKeyOf(name, ...subjects as string[]) : name;
+  return args.length > 0 ? [name, ...args as (SchemaView | Dependency)[]] : name;
+}
+
+async function argumentOf(node: ts.TypeNode, reader: TypeReader): Promise<SchemaView | Dependency | undefined> {
+  const symbol = getTS().isTypeReferenceNode(node) ? reader.symbolOf(node.typeName) : undefined;
+  const value = symbol && symbol.flags & getTS().SymbolFlags.Class ? await valueNamed(symbol) : undefined;
+
+  return isSchema(value) ? value : dependencyOf(node, reader);
 }

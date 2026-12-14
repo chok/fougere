@@ -53,6 +53,8 @@ describe('a handler that asks for Repository<PostCard> and extends nothing', () 
     await run({ address: 'post', op: 'create' }, { ...Invocation.empty, input: { title: 'A post' } });
     const { items } = await run({ address: 'card', op: 'list' }, Invocation.empty) as { items: object[] };
 
-    expect(items).toEqual([{ id: expect.any(String), title: 'A post' }]);
+    const card = { id: expect.any(String), title: 'A post' };
+    expect(items).toEqual([card]);
+    expect(await run({ address: 'card', op: 'findLatest' }, Invocation.empty)).toEqual(card);
   }, 30_000);
 });

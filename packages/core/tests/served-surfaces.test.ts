@@ -22,6 +22,7 @@ function handlerFor(address: string, surface?: string): HandlerEntry {
       params: [],
       returns: { raw: 'Post[]', typeName: 'Post', isArray: true },
     }]]) as HandlerEntry['operations'],
+    asks: [],
     deps: [],
     filePath: `/app/fronds/blog/handlers/${surface ? `${surface}/` : ''}PostHandler.ts`,
     exposed: true,

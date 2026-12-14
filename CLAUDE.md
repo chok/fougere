@@ -374,7 +374,15 @@ several storages, and refuses without it. `Storage<E>` is reached only by a clas
 which a `Mirror<BookCard>` is too: a repository that fills itself (`prefab/Mirror.ts`). The type
 a constructor asks for is the key, as written: `RankedStorage<Card>` is not `Storage<Card>`, and refuses
 unless something answers it — a class `RankedStorage<T>` of `services/` does, built once per type asked for
-(`withGenericProviders`, `boot/genericProviders.ts`; pinned by `core/tests/generic-provider.test.ts`). A handler, a presenter, a collector
+(`withGenericProviders`, `boot/genericProviders.ts`; pinned by `core/tests/generic-provider.test.ts`). What a
+constructor asks for is a `Dependency` (`wire/Dependency.ts`): the type by name, then its arguments, an entity
+as its CLASS and anything else by name — `['Repository', PostCard]`, `['Facade', 'PostHandler']`, `'Clock'` — so core
+knows `PostCard` is cut from `Post` at whatever depth it is asked. The type's name is a text because a bundler
+mangles a class's; a handler is named because it may answer in another process. `keyOf` spells the container key,
+which is all the boot's checks read (`Subject.deps`). A link in front of `Facade<PostHandler>` stands around the calls its
+frond MAKES to that handler, where one in front of `Dispatcher<PostHandler>` stands around every call the handler
+ANSWERS; the facade is found at the call, since a link installs before it (`facadeLater`, `boot/providers.ts`;
+pinned by `core/tests/facade-link.test.ts`). A handler, a presenter, a collector
 and a plain service are pointed at `<E>Repository`, and the aggregate check runs BEFORE the
 allowance, so an entity an aggregate owns refuses even the built-on case, naming the owner.
 The host is outside the rule: `app.storageFor()` and the `storageFactory` it hands in name
@@ -1088,7 +1096,7 @@ for its repository and writes the ones it serves (`site/fronds/blog/handlers/Pos
 answering a VIEW (`Page<PostCard>`, a derivation not anchored) closes its output — the façade projects
 onto it, a computed field included (`isView`, `EffectiveOperationModel.ts`); `Crud<PostPublic>` asks
 for `Repository<PostPublic>`, which is the rows of `Post` read through the view
-(`anchoredDeps`, `viewIn`, off `extends: [Crud, PostPublic]`). A list a storage answered is marked in
+(`keyOf`, off `['Repository', PostPublic]`, and `viewIn`, off `extends: [Crud, PostPublic]`). A list a storage answered is marked in
 its type (`ListResult`, an optional brand) and the façade crosses it as a page, so `Answer` reads it as
 one (`wire/Answer.ts`). A `fronds.ts` written by hand states such a handler with `crud(PostHandler,
 Post)` (`core/src/frond/crud.ts`).
@@ -1169,7 +1177,7 @@ request to the method named after its op (`adapter/rest/src/door.ts`) — a meth
 boot (`door-link-unknown-op`). Two are ordered by `ports: { Rest: [...] }`. A key with a subject is spelled
 as the type, `Rest<PostHandler>`: no class name holds a `<`, so none can take it, and the scan reads it the
 same on every side — a constructor asking for it, a class extending or implementing it
-(`parseImplements`, `extendedBy`, `depsOf`, in `compiler/src/scan/`). A bare key core answers (`Dispatcher`, `Rest`)
+(`parseImplements`, `extendedBy`, `asksOf`, in `compiler/src/scan/`). A bare key core answers (`Dispatcher`, `Rest`)
 refuses a class of the frond named after it (`port-key-taken`). It runs when a door answers for ONE
 address (`Door.address`, a REST route), so not for a GraphQL document. At a door a refusal IS an answer:
 what a link throws leaves it as the door's answer (`answeringAtDoor`), so a link outside it still

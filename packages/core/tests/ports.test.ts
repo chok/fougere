@@ -18,6 +18,7 @@ import { memory } from './memory.js';
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer, type Container } from '@fougere/container';
 import { BootRefusal, createApp, createLocalRunner, type FrondDescriptor } from '../src/index.js';
+import { frond } from '../src/frond/FrondDeclaration.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
 
@@ -258,3 +259,15 @@ describe('a logger link that implements the logger', () => {
   });
 });
 
+describe('a link in front of what nothing answers', () => {
+  class Loud { constructor(readonly inner: unknown) {} }
+  const behind = (port: string) => createApp({
+    createContainer,
+    fronds: [frond('blog', { providers: [{ ctor: Loud, deps: [port], implements: [port] }] })],
+  });
+
+  it('refuses the boot naming it, a facade or any other port', async () => {
+    await expect(behind('Facade<GhostHandler>')).rejects.toThrow(/link-unreached[\s\S]*no frond this process loads serves GhostHandler/);
+    await expect(behind('Payment')).rejects.toThrow(/link-unreached[\s\S]*nothing in the frond 'blog' answers Payment/);
+  });
+});

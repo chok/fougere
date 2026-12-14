@@ -1,4 +1,5 @@
 import { FieldSet, type SchemaView } from '@fougere/schema';
+import { anchorOf } from '../wire/anchorOf.js';
 import type { Marker } from '../wire/Marker.js';
 
 export const create: Marker = { request: (entity) => ({ body: entity! }) };
@@ -22,7 +23,3 @@ export const listOptions: Marker = { request: () => ({ listOptions: true }) };
 export const invocationContext: Marker = { value: (context) => context };
 
 export const page: Marker = { answer: (row) => ({ schema: row, cardinality: 'page' }) };
-
-function anchorOf(entity: SchemaView): SchemaView {
-  return entity.derivation && !entity.anchored ? entity.derivation.anchor as SchemaView : entity;
-}

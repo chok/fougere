@@ -10,9 +10,16 @@ export function subjectKeyOf(port: string, ...subjects: readonly string[]): stri
 
 /** The subjects behind a key of that port — `['CanBook', 'Verdict']` — or `undefined` when it is not one. */
 export function subjectsOf(key: string, port: string): string[] | undefined {
-  if (!key.startsWith(`${port}<`) || !key.endsWith('>')) return undefined;
+  const [type, ...subjects] = partsOf(key) ?? [];
 
-  return topLevel(key.slice(port.length + 1, -1));
+  return type === port ? subjects : undefined;
+}
+
+/** The port of a key and its subjects — `['Emit', 'CanBook', 'Verdict']` — or `undefined` when it has none. */
+export function partsOf(key: string): [string, ...string[]] | undefined {
+  const [, port, inside] = /^([\w$]+)<(.*)>$/s.exec(key) ?? [];
+
+  return port === undefined ? undefined : [port, ...topLevel(inside!)];
 }
 
 function topLevel(inside: string): string[] {

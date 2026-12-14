@@ -145,11 +145,15 @@
         "collectors": [],
         "container": {
           "CardHandler": [
-            "Repository<Post>"
+            "Repository<Post>",
+            "Latest<PostCard>"
           ],
           "Dispatcher": [],
           "Dispatcher<CardHandler>": [],
           "Dispatcher<PostHandler>": [],
+          "Latest<PostCard>": [
+            "Repository<Post>"
+          ],
           "Logger": [],
           "PostHandler": [
             "Repository<Post>"
@@ -170,10 +174,12 @@
             "address": "card",
             "class": "CardHandler",
             "deps": [
-              "Repository<Post>"
+              "Repository<Post>",
+              "Latest<PostCard>"
             ],
             "exposed": true,
             "operations": [
+              "findLatest",
               "list"
             ]
           },
@@ -199,7 +205,15 @@
           }
         ],
         "presenters": [],
-        "providers": [],
+        "providers": [
+          {
+            "class": "Latest",
+            "deps": [
+              "Repository<Post>"
+            ],
+            "name": "Latest<PostCard>"
+          }
+        ],
         "seeds": []
       }
     },
@@ -260,6 +274,48 @@
                 {
                   "name": "card",
                   "ops": [
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findLatest",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "findLatest",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Post",
+                          "nameOf": {
+                            "id": "id",
+                            "status": null,
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
                     {
                       "cardinality": "page",
                       "kind": "query",
@@ -742,6 +798,39 @@
           "x-fougere-card": "2.0"
         },
         "operations": {
+          "blog/default/Card.findLatest": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "CardHandler.findLatest",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "blog/default/Card.list": {
             "cardinality": "page",
             "collectors": [],
@@ -1156,6 +1245,48 @@
                 {
                   "name": "card",
                   "ops": [
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findLatest",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "title": "findLatest",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Post",
+                          "nameOf": {
+                            "id": "id",
+                            "status": null,
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
                     {
                       "cardinality": "page",
                       "kind": "query",
@@ -1638,6 +1769,12 @@
           "x-fougere-card": "2.0"
         },
         "routes": [
+          {
+            "cardinality": "maybe",
+            "creates": false,
+            "operation": "card.findLatest",
+            "route": "GET /api/blog/cards/find-latest"
+          },
           {
             "cardinality": "page",
             "creates": false,

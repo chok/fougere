@@ -1,7 +1,7 @@
 {
   "(app)": {
     "refused": {
-      "message": "'Line<NoteHandler>' is not registered"
+      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [link-unreached] NoteGate\n    NoteGate stands in front of Line<NoteHandler>, and nothing in the frond 'desk' answers Line<NoteHandler>.\n    fronds/desk/services/NoteGate.ts"
     }
   }
 }

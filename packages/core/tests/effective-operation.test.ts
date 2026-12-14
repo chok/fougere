@@ -139,6 +139,7 @@ describe('deterministic operation resolution', () => {
       ['computeReport', contractOf('computeReport', { params: {} })],
       ['findAndArchive', contractOf('findAndArchive', { params: {} })],
     ]),
+    asks: [],
     deps: [],
     filePath: '/app/fronds/blog/handlers/PostHandler.ts',
     exposed: true,

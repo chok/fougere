@@ -1,13 +1,13 @@
 /** The scan, written as the STATEMENT an author would have written. */
 import { type ScanResult } from '@fougere/core';
 import { lowerFirst, type SchemaView, type TypeNode } from '@fougere/schema';
-import { nameOf, refusalOf, type Extended, type FrondDescriptor, type PresenterEntry } from '@fougere/core/descriptor';
+import { nameOf, refusalOf, type Dependency, type Extended, type FrondDescriptor, type PresenterEntry } from '@fougere/core/descriptor';
 import { frondConfigFileIn } from '@fougere/core/node';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
 import { type Aliases } from './Aliases.js';
-import { operationsOf, paramsText, schemaRef, type Live } from './Live.js';
+import { lit, namedRef, operationsOf, paramsText, schemaRef, type Live } from './Live.js';
 import { originOf } from './valueNamed.js';
 
 function specifierOf(filePath: string, frond: FrondDescriptor | undefined, outFile: string | undefined): string {
@@ -134,9 +134,17 @@ class Imports implements Aliases {
   }
 }
 
-function subject(alias: string, deps: string[], ...extra: string[]): string {
+/** `['Repository', _0]`: the type and its arguments, an entity among them imported. */
+function dependencyText(dependency: SchemaView | Dependency, filePath: string, imports: Aliases): string {
+  if (typeof dependency === 'string') return lit(dependency);
+  if (typeof dependency === 'function') return namedRef(dependency, filePath, imports);
+
+  return `[${(dependency as readonly (SchemaView | Dependency)[]).map((one) => dependencyText(one, filePath, imports)).join(', ')}]`;
+}
+
+function subject(alias: string, { asks, filePath }: { asks: readonly Dependency[]; filePath: string }, imports: Aliases, ...extra: string[]): string {
   const parts = [
-    ...(deps.length ? [`deps: ${JSON.stringify(deps)}`] : []),
+    ...(asks.length ? [`deps: [${asks.map((one) => dependencyText(one, filePath, imports)).join(', ')}]`] : []),
     ...extra.filter(Boolean),
   ];
 
@@ -172,19 +180,21 @@ function frondOf(frond: FrondDescriptor, imports: Imports): string {
   if (frond.handlers.length) {
     members.push(`handlers: ${list(frond.handlers.map((h) => subject(
       imports.default(h.filePath, frond, h.ctor as Live),
-      h.deps,
+      h,
+      imports,
       extendsOf(h, imports),
       h.surface ? `surface: ${JSON.stringify(h.surface)}` : '',
       h.operations.size ? `operations: ${operationsOf(h.operations, h.filePath, imports, '      ')}` : '',
     )))}`);
   }
   if (frond.presenters.length) {
-    members.push(`presenters: ${list(frond.presenters.map((p) => subject(imports.default(p.filePath, frond), p.deps, extendsOf(p, imports), fieldMetaOf(p, imports))))}`);
+    members.push(`presenters: ${list(frond.presenters.map((p) => subject(imports.default(p.filePath, frond), p, imports, extendsOf(p, imports), fieldMetaOf(p, imports))))}`);
   }
   if (frond.collectors.length) {
     members.push(`collectors: ${list(frond.collectors.map((c) => subject(
       imports.default(c.filePath, frond),
-      c.deps,
+      c,
+      imports,
       extendsOf(c, imports),
       c.errors ? `errors: ${JSON.stringify(c.errors)}` : '',
     )))}`);
@@ -192,7 +202,8 @@ function frondOf(frond: FrondDescriptor, imports: Imports): string {
   if (frond.providers.length) {
     members.push(`providers: ${list(frond.providers.map((p) => subject(
       imports.default(p.filePath, frond, p.ctor as Live),
-      p.deps,
+      p,
+      imports,
       extendsOf(p, imports),
       `name: ${JSON.stringify(nameOf(p))}`,
       p.abstract ? 'abstract: true' : '',

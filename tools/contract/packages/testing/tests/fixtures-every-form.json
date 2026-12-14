@@ -145,6 +145,15 @@
       },
       {
         "answers": [
+          "CountedBooks",
+          "the Facade<BookHandler> the frond had"
+        ],
+        "by": "type",
+        "frond": "desk",
+        "point": "Facade<BookHandler>"
+      },
+      {
+        "answers": [
           "BookRepository"
         ],
         "by": "type",
@@ -245,8 +254,15 @@
       "desk": {
         "collectors": [],
         "container": {
+          "CountedBooks": [
+            "held:Facade<BookHandler>"
+          ],
           "Dispatcher": [],
           "Dispatcher<TicketHandler>": [],
+          "Facade<BookHandler>": [
+            "held:Facade<BookHandler>"
+          ],
+          "held:Facade<BookHandler>": [],
           "Logger": [],
           "Recent<Ticket>": [
             "Repository<Ticket>"
@@ -288,6 +304,16 @@
         ],
         "presenters": [],
         "providers": [
+          {
+            "class": "CountedBooks",
+            "deps": [
+              "Facade<BookHandler>"
+            ],
+            "implements": [
+              "Facade<BookHandler>"
+            ],
+            "name": "CountedBooks"
+          },
           {
             "class": "CountedStorage",
             "deps": [

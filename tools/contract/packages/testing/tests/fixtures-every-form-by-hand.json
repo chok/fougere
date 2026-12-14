@@ -201,14 +201,14 @@
             "Storage<Note>"
           ],
           "Present<Note>": [],
-          "Recent<Note>": [
+          "Recent<NoteCard>": [
             "Repository<Note>"
           ],
           "Recent<User>": [
             "Repository<User>"
           ],
           "RecentHandler": [
-            "Recent<Note>",
+            "Recent<NoteCard>",
             "Recent<User>"
           ],
           "Repository<Note>": [
@@ -287,7 +287,7 @@
             "address": "recent",
             "class": "RecentHandler",
             "deps": [
-              "Recent<Note>",
+              "Recent<NoteCard>",
               "Recent<User>"
             ],
             "exposed": true,
@@ -354,7 +354,7 @@
             "deps": [
               "Repository<Note>"
             ],
-            "name": "Recent<Note>"
+            "name": "Recent<NoteCard>"
           },
           {
             "class": "Recent",

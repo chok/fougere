@@ -79,6 +79,7 @@ export { createLocalRunner, createPeerRunner, createAppRunner } from './boot/run
 export { frond } from './frond/FrondDeclaration.js';
 export { crud } from './frond/crud.js';
 export type { Declared } from './frond/Declared.js';
+export type { Dependency } from './wire/Dependency.js';
 export type { DeclaredSubject } from './frond/DeclaredSubject.js';
 export type { FrondDeclaration } from './frond/FrondDeclaration.js';
 export { identityCardOf } from './boot/card.js';

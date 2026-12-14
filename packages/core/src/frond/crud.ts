@@ -1,11 +1,12 @@
 import { Create, Primary, Update, type Entity, type SchemaView } from '@fougere/schema';
 import type { OperationContract } from '../wire/OperationContract.js';
+import type { Dependency } from '../wire/Dependency.js';
 import { ListOptions } from '../storage/ListOptions.js';
 import { ListResult } from '../storage/ListResult.js';
 import { Crud } from '../prefab/Crud.js';
 import type { DeclaredOperation } from './DeclaredOperation.js';
 
-type Stated = { deps?: string[]; operations?: Record<string, OperationContract | DeclaredOperation>; surface?: string };
+type Stated = { deps?: readonly Dependency[]; operations?: Record<string, OperationContract | DeclaredOperation>; surface?: string };
 
 type Viewed = SchemaView & { name: string; partial(): SchemaView; derivation?: { anchor: { name: string } }; anchored?: boolean };
 
@@ -28,7 +29,7 @@ export function crud<C>(ctor: C, entity: Viewed, stated: Stated = {}) {
     ...(stated.surface ? { surface: stated.surface } : {}),
     ctor,
     extends: [Crud, entity as unknown as Entity] as const,
-    deps: [`Repository<${entity.name}>`, ...(stated.deps ?? [])],
+    deps: [['Repository', entity], ...(stated.deps ?? [])] as readonly Dependency[],
     operations: { ...served, ...stated.operations } as Record<string, OperationContract | DeclaredOperation>,
   };
 }

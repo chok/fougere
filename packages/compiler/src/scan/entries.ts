@@ -1,11 +1,11 @@
-import { addressOf, anchoredDeps, subjectKeyOf, getPresenterFields, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type Extended, viewIn, viewsOf, isExtension, type ExtensionEntry } from '@fougere/core/descriptor';
+import { addressOf, keyOf, subjectKeyOf, type Dependency, getPresenterFields, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type Extended, viewIn, viewsOf, isExtension, type ExtensionEntry } from '@fougere/core/descriptor';
 import type { ErrorCode } from '@fougere/core';
 import { basename } from 'node:path';
 import { ANONYMOUS_SCHEMA_NAME, type SchemaView } from '@fougere/schema';
 import { lowerFirst } from '@fougere/schema';
 import { loadModule, loadOnce, record } from './run.js';
 import { loadClass, loadDefault, isEntityClass } from './project.js';
-import { depsOf } from './deps.js';
+import { asksOf } from './deps.js';
 import { readOperations } from './operations.js';
 import { readFields } from './fields.js';
 import { parseRefusals, parseDeclaredAnswers } from './handler-parser.js';
@@ -16,11 +16,12 @@ import { parseImplements } from './Implemented.js';
 export async function toProvider(filePath: string): Promise<ProviderEntry> {
   const ctor = await loadClass(filePath);
   const name = ctor.name;
-  const { deps, ...built } = await askedBy(filePath);
+  const built = await askedBy(filePath);
+  const { deps } = built;
 
   const stated = await parseImplements(filePath);
   const ports = [
-    ...stated.filter((one) => one.isClass).map((one) => one.name),
+    ...stated.filter((one) => one.isClass || one.partial).map((one) => one.name),
     ...(built.extends ? [subjectKeyOf(...built.extends.map((one) => one.name) as [string, ...string[]])] : []),
   ];
 
@@ -46,8 +47,7 @@ export async function toProvider(filePath: string): Promise<ProviderEntry> {
   return {
     name,
     ctor,
-    deps,
-    ...built.extends ? { extends: built.extends } : {},
+    ...built,
     filePath,
     ...(await parseAbstract(filePath) ? { abstract: true as const } : {}),
     ...(generics.length > 0 ? { generics } : {}),
@@ -177,6 +177,7 @@ async function errorsOf(filePath: string, className: string): Promise<Pick<Colle
 }
 
 interface Asked {
+  asks: Dependency[];
   deps: string[];
   extends?: Extended;
 }
@@ -184,9 +185,9 @@ interface Asked {
 /** What the class of a file asks for, and what it is built on. */
 async function askedBy(filePath: string, projectRoot?: string): Promise<Asked> {
   const extended = await extendedBy(filePath, projectRoot);
-  const { deps, named } = await depsOf(filePath);
+  const asks = await asksOf(filePath);
 
-  return { deps: anchoredDeps(deps, [...(extended?.slice(1) ?? []), ...named]), ...(extended ? { extends: extended } : {}) };
+  return { asks, deps: asks.map(keyOf), ...(extended ? { extends: extended } : {}) };
 }
 
 /** What a collector or a presenter is built on it for. */

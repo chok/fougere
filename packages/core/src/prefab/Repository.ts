@@ -6,9 +6,9 @@ import type { SelectOption } from '../storage/SelectOption.js';
 import type { Change } from '../storage/Change.js';
 import type { OutputOf } from './OutputOf.js';
 import type { ClientOf, QueriedEntities } from '../storage/FougereClient.js';
-import { storageKeyOf, type Storage } from '../storage/Storage.js';
-import type { AbstractCtor } from '../Ctor.js';
-import { anchorOf, type Extended } from './Extended.js';
+import { type Storage } from '../storage/Storage.js';
+import { anchorOf } from '../wire/anchorOf.js';
+import type { Extended } from './Extended.js';
 
 type Rows<A, B, C, D> = [Storage<A>, ...([B] extends [never] ? [] : [Storage<B>]), ...([C] extends [never] ? [] : [Storage<C>]), ...([D] extends [never] ? [] : [Storage<D>])];
 
@@ -76,14 +76,6 @@ export function entitiesKeptBy(entry: { ctor: unknown; deps: readonly string[]; 
   if (!isRepository(entry.ctor)) return [];
 
   return entry.extends?.slice(1).map((entity) => anchorOf(entity).name) ?? storagesAskedBy(entry.deps);
-}
-
-/** What a class asks for, the rows of a view being those of its entity: `Repository<PostCard>` asks for `Repository<Post>`. */
-export function anchoredDeps(deps: readonly string[], named: readonly AbstractCtor[]): string[] {
-  const views = named.filter((one) => anchorOf(one) !== one);
-  const anchored = new Map(views.flatMap((view) => [repositoryKeyOf, storageKeyOf].map((keyOf) => [keyOf(view.name), keyOf(anchorOf(view).name)] as const)));
-
-  return deps.map((dep) => anchored.get(dep) ?? dep);
 }
 
 /** The entity whose rows a key names, `Repository<Post>`; nothing for an aggregate or any other key. */

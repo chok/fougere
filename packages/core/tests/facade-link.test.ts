@@ -82,4 +82,30 @@ describe('a link in front of a facade the frond calls', () => {
     expect(await createAppRunner(near)({ address: 'cart', op: 'checkout' }, Invocation.empty)).toEqual({ cents: 42 });
     expect(trail).toEqual(['retried', 'charged']);
   });
+
+  it.each([['before the handler it names', false], ['after it', true]])('stands around it in the handler\'s own frond, installed %s, and lets through what it does not write', async (_when, reversed) => {
+    class StockHandler {
+      async count() { return 2; }
+      async label() { return 'stock'; }
+    }
+    class DoublingStock {
+      #factor = 2;
+      constructor(private inner: { count(): Promise<number> }) {}
+      async count() { return (await this.inner.count()) * this.#factor; }
+    }
+    class ShelfHandler {
+      constructor(private stock: { count(): Promise<number>; label(): Promise<string> }) {}
+      async readBoth() { return [await this.stock.label(), await this.stock.count()].join(' '); }
+    }
+    const stock = { ctor: StockHandler, operations: { count: { params: {}, output: 'number' as const }, label: { params: {}, output: 'string' as const } } };
+    const shelf = { ctor: ShelfHandler, deps: [['Facade', 'StockHandler'] as const], operations: { readBoth: { params: {}, output: 'string' as const } } };
+    await using app = await createApp({ createContainer, fronds: [frond('shop', {
+      handlers: reversed ? [shelf, stock] : [stock, shelf],
+      providers: [{ ctor: DoublingStock, deps: [['Facade', 'StockHandler']], implements: ['Facade<StockHandler>'] }],
+    })] });
+    const run = createLocalRunner(app);
+
+    expect(await run({ address: 'shelf', op: 'readBoth' }, Invocation.empty)).toBe('stock 4');
+    expect(await run({ address: 'stock', op: 'count' }, Invocation.empty)).toBe(2);
+  });
 });

@@ -1,3 +1,4 @@
+import { isFacadeKey } from '../wire/Facade.js';
 import { answeringAtDoor, doorStepOf } from './doors.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import { type ProviderEntry } from '../descriptor/ProviderEntry.js';
@@ -72,6 +73,7 @@ export function linkOf(link: ProviderEntry, port: string): ProviderEntry['ctor']
   const Forwarding = class extends Link {
     constructor(...args: unknown[]) {
       super(...args);
+      if (forwards && isFacadeKey(port)) return forwardingAll(this, args[at] as Operations);
       if (forwards) forward(this, args[at]);
       if (atDoor) answeringAtDoor(this, atDoor);
     }
@@ -79,6 +81,19 @@ export function linkOf(link: ProviderEntry, port: string): ProviderEntry['ctor']
   Object.defineProperty(Forwarding, 'name', { value: Link.name });
 
   return Forwarding as unknown as ProviderEntry['ctor'];
+}
+
+type Operations = Record<PropertyKey, unknown>;
+
+/** A facade lists its operations only once it answers, so what the link leaves out is looked up at the call. */
+function forwardingAll(link: object, inner: Operations): object {
+  return new Proxy(link, {
+    get: (own, name) => {
+      const written = (own as Operations)[name];
+
+      return typeof written === 'function' ? written.bind(own) as unknown : written ?? inner[name];
+    },
+  });
 }
 
 function forward(link: object, inner: unknown): void {

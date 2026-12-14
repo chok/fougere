@@ -2,7 +2,8 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { depsOf } from '../src/scan/deps.js';
+import { keyOf } from '@fougere/core/descriptor';
+import { asksOf } from '../src/scan/deps.js';
 
 describe('a constructor asking through an alias', () => {
   const dir = mkdtempSync(join(import.meta.dirname, 'tmp-alias-'));
@@ -19,6 +20,6 @@ describe('a constructor asking through an alias', () => {
       }
     `);
 
-    await expect(depsOf(file)).resolves.toMatchObject({ deps: ['Emit<Line>', 'Repository<Line>'] });
+    expect((await asksOf(file)).map(keyOf)).toEqual(['Emit<Line>', 'Repository<Line>']);
   });
 });

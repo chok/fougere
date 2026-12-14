@@ -9,7 +9,7 @@ import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import { type SchemaView } from '@fougere/schema';
 import type { Logger } from '../builtin/Logger.js';
 import { ownLoggers } from '../builtin/OwnLoggers.js';
-import { basesOf, realizationsOf } from '../descriptor/bases.js';
+import { basesOf } from '../descriptor/bases.js';
 import type { Dispatcher } from '../dispatch/Dispatcher.js';
 import type { RouteRegistry } from '../dispatch/RouteRegistry.js';
 import type { Emissions } from '../module/fact/Emissions.js';
@@ -103,7 +103,7 @@ export async function installFrond(frond: FrondDescriptor, assembly: Assembly): 
   const ports = { ...options.ports, ...frond.ports };
   registerCollectors(frond, scope, ownLogger, frondLog);
   registerPresenters(frond, scope, ownLogger, frondLog);
-  const declared = registerProviders(frond, scope, ports, assembly.boundPorts, assembly.refused, ownLogger, frondLog, assembly.plugged, realizationsOf(frond));
+  const declared = registerProviders(frond, scope, ports, assembly, ownLogger, frondLog);
   const hostPorts = inheritedHostPorts(frond, assembly.hostPortsOf, declared);
   assembly.hostPortsOf.set(frond.name, hostPorts);
   registerStorages(frond, assembly, scope, owners, frondLog);
