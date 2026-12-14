@@ -13,6 +13,7 @@ import { Neighbours, type Answers } from './Neighbours.js';
 import { Apart } from './Apart.js';
 import { faulty } from '../fault/Fault.js';
 import { Crossings } from '../fault/Crossings.js';
+import { Calls } from './Calls.js';
 import type { Answered, Operation } from './Operation.js';
 
 declare module 'vitest' {
@@ -28,6 +29,11 @@ export interface TestApp extends App {
   stub<T>(port: abstract new (...args: never[]) => T): Stub<T>;
   /** What was announced under a fact's name, in order. */
   announced(fact: { name: string } | string): unknown[];
+  /**
+   * What an operation this process ran called, in order, wherever the one called answers.
+   * Ex: `expect(app.called('comment.list')).toEqual(['post.find'])`.
+   */
+  called(operation: Operation): string[];
   /**
    * Call an operation by its name, through the facade a caller meets, wherever the topology places it.
    * Ex: `app.call('post.find', { params: { id } })`.
@@ -56,6 +62,7 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   const split = only === undefined && (options.split ?? provided('fougereSplit') ?? false);
   const mounted = options.platform ?? provided('fougerePlatform') ?? false;
   const crossings = new Crossings(root);
+  const calls = new Calls();
   const outgoing = (url: string) => faulty(crossings.noting(createHttpTransport(url)), options.faults ?? {});
   const processes = split ? Object.entries(config.processes ?? {}) : [];
   const urls = await Promise.all(processes.map(async () => `http://127.0.0.1:${await Apart.freePort()}`));
@@ -111,6 +118,8 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   });
 
   const doubles = installStubs(app, ports);
+  calls.know(app);
+  app.observe(calls.observer);
 
   const run = createAppRunner(app);
 
@@ -120,6 +129,9 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
       if (dot <= 0) throw new Error(`[call] '${operation}' names no operation: write it 'address.op', as in 'post.create'.`);
 
       return run({ address: operation.slice(0, dot), op: operation.slice(dot + 1) }, Invocation.from(sent)) as Promise<Answered<Name>>;
+    },
+    called(operation: Operation): string[] {
+      return calls.of(operation);
     },
     announced(fact: { name: string } | string): unknown[] {
       const wanted = lowerFirst(typeof fact === 'string' ? fact : fact.name);
