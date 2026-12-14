@@ -48,6 +48,14 @@ describe('the walk', () => {
     expect(operations.find((op) => op.name === 'pay')!.errors).toEqual(['FORBIDDEN', 'UNPROCESSABLE_ENTITY']);
   }, 30_000);
 
+  /** A refusal of the frond it calls reaches its own caller, so it is promised there too. */
+  it('crosses the facade of another frond', async () => {
+    const { fronds } = await scanProject(join(import.meta.dirname, 'fixtures-refusals'));
+    const { operations } = resolveEffectiveOperations(fronds, { diagnostics: [] });
+
+    expect(operations.find((op) => op.name === 'add')!.errors).toEqual(['NOT_FOUND']);
+  }, 30_000);
+
   it('says nothing of an operation that reaches no refusal', async () => {
     expect((await walked()).get('OrderHandler.quote')).toBeUndefined();
   }, 30_000);

@@ -1,4 +1,5 @@
-import { FougereError, ErrorCode } from '@fougere/core';
+import { FougereError, ErrorCode, type Facade } from '@fougere/core';
+import type ProductHandler from '../../catalog/handlers/ProductHandler.js';
 import { requireStock } from '../rules/stock.js';
 import Payment from '../services/Payment.js';
 
@@ -16,7 +17,7 @@ function requireOpen(closed: boolean, operation: string): void {
 }
 
 export default class OrderHandler {
-  constructor(private payment: Payment) {}
+  constructor(private payment: Payment, private products: Facade<ProductHandler>) {}
 
   /** Through a port: what refuses is each realization behind it, the link's own guard included. */
   async pay(cents: number): Promise<string> {
@@ -27,6 +28,11 @@ export default class OrderHandler {
   async ship(): Promise<void> {
     requireOpen(false, 'ship');
     throw new FougereError({ code: ErrorCode.CONFLICT, message: 'already shipped' });
+  }
+
+  /** Through another frond's facade: what it refuses reaches this op's caller. */
+  async add(productId: string): Promise<void> {
+    await this.products.find(productId);
   }
 
   /** Reaches nothing that refuses — an op with no refusal of its own is the ordinary case. */

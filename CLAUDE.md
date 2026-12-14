@@ -564,7 +564,11 @@ finds four, because the three that matter live in module functions beside it. It
 there are a handful of refusal sites and many ops, and an address resolved through a port lands
 on the union of what its realizations refuse — OVER-approximating, the honest direction for a
 contract, where a code that cannot happen costs a dead branch and a code that can costs a
-surprise. It stops at the frond: what another frond refuses is published by ITS card.
+surprise. It crosses a `Facade<X>` into the frond it reaches, since what that frond refuses reaches
+this op's caller; it stops only where the program holds no code — a frond synced from another
+repository publishes its refusals on ITS card. A `catch` that absorbs a code is not read, which is
+the same over-approximation. Pinned by `compiler/tests/refusals.test.ts` (`crosses the facade of
+another frond`).
 
 The FRAMEWORK's half does not travel (`wire/refusals.ts`, `refusalsOf`). `VALIDATION_FAILED`
 follows from `input`, `SERVICE_UNAVAILABLE` from being dispatched at all, `BAD_REQUEST` from
@@ -1105,7 +1109,11 @@ Post)` (`core/src/frond/crud.ts`).
 closed set read against the four axes (`Cases`, in `@fougere/schema` because deriving them
 reads the axes and nothing else), the DOUBLES from a port's prototype (`stubOf`), and the
 LEVEL from where the file sits. `checkDoors` compares REST against GraphQL; `driftOf`
-compares two `rpc.discover` cards through `Card.diff`.
+compares two `rpc.discover` cards through `Card.diff`. What an op CALLS is judged by watching,
+never published: `app.called('comment.list')` is read off the `received` dispatches and the
+`operation` slot they are made inside, the dual of `app.announced(fact)`, and a call to a frond
+answered elsewhere is a dispatch here too. The card keeps no such list, for the reason it keeps
+no `reach`. Pinned by `testing/tests/called.test.ts`.
 
 **A frond names where its op answers, on every surface** — `operations: { 'post.list': { graphql:
 'posts', rest: { path: '/articles' } } }` in `frond.config.ts`, keyed the way an op is named
