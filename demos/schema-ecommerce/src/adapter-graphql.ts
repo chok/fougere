@@ -67,8 +67,8 @@ const OrderType = registerType(builder, {
 
 // ─── Inputs ────────────────────────────────────────
 
-const CreateProductInput = registerInput(builder, { name: 'CreateProductInput', schema: CreateProduct });
-const UpdateProductInput = registerInput(builder, { name: 'UpdateProductInput', schema: UpdateProduct });
+const CreateProductInput = registerInput(builder, { name: 'CreateProductInput', owner: 'Product', schema: CreateProduct });
+const UpdateProductInput = registerInput(builder, { name: 'UpdateProductInput', owner: 'Product', schema: UpdateProduct });
 
 const CreateOrderLineInput = builder.inputType('CreateOrderLineInput', {
   fields: (f) => ({

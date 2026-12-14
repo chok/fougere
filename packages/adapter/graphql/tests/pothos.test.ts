@@ -190,7 +190,7 @@ describe("boundary 'closed' → type membership", () => {
     }) {}
 
     const AccountType = registerType(builder, { name: 'Account', entity: Account });
-    const AccountInput = registerInput(builder, { name: 'AccountInput', schema: Account });
+    const AccountInput = registerInput(builder, { name: 'AccountInput', owner: 'Account', schema: Account });
 
     builder.queryType({
       fields: (t) => ({ account: t.field({ type: AccountType, resolve: () => null }) }),
@@ -226,6 +226,7 @@ describe('registerInput', () => {
 
     const CreateProductInput = registerInput(builder, {
       name: 'CreateProductInput',
+      owner: 'Product',
       schema: CreateProduct,
     });
 
@@ -260,6 +261,7 @@ describe('registerInput', () => {
 
     const UpdateProductInput = registerInput(builder, {
       name: 'UpdateProductInput',
+      owner: 'Product',
       schema: UpdateProduct,
     });
 
@@ -464,7 +466,7 @@ describe('value list (list())', () => {
     const { list } = await import('@fougere/schema');
     class Tagged extends entity({ id: primary(), tags: list(text()) }) {}
     const builder = new SchemaBuilder({});
-    registerInput(builder, { name: 'CreateTaggedInput', schema: Tagged.pick('tags') });
+    registerInput(builder, { name: 'CreateTaggedInput', owner: 'Tagged', schema: Tagged.pick('tags') });
     builder.queryType({ fields: (t) => ({ ok: t.boolean({ resolve: () => true }) }) });
     const input = (builder.toSchema().getTypeMap()['CreateTaggedInput'] as any).getFields();
     expect(input['tags'].type.toString()).toBe('[String!]!');
@@ -476,7 +478,7 @@ describe('a custom op names its row', () => {
     class Post extends entity({ id: primary(), reason: text() }) {}
 
     const builder = new SchemaBuilder({});
-    const Input = registerInput(builder, { name: 'PublishPostInput', schema: Post });
+    const Input = registerInput(builder, { name: 'PublishPostInput', owner: 'Post', schema: Post });
     builder.queryType({ fields: (t) => ({ ok: t.boolean({ resolve: () => true }) }) });
     builder.mutationType({
       fields: (t) => ({

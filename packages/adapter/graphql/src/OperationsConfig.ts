@@ -10,11 +10,11 @@ import { registerInput, registerObjectType } from './registerTypes.js';
 import { claimRootField, rootFieldOf } from './rootFields.js';
 
 export interface OperationsConfig {
-  /** Entity name (PascalCase) — what a root field is named after: `listAuthor`. */
+  /** The handler address in PascalCase used to name root fields. */
   name: string;
   /**
-   * What the types it builds are named after, its frond first; defaults to `name`.
-   * Ex: `BlogAuthor`.
+   * The frond-qualified address used to name inputs and lists, defaulting to `name`.
+   * Ex: `ShopCatalog`.
    */
   typeName?: string;
   /** GraphQL entity type ref (from registerType). */
@@ -28,6 +28,8 @@ export interface OperationsConfig {
    * Ex: `catalog/ChapterHandler`.
    */
   origin?: string;
+  /** The GraphQL type that owns an input view's enums, if the view comes from an entity. */
+  inputOwner?: (view: SchemaView) => string | undefined;
   /** The GraphQL type for a schema an operation declares as its return. */
   viewType?: (view: SchemaView, opName: string) => any;
 }
@@ -69,7 +71,7 @@ function argumentsOf(
   operation: OperationMeta,
   builder: InstanceType<typeof SchemaBuilder>,
   operationName: string,
-  entityName: string,
+  config: OperationsConfig,
 ) {
   const bindings = operation.binding ?? [];
   const types = new Map(signature.params.map(({ name, type }) => [name, type]));
@@ -82,8 +84,10 @@ function argumentsOf(
   if (input && operation.input) {
     const isMutation = operationName === 'create' || operationName === 'update';
     const fields = isMutation ? Visibility.of(operation.input.getFields()).input : operation.input.getFields();
+    const inputBase = `${upperFirst(operationName)}${config.typeName ?? config.name}`;
     inputType = registerInput(builder, {
-      name: `${upperFirst(operationName)}${entityName}Input`,
+      name: `${inputBase}Input`,
+      owner: config.inputOwner?.(operation.input) ?? inputBase,
       schema: Schema.of({ fields, opts: { patch: operationName === 'update' } }),
     });
   }
@@ -174,7 +178,7 @@ function serializedAnswer(result: unknown): unknown {
 }
 
 
-/** Register all GraphQL operations for an entity from parsed handler signatures. */
+/** Register a handler's GraphQL operations from its signatures. */
 export function registerOperations(builder: InstanceType<typeof SchemaBuilder>, config: OperationsConfig): void {
   let listWrapperType: any;
   const listMeta = config.operations.get('list');
@@ -199,7 +203,7 @@ export function registerOperations(builder: InstanceType<typeof SchemaBuilder>, 
 
     const fieldName = rootFieldOf(opName, config.name, meta);
     claimRootField(builder, fieldName, `${config.origin ?? config.name}.${opName}`);
-    const { defineArguments, buildInvocation } = argumentsOf(sig, meta, builder, opName, config.typeName ?? config.name);
+    const { defineArguments, buildInvocation } = argumentsOf(sig, meta, builder, opName, config);
 
     const output = resolveOutputType(sig, config, meta, opName);
     const isListWrapper = output.type === 'list-wrapper';

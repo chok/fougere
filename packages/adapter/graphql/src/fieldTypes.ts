@@ -212,8 +212,8 @@ export function enumTypeFor(
   return ref;
 }
 
-export function enumNameFor(owner: string | undefined, fieldName: string): string | undefined {
-  return owner ? `${owner}${upperFirst(fieldName)}` : undefined;
+export function enumNameFor(owner: string, fieldName: string): string {
+  return `${owner}${upperFirst(fieldName)}Enum`;
 }
 
 export function fieldToInput(

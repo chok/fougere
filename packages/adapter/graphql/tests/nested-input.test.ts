@@ -24,7 +24,7 @@ class CreateOrder extends entity({
 function build() {
   const builder = new SchemaBuilder({});
   builder.queryType({ fields: (t: any) => ({ ok: t.boolean({ resolve: () => true }) }) });
-  registerInput(builder, { name: 'CreateOrderInput', schema: CreateOrder });
+  registerInput(builder, { name: 'CreateOrderInput', owner: 'Order', schema: CreateOrder });
 
   return builder.toSchema();
 }
@@ -64,7 +64,7 @@ describe('un objet déclaré est un type, en entrée comme en sortie', () => {
   function schema() {
     const builder = new SchemaBuilder({});
     builder.queryType({ fields: (t: any) => ({ ok: t.boolean({ resolve: () => true }) }) });
-    registerInput(builder, { name: 'BoxInput', schema: Box });
+    registerInput(builder, { name: 'BoxInput', owner: 'Box', schema: Box });
     registerType(builder, { name: 'BoxRow', entity: Box });
 
     return builder.toSchema();

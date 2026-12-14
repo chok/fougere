@@ -1,7 +1,7 @@
 import { upperFirst, Role } from '@fougere/schema';
 import type SchemaBuilder from '@pothos/core';
 import type { Entity } from '@fougere/schema';
-import { Boundary, Card } from '@fougere/schema';
+import { Boundary } from '@fougere/schema';
 import type { TypeConfig } from './TypeConfig.js';
 import type { InputConfig } from './InputConfig.js';
 import type { ObjectFieldDef } from './ObjectFieldDef.js';
@@ -70,7 +70,6 @@ export function registerType(builder: InstanceType<typeof SchemaBuilder>, config
   const schema = config.entity;
   const fields = schema.getFields();
   const exclude = new Set(config.exclude ?? []);
-  const enumOwner = Card.fromSchema(schema).descriptor.title ?? config.name;
 
   return (builder as any).objectRef(config.name).implement({
     fields: (t: any) => {
@@ -83,9 +82,7 @@ export function registerType(builder: InstanceType<typeof SchemaBuilder>, config
         if (Boundary.of(field).writeOnly()) continue;
 
         result[fieldName] = fieldToGraphQL(t, field, fieldName, (values) => {
-          const name = enumNameFor(enumOwner, fieldName);
-
-          return name ? enumTypeFor(builder, name, values) : undefined;
+          return enumTypeFor(builder, enumNameFor(config.name, fieldName), values);
         }, (shape, suffix) => nestedObjectType(builder, shape, `${config.name}${upperFirst(fieldName)}${suffix}`));
       }
 
@@ -173,7 +170,6 @@ export function registerInput(builder: InstanceType<typeof SchemaBuilder>, confi
       .filter(([, field]) => !Role.of(field).isCollection() && !Boundary.of(field).readOnly()),
   );
   if (Object.keys(fields).length === 0) return undefined;
-  const enumOwner = Card.fromSchema(config.schema).descriptor.title;
   const patch = config.schema.getOpts().patch ?? false;
 
   return (builder as any).inputType(config.name, {
@@ -184,11 +180,7 @@ export function registerInput(builder: InstanceType<typeof SchemaBuilder>, confi
         result[fieldName] = fieldToInput(
           t, field, patch,
           (shape, suffix) => nestedInputType(builder, shape, `${config.name}${upperFirst(fieldName)}${suffix}`),
-          (values) => {
-            const name = enumNameFor(enumOwner, fieldName);
-
-            return name ? enumTypeFor(builder, name, values) : undefined;
-          },
+          (values) => enumTypeFor(builder, enumNameFor(config.owner, fieldName), values),
         );
       }
 

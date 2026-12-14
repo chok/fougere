@@ -187,20 +187,21 @@ export function registerAll(
   >();
 
 
-  const entities = app.fronds.flatMap((frond) => frond.entities.map((entity) => ({ entity, frond })));
-  const entityOf = (view: SchemaView): EntityEntry | undefined =>
-    entities.find(({ entity }) => entity.entityClass === view)?.entity;
+  const entities = app.fronds.flatMap((frond) => frond.entities.map((entity) => ({
+    entity,
+    frond: frond.name,
+    key: registryKey(entity.name, frond.name),
+    name: `${upperFirst(frond.name)}${upperFirst(entity.name)}`,
+  })));
+  const entityOf = (view: unknown) => entities.find(({ entity }) => entity.entityClass === view);
+  const inputOwner = (view: SchemaView) => entityOf(view)?.name ?? entityOf(view.derivation?.source)?.name;
   const presenters = new Map(app.fronds.flatMap((frond) => (frond.presenters ?? []).map((presenter) =>
     [registryKey(presenter.entityName, frond.name), { ...presenter, fields: presentedFields(frond, presenter) }] as const)));
-  const frondOfEntity = (entity: EntityEntry): string => entities.find((one) => one.entity === entity)?.frond.name ?? '';
 
-  const entityType = (entity: EntityEntry): any => {
-    const frond = frondOfEntity(entity);
-    const key = registryKey(entity.name, frond);
+  const entityType = ({ entity, frond, key, name }: typeof entities[number]): any => {
     const known = typeRegistry.get(key);
     if (known) return known.type;
 
-    const name = `${upperFirst(frond)}${upperFirst(entity.name)}`;
     const presenterMeta = presenters.get(key);
     const presenter = presenterMeta
       ? app.presenterFor(entity.name) as Record<string, Function> | undefined
@@ -256,7 +257,7 @@ export function registerAll(
       const target = rows && entityOf(rows);
       if (target) {
         entityType(target);
-        typeRegistry.get(registryKey(target.name, frondOfEntity(target)))!.facade ??= facade;
+        typeRegistry.get(target.key)!.facade ??= facade;
       }
 
       registerOperations(builder, {
@@ -265,6 +266,7 @@ export function registerAll(
         type: rows ? typeOf(rows, typeName) : undefined,
         facade,
         operations,
+        inputOwner,
         origin: `${frond.name}/${handler?.ctor?.name ?? `${name}Handler`}`,
         viewType: (view, opName) => typeOf(view, `${typeName}${upperFirst(opName)}`),
       });
@@ -274,8 +276,8 @@ export function registerAll(
 
   for (const [entityKey, { type, fields, presenterFields, frond: sourceFrond }] of typeRegistry) {
     const entryOf = (target: unknown) => {
-      const declared = entities.find(({ entity }) => entity.entityClass === target);
-      if (declared) return typeRegistry.get(registryKey(declared.entity.name, declared.frond.name));
+      const declared = entityOf(target);
+      if (declared) return typeRegistry.get(declared.key);
       const named = targetName(target);
 
       return typeRegistry.get(registryKey(named, sourceFrond))
