@@ -2881,23 +2881,6 @@
                   }
                 },
                 {
-                  "name": "noteKept",
-                  "schema": {
-                    "properties": {
-                      "title": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "title"
-                    ],
-                    "title": "noteKept",
-                    "type": "object",
-                    "x-fougere-vendor": "fougere",
-                    "x-fougere-version": 1
-                  }
-                },
-                {
                   "name": "noteCard",
                   "schema": {
                     "properties": {
@@ -3952,45 +3935,6 @@
                         {
                           "from": "value",
                           "name": "context"
-                        }
-                      ]
-                    },
-                    {
-                      "cardinality": "one",
-                      "input": {
-                        "properties": {
-                          "title": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "title"
-                        ],
-                        "title": "noteKept",
-                        "type": "object",
-                        "x-fougere-vendor": "fougere",
-                        "x-fougere-version": 1
-                      },
-                      "kind": "command",
-                      "name": "finished",
-                      "output": {
-                        "properties": {
-                          "title": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "title"
-                        ],
-                        "title": "noteKept",
-                        "type": "object",
-                        "x-fougere-vendor": "fougere",
-                        "x-fougere-version": 1
-                      },
-                      "params": [
-                        {
-                          "from": "pipe",
-                          "name": "fact"
                         }
                       ]
                     }

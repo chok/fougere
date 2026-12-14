@@ -91,7 +91,7 @@ export function rowHostsFor(
     return marks;
   };
 
-  const hostedHere = (entity: string) => !(options.remotes && (frondOf.get(entity) ?? '') in options.remotes);
+  const hostedHere = (entity: string) => !(options.remotes && Object.hasOwn(options.remotes, frondOf.get(entity) ?? ''));
   const rowHosts: RowHosts = {
     hostedHere,
     sourceOf: (name) => (options.sourceOf ? options.sourceOf(name) : 'default'),

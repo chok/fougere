@@ -1,6 +1,7 @@
 import type { SchemaView } from '@fougere/schema';
 import type { EntityEntry } from './EntityEntry.js';
 import type { FrondDescriptor } from './FrondDescriptor.js';
+import { servedSurfaces } from './surface.js';
 import { tablesOf } from './tables.js';
 
 /** What this app hosts, with the questions everyone was asking it by hand. */
@@ -42,11 +43,14 @@ export class Fronds extends Array<FrondDescriptor> {
     return this.flatMap((frond) => frond.entities.map((e) => e.name)).sort();
   }
 
-  /** Whether a named surface serves an entity; `undefined` when the frond declares no such surface. */
-  admits(surface: string, entity: string): boolean | undefined {
-    const declared = this.owner(entity)?.surfaces?.[surface];
-
-    return declared?.some((name) => name.toLowerCase() === entity.toLowerCase());
+  /**
+   * The surfaces an address answers on here, `undefined` for the default — none when no loaded frond serves it.
+   * Ex: `['public']` for a handler under `handlers/public/` alone.
+   */
+  surfacesOf(address: string): (string | undefined)[] {
+    return this.flatMap((frond) => frond.handlers
+      .filter((handler) => handler.address === address)
+      .flatMap((handler) => servedSurfaces(frond, handler)));
   }
 
   /** The names a call may address, sorted — what a NOT_FOUND must print. */

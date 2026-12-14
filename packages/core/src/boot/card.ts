@@ -1,14 +1,12 @@
 /** What an app says about ITSELF — the `rpc.discover` answer, built from the app. */
 import { Card, lowerFirst, type FieldDescriptor, type SchemaView } from '@fougere/schema';
 import type { App } from './App.js';
-import { factsAnnouncedBy } from '../wire/Emit.js';
+import { servedSurfaces } from '../descriptor/surface.js';
+import { factsAnnouncedBy, listens as listensToAnnouncement } from '../wire/Emit.js';
 import type { BindingPlan } from '../wire/binding.js';
 import { type CardOp } from '../wire/card/CardOp.js';
 import type { CardParam } from '../wire/card/CardParam.js';
 import { CARD_FORMAT, type IdentityCard } from '../wire/card/IdentityCard.js';
-import { facadeKeyOf } from '../wire/Facade.js';
-
-type AnyFacade = Record<string, (...args: unknown[]) => Promise<unknown>>;
 
 /** Serialize what the app hosts, for one audience — a page reads only what it may call. */
 export function identityCardOf(app: App, surface?: string, reader: 'process' | 'page' = 'process'): IdentityCard {
@@ -21,7 +19,9 @@ export function identityCardOf(app: App, surface?: string, reader: 'process' | '
   return {
     'x-fougere-card': CARD_FORMAT,
     fronds: app.fronds.filter((frond) => !frond.fromExtension).map((frond) => {
-      const addresses = [...new Set(frond.handlers.map((handler) => handler.address))];
+      const servedHere = !Object.hasOwn(app.remotes, frond.name);
+      const answering = frond.handlers.filter((handler) => servedHere && servedSurfaces(frond, handler).includes(surface));
+      const addresses = [...new Set(answering.map((handler) => handler.address))];
 
       const reached = new Set<string>();
       const facades = addresses.flatMap((address) => {
@@ -68,32 +68,12 @@ function facadeOps(
   reader: 'process' | 'page',
   surface?: string,
 ): CardOp[] {
-  let facade: AnyFacade;
-  try {
-    facade = app.container.resolve<AnyFacade>(facadeKeyOf(address, surface));
-  } catch {
-    return [];
-  }
+  const effective = app.facadeFor(address, surface) && app.operationsFor(address, surface);
+  if (!effective) return [];
 
-  const effective = app.operationsFor(address, surface);
-  if (!effective) {
-    throw new Error(
-      `Facade '${facadeKeyOf(address, surface)}' exists without an effective operation table. `
-      + 'A facade and its table are built together, so no declaration can produce this.',
-    );
-  }
-
-  return Object.keys(facade).flatMap((name): CardOp[] => {
-    const contract = effective.get(name);
-    if (!contract) {
-      throw new Error(
-        `Facade '${facadeKeyOf(address, surface)}' serves '${name}' without an effective contract. `
-        + 'A facade and its table are built together, so no declaration can produce this.',
-      );
-    }
-
+  return [...effective].flatMap(([name, contract]): CardOp[] => {
+    if (reader === 'page' && listensToAnnouncement(contract)) return [];
     const listens = contract.binding.flatMap((bound) => (bound.source.kind === 'fact' ? [bound.source.factName] : []))[0];
-    if (listens && reader === 'page') return [];
 
     for (const view of [contract.input, contract.output]) {
       const entity = entityNames.get(view);

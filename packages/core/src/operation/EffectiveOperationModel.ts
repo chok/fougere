@@ -32,7 +32,7 @@ function reachOf(
 ): EffectiveOperation['reach'] {
   const fronds = reachedBy(deps, from, index)
     .sort()
-    .map((frond) => ({ frond, placement: (remotes[frond] ? 'remote' : 'local') as Placement }));
+    .map((frond) => ({ frond, placement: (Object.hasOwn(remotes, frond) ? 'remote' : 'local') as Placement }));
 
   return { fronds, hops: fronds.filter((one) => one.placement === 'remote').length };
 }
@@ -140,7 +140,7 @@ function resolveOperation(resolving: Resolving, name: string, rawContract: Opera
   const errors = refusalsWithCollected(contract.errors, contract.binding, chainsByType);
   const className = handler.ctor.name.replace(/Handler$/, '');
   const surface = handler.surface ? `/${handler.surface}` : '/default';
-  const remote = options.remotes?.[frond.name];
+  const remote = options.remotes && Object.hasOwn(options.remotes, frond.name) ? options.remotes[frond.name] : undefined;
 
   return {
     ...contract,
@@ -213,8 +213,8 @@ function parametersOf(contract: BoundContract): EffectiveParameter[] {
 
 function placementRefusals(fronds: readonly FrondDescriptor[], options: EffectiveOperationOptions): Diagnostic[] {
   return verify({ fronds }).map((misplaced) => {
-    const remoteBoundary = options.remotes?.[misplaced.frond] !== undefined
-      || options.remotes?.[misplaced.dependsOn.frond] !== undefined;
+    const remoteBoundary = [misplaced.frond, misplaced.dependsOn.frond]
+      .some((frond) => options.remotes !== undefined && Object.hasOwn(options.remotes, frond));
 
     return remoteBoundary && misplaced.code === 'cross-frond-dependency'
       ? { ...misplaced, severity: 'blocking' as const }

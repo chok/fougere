@@ -125,8 +125,13 @@ function announceLines(emissions: Emissions, container: Container, lineBuffer: L
   return lineBuffer.to(({ at, ...line }: LogRecord) => void emit({ ...line, at: new Date(at) }));
 }
 
+function placedElsewhere(remotes: Readonly<Record<string, string>>): Record<string, string> {
+  return Object.assign(Object.create(null) as Record<string, string>, remotes);
+}
+
 /** Bootstrap a fougere application. */
-export async function createApp(options: CreateAppOptions): Promise<App> {
+export async function createApp(given: CreateAppOptions): Promise<App> {
+  const options: CreateAppOptions = given.remotes ? { ...given, remotes: placedElsewhere(given.remotes) } : given;
   const container = (options.createContainer ?? createContainer)();
   const appLifecycle = new AppLifecycle().add(checking(options.pending), valuing(options.values), seeding(), ...(options.extensions ?? []));
   const lineBuffer = new LineBuffer();
@@ -190,7 +195,7 @@ export async function createApp(options: CreateAppOptions): Promise<App> {
     warnAboutUnboundPorts(options, boundPorts, log);
 
     const membership = new Membership({
-      container, fronds, remoteRouter, dispatcher, localDispatcher, routeRegistry, effectiveByKey, log,
+      container, fronds, remoteRouter, dispatcher, localDispatcher, routeRegistry, effectiveByKey, log, remotes: options.remotes,
     });
     const facadeFor = (address: string, surface?: string) => membership.facadeFor(address, surface);
     const operationsFor = (address: string, surface?: string) => membership.operationsFor(address, surface);
@@ -203,7 +208,7 @@ export async function createApp(options: CreateAppOptions): Promise<App> {
       container,
       fronds,
       protocols: options.protocols ?? {},
-      remotes: Object.freeze({ ...options.remotes }),
+      remotes: Object.freeze(placedElsewhere(options.remotes ?? {})),
       dispatch: (call) => dispatcher.dispatch(call),
       local: localDispatcher,
       resolve: (name) => membership.resolve(name),

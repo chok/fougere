@@ -78,7 +78,7 @@ export interface Assembly {
 export async function installFrond(frond: FrondDescriptor, assembly: Assembly): Promise<void> {
   const { container, entityByName, options, log } = assembly;
 
-  if (options.remotes && frond.name in options.remotes) {
+  if (options.remotes && Object.hasOwn(options.remotes, frond.name)) {
     noteRemoteFrond(frond, assembly);
 
     return;

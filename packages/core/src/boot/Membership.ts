@@ -1,6 +1,6 @@
 import type { Container } from '@fougere/container';
 import type { SchemaView } from '@fougere/schema';
-import type { Fronds } from '../descriptor/Fronds.js';
+import { Fronds } from '../descriptor/Fronds.js';
 import type { RemoteRouter } from './remote.js';
 import type { Dispatcher } from '../dispatch/Dispatcher.js';
 import type { RouteRegistry } from '../dispatch/RouteRegistry.js';
@@ -37,13 +37,18 @@ export interface Serving {
   routeRegistry: RouteRegistry;
   effectiveByKey: Map<string, EffectiveOperationsMap>;
   log: Logger;
+  remotes?: Readonly<Record<string, string>>;
 }
 
 /** What an app answers about what it serves; `facadeFor` is the rule. */
 export class Membership {
   private readonly saidAbsent = new Set<string>();
 
-  constructor(private readonly serving: Serving) {}
+  private readonly servedHere: Fronds;
+
+  constructor(private readonly serving: Serving) {
+    this.servedHere = Fronds.list(serving.fronds.filter((frond) => !(serving.remotes && Object.hasOwn(serving.remotes, frond.name))));
+  }
 
   resolve<T>(name: string): T {
     try {
@@ -71,36 +76,40 @@ export class Membership {
   }
 
   facadeFor(address: string, surface?: string): Record<string, Function> | undefined {
-    const { fronds, dispatcher, localDispatcher, routeRegistry } = this.serving;
+    const { dispatcher, localDispatcher, routeRegistry } = this.serving;
     if (!surface) return this.facadeAt(facadeKeyOf(address), true) && this.callsAt(address, undefined, dispatcher);
 
     const own = this.facadeAt(facadeKeyOf(address, surface), false) && this.callsAt(address, surface, localDispatcher);
-    if (!fronds.owner(address)) {
+    const surfaces = this.servedHere.surfacesOf(address);
+    if (surfaces.length === 0) {
       this.sayNoSurfaceAcross(address, surface);
 
       return own;
     }
 
-    const admitted = fronds.admits(surface, address);
-    if (admitted === false) return undefined;
-    if (own || admitted === undefined) return own;
+    if (!surfaces.includes(surface)) return undefined;
+    if (this.answersOwn(address, surface)) return own;
 
-    const fallback = this.facadeAt(facadeKeyOf(address), false);
-
-    return fallback
+    return this.facadeAt(facadeKeyOf(address), false)
       ? callOperations(localDispatcher, address, routeRegistry.operationNames(address, surface), surface)
       : undefined;
   }
 
   operationsFor(address: string, surface?: string): EffectiveOperationsMap | undefined {
-    const { fronds, effectiveByKey } = this.serving;
+    const { effectiveByKey } = this.serving;
     if (!surface) return effectiveByKey.get(facadeKeyOf(address));
 
     const own = effectiveByKey.get(facadeKeyOf(address, surface));
-    const admitted = fronds.admits(surface, address);
-    if (admitted === false) return undefined;
+    const surfaces = this.servedHere.surfacesOf(address);
+    if (surfaces.length === 0) return own;
 
-    return admitted ? (own ?? effectiveByKey.get(facadeKeyOf(address))) : own;
+    if (!surfaces.includes(surface)) return undefined;
+
+    return this.answersOwn(address, surface) ? own : effectiveByKey.get(facadeKeyOf(address));
+  }
+
+  private answersOwn(address: string, surface: string): boolean {
+    return this.servedHere.some((frond) => frond.handlers.some((handler) => handler.address === address && handler.surface === surface));
   }
 
   presenterFor(entity: string): unknown | undefined {
