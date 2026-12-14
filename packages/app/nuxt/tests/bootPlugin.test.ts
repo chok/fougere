@@ -1,6 +1,69 @@
-import { describe, it, expect } from 'vitest';
-import { generateBootPlugin } from '../src/module.js';
-import type { FougereConfig } from '@fougere/core';
+import { runInNewContext } from 'node:vm';
+import { createJiti } from 'jiti';
+import { describe, it, expect, vi } from 'vitest';
+import { configIn, generateBootPlugin } from '../src/module.js';
+import { frond, type FougereConfig } from '@fougere/core';
+
+async function runPlugin(source: string, fileConfig?: FougereConfig) {
+  const configureFougere = vi.fn<(options: { config: FougereConfig }) => void>();
+  const resolveStorage = vi.fn(() => ({}));
+  const modules = {
+    'nitropack/runtime': { defineNitroPlugin: (setup: unknown) => setup },
+    '/app/boot': { configureFougere },
+    '/app/fronds': [],
+    '/app/fougere.config': fileConfig,
+    '@fougere/defaults': { resolveStorage },
+  };
+  const plugin = createJiti(import.meta.url).transform({ source });
+  const setup = runInNewContext(`${plugin}\nexports.default`, {
+    exports: {},
+    require: (name: keyof typeof modules) => modules[name],
+  });
+  await setup({ hooks: { hook: vi.fn() } });
+
+  return { configs: configureFougere.mock.calls.map(([options]) => options.config), resolveStorage };
+}
+
+describe('generateBootPlugin — the project config', () => {
+  const config = {
+    state: { cart: { cookie: { maxAge: 3600 } } },
+    conventions: { scope: '@shop' },
+    maxBodyBytes: 4096,
+    server: { use: [] },
+  } as unknown as FougereConfig;
+
+  it('hands all module options to the app when there is no config file', async () => {
+    const plugin = generateBootPlugin(config, [], '/app/boot');
+    const { configs } = await runPlugin(plugin);
+
+    expect(configs).toEqual([config]);
+  });
+
+  it('hands the whole file to the app with module options taking precedence', async () => {
+    const file = { ...config, server: { use: [() => new Response()] } };
+    const options = { maxBodyBytes: 8192 };
+    const plugin = generateBootPlugin(
+      { ...file, ...options }, [], '/app/boot', undefined, undefined, undefined,
+      '/app/fougere.config.ts', undefined, options,
+    );
+    const { configs } = await runPlugin(plugin, file);
+
+    expect(configs).toEqual([{ ...file, ...options }]);
+  });
+
+  it('opens the same sources the module options give the app', async () => {
+    const file = { sources: { main: {} } } as unknown as FougereConfig;
+    const options = { sources: { archive: {} } } as unknown as FougereConfig;
+    const plugin = generateBootPlugin(
+      { ...file, ...options }, [], '/app/boot', undefined, undefined, '/w',
+      '/app/fougere.config.ts', undefined, options,
+    );
+    const { configs, resolveStorage } = await runPlugin(plugin, file);
+
+    expect(configs).toEqual([options, options]);
+    expect(resolveStorage).toHaveBeenCalledWith(options.sources, '/w');
+  });
+});
 
 /**
  * `sources:` passes straight through to resolveStorage(), the single place that reads it — this
@@ -125,14 +188,16 @@ describe('a storage that could not be opened', () => {
     expect(out).not.toContain('resolveStorage');
   });
 
-  it('reads processes: off the config file when the server starts, so a url read from the environment is the server\'s', () => {
+  it('reads processes: off the config file when the server starts, so a url read from the environment is the server\'s', async () => {
     const out = generateBootPlugin(
       { processes: { catalog: { url: 'https://x.workers.dev', fronds: ['catalog'] } } },
       [], '/app/boot', undefined, '/app/fronds.ts', undefined, '/app/fougere.config.ts',
     );
+    const file = { processes: { catalog: { url: 'https://catalog.example', fronds: ['catalog'] } } };
+    const { configs } = await runPlugin(out, file);
 
     expect(out).toContain("import config from '/app/fougere.config';");
-    expect(out).toContain('processes: config.processes');
+    expect(configs).toEqual([file]);
     expect(out).not.toContain('x.workers.dev');
   });
 
@@ -190,13 +255,18 @@ describe('generateBootPlugin — the app and what it states', () => {
     });
   });
   describe('a module key', () => {
-    it('is handed over as the config file wrote it, since its options may hold a class', () => {
+    it('is handed over as the config file wrote it, since its options may hold a class', async () => {
+      class Cart {}
+      const file = {
+        fronds: { shop: frond('shop', { providers: [Cart] }) },
+        sources: { main: {} },
+      } as unknown as FougereConfig;
       const out = generateBootPlugin(
-        { sources: { main: {} } } as unknown as FougereConfig, [], '/app/boot', undefined, undefined, undefined,
-        '/app/fougere.config.ts');
+        file, [], '/app/boot', undefined, undefined, undefined, '/app/fougere.config.ts');
+      const { configs } = await runPlugin(out, file);
 
       expect(out).toContain("import config from '/app/fougere.config';");
-      expect(out).toContain('fronds: config.fronds, sources: config.sources, processes: config.processes, platform: config.platform, apps: config.apps }');
+      expect(configs).toEqual([file, file]);
     });
 
     it('opens the sources the config file holds when the server starts, not the ones the build read', () => {
@@ -208,11 +278,13 @@ describe('generateBootPlugin — the app and what it states', () => {
       expect(out).not.toContain('postgres://build/app"}}, "/w")');
     });
 
-    it('is handed over even when the app declares no storage', () => {
+    it('is handed over even when the app declares no storage', async () => {
       const out = generateBootPlugin(
         {} as FougereConfig, [], '/app/boot', undefined, undefined, undefined, '/app/fougere.config.ts');
+      const file = { fronds: { shop: {} }, platform: [{ name: 'log' }], apps: { web: { platform: [] } } };
+      const { configs } = await runPlugin(out, file);
 
-      expect(out).toContain('fronds: config.fronds, sources: config.sources, processes: config.processes, platform: config.platform, apps: config.apps }');
+      expect(configs).toEqual([file]);
     });
   });
 });
@@ -240,5 +312,15 @@ describe('generateBootPlugin — the modules it imports at build time', () => {
 
     expect(out).toContain("import * as module_0 from '@fougere/admin/frond';");
     expect(out).toContain('"@fougere/admin/frond": module_0');
+  });
+});
+
+describe('the module options of nuxt.config', () => {
+  it('state the config, without the root they place the fronds by', () => {
+    expect(configIn({ root: '../..', state: { cart: { cookie: {} } } } as never)).toEqual({ state: { cart: { cookie: {} } } });
+  });
+
+  it('refuse one that holds code, which JSON would hand over emptied', () => {
+    expect(() => configIn({ platform: [{ name: 'log', up: () => undefined }] } as never)).toThrow(/fougere\.platform .*fougere\.config\.ts/);
   });
 });
