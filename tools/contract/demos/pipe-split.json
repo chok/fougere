@@ -301,49 +301,7 @@
         "card": {
           "fronds": [
             {
-              "entities": [
-                {
-                  "name": "post",
-                  "schema": {
-                    "properties": {
-                      "author": {
-                        "minLength": 1,
-                        "type": "string"
-                      },
-                      "email": {
-                        "type": "string"
-                      },
-                      "id": {
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "create": {
-                              "generate": "uuidv7"
-                            },
-                            "update": "forbidden"
-                          },
-                          "role": {
-                            "primary": true
-                          }
-                        }
-                      },
-                      "title": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "title",
-                      "author",
-                      "email"
-                    ],
-                    "title": "post",
-                    "type": "object",
-                    "x-fougere-vendor": "fougere",
-                    "x-fougere-version": 1
-                  }
-                }
-              ],
+              "entities": [],
               "facades": [
                 {
                   "name": "post",
@@ -355,38 +313,14 @@
                       "name": "publish",
                       "output": {
                         "properties": {
-                          "author": {
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          "email": {
-                            "type": "string"
-                          },
                           "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
-                          },
-                          "title": {
-                            "minLength": 1,
                             "type": "string"
                           }
                         },
                         "required": [
-                          "title",
-                          "author",
-                          "email"
+                          "id"
                         ],
-                        "title": "post",
+                        "title": "publish",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
@@ -886,14 +820,11 @@
             "kind": "command",
             "output": {
               "fields": [
-                "id",
-                "title",
-                "author",
-                "email"
+                "id"
               ],
-              "name": "Post"
+              "name": "Schema"
             },
-            "outputClosed": false,
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -1095,49 +1026,7 @@
         "pageCard": {
           "fronds": [
             {
-              "entities": [
-                {
-                  "name": "post",
-                  "schema": {
-                    "properties": {
-                      "author": {
-                        "minLength": 1,
-                        "type": "string"
-                      },
-                      "email": {
-                        "type": "string"
-                      },
-                      "id": {
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "create": {
-                              "generate": "uuidv7"
-                            },
-                            "update": "forbidden"
-                          },
-                          "role": {
-                            "primary": true
-                          }
-                        }
-                      },
-                      "title": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "title",
-                      "author",
-                      "email"
-                    ],
-                    "title": "post",
-                    "type": "object",
-                    "x-fougere-vendor": "fougere",
-                    "x-fougere-version": 1
-                  }
-                }
-              ],
+              "entities": [],
               "facades": [
                 {
                   "name": "post",
@@ -1149,38 +1038,14 @@
                       "name": "publish",
                       "output": {
                         "properties": {
-                          "author": {
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          "email": {
-                            "type": "string"
-                          },
                           "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
-                          },
-                          "title": {
-                            "minLength": 1,
                             "type": "string"
                           }
                         },
                         "required": [
-                          "title",
-                          "author",
-                          "email"
+                          "id"
                         ],
-                        "title": "post",
+                        "title": "publish",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1

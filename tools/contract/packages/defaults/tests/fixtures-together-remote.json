@@ -220,6 +220,23 @@
                       "description": "Never reached: the boot refuses before the first call.",
                       "kind": "command",
                       "name": "move",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "move",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -266,7 +283,13 @@
             },
             "implementation": "TransferHandler.move",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "ok"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -341,6 +364,23 @@
                       "description": "Never reached: the boot refuses before the first call.",
                       "kind": "command",
                       "name": "move",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "move",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",

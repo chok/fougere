@@ -99,11 +99,13 @@ export class Boundary {
       .filter(([, property]) => !property.writeOnly)
       .map(([key, property]) => [key, Boundary.closedKeysOf(property)] as const)
       .filter(([, close]) => close !== identityEncoder);
-    if (closed.length === 0 && nested.length === 0) return identityEncoder;
+    const declared = base.additionalProperties === false ? new Set(Object.keys(base.properties)) : undefined;
+    if (closed.length === 0 && nested.length === 0 && !declared) return identityEncoder;
 
     return (value) => {
       if (!isObject(value)) return value;
       const row: Record<string, unknown> = { ...value };
+      for (const key of Object.keys(row)) if (declared && !declared.has(key)) delete row[key];
       for (const key of closed) delete row[key];
       for (const [key, close] of nested) {
         if (row[key] !== null && row[key] !== undefined) row[key] = close(row[key]);

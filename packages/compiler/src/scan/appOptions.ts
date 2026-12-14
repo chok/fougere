@@ -235,7 +235,7 @@ function frondOf(frond: FrondDescriptor, imports: Imports): string {
   return `  frond(${JSON.stringify(frond.name)}, {\n    ${members.join(',\n    ')},\n  })`;
 }
 
-const UNDECIDED = new Set(['input-contract-ambiguous', 'output-contract-ambiguous', 'fact-contract-ambiguous']);
+const UNDECIDED = new Set(['input-contract-ambiguous', 'output-contract-ambiguous', 'fact-contract-ambiguous', 'answer-unmasked']);
 
 /** The scan as the `fronds.ts` an author would write: one `frond()` call per frond. */
 export function emitAppOptions(scan: ScanResult, options: { outFile?: string } = {}): string {

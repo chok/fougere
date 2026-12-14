@@ -20,8 +20,8 @@ export default class RunHandler {
     return (await this.runs.list())[0];
   }
 
-  /** A `Date` nobody declared: local callers would read a `Date`, remote ones a string. */
-  async findLast(): Promise<{ at: Date }> {
-    return { at: new Date() };
+  /** A `Map` is lost on the wire: local callers would read its entries, remote ones an empty object. */
+  async findLast(): Promise<{ at: Map<string, number> }> {
+    return { at: new Map() };
   }
 }

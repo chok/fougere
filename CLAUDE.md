@@ -1303,6 +1303,15 @@ and a plain parameter never (`compiler/tests/narrow-signature.test.ts`). A `star
 decide, and `editorPick` would have answered `PUT`. Pinned by `adapter/rest/tests/routes.test.ts`
 and `core/tests/argument-resolver.test.ts`.
 
+**What an entity keeps stays kept wherever it is** — the type of an ANSWER is read like that of an input
+(`TypeReader.answer`, `described`), so `Promise<{ user: User }>` is a schema with no name, closed on the fields its
+type says, and `Boundary.closedKeysOf` takes a `writeOnly` field out at any depth. An answer the scan cannot read
+holding an entity with a field to keep refuses (`answer-unmasked`, `scan/hiddenIn.ts`) rather than let it out. The
+dual on the way in: `json(Line)` carries `readOnly` in its shape, refused from a caller by path
+(`InputValidator`), and a caller may not filter or sort on a field it does not see (`ListQuery.refuseHidden`), since
+each answer would tell one more letter of it. Code may, and `StorageGuard` warns. Pinned by
+`compiler/tests/answer-holding.test.ts` and `core/tests/hidden-fields.test.ts`.
+
 **What an op takes outside its body is ONE schema with no name** — `parametersSchema`
 (`core/src/dispatch/parametersSchema.ts`), a field per parameter, judged by the same `InputValidator` as a
 body, for a request and for code alike (`ArgumentResolver.judged`), so a call hears all that is wrong at

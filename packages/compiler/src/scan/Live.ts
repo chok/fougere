@@ -36,7 +36,7 @@ export function schemaRef(
   if (name && name !== ANONYMOUS_SCHEMA_NAME) return imports.named(schema as Live, originOf(schema)?.filePath ?? declaredIn, originOf(schema)?.name ?? name);
 
   const card = Card.fromSchema(schema);
-  if (!schema.derivation) return `${imports.imported('Card', '@fougere/schema')}.fromDescriptor(${lit({ ...card.descriptor, title: undefined })}).toSchema()`;
+  if (!schema.derivation) return `${imports.imported('Card', '@fougere/core')}.fromDescriptor(${lit({ ...card.descriptor, title: undefined })}).toSchema()`;
   const source = card.origin?.from ?? card.descriptor.title;
   const from = source ? imports.classNamed(source) : undefined;
   if (from) return `${imports.aliasOf(from)}.partial()`;
@@ -102,7 +102,7 @@ function typeText(type: DeclaredType, declaredIn: string, imports: Aliases): str
   }
   if (Array.isArray(type)) return `[${type.map((one) => typeText(one as DeclaredType, declaredIn, imports)).join(', ')}]`;
   if ('raw' in type) return lit(type);
-  if ('shape' in type) return `${imports.imported('oneOf', '@fougere/schema')}(${type.shape.enum!.map(lit).join(', ')})`;
+  if ('shape' in type) return `${imports.imported('oneOf', '@fougere/core')}(${type.shape.enum!.map(lit).join(', ')})`;
 
   return schemaRef(type as SchemaView, declaredIn, imports)!;
 }

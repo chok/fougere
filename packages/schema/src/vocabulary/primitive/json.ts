@@ -36,7 +36,8 @@ export function json(
   const required: string[] = [];
 
   for (const [key, field] of Object.entries(fields)) {
-    properties[key] = Boundary.of(field).writeOnly() ? { ...field.shape, writeOnly: true } : field.shape;
+    const boundary = Boundary.of(field);
+    properties[key] = { ...field.shape, ...(boundary.writeOnly() ? { writeOnly: true } : {}), ...(boundary.readOnly() ? { readOnly: true } : {}) };
 
     if (validator.requires(field)) required.push(key);
   }

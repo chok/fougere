@@ -361,6 +361,31 @@
                       "description": "Reserve a room, if nobody objects.",
                       "kind": "command",
                       "name": "reserve",
+                      "output": {
+                        "properties": {
+                          "booked": {
+                            "type": "boolean"
+                          },
+                          "room": {
+                            "type": "string"
+                          },
+                          "said": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "room",
+                          "booked",
+                          "said"
+                        ],
+                        "title": "reserve",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -601,7 +626,15 @@
             },
             "implementation": "BookingHandler.reserve",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "room",
+                "booked",
+                "said"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -754,6 +787,31 @@
                       "description": "Reserve a room, if nobody objects.",
                       "kind": "command",
                       "name": "reserve",
+                      "output": {
+                        "properties": {
+                          "booked": {
+                            "type": "boolean"
+                          },
+                          "room": {
+                            "type": "string"
+                          },
+                          "said": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "room",
+                          "booked",
+                          "said"
+                        ],
+                        "title": "reserve",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",

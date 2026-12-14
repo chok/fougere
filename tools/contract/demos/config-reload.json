@@ -192,6 +192,20 @@
                       "description": "Take a while — a call still running when the app is let go.",
                       "kind": "query",
                       "name": "pingSlow",
+                      "output": {
+                        "properties": {
+                          "done": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "done"
+                        ],
+                        "title": "pingSlow",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     },
                     {
@@ -199,6 +213,20 @@
                       "description": "Say something at every level, and report which logger took it.",
                       "kind": "query",
                       "name": "check",
+                      "output": {
+                        "properties": {
+                          "logger": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "logger"
+                        ],
+                        "title": "check",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]
@@ -223,7 +251,13 @@
             },
             "implementation": "HealthHandler.check",
             "kind": "query",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "logger"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -250,7 +284,13 @@
             },
             "implementation": "HealthHandler.pingSlow",
             "kind": "query",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "done"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -279,6 +319,20 @@
                       "description": "Take a while — a call still running when the app is let go.",
                       "kind": "query",
                       "name": "pingSlow",
+                      "output": {
+                        "properties": {
+                          "done": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "done"
+                        ],
+                        "title": "pingSlow",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     },
                     {
@@ -286,6 +340,20 @@
                       "description": "Say something at every level, and report which logger took it.",
                       "kind": "query",
                       "name": "check",
+                      "output": {
+                        "properties": {
+                          "logger": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "logger"
+                        ],
+                        "title": "check",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]

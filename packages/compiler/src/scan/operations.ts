@@ -9,8 +9,9 @@ import { docSentenceOf } from './docSentence.js';
 import { parseRefusals } from './handler-parser.js';
 import { checkedSourceOf, findDefaultClass, getTS, loadTS, projectOf } from './TypeProgram.js';
 import { baseOf } from './heritage.js';
+import { hiddenIn } from './hiddenIn.js';
 import { answeredBy, notData } from './notData.js';
-import { TypeReader, UNBOUND, type Bound } from './TypeReader.js';
+import { isSchema, TypeReader, UNBOUND, type Bound } from './TypeReader.js';
 
 /** One public method: where its types are written, and what stands for the generics of the class declaring it. */
 interface Method {
@@ -46,6 +47,7 @@ export async function readOperations(
     const operation = await read(method, reader, checker);
     sayUnchecked(operation.params, `${handlerName}.${method.name}`, filePath);
     refuseUnions(method, operation, reader, { filePath, subject: `${handlerName}.${method.name}`, stated });
+    if (!stated) await refuseHidden(method, operation, checker, reader, { filePath, subject: `${handlerName}.${method.name}` });
     const settled = { ...operation, params: settledBody(operation.params, `${handlerName}.${method.name}`, { filePath, collected, stated }), ...(errors?.length ? { errors } : {}) };
     const contract = contractOf(method.name, settled, collected);
     written.set(contract, settled);
@@ -61,7 +63,7 @@ async function read({ name, declared, bound }: Method, reader: TypeReader, check
   const signature = checker.getSignatureFromDeclaration(declared);
   const returned = answeredBy(signature, checker);
   const output = await reader.answer(declared.type ?? typescript.getJSDocReturnType(declared) ?? (signature && reader.nodeOf(signature.getReturnType())), bound);
-  const refused = returned && notData(returned, name, checker);
+  const refused = returned && !isRead(output) ? notData(returned, name, checker) : undefined;
   const description = docSentenceOf(declared, declared.getSourceFile());
 
   return {
@@ -106,6 +108,33 @@ function refuseUnions(
   });
 }
 
+/** An answer whose type could not be read, holding an entity with a field no caller may see. */
+async function refuseHidden(
+  { declared }: Method,
+  { output }: DeclaredOperation,
+  checker: ts.TypeChecker,
+  reader: TypeReader,
+  { filePath, subject }: { filePath: string; subject: string },
+): Promise<void> {
+  const answers = typeOf(output);
+  const answered: unknown = Array.isArray(answers) ? answers[0] : answers;
+  if (typeof answered !== 'object' || answered === null || !('raw' in answered) || reader.schemasOf(answered).length > 0) return;
+  const returned = answeredBy(checker.getSignatureFromDeclaration(declared), checker);
+  const hidden = returned ? await hiddenIn(returned, checker, reader) : [];
+  if (hidden.length === 0) return;
+
+  const [handler, method] = subject.split('.') as [string, string];
+  record({
+    severity: 'blocking',
+    code: 'answer-unmasked',
+    filePath,
+    subject,
+    message: `${subject} answers ${(answered as { raw: string }).raw}, which holds ${hidden.join(', ')}, and Fougere cannot tell where: `
+      + `a field ${hidden[0]} keeps from its callers would go out. Answer a plain object type, or declare it in frond.config.ts: `
+      + `operations: { '${new RouteAddress({ address: addressOf(handler), operation: method })}': { output } }.`,
+  });
+}
+
 /** An object holding something JSON cannot carry reaches the handler as it was sent. */
 function sayUnchecked(params: DeclaredOperation['params'], subject: string, filePath: string): void {
   for (const [name, declared] of Object.entries(params)) {
@@ -120,6 +149,13 @@ function sayUnchecked(params: DeclaredOperation['params'], subject: string, file
         + 'Leave that out of the request, or take an entity.',
     });
   }
+}
+
+/** Whether an answer is a schema, or several of one, which says what of it goes out. */
+function isRead(output: DeclaredOutput | undefined): boolean {
+  const type = typeOf(output);
+
+  return isSchema(Array.isArray(type) ? type[0] : type);
 }
 
 const typeOf = (declared: DeclaredParam | undefined): unknown =>

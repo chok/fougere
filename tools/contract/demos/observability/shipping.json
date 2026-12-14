@@ -187,6 +187,24 @@
                       "description": "What shipping this basket would cost.",
                       "kind": "query",
                       "name": "quote",
+                      "output": {
+                        "properties": {
+                          "carrier": {
+                            "type": "string"
+                          },
+                          "cents": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "carrier",
+                          "cents"
+                        ],
+                        "title": "quote",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     },
                     {
@@ -194,6 +212,20 @@
                       "description": "Where a parcel is.",
                       "kind": "command",
                       "name": "track",
+                      "output": {
+                        "properties": {
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "status"
+                        ],
+                        "title": "track",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]
@@ -218,7 +250,14 @@
             },
             "implementation": "ShipmentHandler.quote",
             "kind": "query",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "carrier",
+                "cents"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -245,7 +284,13 @@
             },
             "implementation": "ShipmentHandler.track",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "status"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -274,6 +319,24 @@
                       "description": "What shipping this basket would cost.",
                       "kind": "query",
                       "name": "quote",
+                      "output": {
+                        "properties": {
+                          "carrier": {
+                            "type": "string"
+                          },
+                          "cents": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "carrier",
+                          "cents"
+                        ],
+                        "title": "quote",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     },
                     {
@@ -281,6 +344,20 @@
                       "description": "Where a parcel is.",
                       "kind": "command",
                       "name": "track",
+                      "output": {
+                        "properties": {
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "status"
+                        ],
+                        "title": "track",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]

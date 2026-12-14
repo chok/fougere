@@ -1,7 +1,7 @@
 {
   "(app)": {
     "refused": {
-      "message": "Fougere boot refused: 1 unresolved operation contract(s):\n  [operation-output-not-data] RunHandler.findLast\n    RunHandler.findLast() returns findLast.at: Date, which has methods, and an operation returns plain data.\n  Return an entity, or the plain values you need.\n    fronds/report/handlers/RunHandler.ts"
+      "message": "Fougere boot refused: 1 unresolved operation contract(s):\n  [operation-output-not-data] RunHandler.findLast\n    RunHandler.findLast() returns findLast.at: Map<string, number>, which has methods, and an operation returns plain data.\n  Return an entity, or the plain values you need.\n    fronds/report/handlers/RunHandler.ts"
     }
   }
 }

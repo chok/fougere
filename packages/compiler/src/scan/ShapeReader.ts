@@ -82,7 +82,7 @@ export class ShapeReader {
     }
     const type = await this.reader.read(node, bound);
     if (type === 'string' || type === 'number' || type === 'boolean') return { type };
-    if (isSchema(type)) return json(type as unknown as Entity).shape;
+    if (isSchema(type)) return { ...json(type as unknown as Entity).shape, additionalProperties: false } as Shape;
     if (Array.isArray(type) && type.length === 2) return (type[0] as SchemaView).getFields()[type[1] as string]?.shape;
 
     return undefined;

@@ -513,6 +513,7 @@
             "operations": [
               "sendNote",
               "listSorted",
+              "countNotes",
               "answered"
             ]
           },
@@ -1937,6 +1938,48 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "countNotes",
+                      "output": {
+                        "properties": {
+                          "last": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "to": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "to",
+                              "at"
+                            ],
+                            "type": "object",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "notes": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "notes"
+                        ],
+                        "title": "countNotes",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
                     },
                     {
                       "cardinality": "none",
@@ -6127,6 +6170,41 @@
               "undefined": "absence"
             }
           },
+          "library/default/Aside.countNotes": {
+            "cardinality": "one",
+            "collectors": [],
+            "exposure": {
+              "adapters": [
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "AsideHandler.countNotes",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "notes",
+                "last"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "library/default/Aside.listSorted": {
             "cardinality": "none",
             "collectors": [],
@@ -9433,6 +9511,48 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "countNotes",
+                      "output": {
+                        "properties": {
+                          "last": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "at": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "to": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "to",
+                              "at"
+                            ],
+                            "type": "object",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "notes": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "notes"
+                        ],
+                        "title": "countNotes",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
                     },
                     {
                       "cardinality": "none",
@@ -13383,6 +13503,12 @@
             "creates": false,
             "operation": "aside.listSorted",
             "route": "GET /api/shelf/asides/list-sorted/:sort/:only"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "aside.countNotes",
+            "route": "GET /api/shelf/asides/count-notes"
           },
           {
             "cardinality": "none",

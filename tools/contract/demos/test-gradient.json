@@ -405,61 +405,18 @@
                       "name": "quote",
                       "output": {
                         "properties": {
-                          "cents": {
-                            "maximum": 1000000,
-                            "minimum": 1,
-                            "type": "integer"
-                          },
-                          "createdAt": {
-                            "format": "date-time",
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": "now",
-                                "update": "forbidden"
-                              }
-                            }
-                          },
-                          "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
-                          },
-                          "name": {
-                            "maxLength": 60,
-                            "minLength": 1,
-                            "type": "string"
-                          },
                           "sku": {
-                            "maxLength": 12,
-                            "minLength": 3,
                             "type": "string"
                           },
-                          "status": {
-                            "enum": [
-                              "draft",
-                              "listed",
-                              "withdrawn"
-                            ],
-                            "type": "string"
+                          "total": {
+                            "type": "number"
                           }
                         },
                         "required": [
                           "sku",
-                          "name",
-                          "cents",
-                          "status"
+                          "total"
                         ],
-                        "title": "product",
+                        "title": "quote",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
@@ -1697,16 +1654,12 @@
             "kind": "query",
             "output": {
               "fields": [
-                "id",
                 "sku",
-                "name",
-                "cents",
-                "status",
-                "createdAt"
+                "total"
               ],
-              "name": "Product"
+              "name": "Schema"
             },
-            "outputClosed": false,
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -2246,61 +2199,18 @@
                       "name": "quote",
                       "output": {
                         "properties": {
-                          "cents": {
-                            "maximum": 1000000,
-                            "minimum": 1,
-                            "type": "integer"
-                          },
-                          "createdAt": {
-                            "format": "date-time",
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": "now",
-                                "update": "forbidden"
-                              }
-                            }
-                          },
-                          "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
-                          },
-                          "name": {
-                            "maxLength": 60,
-                            "minLength": 1,
-                            "type": "string"
-                          },
                           "sku": {
-                            "maxLength": 12,
-                            "minLength": 3,
                             "type": "string"
                           },
-                          "status": {
-                            "enum": [
-                              "draft",
-                              "listed",
-                              "withdrawn"
-                            ],
-                            "type": "string"
+                          "total": {
+                            "type": "number"
                           }
                         },
                         "required": [
                           "sku",
-                          "name",
-                          "cents",
-                          "status"
+                          "total"
                         ],
-                        "title": "product",
+                        "title": "quote",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1

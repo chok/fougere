@@ -1,0 +1,1098 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Fact",
+          "Pipe"
+        ],
+        "by": "name",
+        "point": "marker"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "team": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<UserHandler>": [],
+          "Logger": [],
+          "Repository<User>": [],
+          "Rest": [],
+          "Rest<UserHandler>": [],
+          "Storage<User>": [],
+          "UserHandler": []
+        },
+        "entities": [
+          "user"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "user",
+            "class": "UserHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "findBoth",
+              "findTeam",
+              "listPairs",
+              "findInferred",
+              "findCard"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "user",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "findBoth",
+                      "output": {
+                        "properties": {
+                          "count": {
+                            "type": "number"
+                          },
+                          "user": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "password": {
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "since": {
+                                "readOnly": true,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name",
+                                "password",
+                                "since"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "password"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "user",
+                          "count"
+                        ],
+                        "title": "findBoth",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "findTeam",
+                      "output": {
+                        "properties": {
+                          "lead": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "password": {
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "since": {
+                                "readOnly": true,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name",
+                                "password",
+                                "since"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "password"
+                            ],
+                            "type": "object",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "members": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "password": {
+                                  "type": "string",
+                                  "writeOnly": true
+                                },
+                                "since": {
+                                  "readOnly": true,
+                                  "type": "string"
+                                }
+                              },
+                              "propertyNames": {
+                                "enum": [
+                                  "id",
+                                  "name",
+                                  "password",
+                                  "since"
+                                ],
+                                "type": "string"
+                              },
+                              "required": [
+                                "name",
+                                "password"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "members"
+                        ],
+                        "title": "findTeam",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "many",
+                      "kind": "query",
+                      "name": "listPairs",
+                      "output": {
+                        "properties": {
+                          "left": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "password": {
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "since": {
+                                "readOnly": true,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name",
+                                "password",
+                                "since"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "password"
+                            ],
+                            "type": "object"
+                          },
+                          "right": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "password": {
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "since": {
+                                "readOnly": true,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name",
+                                "password",
+                                "since"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "password"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "left",
+                          "right"
+                        ],
+                        "title": "listPairs",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "findInferred",
+                      "output": {
+                        "properties": {
+                          "at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "deep": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "user": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "password": {
+                                    "type": "string",
+                                    "writeOnly": true
+                                  },
+                                  "since": {
+                                    "readOnly": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "propertyNames": {
+                                  "enum": [
+                                    "id",
+                                    "name",
+                                    "password",
+                                    "since"
+                                  ],
+                                  "type": "string"
+                                },
+                                "required": [
+                                  "name",
+                                  "password"
+                                ],
+                                "type": "object"
+                              }
+                            },
+                            "required": [
+                              "user"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "deep",
+                          "at"
+                        ],
+                        "title": "findInferred",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "findCard",
+                      "output": {
+                        "properties": {
+                          "card": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "card"
+                        ],
+                        "title": "findCard",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "team"
+            }
+          ],
+          "x-fougere-card": "2.0"
+        },
+        "operations": {
+          "team/default/User.findBoth": {
+            "cardinality": "one",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "UserHandler.findBoth",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "user",
+                "count"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "team/default/User.findCard": {
+            "cardinality": "one",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "UserHandler.findCard",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "card"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "team/default/User.findInferred": {
+            "cardinality": "one",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "UserHandler.findInferred",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "deep",
+                "at"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "team/default/User.findTeam": {
+            "cardinality": "one",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "UserHandler.findTeam",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "name",
+                "members",
+                "lead"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "team/default/User.listPairs": {
+            "cardinality": "many",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "UserHandler.listPairs",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "left",
+                "right"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "user",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "findBoth",
+                      "output": {
+                        "properties": {
+                          "count": {
+                            "type": "number"
+                          },
+                          "user": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "password": {
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "since": {
+                                "readOnly": true,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name",
+                                "password",
+                                "since"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "password"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "user",
+                          "count"
+                        ],
+                        "title": "findBoth",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "findTeam",
+                      "output": {
+                        "properties": {
+                          "lead": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "password": {
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "since": {
+                                "readOnly": true,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name",
+                                "password",
+                                "since"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "password"
+                            ],
+                            "type": "object",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "members": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "password": {
+                                  "type": "string",
+                                  "writeOnly": true
+                                },
+                                "since": {
+                                  "readOnly": true,
+                                  "type": "string"
+                                }
+                              },
+                              "propertyNames": {
+                                "enum": [
+                                  "id",
+                                  "name",
+                                  "password",
+                                  "since"
+                                ],
+                                "type": "string"
+                              },
+                              "required": [
+                                "name",
+                                "password"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "members"
+                        ],
+                        "title": "findTeam",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "many",
+                      "kind": "query",
+                      "name": "listPairs",
+                      "output": {
+                        "properties": {
+                          "left": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "password": {
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "since": {
+                                "readOnly": true,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name",
+                                "password",
+                                "since"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "password"
+                            ],
+                            "type": "object"
+                          },
+                          "right": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "password": {
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "since": {
+                                "readOnly": true,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name",
+                                "password",
+                                "since"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "password"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "left",
+                          "right"
+                        ],
+                        "title": "listPairs",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "findInferred",
+                      "output": {
+                        "properties": {
+                          "at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "deep": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "user": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "password": {
+                                    "type": "string",
+                                    "writeOnly": true
+                                  },
+                                  "since": {
+                                    "readOnly": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "propertyNames": {
+                                  "enum": [
+                                    "id",
+                                    "name",
+                                    "password",
+                                    "since"
+                                  ],
+                                  "type": "string"
+                                },
+                                "required": [
+                                  "name",
+                                  "password"
+                                ],
+                                "type": "object"
+                              }
+                            },
+                            "required": [
+                              "user"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "deep",
+                          "at"
+                        ],
+                        "title": "findInferred",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "findCard",
+                      "output": {
+                        "properties": {
+                          "card": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "card"
+                        ],
+                        "title": "findCard",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "team"
+            }
+          ],
+          "x-fougere-card": "2.0"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "user.findBoth",
+            "route": "GET /api/team/users/find-both"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "user.findTeam",
+            "route": "GET /api/team/users/find-team"
+          },
+          {
+            "cardinality": "many",
+            "creates": false,
+            "operation": "user.listPairs",
+            "route": "GET /api/team/users/list-pairs"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "user.findInferred",
+            "route": "GET /api/team/users/find-inferred"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "user.findCard",
+            "route": "GET /api/team/users/find-card"
+          }
+        ]
+      }
+    }
+  }
+}

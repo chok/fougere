@@ -370,6 +370,28 @@
                       "description": "Charge the cart.",
                       "kind": "command",
                       "name": "pay",
+                      "output": {
+                        "properties": {
+                          "amountCents": {
+                            "type": "number"
+                          },
+                          "provider": {
+                            "type": "string"
+                          },
+                          "reference": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "provider",
+                          "reference",
+                          "amountCents"
+                        ],
+                        "title": "pay",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]
@@ -532,7 +554,15 @@
             },
             "implementation": "CheckoutHandler.pay",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "provider",
+                "reference",
+                "amountCents"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -690,6 +720,28 @@
                       "description": "Charge the cart.",
                       "kind": "command",
                       "name": "pay",
+                      "output": {
+                        "properties": {
+                          "amountCents": {
+                            "type": "number"
+                          },
+                          "provider": {
+                            "type": "string"
+                          },
+                          "reference": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "provider",
+                          "reference",
+                          "amountCents"
+                        ],
+                        "title": "pay",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]

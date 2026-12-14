@@ -296,6 +296,20 @@
                       "description": "The same, without the failure.",
                       "kind": "command",
                       "name": "sync",
+                      "output": {
+                        "properties": {
+                          "written": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "written"
+                        ],
+                        "title": "sync",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]
@@ -315,6 +329,23 @@
                       "description": "The inner frame fails; what happens to the outer one's writes is the question.",
                       "kind": "command",
                       "name": "nest",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "nest",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]
@@ -327,6 +358,23 @@
                       "description": "Announcing from INSIDE the block — refused: the writes can still be taken back.",
                       "kind": "command",
                       "name": "moveAndAnnounceInside",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "moveAndAnnounceInside",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -356,6 +404,23 @@
                       "description": "Announcing AFTER it returns — which is when it is true.",
                       "kind": "command",
                       "name": "moveAndAnnounceAfter",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "moveAndAnnounceAfter",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -385,6 +450,23 @@
                       "description": "Move an amount, and write the line that says so.",
                       "kind": "command",
                       "name": "move",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "move",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -414,6 +496,23 @@
                       "description": "The same three writes, and a failure after the last one.",
                       "kind": "command",
                       "name": "moveAndFail",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "moveAndFail",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -443,6 +542,23 @@
                       "description": "The validator refuses the LAST write — balance may not go below 0.",
                       "kind": "command",
                       "name": "overdraw",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "overdraw",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -522,7 +638,13 @@
             },
             "implementation": "RefreshHandler.sync",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "written"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -576,7 +698,13 @@
             },
             "implementation": "NestedHandler.nest",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "ok"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -603,7 +731,13 @@
             },
             "implementation": "TransferHandler.move",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "ok"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -670,7 +804,13 @@
             },
             "implementation": "TransferHandler.moveAndAnnounceAfter",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "ok"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -737,7 +877,13 @@
             },
             "implementation": "TransferHandler.moveAndAnnounceInside",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "ok"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -804,7 +950,13 @@
             },
             "implementation": "TransferHandler.moveAndFail",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "ok"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -871,7 +1023,13 @@
             },
             "implementation": "TransferHandler.overdraw",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "ok"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -934,6 +1092,20 @@
                       "description": "The same, without the failure.",
                       "kind": "command",
                       "name": "sync",
+                      "output": {
+                        "properties": {
+                          "written": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "written"
+                        ],
+                        "title": "sync",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]
@@ -953,6 +1125,23 @@
                       "description": "The inner frame fails; what happens to the outer one's writes is the question.",
                       "kind": "command",
                       "name": "nest",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "nest",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]
@@ -965,6 +1154,23 @@
                       "description": "Announcing from INSIDE the block — refused: the writes can still be taken back.",
                       "kind": "command",
                       "name": "moveAndAnnounceInside",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "moveAndAnnounceInside",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -994,6 +1200,23 @@
                       "description": "Announcing AFTER it returns — which is when it is true.",
                       "kind": "command",
                       "name": "moveAndAnnounceAfter",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "moveAndAnnounceAfter",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -1023,6 +1246,23 @@
                       "description": "Move an amount, and write the line that says so.",
                       "kind": "command",
                       "name": "move",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "move",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -1052,6 +1292,23 @@
                       "description": "The same three writes, and a failure after the last one.",
                       "kind": "command",
                       "name": "moveAndFail",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "moveAndFail",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -1081,6 +1338,23 @@
                       "description": "The validator refuses the LAST write — balance may not go below 0.",
                       "kind": "command",
                       "name": "overdraw",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "overdraw",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",

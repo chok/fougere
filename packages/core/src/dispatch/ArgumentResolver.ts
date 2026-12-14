@@ -41,7 +41,7 @@ export class ArgumentResolver {
           break;
         }
         case 'query': {
-          args.push(ListQuery.read(ctx.query, output?.getFields()));
+          args.push(ListQuery.read(ctx.query, output));
           break;
         }
         default: {

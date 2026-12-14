@@ -1,4 +1,4 @@
-import { lowerFirst, type SchemaView } from '@fougere/schema';
+import { ANONYMOUS_SCHEMA_NAME, lowerFirst, type SchemaView } from '@fougere/schema';
 import { resolveConventions } from '../config/Conventions.js';
 import { bindingDrift, operationsWithoutMethod } from './bindingDrift.js';
 import { reachedBy, servedBy } from '../module/topology/declared.js';
@@ -276,7 +276,7 @@ function effectiveOutput(
   name: string,
   contract: OperationContract,
 ): { schema?: SchemaView; closed: boolean } {
-  if (contract.output) return { schema: contract.output, closed: isView(contract.output) };
+  if (contract.output) return { schema: contract.output, closed: isView(contract.output) || contract.output.name === ANONYMOUS_SCHEMA_NAME };
   const handlerWide = handler.outputOverride ?? keptEntityOf(frond, handler);
   if (handlerWide) return { schema: handlerWide, closed: false };
 

@@ -254,6 +254,24 @@
                       "description": "What is on the shelf, and what it costs.",
                       "kind": "query",
                       "name": "checkout",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "type": "number"
+                          },
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "items",
+                          "cents"
+                        ],
+                        "title": "checkout",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]
@@ -290,7 +308,14 @@
             },
             "implementation": "CartHandler.checkout",
             "kind": "query",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "items",
+                "cents"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -395,6 +420,24 @@
                       "description": "What is on the shelf, and what it costs.",
                       "kind": "query",
                       "name": "checkout",
+                      "output": {
+                        "properties": {
+                          "cents": {
+                            "type": "number"
+                          },
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "items",
+                          "cents"
+                        ],
+                        "title": "checkout",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]

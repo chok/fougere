@@ -326,61 +326,14 @@
                       "name": "weekly",
                       "output": {
                         "properties": {
-                          "body": {
-                            "type": "string"
-                          },
-                          "createdAt": {
-                            "format": "date-time",
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": "now",
-                                "update": "forbidden"
-                              }
-                            }
-                          },
-                          "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
-                          },
-                          "status": {
-                            "enum": [
-                              "draft",
-                              "published"
-                            ],
-                            "type": "string",
-                            "x-fougere": {
-                              "boundary": {
-                                "in": "closed"
-                              },
-                              "lifecycle": {
-                                "create": {
-                                  "value": "draft"
-                                }
-                              }
-                            }
-                          },
-                          "title": {
-                            "maxLength": 40,
-                            "minLength": 3,
-                            "type": "string"
+                          "count": {
+                            "type": "number"
                           }
                         },
                         "required": [
-                          "title",
-                          "body"
+                          "count"
                         ],
-                        "title": "article",
+                        "title": "weekly",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
@@ -448,15 +401,11 @@
             "kind": "command",
             "output": {
               "fields": [
-                "id",
-                "title",
-                "body",
-                "status",
-                "createdAt"
+                "count"
               ],
-              "name": "Article"
+              "name": "Schema"
             },
-            "outputClosed": false,
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -620,61 +569,14 @@
                       "name": "weekly",
                       "output": {
                         "properties": {
-                          "body": {
-                            "type": "string"
-                          },
-                          "createdAt": {
-                            "format": "date-time",
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": "now",
-                                "update": "forbidden"
-                              }
-                            }
-                          },
-                          "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
-                          },
-                          "status": {
-                            "enum": [
-                              "draft",
-                              "published"
-                            ],
-                            "type": "string",
-                            "x-fougere": {
-                              "boundary": {
-                                "in": "closed"
-                              },
-                              "lifecycle": {
-                                "create": {
-                                  "value": "draft"
-                                }
-                              }
-                            }
-                          },
-                          "title": {
-                            "maxLength": 40,
-                            "minLength": 3,
-                            "type": "string"
+                          "count": {
+                            "type": "number"
                           }
                         },
                         "required": [
-                          "title",
-                          "body"
+                          "count"
                         ],
-                        "title": "article",
+                        "title": "weekly",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1

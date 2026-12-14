@@ -256,40 +256,7 @@
         "card": {
           "fronds": [
             {
-              "entities": [
-                {
-                  "name": "order",
-                  "schema": {
-                    "properties": {
-                      "cents": {
-                        "minimum": 1,
-                        "type": "integer"
-                      },
-                      "id": {
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "create": {
-                              "generate": "uuidv7"
-                            },
-                            "update": "forbidden"
-                          },
-                          "role": {
-                            "primary": true
-                          }
-                        }
-                      }
-                    },
-                    "required": [
-                      "cents"
-                    ],
-                    "title": "order",
-                    "type": "object",
-                    "x-fougere-vendor": "fougere",
-                    "x-fougere-version": 1
-                  }
-                }
-              ],
+              "entities": [],
               "facades": [
                 {
                   "name": "order",
@@ -302,28 +269,17 @@
                       "output": {
                         "properties": {
                           "cents": {
-                            "minimum": 1,
-                            "type": "integer"
+                            "type": "number"
                           },
-                          "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
+                          "provider": {
+                            "type": "string"
                           }
                         },
                         "required": [
+                          "provider",
                           "cents"
                         ],
-                        "title": "order",
+                        "title": "pay",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
@@ -993,12 +949,12 @@
             "kind": "command",
             "output": {
               "fields": [
-                "id",
+                "provider",
                 "cents"
               ],
-              "name": "Order"
+              "name": "Schema"
             },
-            "outputClosed": false,
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -1385,40 +1341,7 @@
         "pageCard": {
           "fronds": [
             {
-              "entities": [
-                {
-                  "name": "order",
-                  "schema": {
-                    "properties": {
-                      "cents": {
-                        "minimum": 1,
-                        "type": "integer"
-                      },
-                      "id": {
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "create": {
-                              "generate": "uuidv7"
-                            },
-                            "update": "forbidden"
-                          },
-                          "role": {
-                            "primary": true
-                          }
-                        }
-                      }
-                    },
-                    "required": [
-                      "cents"
-                    ],
-                    "title": "order",
-                    "type": "object",
-                    "x-fougere-vendor": "fougere",
-                    "x-fougere-version": 1
-                  }
-                }
-              ],
+              "entities": [],
               "facades": [
                 {
                   "name": "order",
@@ -1431,28 +1354,17 @@
                       "output": {
                         "properties": {
                           "cents": {
-                            "minimum": 1,
-                            "type": "integer"
+                            "type": "number"
                           },
-                          "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
+                          "provider": {
+                            "type": "string"
                           }
                         },
                         "required": [
+                          "provider",
                           "cents"
                         ],
-                        "title": "order",
+                        "title": "pay",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1

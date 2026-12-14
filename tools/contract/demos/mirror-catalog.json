@@ -296,6 +296,32 @@
                       "description": "Run one pass and say what it wrote.",
                       "kind": "command",
                       "name": "refresh",
+                      "output": {
+                        "properties": {
+                          "ms": {
+                            "type": "number"
+                          },
+                          "since": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "written": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "written",
+                          "ms"
+                        ],
+                        "title": "refresh",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     },
                     {
@@ -413,7 +439,15 @@
             },
             "implementation": "CatalogHandler.refresh",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "written",
+                "since",
+                "ms"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -495,6 +529,32 @@
                       "description": "Run one pass and say what it wrote.",
                       "kind": "command",
                       "name": "refresh",
+                      "output": {
+                        "properties": {
+                          "ms": {
+                            "type": "number"
+                          },
+                          "since": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "written": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "written",
+                          "ms"
+                        ],
+                        "title": "refresh",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     },
                     {

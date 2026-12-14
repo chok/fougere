@@ -558,6 +558,24 @@
                       "description": "How many reads each cache answered without asking the repository.",
                       "kind": "query",
                       "name": "countServed",
+                      "output": {
+                        "properties": {
+                          "customers": {
+                            "type": "number"
+                          },
+                          "products": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "products",
+                          "customers"
+                        ],
+                        "title": "countServed",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]
@@ -684,7 +702,14 @@
             },
             "implementation": "ShopHandler.countServed",
             "kind": "query",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "products",
+                "customers"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [],
             "placement": "local",
             "protocols": {},
@@ -1133,6 +1158,24 @@
                       "description": "How many reads each cache answered without asking the repository.",
                       "kind": "query",
                       "name": "countServed",
+                      "output": {
+                        "properties": {
+                          "customers": {
+                            "type": "number"
+                          },
+                          "products": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "products",
+                          "customers"
+                        ],
+                        "title": "countServed",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": []
                     }
                   ]

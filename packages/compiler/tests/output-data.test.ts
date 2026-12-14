@@ -9,8 +9,8 @@ const fixture = join(import.meta.dirname, 'fixtures-output-data');
  * An operation answers data — what JSON keeps.
  *
  * The three ops of the fixture are the three cases: a declared entity, whose `created()` field
- * is encoded on the way out; a shape that is already data; and a `Date` nothing converts, which
- * reaches a local caller as a `Date` and a remote one as a string.
+ * is encoded on the way out; a shape that is already data; and a `Map` nothing converts, which
+ * reaches a local caller with its entries and a remote one empty.
  */
 describe('an operation answers data', () => {
   it('refuses an undeclared output that carries methods, and nothing else', async () => {
@@ -19,7 +19,7 @@ describe('an operation answers data', () => {
 
     expect(model.resolutionDiagnostics.map((one) => ({ code: one.code, subject: one.subject })))
       .toEqual([{ code: 'operation-output-not-data', subject: 'RunHandler.findLast' }]);
-    expect(model.resolutionDiagnostics[0]!.message).toContain('at: Date');
+    expect(model.resolutionDiagnostics[0]!.message).toContain('at: Map<string, number>');
   });
 
   it('leaves a declared entity alone, whatever its fields convert', async () => {
@@ -50,6 +50,6 @@ describe('an operation answers data', () => {
     // `RedactHandler.set(): Promise<PostPublished>` was refused for a shape it declares.
     expect(operations.get('list')?.signature?.notData).toBeUndefined();
     expect(operations.get('findCount')?.signature?.notData).toBeUndefined();
-    expect(operations.get('findLast')?.signature?.notData).toBe('findLast.at: Date');
+    expect(operations.get('findLast')?.signature?.notData).toBe('findLast.at: Map<string, number>');
   });
 });

@@ -322,29 +322,18 @@
                       "name": "bodyFirst",
                       "output": {
                         "properties": {
-                          "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
+                          "role": {
+                            "type": "string"
                           },
                           "title": {
-                            "minLength": 1,
                             "type": "string"
                           }
                         },
                         "required": [
-                          "title"
+                          "title",
+                          "role"
                         ],
-                        "title": "post",
+                        "title": "bodyFirst",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
@@ -397,29 +386,18 @@
                       "name": "collectorFirst",
                       "output": {
                         "properties": {
-                          "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
+                          "role": {
+                            "type": "string"
                           },
                           "title": {
-                            "minLength": 1,
                             "type": "string"
                           }
                         },
                         "required": [
-                          "title"
+                          "title",
+                          "role"
                         ],
-                        "title": "post",
+                        "title": "collectorFirst",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
@@ -555,12 +533,12 @@
             "kind": "command",
             "output": {
               "fields": [
-                "id",
-                "title"
+                "title",
+                "role"
               ],
-              "name": "Post"
+              "name": "Schema"
             },
-            "outputClosed": false,
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -624,12 +602,12 @@
             "kind": "command",
             "output": {
               "fields": [
-                "id",
-                "title"
+                "title",
+                "role"
               ],
-              "name": "Post"
+              "name": "Schema"
             },
-            "outputClosed": false,
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -829,29 +807,18 @@
                       "name": "bodyFirst",
                       "output": {
                         "properties": {
-                          "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
+                          "role": {
+                            "type": "string"
                           },
                           "title": {
-                            "minLength": 1,
                             "type": "string"
                           }
                         },
                         "required": [
-                          "title"
+                          "title",
+                          "role"
                         ],
-                        "title": "post",
+                        "title": "bodyFirst",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
@@ -904,29 +871,18 @@
                       "name": "collectorFirst",
                       "output": {
                         "properties": {
-                          "id": {
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": {
-                                  "generate": "uuidv7"
-                                },
-                                "update": "forbidden"
-                              },
-                              "role": {
-                                "primary": true
-                              }
-                            }
+                          "role": {
+                            "type": "string"
                           },
                           "title": {
-                            "minLength": 1,
                             "type": "string"
                           }
                         },
                         "required": [
-                          "title"
+                          "title",
+                          "role"
                         ],
-                        "title": "post",
+                        "title": "collectorFirst",
                         "type": "object",
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1

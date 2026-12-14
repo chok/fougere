@@ -24,6 +24,7 @@ export const breaks: Break[] = [
   unmarked('ListResult'),
   { name: 'T[]', file: reader, from: 'isArrayTypeNode(node)', to: 'isNamedTupleMember(node)' },
   { name: 'an object written in place', file: reader, from: 'isTypeLiteralNode(node)', to: 'isNamedTupleMember(node)' },
+  { name: 'an object answered in place', file: reader, from: 'object ? await this.shapes.schema(object.node, object.bound) ?? type : type', to: 'type' },
   { name: 'a choice of words', file: reader, from: 'words && node', to: 'false && node' },
   { name: 'an optional property in place', file: 'compiler/dist/scan/ShapeReader.js', from: '!member.questionToken', to: 'true' },
   { name: 'T | undefined', file: reader, from: 'node.types.some(isAbsent)', to: 'false' },

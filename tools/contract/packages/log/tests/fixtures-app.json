@@ -244,6 +244,20 @@
                       "description": "Create an order, and say so.",
                       "kind": "command",
                       "name": "create",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id"
+                        ],
+                        "title": "create",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",
@@ -317,7 +331,13 @@
             },
             "implementation": "OrderHandler.create",
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "id"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -366,6 +386,20 @@
                       "description": "Create an order, and say so.",
                       "kind": "command",
                       "name": "create",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id"
+                        ],
+                        "title": "create",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "param",

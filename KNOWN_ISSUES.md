@@ -188,6 +188,11 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 - **A session row is never swept** — `@fougere/state-session` deletes a row once its names are all
   forgotten, and keeps every other one: a caller who never comes back leaves its row behind. Nothing
   expires it yet, which is why `session: {}` admits no `maxAge`. Stated 2026-10-20.
+- **An op of a `fronds.ts` written by hand that states no `output` is masked by its handler's entity at the top
+  only** — the boot has no type to read, so `{ user }` answered under no `output` lets a `writeOnly` field out.
+  The scan reads the type; by hand, state `output`. Measured 2026-12-14.
+- **A caller replacing a `json(Line)` field loses what the server wrote in it** — a `readOnly` field inside is
+  refused, and a patch replaces the value whole. Stated 2026-12-14.
 - **The OpenAPI document leaves out the list options** (`limit`, `cursor`, `orderBy`) an op taking the
   query bag reads — `openApiOf` (`adapter/rest/src/openapi/document.ts`). Stated 2026-10-20.
 - **A SvelteKit page cannot import a frond `fougere sync` wrote** — `applyScaffold`

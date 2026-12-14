@@ -40,7 +40,15 @@ export class TypeReader {
     if (!node) return undefined;
     const written = await this.written(node, bound);
 
-    return wrapped({ ...written, ...(written.type === undefined ? {} : { type: withoutRule(written.type) }) }) as DeclaredOutput | undefined;
+    return wrapped({ ...written, ...(written.type === undefined ? {} : { type: await this.described(withoutRule(written.type)) }) }) as DeclaredOutput | undefined;
+  }
+
+  /** An object type of an answer, one or several, as the schema that says what of it goes out. */
+  private async described(type: DeclaredType): Promise<DeclaredType> {
+    if (Array.isArray(type) && type.length === 1) return [await this.described(type[0] as DeclaredType)] as DeclaredType;
+    const object = typeof type === 'object' ? this.inPlace.get(type) : undefined;
+
+    return object ? await this.shapes.schema(object.node, object.bound) ?? type : type;
   }
 
   /** The type as TypeScript would write it, where the source writes none. */

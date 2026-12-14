@@ -271,6 +271,77 @@
                       },
                       "kind": "command",
                       "name": "send",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "limits": {
+                            "additionalProperties": {
+                              "type": "number"
+                            },
+                            "type": "object",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "note": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "role": {
+                            "enum": [
+                              "reader",
+                              "writer"
+                            ],
+                            "type": "string"
+                          },
+                          "seats": {
+                            "type": "number",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "teams": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "size": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "until": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "until",
+                          "email",
+                          "role",
+                          "note",
+                          "teams"
+                        ],
+                        "title": "send",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "input",
@@ -683,7 +754,19 @@
               "name": "Schema"
             },
             "kind": "command",
-            "outputClosed": false,
+            "output": {
+              "fields": [
+                "until",
+                "email",
+                "role",
+                "seats",
+                "note",
+                "teams",
+                "limits"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
             "parameters": [
               {
                 "binding": {
@@ -798,6 +881,77 @@
                       },
                       "kind": "command",
                       "name": "send",
+                      "output": {
+                        "properties": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "limits": {
+                            "additionalProperties": {
+                              "type": "number"
+                            },
+                            "type": "object",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "note": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "role": {
+                            "enum": [
+                              "reader",
+                              "writer"
+                            ],
+                            "type": "string"
+                          },
+                          "seats": {
+                            "type": "number",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "teams": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "size": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "until": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "until",
+                          "email",
+                          "role",
+                          "note",
+                          "teams"
+                        ],
+                        "title": "send",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
                       "params": [
                         {
                           "from": "input",
