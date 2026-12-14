@@ -1,5 +1,5 @@
 import { subjectKeyOf, subjectsOf } from '../wire/SubjectKey.js';
-import { upperFirst, lowerFirst, type SchemaView } from '@fougere/schema';
+import { upperFirst, lowerFirst, type SchemaView, type Shape } from '@fougere/schema';
 import type { ListOptions } from './ListOptions.js';
 import type { ListResult } from './ListResult.js';
 import type { SelectOption } from './SelectOption.js';
@@ -9,12 +9,23 @@ import type { QueriedEntities } from './FougereClient.js';
 import { ErrorCode } from '../wire/ErrorCode.js';
 import { FougereError } from '../wire/FougereError.js';
 
-/** The keys `list()` answers to, checked against `ListOptions` so neither can drift. */
-export const LIST_OPTION_KEYS = Object.keys({
-  limit: true, offset: true, page: true, after: true, orderBy: true, order: true, count: true, where: true, select: true,
-} satisfies Record<keyof (ListOptions & SelectOption), true>);
+/** The scalar shape of each list option, absent for criteria and schema views. */
+export const LIST_OPTION_SHAPES: Readonly<Record<string, Shape | undefined>> = {
+  limit: { type: 'integer' },
+  offset: { type: 'integer' },
+  page: { type: 'integer' },
+  after: { type: 'string' },
+  orderBy: { type: 'string' },
+  order: { type: 'string' },
+  count: { type: 'boolean' },
+  where: undefined,
+  select: undefined,
+} satisfies Record<keyof (ListOptions & SelectOption), Shape | undefined>;
 
-const COUNTS = ['limit', 'offset', 'page'] as const;
+/** The keys `list()` answers to, checked against `ListOptions` so neither can drift. */
+export const LIST_OPTION_KEYS = Object.keys(LIST_OPTION_SHAPES);
+
+const COUNTS = LIST_OPTION_KEYS.filter((key) => LIST_OPTION_SHAPES[key]?.type === 'integer');
 
 /** Refuses, as `BAD_REQUEST`, an option the port does not take, a bad count, or an order by an unknown field. */
 export function assertListOptions(
@@ -32,8 +43,8 @@ export function assertListOptions(
   }
 
   for (const count of COUNTS) {
-    const value = (options as ListOptions)[count];
-    if (value !== undefined && !(Number.isInteger(value) && value >= 0)) {
+    const value = (options as Record<string, unknown>)[count];
+    if (value !== undefined && !(typeof value === 'number' && Number.isInteger(value) && value >= 0)) {
       refuse(`${entity}.list(): \`${count}\` is ${typeof value === 'number' ? value : JSON.stringify(value)}, not a whole number.`);
     }
   }

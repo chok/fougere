@@ -193,6 +193,9 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   The scan reads the type; by hand, state `output`. Measured 2026-12-14.
 - **A caller replacing a `json(Line)` field loses what the server wrote in it** — a `readOnly` field inside is
   refused, and a patch replaces the value whole. Stated 2026-12-14.
+- **A list over GraphQL takes no criteria** — `argumentsOf` (`adapter/graphql/src/OperationsConfig.ts`) publishes the
+  options with a scalar shape (`limit`, `orderBy`, `count`…) and leaves `where` and `select` out, where REST reads
+  `?status=draft` as a criterion. Stated 2026-12-14.
 - **The OpenAPI document leaves out the list options** (`limit`, `cursor`, `orderBy`) an op taking the
   query bag reads — `openApiOf` (`adapter/rest/src/openapi/document.ts`). Stated 2026-10-20.
 - **A SvelteKit page cannot import a frond `fougere sync` wrote** — `applyScaffold`

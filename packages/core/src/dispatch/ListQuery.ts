@@ -2,20 +2,13 @@ import { ANONYMOUS_SCHEMA_NAME, InputRefusal, Shapes, Visibility, type SchemaVie
 import type { ListOptions } from '../storage/ListOptions.js';
 import { ErrorCode } from '../wire/ErrorCode.js';
 import { FougereError } from '../wire/FougereError.js';
-import { LIST_OPTION_KEYS } from '../storage/Storage.js';
+import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/Storage.js';
 
 /**
  * A list's options as a URL writes them: text values, criteria by field name.
  * Ex: `?limit=20&name=Bob`.
  */
 export class ListQuery {
-  private static readonly SHAPES = {
-    limit: { type: 'integer' },
-    offset: { type: 'integer' },
-    page: { type: 'integer' },
-    count: { type: 'boolean' },
-  } as const;
-
   /**
    * What a caller may ask about: the fields it sees, of the entities an answer holds when it only holds some.
    * Ex: of `{ posts: Post[] }`, those of `Post`.
@@ -56,7 +49,7 @@ export class ListQuery {
     for (const [key, value] of Object.entries(query)) {
       const shape = LIST_OPTION_KEYS.includes(key) ? undefined : seen?.[key];
       if (shape && typeof value === 'string') where[key] = Shapes.fromText(shape, value);
-      else options[key] = Shapes.fromText(ListQuery.SHAPES[key as keyof typeof ListQuery.SHAPES], value);
+      else options[key] = Shapes.fromText(LIST_OPTION_SHAPES[key], value);
     }
     const asked = Object.keys(where).length === 0 ? options : { ...options, where: { ...(options.where as Record<string, unknown> | undefined), ...where } };
     if (seen) ListQuery.refuseHidden(asked, seen);

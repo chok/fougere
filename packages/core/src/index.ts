@@ -131,7 +131,7 @@ export type { Together } from './storage/Together.js';
 export { isChange } from './storage/Change.js';
 export { Turns } from './storage/Turns.js';
 export type { Change } from './storage/Change.js';
-export { Storage, togetherKeyOf } from './storage/Storage.js';
+export { LIST_OPTION_KEYS, LIST_OPTION_SHAPES, Storage, togetherKeyOf } from './storage/Storage.js';
 export type { Constraint } from './extension/Constraint.js';
 export type { Source } from './extension/Source.js';
 export type { SourceConfig } from './extension/SourceConfig.js';

@@ -1,13 +1,14 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { graphql } from 'graphql/index.js';
 import SchemaBuilder from '@pothos/core';
 import { entity, primary, text } from '@fougere/schema';
-import { ListOptions, ListResult } from '@fougere/core';
+import { ListOptions, ListResult, type InvocationContext } from '@fougere/core';
 import { contractOf } from '@fougere/core/node';
 import { registerOperations } from '../src/OperationsConfig.js';
 import { registerType } from '../src/registerTypes.js';
 
 describe('a list op that declares ListOptions', () => {
-  it('exposes the pagination arguments GraphQL builds for it', () => {
+  function schemaFor(list: (invocation: InvocationContext) => unknown) {
     class Post extends entity({ id: primary(), title: text() }) {}
     const builder = new SchemaBuilder({});
     const PostType = registerType(builder, { name: 'Post', entity: Post });
@@ -16,16 +17,30 @@ describe('a list op that declares ListOptions', () => {
     registerOperations(builder, {
       name: 'Post',
       type: PostType,
-      facade: { list: () => [] },
+      facade: { list },
       operations: new Map([
         ['list', {
           kind: 'query',
           ...contractOf('list', { params: { options: { type: ListOptions, optional: true } }, output: ListResult(Post) }),
         }],
-      ]) as any,
+      ]),
     });
 
-    const args = builder.toSchema().getQueryType()!.getFields()['posts'].args.map((a) => a.name);
-    expect(args).toEqual(expect.arrayContaining(['limit', 'offset', 'page', 'after', 'orderBy', 'order']));
+    return builder.toSchema();
+  }
+
+  it('exposes the pagination arguments GraphQL builds for it', () => {
+    const schema = schemaFor(() => []);
+    const names = schema.getQueryType()!.getFields().posts.args.map((argument) => argument.name);
+    expect(names).toEqual(expect.arrayContaining(['limit', 'offset', 'page', 'after', 'orderBy', 'order']));
+  });
+
+  it('counts in the same call when the caller asks for `count`, as REST does', async () => {
+    const list = vi.fn(() => ({ items: [], total: 0 }));
+    const answer = await graphql({ schema: schemaFor(list), source: '{ posts(limit: 2, count: true) { items { title } total } }' });
+
+    expect(answer.errors).toBeUndefined();
+    expect(answer.data?.posts).toEqual({ items: [], total: 0 });
+    expect(list).toHaveBeenCalledExactlyOnceWith({ params: {}, query: { limit: 2, count: true }, input: undefined, state: {} });
   });
 });

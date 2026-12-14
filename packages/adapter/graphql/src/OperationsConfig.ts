@@ -3,6 +3,7 @@ import type SchemaBuilder from '@pothos/core';
 import { Schema } from '@fougere/schema';
 import type { SchemaView } from '@fougere/schema';
 import { Visibility } from '@fougere/schema';
+import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES, Page, type InvocationContext } from '@fougere/core';
 import type { Signature } from '@fougere/core/descriptor';
 import type { OperationMeta } from './OperationMeta.js';
 import { registerInput, registerObjectType } from './registerTypes.js';
@@ -51,90 +52,75 @@ const PRIMITIVES: Record<string, (t: any, required: boolean) => any> = {
   boolean: (t, r) => t.arg.boolean({ required: r }),
 };
 
-const ARGUMENT_OF = { query: 'pagination', param: 'primitive', input: 'input' } as const;
+const ARGUMENT_OF_SHAPE: Record<string, (field: any) => any> = {
+  integer: (field) => field.arg.int(),
+  string: (field) => field.arg.string(),
+  boolean: (field) => field.arg.boolean(),
+};
 
-interface ArgsResult {
-  argsDef: (t: any) => Record<string, any>;
-  buildInvocation: (args: any, gqlCtx: any) => { params: Record<string, any>; query: Record<string, any>; input: unknown; state: Record<string, any> };
-}
+const LIST_ARGUMENTS = LIST_OPTION_KEYS.flatMap((name) => {
+  const type = LIST_OPTION_SHAPES[name]?.type;
 
-function buildArgsFromSignature(
-  sig: Signature,
-  meta: OperationMeta,
+  return typeof type === 'string' && type in ARGUMENT_OF_SHAPE ? [{ name, argument: ARGUMENT_OF_SHAPE[type]! }] : [];
+});
+
+function argumentsOf(
+  signature: Signature,
+  operation: OperationMeta,
   builder: InstanceType<typeof SchemaBuilder>,
-  opName: string,
+  operationName: string,
   entityName: string,
-): ArgsResult {
-  const typeOf = new Map(sig.params.map((param) => [param.name, param.type]));
-  const paramPlan = (meta.binding ?? []).flatMap(({ name, source, optional }) => {
-    const kind = source.kind in ARGUMENT_OF ? ARGUMENT_OF[source.kind as keyof typeof ARGUMENT_OF] : undefined;
-    const type = typeOf.get(name);
+) {
+  const bindings = operation.binding ?? [];
+  const types = new Map(signature.params.map(({ name, type }) => [name, type]));
+  const parameters = bindings.filter(({ source }) => source.kind === 'param');
+  const input = bindings.find(({ source }) => source.kind === 'input');
+  const takesOptions = bindings.some(({ source }) => source.kind === 'query');
+  const options = takesOptions ? LIST_ARGUMENTS.filter((option) => !parameters.some(({ name }) => name === option.name)) : [];
 
-    return kind && type ? [{ name, kind, typeName: type.name, optional, nullable: type.nullable === true }] : [];
-  });
-
-  let inputRef: any;
-  const inputParam = paramPlan.find((p) => p.kind === 'input');
-  if (inputParam && meta.input) {
-    const isMutation = opName === 'create' || opName === 'update';
-    const opInputFields = isMutation ? Visibility.of(meta.input.getFields()).input : meta.input.getFields();
-    const inputName = `${upperFirst(opName)}${entityName}Input`;
-
-    inputRef = registerInput(builder, {
-      name: inputName,
-      schema: Schema.of({ fields: opInputFields, opts: { patch: opName === 'update' } }),
+  let inputType: any;
+  if (input && operation.input) {
+    const isMutation = operationName === 'create' || operationName === 'update';
+    const fields = isMutation ? Visibility.of(operation.input.getFields()).input : operation.input.getFields();
+    inputType = registerInput(builder, {
+      name: `${upperFirst(operationName)}${entityName}Input`,
+      schema: Schema.of({ fields, opts: { patch: operationName === 'update' } }),
     });
   }
 
-  const hasPagination = paramPlan.some((p) => p.kind === 'pagination');
+  const defineArguments = (field: any): Record<string, any> => {
+    const definitions: Record<string, any> = {};
 
-  const argsDef = (t: any): Record<string, any> => {
-    const args: Record<string, any> = {};
-
-    for (const p of paramPlan) {
-      if (p.kind === 'primitive') {
-        args[p.name] = PRIMITIVES[p.typeName](t, !p.optional && !p.nullable);
-      }
+    for (const { name, optional } of parameters) {
+      const type = types.get(name);
+      if (type) definitions[name] = PRIMITIVES[type.name](field, !optional && !type.nullable);
     }
 
-    if (inputParam && inputRef) {
-      args.input = t.arg({ type: inputRef, required: !inputParam.optional && !inputParam.nullable });
+    if (input && inputType) {
+      definitions.input = field.arg({ type: inputType, required: !input.optional && !types.get(input.name)?.nullable });
     }
 
-    if (hasPagination) {
-      args.limit = t.arg.int();
-      args.offset = t.arg.int();
-      args.page = t.arg.int();
-      args.after = t.arg.string();
-      args.orderBy = t.arg.string();
-      args.order = t.arg.string();
+    for (const { name, argument } of options) {
+      definitions[name] = argument(field);
     }
 
-    return args;
+    return definitions;
   };
 
-  const buildInvocation = (args: any, gqlCtx: any) => {
-    const params: Record<string, any> = {};
-    let input: unknown = undefined;
-
-    for (const p of paramPlan) {
-      if (p.kind === 'primitive') {
-        if (args[p.name] !== undefined) params[p.name] = args[p.name];
-      } else if (p.kind === 'input') {
-        input = args.input;
-      } else if (p.kind === 'pagination') {
-        const options: Record<string, any> = {};
-        for (const key of ['limit', 'offset', 'page', 'after', 'orderBy', 'order']) {
-          if (args[key] !== undefined) options[key] = args[key];
-        }
-        input = options;
-      }
+  const buildInvocation = (values: Record<string, unknown>, context: any): InvocationContext => {
+    const params: Record<string, unknown> = {};
+    const query: Record<string, unknown> = {};
+    for (const { name } of parameters) {
+      if (values[name] !== undefined) params[name] = values[name];
+    }
+    for (const { name } of options) {
+      if (values[name] !== undefined) query[name] = values[name];
     }
 
-    return { params, query: {}, input, state: gqlCtx?.state ?? {} };
+    return { params, query, input: input ? values.input : undefined, state: context?.state ?? {} };
   };
 
-  return { argsDef, buildInvocation };
+  return { defineArguments, buildInvocation };
 }
 
 
@@ -195,15 +181,7 @@ export function registerOperations(builder: InstanceType<typeof SchemaBuilder>, 
   if (listMeta && config.type && typeof config.facade.list === 'function') {
     listWrapperType = registerObjectType(builder, `${config.typeName ?? config.name}List`, {
       items:     { type: [config.type] },
-      total:     {
-        type: 'int', nullable: true,
-        resolve: async (parent: any) => {
-          if (parent.total !== undefined) return parent.total;
-          if (parent._count) return (await parent._count()).total ?? null;
-
-          return null;
-        },
-      },
+      total:     { type: 'int', nullable: true },
       endCursor: { type: 'string', nullable: true },
       hasMore:   { type: 'boolean', nullable: true },
     });
@@ -221,7 +199,7 @@ export function registerOperations(builder: InstanceType<typeof SchemaBuilder>, 
 
     const fieldName = rootFieldOf(opName, config.name, meta);
     claimRootField(builder, fieldName, `${config.origin ?? config.name}.${opName}`);
-    const { argsDef, buildInvocation } = buildArgsFromSignature(sig, meta, builder, opName, config.typeName ?? config.name);
+    const { defineArguments, buildInvocation } = argumentsOf(sig, meta, builder, opName, config.typeName ?? config.name);
 
     const output = resolveOutputType(sig, config, meta, opName);
     const isListWrapper = output.type === 'list-wrapper';
@@ -231,31 +209,15 @@ export function registerOperations(builder: InstanceType<typeof SchemaBuilder>, 
       [fieldName]: t.field({
         type: outputType,
         nullable: output.nullable,
-        args: argsDef(t),
+        args: defineArguments(t),
         ...(meta.description && { description: meta.description }),
-        resolve: async (_: any, args: any, gqlCtx: any) => {
-          const invocation = buildInvocation(args, gqlCtx);
+        resolve: async (_: unknown, values: Record<string, unknown>, context: any) => {
+          const invocation = buildInvocation(values, context);
           const result = await config.facade[opName](invocation);
+
           if (output.serialized) return serializedAnswer(result);
 
-          if (isListWrapper) {
-            const page = result as { items?: unknown[] } | null;
-            const items = Array.isArray(result) ? [...result]
-              : Array.isArray(page?.items) ? page.items
-              : result;
-
-            return {
-              items,
-              endCursor: result?.endCursor,
-              hasMore: result?.hasMore,
-              _count: () => config.facade[opName]({
-                ...invocation,
-                input: { ...(invocation.input as any ?? {}), count: true, limit: 1 },
-              }),
-            };
-          }
-
-          return result;
+          return isListWrapper ? Page.of(result) : result;
         },
       }),
     });

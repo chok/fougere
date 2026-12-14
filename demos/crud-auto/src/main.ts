@@ -50,9 +50,9 @@ console.log(`
   mutation { createAuthor(input: { name: "Alice", email: "alice@fougere.dev" }) { id name email } }
   mutation { createPost(input: { authorId: "<id>", title: "Hello", body: "World" }) { id title } }
 
-  # Paginated list — total is lazy (COUNT only if requested)
-  query { authors(limit: 10) { items { id name email } total hasMore } }
-  query { posts(limit: 5, page: 2) { items { id title } total endCursor hasMore } }
+  # Paginated list — total is counted when count: true asks for it, as REST's ?count=true
+  query { authors(limit: 10, count: true) { items { id name email } total hasMore } }
+  query { posts(limit: 5, page: 2, count: true) { items { id title } total endCursor hasMore } }
   query { posts(after: "<cursor>", limit: 10, orderBy: "createdAt", order: "desc") { items { id title } hasMore endCursor } }
 
   --- REST --------------------------------------------
