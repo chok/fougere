@@ -22,7 +22,7 @@ export const COMPARISONS = Object.keys({
 
 /** Whether a criterion is a comparison, read off the field rather than the value. */
 export function comparisonOf(field: Field | undefined, asked: unknown): Comparison | undefined {
-  if (asked === null || typeof asked !== 'object' || Array.isArray(asked)) return undefined;
+  if (asked === null || typeof asked !== 'object' || Array.isArray(asked) || asked instanceof Date) return undefined;
   if (!field || Shapes.typeOf(field.shape) === 'object') return undefined;
 
   return asked as Comparison;

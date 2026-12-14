@@ -49,8 +49,8 @@ export function storageOver(open: (entity: SchemaView, name: string) => Store): 
         if (comparison) return compares(values[key], comparison);
 
         return Array.isArray(value)
-          ? value.some((v) => Object.is(values[key], v))
-          : Object.is(values[key], value);
+          ? value.some((v) => sameValue(values[key] ?? null, v))
+          : sameValue(values[key] ?? null, value);
       });
 
     const own = new Set(Object.keys(fields));
@@ -225,9 +225,9 @@ function compares(stored: unknown, comparison: Comparison): boolean {
       case 'lte': return ordered(stored, asked, (a, b) => a <= b);
       case 'gt': return ordered(stored, asked, (a, b) => a > b);
       case 'lt': return ordered(stored, asked, (a, b) => a < b);
-      case 'ne': return !Object.is(stored, asked);
-      case 'contains': return String(stored ?? '').includes(String(asked));
-      case 'notIn': return !(asked as readonly unknown[]).some((one) => Object.is(stored, one));
+      case 'ne': return !sameValue(stored ?? null, asked);
+      case 'contains': return stored !== null && stored !== undefined && String(stored).includes(String(asked));
+      case 'notIn': return !(asked as readonly unknown[]).some((one) => sameValue(stored ?? null, one));
       case 'isNull': return (stored === null || stored === undefined) === Boolean(asked);
       case 'between': {
         const [low, high] = asked as [unknown, unknown];
@@ -258,7 +258,7 @@ const rank = (left: unknown, right: unknown): number => {
 
 function paged(
   matched: Values[],
-  options: { limit?: number; page?: number; offset?: number; count?: boolean } | undefined,
+  options: { limit?: number; page?: number; offset?: number; after?: string; count?: boolean } | undefined,
   pk: string,
   pick: (values: Values) => Values,
 ): ListResult<Values> {
@@ -266,9 +266,11 @@ function paged(
   const limit = options?.limit;
   const offset = options?.page && limit ? (options.page - 1) * limit : options?.offset ?? 0;
 
-  let items = offset > 0 ? matched.slice(offset) : matched;
-  const hasMore = limit ? items.length > limit : false;
-  if (limit) items = items.slice(0, limit);
+  const after = options?.after;
+  const following = after === undefined ? matched : matched.filter((values) => String(values[pk]) > after);
+  let items = offset > 0 ? following.slice(offset) : following;
+  const hasMore = limit === undefined ? false : items.length > limit;
+  if (limit !== undefined) items = items.slice(0, limit);
 
   const endCursor = items.length > 0
     ? String((items[items.length - 1] as Record<string, unknown>)[pk] ?? '')

@@ -10,6 +10,8 @@ import type { QueriedTable } from '@fougere/core';
 import { NamedTables } from '../query/NamedTables.js';
 import type { StorageFactoryOptions } from './StorageFactoryOptions.js';
 
+type Where<Q> = { where(...args: any[]): Q };
+
 interface ListOptions {
   limit?: number;
   offset?: number;
@@ -199,18 +201,30 @@ export class SqlStorage {
     return query.where(this.column(name), '=', this.sought(name, id));
   }
 
-  private whereAll<Q extends { where(a: any, b: any, c: any): Q }>(query: Q, criteria: Record<string, unknown>): Q {
+  private whereAll<Q extends Where<Q>>(query: Q, criteria: Record<string, unknown>): Q {
     return Object.entries(criteria).reduce((q, [key, value]) => {
       const comparison = comparisonOf(this.fields[key], value);
       if (comparison) return this.compared(q, key, comparison);
 
-      return Array.isArray(value)
-        ? q.where(this.column(key), 'in', [...new Set(value)].map((v) => this.sought(key, v)))
-        : q.where(this.column(key), '=', this.sought(key, value));
+      return this.among(q, key, Array.isArray(value) ? value : [value], 'in');
     }, query);
   }
 
-  private compared<Q extends { where(a: any, b: any, c: any): Q }>(
+  /** Whether a column holds one of these values, or none of them when `not in` — `null` read as a value, as JavaScript does. */
+  private among<Q extends Where<Q>>(query: Q, key: string, values: readonly unknown[], operator: 'in' | 'not in'): Q {
+    const column = this.column(key);
+    const held = [...new Set(values.filter((value) => value !== null && value !== undefined))].map((value) => this.sought(key, value));
+    const empty = values.length > held.length;
+    if (operator === 'in') {
+      return query.where((eb: any) => eb.or([...(held.length ? [eb(column, 'in', held)] : []), ...(empty ? [eb(column, 'is', null)] : [])]));
+    }
+
+    return query.where((eb: any) => (empty
+      ? eb.and([eb(column, 'is not', null), ...(held.length ? [eb(column, 'not in', held)] : [])])
+      : eb.or([eb(column, 'is', null), ...(held.length ? [eb(column, 'not in', held)] : [])])));
+  }
+
+  private compared<Q extends Where<Q>>(
     query: Q,
     key: string,
     comparison: Comparison,
@@ -224,13 +238,9 @@ export class SqlStorage {
         case 'lte': return q.where(column, '<=', bound(value));
         case 'gt': return q.where(column, '>', bound(value));
         case 'lt': return q.where(column, '<', bound(value));
-        case 'ne': return q.where(column, '!=', bound(value));
-        case 'contains': return q.where(column, 'like', `%${String(value)}%`);
-        case 'notIn': {
-          const values = [...new Set(value as readonly unknown[])].map(bound);
-
-          return values.length ? q.where(column, 'not in', values) : q;
-        }
+        case 'ne': return this.among(q, key, [value], 'not in');
+        case 'contains': return q.where(sql`${sql.ref(column)} like ${`%${String(value).replace(/[!%_]/g, '!$&')}%`} escape '!'`);
+        case 'notIn': return (value as readonly unknown[]).length ? this.among(q, key, value as readonly unknown[], 'not in') : q;
         case 'isNull': return q.where(column, value ? 'is' : 'is not', null);
         case 'between': {
           const [low, high] = value as [unknown, unknown];

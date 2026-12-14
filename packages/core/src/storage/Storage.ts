@@ -38,7 +38,11 @@ export function assertListOptions(
     }
   }
 
-  const { orderBy } = options as ListOptions;
+  const { orderBy, after, order } = options as ListOptions;
+  if (order !== undefined && order !== 'asc' && order !== 'desc') refuse(`${entity}.list(): \`order\` is ${JSON.stringify(order)}, not 'asc' or 'desc'.`);
+  if (after !== undefined && orderBy !== undefined) {
+    refuse(`${entity}.list(): \`after\` pages by the key, so it does not follow \`orderBy\`. Page with \`page\` or \`offset\` instead.`);
+  }
   if (orderBy === undefined || declared.includes(orderBy)) return;
 
   refuse(`${entity}.list(): unknown orderBy \`${orderBy}\`. ${entity} declares ${declared.join(', ')}.`);

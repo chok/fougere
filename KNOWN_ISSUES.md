@@ -293,12 +293,11 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   `moduleCache: false` both report the real error. `fougere dev` loads without the cache and `fougere
   serve` natively, so `check`, `call` and `migrate` under Bun are where it shows. Turning the cache off
   for the scan is not the fix: an entity class is compared by identity across the modules that import it.
-- **`contains` and `ne` do not mean the same thing in memory and in SQL** — memory searches the
-  characters (`includes`, `core/src/storage/Store.ts`), SQL builds an unescaped `like`
-  (`adapter/sql/src/crud/SqlStorage.ts`), so `%` and `_` become wildcards: `contains: '%'` on a title
-  `abc` returns 0 rows in memory, 1 in SQL. Measured 2026-12-04. `ne` keeps `null` rows in memory
-  (`Object.is`) and SQL `!=` drops them (read, not executed). The memory fake is the reference; SQL
-  must follow. Reasoning: `fougere-notes/docs/notes/la-condition-est-une-donnee-2026-12-04.md`.
+- **`contains` respects case in memory and on Postgres, and ignores it on SQLite and MySQL** — memory reads the
+  characters (`Store.ts`), SQL a `like` (`SqlStorage.ts`), whose case depends on the engine. Everything else a criterion
+  says answers alike, pinned by `defaults/tests/criteria.test.ts`: `null` read as a value, `%` and `_` searched as
+  characters, a date compared by its instant, `after` paging by the key. Harmonizing case would mean `lower()` on every
+  column searched, an index lost; left as is, 2026-12-14.
 
 ## Settled
 
