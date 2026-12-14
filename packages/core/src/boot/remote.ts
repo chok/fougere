@@ -20,6 +20,7 @@ import { identityFromEnv } from '../identity/CallIdentity.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 import { addressOf, isFacadeKey } from '../wire/Facade.js';
 import type { OperationKind } from '../wire/OperationKind.js';
+import type { OperationsMap } from '../wire/OperationsMap.js';
 import { remoteRoutes } from '../dispatch/remoteRoutes.js';
 import { facadeOperations } from '../entry/facade.js';
 
@@ -27,7 +28,7 @@ interface Route {
   frond: string;
   transport: Transport;
   /** What each operation answers, rebuilt from the identity card. */
-  outputs: Map<string, SchemaView>;
+  outputs: OperationsMap;
   /** The ops an announcement calls there — what its card says each one `listens` to. */
   listening: Set<string>;
   /** What its card says each operation is. */
@@ -139,7 +140,9 @@ export function createRemoteFacade(
       transport(call, { ...(ctx.invocation ?? invocation), state: shape.judge(ctx.state, address, op, entered) }).catch(addressed))
       .catch(addressed);
 
-    return decoded(outputs.get(op), answer);
+    const contract = outputs.get(op);
+
+    return decoded(contract?.output, answer, contract?.cardinality);
   };
 
   return dynamicOperations(opFn) as Facade;
@@ -177,7 +180,7 @@ function registerRemoteFacades(
         frond: frond.name,
         transport,
         outputs: new Map(facade.ops.flatMap((op) =>
-          op.output ? [[op.name, Card.fromDescriptor(op.output).toSchema()] as const] : [])),
+          op.output ? [[op.name, { output: Card.fromDescriptor(op.output).toSchema(), cardinality: op.cardinality }] as const] : [])),
         listening: new Set(facade.ops.flatMap((op) => (op.listens ? [op.name] : []))),
         kinds: new Map(facade.ops.map((op) => [op.name, op.kind])),
       });

@@ -85,7 +85,11 @@ function buildFacadeInto(
     handler.address,
     routeRegistry.operationNames(handler.address, handler.surface),
     handler.surface,
-    (operation, answer) => decoded(facade.effectiveOperations.get(operation)?.output, answer),
+    (operation, answer) => {
+      const contract = facade.effectiveOperations.get(operation);
+
+      return decoded(contract?.output, answer, contract?.cardinality);
+    },
   ));
 }
 

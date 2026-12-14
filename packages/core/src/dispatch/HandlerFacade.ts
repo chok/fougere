@@ -111,9 +111,9 @@ export class HandlerFacade {
     const answer = contract.cardinality === 'page' && Array.isArray(returned) ? Page.of(returned) : returned;
 
     const view = this.viewOf(op);
-    const computed = written || view.closed || this.facade.steps.length === 0 ? answer : await this.stepped(answer, validated);
+    const computed = written || view.closed || this.facade.steps.length === 0 ? answer : await this.stepped(answer, validated, contract);
 
-    return view.project(computed);
+    return view.project(computed, contract.cardinality);
   }
 
   private async argumentsOf(contract: OperationContract, invocation: InvocationContext): Promise<unknown[]> {
@@ -123,9 +123,9 @@ export class HandlerFacade {
     return this.arguments.resolve(contract.binding, invocation, contract.output);
   }
 
-  private async stepped(answer: unknown, invocation: InvocationContext): Promise<unknown> {
+  private async stepped(answer: unknown, invocation: InvocationContext, contract: OperationContract): Promise<unknown> {
     let value = answer;
-    for (const step of this.facade.steps) value = await step(value, invocation, this.arguments);
+    for (const step of this.facade.steps) value = await step(value, invocation, this.arguments, contract);
 
     return value;
   }

@@ -22,7 +22,7 @@ export type { Transport } from './wire/Transport.js';
 export { bodyTextOf, ENVELOPE_BYTES, maxBodyBytes, jsonBodyOf, maxFrameBytes, readWithin, setMaxBodyBytes } from './wire/BodyLimit.js';
 export { RPC_ADDRESS } from './wire/RpcAnswer.js';
 export type { CallPage } from './wire/CallPage.js';
-export { Page, asPage } from './wire/Page.js';
+export { Page } from './wire/Page.js';
 export type { CallRecord } from './wire/CallRecord.js';
 export { driftOf, agrees, explain } from './wire/drift.js';
 export type { CardDrift } from './wire/drift.js';

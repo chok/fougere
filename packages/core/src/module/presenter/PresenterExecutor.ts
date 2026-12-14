@@ -2,6 +2,7 @@ import { ErrorCode } from '../../wire/ErrorCode.js';
 import { FougereError } from '../../wire/FougereError.js';
 import { preserveArrayProperties } from '../../dispatch/ArrayResult.js';
 import type { PresenterArgs } from './PresenterArgs.js';
+import type { OperationContract } from '../../wire/OperationContract.js';
 import { asPage } from '../../wire/Page.js';
 
 /** Adds a presenter's computed fields after output projection. */
@@ -11,13 +12,13 @@ export class PresenterExecutor {
     private readonly fieldNames: readonly string[] | undefined,
   ) {}
 
-  async present(result: unknown, args: PresenterArgs = {}): Promise<unknown> {
+  async present(result: unknown, args: PresenterArgs = {}, contract?: OperationContract): Promise<unknown> {
     if (!this.presenter || !this.fieldNames?.length || result === null || typeof result !== 'object') {
       return result;
     }
 
-    const page = asPage(result, Object.fromEntries(this.fieldNames.map((name) => [name, true])));
-    if (page) return { ...page, items: await this.present(page.items, args) as unknown[] };
+    const page = asPage(result, contract?.output?.getFields() ?? {}, contract?.cardinality);
+    if (page) return { ...page, items: await this.present(page.items, args) };
 
     const rows = Array.isArray(result) ? result : [result];
     const values = new Map<string, unknown[]>();

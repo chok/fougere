@@ -19,10 +19,10 @@ export function presented(presenter: PresenterEntry | undefined, fields: readonl
   if (!presenter) return [];
 
   const plans = presenterPlans(presenter, { has: (type) => scope.has(collectorKeyOf(type)) });
-  const present: AnswerStep = async (answered, invocation, args) => {
+  const present: AnswerStep = async (answered, invocation, args, contract) => {
     const executor = new PresenterExecutor(scope.resolve(presenterKeyOf(presenter.entityName)), fields);
 
-    return executor.present(answered, await presenterArguments(plans, invocation, args));
+    return executor.present(answered, await presenterArguments(plans, invocation, args), contract);
   };
 
   return [present];

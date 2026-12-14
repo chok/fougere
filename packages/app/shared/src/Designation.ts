@@ -16,7 +16,8 @@ import { frameCall, unframeResponse, type RpcResponse } from '@fougere/transport
 import type { EntityClass } from './EntityClass.js';
 import type { CallInput } from './CallInput.js';
 import type { Fetcher } from './Fetcher.js';
-import { Card, type SchemaView } from '@fougere/schema';
+import type { OperationsMap } from '@fougere/core';
+import { Card } from '@fougere/schema';
 
 /** One facade from its address alone, for a project that generated none, or a test. */
 export function facade<Address extends Addresses>(address: Address): FacadeName<HandlerOf<Address>, Address> {
@@ -75,15 +76,18 @@ async function postCall(
   return unframeResponse(response, call);
 }
 
-const schemas = new Map<string, Promise<Map<string, SchemaView>>>();
+const schemas = new Map<string, Promise<OperationsMap>>();
 
-function schemasIn(answer: unknown, endpoint: string): Map<string, SchemaView> {
-  const found = new Map<string, SchemaView>();
+function schemasIn(answer: unknown, endpoint: string): OperationsMap {
+  const found: OperationsMap = new Map();
   const card = assertIdentityCard(answer, `The app at ${endpoint}`);
   for (const frond of card.fronds) {
     for (const facade of frond.facades) {
       for (const op of facade.ops) {
-        if (op.output) found.set(`${facade.name}.${op.name}`, Card.fromDescriptor(op.output).toSchema());
+        if (op.output) found.set(`${facade.name}.${op.name}`, {
+          output: Card.fromDescriptor(op.output).toSchema(),
+          cardinality: op.cardinality,
+        });
       }
     }
   }
@@ -96,13 +100,13 @@ function learn(answer: unknown, endpoint: string): void {
   catch { /* not a card: whatever else `rpc` answered */ }
 }
 
-function schemasOf(fetcher: Fetcher, endpoint: string): Promise<Map<string, SchemaView>> {
-  const asked = schemas.get(endpoint) ?? (async () => {
+function schemasOf(fetcher: Fetcher, endpoint: string): Promise<OperationsMap> {
+  const asked = schemas.get(endpoint) ?? (async (): Promise<OperationsMap> => {
     try {
       return schemasIn(await postCall(fetcher, { address: RPC_ADDRESS, op: 'discover' }, invocationOf(), endpoint), endpoint);
     } catch { /* unreachable, or an app that publishes no card */ }
 
-    return new Map<string, SchemaView>();
+    return new Map();
   })();
   schemas.set(endpoint, asked);
 
@@ -122,7 +126,9 @@ export async function sendCall(
     return answer;
   }
 
-  return decoded((await schemasOf(fetcher, endpoint)).get(`${call.address}.${call.op}`), answer);
+  const contract = (await schemasOf(fetcher, endpoint)).get(`${call.address}.${call.op}`);
+
+  return decoded(contract?.output, answer, contract?.cardinality);
 }
 
 

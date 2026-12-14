@@ -125,7 +125,11 @@ export class Membership {
     if (names.length === 0) return callOperations(through, address, undefined, surface);
     const effective = effectiveByKey.get(facadeKeyOf(address, surface));
 
-    return callOperations(through, address, names, surface, (operation, answer) => decoded(effective?.get(operation)?.output, answer));
+    return callOperations(through, address, names, surface, (operation, answer) => {
+      const contract = effective?.get(operation);
+
+      return decoded(contract?.output, answer, contract?.cardinality);
+    });
   }
 
   private sayNoSurfaceAcross(entity: string, surface: string): void {

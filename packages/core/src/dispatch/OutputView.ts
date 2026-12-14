@@ -1,5 +1,6 @@
 import { Visibility, type Fields } from '@fougere/schema';
 import { preserveArrayProperties } from './ArrayResult.js';
+import type { Cardinality } from '../wire/Cardinality.js';
 import { asPage } from '../wire/Page.js';
 
 /** What one operation result may show. One of the two exits a validator watches. */
@@ -9,14 +10,14 @@ export class OutputView {
     readonly closed = false,
   ) {}
 
-  project(result: unknown): unknown {
+  project(result: unknown, cardinality?: Cardinality): unknown {
     if (result === null || result === undefined) return result;
 
     if (Array.isArray(result)) {
       return preserveArrayProperties(result, result.map((item) => this.project(item)));
     }
 
-    const page = asPage(result, this.fields);
+    const page = asPage(result, this.fields, cardinality);
     if (page) return { ...page, items: page.items.map((item) => this.project(item)) };
 
     if (typeof result !== 'object') return result;

@@ -1,5 +1,6 @@
-import { Visibility, type Fields, type SchemaView } from '@fougere/schema';
+import { Visibility, type SchemaView } from '@fougere/schema';
 import { preserveArrayProperties } from './ArrayResult.js';
+import type { Cardinality } from '../wire/Cardinality.js';
 import { asPage } from '../wire/Page.js';
 
 /**
@@ -8,16 +9,16 @@ import { asPage } from '../wire/Page.js';
  *
  * Documented: [the gradient](https://fougere.dev/docs/concepts/configuration).
  */
-export function decoded(schema: SchemaView | undefined, answer: unknown): unknown {
+export function decoded(schema: SchemaView | undefined, answer: unknown, cardinality?: Cardinality): unknown {
   if (!schema || answer === null || answer === undefined) return answer;
 
-  const fields = schema.getFields() as Fields;
+  const fields = schema.getFields();
   const visibility = Visibility.of(fields);
   const row = (one: unknown) => (one !== null && typeof one === 'object' && !Array.isArray(one)
     ? visibility.decode(one as Record<string, unknown>)
     : one);
 
-  const page = asPage(answer, fields);
+  const page = asPage(answer, fields, cardinality);
   if (page) return { ...page, items: page.items.map(row) };
 
   return Array.isArray(answer)
