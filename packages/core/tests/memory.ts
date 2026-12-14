@@ -1,7 +1,6 @@
-import { storageOver, type StorageFactory, type Values } from '../src/index.js';
+import { storageOver, type StorageFactory, type Store, type Values } from '../src/index.js';
 
-/** Rows in a Map, one per entity — for a test about something other than where rows live. */
-export const memory: StorageFactory = storageOver(() => {
+export function mapStore(): Store {
   const map = new Map<string, Values>();
 
   return {
@@ -12,4 +11,7 @@ export const memory: StorageFactory = storageOver(() => {
     delete: async (key) => map.delete(key),
     all: async () => [...map.values()],
   };
-});
+}
+
+/** Rows in a Map, one per entity — for a test about something other than where rows live. */
+export const memory: StorageFactory = storageOver(mapStore);

@@ -4,6 +4,7 @@ import type { Container } from '@fougere/container';
 import { membersOfTogetherKey, type Storage } from '../../storage/Storage.js';
 import { type StorageFactory } from '../../storage/StorageFactory.js';
 import type { Logger } from '../../builtin/Logger.js';
+import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
 import { recording, unwind, type Undo } from './frame.js';
 import type { Diagnostic } from '../../diagnostic.js';
 import { frame, refuseInFrame } from '../../slots.js';
@@ -11,9 +12,10 @@ import { subjectsOf } from '../../wire/SubjectKey.js';
 
 /** Everything the boot knows that a frame needs, gathered once for every frond. */
 export interface FrameWorld {
-  /** Every entity of every frond, by registration key. A frame crosses fronds by design. */
+  opener: FrondDescriptor;
+  fronds: readonly FrondDescriptor[];
+  /** Every table, all its views together — what a deletion reads, and a member no view of the opener names. */
   entityByName: Map<string, SchemaView>;
-  /** Which frond holds an entity — the question `remotes:` turns into a refusal. */
   frondOf: Map<string, string>;
   hostedHere: (frond: string) => boolean;
   storageFactory?: StorageFactory;
@@ -22,11 +24,17 @@ export interface FrameWorld {
   transacts?: (source: string) => boolean;
   transacted?: <R>(source: string, fn: (storageFactory: StorageFactory) => Promise<R>) => Promise<R>;
   /** A member's rows as its own frond hands them out — its links, then the guards. */
-  rowsOf: (entity: { name: string; schema: SchemaView }, realization: Storage) => Storage;
+  rowsOf: (member: Member, realization: Storage) => Storage;
   log: Logger;
 }
 
-type Member = { name: string; schema: SchemaView };
+type Member = { name: string; schema: SchemaView; frond: string };
+
+function viewIn(frond: FrondDescriptor, name: string): Member | undefined {
+  const entity = frond.entities.find((one) => one.name === name);
+
+  return entity && { name, schema: entity.entityClass, frond: frond.name };
+}
 
 function entitiesNamed(
   named: readonly string[],
@@ -36,8 +44,14 @@ function entitiesNamed(
 ): Member[] {
   return named.flatMap((member) => {
     const name = lowerFirst(member);
-    const schema = world.entityByName.get(name);
-    if (schema) return [{ name, schema }];
+    const own = viewIn(world.opener, name);
+    if (own) return [own];
+
+    const views = world.fronds.filter((frond) => world.hostedHere(frond.name)).flatMap((frond) => viewIn(frond, name) ?? []);
+    if (views.length === 1) return views;
+
+    const table = world.entityByName.get(name);
+    if (table) return [{ name, schema: table, frond: world.frondOf.get(name) ?? world.opener.name }];
 
     refused.push({
       ...asked,
@@ -53,13 +67,12 @@ function entitiesNamed(
 type Asked = { severity: 'blocking'; filePath: string; subject: string };
 
 function remoteMembers(members: readonly Member[], world: FrameWorld, asked: Asked, refused: Diagnostic[]): void {
-  for (const member of members) {
-    const frond = world.frondOf.get(member.name);
-    if (frond && !world.hostedHere(frond)) {
+  for (const { name, frond } of members) {
+    if (!world.hostedHere(frond)) {
       refused.push({
         ...asked,
         code: 'together-member-remote',
-        message: `${member.name} belongs to the frond '${frond}', which runs in another process, so Together cannot include it. `
+        message: `${name} belongs to the frond '${frond}', which runs in another process, so Together cannot include it. `
           + 'Run that frond here, or split the work in two and link the halves with a fact.',
       });
     }
@@ -72,10 +85,19 @@ function inFrame<R>(
   factory: StorageFactory,
   wrap: (member: Member, realization: Storage) => Storage,
   fn: (entities: unknown[]) => Promise<R>,
+  tables: ReadonlyMap<string, Member>,
 ): Promise<R> {
   const rows = new Map(members.map((member) => [member.name, wrap(member, factory(member.schema, member.name))]));
+  const wholeRows = new Map<string, Storage>();
+  const tableRowsOf = (entity: string): Storage | undefined => {
+    const table = tables.get(entity);
+    if (!table) return undefined;
+    if (!wholeRows.has(entity)) wholeRows.set(entity, wrap(table, factory(table.schema, entity)));
 
-  return frame.within({ key, rowsOf: (entity) => rows.get(entity) }, () => fn([...rows.values()]));
+    return wholeRows.get(entity);
+  };
+
+  return frame.within({ key, rowsOf: tableRowsOf }, () => fn([...rows.values()]));
 }
 
 const WRITES = ['create', 'createAll', 'update', 'updateByKeys', 'upsert', 'upsertAll', 'delete'] as const;
@@ -155,6 +177,7 @@ export function registerFrames(
 }
 
 function frameOver(key: string, members: readonly Member[], world: FrameWorld): Frame {
+  const tables = new Map(members.map((member) => [member.name, { ...member, schema: world.entityByName.get(member.name) ?? member.schema }]));
   const sources = new Set(members.map((member) => world.sourceOf?.(member.name) ?? 'default'));
   const source = sources.size === 1 ? [...sources][0]! : undefined;
   if (world.transacted && source !== undefined && (world.transacts?.(source) ?? true)) {
@@ -163,7 +186,7 @@ function frameOver(key: string, members: readonly Member[], world: FrameWorld): 
     return {
       run: <R>(fn: (entities: never) => Promise<R>) =>
         ambient.enterFrame(key, () =>
-          world.transacted!(source, (factory) => inFrame(key, members, factory, world.rowsOf, fn as never))),
+          world.transacted!(source, (factory) => inFrame(key, members, factory, world.rowsOf, fn as never, tables))),
     };
   }
 
@@ -175,10 +198,10 @@ function frameOver(key: string, members: readonly Member[], world: FrameWorld): 
   return {
     run: <R>(fn: (entities: never) => Promise<R>): Promise<R> => ambient.enterFrame(key, async () => {
       const journal: Undo[] = [];
-      const record = (member: { name: string; schema: SchemaView }, realization: Storage) =>
+      const record = (member: Member, realization: Storage) =>
         world.rowsOf(member, recording(realization, member.name, member.schema, journal));
       try {
-        return await inFrame(key, members, world.storageFactory!, record, fn as never);
+        return await inFrame(key, members, world.storageFactory!, record, fn as never, tables);
       } catch (cause) {
         return unwind(journal, cause, world.log);
       }

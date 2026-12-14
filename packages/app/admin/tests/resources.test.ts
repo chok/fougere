@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Card, email, entity, oneOf, primary, readOnly, text, type SchemaDescriptor } from '@fougere/schema';
+import { Card, email, entity, oneOf, primary, readOnly, ref, text, type SchemaDescriptor } from '@fougere/schema';
 import type { CardOp, IdentityCard } from '@fougere/core/contract';
 import { applyAdminExtensions, defineAdminExtension, type AdminExtension } from '../src/AdminExtension.js';
 import { actionsOf } from '../src/AdminResource.js';
@@ -42,6 +42,44 @@ const card: IdentityCard = {
 };
 
 describe('resourcesOf', () => {
+  const seller = Card.fromSchema(entity({ id: primary(), discount: text() }), 'author').descriptor;
+  const article = Card.fromSchema(entity({ id: primary(), authorId: ref(Author), editorId: ref(User) }), 'article').descriptor;
+  const shared: IdentityCard = {
+    fronds: [{
+      name: 'blog',
+      entities: [{ name: 'article', schema: article }, { name: 'author', schema: author }],
+      facades: [{ name: 'author', ops: ops(author, 'list') }, { name: 'article', ops: ops(article, 'list') }],
+      facts: [],
+    }, {
+      name: 'shop',
+      entities: [{ name: 'author', schema: seller }, { name: 'user', schema: user }],
+      facades: [{ name: 'seller', ops: ops(seller, 'findById') }],
+      facts: [],
+    }],
+  };
+
+  it('takes the columns and form fields of each author facade from its own frond', () => {
+    const resources = resourcesOf(shared).filter((resource) => resource.name !== 'article');
+
+    expect(resources.map((resource) => ({
+      frond: resource.frond,
+      columns: resource.columns.map((column) => column.name),
+      fields: resource.fields.map((field) => field.name),
+    }))).toEqual([
+      { frond: 'blog', columns: ['id', 'name'], fields: ['name'] },
+      { frond: 'shop', columns: ['id', 'discount'], fields: ['discount'] },
+    ]);
+  });
+
+  it('looks up reference labels in the same frond first and then in another frond', () => {
+    const resource = resourcesOf(shared).find((one) => one.name === 'article')!;
+
+    expect(resource.fields.map((field) => field.reference)).toEqual([
+      { to: 'author', key: 'id', label: 'name' },
+      { to: 'user', key: 'id', label: 'name' },
+    ]);
+  });
+
   it('derives resources, CRUD capabilities and custom operations from the card', () => {
     const resources = resourcesOf(card);
     expect(resources.map((resource) => resource.name)).toEqual(['post', 'author', 'user']);

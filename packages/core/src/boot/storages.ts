@@ -247,22 +247,24 @@ export function ownershipOf(frond: FrondDescriptor, assembly: Assembly): Map<str
 }
 
 export function registerFramesOf(frond: FrondDescriptor, assembly: Assembly, scope: Container, frondLog: Logger): void {
-  const { container, entityByName, frondOf, options, refused } = assembly;
+  const { container, fronds, entityByName, frondOf, options, refused } = assembly;
   const wanted = [...frond.handlers, ...frond.providers, ...frond.presenters, ...frond.collectors]
     .flatMap((declared) => declared.deps.map((key) => ({ key, filePath: declared.filePath })));
 
   registerFrames(scope, wanted, {
+    opener: frond,
+    fronds,
     entityByName,
     frondOf,
-    hostedHere: (name) => !(options.remotes && name in options.remotes),
+    hostedHere: (name) => !(options.remotes && Object.hasOwn(options.remotes, name)),
     storageFactory: options.storageFactory,
     sourceOf: options.sourceOf,
     transacts: options.transacts,
     transacted: options.transacted,
-    rowsOf: (entity, realization) => {
-      const owner = frondOf.get(entity.name) ?? frond.name;
+    rowsOf: (member, realization) => {
+      const ownerScope = container.resolve<Container>(`frond:${member.frond}`);
 
-      return rowsOf(assembly, owner, container.resolve<Container>(`frond:${owner}`), entity, realization, undefined, true);
+      return rowsOf(assembly, member.frond, ownerScope, member, realization, undefined, true);
     },
     log: frondLog,
   }, refused);

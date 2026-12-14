@@ -90,6 +90,9 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   `const <Class>_base` is lost. `@fougere/log` states its frond rather than being scanned,
   which is the right form for a published package anyway — so this is a trap for a frond
   inside a workspace package, not a blocker.
+- **A `Together` opened in a frond with no view of a shared entity writes through the whole table** — `entitiesNamed`
+  (`core/src/module/frame/together.ts`). With one view in the process the frame takes it; with several, a frond its family
+  inherits from has none of its own and reaches the union, every field optional. Stated 2026-12-14.
 - **A view of a shared table cannot name its column otherwise** — `tablesOf` (`core/src/descriptor/tables.ts`).
   Two fronds declaring `Author` in one source are two views of one table, and a column is named after the
   field in every view: a frond calling it `penName` where another says `pen` declares two columns, not one.

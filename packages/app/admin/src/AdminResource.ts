@@ -68,17 +68,26 @@ function rowsOf(facade: IdentityCard['fronds'][number]['facades'][number]): stri
 /** A facade that answers no entity's rows is not a resource. */
 export function resourcesOf(card: IdentityCard): AdminResource[] {
   const out: AdminResource[] = [];
-  const schemas = new Map<string, Entity>();
-  const resolve = (name: string) => schemas.get(lowerFirst(name));
-  for (const frond of card.fronds) {
+  const fallback = new Map<string, Entity>();
+  const views = card.fronds.map((frond) => {
+    const schemas = new Map<string, Entity>();
+    const resolve = (name: string) => {
+      const key = lowerFirst(name);
+
+      return schemas.get(key) ?? fallback.get(key);
+    };
     for (const stored of frond.entities) {
-      schemas.set(stored.name, Card.fromDescriptor(stored.schema).toSchema(resolve));
+      const schema = Card.fromDescriptor(stored.schema).toSchema(resolve);
+      schemas.set(stored.name, schema);
+      fallback.set(stored.name, schema);
     }
-  }
-  for (const frond of card.fronds) {
+
+    return { frond, resolve };
+  });
+  for (const { frond, resolve } of views) {
     for (const facade of frond.facades) {
       const rows = rowsOf(facade);
-      const entity = rows === undefined ? undefined : schemas.get(rows);
+      const entity = rows === undefined ? undefined : resolve(rows);
       if (!entity) continue;
       const primary = FieldSet.of(entity.getFields()).primary;
       if (!primary) continue;
