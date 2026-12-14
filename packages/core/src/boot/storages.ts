@@ -9,7 +9,7 @@ import type { EntityEntry } from '../descriptor/EntityEntry.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
-import { registerFrames } from '../module/frame/together.js';
+import { outsideFrames, registerFrames } from '../module/frame/together.js';
 import { lifetimeOf } from '../lifetime.js';
 import type { Diagnostic } from '../diagnostic.js';
 import { ownersOf, sharedNames, storageInUserCode } from './ownership.js';
@@ -75,7 +75,8 @@ function rowsOf(
   const linked = wrapping('Storage', links, realization, (dep) => scope.resolve(dep));
   const related = relationGuardOf(assembly, entity, inUnitOfWork).guard(linked);
 
-  const guarded = new StorageGuard(entity.schema.getFields(), entity.name, report).guard(related);
+  const judged = new StorageGuard(entity.schema.getFields(), entity.name, report).guard(related);
+  const guarded = inUnitOfWork ? judged : outsideFrames(judged, entity.name);
 
   return withQueries(assembly, owner, entity.name, realization, guarded);
 }
@@ -250,7 +251,7 @@ export function registerFramesOf(frond: FrondDescriptor, assembly: Assembly, sco
   const wanted = [...frond.handlers, ...frond.providers, ...frond.presenters, ...frond.collectors]
     .flatMap((declared) => declared.deps.map((key) => ({ key, filePath: declared.filePath })));
 
-  registerFrames(scope, wanted, frond.providers, {
+  registerFrames(scope, wanted, {
     entityByName,
     frondOf,
     hostedHere: (name) => !(options.remotes && name in options.remotes),

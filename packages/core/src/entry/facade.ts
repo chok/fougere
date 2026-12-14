@@ -4,6 +4,7 @@ import { ErrorCode } from '../wire/ErrorCode.js';
 import { FougereError } from '../wire/FougereError.js';
 
 import { RouteAddress } from '../wire/RouteAddress.js';
+import { refuseInFrame } from '../slots.js';
 import type { DispatchPort } from '../dispatch/DispatchPort.js';
 import type { Received } from '../dispatch/Received.js';
 import type { PartialInvocation } from '../wire/PartialInvocation.js';
@@ -59,6 +60,7 @@ export function callOperations(
 
 function sending(dispatcher: DispatchPort, address: string, surface?: string, received?: Received) {
   return async (name: string, invocation?: PartialInvocation): Promise<unknown> => {
+    refuseInFrame(`${address}.${name} is called`);
     const answer = await dispatcher.dispatch(new Call(
       new RouteAddress({
         address,

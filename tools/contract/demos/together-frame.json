@@ -165,7 +165,8 @@
             "Storage<RateCard>"
           ],
           "RefreshHandler": [
-            "Together<[RateCard, Ledger], [RateMirror]>"
+            "Together<[RateCard, Ledger]>",
+            "RateMirror"
           ],
           "Repository<Ledger>": [],
           "Repository<RateCard>": [
@@ -175,7 +176,7 @@
           "Rest<RefreshHandler>": [],
           "Storage<Ledger>": [],
           "Storage<RateCard>": [],
-          "Together<[RateCard, Ledger], [RateMirror]>": []
+          "Together<[RateCard, Ledger]>": []
         },
         "entities": [
           "ledger",
@@ -188,11 +189,13 @@
             "address": "refresh",
             "class": "RefreshHandler",
             "deps": [
-              "Together<[RateCard, Ledger], [RateMirror]>"
+              "Together<[RateCard, Ledger]>",
+              "RateMirror"
             ],
             "exposed": true,
             "operations": [
-              "syncAndFail"
+              "syncInside",
+              "importAndFail"
             ]
           }
         ],
@@ -265,9 +268,16 @@
                   "ops": [
                     {
                       "cardinality": "one",
-                      "description": "Pull the rates, record the pull, and fail after both.",
+                      "description": "Pull the rates inside the frame — refused before a page lands.",
                       "kind": "command",
-                      "name": "syncAndFail",
+                      "name": "syncInside",
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Write a page of rates with what the frame hands, record it, and fail after both.",
+                      "kind": "command",
+                      "name": "importAndFail",
                       "params": []
                     }
                   ]
@@ -389,17 +399,44 @@
           "x-fougere-card": "2.0"
         },
         "operations": {
-          "accounting/default/Refresh.syncAndFail": {
+          "accounting/default/Refresh.importAndFail": {
             "cardinality": "one",
             "collectors": [],
-            "description": "Pull the rates, record the pull, and fail after both.",
+            "description": "Write a page of rates with what the frame hands, record it, and fail after both.",
             "exposure": {
               "adapters": [],
               "surfaces": [
                 "default"
               ]
             },
-            "implementation": "RefreshHandler.syncAndFail",
+            "implementation": "RefreshHandler.importAndFail",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "accounting/default/Refresh.syncInside": {
+            "cardinality": "one",
+            "collectors": [],
+            "description": "Pull the rates inside the frame — refused before a page lands.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "RefreshHandler.syncInside",
             "kind": "command",
             "outputClosed": false,
             "parameters": [],
@@ -621,9 +658,16 @@
                   "ops": [
                     {
                       "cardinality": "one",
-                      "description": "Pull the rates, record the pull, and fail after both.",
+                      "description": "Pull the rates inside the frame — refused before a page lands.",
                       "kind": "command",
-                      "name": "syncAndFail",
+                      "name": "syncInside",
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Write a page of rates with what the frame hands, record it, and fail after both.",
+                      "kind": "command",
+                      "name": "importAndFail",
                       "params": []
                     }
                   ]
@@ -748,8 +792,14 @@
           {
             "cardinality": "one",
             "creates": true,
-            "operation": "refresh.syncAndFail",
-            "route": "POST /api/accounting/refreshes/sync-and-fail"
+            "operation": "refresh.syncInside",
+            "route": "POST /api/accounting/refreshes/sync-inside"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "refresh.importAndFail",
+            "route": "POST /api/accounting/refreshes/import-and-fail"
           },
           {
             "cardinality": "one",

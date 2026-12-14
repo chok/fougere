@@ -159,7 +159,8 @@
             "Storage<RateCard>"
           ],
           "RefreshHandler": [
-            "Together<[RateCard, Ledger], [RateMirror]>"
+            "Together<[RateCard, Ledger]>",
+            "RateMirror"
           ],
           "Repository<Ledger>": [],
           "Repository<RateCard>": [
@@ -169,7 +170,7 @@
           "Rest<RefreshHandler>": [],
           "Storage<Ledger>": [],
           "Storage<RateCard>": [],
-          "Together<[RateCard, Ledger], [RateMirror]>": []
+          "Together<[RateCard, Ledger]>": []
         },
         "entities": [
           "ledger",
@@ -182,12 +183,14 @@
             "address": "refresh",
             "class": "RefreshHandler",
             "deps": [
-              "Together<[RateCard, Ledger], [RateMirror]>"
+              "Together<[RateCard, Ledger]>",
+              "RateMirror"
             ],
             "exposed": true,
             "operations": [
               "syncAndFail",
-              "sync"
+              "sync",
+              "importAndFail"
             ]
           }
         ],
@@ -286,14 +289,14 @@
                   "ops": [
                     {
                       "cardinality": "one",
-                      "description": "Pull the rates, write the line that records the pull, and fail after both.",
+                      "description": "Pull the rates inside the frame — refused.",
                       "kind": "command",
                       "name": "syncAndFail",
                       "params": []
                     },
                     {
                       "cardinality": "one",
-                      "description": "The same, without the failure.",
+                      "description": "Pull the rates, then record the pull.",
                       "kind": "command",
                       "name": "sync",
                       "output": {
@@ -310,6 +313,13 @@
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
                       },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Write a page of rates with what the frame hands, and fail after it.",
+                      "kind": "command",
+                      "name": "importAndFail",
                       "params": []
                     }
                   ]
@@ -626,10 +636,37 @@
           "x-fougere-card": "2.0"
         },
         "operations": {
+          "accounting/default/Refresh.importAndFail": {
+            "cardinality": "one",
+            "collectors": [],
+            "description": "Write a page of rates with what the frame hands, and fail after it.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "RefreshHandler.importAndFail",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "accounting/default/Refresh.sync": {
             "cardinality": "one",
             "collectors": [],
-            "description": "The same, without the failure.",
+            "description": "Pull the rates, then record the pull.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -662,7 +699,7 @@
           "accounting/default/Refresh.syncAndFail": {
             "cardinality": "one",
             "collectors": [],
-            "description": "Pull the rates, write the line that records the pull, and fail after both.",
+            "description": "Pull the rates inside the frame — refused.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1082,14 +1119,14 @@
                   "ops": [
                     {
                       "cardinality": "one",
-                      "description": "Pull the rates, write the line that records the pull, and fail after both.",
+                      "description": "Pull the rates inside the frame — refused.",
                       "kind": "command",
                       "name": "syncAndFail",
                       "params": []
                     },
                     {
                       "cardinality": "one",
-                      "description": "The same, without the failure.",
+                      "description": "Pull the rates, then record the pull.",
                       "kind": "command",
                       "name": "sync",
                       "output": {
@@ -1106,6 +1143,13 @@
                         "x-fougere-vendor": "fougere",
                         "x-fougere-version": 1
                       },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Write a page of rates with what the frame hands, and fail after it.",
+                      "kind": "command",
+                      "name": "importAndFail",
                       "params": []
                     }
                   ]
@@ -1393,6 +1437,12 @@
             "creates": true,
             "operation": "refresh.sync",
             "route": "POST /api/accounting/refreshes/sync"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "refresh.importAndFail",
+            "route": "POST /api/accounting/refreshes/import-and-fail"
           },
           {
             "cardinality": "one",

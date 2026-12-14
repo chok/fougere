@@ -1142,7 +1142,10 @@ choose, so a browser build fell to the Node files. Without the flag a slot holds
 what the warnings used to advise.
 Core still holds no span: it carries values whose type it never sees. Observability used to keep a
 second `#trace-context` of its own, so the runtime was asked twice and a span could not see the
-request it ran within. The `Together` frame is not a slot: with no async context it becomes a lock.
+request it ran within. The `Together` frame is a slot too (`frame`, `slots.ts`): inside `run()` only what the frame
+can take back runs, so every other storage refuses to write (`outsideFrames`, `module/frame/together.ts`), a facade
+refuses to call, and a release reaches a listed entity through the frame's rows. With no async context it becomes a
+lock and refuses nothing it cannot see. Pinned by `defaults/tests/together.test.ts` and `core/tests/frame-writes.test.ts`.
 
 **Every way in runs ONE cycle, and core names no door** — `Door` (`core/src/entry/door.ts`): a
 package brings `decode`, `run` and `encode` in its own terms, and `app.answer(door, received)` runs

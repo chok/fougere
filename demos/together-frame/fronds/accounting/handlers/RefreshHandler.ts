@@ -4,30 +4,28 @@ import type RateCard from '../entities/RateCard.js';
 import type RateMirror from '../services/RateMirror.js';
 
 /**
- * A PROVIDER as a member — the case a list of entities alone cannot cover.
- *
- * `RateMirror` writes through `Storage<RateCard>`. Naming both puts its pages under the
- * same unwind as this handler's own writes: the mirror is rebuilt inside the frame's scope,
- * so it receives the framed storage through its ordinary constructor. No locator, no second
- * injection path, and not one line of `Mirror` knows a frame exists.
- *
- * An import is where the unwind earns its second query: a page is upserted, so some rows
- * are new and some replace a row that was there. Reading the keys first is what tells them
- * apart — the new ones are deleted, the replaced ones are put back as they were.
+ * A mirror writes its pages with rows of its own, so a frame refuses it: it could not take them back.
+ * Pages written with what `run()` hands are taken back, an overwritten rate restored rather than deleted.
  */
 export default class RefreshHandler {
-  constructor(private together: Together<[RateCard, Ledger], [RateMirror]>) {}
+  constructor(private together: Together<[RateCard, Ledger]>, private mirror: RateMirror) {}
 
-  /** Pull the rates, record the pull, and fail after both. */
-  async syncAndFail(): Promise<never> {
-    return this.together.run(async ([rates, ledger], [mirror]) => {
-      const { written } = await mirror.refresh();
+  /** Pull the rates inside the frame — refused before a page lands. */
+  async syncInside(): Promise<never> {
+    return this.together.run(async ([, ledger]) => {
+      await this.mirror.refresh();
       await ledger.create({ id: `sync-${Date.now()}`, from: 'sync', to: 'sync', amount: 0, currency: 'EUR' });
-      const inside = (await rates.list()).map((rate: any) => `${rate.code}=${rate.rate}`).sort().join(' ');
-      throw new Error(
-        `the partner closed the connection mid-import\n`
-        + `           inside the block, ${written} rate(s) were written: ${inside}`,
-      );
+      throw new Error('never reached');
+    });
+  }
+
+  /** Write a page of rates with what the frame hands, record it, and fail after both. */
+  async importAndFail(): Promise<never> {
+    return this.together.run(async ([rates, ledger]) => {
+      await rates.upsertAll([{ code: 'EUR', rate: 0.9 }, { code: 'USD', rate: 1.09 }]);
+      await ledger.create({ id: `import-${Date.now()}`, from: 'import', to: 'import', amount: 0, currency: 'EUR' });
+      const inside = (await rates.list()).map((rate: { code: string; rate: number }) => `${rate.code}=${rate.rate}`).sort().join(' ');
+      throw new Error(`the partner closed the connection mid-import\n           inside the block: ${inside}`);
     });
   }
 }

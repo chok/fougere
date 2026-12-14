@@ -93,10 +93,13 @@ await attempt('2. the same three writes, and a failure after the last one',
 await attempt('3. the ENTITY refusing the last write — balance may not go below zero',
   () => run('transfer', 'transferOverdrawn', { from: 'ada', to: 'bob' }));
 
-await attempt('4. a mirror inside the frame — its pages come back too, and EUR is RESTORED to 0.5',
-  () => run('refresh', 'syncAndFail'));
+await attempt('4. a mirror inside the frame — refused: it writes with rows of its own, which nothing could take back',
+  () => run('refresh', 'syncInside'));
 
-await attempt(`5. a line citing a rate card that does not exist — refused ${split ? 'by the READ' : 'by the KEY'}`,
+await attempt('5. a page written with what the frame hands — taken back, and EUR is RESTORED to 0.5',
+  () => run('refresh', 'importAndFail'));
+
+await attempt(`6. a line citing a rate card that does not exist — refused ${split ? 'by the READ' : 'by the KEY'}`,
   () => storageOf('ledger').create({ from: 'ada', to: 'bob', amount: 1, currency: 'XXX' }));
 
 console.log(`\n${'─'.repeat(72)}`);

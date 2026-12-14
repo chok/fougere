@@ -1,13 +1,13 @@
 import { ambient } from '#ambient';
-import { lifetimeOf } from '../../lifetime.js';
 import { upperFirst, lowerFirst, type SchemaView } from '@fougere/schema';
 import type { Container } from '@fougere/container';
-import { entityOfStorageKey, membersOfTogetherKey, storageKeyOf, type Storage } from '../../storage/Storage.js';
+import { membersOfTogetherKey, type Storage } from '../../storage/Storage.js';
 import { type StorageFactory } from '../../storage/StorageFactory.js';
 import type { Logger } from '../../builtin/Logger.js';
-import type { ProviderEntry } from '../../descriptor/ProviderEntry.js';
 import { recording, unwind, type Undo } from './frame.js';
 import type { Diagnostic } from '../../diagnostic.js';
+import { frame, refuseInFrame } from '../../slots.js';
+import { subjectsOf } from '../../wire/SubjectKey.js';
 
 /** Everything the boot knows that a frame needs, gathered once for every frond. */
 export interface FrameWorld {
@@ -26,31 +26,14 @@ export interface FrameWorld {
   log: Logger;
 }
 
-interface Members {
-  entities: { name: string; schema: SchemaView }[];
-  providers: ProviderEntry[];
-}
-
-function resolve(
-  names: { entities: string[]; providers: string[] },
-  declared: readonly ProviderEntry[],
-  world: FrameWorld,
-  asked: Asked,
-  refused: Diagnostic[],
-): Members | undefined {
-  const before = refused.length;
-  const entities = entitiesNamed(names.entities, world, asked, refused);
-  const providers = providersNamed(names.providers, declared, asked, refused);
-
-  return refused.length === before ? { entities, providers } : undefined;
-}
+type Member = { name: string; schema: SchemaView };
 
 function entitiesNamed(
   named: readonly string[],
   world: FrameWorld,
   asked: Asked,
   refused: Diagnostic[],
-): { name: string; schema: SchemaView }[] {
+): Member[] {
   return named.flatMap((member) => {
     const name = lowerFirst(member);
     const schema = world.entityByName.get(name);
@@ -60,28 +43,7 @@ function entitiesNamed(
       ...asked,
       code: 'together-entity-unknown',
       message: `Together<[…${member}…]>: there is no entity named ${member}. `
-        + 'The first list takes entities; a repository or a service goes in the second.',
-    });
-
-    return [];
-  });
-}
-
-function providersNamed(
-  named: readonly string[],
-  declared: readonly ProviderEntry[],
-  asked: Asked,
-  refused: Diagnostic[],
-): ProviderEntry[] {
-  return named.flatMap((member) => {
-    const entry = declared.find((provider) => provider.ctor.name === member);
-    if (entry) return [entry];
-
-    refused.push({
-      ...asked,
-      code: 'together-provider-unknown',
-      message: `Together<[…], [… ${member} …]>: this frond has no class named ${member}. `
-        + 'The second list takes repositories and services of this frond.',
+        + 'It lists the entities its run() writes.',
     });
 
     return [];
@@ -90,8 +52,8 @@ function providersNamed(
 
 type Asked = { severity: 'blocking'; filePath: string; subject: string };
 
-function remoteMembers(members: Members, world: FrameWorld, asked: Asked, refused: Diagnostic[]): void {
-  for (const member of members.entities) {
+function remoteMembers(members: readonly Member[], world: FrameWorld, asked: Asked, refused: Diagnostic[]): void {
+  for (const member of members) {
     const frond = world.frondOf.get(member.name);
     if (frond && !world.hostedHere(frond)) {
       refused.push({
@@ -104,55 +66,44 @@ function remoteMembers(members: Members, world: FrameWorld, asked: Asked, refuse
   }
 }
 
-function uncoveredWrites(members: Members, world: FrameWorld, asked: Asked, refused: Diagnostic[]): void {
-  const covered = new Set(members.entities.map((member) => member.name));
-  for (const provider of members.providers) {
-    for (const dep of provider.deps) {
-      const entity = entityOfStorageKey(dep, (name) => world.entityByName.has(name));
-      if (!entity || covered.has(entity)) continue;
-      refused.push({
-        ...asked,
-        filePath: provider.filePath,
-        code: 'together-write-uncovered',
-        message: `${provider.ctor.name} writes ${entity}, which this Together does not list. Add it: `
-          + `Together<[…, ${upperFirst(entity)}], …>.`,
-      });
-    }
-  }
+function inFrame<R>(
+  key: string,
+  members: readonly Member[],
+  factory: StorageFactory,
+  wrap: (member: Member, realization: Storage) => Storage,
+  fn: (entities: unknown[]) => Promise<R>,
+): Promise<R> {
+  const rows = new Map(members.map((member) => [member.name, wrap(member, factory(member.schema, member.name))]));
+
+  return frame.within({ key, rowsOf: (entity) => rows.get(entity) }, () => fn([...rows.values()]));
 }
 
-async function inScope<R>(
-  parent: Container,
-  members: Members,
-  factory: StorageFactory,
-  wrap: (member: { name: string; schema: SchemaView }, realization: Storage) => Storage,
-  fn: (entities: unknown[], providers: unknown[]) => Promise<R>,
-): Promise<R> {
-  const scope = parent.createScope();
-  try {
-    const storages = members.entities.map((member) => {
-      const storage = wrap(member, factory(member.schema, member.name));
-      scope.registerValue(storageKeyOf(member.name), storage);
+const WRITES = ['create', 'createAll', 'update', 'updateByKeys', 'upsert', 'upsertAll', 'delete'] as const;
 
-      return storage;
-    });
-    const instances = members.providers.map((provider) => {
-      scope.register(provider.ctor.name, provider.ctor, { deps: provider.deps, ...lifetimeOf(provider.ctor) });
+/**
+ * An entity's rows, refusing to write while a `Together` runs: what it writes then lands outside what it can take back.
+ *
+ * Documented: [write several rows as one](https://fougere.dev/docs/data/together).
+ */
+export function outsideFrames<T extends object>(storage: T, entity: string): T {
+  const refusing = Object.create(storage) as Record<string, unknown>;
+  for (const gesture of WRITES) {
+    const write = (storage as Record<string, unknown>)[gesture];
+    if (typeof write !== 'function') continue;
+    refusing[gesture] = function (this: unknown, ...args: unknown[]) {
+      refuseInFrame(`${entity}.${gesture}() does not go through what run() hands`, `Write with what run() hands, listing ${upperFirst(entity)} if it is not there, or do it after run() returns.`);
 
-      return scope.resolve(provider.ctor.name);
-    });
-
-    return await fn(storages, instances);
-  } finally {
-    await scope.dispose();
+      return (write as (...given: unknown[]) => unknown).apply(this, args);
+    };
   }
+
+  return refusing as T;
 }
 
 /** Register one frame per key a handler or provider of this frond asked for. */
 export function registerFrames(
   scope: Container,
   wanted: Iterable<{ key: string; filePath: string }>,
-  providers: readonly ProviderEntry[],
   world: FrameWorld,
   refused: Diagnostic[],
 ): void {
@@ -172,17 +123,27 @@ export function registerFrames(
       refused.push({
         ...asked,
         code: 'together-needs-storage',
-        message: `Together<[${names.entities.join(', ')}]> needs a storage, and this app has none.`,
+        message: `Together<[${names.join(', ')}]> needs a storage, and this app has none.`,
       });
       continue;
     }
 
-    const members = resolve(names, providers, world, asked, refused);
-    if (!members) continue;
+    if (subjectsOf(key, 'Together')!.length > 1) {
+      refused.push({
+        ...asked,
+        code: 'together-lists-a-class',
+        message: `${key} lists classes beside its entities, and a Together lists the entities its run() writes. `
+          + 'A service writing them opens its own Together, or is handed what run() hands.',
+      });
+      continue;
+    }
+
+    const before = refused.length;
+    const members = entitiesNamed(names, world, asked, refused);
+    if (refused.length > before) continue;
 
     remoteMembers(members, world, asked, refused);
-    uncoveredWrites(members, world, asked, refused);
-    scope.registerValue(key, frameOver(key, members, scope, world));
+    scope.registerValue(key, frameOver(key, members, world));
   }
 
   if (registered > 0 && ambient.degraded) {
@@ -193,31 +154,31 @@ export function registerFrames(
   }
 }
 
-function frameOver(key: string, members: Members, scope: Container, world: FrameWorld): Frame {
-  const sources = new Set(members.entities.map((member) => world.sourceOf?.(member.name) ?? 'default'));
+function frameOver(key: string, members: readonly Member[], world: FrameWorld): Frame {
+  const sources = new Set(members.map((member) => world.sourceOf?.(member.name) ?? 'default'));
   const source = sources.size === 1 ? [...sources][0]! : undefined;
   if (world.transacted && source !== undefined && (world.transacts?.(source) ?? true)) {
     world.log.info(`${key} — transaction, source '${source}'`);
 
     return {
-      run: <R>(fn: (entities: never, providers: never) => Promise<R>) =>
+      run: <R>(fn: (entities: never) => Promise<R>) =>
         ambient.enterFrame(key, () =>
-          world.transacted!(source, (factory) => inScope(scope, members, factory, world.rowsOf, fn as never))),
+          world.transacted!(source, (factory) => inFrame(key, members, factory, world.rowsOf, fn as never))),
     };
   }
 
   const why = sources.size > 1
-    ? members.entities.map((one) => `${one.name} in '${world.sourceOf?.(one.name) ?? 'default'}'`).join(', ')
+    ? members.map((one) => `${one.name} in '${world.sourceOf?.(one.name) ?? 'default'}'`).join(', ')
     : 'this storage hands out no transaction';
   world.log.info(`${key} — compensated: ${why} — no isolation`);
 
   return {
-    run: <R>(fn: (entities: never, providers: never) => Promise<R>): Promise<R> => ambient.enterFrame(key, async () => {
+    run: <R>(fn: (entities: never) => Promise<R>): Promise<R> => ambient.enterFrame(key, async () => {
       const journal: Undo[] = [];
       const record = (member: { name: string; schema: SchemaView }, realization: Storage) =>
         world.rowsOf(member, recording(realization, member.name, member.schema, journal));
       try {
-        return await inScope(scope, members, world.storageFactory!, record, fn as never);
+        return await inFrame(key, members, world.storageFactory!, record, fn as never);
       } catch (cause) {
         return unwind(journal, cause, world.log);
       }
@@ -226,5 +187,5 @@ function frameOver(key: string, members: Members, scope: Container, world: Frame
 }
 
 interface Frame {
-  run<R>(fn: (entities: never, providers: never) => Promise<R>): Promise<R>;
+  run<R>(fn: (entities: never) => Promise<R>): Promise<R>;
 }

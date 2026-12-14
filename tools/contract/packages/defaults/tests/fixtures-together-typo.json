@@ -1,7 +1,7 @@
 {
   "(app)": {
     "refused": {
-      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [together-entity-unknown] Together<[Account, Ledgre]>\n    Together<[…Ledgre…]>: there is no entity named Ledgre. The first list takes entities; a repository or a service goes in the second.\n    fronds/banking/handlers/TypoHandler.ts"
+      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [together-entity-unknown] Together<[Account, Ledgre]>\n    Together<[…Ledgre…]>: there is no entity named Ledgre. It lists the entities its run() writes.\n    fronds/banking/handlers/TypoHandler.ts"
     }
   }
 }

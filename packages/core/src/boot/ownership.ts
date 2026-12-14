@@ -73,7 +73,7 @@ function refuseStorageReached(
   for (const dep of decl.deps) {
     const framed = membersOfTogetherKey(dep);
     if (framed) {
-      const members = framed.entities.map(lowerFirst).filter(known);
+      const members = framed.map(lowerFirst).filter(known);
       for (const entity of members) reachesOwned(decl, dep, entity, frond, owners, refused);
       continue;
     }

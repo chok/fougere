@@ -146,19 +146,15 @@ export function entityOfStorageKey(key: string, known: (entity: string) => boole
 
 /**
  * The container key of a frame, spelled as the type is written.
- * Ex: `[['Account', 'Ledger']]` → `Together<[Account, Ledger]>`.
+ * Ex: `['Account', 'Ledger']` → `Together<[Account, Ledger]>`.
  */
-export function togetherKeyOf(entities: readonly string[], providers: readonly string[] = []): string {
-  const tuple = (names: readonly string[]) => `[${names.map(upperFirst).join(', ')}]`;
-
-  return subjectKeyOf('Together', tuple(entities), ...(providers.length ? [tuple(providers)] : []));
+export function togetherKeyOf(entities: readonly string[]): string {
+  return subjectKeyOf('Together', `[${entities.map(upperFirst).join(', ')}]`);
 }
 
-/** The members behind a frame key, or `undefined` when the key is not one. */
-export function membersOfTogetherKey(key: string): { entities: string[]; providers: string[] } | undefined {
-  const [entities, providers = '[]'] = subjectsOf(key, 'Together') ?? [];
-  if (entities === undefined) return undefined;
-  const split = (tuple: string) => tuple.replace(/^\[|\]$/g, '').split(',').map((one) => one.trim()).filter(Boolean);
+/** The entities behind a frame key, or `undefined` when the key is not one. */
+export function membersOfTogetherKey(key: string): string[] | undefined {
+  const [entities] = subjectsOf(key, 'Together') ?? [];
 
-  return { entities: split(entities), providers: split(providers) };
+  return entities?.replace(/^\[|\]$/g, '').split(',').map((one) => one.trim()).filter(Boolean);
 }

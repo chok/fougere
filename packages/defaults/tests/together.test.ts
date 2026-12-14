@@ -69,6 +69,7 @@ async function boot(split: boolean) {
     nest: () => call({ address: 'nested', op: 'nest' }, Invocation.empty),
     sync: () => call({ address: 'refresh', op: 'sync' }, Invocation.empty),
     syncAndFail: () => call({ address: 'refresh', op: 'syncAndFail' }, Invocation.empty),
+    importAndFail: () => call({ address: 'refresh', op: 'importAndFail' }, Invocation.empty),
     move: (amount: number) =>
       call({ address: 'transfer', op: 'move' },
         { ...Invocation.empty, params: { from: 'a', to: 'b', amount } as never }),
@@ -156,23 +157,19 @@ describe('two sources — the frame replays its own inverses', () => {
   });
 });
 
-describe('a provider as a member — the mirror case', () => {
-  /** The upstream a mirror pulls from, so a test decides what a page holds. */
+describe('what a frame cannot take back', () => {
   const upstream = async () => (await import('./fixtures-together/fronds/accounting/services/RateMirror.js')).upstream;
 
-  it('covers a mirror\'s pages: they are written, then taken back with the rest', async () => {
+  it('refuses a mirror writing its pages inside it, and nothing stays', async () => {
     (await upstream()).pages = [[{ code: 'EUR', rate: 1 }, { code: 'USD', rate: 2 }]];
     await using app = await boot(true);
 
-    await expect(app.syncAndFail()).rejects.toThrow(/boom/);
-
-    // `RateMirror` never appears in the unwind's code: it writes through the port, and
-    // naming it as a member is what put its storage under the recorder.
+    await expect(app.syncAndFail()).rejects.toThrow(/rateCard\.\w+\(\) does not go through what run\(\) hands inside Together<\[RateCard, Ledger\]>/);
     expect(await app.storage('rateCard').list()).toHaveLength(0);
     expect(await app.storage('ledger').list()).toHaveLength(0);
   });
 
-  it('leaves them when nothing fails', async () => {
+  it('lets the mirror write before it', async () => {
     (await upstream()).pages = [[{ code: 'EUR', rate: 1 }, { code: 'USD', rate: 2 }]];
     await using app = await boot(true);
 
@@ -180,14 +177,11 @@ describe('a provider as a member — the mirror case', () => {
     expect(await app.storage('rateCard').list()).toHaveLength(2);
   });
 
-  it('restores a row the pull OVERWROTE, rather than deleting it', async () => {
-    // The half an `upsert` hides: some rows are new, some replace a row that was there.
-    // Reading the keys first is what separates them.
-    (await upstream()).pages = [[{ code: 'EUR', rate: 9 }, { code: 'GBP', rate: 3 }]];
+  it('restores a row a page OVERWROTE, rather than deleting it', async () => {
     await using app = await boot(true);
     await app.storage('rateCard').create({ code: 'EUR', rate: 1 });
 
-    await expect(app.syncAndFail()).rejects.toThrow(/boom/);
+    await expect(app.importAndFail()).rejects.toThrow(/boom/);
 
     const rates = await app.storage('rateCard').list();
     expect(rates).toHaveLength(1);

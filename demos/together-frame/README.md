@@ -57,36 +57,32 @@ compensated   inside the block, ada is 800 — and an outside reader sees ada 80
 The boot says which realization it built rather than letting the author assume the
 stronger one. That is the whole point of stating it out loud.
 
-## The mirror (case 4) — the second list
+## Only what can be taken back (cases 4 and 5)
+
+Inside `run()`, a write goes through what `run()` hands, `[rates, ledger]` here. Anything else is refused at the call,
+because the frame could not take it back: a mirror writing its pages with rows of its own (case 4), a service writing
+with its own repository, a call to another frond, an announced fact. What lands outside Fougere — a payment, an email —
+no frame sees: do it after `run()` returns.
 
 ```ts
-constructor(private together: Together<[RateCard, Ledger], [RateMirror]>) {}
-
-await this.together.run(async ([rates, ledger], [mirror]) => { await mirror.refresh(); });
+await this.together.run(async ([rates, ledger]) => {
+  await this.mirror.refresh();                    // refused: the mirror writes with rows of its own
+  await rates.upsertAll(page);                    // taken back if the block throws (case 5)
+});
 ```
 
-The first list is the entities the unwind covers. The second is **providers**, rebuilt
-inside the frame so that what THEY write is covered too: `RateMirror` writes its pages
-through `Storage<RateCard>`, so it receives the framed storage through its ordinary
-constructor — no locator, no second injection path, and not one line of `Mirror` knows a
-frame exists.
+A service whose writes must stand or fall as one opens its own `Together`: it is the one that knows the rule. Two of
+them cannot be nested, and that refusal says what to write — one service owning both.
 
-Two lists rather than one, because in a signature an entity and a provider are both
-written as a class name and their instance types do not separate them. The type would have
-to guess — by looking for methods, or for a brand — and both answers are worse than saying
-it. They are two different facts anyway: what the unwind covers, and what is rebuilt to
-make that true.
-
-The rate that was overwritten comes back to its old value rather than being deleted, which
-is the half an `upsert` hides.
+The rate a page overwrote comes back to its old value rather than being deleted, which is the half an `upsert` hides.
 
 ## What a frame refuses, at boot
 
 | | |
 |---|---|
 | a member whose frond is in `remotes:` | it registers no storage here — nothing to record, nothing to undo |
-| a member that is neither an entity nor a class of the frond | a typo, whose only other symptom is a frame quietly one member short |
-| a provider whose writes name an entity absent from the first list | they would escape the unwind |
+| a member that is not an entity | a typo, whose only other symptom is a frame quietly one member short |
+| a class listed beside the entities, `Together<[Item], [LineRepository]>` | a frame lists what its `run()` writes, and nothing else |
 
 And at the call, in a compensated frame only: `upsert` on an entity that declares a unique
 constraint besides its key. The inverse of an upsert is derivable exactly when the conflict

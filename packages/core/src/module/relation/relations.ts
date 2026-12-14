@@ -8,6 +8,7 @@ import type { Releasing } from './Release.js';
 import type { EntityEntry } from '../../descriptor/EntityEntry.js';
 import { hasForeignKey } from './sourceViewOf.js';
 import { markOf } from './FougereTarget.js';
+import { frame } from '../../slots.js';
 import type { Marks } from './Marks.js';
 import type { Rows } from './Release.js';
 
@@ -130,7 +131,7 @@ export function releasing(rowHosts: RowHosts): Releasing {
   return {
     dependentsOf: (entity) => dependentsOf(entity, rowHosts),
     namersOf: (entity) => namersOf(entity, rowHosts),
-    rowsOf: (entity) => rowHosts.storageOf(entity),
+    rowsOf: (entity) => frame.current()?.rowsOf(entity) ?? rowHosts.storageOf(entity),
     schemaOf: (entity) => rowHosts.entities().get(entity),
     peers: () => rowHosts.peers(),
     journal: (entity) => rowHosts.journal(entity),
