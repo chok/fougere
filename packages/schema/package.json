@@ -46,14 +46,13 @@
     "@standard-schema/spec": "^1.1.0",
     "@types/json-schema": "^7.0.15",
     "dequal": "^2.0.3",
-    "pluralize": "8.0.0",
+    "pluralize-esm": "9.0.5",
     "uuidv7": "1.2.1"
   },
   "devDependencies": {
     "@tanstack/form-core": "^1.33.5",
     "@trpc/server": "^11.18.0",
-    "@types/json-schema": "^7.0.15",
-    "@types/pluralize": "^0.0.33"
+    "@types/json-schema": "^7.0.15"
   },
   "publishConfig": {
     "access": "public"

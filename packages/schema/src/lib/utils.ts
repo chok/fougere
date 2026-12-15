@@ -1,4 +1,4 @@
-import pluralize from 'pluralize';
+import pluralize from 'pluralize-esm';
 
 export function lowerFirst(text: string): string {
   return text ? text[0].toLowerCase() + text.slice(1) : text;
