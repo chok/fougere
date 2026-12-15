@@ -1,5 +1,5 @@
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView } from '@fougere/schema';
-import { ErrorCode, FougereError, refusalsOf, toHttpError, type TypeRef } from '@fougere/core';
+import { criteriaOf, ErrorCode, FougereError, LIST_OPTION_KEYS, LIST_OPTION_SHAPES, refusalsOf, toHttpError, type TypeRef } from '@fougere/core';
 import { generateRoutes, type AppLike, type RouteDefinition } from '../routes/RouteDefinition.js';
 import type { OperationMeta } from '../routes/OperationMeta.js';
 
@@ -81,7 +81,10 @@ function operationOf(route: RouteDefinition, meta: OperationMeta, frond: string,
       required: inPath.has(param.name) || !param.optional,
       schema: param.shape ?? { type: 'string' },
     }));
-  const queried = route.method === 'GET' && meta.input ? queryOf(meta.input) : [];
+  const asked = route.method === 'GET' && meta.input ? queryOf(meta.input) : [];
+  const taken = new Set([...params, ...asked].map(({ name }) => name as string));
+  const lists = (meta.binding ?? []).some(({ source }) => source.kind === 'query');
+  const queried = [...asked, ...(lists ? listedBy(meta.output, taken) : [])];
 
   const operation = route.operationName[0]!.toUpperCase() + route.operationName.slice(1);
 
@@ -93,6 +96,16 @@ function operationOf(route: RouteDefinition, meta: OperationMeta, frond: string,
     ...(route.method === 'GET' ? {} : requestBodyOf(meta, reads ? [] : params.filter((param) => !inPath.has(param.name)), (view) => refOf(view, `${operation}Input`))),
     responses: responsesOf(route, meta, inPath.size > 0, (view) => refOf(view, `${operation}Output`)),
   };
+}
+
+/** What a list reads off its query string: its options, then a criterion per field no option is named after. */
+function listedBy(output: SchemaView | undefined, taken: ReadonlySet<string>): Schema[] {
+  const options = Object.entries(LIST_OPTION_SHAPES).flatMap(([name, shape]) => (shape ? [[name, shape] as const] : []));
+  const criteria = Object.entries(output ? criteriaOf(output) : {}).filter(([name]) => !LIST_OPTION_KEYS.includes(name));
+
+  return [...options, ...criteria]
+    .filter(([name]) => !taken.has(name))
+    .map(([name, schema]) => ({ name, in: 'query', required: false, schema: { ...schema } }));
 }
 
 function queryOf(view: SchemaView): Schema[] {

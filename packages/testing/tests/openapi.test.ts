@@ -27,6 +27,16 @@ describe('the OpenAPI document', () => {
     expect(row.get).toMatchObject({ operationId: 'article.findById', tags: ['press'], parameters: [{ name: 'id', in: 'path', required: true }] });
   });
 
+  it('lists what a list reads off its query string: its options, and the fields it filters by', () => {
+    const named = new Map((collection.get!.parameters as { name: string; in: string; required: boolean; schema: object }[]).map((one) => [one.name, one]));
+
+    expect([...named.keys()]).toEqual(expect.arrayContaining(['limit', 'offset', 'after', 'orderBy', 'count', 'title', 'status', 'views']));
+    expect(named.get('limit')).toEqual({ name: 'limit', in: 'query', required: false, schema: { type: 'integer' } });
+    expect(named.get('order')!.schema).toMatchObject({ enum: ['asc', 'desc'] });
+    expect(named.get('status')!.schema).toMatchObject({ enum: ['draft', 'published'] });
+    expect(named.has('where') || named.has('select')).toBe(false);
+  });
+
   it('says the status the door answers, and the body it answers with', () => {
     expect(Object.keys(collection.post!.responses as object)).toContain('201');
     expect(Object.keys(row.delete!.responses as object)).toContain('204');

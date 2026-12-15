@@ -29,15 +29,17 @@ describe('a list op that declares ListOptions', () => {
     return builder.toSchema();
   }
 
-  it('exposes the pagination arguments GraphQL builds for it', () => {
+  it('takes the fields of its rows, and how it is paged and sorted in one input', () => {
     const schema = schemaFor(() => []);
     const names = schema.getQueryType()!.getFields().posts.args.map((argument) => argument.name);
-    expect(names).toEqual(expect.arrayContaining(['limit', 'offset', 'page', 'after', 'orderBy', 'order']));
+    const paged = schema.getType('Pagination') as unknown as { getFields(): object };
+    expect(names.sort()).toEqual(['id', 'pagination', 'title']);
+    expect(Object.keys(paged.getFields()).sort()).toEqual(['after', 'count', 'limit', 'offset', 'order', 'orderBy', 'page']);
   });
 
   it('counts in the same call when the caller asks for `count`, as REST does', async () => {
     const list = vi.fn(() => ({ items: [], total: 0 }));
-    const answer = await graphql({ schema: schemaFor(list), source: '{ posts(limit: 2, count: true) { items { title } total } }' });
+    const answer = await graphql({ schema: schemaFor(list), source: '{ posts(pagination: { limit: 2, count: true }) { items { title } total } }' });
 
     expect(answer.errors).toBeUndefined();
     expect(answer.data?.posts).toEqual({ items: [], total: 0 });

@@ -2,6 +2,7 @@ import SchemaBuilder from '@pothos/core';
 import { graphql, type ExecutionResult, type GraphQLSchema } from 'graphql';
 import { registerAll } from './auto-register.js';
 import { publicResult } from './publicResult.js';
+import { servesCommand } from './rootFields.js';
 
 /** What a GraphQL request carries, whatever host read it. */
 export interface AppQuery {
@@ -29,8 +30,8 @@ export function schemaOf(app: AppLike, surface?: string): GraphQLSchema {
 
   const builder = new SchemaBuilder({});
   builder.queryType({});
-  builder.mutationType({});
   registerAll(builder as never, app, surface ? { surface } : undefined);
+  if (servesCommand(builder)) builder.mutationType({});
 
   const schema = builder.toSchema() as GraphQLSchema;
   perApp.set(key, schema);

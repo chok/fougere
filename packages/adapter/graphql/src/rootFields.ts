@@ -24,6 +24,18 @@ export function claimRootField(builder: object, fieldName: string, origin: strin
   perField.set(fieldName, origin);
 }
 
+const changing = new WeakSet<object>();
+
+/** Notes that a schema has a command to serve, so its `Mutation` type has a field. */
+export function serveCommand(builder: object): void {
+  changing.add(builder);
+}
+
+/** Whether a schema has a command to serve; GraphQL refuses a `Mutation` type with no field. */
+export function servesCommand(builder: object): boolean {
+  return changing.has(builder);
+}
+
 /** The root field an operation answers to — what the frond stated, else what its name derives. */
 export function rootFieldOf(opName: string, typeName: string, meta: Pick<OperationMeta, 'protocols'>): string {
   return meta.protocols?.graphql ?? graphqlFieldName(opName, typeName);

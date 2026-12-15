@@ -16,7 +16,7 @@ export const LIST_OPTION_SHAPES: Readonly<Record<string, Shape | undefined>> = {
   page: { type: 'integer' },
   after: { type: 'string' },
   orderBy: { type: 'string' },
-  order: { type: 'string' },
+  order: { type: 'string', enum: ['asc', 'desc'] },
   count: { type: 'boolean' },
   where: undefined,
   select: undefined,

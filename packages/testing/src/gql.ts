@@ -3,7 +3,7 @@ import { Shapes, Role, Visibility, type Field, type SchemaView } from '@fougere/
 interface RootField {
   name: string;
   type: { toString(): string };
-  args: { name: string }[];
+  args: { name: string; type: { toString(): string } }[];
 }
 
 interface Introspectable {
@@ -31,8 +31,8 @@ export function queryFieldFor(
   for (const field of Object.values(fields)) {
     const named = String(field.type).replace(/[![\]]/g, '');
     if (!named.endsWith(wanted)) continue;
-    const takesId = field.args.some((arg) => arg.name === 'id');
-    if (op === 'findById' ? takesId : !takesId) return field.name;
+    const designates = field.args.some((arg) => arg.name === 'id' && String(arg.type).endsWith('!'));
+    if (op === 'findById' ? designates : !designates) return field.name;
   }
 
   return undefined;

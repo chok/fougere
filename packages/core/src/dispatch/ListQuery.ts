@@ -2,6 +2,7 @@ import { ANONYMOUS_SCHEMA_NAME, InputRefusal, Shapes, Visibility, type SchemaVie
 import type { ListOptions } from '../storage/ListOptions.js';
 import { ErrorCode } from '../wire/ErrorCode.js';
 import { FougereError } from '../wire/FougereError.js';
+import { anchorOf } from '../wire/anchorOf.js';
 import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/Storage.js';
 
 /**
@@ -14,10 +15,29 @@ export class ListQuery {
    * Ex: of `{ posts: Post[] }`, those of `Post`.
    */
   private static seenIn(output: SchemaView): Record<string, Shape> {
-    const seen = Object.fromEntries(Object.entries(Visibility.of(output.getFields()).output).map(([name, field]) => [name, field.shape]));
+    const kept = anchorOf(output).getFields();
+    const keptSeen = Visibility.of(kept).output;
+    const seen = Object.fromEntries(Object.entries(Visibility.of(output.getFields()).output)
+      .filter(([name]) => !Object.hasOwn(kept, name) || Object.hasOwn(keptSeen, name))
+      .map(([name, field]) => [name, field.shape]));
     if (output.name !== ANONYMOUS_SCHEMA_NAME) return seen;
 
-    return Object.assign({}, ...Object.values(seen).map(ListQuery.heldBy), seen) as Record<string, Shape>;
+    return { ...ListQuery.heldIn(seen), ...seen };
+  }
+
+  /** The seen fields rows are kept with: a view's own additions and what an answer says beside its rows are not. */
+  static keptIn(output: SchemaView): Record<string, Shape> {
+    const seen = ListQuery.seenIn(output);
+    if (output.name === ANONYMOUS_SCHEMA_NAME && !output.derivation) {
+      return ListQuery.heldIn(Object.fromEntries(Object.entries(output.getFields()).map(([name, field]) => [name, field.shape])));
+    }
+    const kept = anchorOf(output).getFields();
+
+    return Object.fromEntries(Object.entries(seen).filter(([name]) => Object.hasOwn(kept, name)));
+  }
+
+  private static heldIn(shapes: Record<string, Shape>): Record<string, Shape> {
+    return Object.assign({}, ...Object.values(shapes).map(ListQuery.heldBy)) as Record<string, Shape>;
   }
 
   private static heldBy(shape: Shape): Record<string, Shape> {
@@ -51,9 +71,24 @@ export class ListQuery {
       if (shape && typeof value === 'string') where[key] = Shapes.fromText(shape, value);
       else options[key] = Shapes.fromText(LIST_OPTION_SHAPES[key], value);
     }
-    const asked = Object.keys(where).length === 0 ? options : { ...options, where: { ...(options.where as Record<string, unknown> | undefined), ...where } };
+    const stated = Object.entries((options.where ?? {}) as Record<string, unknown>)
+      .map(([name, value]) => [name, typeof value === 'string' ? Shapes.fromText(seen?.[name], value) : value]);
+    const criteria = { ...Object.fromEntries(stated), ...where };
+    const asked = Object.keys(criteria).length === 0 ? options : { ...options, where: criteria };
     if (seen) ListQuery.refuseHidden(asked, seen);
 
     return asked;
   }
+}
+
+const COMPARED = new Set(['string', 'integer', 'number', 'boolean']);
+
+/**
+ * The fields a caller may filter a list by, each one value: those it sees of the rows the list answers.
+ * Ex: `?status=draft` over REST, `posts(status: draft)` over GraphQL.
+ */
+export function criteriaOf(output: SchemaView): Record<string, Shape> {
+  return Object.fromEntries(Object.entries(ListQuery.keptIn(output))
+    .filter(([, shape]) => COMPARED.has(String(Shapes.of(shape).base?.type)))
+    .map(([name, { readOnly: _written, ...shape }]: [string, Shape & { readOnly?: boolean }]) => [name, shape as Shape]));
 }

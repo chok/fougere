@@ -32,7 +32,7 @@ console.log(`
   Try these queries:
 
   query {
-    products(limit: 10) {
+    products(pagination: { limit: 10 }) {
       items {
         id
         name
@@ -46,7 +46,7 @@ console.log(`
   }
 
   query {
-    orders(limit: 5, page: 1) {
+    orders(pagination: { limit: 5, page: 1 }) {
       items {
         id
         status
