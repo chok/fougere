@@ -14,7 +14,7 @@ export function graphqlSurfaceOf(path: string, mountPath = GRAPHQL_PATH): string
   const bare = path.replace(/\?.*$/, '');
   if (!bare.startsWith(mountPath)) return undefined;
 
-  return /^\/([A-Za-z0-9_-]+)\/?$/.exec(bare.slice(mountPath.length))?.[1];
+  return /^\/([^/]+)\/?$/.exec(bare.slice(mountPath.length))?.[1];
 }
 
 /** What GraphQL answers to a `POST` or a `GET` on its path, or `undefined` for any other request. */

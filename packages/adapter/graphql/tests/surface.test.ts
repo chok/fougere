@@ -6,6 +6,7 @@ describe('the audience a GraphQL path selects', () => {
     expect(graphqlSurfaceOf('/graphql')).toBeUndefined();
     expect(graphqlSurfaceOf('/graphql/public')).toBe('public');
     expect(graphqlSurfaceOf('/graphql/public?x=1')).toBe('public');
+    expect(graphqlSurfaceOf('/graphql/public.v2')).toBe('public.v2');
     expect(graphqlSurfaceOf('/api/graphql/admin', '/api/graphql')).toBe('admin');
     expect(graphqlSurfaceOf('/graphqlx/public')).toBeUndefined();
     expect(graphqlSurfaceOf('/graphql/a/b')).toBeUndefined();

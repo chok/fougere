@@ -44,7 +44,7 @@ export function refuseDuplicateKeys(
 
   for (const frond of fronds) {
     if (remotes && frond.name in remotes) continue;
-    for (const handler of frond.handlers) register(facadeKeyOf(handler.address, handler.surface), frond.name, 'handler', handler.filePath);
+    for (const handler of frond.handlers) register(facadeKeyOf(handler.address), frond.name, 'handler', handler.filePath);
     for (const presenter of frond.presenters) register(presenterKeyOf(presenter.entityName), frond.name, 'presenter', presenter.filePath);
   }
 }

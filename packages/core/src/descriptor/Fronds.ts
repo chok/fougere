@@ -56,7 +56,7 @@ export class Fronds extends Array<FrondDescriptor> {
   /** The names a call may address, sorted — what a NOT_FOUND must print. */
   servedNames(surface?: string): string[] {
     return this.flatMap((frond) => frond.handlers
-      .filter((handler) => (handler.surface ?? undefined) === surface)
+      .filter((handler) => servedSurfaces(frond, handler).includes(surface))
       .map((handler) => handler.address)).sort();
   }
 }

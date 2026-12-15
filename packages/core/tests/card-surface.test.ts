@@ -158,17 +158,19 @@ describe('a card says what a surface answers', () => {
     expect(card.fronds[1]!.facades).toEqual([]);
   });
 
-  it('keeps an extension’s public operations off the card of a frond serving the address on admin', async () => {
+  it('refuses the boot when two fronds answer one address, each on a surface of its own', async () => {
     const office = frond('office', {
       handlers: [{ ctor: PostHandler, surface: 'admin', operations: { list: op({ output: Post, cardinality: 'many' }) } }],
     });
-    await using app = await createApp({
-      fronds: [office], createContainer, storageFactory: memory,
-      extensions: [{ name: 'publishing', fronds }],
-    });
 
-    expect(Object.keys(app.facadeFor('post', 'public') ?? {})).toEqual(['list']);
-    expect(identityCardOf(app, 'public').fronds.flatMap((one) => one.facades)).toEqual([]);
-    expect(identityCardOf(app, 'admin').fronds[0]!.facades.map((facade) => facade.name)).toEqual(['post']);
+    await expect(createApp({ fronds: [office, ...fronds], createContainer, storageFactory: memory }))
+      .rejects.toThrow(/frond-key-taken.*'office' and 'blog'/s);
+  });
+
+  it('lists, when an address is missing, every address the surface answers', async () => {
+    await using app = await createApp({ fronds, createContainer, storageFactory: memory });
+    const missing = createPeerRunner(app, 'public')({ address: 'nobody', op: 'list' }, Invocation.empty);
+
+    await expect(missing).rejects.toThrow(/'nobody' is not served on surface 'public'\. Served here: post\./);
   });
 });

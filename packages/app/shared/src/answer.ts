@@ -23,9 +23,9 @@ export async function answer(app: App, request: Request, options: AnswerOptions 
   return undefined;
 }
 
-/** The audience this envelope serves — the path segment after `/_fougere/call`. */
+/** The audience this envelope serves — what the path says after `/_fougere/call`. */
 export function surfaceOf(path: string): string | undefined {
-  const named = /^\/_fougere\/call\/([A-Za-z0-9_-]+)/.exec(path.replace(/\?.*$/, ''));
+  const named = /^\/_fougere\/call\/(.+?)\/?$/.exec(path.replace(/\?.*$/, ''));
 
   return named?.[1];
 }

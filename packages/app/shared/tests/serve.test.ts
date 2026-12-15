@@ -70,6 +70,8 @@ describe('surfaceOf', () => {
 
   it('ignores a query string — the audience is a path segment, not a parameter', () => {
     expect(surfaceOf('/_fougere/call/public?trace=1')).toBe('public');
+    expect(surfaceOf('/_fougere/call/public.v2')).toBe('public.v2');
+    expect(surfaceOf('/_fougere/call/public/more')).toBe('public/more');
   });
 });
 
