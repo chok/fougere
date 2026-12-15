@@ -54,6 +54,26 @@ describe.each([['memory', createMemorySource], ['sqlite', () => createSqliteSour
     expect([none.length, none.hasMore]).toEqual([0, true]);
   });
 
+  it('reads every row once when its cursor is followed, whatever order they were written in', async () => {
+    const late = { id: '0', name: 'late', size: 0, at: null };
+    await items().create(late as never);
+    const seen: string[] = [];
+    let page = await items().list({ limit: 2 });
+    while (page.length > 0) {
+      seen.push(...page.map((row) => row.id));
+      page = await items().list({ limit: 2, after: page.endCursor });
+    }
+    await items().delete('0');
+
+    expect(seen).toEqual(['0', '1', '2', '3', '4', '5']);
+  });
+
+  it('hands no cursor over a sorted page, since `after` would refuse it', async () => {
+    const sorted = await items().list({ orderBy: 'size', limit: 2 });
+
+    expect([sorted.hasMore, sorted.endCursor]).toEqual([true, undefined]);
+  });
+
   it('refuses what it could not answer alike', async () => {
     await expect(items().list({ after: '2', orderBy: 'size' })).rejects.toThrow(/`after` pages by the key/);
     await expect(items().list({ order: 'zut' as never })).rejects.toThrow(/`order` is "zut"/);

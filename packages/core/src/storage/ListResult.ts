@@ -6,7 +6,7 @@ export interface ListResult<T> extends Array<T> {
   readonly [listed]?: true;
   /** Total number of matching records (only set when count: true). */
   total?: number;
-  /** Cursor of the last item (for cursor-based pagination). */
+  /** The key of the last row, to pass as `after`; absent when `orderBy` sorts the page, or nothing pages it. */
   endCursor?: string;
   /** Whether more records exist after endCursor. */
   hasMore?: boolean;

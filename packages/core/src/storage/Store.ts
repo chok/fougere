@@ -8,6 +8,7 @@ import { FougereError } from '../wire/FougereError.js';
 import type { StorageFactory } from './StorageFactory.js';
 import type { Values } from './Values.js';
 import type { ListResult } from './ListResult.js';
+import { pagesByKey, type ListOptions } from './ListOptions.js';
 
 /** Instances addressed by key — what an adapter supplies, and all of it. */
 export interface Store {
@@ -89,6 +90,7 @@ export function storageOver(open: (entity: SchemaView, name: string) => Store): 
           let items = await store.all();
           if (options?.where) items = items.filter((values) => matches(values, options.where));
           if (options?.orderBy) items = sorted(items, options.orderBy, options.order);
+          if (pagesByKey(options)) items = [...items].sort((left, right) => byKey(left[pk], right[pk]));
 
           return paged(items, options, pk, pick);
         },
@@ -248,6 +250,9 @@ const sorted = (rows: Values[], field: string, direction: 'asc' | 'desc' | undef
   [...rows].sort((left, right) =>
     (direction === 'desc' ? -1 : 1) * rank(left[field], right[field]));
 
+const byKey = (left: unknown, right: unknown): number =>
+  typeof left === 'number' ? left - Number(right) : String(left) === String(right) ? 0 : String(left) < String(right) ? -1 : 1;
+
 const rank = (left: unknown, right: unknown): number => {
   if (left === null || left === undefined) return right === null || right === undefined ? 0 : -1;
   if (right === null || right === undefined) return 1;
@@ -258,7 +263,7 @@ const rank = (left: unknown, right: unknown): number => {
 
 function paged(
   matched: Values[],
-  options: { limit?: number; page?: number; offset?: number; after?: string; count?: boolean } | undefined,
+  options: ListOptions | undefined,
   pk: string,
   pick: (values: Values) => Values,
 ): ListResult<Values> {
@@ -267,18 +272,18 @@ function paged(
   const offset = options?.page && limit ? (options.page - 1) * limit : options?.offset ?? 0;
 
   const after = options?.after;
-  const following = after === undefined ? matched : matched.filter((values) => String(values[pk]) > after);
+  const following = after === undefined ? matched : matched.filter((values) => byKey(values[pk], after) > 0);
   let items = offset > 0 ? following.slice(offset) : following;
   const hasMore = limit === undefined ? false : items.length > limit;
   if (limit !== undefined) items = items.slice(0, limit);
 
-  const endCursor = items.length > 0
+  const endCursor = pagesByKey(options) && items.length > 0
     ? String((items[items.length - 1] as Record<string, unknown>)[pk] ?? '')
     : undefined;
 
   const result = items.map(pick) as ListResult<Values>;
   result.hasMore = hasMore;
-  result.endCursor = endCursor;
+  if (endCursor !== undefined) result.endCursor = endCursor;
   if (options?.count) result.total = matching;
 
   return result;

@@ -4,7 +4,7 @@ import { applyCreate, applyUpdate, type Field, type Fields, type SchemaView } fr
 import { isKeyed, toTable, toTableName, type TableDef } from '../table/TableDef.js';
 import { columnTypeFor, resolveDialect, type Dialect } from '../dialect/Dialect.js';
 import { type DialectName } from '../dialect/DialectName.js';
-import { comparisonOf, comparisonsIn, ErrorCode, FougereError, isChange, Turns, type Change, type Comparison } from '@fougere/core/contract';
+import { comparisonOf, comparisonsIn, ErrorCode, FougereError, isChange, pagesByKey, Turns, type Change, type Comparison } from '@fougere/core/contract';
 import { codecsOf, type ValueCodec } from '../values.js';
 import type { QueriedTable } from '@fougere/core';
 import { NamedTables } from '../query/NamedTables.js';
@@ -253,7 +253,7 @@ export class SqlStorage {
 
   async list(options?: ListOptions & SelectOption & { where?: Record<string, unknown> }): Promise<ListResult<Record<string, unknown>>> {
     const rows = (await this.pageQuery(options).execute()).map((row: any) => this.fromRow(row));
-    const result = this.paged(rows, options?.limit);
+    const result = this.paged(rows, options);
 
     if (options?.count) result.total = await this.matching(options.where);
 
@@ -271,6 +271,7 @@ export class SqlStorage {
     }
 
     if (options?.after) query = query.where(this.column(this.pk.names[0]), '>', options.after);
+    if (pagesByKey(options)) query = query.orderBy(this.column(this.pk.names[0]), 'asc');
     if (options?.orderBy) {
       query = query.orderBy(this.column(options.orderBy), options.order === 'desc' ? 'desc' : 'asc');
     }
@@ -289,13 +290,14 @@ export class SqlStorage {
     return query;
   }
 
-  private paged(rows: Record<string, unknown>[], limit?: number): ListResult<Record<string, unknown>> {
+  private paged(rows: Record<string, unknown>[], options?: ListOptions): ListResult<Record<string, unknown>> {
+    const limit = options?.limit;
     const hasMore = limit !== undefined && rows.length > limit;
     const data = hasMore ? rows.slice(0, limit) : rows;
     const result = data as ListResult<Record<string, unknown>>;
     result.hasMore = hasMore;
 
-    if (data.length > 0) result.endCursor = String(data[data.length - 1]![this.pk.names[0]] ?? '');
+    if (pagesByKey(options) && data.length > 0) result.endCursor = String(data[data.length - 1]![this.pk.names[0]] ?? '');
 
     return result;
   }

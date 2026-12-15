@@ -79,3 +79,4 @@ export function callValueOf(
   return { call, invocation: Invocation.from(given) };
 }
 export { answerAt, type Answering, type Door, type DoorCycle, type DoorOutcome } from './entry/door.js';
+export { pagesByKey } from './storage/ListOptions.js';
