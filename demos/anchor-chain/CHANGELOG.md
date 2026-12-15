@@ -1,5 +1,65 @@
 # fougere-demo-anchor-chain
 
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies [4c0ebd2]
+- Updated dependencies [1fb064c]
+- Updated dependencies [df73bcb]
+- Updated dependencies [dc92a2e]
+- Updated dependencies [26f7987]
+- Updated dependencies [faa1c8c]
+- Updated dependencies [a55a925]
+- Updated dependencies [a56d959]
+- Updated dependencies [4e7832e]
+- Updated dependencies [e6b31be]
+- Updated dependencies [aa2be0c]
+- Updated dependencies [cf0fe1e]
+- Updated dependencies [03ab24b]
+- Updated dependencies [07c6cdc]
+- Updated dependencies [5878426]
+- Updated dependencies [54239a8]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [d8c0f34]
+- Updated dependencies [97fbc58]
+- Updated dependencies [da26057]
+- Updated dependencies [f22fcd4]
+- Updated dependencies [6f0b370]
+- Updated dependencies [8044dcd]
+- Updated dependencies [6516404]
+- Updated dependencies [3b036de]
+- Updated dependencies [fafb1a0]
+- Updated dependencies [c2cc0fc]
+- Updated dependencies [54239a8]
+- Updated dependencies [4386639]
+- Updated dependencies [bb84f1d]
+- Updated dependencies [e0bba45]
+- Updated dependencies [32923e6]
+- Updated dependencies [5865037]
+- Updated dependencies [460a5ff]
+- Updated dependencies [a12e105]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [a6ea665]
+- Updated dependencies [830a007]
+- Updated dependencies [da26057]
+- Updated dependencies [d4eab03]
+- Updated dependencies [e6d62db]
+- Updated dependencies [34fbd31]
+- Updated dependencies [4496a1f]
+- Updated dependencies [0fff788]
+- Updated dependencies [cc5048d]
+- Updated dependencies [ae49d25]
+- Updated dependencies [9ad8db7]
+- Updated dependencies [ecc0021]
+- Updated dependencies [67a8f84]
+- Updated dependencies [771e703]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [b1b7ba4]
+  - @fougere/schema@0.32.0
+  - @fougere/adapter-sql@0.32.0
+
 ## 0.0.3-alpha.17
 
 ### Patch Changes

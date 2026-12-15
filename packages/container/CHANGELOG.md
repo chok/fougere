@@ -1,5 +1,52 @@
 # @fougere/container
 
+## 0.32.0
+
+### Minor Changes
+
+- 891a244: A key has one owner in a scope. `register` and `registerValue` refuse a name the scope already holds, where they used to replace it in silence; `replace` and `replaceValue` stand in place of what answers, here or in a parent, and refuse a name nothing holds. A child scope may still register a name its parent holds.
+
+  Breaking: code that registered the same name twice in one scope now throws — call `replace` where standing in its place is the point.
+
+  A boot whose check already refused a frond now names every frond that breaks a rule, not the first. Refusals that cited `--fronds` and `remotes:` name `only:` and `fronds: { <frond>: { remote } }`.
+
+- 8ac4b4c: `Container.unresolved()` and the `Unresolved` type are removed. The boot still refuses a dependency that nothing provides, but it now checks this itself with `has()`, against what each class declares. The container goes back to registering and resolving.
+
+### Patch Changes
+
+- 45cc8e5: A dependency nothing answers refuses the boot, naming the class and its file — it used to answer
+  `'X' is not registered` at the first call. `Container.unresolved()` asks every registration's
+  dependencies without building one, after the extensions have risen. A seam link is no longer
+  registered under its own name, which nothing could resolve.
+- e6b31be: A name says what it does. `FrondsStated`, `FrondStated` and `StatedFrond` are `FrondEntries`, `FrondEntry`
+  and `KeyedFrondEntry`; `StatedOperation` is `StatementOperation`; `Carry` is `LineBuffer` (`lineBuffer` on
+  `LoggerOptions`); `Hosting` is `RowHosts`; a seam is a host port (`HOST_PORTS`); `statedModules` is
+  `configModules`; `BUILT` is `BUILD_DIRECTORY`. On the wire, `invocation.crossed` is `fromAnotherProcess`
+  and `OperationContext.crosses` is `toAnotherProcess` — both ends move together. `FrondDescriptor.brought`
+  is `fromExtension`, `CallRecord.verdict` is `status`, `state.forget(name)` is `state.delete(name)`, and a
+  binding source states `bind(param)` where it stated `claim(param)`.
+- da26057: A boot that refuses releases what it took, from its first line — and a scope closes every
+  sibling.
+
+  `createApp` held the whole installation inline, 324 lines between reading the model and
+  assembling the app, so its `try` could only open where `release` was already in scope: at
+  the ascent. Everything before it opened sources and built storages and walked out holding
+  them. `installFrond(frond, assembly)` names what a frond is put into — one container, one
+  route table, one emission list — and `release` moved up beside the container, so before the
+  app exists it runs the two levels that do.
+
+  In the container, closing a child splices it out of `children` and the loop walked that same
+  array: `[first, second]` released `second`, and `first` stayed open with whatever it held for
+  the life of the process.
+
+- 4386639: An error names itself with a literal, so a bundler cannot rename it.
+
+  `new.target.name` is mangled in a browser bundle: measured in the site's build, `SchemaError`
+  ships as `class e extends Error`, and every refusal raised there was named `e`.
+
+- 4496a1f: Refusals and warnings say what is wrong and the line to write, without explaining the mechanism:
+  `ItemHandler asks for ItemStorage. Ask for the repository instead: constructor(private item: Repository<Item>) {}.`
+
 ## 0.31.0-alpha.1
 
 ## 0.31.0-alpha.0

@@ -1,5 +1,216 @@
 # @fougere/next
 
+## 0.32.0
+
+### Minor Changes
+
+- fc35144: A Vite or Next build writes `.fougere/fronds.generated.ts` beside its facade, and a server whose
+  install left the compiler out — a production install, the starters list it as a dev dependency —
+  boots from it instead of scanning. Measured on `demos/react-router-blog`: built, compiler removed,
+  `react-router-serve` answers.
+- cc5048d: `fougere new` writes the project for the package manager that ran it — npm, pnpm, bun or yarn 4 — read
+  off `npm create`, `pnpx`, `bunx` or `yarn dlx`, then off the project it is created in, asked when nothing
+  says, `--package-manager` to state it. Its scripts, its workspace file and its build permissions are that
+  tool's own. The workspace holds the apps alone (`"workspaces": ["apps/*"]`): a frond has no
+  `package.json`, and no `workspace:*` names one. `@fougere/cli/package-manager` exports what each tool says for a gesture — install, add, run, create —
+  reading no disk.
+- 85aff54: `fougere sync` writes `remotes/<name>/` at the root of the project, and that directory is committed: only the far side can write it again, so a fresh clone compiles with no host running. `.fougere/remotes.json` is gone, since its path follows from the name and nothing read its url. Move `.fougere/remotes/` to `remotes/`, and change `.fougere/remotes/` to `remotes/` in any `paths` of your own. `SyncedRemote` has no `url` any more.
+- c3da0be: Every host answers through `answer` (`@fougere/app/web`). Express mounts one middleware,
+  `fougere()`, read through srvx's `NodeRequest` — `call()`, `rest()`, `session()` and `graphql()` are
+  gone, and what is served is `protocols:` alone. Nuxt mounts one handler on each of its routes, and a
+  REST or GraphQL refusal answers the same body there as on every other host. Next has one route
+  subpath, `@fougere/next/route`, in place of `/call`, `/rest` and `/session`. `serveRest`, `serveRpc`,
+  `refusedRpc`, `rpcParseError`, `serveGraphQL` and their `Outcome` are gone from `@fougere/app`:
+  a host hands a `Request` and receives a `Response`.
+- cc5048d: `@fronds/<name>` resolves by the `paths` of `@fougere/core/tsconfig` — `fronds/<name>`, then
+  `.fougere/remotes/<name>` — on every host, so a frond created while a dev server runs answers at its first
+  import, with no install. A frond named apart from its directory is a `paths` entry of
+  `fronds/tsconfig.json`: `fougere.frond` in a `package.json` is no longer read. `fougere sync` writes no
+  `package.json`. `fougereTest()` returns a promise, and resolves `@fronds/<name>` in a test.
+- 85aff54: A project has one `.fougere/`, at its root: the facade and the names are written there by every host, and no app holds a copy, so `fougere build` is enough before `tsc` in a CI. In an app's tsconfig, `./.fougere/facade.generated.ts` becomes `../../.fougere/facade.generated.ts`. `@fougere/core/tsconfig` now states `include` — the fronds, the config and the names — so a wrong name in `fougere.config.ts` no longer compiles: remove your own `include` to get it. Next writes the names too, and a scan that fails under Vite or Next now says so.
+- 487f25b: Who is signed in is an operation of the auth frond, `session.get`, answering the user a call
+  carries or `null`; `useCurrentUser` and the server hydrations ask it through the call envelope, and
+  an app with no auth answers nobody. `/_fougere/session`, Nuxt's `/api/me` and `sessionViewOf` are
+  gone — the view used to strip a `passwordHash` field by name, which better-auth's user does not
+  have. `sessionOf(fetcher)` and `sessionOn(app, state)` read it from a page and from a server.
+
+### Patch Changes
+
+- 10ba4e0: A Nuxt build counts a relative source path from the directory its server starts in — a build runs
+  elsewhere, and an image refused on `mkdir '/repo/site/.data'` while its volume sat at `/app/.data`;
+  `nuxt dev` keeps the project's root. `RUNTIME_PACKAGES` moves to `@fougere/core/node`, so
+  `next.config` no longer loads the compiler at `next start`. The statement writes error codes as
+  `ErrorCode` members, so a host that type-checks it — Next does — accepts it.
+- 0b09280: `next start` no longer scans: `withFougere` is a function of Next's phase and writes nothing when a
+  production server starts, and a production boot (`NODE_ENV=production`) reads the statement its build
+  wrote, whether the compiler is installed or not. `@fougere/next` and `@fougere/vite` take the compiler as
+  an optional peer. Measured on an installed app: no module of the compiler or of TypeScript loads.
+- 88a9890: An app's starter no longer installs `better-sqlite3` and `kysely`. A project keeps its rows in memory until it names a source, and the project that names one installs `@fougere/adapter-sql` and its driver.
+- 3028713: The starters that scan state `@fougere/compiler`, which the hosts no longer bring: a dev dependency
+  for Nuxt, which scans at build, and a dependency for Next, React and SvelteKit, whose server scans
+  when it boots.
+- 49cbfde: An engine is already a router, so Fougere ships none: `HttpRouter`, `createHonoRouter`,
+  `createFastifyRouter`, `createExpressRouter`, `Middleware`, `PASSTHROUGH`, `httpLogger`,
+  `readExpressBody` and `HttpError` leave `@fougere/http`, which keeps the words the doors share —
+  `HttpMethod`, `ResponseResult`, `HttpCarrier`. `registerRoutes`, `registerDescribed` and
+  `registerGraphQL` are gone with them: an app mounts on any engine with `answer(app, request)`, now
+  its own subpath, `@fougere/app/answer`, which loads no boot and runs on a Worker. It answers GraphQL
+  over GET too, a mutation there refused. `pageDoor` is exported from `@fougere/transport-http/receive`,
+  `useFougereAuth` moves beside the boot, and `stateFor` takes the app it reads.
+- a6b601b: `@fougere/app/web` answers a Web `Request` through one function: `answer(app, request)` routes it to
+  the call envelope, the session, REST or GraphQL by its path and answers `undefined` when none is its
+  own, and `fougere(request)` is the same for a host that routes by file — it boots the app, and a
+  request no door answers is a 404 that says why. `call`, `rest`, `session`, `graphql` and
+  `restAnswer` are gone. `fougere serve` now answers the session and GraphQL beside REST.
+- c5c3105: `writeDerived(root)` writes the statement, the facade and the names from one scan, each file renamed into place. Vite and Next call it rather than each holding a copy.
+- 081f171: A project types its fronds from the `tsconfig.json` at its root, which covers `fougere.config.ts` too; each app under `apps/` keeps the one its tool wrote. A frond renamed by a `paths` entry is read there, no longer from `fronds/tsconfig.json`, and the starter's `typecheck` is `tsc`. `@fougere/next/route` hands Fougere the request alone: Next's own `{ params }` second argument was taken for the caller's state, and `next build` refused the route's type.
+- Updated dependencies [0550658]
+- Updated dependencies [4e18215]
+- Updated dependencies [10ba4e0]
+- Updated dependencies [1fb064c]
+- Updated dependencies [f1d2704]
+- Updated dependencies [863d883]
+- Updated dependencies [fde298a]
+- Updated dependencies [5ccd265]
+- Updated dependencies [dc92a2e]
+- Updated dependencies [aea7c71]
+- Updated dependencies [5865037]
+- Updated dependencies [5865037]
+- Updated dependencies [ad92778]
+- Updated dependencies [0afe4a9]
+- Updated dependencies [54239a8]
+- Updated dependencies [0550658]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [5b1ad11]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [a56d959]
+- Updated dependencies [891a244]
+- Updated dependencies [10df4b0]
+- Updated dependencies [9d69fcd]
+- Updated dependencies [fde298a]
+- Updated dependencies [0275bea]
+- Updated dependencies [4da370e]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [da26057]
+- Updated dependencies [45cc8e5]
+- Updated dependencies [4e7832e]
+- Updated dependencies [e6b31be]
+- Updated dependencies [cf0fe1e]
+- Updated dependencies [b4d449d]
+- Updated dependencies [0a5871a]
+- Updated dependencies [0361660]
+- Updated dependencies [5865037]
+- Updated dependencies [4e18215]
+- Updated dependencies [31b9608]
+- Updated dependencies [00b592c]
+- Updated dependencies [b754a83]
+- Updated dependencies [07c6cdc]
+- Updated dependencies [5878426]
+- Updated dependencies [4e18215]
+- Updated dependencies [da26057]
+- Updated dependencies [5865037]
+- Updated dependencies [9421d26]
+- Updated dependencies [a281929]
+- Updated dependencies [54239a8]
+- Updated dependencies [b666ad8]
+- Updated dependencies [565ca0f]
+- Updated dependencies [50e1b8d]
+- Updated dependencies [3c28e93]
+- Updated dependencies [85aff54]
+- Updated dependencies [954f02e]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [d8c0f34]
+- Updated dependencies [1f7d49b]
+- Updated dependencies [97fbc58]
+- Updated dependencies [08c7bc1]
+- Updated dependencies [da26057]
+- Updated dependencies [f22fcd4]
+- Updated dependencies [8044dcd]
+- Updated dependencies [e0666d0]
+- Updated dependencies [6516404]
+- Updated dependencies [2d67956]
+- Updated dependencies [640b512]
+- Updated dependencies [1ea472e]
+- Updated dependencies [49cbfde]
+- Updated dependencies [54239a8]
+- Updated dependencies [6d694d1]
+- Updated dependencies [4386639]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [3cbed8c]
+- Updated dependencies [5ccd265]
+- Updated dependencies [54239a8]
+- Updated dependencies [f3226bb]
+- Updated dependencies [475ee4f]
+- Updated dependencies [bb84f1d]
+- Updated dependencies [e0bba45]
+- Updated dependencies [32923e6]
+- Updated dependencies [2a6116c]
+- Updated dependencies [6ec8e59]
+- Updated dependencies [5865037]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [d7cde0c]
+- Updated dependencies [9cd7d45]
+- Updated dependencies [a281929]
+- Updated dependencies [4113cb3]
+- Updated dependencies [460a5ff]
+- Updated dependencies [5865037]
+- Updated dependencies [c3da0be]
+- Updated dependencies [59f4fff]
+- Updated dependencies [a12e105]
+- Updated dependencies [57ddbb7]
+- Updated dependencies [7459228]
+- Updated dependencies [e9a8641]
+- Updated dependencies [9e17181]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6743c50]
+- Updated dependencies [999fe55]
+- Updated dependencies [9d24851]
+- Updated dependencies [2478927]
+- Updated dependencies [d179658]
+- Updated dependencies [890af9b]
+- Updated dependencies [5865037]
+- Updated dependencies [89f9c87]
+- Updated dependencies [525b53e]
+- Updated dependencies [a6b601b]
+- Updated dependencies [28e9ba0]
+- Updated dependencies [c5c3105]
+- Updated dependencies [2d67956]
+- Updated dependencies [da26057]
+- Updated dependencies [d4eab03]
+- Updated dependencies [081f171]
+- Updated dependencies [85aff54]
+- Updated dependencies [34fbd31]
+- Updated dependencies [089ebb9]
+- Updated dependencies [4496a1f]
+- Updated dependencies [4e18215]
+- Updated dependencies [1835e30]
+- Updated dependencies [ce47dae]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6b84cec]
+- Updated dependencies [f9b5837]
+- Updated dependencies [0fff788]
+- Updated dependencies [ae49d25]
+- Updated dependencies [b3212a4]
+- Updated dependencies [8ac4b4c]
+- Updated dependencies [891a244]
+- Updated dependencies [ecc0021]
+- Updated dependencies [da26057]
+- Updated dependencies [67a8f84]
+- Updated dependencies [7316e2f]
+- Updated dependencies [771e703]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [6d9034d]
+- Updated dependencies [c5f5791]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [87a261d]
+- Updated dependencies [f7ccbed]
+- Updated dependencies [487f25b]
+- Updated dependencies [4287ac9]
+- Updated dependencies [b1b7ba4]
+  - @fougere/core@0.32.0
+  - @fougere/compiler@0.32.0
+  - @fougere/app@0.32.0
+
 ## 0.31.0-alpha.1
 
 ### Patch Changes

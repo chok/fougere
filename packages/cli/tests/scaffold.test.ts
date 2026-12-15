@@ -101,12 +101,12 @@ describe('workspace project scaffold', () => {
 
   it('says what a reader types — a package added, a binary run once, the project\u2019s own binary — in each tool\u2019s own words', () => {
     const lines = PackageManager.names.map((name) => new PackageManager(name)).map((manager) =>
-      [manager.add('@fougere/testing', true), manager.add('@fougere/adapter-rest'), manager.x('fougere@alpha --help'), manager.bin('fougere dev blog')]);
+      [manager.add('@fougere/testing', true), manager.add('@fougere/adapter-rest'), manager.x('fougere@latest --help'), manager.bin('fougere dev blog')]);
     expect(lines).toEqual([
-      ['npm install -D @fougere/testing', 'npm install @fougere/adapter-rest', 'npx fougere@alpha --help', 'npx fougere dev blog'],
-      ['pnpm add -D @fougere/testing', 'pnpm add @fougere/adapter-rest', 'pnpm dlx fougere@alpha --help', 'pnpm exec fougere dev blog'],
-      ['bun add -d @fougere/testing', 'bun add @fougere/adapter-rest', 'bunx fougere@alpha --help', 'bunx fougere dev blog'],
-      ['yarn add -D @fougere/testing', 'yarn add @fougere/adapter-rest', 'yarn dlx fougere@alpha --help', 'yarn fougere dev blog'],
+      ['npm install -D @fougere/testing', 'npm install @fougere/adapter-rest', 'npx fougere@latest --help', 'npx fougere dev blog'],
+      ['pnpm add -D @fougere/testing', 'pnpm add @fougere/adapter-rest', 'pnpm dlx fougere@latest --help', 'pnpm exec fougere dev blog'],
+      ['bun add -d @fougere/testing', 'bun add @fougere/adapter-rest', 'bunx fougere@latest --help', 'bunx fougere dev blog'],
+      ['yarn add -D @fougere/testing', 'yarn add @fougere/adapter-rest', 'yarn dlx fougere@latest --help', 'yarn fougere dev blog'],
     ]);
   });
 

@@ -1,5 +1,201 @@
 # @fougere/schema-rest
 
+## 0.32.0
+
+### Minor Changes
+
+- aea7c71: What stands around a REST request is a link in front of `Rest`, the port REST's door declares
+  (`ProtocolType.port`): `implements Partial<Rest>` around every route of a frond, `extends Rest<PostHandler>`
+  with `super(inner)` around one handler's, one method per op. A refusal at a door is an answer, so a link
+  outside it still decorates it. A port with a subject is keyed as written — `Rest<PostHandler>` — which no
+  class name can take, and the scan reads it on every side. `DoorMiddleware`, `RestMiddleware()`, the
+  `middlewares/` directory and the `middlewares:` order are gone.
+- 0361660: Every parameter is judged by its type. `string` let an object through, `null` too; a call from another frond was not checked at all for a plain `number` or `boolean`; `sort: 'date' | 'title'` took any word, and `tags: string[]` a single text. All the refusals of a call come together. A binding written by hand states `shape: { type: 'number' }` in place of `coerce: 'number'`, and a choice of words is `oneOf('date', 'title')`. OpenAPI publishes the rules of a parameter, and a key repeated in a query is a list.
+- 49cbfde: An engine is already a router, so Fougere ships none: `HttpRouter`, `createHonoRouter`,
+  `createFastifyRouter`, `createExpressRouter`, `Middleware`, `PASSTHROUGH`, `httpLogger`,
+  `readExpressBody` and `HttpError` leave `@fougere/http`, which keeps the words the doors share —
+  `HttpMethod`, `ResponseResult`, `HttpCarrier`. `registerRoutes`, `registerDescribed` and
+  `registerGraphQL` are gone with them: an app mounts on any engine with `answer(app, request)`, now
+  its own subpath, `@fougere/app/answer`, which loads no boot and runs on a Worker. It answers GraphQL
+  over GET too, a mutation there refused. `pageDoor` is exported from `@fougere/transport-http/receive`,
+  `useFougereAuth` moves beside the boot, and `stateFor` takes the app it reads.
+- 54239a8: An operation's words are written once: `OPERATION_KINDS`, `CARDINALITIES` and `PLACEMENTS`,
+  each with its type, where `'query' | 'command'` was spelled ten times and the cardinality three.
+  `CardOp` and `frond.config.ts`'s overrides derive from `OperationContract` and
+  `OperationOverride` instead of restating them.
+
+  An op's placement is flat — `op.frond`, `op.placement`, `op.remote` — where it was
+  `op.placement.runtime`, and `reach.fronds[]` says `placement` too. `fougere explain --json`
+  follows.
+
+  `fougere sync` writes the same refusals a scan does, the framework's included: one `codesOf`
+  for both. `@fougere/adapter-graphql` depends on `@fougere/core` and reads its types.
+
+- 0fff788: Breaking. `db:` is gone: `sources:` names every place rows live, and the entry listing no `entities` holds the rest. An entry names its engine with `type:` — `sqlite` by default, `pg`, `mysql`, `mssql`, `d1`, `file`, `memory` — and `dialect` and `source:` are gone. Nothing is imported for the app: a config imports `@fougere/adapter-sql` (and `-file`, `-memory`), and that import is what makes a type available and writable; `@fougere/adapter-sql/sqlite` is gone, the entry loads on any runtime. `adapters: { rest: true }` becomes `protocols: { rest: {} }` with `import '@fougere/adapter-rest'`; naming a protocol nothing imported refuses the boot.
+- ecc0021: The REST route of an operation is read off its contract. `update` answers `PATCH` (a `PUT` there answers `405`), an op taking `Partial<Post>` or only fields of the row it points at is a `PATCH` with those fields in the body, one taking a whole `Post` a `PUT`, and anything else a `POST`. A URL is three parts, each said by its owner: `protocols: { rest: { prefix } }` in `fougere.config.ts`, the frond's name (or `protocols: { rest: { path } }` in its `frond.config.ts`), then the op. A server calling `generateRoutes` now answers `/api/<frond>/posts`, like the web hosts.
+
+  Breaking: `operations:` in `frond.config.ts` is keyed `'<address>.<op>'` — `{ 'cart.total': { kind: 'query' } }`; a bare name is refused with the keys it could have been. `generateRoutes` loses its `prefix` and `overrides` options and `rest()` its mount path: the prefix comes from `fougere.config.ts`, which may name an op's route only for a frond with no sources in the project.
+
+  `Verbs.register('total', 'query')` in a frond's `vocabulary/` teaches a verb once, and the refusal of an op whose kind nothing tells gives the three lines that would settle it. A written scan or statement keeps `operations:` and `pipes:`, and a view derived from an entity as its cut.
+
+- b1b7ba4: Breaking: `VALIDATION_FAILED` answers 422, as RFC 9110 has it for a well-formed body the server refuses. A REST list reads its page and its filters off the query string (`?limit=20&name=Bob`), `json(Entity)` refuses a key the entity does not declare, and a route with no prefix and no frond segment answers. Writes return their row in the same statement, a presenter does not compute a field the answer already carries, and an operation builds no event nobody observes.
+
+### Patch Changes
+
+- 0275bea: A list over GraphQL takes its filters as arguments, one value per field of its rows, and how it is paged and sorted in `pagination` — `posts(status: published, pagination: { limit: 10 })` — as REST reads `?status=published&limit=10`. `posts(limit: 10)` is now `posts(pagination: { limit: 10 })`. The OpenAPI document lists both: the options of a list (`limit`, `orderBy`…) and the fields it filters by. The fields are core's `criteriaOf`.
+- cf0fe1e: An adapter states in its `package.json` (`sideEffects`) the entry an app imports for its effect and
+  the file that registers, so a bundler keeps `import '@fougere/adapter-sql'`. `@fougere/nuxt` no longer
+  reads the config with TypeScript to keep it, and `packagesImportedBy` is gone. A third party's adapter
+  states its own `sideEffects`.
+- 5ccd265: An object type written in a signature is judged like an entity: `send(input: { email: Member['email']; role: 'reader' | 'writer'; until?: Date })` refuses a missing `email`, an unknown property and a role out of the union, and hands `until` over as a `Date`. It reached the method as it was sent. One that holds something JSON cannot carry is still not checked, and the scan now says so (`input-unchecked`). OpenAPI names it after its operation, `SendInput`.
+
+  A `fougere` command refuses a flag it does not have, `fougere check --zut`, where it ignored it.
+
+- ce47dae: OpenAPI publishes the answer of an operation no entity describes, a text or a number at `200`, where it said `204`. REST answers `204` for a method that answers nothing (`void`), where it sent `200` and `null`; a method answering `null` still sends it. An input may be an `interface`, what it extends and its type parameters included; a type that holds itself is not checked, and the scan says so.
+- Updated dependencies [0550658]
+- Updated dependencies [4e18215]
+- Updated dependencies [10ba4e0]
+- Updated dependencies [4c0ebd2]
+- Updated dependencies [1fb064c]
+- Updated dependencies [f1d2704]
+- Updated dependencies [fde298a]
+- Updated dependencies [5ccd265]
+- Updated dependencies [dc92a2e]
+- Updated dependencies [26f7987]
+- Updated dependencies [aea7c71]
+- Updated dependencies [5865037]
+- Updated dependencies [faa1c8c]
+- Updated dependencies [a55a925]
+- Updated dependencies [5865037]
+- Updated dependencies [ad92778]
+- Updated dependencies [0afe4a9]
+- Updated dependencies [54239a8]
+- Updated dependencies [0550658]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [5b1ad11]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [a56d959]
+- Updated dependencies [891a244]
+- Updated dependencies [10df4b0]
+- Updated dependencies [9d69fcd]
+- Updated dependencies [fde298a]
+- Updated dependencies [0275bea]
+- Updated dependencies [4da370e]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [da26057]
+- Updated dependencies [45cc8e5]
+- Updated dependencies [4e7832e]
+- Updated dependencies [e6b31be]
+- Updated dependencies [aa2be0c]
+- Updated dependencies [b4d449d]
+- Updated dependencies [03ab24b]
+- Updated dependencies [0a5871a]
+- Updated dependencies [0361660]
+- Updated dependencies [5865037]
+- Updated dependencies [4e18215]
+- Updated dependencies [31b9608]
+- Updated dependencies [07c6cdc]
+- Updated dependencies [5878426]
+- Updated dependencies [4e18215]
+- Updated dependencies [da26057]
+- Updated dependencies [5865037]
+- Updated dependencies [a281929]
+- Updated dependencies [54239a8]
+- Updated dependencies [565ca0f]
+- Updated dependencies [50e1b8d]
+- Updated dependencies [3c28e93]
+- Updated dependencies [85aff54]
+- Updated dependencies [954f02e]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [d8c0f34]
+- Updated dependencies [1f7d49b]
+- Updated dependencies [97fbc58]
+- Updated dependencies [08c7bc1]
+- Updated dependencies [da26057]
+- Updated dependencies [f22fcd4]
+- Updated dependencies [6f0b370]
+- Updated dependencies [8044dcd]
+- Updated dependencies [e0666d0]
+- Updated dependencies [6516404]
+- Updated dependencies [2d67956]
+- Updated dependencies [640b512]
+- Updated dependencies [1ea472e]
+- Updated dependencies [3b036de]
+- Updated dependencies [fafb1a0]
+- Updated dependencies [c2cc0fc]
+- Updated dependencies [49cbfde]
+- Updated dependencies [54239a8]
+- Updated dependencies [6d694d1]
+- Updated dependencies [4386639]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [3cbed8c]
+- Updated dependencies [5ccd265]
+- Updated dependencies [54239a8]
+- Updated dependencies [f3226bb]
+- Updated dependencies [475ee4f]
+- Updated dependencies [bb84f1d]
+- Updated dependencies [e0bba45]
+- Updated dependencies [32923e6]
+- Updated dependencies [6ec8e59]
+- Updated dependencies [5865037]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [d7cde0c]
+- Updated dependencies [9cd7d45]
+- Updated dependencies [a281929]
+- Updated dependencies [4113cb3]
+- Updated dependencies [5865037]
+- Updated dependencies [59f4fff]
+- Updated dependencies [a12e105]
+- Updated dependencies [57ddbb7]
+- Updated dependencies [e9a8641]
+- Updated dependencies [9e17181]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6743c50]
+- Updated dependencies [999fe55]
+- Updated dependencies [9d24851]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [2478927]
+- Updated dependencies [d179658]
+- Updated dependencies [89f9c87]
+- Updated dependencies [525b53e]
+- Updated dependencies [28e9ba0]
+- Updated dependencies [830a007]
+- Updated dependencies [da26057]
+- Updated dependencies [d4eab03]
+- Updated dependencies [081f171]
+- Updated dependencies [e6d62db]
+- Updated dependencies [85aff54]
+- Updated dependencies [34fbd31]
+- Updated dependencies [089ebb9]
+- Updated dependencies [4496a1f]
+- Updated dependencies [4e18215]
+- Updated dependencies [1835e30]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6b84cec]
+- Updated dependencies [f9b5837]
+- Updated dependencies [0fff788]
+- Updated dependencies [ae49d25]
+- Updated dependencies [b3212a4]
+- Updated dependencies [8ac4b4c]
+- Updated dependencies [9ad8db7]
+- Updated dependencies [891a244]
+- Updated dependencies [ecc0021]
+- Updated dependencies [da26057]
+- Updated dependencies [67a8f84]
+- Updated dependencies [7316e2f]
+- Updated dependencies [771e703]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [6d9034d]
+- Updated dependencies [c5f5791]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [87a261d]
+- Updated dependencies [f7ccbed]
+- Updated dependencies [4287ac9]
+- Updated dependencies [b1b7ba4]
+  - @fougere/core@0.32.0
+  - @fougere/schema@0.32.0
+  - @fougere/http@0.32.0
+
 ## 0.31.0-alpha.1
 
 ### Patch Changes

@@ -1,5 +1,187 @@
 # @fougere/adapter-duckdb
 
+## 0.32.0
+
+### Minor Changes
+
+- 97fbc58: `sources:` lists `rows:` and `values:`, where it listed `entities:`. An entity in `values:` is
+  injected as ONE value — `constructor(meili: Meili)` — read, completed by its defaults and judged at
+  boot. `@fougere/adapter-env` reads it from `MEILI_URL`; a source holding rows keeps it as a
+  `FougereValue` row, a file source as one file. The default source is the writable entry with no
+  `rows:`; when every entry lists its rows, an entity left out refuses the boot.
+- 54239a8: An entity class, whichever its fields, is `Entity` — a schema that can be built.
+  `EntityConstructor` is gone, and so are the copies that stood for it: graphql's `EntityClass`,
+  duckdb's `ShapeClass`, better-auth's `LiveEntity`. The casts between them fall.
+  `OperationOverride.handler` is a `Ctor`: a handler is not an entity.
+
+  `FieldExtension` and the `restated` change follow the registered axes, so a fourth axis is
+  typed on a card and in a diff. The card envelope and the `unique`/`index` pair have one
+  owner. A call's `state` is a schema extended by each extension that declares it.
+
+- 0fff788: Breaking. `db:` is gone: `sources:` names every place rows live, and the entry listing no `entities` holds the rest. An entry names its engine with `type:` — `sqlite` by default, `pg`, `mysql`, `mssql`, `d1`, `file`, `memory` — and `dialect` and `source:` are gone. Nothing is imported for the app: a config imports `@fougere/adapter-sql` (and `-file`, `-memory`), and that import is what makes a type available and writable; `@fougere/adapter-sql/sqlite` is gone, the entry loads on any runtime. `adapters: { rest: true }` becomes `protocols: { rest: {} }` with `import '@fougere/adapter-rest'`; naming a protocol nothing imported refuses the boot.
+
+### Patch Changes
+
+- 07c6cdc: `this.client({ post: Post, author: Author })` in a repository is a read-only Kysely typed by those entities, all of the repository's own frond, for a join or a `group by`; `.$call(into(AuthorViews))` ends the query on a schema, dates and booleans converted. `this.client` is now a method: `this.client()` answers the raw instance. `this.output(PostCard)` answers rows typed as `PostCard`.
+- 460a5ff: The errors and warnings of the CLI, the compiler, the adapters, the transport and the hosts say what is wrong and what to do, in plain words.
+- a12e105: Every entry of `sources:` writes its `type`. An entry with none used to be SQLite once
+  `@fougere/adapter-sql` was imported, and `{}` a SQLite file named `fougere.db` — a meaning that
+  depended on what the config happened to import. It is refused now, naming the types the process
+  answers: `sources.main has no \`type\`. This process answers sqlite, pg, mysql, mssql, d1.`
+
+  Write `main: { type: 'sqlite', path: '.data/app.db' }`. The only default left is no `sources:` at
+  all, which keeps the rows in memory and says so. `Sources.byConvention` is removed.
+
+- Updated dependencies [0550658]
+- Updated dependencies [4e18215]
+- Updated dependencies [10ba4e0]
+- Updated dependencies [4c0ebd2]
+- Updated dependencies [1fb064c]
+- Updated dependencies [f1d2704]
+- Updated dependencies [df73bcb]
+- Updated dependencies [fde298a]
+- Updated dependencies [5ccd265]
+- Updated dependencies [dc92a2e]
+- Updated dependencies [26f7987]
+- Updated dependencies [aea7c71]
+- Updated dependencies [5865037]
+- Updated dependencies [faa1c8c]
+- Updated dependencies [a55a925]
+- Updated dependencies [5865037]
+- Updated dependencies [ad92778]
+- Updated dependencies [0afe4a9]
+- Updated dependencies [54239a8]
+- Updated dependencies [0550658]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [5b1ad11]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [a56d959]
+- Updated dependencies [891a244]
+- Updated dependencies [10df4b0]
+- Updated dependencies [9d69fcd]
+- Updated dependencies [fde298a]
+- Updated dependencies [0275bea]
+- Updated dependencies [4da370e]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [da26057]
+- Updated dependencies [45cc8e5]
+- Updated dependencies [4e7832e]
+- Updated dependencies [e6b31be]
+- Updated dependencies [aa2be0c]
+- Updated dependencies [cf0fe1e]
+- Updated dependencies [b4d449d]
+- Updated dependencies [03ab24b]
+- Updated dependencies [0a5871a]
+- Updated dependencies [0361660]
+- Updated dependencies [5865037]
+- Updated dependencies [4e18215]
+- Updated dependencies [31b9608]
+- Updated dependencies [07c6cdc]
+- Updated dependencies [5878426]
+- Updated dependencies [4e18215]
+- Updated dependencies [da26057]
+- Updated dependencies [5865037]
+- Updated dependencies [a281929]
+- Updated dependencies [54239a8]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [565ca0f]
+- Updated dependencies [50e1b8d]
+- Updated dependencies [3c28e93]
+- Updated dependencies [85aff54]
+- Updated dependencies [954f02e]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [d8c0f34]
+- Updated dependencies [1f7d49b]
+- Updated dependencies [97fbc58]
+- Updated dependencies [08c7bc1]
+- Updated dependencies [da26057]
+- Updated dependencies [f22fcd4]
+- Updated dependencies [6f0b370]
+- Updated dependencies [8044dcd]
+- Updated dependencies [e0666d0]
+- Updated dependencies [6516404]
+- Updated dependencies [2d67956]
+- Updated dependencies [640b512]
+- Updated dependencies [1ea472e]
+- Updated dependencies [3b036de]
+- Updated dependencies [fafb1a0]
+- Updated dependencies [c2cc0fc]
+- Updated dependencies [54239a8]
+- Updated dependencies [6d694d1]
+- Updated dependencies [4386639]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [3cbed8c]
+- Updated dependencies [5ccd265]
+- Updated dependencies [54239a8]
+- Updated dependencies [f3226bb]
+- Updated dependencies [475ee4f]
+- Updated dependencies [bb84f1d]
+- Updated dependencies [e0bba45]
+- Updated dependencies [32923e6]
+- Updated dependencies [6ec8e59]
+- Updated dependencies [5865037]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [d7cde0c]
+- Updated dependencies [9cd7d45]
+- Updated dependencies [a281929]
+- Updated dependencies [4113cb3]
+- Updated dependencies [5865037]
+- Updated dependencies [460a5ff]
+- Updated dependencies [59f4fff]
+- Updated dependencies [a12e105]
+- Updated dependencies [57ddbb7]
+- Updated dependencies [e9a8641]
+- Updated dependencies [9e17181]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6743c50]
+- Updated dependencies [999fe55]
+- Updated dependencies [9d24851]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [a6ea665]
+- Updated dependencies [2478927]
+- Updated dependencies [d179658]
+- Updated dependencies [89f9c87]
+- Updated dependencies [525b53e]
+- Updated dependencies [28e9ba0]
+- Updated dependencies [830a007]
+- Updated dependencies [da26057]
+- Updated dependencies [d4eab03]
+- Updated dependencies [081f171]
+- Updated dependencies [e6d62db]
+- Updated dependencies [85aff54]
+- Updated dependencies [34fbd31]
+- Updated dependencies [089ebb9]
+- Updated dependencies [4496a1f]
+- Updated dependencies [4e18215]
+- Updated dependencies [1835e30]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6b84cec]
+- Updated dependencies [f9b5837]
+- Updated dependencies [0fff788]
+- Updated dependencies [cc5048d]
+- Updated dependencies [ae49d25]
+- Updated dependencies [b3212a4]
+- Updated dependencies [8ac4b4c]
+- Updated dependencies [9ad8db7]
+- Updated dependencies [891a244]
+- Updated dependencies [ecc0021]
+- Updated dependencies [da26057]
+- Updated dependencies [67a8f84]
+- Updated dependencies [7316e2f]
+- Updated dependencies [771e703]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [6d9034d]
+- Updated dependencies [c5f5791]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [87a261d]
+- Updated dependencies [f7ccbed]
+- Updated dependencies [4287ac9]
+- Updated dependencies [b1b7ba4]
+  - @fougere/core@0.32.0
+  - @fougere/schema@0.32.0
+  - @fougere/adapter-sql@0.32.0
+
 ## 0.31.0-alpha.1
 
 ### Patch Changes

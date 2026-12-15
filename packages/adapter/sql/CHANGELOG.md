@@ -1,5 +1,322 @@
 # @fougere/schema-sql
 
+## 0.32.0
+
+### Minor Changes
+
+- df73bcb: A column carries the type its projections read, and `ColumnShape` is gone.
+
+  `ColumnShape` was `Shape` restated weaker — `type?: string`, `format?: string` — and its
+  only readers were the four `columnType` switches, each re-deriving what `Shapes.typeOf`
+  answers. `ColumnDef.type` is a `ShapeType` now, posed once by `toTable`.
+
+  `codecFor` takes that type rather than a shape, and its table is exhaustive: a type left
+  out no longer compiles, where the old `switch` re-tested `format === 'date-time'` on its
+  own. The four dialects keep their `switch` — a `default:` there decides ("everything else
+  is text") rather than forgetting, and no engine tells a date apart from a string.
+
+  The SQL emitted is unchanged: `date` and `choice` land in the same `default` branch that
+  `string` landed in.
+
+- e6b31be: A name says what it does. `FrondsStated`, `FrondStated` and `StatedFrond` are `FrondEntries`, `FrondEntry`
+  and `KeyedFrondEntry`; `StatedOperation` is `StatementOperation`; `Carry` is `LineBuffer` (`lineBuffer` on
+  `LoggerOptions`); `Hosting` is `RowHosts`; a seam is a host port (`HOST_PORTS`); `statedModules` is
+  `configModules`; `BUILT` is `BUILD_DIRECTORY`. On the wire, `invocation.crossed` is `fromAnotherProcess`
+  and `OperationContext.crosses` is `toAnotherProcess` — both ends move together. `FrondDescriptor.brought`
+  is `fromExtension`, `CallRecord.verdict` is `status`, `state.forget(name)` is `state.delete(name)`, and a
+  binding source states `bind(param)` where it stated `claim(param)`.
+- 07c6cdc: `this.client({ post: Post, author: Author })` in a repository is a read-only Kysely typed by those entities, all of the repository's own frond, for a join or a `group by`; `.$call(into(AuthorViews))` ends the query on a schema, dates and booleans converted. `this.client` is now a method: `this.client()` answers the raw instance. `this.output(PostCard)` answers rows typed as `PostCard`.
+- 54239a8: A source is handed its entities, not the app: `SourceView` is the schemas it holds by name,
+  and the names another source holds. `sourceViewOf(fronds, holds?)` builds it.
+
+  `generateSQL`, `autoMigrate`, `migrate`, `pendingOf`, `desiredTables` and `toTables` take that
+  view — `generateSQL(sourceViewOf(app.fronds))` where it was `generateSQL(app)`. `AppLike` and
+  `FrondLike` are gone.
+
+  `FormEntity` was another name for `SchemaView`, which `@fougere/app` now exports under its own.
+
+- dc4d3ac: A span for what a call ran, not only for the call.
+
+  An operation's duration says how long it took, never where it went. `selfMs` separates what the
+  op did from what it waited for, and a statement is a span of its own — so an N+1 is a number a
+  test can refuse rather than a shape someone has to notice.
+
+  `@fougere/testing` answers it two ways: `statementsOf` for what a call asked the database,
+  `spansOf` for the shape of the call itself. The first refuses when `@fougere/adapter-sql` is
+  absent, where the tracer degrades quietly — zero is what a passing assertion looks like, so an
+  app observing nothing would turn that into a test that cannot fail.
+
+  `trace(takers)` is now `tracing(takers)`, and it answers a pair rather than a middleware: a
+  statement is not dispatched, so nothing calls a middleware around a query, and both doors need
+  the same table. **This is a rename, and the old name is gone.**
+
+- 8044dcd: A `ref()` across two sources is arbitrated: a write and the delete of its target wait on a row of `fougere_targets`, which `fougere migrate` creates, and one is refused. A release asks every refusal of its tree before a row moves, and a foreign key is read off `sources:` alone, so two processes sharing a database leave the reference to it. `Journal` gains `leave`, `rpc.holds` refuses for an entity this process does not hold, and D1 no longer declares transactions it refuses.
+- 54239a8: An entity class, whichever its fields, is `Entity` — a schema that can be built.
+  `EntityConstructor` is gone, and so are the copies that stood for it: graphql's `EntityClass`,
+  duckdb's `ShapeClass`, better-auth's `LiveEntity`. The casts between them fall.
+  `OperationOverride.handler` is a `Ctor`: a handler is not an entity.
+
+  `FieldExtension` and the `restated` change follow the registered axes, so a fourth axis is
+  typed on a card and in a diff. The card envelope and the `unique`/`index` pair have one
+  owner. A call's `state` is a schema extended by each extension that declares it.
+
+- e0bba45: An auth provider is an extension, and its rows live in a frond.
+
+  `betterAuth()` returns an `Extension` that brings a frond named `auth` — `session`,
+  `account`, `verification`, and `user` when the app names none — and registers its runtime
+  under `AUTH` in its `up`. Its writes now go through the frond's guarded storages, and its
+  tables migrate with every other frond's.
+
+  Gone with the slot: `CreateAppOptions.auth` and `.db`, `App.auth`, `AuthConfig`,
+  `AuthContext`, `SourceView.auth`, and `AuthRuntime.entities`/`.storages` — a host reads the
+  runtime with `authOf(app)` (`@fougere/app`) and a storage with `app.storageFor('session')`.
+  `fougere.config.ts` keeps `auth: betterAuth({ … })`. The default user's class is now named
+  `User`, so its table is `users` rather than `auth_users`.
+
+  Under Nuxt the provider never reached the app: the config crosses into the generated plugin
+  as JSON, and a provider made of functions was dropped there, so every `/auth/*` answered
+  `Auth not configured`. The plugin now imports it from the config file (`configFileIn`,
+  `@fougere/core/node`).
+
+- a12e105: Every entry of `sources:` writes its `type`. An entry with none used to be SQLite once
+  `@fougere/adapter-sql` was imported, and `{}` a SQLite file named `fougere.db` — a meaning that
+  depended on what the config happened to import. It is refused now, naming the types the process
+  answers: `sources.main has no \`type\`. This process answers sqlite, pg, mysql, mssql, d1.`
+
+  Write `main: { type: 'sqlite', path: '.data/app.db' }`. The only default left is no `sources:` at
+  all, which keeps the rows in memory and says so. `Sources.byConvention` is removed.
+
+- b1b7ba4: Breaking: `primary()` generates a UUIDv7 — `cuid2` cost about 90 µs an id — stored as `uuid` on Postgres, as is every `ref()` to it. A table made before keeps its key as `text`, and the boot refuses it by name: convert the column, or keep `primary({ generate: 'cuid2' })`. A project that froze its schema freezes again. Table and route names share one pluralization (`categorys` is now `categories`), and a `bigint` column reads back as a number.
+- a6ea665: `kysely` is a dependency of `@fougere/adapter-sql`, no longer a peer: an app installs the adapter and the driver of its engine, nothing else. The oclif and frond starters stop listing it, and the oclif starter no longer installs `better-sqlite3`.
+- d4eab03: Two fronds may each declare an entity of one name: in one source they are two views of one table, its
+  union, each reading and writing its own fields; a field declared two ways refuses the boot
+  (`table-contradicted`). A GraphQL type is named after its frond first — `BlogPost`, `BlogPostList`,
+  `CreateBlogPostInput` — always, so two fronds' `Author` are two types; root fields keep their names.
+- 34fbd31: A criterion can compare. `where` knew equality and membership, while nearly everything
+  worth filtering on is a range — land over 1 500, price under 400 000, built after 1900 —
+  and the only way out was `storage.client`, the path with no judge and no codecs.
+
+  `gte`, `lte`, `gt`, `lt`, `ne`, `between`, `contains`, `notIn` and `isNull`. `eq` and `in`
+  are deliberately absent: a bare value already means equality and an array already means
+  membership, and a second spelling would make one criterion sayable two ways.
+
+  A comparison is told from a value that IS an object by the FIELD, never by the criterion:
+  `json()` admits any shape, so reading the criterion would make a stored object
+  unfilterable the day its keys happened to spell an operator. Both realizations compile it
+  — SQL and the store the memory and file adapters derive from — and a misspelled comparison
+  is refused rather than dropped.
+
+- 0fff788: Breaking. `db:` is gone: `sources:` names every place rows live, and the entry listing no `entities` holds the rest. An entry names its engine with `type:` — `sqlite` by default, `pg`, `mysql`, `mssql`, `d1`, `file`, `memory` — and `dialect` and `source:` are gone. Nothing is imported for the app: a config imports `@fougere/adapter-sql` (and `-file`, `-memory`), and that import is what makes a type available and writable; `@fougere/adapter-sql/sqlite` is gone, the entry loads on any runtime. `adapters: { rest: true }` becomes `protocols: { rest: {} }` with `import '@fougere/adapter-rest'`; naming a protocol nothing imported refuses the boot.
+- cc5048d: Under Bun, a `sqlite` source opens with `bun:sqlite`: `better-sqlite3`'s native binding crashes Bun.
+- ae49d25: A migration says what it declined to change. The pass is additive by design — it creates
+  what is missing and never touches a column that exists — which is a promise worth keeping
+  and a silence worth breaking: relax a `required` field and the table keeps its NOT NULL,
+  so the write fails on a row, in production, long after the boot that could have named it.
+  Measured twice on a real app, once as `CHECK constraint failed` and once as `NOT NULL
+constraint failed`, both with a green boot.
+
+  `Source.migrate` may now answer with what it found, and the boot voices it — the shape
+  `seeding(report)` already had. `SchemaState` stays a set of names on purpose: `done()`
+  reads it to decide whether a frozen step was applied, and a wider one would make a
+  replayed migration answer wrong.
+
+- b1b7ba4: A row changed from what it holds: `update(id, (row) => …)` reads and writes it with no other write in between (`FOR UPDATE` on Postgres and MySQL), and `updateByKeys(ids, change)` holds a whole set at once, in key order, so two blocks taking the same rows cannot cross. Writers wait their turn per key in the process, which Postgres does not keep. `createAll(inputs)` writes a set in one statement, and so does `updateByKeys` on Postgres. A deadlock the engine breaks answers `CONFLICT`.
+
+### Patch Changes
+
+- dc92a2e: Following `endCursor` reads every row once: a page without `orderBy` comes out by key, in memory and in SQL, where rows came out as written and `after` skipped those whose key was smaller. A page `orderBy` sorts hands no `endCursor`, since `after` refuses to follow it, and neither does a list nothing pages.
+- a55a925: `Format` writes the JSON Schema, so an axis states its keys and never a document.
+
+  `Format.of('axis/lifecycle').key('create', …).closed()` produces the `$id`, the `$ref`, the
+  `$defs` and the closing; `LIFECYCLE_FORMAT`, `ROLE_FORMAT`, `BOUNDARY_FORMAT` and the adapter's
+  `adapter.schema.json` are gone with the literals they held. An object closes with
+  `propertyNames`, so an unknown key is refused under its own name and the message lists the legal
+  ones: `lifecycle.craete: Instance does not match any of ["create","update"]`.
+
+- 4e7832e: What a handler writes is judged by the validator that judges what a caller sends (`InputValidator`, with `byServer: true`): `create`, `createAll`, `upsert` and `upsertAll` refuse a row missing a required field, naming it, and an `undefined` in `update` is no change. Memory and files used to keep the incomplete row, and to erase the field set to `undefined`, where a SQL engine refused the first and ignored the second. An `update` that changes nothing answers the row on SQL, where it was a syntax error. `Crud` holds its repository as `this.repository`, where it was `this.rows`.
+- cf0fe1e: An adapter states in its `package.json` (`sideEffects`) the entry an app imports for its effect and
+  the file that registers, so a bundler keeps `import '@fougere/adapter-sql'`. `@fougere/nuxt` no longer
+  reads the config with TypeScript to keep it, and `packagesImportedBy` is gone. A third party's adapter
+  states its own `sideEffects`.
+- 5878426: A question to the rows answers alike in memory and in SQL, case in `contains` apart: `after` pages by the key in memory too, where it handed the first page again; `null` is read as a value by `ne`, `notIn`, an equality and a list; `%` and `_` are searched as characters; a date is compared by its instant, where `where: { at: date }` answered every row; `limit: 0` answers none. `after` with `orderBy`, and an `order` other than `asc` or `desc`, are refused.
+- 32923e6: An axis answers questions, and keeps no member to answer for it.
+
+  `Role`, `Lifecycle` and `Boundary` no longer declare `implements RoleRules` /
+  `LifecycleRules` / `BoundaryRules`, which was what forced their members public. Nothing
+  was annotating a `Role` as a `RoleRules`, but `readOnly()` and `writeOnly()` were writing
+  a JUDGE into `field.boundary` through the structural match: `Boundary.with` becomes
+  `Boundary.declaring` and returns the declaration, the dual of `Boundary.declared`.
+
+  Two questions a caller was asking by hand now exist. `Role.isRelation` answers either
+  kind — `@fougere/cli` and `@fougere/testing` were reading `.relation` for it — and
+  `Role.onDelete` completes `target`. `Lifecycle.stampedAtCreate` is what `Visibility.input`
+  and `applyCreate` were spelling as `create === 'now'`; `stampedOnce` now derives from it.
+
+  `Schema.fields`, `.adapters` and `.opts` are gone. They were a second spelling of
+  `getFields()` / `getAdapters()` / `getOpts()` that `SchemaConstructor` never declared, so
+  no consumer could reach them in TypeScript. `SchemaView` is the contract, unchanged.
+
+  `Bundle.fromSchemas` was building a whole card per entry to read one title; `Card.titleOf`
+  answers it, and a derivation still reports the name it was cut from.
+
+- 460a5ff: The errors and warnings of the CLI, the compiler, the adapters, the transport and the hosts say what is wrong and what to do, in plain words.
+- b1b7ba4: Kysely 0.29.
+- 830a007: An axis states its format as a JSON Schema, and one door onto the engine reads every one.
+
+  `AdapterFieldValidator` is gone: `JsonSchemaValidator` judges a field's value, a declaration and
+  an adapter's entries, and `JsonSchema` names the type a format has. `role`, `lifecycle`,
+  `boundary` and `meta` state their format beside their type, so the validators written by hand
+  are gone with the messages that copied the token lists. A card is refused at `new Field`, like
+  a declaration, so `admitWire` and `oneOfTokens` are gone too. A refusal carries the engine's
+  message, and a key an axis does not read is refused: `lifecycle: { craete: 'now' }` used to pass.
+
+  `FIELD_FORMAT` composes the four keys into one document: each format carries its own `$id`, is
+  held whole in `$defs` and cited by `$ref`, and `propertyNames` lists the legal keys — so a key
+  nothing states is refused, where it used to be dropped in silence. A value JSON cannot hold, a
+  function for instance, is refused with its path rather than thrown past the caller.
+
+- Updated dependencies [0550658]
+- Updated dependencies [4e18215]
+- Updated dependencies [10ba4e0]
+- Updated dependencies [4c0ebd2]
+- Updated dependencies [1fb064c]
+- Updated dependencies [f1d2704]
+- Updated dependencies [fde298a]
+- Updated dependencies [5ccd265]
+- Updated dependencies [dc92a2e]
+- Updated dependencies [26f7987]
+- Updated dependencies [aea7c71]
+- Updated dependencies [5865037]
+- Updated dependencies [faa1c8c]
+- Updated dependencies [a55a925]
+- Updated dependencies [5865037]
+- Updated dependencies [ad92778]
+- Updated dependencies [0afe4a9]
+- Updated dependencies [54239a8]
+- Updated dependencies [0550658]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [5b1ad11]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [a56d959]
+- Updated dependencies [891a244]
+- Updated dependencies [10df4b0]
+- Updated dependencies [9d69fcd]
+- Updated dependencies [fde298a]
+- Updated dependencies [0275bea]
+- Updated dependencies [4da370e]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [da26057]
+- Updated dependencies [45cc8e5]
+- Updated dependencies [4e7832e]
+- Updated dependencies [e6b31be]
+- Updated dependencies [aa2be0c]
+- Updated dependencies [b4d449d]
+- Updated dependencies [03ab24b]
+- Updated dependencies [0a5871a]
+- Updated dependencies [0361660]
+- Updated dependencies [5865037]
+- Updated dependencies [4e18215]
+- Updated dependencies [31b9608]
+- Updated dependencies [07c6cdc]
+- Updated dependencies [5878426]
+- Updated dependencies [4e18215]
+- Updated dependencies [da26057]
+- Updated dependencies [5865037]
+- Updated dependencies [a281929]
+- Updated dependencies [54239a8]
+- Updated dependencies [565ca0f]
+- Updated dependencies [50e1b8d]
+- Updated dependencies [3c28e93]
+- Updated dependencies [85aff54]
+- Updated dependencies [954f02e]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [d8c0f34]
+- Updated dependencies [1f7d49b]
+- Updated dependencies [97fbc58]
+- Updated dependencies [08c7bc1]
+- Updated dependencies [da26057]
+- Updated dependencies [f22fcd4]
+- Updated dependencies [6f0b370]
+- Updated dependencies [8044dcd]
+- Updated dependencies [e0666d0]
+- Updated dependencies [6516404]
+- Updated dependencies [2d67956]
+- Updated dependencies [640b512]
+- Updated dependencies [1ea472e]
+- Updated dependencies [3b036de]
+- Updated dependencies [fafb1a0]
+- Updated dependencies [c2cc0fc]
+- Updated dependencies [54239a8]
+- Updated dependencies [6d694d1]
+- Updated dependencies [4386639]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [3cbed8c]
+- Updated dependencies [5ccd265]
+- Updated dependencies [54239a8]
+- Updated dependencies [f3226bb]
+- Updated dependencies [475ee4f]
+- Updated dependencies [bb84f1d]
+- Updated dependencies [e0bba45]
+- Updated dependencies [32923e6]
+- Updated dependencies [6ec8e59]
+- Updated dependencies [5865037]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [d7cde0c]
+- Updated dependencies [9cd7d45]
+- Updated dependencies [a281929]
+- Updated dependencies [4113cb3]
+- Updated dependencies [5865037]
+- Updated dependencies [59f4fff]
+- Updated dependencies [a12e105]
+- Updated dependencies [57ddbb7]
+- Updated dependencies [e9a8641]
+- Updated dependencies [9e17181]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6743c50]
+- Updated dependencies [999fe55]
+- Updated dependencies [9d24851]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [2478927]
+- Updated dependencies [d179658]
+- Updated dependencies [89f9c87]
+- Updated dependencies [525b53e]
+- Updated dependencies [28e9ba0]
+- Updated dependencies [830a007]
+- Updated dependencies [da26057]
+- Updated dependencies [d4eab03]
+- Updated dependencies [081f171]
+- Updated dependencies [e6d62db]
+- Updated dependencies [85aff54]
+- Updated dependencies [34fbd31]
+- Updated dependencies [089ebb9]
+- Updated dependencies [4496a1f]
+- Updated dependencies [4e18215]
+- Updated dependencies [1835e30]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6b84cec]
+- Updated dependencies [f9b5837]
+- Updated dependencies [0fff788]
+- Updated dependencies [ae49d25]
+- Updated dependencies [b3212a4]
+- Updated dependencies [8ac4b4c]
+- Updated dependencies [9ad8db7]
+- Updated dependencies [891a244]
+- Updated dependencies [ecc0021]
+- Updated dependencies [da26057]
+- Updated dependencies [67a8f84]
+- Updated dependencies [7316e2f]
+- Updated dependencies [771e703]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [6d9034d]
+- Updated dependencies [c5f5791]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [87a261d]
+- Updated dependencies [f7ccbed]
+- Updated dependencies [4287ac9]
+- Updated dependencies [b1b7ba4]
+  - @fougere/core@0.32.0
+  - @fougere/schema@0.32.0
+
 ## 0.31.0-alpha.1
 
 ### Patch Changes

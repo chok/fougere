@@ -1,5 +1,7 @@
 # @fougere/decorators
 
+## 0.32.0
+
 ## 0.31.0-alpha.1
 
 ## 0.31.0-alpha.0

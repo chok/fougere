@@ -1,5 +1,314 @@
 # @fougere/testing
 
+## 0.32.0
+
+### Minor Changes
+
+- 891a244: A key has one owner in a scope. `register` and `registerValue` refuse a name the scope already holds, where they used to replace it in silence; `replace` and `replaceValue` stand in place of what answers, here or in a parent, and refuse a name nothing holds. A child scope may still register a name its parent holds.
+
+  Breaking: code that registered the same name twice in one scope now throws — call `replace` where standing in its place is the point.
+
+  A boot whose check already refused a frond now names every frond that breaks a rule, not the first. Refusals that cited `--fronds` and `remotes:` name `only:` and `fronds: { <frond>: { remote } }`.
+
+- dc4d3ac: A span for what a call ran, not only for the call.
+
+  An operation's duration says how long it took, never where it went. `selfMs` separates what the
+  op did from what it waited for, and a statement is a span of its own — so an N+1 is a number a
+  test can refuse rather than a shape someone has to notice.
+
+  `@fougere/testing` answers it two ways: `statementsOf` for what a call asked the database,
+  `spansOf` for the shape of the call itself. The first refuses when `@fougere/adapter-sql` is
+  absent, where the tracer degrades quietly — zero is what a passing assertion looks like, so an
+  app observing nothing would turn that into a test that cannot fail.
+
+  `trace(takers)` is now `tracing(takers)`, and it answers a pair rather than a middleware: a
+  statement is not dispatched, so nothing calls a middleware around a query, and both doors need
+  the same table. **This is a rename, and the old name is gone.**
+
+- 85aff54: `fougere sync` writes `remotes/<name>/` at the root of the project, and that directory is committed: only the far side can write it again, so a fresh clone compiles with no host running. `.fougere/remotes.json` is gone, since its path follows from the name and nothing read its url. Move `.fougere/remotes/` to `remotes/`, and change `.fougere/remotes/` to `remotes/` in any `paths` of your own. `SyncedRemote` has no `url` any more.
+- 954f02e: Where a frond runs is `processes:` in `fougere.config.ts`: each process with its `url` and the fronds it runs, `{ blog: { url: 'http://127.0.0.1:4100', fronds: ['blog'] } }`. An app is every frond `processes:` places nowhere, and starts with no name; a process starts with `fougere serve <process>` or `fougere dev <process>`. A process naming a frond the project does not have refuses to start. `remote:` on a `fronds:` entry, `only:` on `bootApp` and `FOUGERE_FRONDS` are gone.
+- cc5048d: `@fronds/<name>` resolves by the `paths` of `@fougere/core/tsconfig` — `fronds/<name>`, then
+  `.fougere/remotes/<name>` — on every host, so a frond created while a dev server runs answers at its first
+  import, with no install. A frond named apart from its directory is a `paths` entry of
+  `fronds/tsconfig.json`: `fougere.frond` in a `package.json` is no longer read. `fougere sync` writes no
+  `package.json`. `fougereTest()` returns a promise, and resolves `@fronds/<name>` in a test.
+- 0fff788: Breaking. `db:` is gone: `sources:` names every place rows live, and the entry listing no `entities` holds the rest. An entry names its engine with `type:` — `sqlite` by default, `pg`, `mysql`, `mssql`, `d1`, `file`, `memory` — and `dialect` and `source:` are gone. Nothing is imported for the app: a config imports `@fougere/adapter-sql` (and `-file`, `-memory`), and that import is what makes a type available and writable; `@fougere/adapter-sql/sqlite` is gone, the entry loads on any runtime. `adapters: { rest: true }` becomes `protocols: { rest: {} }` with `import '@fougere/adapter-rest'`; naming a protocol nothing imported refuses the boot.
+- dc4d3ac: What an operation reaches, and the three numbers that were written for every op.
+
+  `placement` said where an operation ANSWERS and nothing said where its work GOES.
+  `EffectiveOperation.reach` names the fronds its handler crosses to and counts those a process
+  away. It is read from the HANDLER: a dependency is declared on the constructor, so every op of
+  one handler reaches the same fronds, and saying otherwise would dress a structural fact as a
+  precise effect. A new required field, like `declared`.
+
+  Three constants were a function of that one number, and each is answered differently now.
+
+  A SAMPLING rate is a budget, which no reading of the code answers — so it is the operator's
+  (`observability({ sample })`, default 1), and the code answers only what a budget may not touch:
+  an operation with hops is always kept, since the gap between the caller's span and the callee's
+  IS the wire cost and neither measures it alone.
+
+  A LOAD threshold is per operation and derived — `BUDGET.base + op.hops * BUDGET.perHop`, two
+  numbers in the generated file instead of one, read against a k6 threshold per tag.
+
+  Histogram BOUNDS are deliberately NOT derived per operation, though `reach` could: an
+  explicit-bucket histogram aggregates only across series sharing its bounds, so per-op bounds
+  would silently break the panel asking for the p95 of the whole service. They left the library
+  instead — `observability({ bounds })` — because a list of bounds is an operator's decision, not
+  a literal a package holds.
+
+  And `fougere load` finally exists. `loadScript` was exported, tested, called by one script by
+  hand, and the file it writes said it was generated by a command that did not exist. It reads the
+  scan rather than a boot, because describing a project may not migrate it.
+
+### Patch Changes
+
+- 32923e6: An axis answers questions, and keeps no member to answer for it.
+
+  `Role`, `Lifecycle` and `Boundary` no longer declare `implements RoleRules` /
+  `LifecycleRules` / `BoundaryRules`, which was what forced their members public. Nothing
+  was annotating a `Role` as a `RoleRules`, but `readOnly()` and `writeOnly()` were writing
+  a JUDGE into `field.boundary` through the structural match: `Boundary.with` becomes
+  `Boundary.declaring` and returns the declaration, the dual of `Boundary.declared`.
+
+  Two questions a caller was asking by hand now exist. `Role.isRelation` answers either
+  kind — `@fougere/cli` and `@fougere/testing` were reading `.relation` for it — and
+  `Role.onDelete` completes `target`. `Lifecycle.stampedAtCreate` is what `Visibility.input`
+  and `applyCreate` were spelling as `create === 'now'`; `stampedOnce` now derives from it.
+
+  `Schema.fields`, `.adapters` and `.opts` are gone. They were a second spelling of
+  `getFields()` / `getAdapters()` / `getOpts()` that `SchemaConstructor` never declared, so
+  no consumer could reach them in TypeScript. `SchemaView` is the contract, unchanged.
+
+  `Bundle.fromSchemas` was building a whole card per entry to read one title; `Card.titleOf`
+  answers it, and a derivation still reports the name it was cut from.
+
+- 460a5ff: The errors and warnings of the CLI, the compiler, the adapters, the transport and the hosts say what is wrong and what to do, in plain words.
+- c3da0be: Every host answers through `answer` (`@fougere/app/web`). Express mounts one middleware,
+  `fougere()`, read through srvx's `NodeRequest` — `call()`, `rest()`, `session()` and `graphql()` are
+  gone, and what is served is `protocols:` alone. Nuxt mounts one handler on each of its routes, and a
+  REST or GraphQL refusal answers the same body there as on every other host. Next has one route
+  subpath, `@fougere/next/route`, in place of `/call`, `/rest` and `/session`. `serveRest`, `serveRpc`,
+  `refusedRpc`, `rpcParseError`, `serveGraphQL` and their `Outcome` are gone from `@fougere/app`:
+  a host hands a `Request` and receives a `Response`.
+- a12e105: Every entry of `sources:` writes its `type`. An entry with none used to be SQLite once
+  `@fougere/adapter-sql` was imported, and `{}` a SQLite file named `fougere.db` — a meaning that
+  depended on what the config happened to import. It is refused now, naming the types the process
+  answers: `sources.main has no \`type\`. This process answers sqlite, pg, mysql, mssql, d1.`
+
+  Write `main: { type: 'sqlite', path: '.data/app.db' }`. The only default left is no `sources:` at
+  all, which keeps the rows in memory and says so. `Sources.byConvention` is removed.
+
+- d4eab03: Two fronds may each declare an entity of one name: in one source they are two views of one table, its
+  union, each reading and writing its own fields; a field declared two ways refuses the boot
+  (`table-contradicted`). A GraphQL type is named after its frond first — `BlogPost`, `BlogPostList`,
+  `CreateBlogPostInput` — always, so two fronds' `Author` are two types; root fields keep their names.
+- 1835e30: The scheme of `remote:` names the transport that carries the call: `@fougere/transport-http` registers `http`, `https` and `binding` (a Cloudflare service binding, `binding://CATALOG`), and `Transports.register('tcp', …)` adds another. A scheme nothing registered refuses the boot, naming the entry. `remoteTransport()` is gone from `@fougere/defaults`; `remoteTransport:` remains the host's way to replace the transport whole.
+- 0a4dce7: `testApp()` keeps a project's rows the way the project does: one naming no source is tested in memory, and no longer needs a SQLite driver it never installed — the starter's own boot test failed on every new project. The starter's vitest config lives in `tests/`, beside the test it runs.
+- 5865037: `testApp({ topology: true })` boots: it used to refuse whenever `fronds:` placed a frond at an address. A test can now boot the whole project as deployed, without the other processes running.
+- cfaa0bf: `testApp()` no longer loads `@fougere/adapter-sql`: a project's config imports the adapter it names, and only `statementsOf` needs it. A required peer that yarn 4 does not install stopped a new project's `yarn test`.
+- 771e703: The type a projection dispatches on, named once and imported from the standard.
+
+  Nine places re-derived the same partition of shapes — two in `@fougere/app`'s form, one in
+  `@fougere/core`'s criterion, five in `@fougere/adapter-sql`, one in `@fougere/cli` — and it
+  had already diverged twice: `controlOf` had no `object|array` branch that its twin
+  `renderOf` carries, and `pothos.ts` documents its own bug, a bounded set falling through to
+  `String`.
+
+  `Shapes.typeOf(shape)` answers `ShapeType`, which is `JSONSchema7TypeName` from
+  `@types/json-schema` less `null` — a shape states that as the `[T,'null']` union — with
+  `string` in the three forms this package actually tells apart: `date`, `choice`, `text`.
+  Those three are the whole of what is ours; the rest is the standard's, and a type assertion
+  fails the build if `SHAPE_TYPES` and the standard ever part ways.
+
+  `Shapes.isNullable` stays: nullability is not a type, it is the other half of `Shapes.of`.
+
+  `@fougere/app`'s two cascades are now `Record<ShapeType, …>` tables, which no longer compile
+  if a type is left out. `@fougere/adapter-sql` and `@fougere/cli` still hold theirs.
+
+- Updated dependencies [0550658]
+- Updated dependencies [4e18215]
+- Updated dependencies [10ba4e0]
+- Updated dependencies [fc35144]
+- Updated dependencies [4c0ebd2]
+- Updated dependencies [1fb064c]
+- Updated dependencies [f1d2704]
+- Updated dependencies [df73bcb]
+- Updated dependencies [863d883]
+- Updated dependencies [fde298a]
+- Updated dependencies [5ccd265]
+- Updated dependencies [dc92a2e]
+- Updated dependencies [73e04cd]
+- Updated dependencies [26f7987]
+- Updated dependencies [aea7c71]
+- Updated dependencies [5865037]
+- Updated dependencies [faa1c8c]
+- Updated dependencies [a55a925]
+- Updated dependencies [5865037]
+- Updated dependencies [ad92778]
+- Updated dependencies [0afe4a9]
+- Updated dependencies [54239a8]
+- Updated dependencies [0550658]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [5b1ad11]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [a56d959]
+- Updated dependencies [891a244]
+- Updated dependencies [10df4b0]
+- Updated dependencies [9d69fcd]
+- Updated dependencies [fde298a]
+- Updated dependencies [0275bea]
+- Updated dependencies [4da370e]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [da26057]
+- Updated dependencies [45cc8e5]
+- Updated dependencies [4e7832e]
+- Updated dependencies [e6b31be]
+- Updated dependencies [aa2be0c]
+- Updated dependencies [0b09280]
+- Updated dependencies [cf0fe1e]
+- Updated dependencies [b4d449d]
+- Updated dependencies [03ab24b]
+- Updated dependencies [0a5871a]
+- Updated dependencies [0361660]
+- Updated dependencies [5865037]
+- Updated dependencies [4e18215]
+- Updated dependencies [31b9608]
+- Updated dependencies [00b592c]
+- Updated dependencies [b754a83]
+- Updated dependencies [07c6cdc]
+- Updated dependencies [5878426]
+- Updated dependencies [4e18215]
+- Updated dependencies [da26057]
+- Updated dependencies [5865037]
+- Updated dependencies [9421d26]
+- Updated dependencies [a281929]
+- Updated dependencies [54239a8]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [b666ad8]
+- Updated dependencies [565ca0f]
+- Updated dependencies [50e1b8d]
+- Updated dependencies [3c28e93]
+- Updated dependencies [85aff54]
+- Updated dependencies [954f02e]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [d8c0f34]
+- Updated dependencies [1f7d49b]
+- Updated dependencies [97fbc58]
+- Updated dependencies [08c7bc1]
+- Updated dependencies [da26057]
+- Updated dependencies [f22fcd4]
+- Updated dependencies [6f0b370]
+- Updated dependencies [8044dcd]
+- Updated dependencies [e0666d0]
+- Updated dependencies [6516404]
+- Updated dependencies [2d67956]
+- Updated dependencies [640b512]
+- Updated dependencies [1ea472e]
+- Updated dependencies [3b036de]
+- Updated dependencies [fafb1a0]
+- Updated dependencies [c2cc0fc]
+- Updated dependencies [49cbfde]
+- Updated dependencies [54239a8]
+- Updated dependencies [6d694d1]
+- Updated dependencies [4386639]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [3cbed8c]
+- Updated dependencies [5ccd265]
+- Updated dependencies [73e04cd]
+- Updated dependencies [54239a8]
+- Updated dependencies [f3226bb]
+- Updated dependencies [475ee4f]
+- Updated dependencies [bb84f1d]
+- Updated dependencies [e0bba45]
+- Updated dependencies [32923e6]
+- Updated dependencies [2a6116c]
+- Updated dependencies [6ec8e59]
+- Updated dependencies [5865037]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [d7cde0c]
+- Updated dependencies [9cd7d45]
+- Updated dependencies [a281929]
+- Updated dependencies [4113cb3]
+- Updated dependencies [5865037]
+- Updated dependencies [460a5ff]
+- Updated dependencies [5865037]
+- Updated dependencies [c3da0be]
+- Updated dependencies [59f4fff]
+- Updated dependencies [a12e105]
+- Updated dependencies [57ddbb7]
+- Updated dependencies [7459228]
+- Updated dependencies [e9a8641]
+- Updated dependencies [9e17181]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6743c50]
+- Updated dependencies [7c8e2c3]
+- Updated dependencies [999fe55]
+- Updated dependencies [0275bea]
+- Updated dependencies [9d24851]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [a6ea665]
+- Updated dependencies [2478927]
+- Updated dependencies [9e6a63e]
+- Updated dependencies [d179658]
+- Updated dependencies [890af9b]
+- Updated dependencies [5865037]
+- Updated dependencies [89f9c87]
+- Updated dependencies [525b53e]
+- Updated dependencies [a6b601b]
+- Updated dependencies [28e9ba0]
+- Updated dependencies [c5c3105]
+- Updated dependencies [830a007]
+- Updated dependencies [2d67956]
+- Updated dependencies [da26057]
+- Updated dependencies [d4eab03]
+- Updated dependencies [081f171]
+- Updated dependencies [e6d62db]
+- Updated dependencies [85aff54]
+- Updated dependencies [34fbd31]
+- Updated dependencies [089ebb9]
+- Updated dependencies [4496a1f]
+- Updated dependencies [4e18215]
+- Updated dependencies [1835e30]
+- Updated dependencies [ce47dae]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6b84cec]
+- Updated dependencies [f9b5837]
+- Updated dependencies [0fff788]
+- Updated dependencies [cc5048d]
+- Updated dependencies [ae49d25]
+- Updated dependencies [b3212a4]
+- Updated dependencies [8ac4b4c]
+- Updated dependencies [9ad8db7]
+- Updated dependencies [891a244]
+- Updated dependencies [ecc0021]
+- Updated dependencies [da26057]
+- Updated dependencies [67a8f84]
+- Updated dependencies [7316e2f]
+- Updated dependencies [771e703]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [6d9034d]
+- Updated dependencies [c5f5791]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [87a261d]
+- Updated dependencies [f7ccbed]
+- Updated dependencies [487f25b]
+- Updated dependencies [4287ac9]
+- Updated dependencies [b1b7ba4]
+  - @fougere/core@0.32.0
+  - @fougere/compiler@0.32.0
+  - @fougere/defaults@0.32.0
+  - @fougere/schema@0.32.0
+  - @fougere/adapter-graphql@0.32.0
+  - @fougere/adapter-sql@0.32.0
+  - @fougere/adapter-rest@0.32.0
+  - @fougere/transport-http@0.32.0
+  - @fougere/app@0.32.0
+  - @fougere/container@0.32.0
+  - @fougere/observability@0.32.0
+  - @fougere/adapter-memory@0.32.0
+
 ## 0.31.0-alpha.1
 
 ### Patch Changes

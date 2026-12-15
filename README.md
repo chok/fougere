@@ -11,8 +11,7 @@ No DTOs to write. It's the same class derived for your needs!<br/>
 You split your app into [fronds](https://fougere.dev/docs/concepts/frond), one per business area, and each one can run inside it or on its own.
 
 [![CI](https://github.com/chok/fougere/actions/workflows/ci.yml/badge.svg)](https://github.com/chok/fougere/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/@fougere/schema/alpha.svg)](https://www.npmjs.com/package/@fougere/schema)
-[![Status](https://img.shields.io/badge/status-alpha-orange.svg)](./KNOWN_ISSUES.md)
+[![npm](https://img.shields.io/npm/v/@fougere/schema.svg)](https://www.npmjs.com/package/@fougere/schema)
 
 **[Documentation →](https://fougere.dev/)**
 
@@ -21,7 +20,7 @@ You split your app into [fronds](https://fougere.dev/docs/concepts/frond), one p
 ---
 
 > [!IMPORTANT]
-> Fougere is in alpha, so use it with caution: APIs and conventions may still change.<br/>
+> Before 1.0, a minor version may change an API or a convention: its changelog says which.<br/>
 > There are also many [known issues](./KNOWN_ISSUES.md).
 
 ---

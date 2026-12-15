@@ -1,5 +1,260 @@
 # @fougere/schema
 
+## 0.32.0
+
+### Minor Changes
+
+- 26f7987: A derivation states what it clears once, and the group of two has the owner its own
+  commit named.
+
+  Four of the seven ways to build a `SchemaDefinition` were writing `previous: undefined,
+anchored: false` by hand — the same re-threading that once dropped a member from the list
+  without anyone noticing. `derived` states it for all four, and `restated` is its dual:
+  `declares` and `anchor` cut nothing, so what they do not name is kept by construction.
+
+  `SchemaConstraints` becomes a class. `deduplicated` — a free function in `FieldSet` with
+  four callers — and `constraintsRenamed` — private on `SchemaDefinition` — were both
+  deciding about a composite `unique` from outside it; they are now `SchemaConstraints.of`
+  and `.renamed`, and the three `as CompositeUnique<Fields> | undefined` casts are gone with
+  them. `FieldSet.declaring` answers `groups`, the composites it leaves to the schema, and
+  no longer deduplicates on the way out.
+
+  `Schema.of({ constraints })` now takes a `SchemaConstraints`, built with
+  `SchemaConstraints.of([['tenant', 'email']])` rather than an object literal. Nothing
+  outside the package was importing the type.
+
+- faa1c8c: A format carries the type it admits, so a key is stated once.
+
+  `Format<T>` and `Accepted<F>` replace the four interfaces an axis wrote beside its format —
+  `LifecycleRules`, `RoleRules`, `BoundaryRules` and `Meta` are derived now. What JSON Schema
+  cannot say passes through one door, `Format.text.as<GeneratorRef>()`. A reading holds its rules
+  whole rather than copying their keys, and `role.relation.to` is required by the format, so an
+  absent target is refused by the document and a target that is not a function by `Role.refusals`.
+
+- a55a925: `Format` writes the JSON Schema, so an axis states its keys and never a document.
+
+  `Format.of('axis/lifecycle').key('create', …).closed()` produces the `$id`, the `$ref`, the
+  `$defs` and the closing; `LIFECYCLE_FORMAT`, `ROLE_FORMAT`, `BOUNDARY_FORMAT` and the adapter's
+  `adapter.schema.json` are gone with the literals they held. An object closes with
+  `propertyNames`, so an unknown key is refused under its own name and the message lists the legal
+  ones: `lifecycle.craete: Instance does not match any of ["create","update"]`.
+
+- a56d959: A handler serves its public methods, inherited ones included. To serve the five operations of an entity's rows, extend `Crud<Post>`, an ordinary class of `@fougere/core`; a handler extending `Repository<Post>` now serves every gesture of the rows, and the boot refuses those no request can carry — ask for the repository instead, `constructor(private posts: Repository<Post>)`. `Primary<Post>`, `Create<Post>` and `Update<Post>` (`@fougere/schema`) say what designates a row, what creates one and what changes one; `id: Primary<Post>` designates a post, and a plain `id: string` no longer does in `PostHandler`. A `fronds.ts` written by hand states such a handler with `crud(PostHandler, Post)`, where it wrote `{ ctor: PostHandler, repository: Post }`.
+- 4e7832e: What a handler writes is judged by the validator that judges what a caller sends (`InputValidator`, with `byServer: true`): `create`, `createAll`, `upsert` and `upsertAll` refuse a row missing a required field, naming it, and an `undefined` in `update` is no change. Memory and files used to keep the incomplete row, and to erase the field set to `undefined`, where a SQL engine refused the first and ignored the second. An `update` that changes nothing answers the row on SQL, where it was a syntax error. `Crud` holds its repository as `this.repository`, where it was `this.rows`.
+- 03ab24b: A page importing a facade and no entity loads in `dev`: `pluralize` was CommonJS, which a browser refused. Its ES module replaces it; the one entity name it spells otherwise is `Canvas`, whose table becomes `canvases`.
+- 54239a8: A source is handed its entities, not the app: `SourceView` is the schemas it holds by name,
+  and the names another source holds. `sourceViewOf(fronds, holds?)` builds it.
+
+  `generateSQL`, `autoMigrate`, `migrate`, `pendingOf`, `desiredTables` and `toTables` take that
+  view — `generateSQL(sourceViewOf(app.fronds))` where it was `generateSQL(app)`. `AppLike` and
+  `FrondLike` are gone.
+
+  `FormEntity` was another name for `SchemaView`, which `@fougere/app` now exports under its own.
+
+- d8c0f34: A `fronds.ts` written by hand states a signature with the types themselves: `params: { id: Primary(Post), input: Create(Post), state: State }`, `output: Page(Post)`, `output: { type: Post, optional: true }`. `State` replaces the string `'State'`. `Markers` (`@fougere/core`) holds what each of these types means. In a binding plan, `{ kind: 'context' }` and `{ kind: 'state' }` are now `{ kind: 'value', type: 'InvocationContext' }` and `{ kind: 'value', type: 'State' }`. GraphQL reads how much an operation answers off its contract, so a page or a list stated by hand is one.
+- 97fbc58: `sources:` lists `rows:` and `values:`, where it listed `entities:`. An entity in `values:` is
+  injected as ONE value — `constructor(meili: Meili)` — read, completed by its defaults and judged at
+  boot. `@fougere/adapter-env` reads it from `MEILI_URL`; a source holding rows keeps it as a
+  `FougereValue` row, a file source as one file. The default source is the writable entry with no
+  `rows:`; when every entry lists its rows, an entity left out refuses the boot.
+- da26057: A value is admitted and handed back in the domain's form, once.
+
+  `validate`, then `null`, then `Boundary.decode` was written three times — the client door
+  and both of the storage guard's. `FieldValueValidator.parse` is the door for the sequence,
+  and the only judgement it carries is that `null` never reaches a codec.
+
+  Two doors decode, which is the policy and not an oversight: the client one on what arrives,
+  the guard on what a handler writes, because both hand the storage a parsed value. That asks
+  the decoder for idempotence, which the shipped one happens to give on its first line and
+  nothing required — `Decoder` says so now, and a test holds it.
+
+  And a derived gesture writes through the store rather than the front door: `upsertAll`
+  reached `upsert` on `this`, so a caller that wrapped the port was traversed twice and a
+  non-idempotent codec halved the row it stored.
+
+- f22fcd4: A `vocabulary/` file exports its term, and the process lists it beside its fronds.
+
+  `export const slug = StringFormats.term('slug', …)` — `Registry.term` on every registry, `Verbs.term`
+  included — and `export const vocabulary = [slug]` in `fronds.ts`, which the scan writes and every
+  host hands to `createApp({ vocabulary })`. An entity still names the word (`format: 'slug'`). A file
+  that registered at module level was imported for that effect alone, and Nitro dropped it from
+  `demos/nuxt-blog`'s server build: a 500 at the first write. A term an entity names and nothing in
+  the process answers now refuses the boot (`term-missing`), over `NamedTerm.in(schema)`.
+
+- 6f0b370: A word of the vocabulary refuses an option it does not know, under its own name: `text({ minn: 1 })` and `text({ boundary: 'writeOnly' })` used to pass at run time with the key dropped. `text`, `number`, `bool` and `date` are declared as one table their options type, their format and their shape derive from.
+- 6516404: What an entity keeps from its callers stays kept wherever it is.
+
+  - An answer holding an entity, `Promise<{ user: User }>`, sent its `writeOnly` fields. The scan reads the type of an answer as it reads that of an input, so the card, OpenAPI and the mask say what goes out, and a `Date` in it arrives as a `Date`. One it cannot read that holds an entity with a field to keep refuses the boot (`answer-unmasked`): answer a plain object type, or declare `output`.
+  - A caller could find a `writeOnly` field out by filtering or sorting on it. A field an operation does not answer can no longer be asked about (`Unknown field`). Code may still.
+  - A `readOnly` field inside `json(Line)` was taken from a caller. It is refused, `line.price: Read-only`.
+
+  **Breaking.** An operation whose type says `{ id: string }` answers `id` alone, where a longer row went out whole.
+
+- 3b036de: An axis is its class: `static format` states what it admits, the instance reads it.
+
+  `lifecycleAxis`, `boundaryAxis` and `roleAxis` are gone — `Lifecycle`, `Boundary` and `Role`
+  carry the format and, for `role` alone, the two conversions a card needs. `Axis.slot` is gone
+  with them: the key a registration states is the slot, so the name lives in one place.
+
+- fafb1a0: An axis is one file, and the conversion a card needs is stated only by the axis that has one.
+
+  `LifecycleRules`, `LifecycleAxis` and `Lifecycle` were one subject in three files; so were the
+  role and boundary trios. `Axis.describe` and `Axis.reconstruct` are optional: `role` states them
+  because its card carries a name where its declaration carries a function, and the other two stop
+  writing `(value) => value` twice.
+
+- c2cc0fc: An axis registers, and the format of a field is what the registry holds.
+
+  `Axes` is a `Registry<Axis>` carrying `role`, `lifecycle` and `boundary`, and
+  `Axes.register('tenancy', tenancyAxis)` is how a package outside `@fougere/schema` declares a
+  fourth: its key becomes legal, its format judges it, its slot is kept on the field and carried
+  by the card. `EXTENSION_AXES` and `EXTENSION_SLOTS` are gone — `Axes.all` and `Axes.names` say
+  the same thing and move when a registration does. `FougereFieldAxes` types what a declaration may
+  state, as `FougereEntityAdapters` already does for `adapters:`; reading a slot stays what the
+  three core axes do — `Lifecycle.of(field)` asks for the shape it reads, never for a `Field`.
+
+- 54239a8: An entity class, whichever its fields, is `Entity` — a schema that can be built.
+  `EntityConstructor` is gone, and so are the copies that stood for it: graphql's `EntityClass`,
+  duckdb's `ShapeClass`, better-auth's `LiveEntity`. The casts between them fall.
+  `OperationOverride.handler` is a `Ctor`: a handler is not an entity.
+
+  `FieldExtension` and the `restated` change follow the registered axes, so a fourth axis is
+  typed on a card and in a diff. The card envelope and the `unique`/`index` pair have one
+  owner. A call's `state` is a schema extended by each extension that declares it.
+
+- bb84f1d: The auth is a frond, and a call's state is declared.
+
+  `auth: betterAuth({ … })` becomes `fronds: { auth: betterAuth({ … }) }`: the entry holds the
+  frond, which carries its extension, so `only:` leaves the engine out of a process that does not
+  serve it. An extension declares what a call's `state` may hold (`Extension.state`); the state is
+  judged where it entered, a receiver marks a call `crossed`, and `Collector(User)` hands on a
+  `User` rebuilt from what crossed. A date inside `json(Entity)` or `list()` is now read back as a
+  `Date`.
+
+- 32923e6: An axis answers questions, and keeps no member to answer for it.
+
+  `Role`, `Lifecycle` and `Boundary` no longer declare `implements RoleRules` /
+  `LifecycleRules` / `BoundaryRules`, which was what forced their members public. Nothing
+  was annotating a `Role` as a `RoleRules`, but `readOnly()` and `writeOnly()` were writing
+  a JUDGE into `field.boundary` through the structural match: `Boundary.with` becomes
+  `Boundary.declaring` and returns the declaration, the dual of `Boundary.declared`.
+
+  Two questions a caller was asking by hand now exist. `Role.isRelation` answers either
+  kind — `@fougere/cli` and `@fougere/testing` were reading `.relation` for it — and
+  `Role.onDelete` completes `target`. `Lifecycle.stampedAtCreate` is what `Visibility.input`
+  and `applyCreate` were spelling as `create === 'now'`; `stampedOnce` now derives from it.
+
+  `Schema.fields`, `.adapters` and `.opts` are gone. They were a second spelling of
+  `getFields()` / `getAdapters()` / `getOpts()` that `SchemaConstructor` never declared, so
+  no consumer could reach them in TypeScript. `SchemaView` is the contract, unchanged.
+
+  `Bundle.fromSchemas` was building a whole card per entry to read one title; `Card.titleOf`
+  answers it, and a derivation still reports the name it was cut from.
+
+- b1b7ba4: Breaking: `primary()` generates a UUIDv7 — `cuid2` cost about 90 µs an id — stored as `uuid` on Postgres, as is every `ref()` to it. A table made before keeps its key as `text`, and the boot refuses it by name: convert the column, or keep `primary({ generate: 'cuid2' })`. A project that froze its schema freezes again. Table and route names share one pluralization (`categorys` is now `categories`), and a `bigint` column reads back as a number.
+- 830a007: An axis states its format as a JSON Schema, and one door onto the engine reads every one.
+
+  `AdapterFieldValidator` is gone: `JsonSchemaValidator` judges a field's value, a declaration and
+  an adapter's entries, and `JsonSchema` names the type a format has. `role`, `lifecycle`,
+  `boundary` and `meta` state their format beside their type, so the validators written by hand
+  are gone with the messages that copied the token lists. A card is refused at `new Field`, like
+  a declaration, so `admitWire` and `oneOfTokens` are gone too. A refusal carries the engine's
+  message, and a key an axis does not read is refused: `lifecycle: { craete: 'now' }` used to pass.
+
+  `FIELD_FORMAT` composes the four keys into one document: each format carries its own `$id`, is
+  held whole in `$defs` and cited by `$ref`, and `propertyNames` lists the legal keys — so a key
+  nothing states is refused, where it used to be dropped in silence. A value JSON cannot hold, a
+  function for instance, is refused with its path rather than thrown past the caller.
+
+- e6d62db: `Formats` is `StringFormats`, because `Format` now names what writes a JSON Schema.
+
+  The registry holds the predicates behind the `format` keyword — `slug`, `siret` — and the word
+  was doing two jobs since `Format.of(…)` arrived.
+
+- 9ad8db7: The card knows how to write an axis; an axis knows nothing of the card.
+
+  `Axis.describe` and `Axis.reconstruct` are gone. `CardForms` — a registry the card holds —
+  names the axes whose card form differs from their declaration, and `role` is the only one
+  today. An axis absent from it travels as itself, which is what `lifecycle`, `boundary` and
+  anything registered from outside do, and a third party states its own form on the card side
+  without touching the axis. The `axis`↔`projection` cycle went with it: one import ran that way
+  against twenty the other.
+
+- ecc0021: The REST route of an operation is read off its contract. `update` answers `PATCH` (a `PUT` there answers `405`), an op taking `Partial<Post>` or only fields of the row it points at is a `PATCH` with those fields in the body, one taking a whole `Post` a `PUT`, and anything else a `POST`. A URL is three parts, each said by its owner: `protocols: { rest: { prefix } }` in `fougere.config.ts`, the frond's name (or `protocols: { rest: { path } }` in its `frond.config.ts`), then the op. A server calling `generateRoutes` now answers `/api/<frond>/posts`, like the web hosts.
+
+  Breaking: `operations:` in `frond.config.ts` is keyed `'<address>.<op>'` — `{ 'cart.total': { kind: 'query' } }`; a bare name is refused with the keys it could have been. `generateRoutes` loses its `prefix` and `overrides` options and `rest()` its mount path: the prefix comes from `fougere.config.ts`, which may name an op's route only for a frond with no sources in the project.
+
+  `Verbs.register('total', 'query')` in a frond's `vocabulary/` teaches a verb once, and the refusal of an op whose kind nothing tells gives the three lines that would settle it. A written scan or statement keeps `operations:` and `pipes:`, and a view derived from an entity as its cut.
+
+- 771e703: The type a projection dispatches on, named once and imported from the standard.
+
+  Nine places re-derived the same partition of shapes — two in `@fougere/app`'s form, one in
+  `@fougere/core`'s criterion, five in `@fougere/adapter-sql`, one in `@fougere/cli` — and it
+  had already diverged twice: `controlOf` had no `object|array` branch that its twin
+  `renderOf` carries, and `pothos.ts` documents its own bug, a bounded set falling through to
+  `String`.
+
+  `Shapes.typeOf(shape)` answers `ShapeType`, which is `JSONSchema7TypeName` from
+  `@types/json-schema` less `null` — a shape states that as the `[T,'null']` union — with
+  `string` in the three forms this package actually tells apart: `date`, `choice`, `text`.
+  Those three are the whole of what is ours; the rest is the standard's, and a type assertion
+  fails the build if `SHAPE_TYPES` and the standard ever part ways.
+
+  `Shapes.isNullable` stays: nullability is not a type, it is the other half of `Shapes.of`.
+
+  `@fougere/app`'s two cascades are now `Record<ShapeType, …>` tables, which no longer compile
+  if a type is left out. `@fougere/adapter-sql` and `@fougere/cli` still hold theirs.
+
+- b1b7ba4: Breaking: `VALIDATION_FAILED` answers 422, as RFC 9110 has it for a well-formed body the server refuses. A REST list reads its page and its filters off the query string (`?limit=20&name=Bob`), `json(Entity)` refuses a key the entity does not declare, and a route with no prefix and no frond segment answers. Writes return their row in the same statement, a presenter does not compute a field the answer already carries, and an operation builds no event nobody observes.
+
+### Patch Changes
+
+- 4c0ebd2: A descriptor's `enum` holds strings and numbers. It was typed `null[]`, so an entity `fougere sync` wrote from a card with a `oneOf` field did not compile.
+- 1fb064c: A card says what each operation takes (`params`, card format `2.0`), and `fougere sync` writes it: `findById(id: string)` in place of `findById(invocation?: Invocation)`, which refused the call that works and accepted the one that fails. **Breaking.** A card of format `1` is refused, naming the address: upgrade both sides, then run `fougere sync` again in a project reading another repository. A frond written in another language states `params` on each operation. The card of an `update` no longer says a field is required, since a patch may leave any out.
+- e6b31be: A name says what it does. `FrondsStated`, `FrondStated` and `StatedFrond` are `FrondEntries`, `FrondEntry`
+  and `KeyedFrondEntry`; `StatedOperation` is `StatementOperation`; `Carry` is `LineBuffer` (`lineBuffer` on
+  `LoggerOptions`); `Hosting` is `RowHosts`; a seam is a host port (`HOST_PORTS`); `statedModules` is
+  `configModules`; `BUILT` is `BUILD_DIRECTORY`. On the wire, `invocation.crossed` is `fromAnotherProcess`
+  and `OperationContext.crosses` is `toAnotherProcess` — both ends move together. `FrondDescriptor.brought`
+  is `fromExtension`, `CallRecord.verdict` is `status`, `state.forget(name)` is `state.delete(name)`, and a
+  binding source states `bind(param)` where it stated `claim(param)`.
+- aa2be0c: A `writeOnly` field inside `json(Entity)` no longer leaves in an answer, at any depth. `json()` writes `writeOnly: true` on the property, so a card carries it, and a write keeps the field.
+- 4386639: An error names itself with a literal, so a bundler cannot rename it.
+
+  `new.target.name` is mangled in a browser bundle: measured in the site's build, `SchemaError`
+  ships as `class e extends Error`, and every refusal raised there was named `e`.
+
+- 5865037: A date is read back as a `Date` when its field is `readOnly`, and when it comes from the file source. Both used to hand back a string.
+- da26057: Four rules that were written twice, and the families that had no home.
+
+  The surfaces a handler answers on — its own, or the default and every surface naming it
+  without a door of its own — was written in the effective model and again inline in the boot
+  that registers the routes. They agreed on the rule and not on the name of the absence.
+  `servedSurfaces` is where it lives, and `undefined` is the default surface as every key
+  already spelled it.
+
+  A presenter reads its binding plan when its façade is built, the way a handler already did:
+  `computeBindingPlan` says of itself that it is decided once at boot and replayed per call,
+  and the presenter rebuilt one per presentation from facts that were already settled.
+
+  Two families were reaching down into a package root for a leaf that depends on nothing while
+  the root reached back up into them — `storage` and the verdict's vocabulary. `core` keeps its
+  storage port, its store frame and its criteria under `storage/`, an emission is a call and
+  lives in `wire/`, and `schema` keeps `ValidationError` where `Registry` already was.
+  Intra-package family cycles: core 5 → 2, schema 9 → 6, and what is left is stated.
+
+- 4496a1f: Refusals and warnings say what is wrong and the line to write, without explaining the mechanism:
+  `ItemHandler asks for ItemStorage. Ask for the repository instead: constructor(private item: Repository<Item>) {}.`
+- 67a8f84: `.fougere/fronds.generated.ts` states a signature the way you would by hand: `publish: { params: { id: Primary(Post), author: User }, output: Post }`. The compiler copies each type and leaves its meaning to core.
+
+  A type from another frond is read like any other, an alias of a port asks for the port (`type Log = Emit<LogLine>`), a parameter with a default needs no annotation (`limit = 10`), a branded primitive (`Cents`) is read as the primitive, and `Pick<Post, …>` and `Omit<Post, …>` are the entity cut to those fields, where `Omit` used to take the whole entity. On a surface serving a view, `Update<AuthorPublic>` takes the fields of the view: an update used to accept a field the view hides.
+
+  In a `fronds.ts` written by hand, a parameter that is an entity is the body without `input:` saying so, and a type no value stands for is written `{ raw: 'Map<string, number>' }`.
+
+- Updated dependencies [f22fcd4]
+- Updated dependencies [4496a1f]
+  - @fougere/registry@0.32.0
+
 ## 0.31.0-alpha.1
 
 ### Patch Changes

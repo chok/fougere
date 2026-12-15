@@ -1,5 +1,203 @@
 # @fougere/auth-better
 
+## 0.32.0
+
+### Minor Changes
+
+- 54239a8: An entity class, whichever its fields, is `Entity` — a schema that can be built.
+  `EntityConstructor` is gone, and so are the copies that stood for it: graphql's `EntityClass`,
+  duckdb's `ShapeClass`, better-auth's `LiveEntity`. The casts between them fall.
+  `OperationOverride.handler` is a `Ctor`: a handler is not an entity.
+
+  `FieldExtension` and the `restated` change follow the registered axes, so a fourth axis is
+  typed on a card and in a diff. The card envelope and the `unique`/`index` pair have one
+  owner. A call's `state` is a schema extended by each extension that declares it.
+
+- bb84f1d: The auth is a frond, and a call's state is declared.
+
+  `auth: betterAuth({ … })` becomes `fronds: { auth: betterAuth({ … }) }`: the entry holds the
+  frond, which carries its extension, so `only:` leaves the engine out of a process that does not
+  serve it. An extension declares what a call's `state` may hold (`Extension.state`); the state is
+  judged where it entered, a receiver marks a call `crossed`, and `Collector(User)` hands on a
+  `User` rebuilt from what crossed. A date inside `json(Entity)` or `list()` is now read back as a
+  `Date`.
+
+- e0bba45: An auth provider is an extension, and its rows live in a frond.
+
+  `betterAuth()` returns an `Extension` that brings a frond named `auth` — `session`,
+  `account`, `verification`, and `user` when the app names none — and registers its runtime
+  under `AUTH` in its `up`. Its writes now go through the frond's guarded storages, and its
+  tables migrate with every other frond's.
+
+  Gone with the slot: `CreateAppOptions.auth` and `.db`, `App.auth`, `AuthConfig`,
+  `AuthContext`, `SourceView.auth`, and `AuthRuntime.entities`/`.storages` — a host reads the
+  runtime with `authOf(app)` (`@fougere/app`) and a storage with `app.storageFor('session')`.
+  `fougere.config.ts` keeps `auth: betterAuth({ … })`. The default user's class is now named
+  `User`, so its table is `users` rather than `auth_users`.
+
+  Under Nuxt the provider never reached the app: the config crosses into the generated plugin
+  as JSON, and a provider made of functions was dropped there, so every `/auth/*` answered
+  `Auth not configured`. The plugin now imports it from the config file (`configFileIn`,
+  `@fougere/core/node`).
+
+- 487f25b: Who is signed in is an operation of the auth frond, `session.get`, answering the user a call
+  carries or `null`; `useCurrentUser` and the server hydrations ask it through the call envelope, and
+  an app with no auth answers nobody. `/_fougere/session`, Nuxt's `/api/me` and `sessionViewOf` are
+  gone — the view used to strip a `passwordHash` field by name, which better-auth's user does not
+  have. `sessionOf(fetcher)` and `sessionOn(app, state)` read it from a page and from a server.
+
+### Patch Changes
+
+- 5f1c3ca: A collector extends `Collect<User>` and a presenter `Present<Post>`, generic bases like `Repository<Post>`:
+  `Collector(User)` and `Presenter(Post)`, called as functions, are gone with the views argument. The scan
+  reads the erased argument, the statement writes it as a value, and a `frond()` written by hand states it —
+  `{ ctor: CurrentUserCollector, collects: User }`, `{ ctor: PostPresenter, presents: Post }` — refused at
+  boot when missing. What `collect()` refuses is read like `missing()`, and joins every op the collector serves.
+- 460a5ff: The errors and warnings of the CLI, the compiler, the adapters, the transport and the hosts say what is wrong and what to do, in plain words.
+- 890af9b: `session.get` answers `{ user }`, `{ user: null }` when nobody is signed in — an answer, where a bare
+  `null` read as a missing row and REST answered 404 for every anonymous caller.
+- Updated dependencies [0550658]
+- Updated dependencies [4e18215]
+- Updated dependencies [10ba4e0]
+- Updated dependencies [4c0ebd2]
+- Updated dependencies [1fb064c]
+- Updated dependencies [f1d2704]
+- Updated dependencies [fde298a]
+- Updated dependencies [5ccd265]
+- Updated dependencies [dc92a2e]
+- Updated dependencies [26f7987]
+- Updated dependencies [aea7c71]
+- Updated dependencies [5865037]
+- Updated dependencies [faa1c8c]
+- Updated dependencies [a55a925]
+- Updated dependencies [5865037]
+- Updated dependencies [ad92778]
+- Updated dependencies [0afe4a9]
+- Updated dependencies [54239a8]
+- Updated dependencies [0550658]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [5b1ad11]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [a56d959]
+- Updated dependencies [891a244]
+- Updated dependencies [10df4b0]
+- Updated dependencies [9d69fcd]
+- Updated dependencies [fde298a]
+- Updated dependencies [0275bea]
+- Updated dependencies [4da370e]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [da26057]
+- Updated dependencies [45cc8e5]
+- Updated dependencies [4e7832e]
+- Updated dependencies [e6b31be]
+- Updated dependencies [aa2be0c]
+- Updated dependencies [b4d449d]
+- Updated dependencies [03ab24b]
+- Updated dependencies [0a5871a]
+- Updated dependencies [0361660]
+- Updated dependencies [5865037]
+- Updated dependencies [4e18215]
+- Updated dependencies [31b9608]
+- Updated dependencies [07c6cdc]
+- Updated dependencies [5878426]
+- Updated dependencies [4e18215]
+- Updated dependencies [da26057]
+- Updated dependencies [5865037]
+- Updated dependencies [a281929]
+- Updated dependencies [54239a8]
+- Updated dependencies [565ca0f]
+- Updated dependencies [50e1b8d]
+- Updated dependencies [3c28e93]
+- Updated dependencies [85aff54]
+- Updated dependencies [954f02e]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [d8c0f34]
+- Updated dependencies [1f7d49b]
+- Updated dependencies [97fbc58]
+- Updated dependencies [08c7bc1]
+- Updated dependencies [da26057]
+- Updated dependencies [f22fcd4]
+- Updated dependencies [6f0b370]
+- Updated dependencies [8044dcd]
+- Updated dependencies [e0666d0]
+- Updated dependencies [6516404]
+- Updated dependencies [2d67956]
+- Updated dependencies [640b512]
+- Updated dependencies [1ea472e]
+- Updated dependencies [3b036de]
+- Updated dependencies [fafb1a0]
+- Updated dependencies [c2cc0fc]
+- Updated dependencies [54239a8]
+- Updated dependencies [6d694d1]
+- Updated dependencies [4386639]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [3cbed8c]
+- Updated dependencies [5ccd265]
+- Updated dependencies [54239a8]
+- Updated dependencies [f3226bb]
+- Updated dependencies [475ee4f]
+- Updated dependencies [bb84f1d]
+- Updated dependencies [e0bba45]
+- Updated dependencies [32923e6]
+- Updated dependencies [6ec8e59]
+- Updated dependencies [5865037]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [d7cde0c]
+- Updated dependencies [9cd7d45]
+- Updated dependencies [a281929]
+- Updated dependencies [4113cb3]
+- Updated dependencies [5865037]
+- Updated dependencies [59f4fff]
+- Updated dependencies [a12e105]
+- Updated dependencies [57ddbb7]
+- Updated dependencies [e9a8641]
+- Updated dependencies [9e17181]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6743c50]
+- Updated dependencies [999fe55]
+- Updated dependencies [9d24851]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [2478927]
+- Updated dependencies [d179658]
+- Updated dependencies [89f9c87]
+- Updated dependencies [525b53e]
+- Updated dependencies [28e9ba0]
+- Updated dependencies [830a007]
+- Updated dependencies [da26057]
+- Updated dependencies [d4eab03]
+- Updated dependencies [081f171]
+- Updated dependencies [e6d62db]
+- Updated dependencies [85aff54]
+- Updated dependencies [34fbd31]
+- Updated dependencies [089ebb9]
+- Updated dependencies [4496a1f]
+- Updated dependencies [4e18215]
+- Updated dependencies [1835e30]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6b84cec]
+- Updated dependencies [f9b5837]
+- Updated dependencies [0fff788]
+- Updated dependencies [ae49d25]
+- Updated dependencies [b3212a4]
+- Updated dependencies [8ac4b4c]
+- Updated dependencies [9ad8db7]
+- Updated dependencies [891a244]
+- Updated dependencies [ecc0021]
+- Updated dependencies [da26057]
+- Updated dependencies [67a8f84]
+- Updated dependencies [7316e2f]
+- Updated dependencies [771e703]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [6d9034d]
+- Updated dependencies [c5f5791]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [87a261d]
+- Updated dependencies [f7ccbed]
+- Updated dependencies [4287ac9]
+- Updated dependencies [b1b7ba4]
+  - @fougere/core@0.32.0
+  - @fougere/schema@0.32.0
+
 ## 0.31.0-alpha.1
 
 ### Patch Changes

@@ -1,5 +1,368 @@
 # @fougere/app
 
+## 0.32.0
+
+### Minor Changes
+
+- e6b31be: A name says what it does. `FrondsStated`, `FrondStated` and `StatedFrond` are `FrondEntries`, `FrondEntry`
+  and `KeyedFrondEntry`; `StatedOperation` is `StatementOperation`; `Carry` is `LineBuffer` (`lineBuffer` on
+  `LoggerOptions`); `Hosting` is `RowHosts`; a seam is a host port (`HOST_PORTS`); `statedModules` is
+  `configModules`; `BUILT` is `BUILD_DIRECTORY`. On the wire, `invocation.crossed` is `fromAnotherProcess`
+  and `OperationContext.crosses` is `toAnotherProcess` — both ends move together. `FrondDescriptor.brought`
+  is `fromExtension`, `CallRecord.verdict` is `status`, `state.forget(name)` is `state.delete(name)`, and a
+  binding source states `bind(param)` where it stated `claim(param)`.
+- 31b9608: What a process carries is `platform:`: the extensions it mounts, imported from their package — `platform: [log()]`. A process of `processes:` states its own list or carries the config's, exactly the list; to add to the default, spread it. An extension written under `fronds:` (`'@fougere/log': {}`) now refuses the boot, naming the `platform:` line to write.
+- 54239a8: A source is handed its entities, not the app: `SourceView` is the schemas it holds by name,
+  and the names another source holds. `sourceViewOf(fronds, holds?)` builds it.
+
+  `generateSQL`, `autoMigrate`, `migrate`, `pendingOf`, `desiredTables` and `toTables` take that
+  view — `generateSQL(sourceViewOf(app.fronds))` where it was `generateSQL(app)`. `AppLike` and
+  `FrondLike` are gone.
+
+  `FormEntity` was another name for `SchemaView`, which `@fougere/app` now exports under its own.
+
+- 954f02e: Where a frond runs is `processes:` in `fougere.config.ts`: each process with its `url` and the fronds it runs, `{ blog: { url: 'http://127.0.0.1:4100', fronds: ['blog'] } }`. An app is every frond `processes:` places nowhere, and starts with no name; a process starts with `fougere serve <process>` or `fougere dev <process>`. A process naming a frond the project does not have refuses to start. `remote:` on a `fronds:` entry, `only:` on `bootApp` and `FOUGERE_FRONDS` are gone.
+- f22fcd4: A `vocabulary/` file exports its term, and the process lists it beside its fronds.
+
+  `export const slug = StringFormats.term('slug', …)` — `Registry.term` on every registry, `Verbs.term`
+  included — and `export const vocabulary = [slug]` in `fronds.ts`, which the scan writes and every
+  host hands to `createApp({ vocabulary })`. An entity still names the word (`format: 'slug'`). A file
+  that registered at module level was imported for that effect alone, and Nitro dropped it from
+  `demos/nuxt-blog`'s server build: a 500 at the first write. A term an entity names and nothing in
+  the process answers now refuses the boot (`term-missing`), over `NamedTerm.in(schema)`.
+
+- 640b512: An app is named by its directory under `apps/`, and carries its own list with `apps: { web: { platform: [...] } }`. The Nuxt module reads the name off its `rootDir`; a terminal passes `appNameOf(root, import.meta.dirname)` to `bootApp`. An entry naming no directory refuses the boot. The `calls` and `observability` options of the Nuxt module are gone: write them in `apps.<name>.platform`.
+- 1ea472e: An app reads the nearest `fougere.config.ts`, up from where it runs, and its host's options
+  override it — a workspace's file and an app's are no longer folded into one (`loadCascadedConfig`
+  is gone, `loadNearestConfig` and `configFileNear` take its place). The `Config` builtin is gone too:
+  a value the app reads is an entity listed in `values:`, injected and judged at boot.
+- 49cbfde: An engine is already a router, so Fougere ships none: `HttpRouter`, `createHonoRouter`,
+  `createFastifyRouter`, `createExpressRouter`, `Middleware`, `PASSTHROUGH`, `httpLogger`,
+  `readExpressBody` and `HttpError` leave `@fougere/http`, which keeps the words the doors share —
+  `HttpMethod`, `ResponseResult`, `HttpCarrier`. `registerRoutes`, `registerDescribed` and
+  `registerGraphQL` are gone with them: an app mounts on any engine with `answer(app, request)`, now
+  its own subpath, `@fougere/app/answer`, which loads no boot and runs on a Worker. It answers GraphQL
+  over GET too, a mutation there refused. `pageDoor` is exported from `@fougere/transport-http/receive`,
+  `useFougereAuth` moves beside the boot, and `stateFor` takes the app it reads.
+- bb84f1d: The auth is a frond, and a call's state is declared.
+
+  `auth: betterAuth({ … })` becomes `fronds: { auth: betterAuth({ … }) }`: the entry holds the
+  frond, which carries its extension, so `only:` leaves the engine out of a process that does not
+  serve it. An extension declares what a call's `state` may hold (`Extension.state`); the state is
+  judged where it entered, a receiver marks a call `crossed`, and `Collector(User)` hands on a
+  `User` rebuilt from what crossed. A date inside `json(Entity)` or `list()` is now read back as a
+  `Date`.
+
+- e0bba45: An auth provider is an extension, and its rows live in a frond.
+
+  `betterAuth()` returns an `Extension` that brings a frond named `auth` — `session`,
+  `account`, `verification`, and `user` when the app names none — and registers its runtime
+  under `AUTH` in its `up`. Its writes now go through the frond's guarded storages, and its
+  tables migrate with every other frond's.
+
+  Gone with the slot: `CreateAppOptions.auth` and `.db`, `App.auth`, `AuthConfig`,
+  `AuthContext`, `SourceView.auth`, and `AuthRuntime.entities`/`.storages` — a host reads the
+  runtime with `authOf(app)` (`@fougere/app`) and a storage with `app.storageFor('session')`.
+  `fougere.config.ts` keeps `auth: betterAuth({ … })`. The default user's class is now named
+  `User`, so its table is `users` rather than `auth_users`.
+
+  Under Nuxt the provider never reached the app: the config crosses into the generated plugin
+  as JSON, and a provider made of functions was dropped there, so every `/auth/*` answered
+  `Auth not configured`. The plugin now imports it from the config file (`configFileIn`,
+  `@fougere/core/node`).
+
+- 4113cb3: `createApp` takes `fronds:` and nothing else — `scan:` is gone, and `emitScan` with it: every app boots
+  from a statement. `writeStatement(root)` and `writtenStatement(root, { only })` (`@fougere/compiler`)
+  write it from the sources and read it back; `statementIn(file, only)` (`@fougere/core/node`) reads one
+  with no compiler. An operation contract the scan could not decide refuses to be written. A statement
+  names an entity whose name is not its class's — `{ entity: Guest, name: 'guest' }`.
+- c3da0be: Every host answers through `answer` (`@fougere/app/web`). Express mounts one middleware,
+  `fougere()`, read through srvx's `NodeRequest` — `call()`, `rest()`, `session()` and `graphql()` are
+  gone, and what is served is `protocols:` alone. Nuxt mounts one handler on each of its routes, and a
+  REST or GraphQL refusal answers the same body there as on every other host. Next has one route
+  subpath, `@fougere/next/route`, in place of `/call`, `/rest` and `/session`. `serveRest`, `serveRpc`,
+  `refusedRpc`, `rpcParseError`, `serveGraphQL` and their `Outcome` are gone from `@fougere/app`:
+  a host hands a `Request` and receives a `Response`.
+- 59f4fff: Every host boots from a statement: the `fronds.ts` a project wrote, or the one the scan writes for
+  it at `.fougere/fronds.generated.ts` (`statementOf(root)`, `@fougere/defaults`). `boot()`,
+  `bootApp()`, `testApp()` and the web hosts no longer hand `createApp` a scan. The statement is the
+  project's, whole — `only:` filters it — and it carries `files:`, the file each value is declared
+  in, so a boot refusal still names one. Measured on `demos/ports-swap`: about 20 ms more per boot
+  that scans, the price of writing the file and importing it.
+- 89f9c87: A Nuxt app that writes its `fronds.ts` builds without `@fougere/compiler`: it is an optional peer of
+  `@fougere/nuxt` and `@fougere/app`, imported only to scan a project that wrote none, and kept out of
+  the server bundle. `frondAliases`, `emitFacade`, `emitNames`, `facadeModule` and `codesOf` move to
+  `@fougere/core/node` — they read descriptors, not sources, so a stated app writes its page types too.
+- a6b601b: `@fougere/app/web` answers a Web `Request` through one function: `answer(app, request)` routes it to
+  the call envelope, the session, REST or GraphQL by its path and answers `undefined` when none is its
+  own, and `fougere(request)` is the same for a host that routes by file — it boots the app, and a
+  request no door answers is a 404 that says why. `call`, `rest`, `session`, `graphql` and
+  `restAnswer` are gone. `fougere serve` now answers the session and GraphQL beside REST.
+- 0fff788: Breaking. `db:` is gone: `sources:` names every place rows live, and the entry listing no `entities` holds the rest. An entry names its engine with `type:` — `sqlite` by default, `pg`, `mysql`, `mssql`, `d1`, `file`, `memory` — and `dialect` and `source:` are gone. Nothing is imported for the app: a config imports `@fougere/adapter-sql` (and `-file`, `-memory`), and that import is what makes a type available and writable; `@fougere/adapter-sql/sqlite` is gone, the entry loads on any runtime. `adapters: { rest: true }` becomes `protocols: { rest: {} }` with `import '@fougere/adapter-rest'`; naming a protocol nothing imported refuses the boot.
+- ecc0021: The REST route of an operation is read off its contract. `update` answers `PATCH` (a `PUT` there answers `405`), an op taking `Partial<Post>` or only fields of the row it points at is a `PATCH` with those fields in the body, one taking a whole `Post` a `PUT`, and anything else a `POST`. A URL is three parts, each said by its owner: `protocols: { rest: { prefix } }` in `fougere.config.ts`, the frond's name (or `protocols: { rest: { path } }` in its `frond.config.ts`), then the op. A server calling `generateRoutes` now answers `/api/<frond>/posts`, like the web hosts.
+
+  Breaking: `operations:` in `frond.config.ts` is keyed `'<address>.<op>'` — `{ 'cart.total': { kind: 'query' } }`; a bare name is refused with the keys it could have been. `generateRoutes` loses its `prefix` and `overrides` options and `rest()` its mount path: the prefix comes from `fougere.config.ts`, which may name an op's route only for a frond with no sources in the project.
+
+  `Verbs.register('total', 'query')` in a frond's `vocabulary/` teaches a verb once, and the refusal of an op whose kind nothing tells gives the three lines that would settle it. A written scan or statement keeps `operations:` and `pipes:`, and a view derived from an entity as its cut.
+
+- b1b7ba4: Breaking: `VALIDATION_FAILED` answers 422, as RFC 9110 has it for a well-formed body the server refuses. A REST list reads its page and its filters off the query string (`?limit=20&name=Bob`), `json(Entity)` refuses a key the entity does not declare, and a route with no prefix and no frond segment answers. Writes return their row in the same statement, a presenter does not compute a field the answer already carries, and an operation builds no event nobody observes.
+- 487f25b: Who is signed in is an operation of the auth frond, `session.get`, answering the user a call
+  carries or `null`; `useCurrentUser` and the server hydrations ask it through the call envelope, and
+  an app with no auth answers nobody. `/_fougere/session`, Nuxt's `/api/me` and `sessionViewOf` are
+  gone — the view used to strip a `passwordHash` field by name, which better-auth's user does not
+  have. `sessionOf(fetcher)` and `sessionOn(app, state)` read it from a page and from a server.
+
+### Patch Changes
+
+- 5865037: **Breaking.** Code that calls another frond's facade passes the handler's own arguments and gets its typed answer back, with no cast: `await this.articles.onHand()`. Nothing is collected or presented for such a call, since the caller already holds the values. A signed call now also carries its arguments, so a call replayed with other arguments is refused. A page cannot send arguments: it goes through the collectors like any request.
+- b4d449d: Operations with `cardinality: 'page'` now omit `writeOnly` fields even when each row has its own `items` field. Other operations still filter the rows in an `items` array unless the output schema declares that field. Presenters and date conversion follow the same rule.
+
+  **Breaking.** Core no longer exports the internal `asPage` helper.
+
+- 5865037: A boot that refuses throws a `BootRefusal`. Under Nuxt, a call reaching an app that refused to boot answers `SERVICE_UNAVAILABLE` with the reason, and no stack.
+- 9421d26: A reload after `configureFougere` or `extendFougere` now releases the app they replaced. Before, the old app kept serving with its storage open.
+- b666ad8: A host that states its fronds and hands its config over reads no source, so it installs no
+  module loader. The guard counted only a scan: the Nuxt app of `demos/cloudflare-d1` built
+  jiti under workerd and answered 500 to every call.
+- e0666d0: Two fronds answering one address refuse the boot (`frond-key-taken`) even on different surfaces, where REST served each other's operations under both names and GraphQL failed. A call or a GraphQL request names its surface whole: `/_fougere/call/public.v2` reached `public`. Another process calling an address a surface has not is told every address that surface answers.
+- 32923e6: An axis answers questions, and keeps no member to answer for it.
+
+  `Role`, `Lifecycle` and `Boundary` no longer declare `implements RoleRules` /
+  `LifecycleRules` / `BoundaryRules`, which was what forced their members public. Nothing
+  was annotating a `Role` as a `RoleRules`, but `readOnly()` and `writeOnly()` were writing
+  a JUDGE into `field.boundary` through the structural match: `Boundary.with` becomes
+  `Boundary.declaring` and returns the declaration, the dual of `Boundary.declared`.
+
+  Two questions a caller was asking by hand now exist. `Role.isRelation` answers either
+  kind — `@fougere/cli` and `@fougere/testing` were reading `.relation` for it — and
+  `Role.onDelete` completes `target`. `Lifecycle.stampedAtCreate` is what `Visibility.input`
+  and `applyCreate` were spelling as `create === 'now'`; `stampedOnce` now derives from it.
+
+  `Schema.fields`, `.adapters` and `.opts` are gone. They were a second spelling of
+  `getFields()` / `getAdapters()` / `getOpts()` that `SchemaConstructor` never declared, so
+  no consumer could reach them in TypeScript. `SchemaView` is the contract, unchanged.
+
+  `Bundle.fromSchemas` was building a whole card per entry to read one title; `Card.titleOf`
+  answers it, and a derivation still reports the name it was cut from.
+
+- 2a6116c: `beside` is handed srvx's `NodeRequest` — read only as far as it is asked — instead of a copy of the
+  Node request, and its answer is written by `sendNodeResponse`. The envelope stays read off the Node
+  stream: through a Web `Request` a peer's call answered 29 % less. A POST that declares no body —
+  what `curl -X POST` writes — reads as no body before its type is judged.
+- 460a5ff: The errors and warnings of the CLI, the compiler, the adapters, the transport and the hosts say what is wrong and what to do, in plain words.
+- 5865037: `fougere serve` and `bootApp` now sign the calls they send to another process when `FOUGERE_KEY` is set, as Nuxt and Vite already did. Before, a receiver that required a signature refused them.
+- 890af9b: `session.get` answers `{ user }`, `{ user: null }` when nobody is signed in — an answer, where a bare
+  `null` read as a missing row and REST answered 404 for every anonymous caller.
+- 5865037: Under `nuxt dev`, a source imported in `fougere.config.ts` (`@fougere/adapter-file`) is no longer dropped. A query's `data` is `null` until it answers, on Nuxt 4.6. A create form opens again once its row is saved.
+- 4e18215: Refusals name a frond in quotes, and the path to write in as the project spells it: `createApp` takes the `conventions` of `fougere.config.ts`, so `Add a class named Mailer in fronds/shop/services/` follows a renamed directory.
+- 1835e30: The scheme of `remote:` names the transport that carries the call: `@fougere/transport-http` registers `http`, `https` and `binding` (a Cloudflare service binding, `binding://CATALOG`), and `Transports.register('tcp', …)` adds another. A scheme nothing registered refuses the boot, naming the entry. `remoteTransport()` is gone from `@fougere/defaults`; `remoteTransport:` remains the host's way to replace the transport whole.
+- 771e703: The type a projection dispatches on, named once and imported from the standard.
+
+  Nine places re-derived the same partition of shapes — two in `@fougere/app`'s form, one in
+  `@fougere/core`'s criterion, five in `@fougere/adapter-sql`, one in `@fougere/cli` — and it
+  had already diverged twice: `controlOf` had no `object|array` branch that its twin
+  `renderOf` carries, and `pothos.ts` documents its own bug, a bounded set falling through to
+  `String`.
+
+  `Shapes.typeOf(shape)` answers `ShapeType`, which is `JSONSchema7TypeName` from
+  `@types/json-schema` less `null` — a shape states that as the `[T,'null']` union — with
+  `string` in the three forms this package actually tells apart: `date`, `choice`, `text`.
+  Those three are the whole of what is ours; the rest is the standard's, and a type assertion
+  fails the build if `SHAPE_TYPES` and the standard ever part ways.
+
+  `Shapes.isNullable` stays: nullability is not a type, it is the other half of `Shapes.of`.
+
+  `@fougere/app`'s two cascades are now `Record<ShapeType, …>` tables, which no longer compile
+  if a type is left out. `@fougere/adapter-sql` and `@fougere/cli` still hold theirs.
+
+- 6d9034d: Three small ones, each a silence.
+
+  A relative `db.path` is counted from the config that named it, not from whoever is
+  running. `apps/nuxt` runs from its own directory and made a SECOND, empty database beside
+  itself while the workspace held the real one — nothing said, every table created, the
+  seeds run, an empty domain served with a green boot. `resolveStorage` takes a root;
+  `:memory:` and absolute paths pass through untouched, and the one case where the two
+  disagree is named rather than acted on silently.
+
+  A fresh project pins the version that scaffolded it. `latest` reads as "whatever is
+  current" and is not: pnpm answers from a metadata cache, and a fresh project installed
+  0.6 while the registry said 0.7.
+
+  And a convention directory that refuses a file says where it belongs — measured twice on
+  one project, both times a shared contract that had to move and nothing to say where.
+
+- c5f5791: A web host applies the config it read. `applyConfig` had one caller, `boot()`, and the
+  front-end hosts reach `createApp` directly — so `logLevel:` was read and never acted on.
+  Its default now keeps the level the process already has, instead of raising every caller
+  to `debug`; and the Nuxt module says so when Nitro's console would drop that level.
+- Updated dependencies [0550658]
+- Updated dependencies [4e18215]
+- Updated dependencies [10ba4e0]
+- Updated dependencies [fc35144]
+- Updated dependencies [4c0ebd2]
+- Updated dependencies [1fb064c]
+- Updated dependencies [f1d2704]
+- Updated dependencies [863d883]
+- Updated dependencies [fde298a]
+- Updated dependencies [5ccd265]
+- Updated dependencies [dc92a2e]
+- Updated dependencies [73e04cd]
+- Updated dependencies [26f7987]
+- Updated dependencies [aea7c71]
+- Updated dependencies [5865037]
+- Updated dependencies [faa1c8c]
+- Updated dependencies [a55a925]
+- Updated dependencies [5865037]
+- Updated dependencies [ad92778]
+- Updated dependencies [0afe4a9]
+- Updated dependencies [54239a8]
+- Updated dependencies [0550658]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [5b1ad11]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [a56d959]
+- Updated dependencies [891a244]
+- Updated dependencies [10df4b0]
+- Updated dependencies [9d69fcd]
+- Updated dependencies [fde298a]
+- Updated dependencies [0275bea]
+- Updated dependencies [4da370e]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [da26057]
+- Updated dependencies [45cc8e5]
+- Updated dependencies [4e7832e]
+- Updated dependencies [e6b31be]
+- Updated dependencies [aa2be0c]
+- Updated dependencies [0b09280]
+- Updated dependencies [cf0fe1e]
+- Updated dependencies [b4d449d]
+- Updated dependencies [03ab24b]
+- Updated dependencies [0a5871a]
+- Updated dependencies [0361660]
+- Updated dependencies [5865037]
+- Updated dependencies [4e18215]
+- Updated dependencies [31b9608]
+- Updated dependencies [00b592c]
+- Updated dependencies [b754a83]
+- Updated dependencies [07c6cdc]
+- Updated dependencies [5878426]
+- Updated dependencies [4e18215]
+- Updated dependencies [da26057]
+- Updated dependencies [5865037]
+- Updated dependencies [a281929]
+- Updated dependencies [54239a8]
+- Updated dependencies [565ca0f]
+- Updated dependencies [50e1b8d]
+- Updated dependencies [3c28e93]
+- Updated dependencies [85aff54]
+- Updated dependencies [954f02e]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [d8c0f34]
+- Updated dependencies [1f7d49b]
+- Updated dependencies [97fbc58]
+- Updated dependencies [08c7bc1]
+- Updated dependencies [da26057]
+- Updated dependencies [f22fcd4]
+- Updated dependencies [6f0b370]
+- Updated dependencies [8044dcd]
+- Updated dependencies [e0666d0]
+- Updated dependencies [6516404]
+- Updated dependencies [2d67956]
+- Updated dependencies [640b512]
+- Updated dependencies [1ea472e]
+- Updated dependencies [3b036de]
+- Updated dependencies [fafb1a0]
+- Updated dependencies [c2cc0fc]
+- Updated dependencies [49cbfde]
+- Updated dependencies [54239a8]
+- Updated dependencies [6d694d1]
+- Updated dependencies [4386639]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [3cbed8c]
+- Updated dependencies [5ccd265]
+- Updated dependencies [73e04cd]
+- Updated dependencies [54239a8]
+- Updated dependencies [f3226bb]
+- Updated dependencies [475ee4f]
+- Updated dependencies [bb84f1d]
+- Updated dependencies [e0bba45]
+- Updated dependencies [32923e6]
+- Updated dependencies [2a6116c]
+- Updated dependencies [6ec8e59]
+- Updated dependencies [5865037]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [d7cde0c]
+- Updated dependencies [9cd7d45]
+- Updated dependencies [a281929]
+- Updated dependencies [4113cb3]
+- Updated dependencies [5865037]
+- Updated dependencies [460a5ff]
+- Updated dependencies [5865037]
+- Updated dependencies [59f4fff]
+- Updated dependencies [a12e105]
+- Updated dependencies [57ddbb7]
+- Updated dependencies [7459228]
+- Updated dependencies [e9a8641]
+- Updated dependencies [9e17181]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6743c50]
+- Updated dependencies [7c8e2c3]
+- Updated dependencies [999fe55]
+- Updated dependencies [0275bea]
+- Updated dependencies [9d24851]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [2478927]
+- Updated dependencies [9e6a63e]
+- Updated dependencies [d179658]
+- Updated dependencies [89f9c87]
+- Updated dependencies [525b53e]
+- Updated dependencies [28e9ba0]
+- Updated dependencies [c5c3105]
+- Updated dependencies [830a007]
+- Updated dependencies [2d67956]
+- Updated dependencies [da26057]
+- Updated dependencies [d4eab03]
+- Updated dependencies [081f171]
+- Updated dependencies [e6d62db]
+- Updated dependencies [85aff54]
+- Updated dependencies [34fbd31]
+- Updated dependencies [089ebb9]
+- Updated dependencies [4496a1f]
+- Updated dependencies [4e18215]
+- Updated dependencies [1835e30]
+- Updated dependencies [ce47dae]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6b84cec]
+- Updated dependencies [f9b5837]
+- Updated dependencies [0fff788]
+- Updated dependencies [ae49d25]
+- Updated dependencies [b3212a4]
+- Updated dependencies [8ac4b4c]
+- Updated dependencies [9ad8db7]
+- Updated dependencies [891a244]
+- Updated dependencies [ecc0021]
+- Updated dependencies [da26057]
+- Updated dependencies [67a8f84]
+- Updated dependencies [7316e2f]
+- Updated dependencies [771e703]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [6d9034d]
+- Updated dependencies [c5f5791]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [87a261d]
+- Updated dependencies [f7ccbed]
+- Updated dependencies [4287ac9]
+- Updated dependencies [b1b7ba4]
+  - @fougere/core@0.32.0
+  - @fougere/compiler@0.32.0
+  - @fougere/defaults@0.32.0
+  - @fougere/schema@0.32.0
+  - @fougere/adapter-graphql@0.32.0
+  - @fougere/transport-http@0.32.0
+  - @fougere/container@0.32.0
+  - @fougere/adapter-memory@0.32.0
+
 ## 0.31.0-alpha.1
 
 ### Patch Changes

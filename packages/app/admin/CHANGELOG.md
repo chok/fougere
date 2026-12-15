@@ -1,5 +1,217 @@
 # @fougere/admin
 
+## 0.32.0
+
+### Minor Changes
+
+- 54239a8: A source is handed its entities, not the app: `SourceView` is the schemas it holds by name,
+  and the names another source holds. `sourceViewOf(fronds, holds?)` builds it.
+
+  `generateSQL`, `autoMigrate`, `migrate`, `pendingOf`, `desiredTables` and `toTables` take that
+  view — `generateSQL(sourceViewOf(app.fronds))` where it was `generateSQL(app)`. `AppLike` and
+  `FrondLike` are gone.
+
+  `FormEntity` was another name for `SchemaView`, which `@fougere/app` now exports under its own.
+
+- dc4d3ac: A topology has two halves, and only one was reported.
+
+  `rpc.topology` counts what ANSWERED, so a frond that never did is absent from it — three
+  processes at rest reported as a monolith, and a node that went down vanished instead of showing.
+  `declaredTopologyOf` reads `remotes:` and the handlers' dependencies beside the counted half,
+  never merged into it, so a declared dependency nothing has ever answered is a dead edge rather
+  than an absence.
+
+  `TopologyReport` carries `declared`, a new required field: code that READS the report is
+  unaffected, code that builds one — a test double — is not.
+
+  Putting the two side by side found its first disagreement the same day. A frond whose code sits
+  in the project is scanned, so `remotes:` leaves it in `app.fronds`, and the counted half answered
+  `local` for a frond every call reached over HTTP. It is named there now only once it has
+  answered, like any other remote.
+
+  `@fougere/calls` drops the copy it held privately. `@fougere/admin` draws the graph: nodes in
+  HTML over an SVG that holds only the lines, placed by `@dagrejs/dagre` — a new dependency, 16 KB,
+  layout only, because a library that paints its own canvas cannot read a MUI theme. `fougere
+graph` gains the frond altitude above the entity one.
+
+- 54239a8: An entity class, whichever its fields, is `Entity` — a schema that can be built.
+  `EntityConstructor` is gone, and so are the copies that stood for it: graphql's `EntityClass`,
+  duckdb's `ShapeClass`, better-auth's `LiveEntity`. The casts between them fall.
+  `OperationOverride.handler` is a `Ctor`: a handler is not an entity.
+
+  `FieldExtension` and the `restated` change follow the registered axes, so a fourth axis is
+  typed on a card and in a diff. The card envelope and the `unique`/`index` pair have one
+  owner. A call's `state` is a schema extended by each extension that declares it.
+
+- 54239a8: An operation's words are written once: `OPERATION_KINDS`, `CARDINALITIES` and `PLACEMENTS`,
+  each with its type, where `'query' | 'command'` was spelled ten times and the cardinality three.
+  `CardOp` and `frond.config.ts`'s overrides derive from `OperationContract` and
+  `OperationOverride` instead of restating them.
+
+  An op's placement is flat — `op.frond`, `op.placement`, `op.remote` — where it was
+  `op.placement.runtime`, and `reach.fronds[]` says `placement` too. `fougere explain --json`
+  follows.
+
+  `fougere sync` writes the same refusals a scan does, the framework's included: one `codesOf`
+  for both. `@fougere/adapter-graphql` depends on `@fougere/core` and reads its types.
+
+### Patch Changes
+
+- ad92778: Over a table two fronds declare, `Together` reads and writes through the view of the frond that opens it, where it took the union of the table: a field its frond requires is required, a field only the other frond declares is refused. A frond with no view takes the one this process holds, or the whole table. A delete inside a frame reads the whole table, so a `set null` declared by the other view is carried out. The admin reads a resource's rows in its own frond first.
+- Updated dependencies [0550658]
+- Updated dependencies [4e18215]
+- Updated dependencies [10ba4e0]
+- Updated dependencies [4c0ebd2]
+- Updated dependencies [1fb064c]
+- Updated dependencies [f1d2704]
+- Updated dependencies [fde298a]
+- Updated dependencies [5ccd265]
+- Updated dependencies [dc92a2e]
+- Updated dependencies [26f7987]
+- Updated dependencies [aea7c71]
+- Updated dependencies [5865037]
+- Updated dependencies [faa1c8c]
+- Updated dependencies [a55a925]
+- Updated dependencies [5865037]
+- Updated dependencies [ad92778]
+- Updated dependencies [0afe4a9]
+- Updated dependencies [54239a8]
+- Updated dependencies [0550658]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [5b1ad11]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [a56d959]
+- Updated dependencies [891a244]
+- Updated dependencies [10df4b0]
+- Updated dependencies [9d69fcd]
+- Updated dependencies [fde298a]
+- Updated dependencies [0275bea]
+- Updated dependencies [4da370e]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [da26057]
+- Updated dependencies [45cc8e5]
+- Updated dependencies [4e7832e]
+- Updated dependencies [e6b31be]
+- Updated dependencies [aa2be0c]
+- Updated dependencies [b4d449d]
+- Updated dependencies [03ab24b]
+- Updated dependencies [0a5871a]
+- Updated dependencies [0361660]
+- Updated dependencies [5865037]
+- Updated dependencies [4e18215]
+- Updated dependencies [31b9608]
+- Updated dependencies [07c6cdc]
+- Updated dependencies [5878426]
+- Updated dependencies [4e18215]
+- Updated dependencies [da26057]
+- Updated dependencies [5865037]
+- Updated dependencies [9421d26]
+- Updated dependencies [a281929]
+- Updated dependencies [54239a8]
+- Updated dependencies [b666ad8]
+- Updated dependencies [565ca0f]
+- Updated dependencies [50e1b8d]
+- Updated dependencies [3c28e93]
+- Updated dependencies [85aff54]
+- Updated dependencies [954f02e]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [d8c0f34]
+- Updated dependencies [1f7d49b]
+- Updated dependencies [97fbc58]
+- Updated dependencies [08c7bc1]
+- Updated dependencies [da26057]
+- Updated dependencies [f22fcd4]
+- Updated dependencies [6f0b370]
+- Updated dependencies [8044dcd]
+- Updated dependencies [e0666d0]
+- Updated dependencies [6516404]
+- Updated dependencies [2d67956]
+- Updated dependencies [640b512]
+- Updated dependencies [1ea472e]
+- Updated dependencies [3b036de]
+- Updated dependencies [fafb1a0]
+- Updated dependencies [c2cc0fc]
+- Updated dependencies [49cbfde]
+- Updated dependencies [54239a8]
+- Updated dependencies [6d694d1]
+- Updated dependencies [4386639]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [3cbed8c]
+- Updated dependencies [5ccd265]
+- Updated dependencies [54239a8]
+- Updated dependencies [f3226bb]
+- Updated dependencies [475ee4f]
+- Updated dependencies [bb84f1d]
+- Updated dependencies [e0bba45]
+- Updated dependencies [32923e6]
+- Updated dependencies [2a6116c]
+- Updated dependencies [6ec8e59]
+- Updated dependencies [5865037]
+- Updated dependencies [5f1c3ca]
+- Updated dependencies [d7cde0c]
+- Updated dependencies [9cd7d45]
+- Updated dependencies [a281929]
+- Updated dependencies [4113cb3]
+- Updated dependencies [5865037]
+- Updated dependencies [460a5ff]
+- Updated dependencies [5865037]
+- Updated dependencies [c3da0be]
+- Updated dependencies [59f4fff]
+- Updated dependencies [a12e105]
+- Updated dependencies [57ddbb7]
+- Updated dependencies [e9a8641]
+- Updated dependencies [9e17181]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6743c50]
+- Updated dependencies [999fe55]
+- Updated dependencies [9d24851]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [2478927]
+- Updated dependencies [d179658]
+- Updated dependencies [890af9b]
+- Updated dependencies [5865037]
+- Updated dependencies [89f9c87]
+- Updated dependencies [525b53e]
+- Updated dependencies [a6b601b]
+- Updated dependencies [28e9ba0]
+- Updated dependencies [830a007]
+- Updated dependencies [da26057]
+- Updated dependencies [d4eab03]
+- Updated dependencies [081f171]
+- Updated dependencies [e6d62db]
+- Updated dependencies [85aff54]
+- Updated dependencies [34fbd31]
+- Updated dependencies [089ebb9]
+- Updated dependencies [4496a1f]
+- Updated dependencies [4e18215]
+- Updated dependencies [1835e30]
+- Updated dependencies [cc5048d]
+- Updated dependencies [6b84cec]
+- Updated dependencies [f9b5837]
+- Updated dependencies [0fff788]
+- Updated dependencies [ae49d25]
+- Updated dependencies [b3212a4]
+- Updated dependencies [8ac4b4c]
+- Updated dependencies [9ad8db7]
+- Updated dependencies [891a244]
+- Updated dependencies [ecc0021]
+- Updated dependencies [da26057]
+- Updated dependencies [67a8f84]
+- Updated dependencies [7316e2f]
+- Updated dependencies [771e703]
+- Updated dependencies [b1b7ba4]
+- Updated dependencies [6d9034d]
+- Updated dependencies [c5f5791]
+- Updated dependencies [dc4d3ac]
+- Updated dependencies [87a261d]
+- Updated dependencies [f7ccbed]
+- Updated dependencies [487f25b]
+- Updated dependencies [4287ac9]
+- Updated dependencies [b1b7ba4]
+  - @fougere/core@0.32.0
+  - @fougere/schema@0.32.0
+  - @fougere/app@0.32.0
+
 ## 0.31.0-alpha.1
 
 ### Patch Changes
