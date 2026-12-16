@@ -185,3 +185,16 @@ describe('what leaves as OTLP', () => {
     }
   });
 });
+
+describe('the names a caller invents', () => {
+  it('are counted together once the kept series are many', () => {
+    const { sink, snapshot } = metrics();
+    for (let n = 0; n < 2500; n += 1) {
+      sink({ kind: 'operation', address: 'post', operation: `x${n}`, ms: 1, selfMs: 1, statements: 0 } as never);
+    }
+    const { series } = snapshot();
+
+    expect(series).toHaveLength(2001);
+    expect(series.at(-1)).toMatchObject({ operation: 'otel.metric.overflow', count: 500 });
+  });
+});

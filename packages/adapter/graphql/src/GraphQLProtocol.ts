@@ -1,7 +1,7 @@
 import { Format, upperFirst, type Accepted } from '@fougere/schema';
 import { Protocols, listens, type EffectiveOperation } from '@fougere/core';
 import { rootFieldOf } from './rootFields.js';
-import { schemaOf } from './app.js';
+import { schemaOf, surfacesOf } from './app.js';
 import { answer, GRAPHQL_PATH } from './answer.js';
 
 const GRAPHQL = Format.of('protocol/graphql').closed();
@@ -27,15 +27,17 @@ function answersAt(operation: EffectiveOperation): string | undefined {
 Protocols.register('graphql', {
   format: GRAPHQL,
   answersAt,
-  built: (app) => {
+  built: (app) => surfacesOf(app).flatMap((surface) => {
     try {
-      schemaOf(app);
+      schemaOf(app, surface);
 
       return [];
     } catch (refusal) {
-      return [refusal instanceof Error ? refusal.message : String(refusal)];
+      const said = refusal instanceof Error ? refusal.message : String(refusal);
+
+      return [surface === undefined ? said : `surface '${surface}': ${said}`];
     }
-  },
+  }),
   mountedAt: () => GRAPHQL_PATH,
   answer,
 });

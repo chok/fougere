@@ -6,6 +6,10 @@ import type { MetricsSnapshot } from './MetricsSnapshot.js';
 const BOUNDS = [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10];
 
 
+const SERIES = 2000;
+
+const OVERFLOW = 'otel.metric.overflow';
+
 export interface Metrics {
   /** Hand to `onSpan` — it reads the same span the tracer reads. */
   sink: SpanSink;
@@ -24,14 +28,15 @@ export function metrics(app?: App, bounds: readonly number[] = BOUNDS): Metrics 
     sink: (span: FinishedSpan) => {
       if (span.kind !== 'operation') return;
 
-      const key = `${span.address}\0${span.operation}\0${span.error ?? ''}`;
+      const own = `${span.address}\0${span.operation}\0${span.error ?? ''}`;
+      const kept = series.has(own) || series.size < SERIES;
+      const key = kept ? own : OVERFLOW;
       let row = series.get(key);
       if (!row) {
         row = {
-          frond: span.frond,
-          address: span.address,
-          operation: span.operation,
-          error: span.error,
+          ...(kept
+            ? { frond: span.frond, address: span.address, operation: span.operation, error: span.error }
+            : { frond: undefined, address: OVERFLOW, operation: OVERFLOW, error: undefined }),
           count: 0,
           sum: 0,
           buckets: new Array(bounds.length + 1).fill(0),

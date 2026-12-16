@@ -236,15 +236,7 @@ export function answerRemotes(
   const facadeServedRemotely = (name: string): boolean => isFacadeKey(name) && servedRemotely(addressOf(name));
   container.setFallback((name) => (facadeServedRemotely(name) ? facadeOperations(dispatcher, addressOf(name)) : undefined));
 
-  const remoteFacades = new Map<string, Record<string, Function>>();
-  routeRegistry.addResolver(remoteRoutes((address) => {
-    const known = remoteFacades.get(address);
-    if (known) return known;
-    const facade = createRemoteFacade(address, remoteRouter, getMiddlewares, state);
-    remoteFacades.set(address, facade);
-
-    return facade;
-  }));
+  routeRegistry.addResolver(remoteRoutes((address) => createRemoteFacade(address, remoteRouter, getMiddlewares, state)));
 
   return facadeServedRemotely;
 }

@@ -123,6 +123,8 @@ interface FrondLike {
 
 interface AppLike {
   fronds: FrondLike[];
+  /** Where each frond another process serves is — its own `/graphql` answers for it. */
+  remotes?: Readonly<Record<string, string>>;
   /** The façade an address serves to one audience — `undefined` when none. */
   facadeFor(address: string, surface?: string): Record<string, Function> | undefined;
   /** Canonical operation table produced by core. */
@@ -234,6 +236,7 @@ export function registerAll(
   };
 
   for (const frond of app.fronds) {
+    if (Object.hasOwn(app.remotes ?? {}, frond.name)) continue;
     const surfaceName = options?.surface;
 
     for (const address of new Set(frond.handlers.map((handler) => handler.address))) {

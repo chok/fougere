@@ -1,6 +1,6 @@
 import { ErrorCode, FougereError, jsonBodyOf, type App } from '@fougere/core';
 import { responseOf } from '@fougere/http';
-import { schemaOf } from './app.js';
+import { schemaOf, surfacesOf } from './app.js';
 import { graphqlDoor, type GraphQLDocument } from './door.js';
 
 /** Where every host mounts GraphQL. */
@@ -23,6 +23,7 @@ export async function answer(app: Parameters<typeof schemaOf>[0] & Pick<App, 'an
   const method = request.method.toUpperCase();
   const surface = graphqlSurfaceOf(url.pathname);
   if ((method !== 'POST' && method !== 'GET') || (url.pathname !== GRAPHQL_PATH && !surface)) return undefined;
+  if (surface !== undefined && !surfacesOf(app).includes(surface)) return undefined;
 
   const result = await app.answer(graphqlDoor(schemaOf(app, surface)), {
     ...(method === 'GET'

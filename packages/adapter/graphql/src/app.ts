@@ -1,5 +1,6 @@
 import SchemaBuilder from '@pothos/core';
 import { graphql, type ExecutionResult, type GraphQLSchema } from 'graphql';
+import { servedSurfaces } from '@fougere/core';
 import { registerAll } from './auto-register.js';
 import { publicResult } from './publicResult.js';
 import { servesCommand } from './rootFields.js';
@@ -17,16 +18,24 @@ export interface AppQuery {
 
 type AppLike = Parameters<typeof registerAll>[1];
 
-const schemas = new WeakMap<object, Map<string, GraphQLSchema>>();
+const schemas = new WeakMap<object, Map<string | undefined, GraphQLSchema>>();
 
-/** The app's schema, derived and kept. */
+/** The surfaces the fronds this process serves declare, the default one first as `undefined`. */
+export function surfacesOf(app: AppLike): (string | undefined)[] {
+  const servedHere = app.fronds.filter((frond) => !Object.hasOwn(app.remotes ?? {}, frond.name));
+  const declared = servedHere.flatMap((frond) => frond.handlers.flatMap((handler) => servedSurfaces(frond as never, handler as never)));
+
+  return [...new Set([undefined, ...declared])];
+}
+
+/** The schema of a surface the app declares, derived and kept; any other name is refused. */
 export function schemaOf(app: AppLike, surface?: string): GraphQLSchema {
-  const perApp = schemas.get(app as object) ?? new Map<string, GraphQLSchema>();
+  const perApp = schemas.get(app as object) ?? new Map<string | undefined, GraphQLSchema>();
   schemas.set(app as object, perApp);
 
-  const key = surface ?? '';
-  const built = perApp.get(key);
+  const built = perApp.get(surface);
   if (built) return built;
+  if (!surfacesOf(app).includes(surface)) throw new Error(`No frond declares the surface '${surface}'.`);
 
   const builder = new SchemaBuilder({});
   builder.queryType({});
@@ -34,7 +43,7 @@ export function schemaOf(app: AppLike, surface?: string): GraphQLSchema {
   if (servesCommand(builder)) builder.mutationType({});
 
   const schema = builder.toSchema() as GraphQLSchema;
-  perApp.set(key, schema);
+  perApp.set(surface, schema);
 
   return schema;
 }

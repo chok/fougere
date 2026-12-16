@@ -100,6 +100,7 @@ export type { Rows } from './wire/Rows.js';
 export { addressOf, type Facade } from './wire/Facade.js';
 export { criteriaOf } from './dispatch/ListQuery.js';
 export { anchorOf } from './wire/anchorOf.js';
+export { servedSurfaces } from './descriptor/surface.js';
 export type {
   FrondCall,
   Transport,

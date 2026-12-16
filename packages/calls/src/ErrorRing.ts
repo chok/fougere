@@ -29,6 +29,10 @@ export class ErrorRing extends Ring<ErrorGroup> {
     this.group({ code: line.name, message: line.message, fields: [], from: 'log' });
   }
 
+  protected override forget({ key }: ErrorGroup): void {
+    this.byKey.delete(key);
+  }
+
   private group(one: Omit<ErrorGroup, 'seq' | 'key' | 'count' | 'firstAt' | 'lastAt'>): void {
     const key = [one.from, one.code, one.address ?? '', one.operation ?? ''].join(' ');
     const seen = this.byKey.get(key);

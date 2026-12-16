@@ -67,6 +67,14 @@ describe('the error ring', () => {
     expect(next.lines[0]!.count).toBe(3);
   });
 
+  it('forgets a group it dropped, so its next error is shown again', () => {
+    const ring = new ErrorRing(2);
+    const invented = (op: string) => ring.fromDispatch(failed('post', op, new FougereError({ code: ErrorCode.NOT_FOUND, message: 'gone' })));
+    for (const op of ['first', 'a', 'b', 'first']) invented(op);
+
+    expect(ring.since(0).lines.map((one) => [one.operation, one.count])).toEqual([['b', 1], ['first', 1]]);
+  });
+
   it('takes what failed outside any call, which no dispatch can report', () => {
     const ring = new ErrorRing();
     ring.fromLog(line('error', 'storage could not be opened'));

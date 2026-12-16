@@ -66,28 +66,14 @@ describe('RouteRegistry', () => {
       .toThrow(/product\.list.*local and remote/);
   });
 
-  it('shares an in-progress resolution between equivalent addresses, then caches it', async () => {
+  it('asks a resolver at each call and keeps nothing it answered, since a caller may invent any name', async () => {
     const registry = new RouteRegistry();
     const address = new RouteAddress({ address: 'product', operation: 'list' });
     const resolved = route(address, 'remote');
-    let finish!: () => void;
-    const pending = new Promise<void>((resolve) => { finish = resolve; });
-    const resolve = vi.fn(async () => {
-      await pending;
+    registry.addResolver(() => resolved);
 
-      return resolved;
-    });
-    registry.addResolver(resolve);
-
-    const first = registry.resolve(address);
-    const second = registry.resolve(new RouteAddress(address.toJSON()));
-    expect(resolve).toHaveBeenCalledTimes(1);
-
-    finish();
-    await expect(Promise.all([first, second]))
-      .resolves.toEqual([resolved, resolved]);
-    expect(resolve).toHaveBeenCalledTimes(1);
     await expect(registry.resolve(address)).resolves.toBe(resolved);
-    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(registry.size).toBe(0);
+    expect(registry.operationNames('product')).toEqual([]);
   });
 });

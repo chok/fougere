@@ -2,11 +2,10 @@ import { RouteAddress } from '../wire/RouteAddress.js';
 import type { Route } from './Route.js';
 import type { RouteResolver } from './RouteResolver.js';
 
-/** Exact registry of every operation the application can dispatch. */
+/** Every operation this app declares; one another process serves is resolved at each call, and never kept. */
 export class RouteRegistry {
   private readonly byAddress = new Map<string, Route>();
   private readonly resolvers: RouteResolver[] = [];
-  private readonly pending = new Map<string, Promise<Route | undefined>>();
 
   get size(): number {
     return this.byAddress.size;
@@ -43,23 +42,9 @@ export class RouteRegistry {
     const known = this.find(address);
     if (known) return known;
 
-    const key = address.key();
-    const running = this.pending.get(key);
-    if (running) return running;
-
-    const resolution = this.resolveUnknown(address).finally(() => this.pending.delete(key));
-    this.pending.set(key, resolution);
-
-    return resolution;
-  }
-
-  private async resolveUnknown(address: RouteAddress): Promise<Route | undefined> {
     for (const resolver of this.resolvers) {
       const route = await resolver(address);
-      if (!route) continue;
-      this.register(route);
-
-      return route;
+      if (route) return route;
     }
 
     return undefined;

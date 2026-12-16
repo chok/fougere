@@ -140,7 +140,10 @@ export function trackQuery(entityKey: string, key: string): () => void {
   keys.add(key);
   mounted.set(entityKey, keys);
 
-  return () => keys.delete(key);
+  return () => {
+    keys.delete(key);
+    if (keys.size === 0 && mounted.get(entityKey) === keys) mounted.delete(entityKey);
+  };
 }
 
 /** The keys a successful command on this entity should revalidate. */
@@ -156,7 +159,10 @@ export function onRefetch(key: string, run: () => void): () => void {
   set.add(run);
   refetchers.set(key, set);
 
-  return () => set.delete(run);
+  return () => {
+    set.delete(run);
+    if (set.size === 0 && refetchers.get(key) === set) refetchers.delete(key);
+  };
 }
 
 export function revalidate(keys: string[]): void {
