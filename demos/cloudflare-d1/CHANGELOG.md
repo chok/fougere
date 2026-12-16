@@ -1,5 +1,21 @@
 # fougere-demo-cloudflare-d1
 
+## 0.0.4
+
+### Patch Changes
+
+- Updated dependencies [c5f17eb]
+  - @fougere/core@0.32.1
+  - @fougere/observability@0.32.1
+  - @fougere/app@0.32.1
+  - @fougere/adapter-rest@0.32.1
+  - @fougere/adapter-sql@0.32.1
+  - @fougere/compiler@0.32.1
+  - @fougere/defaults@0.32.1
+  - @fougere/transport-http@0.32.1
+  - @fougere/container@0.32.1
+  - @fougere/schema@0.32.1
+
 ## 0.0.3
 
 ### Patch Changes

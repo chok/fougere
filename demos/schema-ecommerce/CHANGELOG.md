@@ -1,5 +1,15 @@
 # fougere-demo-schema-ecommerce
 
+## 0.0.4
+
+### Patch Changes
+
+- Updated dependencies [c5f17eb]
+  - @fougere/core@0.32.1
+  - @fougere/adapter-graphql@0.32.1
+  - @fougere/adapter-sql@0.32.1
+  - @fougere/schema@0.32.1
+
 ## 0.0.3
 
 ### Patch Changes

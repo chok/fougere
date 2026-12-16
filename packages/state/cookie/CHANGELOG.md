@@ -1,5 +1,14 @@
 # @fougere/state-cookie
 
+## 0.32.1
+
+### Patch Changes
+
+- Updated dependencies [c5f17eb]
+  - @fougere/core@0.32.1
+  - @fougere/http@0.32.1
+  - @fougere/schema@0.32.1
+
 ## 0.32.0
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@fougere/auth-better",
-  "version": "0.32.0",
+  "version": "0.32.1",
   "description": "Fougere's auth — a translation layer onto better-auth.",
   "keywords": [
     "fougere",

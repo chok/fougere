@@ -1,5 +1,18 @@
 # fougere-demo-oclif-catalog
 
+## 0.0.2
+
+### Patch Changes
+
+- Updated dependencies [c5f17eb]
+  - @fougere/core@0.32.1
+  - @fougere/adapter-sql@0.32.1
+  - @fougere/oclif@0.32.1
+  - @fougere/compiler@0.32.1
+  - @fougere/defaults@0.32.1
+  - @fougere/log@0.32.1
+  - @fougere/schema@0.32.1
+
 ## 0.0.1
 
 ### Patch Changes

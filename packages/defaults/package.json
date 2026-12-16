@@ -1,6 +1,6 @@
 {
   "name": "@fougere/defaults",
-  "version": "0.32.0",
+  "version": "0.32.1",
   "description": "The conventional boot of a Fougere app — the one place storage is wired.",
   "keywords": [
     "fougere",
