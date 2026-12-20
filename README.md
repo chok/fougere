@@ -19,12 +19,6 @@ You split your app into [fronds](https://fougere.dev/docs/concepts/frond), one p
 
 ---
 
-> [!IMPORTANT]
-> Before 1.0, a minor version may change an API or a convention: its changelog says which.<br/>
-> There are also many [known issues](./KNOWN_ISSUES.md).
-
----
-
 A picture (or an animation!) is worth a thousand words!
 
 So first, **add a field** to an entity and everything derives from it (form, validation, APIs, SQL):
@@ -42,11 +36,11 @@ Everything your handler receives is validated against your schema, and it is ser
 
 ## Quick start
 
-For now, only pnpm is fully supported:
-
 ```bash
-pnpm create fougere
+npm create fougere
 ```
+
+`pnpm create fougere`, `yarn create fougere` and `bun create fougere` work just as well.
 
 With no arguments, it walks you through creating a new app in an interactive terminal UI.
 
