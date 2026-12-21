@@ -150,6 +150,34 @@
       }
     ],
     "fronds": {
+      "catalog": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<ProductHandler>": [],
+          "Logger": [],
+          "ProductHandler": [],
+          "Rest": [],
+          "Rest<ProductHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "product",
+            "class": "ProductHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "find"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
       "shop": {
         "collectors": [],
         "container": {
@@ -161,7 +189,8 @@
           "Dispatcher<OrderHandler>": [],
           "Logger": [],
           "OrderHandler": [
-            "Payment"
+            "Payment",
+            "Facade<ProductHandler>"
           ],
           "Payment": [
             "CardPayment"
@@ -177,12 +206,14 @@
             "address": "order",
             "class": "OrderHandler",
             "deps": [
-              "Payment"
+              "Payment",
+              "Facade<ProductHandler>"
             ],
             "exposed": true,
             "operations": [
               "pay",
               "ship",
+              "add",
               "quote",
               "reserve",
               "audit"
@@ -222,6 +253,49 @@
               "entities": [],
               "facades": [
                 {
+                  "name": "product",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "errors": [
+                        "NOT_FOUND"
+                      ],
+                      "kind": "query",
+                      "name": "find",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id"
+                        ],
+                        "title": "find",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
                   "name": "order",
                   "ops": [
                     {
@@ -257,6 +331,24 @@
                     },
                     {
                       "cardinality": "none",
+                      "description": "Through another frond's facade: what it refuses reaches this op's caller.",
+                      "errors": [
+                        "NOT_FOUND"
+                      ],
+                      "kind": "command",
+                      "name": "add",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "productId",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
                       "description": "Reaches nothing that refuses — an op with no refusal of its own is the ordinary case.",
                       "kind": "query",
                       "name": "quote",
@@ -289,6 +381,104 @@
           "x-fougere-card": "2.0"
         },
         "operations": {
+          "catalog/default/Product.find": {
+            "cardinality": "one",
+            "collectors": [],
+            "errors": [
+              "NOT_FOUND"
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.find",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Order.add": {
+            "cardinality": "none",
+            "collectors": [],
+            "description": "Through another frond's facade: what it refuses reaches this op's caller.",
+            "errors": [
+              "NOT_FOUND"
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "OrderHandler.add",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "productId",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "productId",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [
+                {
+                  "frond": "catalog",
+                  "placement": "local"
+                }
+              ],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "shop/default/Order.audit": {
             "cardinality": "none",
             "collectors": [],
@@ -306,7 +496,12 @@
             "placement": "local",
             "protocols": {},
             "reach": {
-              "fronds": [],
+              "fronds": [
+                {
+                  "frond": "catalog",
+                  "placement": "local"
+                }
+              ],
               "hops": 0
             },
             "semantics": {
@@ -351,7 +546,12 @@
             "placement": "local",
             "protocols": {},
             "reach": {
-              "fronds": [],
+              "fronds": [
+                {
+                  "frond": "catalog",
+                  "placement": "local"
+                }
+              ],
               "hops": 0
             },
             "semantics": {
@@ -378,7 +578,12 @@
             "placement": "local",
             "protocols": {},
             "reach": {
-              "fronds": [],
+              "fronds": [
+                {
+                  "frond": "catalog",
+                  "placement": "local"
+                }
+              ],
               "hops": 0
             },
             "semantics": {
@@ -408,7 +613,12 @@
             "placement": "local",
             "protocols": {},
             "reach": {
-              "fronds": [],
+              "fronds": [
+                {
+                  "frond": "catalog",
+                  "placement": "local"
+                }
+              ],
               "hops": 0
             },
             "semantics": {
@@ -440,7 +650,12 @@
             "placement": "local",
             "protocols": {},
             "reach": {
-              "fronds": [],
+              "fronds": [
+                {
+                  "frond": "catalog",
+                  "placement": "local"
+                }
+              ],
               "hops": 0
             },
             "semantics": {
@@ -453,6 +668,49 @@
         },
         "pageCard": {
           "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "product",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "errors": [
+                        "NOT_FOUND"
+                      ],
+                      "kind": "query",
+                      "name": "find",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id"
+                        ],
+                        "title": "find",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "catalog"
+            },
             {
               "entities": [],
               "facades": [
@@ -492,6 +750,24 @@
                     },
                     {
                       "cardinality": "none",
+                      "description": "Through another frond's facade: what it refuses reaches this op's caller.",
+                      "errors": [
+                        "NOT_FOUND"
+                      ],
+                      "kind": "command",
+                      "name": "add",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "productId",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
                       "description": "Reaches nothing that refuses — an op with no refusal of its own is the ordinary case.",
                       "kind": "query",
                       "name": "quote",
@@ -525,6 +801,12 @@
         },
         "routes": [
           {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "product.find",
+            "route": "GET /api/catalog/products/find/:id"
+          },
+          {
             "cardinality": "none",
             "creates": false,
             "operation": "order.pay",
@@ -535,6 +817,12 @@
             "creates": false,
             "operation": "order.ship",
             "route": "POST /api/shop/orders/ship"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "order.add",
+            "route": "POST /api/shop/orders/add/:productId"
           },
           {
             "cardinality": "none",

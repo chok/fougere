@@ -1,0 +1,3341 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Fact",
+          "Pipe"
+        ],
+        "by": "name",
+        "point": "marker"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "http://127.0.0.1:4701"
+        ],
+        "by": "name",
+        "frond": "shop",
+        "point": "served at"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "shop": {
+        "collectors": [],
+        "entities": [
+          "product",
+          "supplier"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "product",
+            "class": "ProductHandler",
+            "deps": [
+              "Repository<Product>"
+            ],
+            "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Product]"
+            ],
+            "operations": [
+              "findDiscounted",
+              "listDiscounted",
+              "listUnnamed",
+              "list",
+              "findById",
+              "create",
+              "update",
+              "delete"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
+      "till": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<TillHandler>": [],
+          "Logger": [],
+          "Rest": [],
+          "Rest<TillHandler>": [],
+          "TillHandler": [
+            "Facade<ProductHandler>"
+          ]
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "till",
+            "class": "TillHandler",
+            "deps": [
+              "Facade<ProductHandler>"
+            ],
+            "exposed": true,
+            "operations": [
+              "total"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "shop"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "till",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "total",
+                      "params": []
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "till"
+            }
+          ],
+          "x-fougere-card": "2.0"
+        },
+        "operations": {
+          "shop/default/Product.create": {
+            "cardinality": "one",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.create",
+            "input": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "remote",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.delete": {
+            "cardinality": "none",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.delete",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Product",
+                    "name": "id"
+                  },
+                  "identifies": "Product",
+                  "kind": "param",
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "remote",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.findById": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.findById",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Product",
+                    "name": "id"
+                  },
+                  "identifies": "Product",
+                  "kind": "param",
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "remote",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.findDiscounted": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.findDiscounted",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Product",
+                    "name": "id"
+                  },
+                  "identifies": "Product",
+                  "kind": "param",
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "remote",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.list": {
+            "cardinality": "page",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.list",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "query"
+                },
+                "name": "options",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "remote",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.listDiscounted": {
+            "cardinality": "page",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.listDiscounted",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "remote",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.listUnnamed": {
+            "cardinality": "many",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.listUnnamed",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "remote",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.update": {
+            "cardinality": "one",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.update",
+            "input": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Product",
+                    "name": "id"
+                  },
+                  "identifies": "Product",
+                  "kind": "param",
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "remote",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "till/default/Till.total": {
+            "cardinality": "none",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "TillHandler.total",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [
+                {
+                  "frond": "shop",
+                  "placement": "remote"
+                }
+              ],
+              "hops": 1
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "shop"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "till",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "total",
+                      "params": []
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "till"
+            }
+          ],
+          "x-fougere-card": "2.0"
+        },
+        "routes": [
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "till.total",
+            "route": "POST /api/till/tills/total"
+          }
+        ]
+      }
+    }
+  },
+  "shelf": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Fact",
+          "Pipe"
+        ],
+        "by": "name",
+        "point": "marker"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "shop": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<ProductHandler>": [],
+          "Logger": [],
+          "ProductHandler": [
+            "Repository<Product>"
+          ],
+          "Repository<Product>": [],
+          "Repository<Supplier>": [],
+          "Rest": [],
+          "Rest<ProductHandler>": [],
+          "Storage<Product>": [],
+          "Storage<Supplier>": []
+        },
+        "entities": [
+          "product",
+          "supplier"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "product",
+            "class": "ProductHandler",
+            "deps": [
+              "Repository<Product>"
+            ],
+            "exposed": true,
+            "extends": [
+              "[function Crud]",
+              "[function Product]"
+            ],
+            "operations": [
+              "findDiscounted",
+              "listDiscounted",
+              "listUnnamed",
+              "list",
+              "findById",
+              "create",
+              "update",
+              "delete"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "product",
+                  "schema": {
+                    "properties": {
+                      "addedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "price": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "supplier": {
+                        "properties": {
+                          "contract": {
+                            "minLength": 1,
+                            "type": "string",
+                            "writeOnly": true
+                          },
+                          "name": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "propertyNames": {
+                          "enum": [
+                            "name",
+                            "contract"
+                          ],
+                          "type": "string"
+                        },
+                        "required": [
+                          "name",
+                          "contract"
+                        ],
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "optional"
+                          }
+                        }
+                      },
+                      "title": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "price"
+                    ],
+                    "title": "product",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "product",
+                  "ops": [
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findDiscounted",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "listDiscounted",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "many",
+                      "kind": "query",
+                      "name": "listUnnamed",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "query",
+                          "name": "options",
+                          "optional": true
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Product",
+                          "nameOf": {
+                            "addedAt": "addedAt",
+                            "id": "id",
+                            "price": "price",
+                            "supplier": "supplier",
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "2.0"
+        },
+        "operations": {
+          "shop/default/Product.create": {
+            "cardinality": "one",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.create",
+            "input": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.delete": {
+            "cardinality": "none",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.delete",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Product",
+                    "name": "id"
+                  },
+                  "identifies": "Product",
+                  "kind": "param",
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.findById": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.findById",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Product",
+                    "name": "id"
+                  },
+                  "identifies": "Product",
+                  "kind": "param",
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.findDiscounted": {
+            "cardinality": "maybe",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.findDiscounted",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Product",
+                    "name": "id"
+                  },
+                  "identifies": "Product",
+                  "kind": "param",
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.list": {
+            "cardinality": "page",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.list",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "query"
+                },
+                "name": "options",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.listDiscounted": {
+            "cardinality": "page",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.listDiscounted",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.listUnnamed": {
+            "cardinality": "many",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.listUnnamed",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Product.update": {
+            "cardinality": "one",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ProductHandler.update",
+            "input": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "price",
+                "supplier",
+                "addedAt"
+              ],
+              "name": "Product"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Product",
+                    "name": "id"
+                  },
+                  "identifies": "Product",
+                  "kind": "param",
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [
+                {
+                  "name": "product",
+                  "schema": {
+                    "properties": {
+                      "addedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "price": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "supplier": {
+                        "properties": {
+                          "contract": {
+                            "minLength": 1,
+                            "type": "string",
+                            "writeOnly": true
+                          },
+                          "name": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "propertyNames": {
+                          "enum": [
+                            "name",
+                            "contract"
+                          ],
+                          "type": "string"
+                        },
+                        "required": [
+                          "name",
+                          "contract"
+                        ],
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "optional"
+                          }
+                        }
+                      },
+                      "title": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "price"
+                    ],
+                    "title": "product",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "facades": [
+                {
+                  "name": "product",
+                  "ops": [
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findDiscounted",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "listDiscounted",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "many",
+                      "kind": "query",
+                      "name": "listUnnamed",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": []
+                    },
+                    {
+                      "cardinality": "page",
+                      "kind": "query",
+                      "name": "list",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "query",
+                          "name": "options",
+                          "optional": true
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "maybe",
+                      "kind": "query",
+                      "name": "findById",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "create",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "one",
+                      "input": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "title": "update",
+                        "type": "object",
+                        "x-fougere-derived": {
+                          "from": "Product",
+                          "nameOf": {
+                            "addedAt": "addedAt",
+                            "id": "id",
+                            "price": "price",
+                            "supplier": "supplier",
+                            "title": "title"
+                          }
+                        },
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "update",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "input",
+                          "name": "input"
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
+                      "kind": "command",
+                      "name": "delete",
+                      "output": {
+                        "properties": {
+                          "addedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "price": {
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "supplier": {
+                            "properties": {
+                              "contract": {
+                                "minLength": 1,
+                                "type": "string",
+                                "writeOnly": true
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "name",
+                                "contract"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "contract"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          },
+                          "title": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "price"
+                        ],
+                        "title": "product",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "2.0"
+        },
+        "routes": [
+          {
+            "cardinality": "maybe",
+            "creates": false,
+            "operation": "product.findDiscounted",
+            "route": "GET /api/shop/products/:id/find-discounted"
+          },
+          {
+            "cardinality": "page",
+            "creates": false,
+            "operation": "product.listDiscounted",
+            "route": "GET /api/shop/products/list-discounted"
+          },
+          {
+            "cardinality": "many",
+            "creates": false,
+            "operation": "product.listUnnamed",
+            "route": "GET /api/shop/products/list-unnamed"
+          },
+          {
+            "cardinality": "page",
+            "creates": false,
+            "operation": "product.list",
+            "route": "GET /api/shop/products"
+          },
+          {
+            "cardinality": "maybe",
+            "creates": false,
+            "operation": "product.findById",
+            "route": "GET /api/shop/products/:id"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "product.create",
+            "route": "POST /api/shop/products"
+          },
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "product.update",
+            "route": "PATCH /api/shop/products/:id"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "product.delete",
+            "route": "DELETE /api/shop/products/:id"
+          }
+        ]
+      }
+    }
+  }
+}
