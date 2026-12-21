@@ -118,5 +118,4 @@ thing in the language, and registers nothing behind your back.
 A fern is made of fronds, each repeating the shape of the whole plant. Fields make an entity,
 entities and their operations make a frond, and an app is made of fronds.
 
-> **Status.** Before 1.0, a minor version may change an API or a convention: its changelog says which.
-> These pages describe the code as it is in the repository today. This site runs on it.
+This site runs on Fougere.

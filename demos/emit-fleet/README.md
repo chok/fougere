@@ -64,10 +64,8 @@ Receiving and announcing are two operations; only one of them leaves.
 the fact** and each one decides for itself. It works, and the cost is on the screen: three
 devices woken for an order meant for one. At five hundred it is no longer a detail.
 
-## What it does not do
+## What to add for production
 
-- **Nothing is held.** A device that was offline when an order went out never gets it. That
-  is exactly what a queue adds, and the tunnel has none.
-- **The hub believes what a device says about itself.** Identity arrives on the wire and
-  nothing re-establishes it — see the repository's known issues.
-- **One socket per device, in one process.** Fine for a hundred, a single point at scale.
+- **A queue**, to hold an order for a device that is offline: the tunnel delivers to those connected.
+- **An identity check at the hub.** Here a device says who it is and the hub takes its word.
+- **Several hubs**, past the devices one process can hold a socket for.

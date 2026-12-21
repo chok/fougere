@@ -66,9 +66,7 @@ validator at the facade, the card that crosses a language boundary, and the brow
 `minlength` attribute. Write those by hand and you have four places to keep
 consistent, in four languages, one of which you do not control.
 
-## What is not shown here
+## The form too
 
-The form contract — `formFieldsOf` derives `minlength`/`max`/`pattern` from the same
-shape, but it lives inside `@fougere/nuxt` and the package exposes only its Nuxt
-module. Its own doc comment says "usable by any renderer"; no renderer outside the
-package can reach it today.
+`formFieldsOf(Post)`, from `@fougere/app/client`, derives `minlength`, `max` and `pattern` from the same
+shape. The Nuxt, React and Svelte `useFormFor` are built on it.

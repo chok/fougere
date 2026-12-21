@@ -44,6 +44,6 @@ passes, having read none of it. Delete the `@shop/*` line instead and it refuses
 Rename `domains/orders/endpoints/` on disk without touching the config and `order.place` refuses:
 `Nothing here answers at 'order'.`
 
-## What does not follow yet
+## Under which host
 
-`@fougere/vite` and `@fougere/next` read the defaults. Nuxt reads the config.
+Nuxt reads these names from the config. Under `@fougere/vite` and `@fougere/next`, keep the default ones.

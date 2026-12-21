@@ -33,7 +33,7 @@ says as much: it forces runes mode for the project *except* under `node_modules`
 
 Stores are plain TypeScript, build with `tsc` like every other package here, and a
 component still writes `$posts` and `bind:value={$values[field.name]}`. The
-consumer's ergonomics are unchanged; only the packaging is honest.
+consumer writes the same thing either way.
 
 The one thing Svelte says out loud that the others hide: the link has to forget a
 read when its page goes. React does it in an effect teardown, Vue in

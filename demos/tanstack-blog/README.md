@@ -83,8 +83,6 @@ TanStack    src/routes/[_]fougere.call.ts
 Both serve `/_fougere/call`. The route generator normalises the `[_]` back to `_`
 in the generated id, so the file name is the only place the escape appears.
 
-## Known limit
+## Production build
 
-No `build` script, for the same reason as `demos/next-blog`: designation reads
-`Class.name`, and a production minifier renames it. See that demo's README — the
-constraint is the framework's, not the host's, and it is unresolved.
+`pnpm build` works: `@fougere/vite` keeps the entity names the minifier would rename.

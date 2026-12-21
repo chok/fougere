@@ -35,8 +35,8 @@ cd blog   && pnpm dev                       # repository A — publishes twice
 [broker]    search acked #1
 ```
 
-**`p1` is lost in silence.** That is the point of step 1, and it is the honest failure mode
-of a repository boundary — nothing throws, nothing warns above debug level.
+**`p1` is lost in silence.** That is the point of step 1: across
+repositories, nothing throws and nothing warns above debug level. Step 2 adds the carrier.
 
 ## Why step 1 fails
 

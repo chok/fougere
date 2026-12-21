@@ -49,17 +49,16 @@ Only the second one is load-bearing. That is what buys the right to keep the fir
 this simple — and it is why the fact carries `author` and `status` but not `title`: a
 carrier needs to route, never to display.
 
-## What it does not show
+## In a browser
 
-The **browser half**. `@fougere/app-shared` already keeps a registry of mounted queries
+`@fougere/app` already keeps a registry of mounted queries
 per entity (`mountedKeys`/`revalidate`, `client.ts`), so a real client's `onEntityMoved`
 is one call instead of the re-query written here by hand. The server stays as dumb as it
 is here either way: it pushes an entity name, and the client decides which of its mounted
 reads that touches.
 
-And nothing is held. A reader that is offline when a post is published learns nothing and
-gets no catch-up — same trade as the tunnel, and the reason `emit-multirepo/broker.ts`
-exists next facade.
+This is live delivery: a reader that is offline when a post is published gets no catch-up. To hold
+what it missed, put a broker under the fact, as [emit-multirepo](../emit-multirepo) does.
 
 ## Files
 

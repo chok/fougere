@@ -39,7 +39,7 @@ What a protocol has to supply is moving bytes, and saying what it means when the
 do not arrive. **The second half is most of the file.** HTTP hands you one answer
 per request and a fresh connection per call; a socket hands you neither, so `id`
 pairs the answers and a dead connection has to strand the calls in flight itself.
-That is the honest cost of a new transport — not the framing, the failures.
+Writing a transport is mostly that: not the framing, the failures.
 
 **`main.ts`, last block** — the topology statement, and the line that answers it:
 
@@ -58,14 +58,10 @@ configuration: `@fougere/transport-http` registered `http`. **The transport belo
 to the frond**: two consumers may reach the same frond differently, and the frond
 does not get a say.
 
-## What is not here
+## Write yours
 
-**Redis, MQTT, Kafka.** All three are the same shape as `socket-transport.ts`;
-Redis is the shortest, because a per-call reply key does the pairing for you
-(`LPUSH fougere:calls` / `BLPOP fougere:reply:<id>`). None is written yet.
+**Redis, MQTT, Kafka** have the same shape as `socket-transport.ts`. Redis is the shortest, because a
+per-call reply key does the pairing for you (`LPUSH fougere:calls` / `BLPOP fougere:reply:<id>`).
 
-**Fire-and-forget.** JSON-RPC's own notification — a request with no `id` — is
-what "publish and do not wait" would be on the wire, and the receiver rejects it
-as malformed today. Until an operation can declare that its result is not
-awaited, a broker transport can only do request/response, which is paying for a
-log to make a phone call.
+A transport carries a call and its answer. To publish without waiting, announce a fact with
+`Emit<T>`: [emit-multirepo](../emit-multirepo) puts a broker under one.

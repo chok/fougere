@@ -51,20 +51,17 @@ rules — here, the Rust code. Judging with the map is the consumer's choice.
 | `lifecycle.create: {generate}` | `id` | not required at creation |
 | `boundary.in: 'closed'` | `checksum` | `Read-only` if a client supplies it |
 
-## What the demo does not do
+## In a real project
 
-- **The static type.** `Card.toSchema()` returns a `SchemaConstructor<Fields>` — full
-  runtime, literal keys lost. Getting `sensor.label` typed would need a map → `.d.ts`
-  projection, which does not exist (no codegen in `packages/cli/src`).
-- **The map is hand-written** (`sensor_card()`). A real Rust frond would derive it —
-  `#[derive(Entity)]` on the struct, with `schemars` underneath. That is where Rust
-  beats TS: a macro sees the declaration, where Fougere pays for an AST scan.
-- **The documented losses** of `card.ts:18-22` apply: a relation would travel by name,
-  and so would a custom generator.
+- **The types.** `Card.toSchema()` rebuilds the validator at runtime. For `sensor.label` typed in the
+  editor, `fougere sync` writes the frond's contract from its card.
+- **The card.** It is written by hand here (`sensor_card()`). A `#[derive(Entity)]` on the struct,
+  with `schemars` underneath, would derive it.
+- **A relation or a custom generator** travels by its name, as in any card.
 
-## What the consumer still does by hand
+## Why the consumer calls `rpc.discover`
 
-It calls `rpc.discover` itself. It no longer has to — since `0e51395`, the remote router
+An app does not have to: the remote router
 reconstructs each entity's schema at discovery time and `App.schemaFor(entity)` serves it
 (`core/src/boot/remote.ts`, `createRemoteRouter` ; `core/src/boot/bootstrap.ts`, `schemaFor`). The explicit call is kept here
 because it is the demo's subject: showing the map arrive, and the validator being rebuilt
