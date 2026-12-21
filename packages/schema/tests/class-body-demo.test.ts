@@ -45,7 +45,7 @@ class Invoice extends entity({
     return `#${this.number} — ${this.customer} (${this.amount}€)`;
   }
   // (b) toString — confort de debug / log
-  toString(): string {
+  override toString(): string {
     return this.label;
   }
 }
@@ -76,7 +76,7 @@ class DateRange extends entity({
 }) {
   // A cross-field rule the field vocabulary CANNOT express (a shape validates one field at
   // a time). The class body is the only place for it.
-  static validate(input: unknown) {
+  static override validate(input: unknown) {
     const base = super.validate(input);
     if (base.success && base.data.start > base.data.end) {
       return { success: false as const, errors: [{ path: ['end'], message: 'end < start' }] };

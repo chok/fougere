@@ -12,23 +12,23 @@ describe('a cookie-kept state', () => {
     expect(cookie.read(carrier(), [{ name: 'cart', options: {} }], () => undefined)).toEqual(new Map());
   });
 
-  it('writes a line that a script may not read and another site does not send, by default', () => {
+  it('writes a line that a script may not read and another site does not send, by default', async () => {
     const on = carrier();
-    cookie.write(on, [{ name: 'cart', token: 'c42.sig', options: {} }], () => undefined);
+    await cookie.write(on, [{ name: 'cart', token: 'c42.sig', options: {} }], () => undefined);
 
     expect(on.response.getSetCookie()).toEqual(['cart=c42.sig; Path=/; SameSite=Lax; HttpOnly']);
   });
 
-  it('says what the entry says, and SameSite=None is always Secure', () => {
+  it('says what the entry says, and SameSite=None is always Secure', async () => {
     const on = carrier();
-    cookie.write(on, [{ name: 'cart', token: 'c42.sig', options: { maxAge: 3600, sameSite: 'none', httpOnly: false, domain: 'shop.example' } }], () => undefined);
+    await cookie.write(on, [{ name: 'cart', token: 'c42.sig', options: { maxAge: 3600, sameSite: 'none', httpOnly: false, domain: 'shop.example' } }], () => undefined);
 
     expect(on.response.getSetCookie()).toEqual(['cart=c42.sig; Path=/; SameSite=None; Secure; Domain=shop.example; Max-Age=3600']);
   });
 
-  it('forgets a name by expiring it', () => {
+  it('forgets a name by expiring it', async () => {
     const on = carrier();
-    cookie.write(on, [{ name: 'cart', token: undefined, options: { maxAge: 3600 } }], () => undefined);
+    await cookie.write(on, [{ name: 'cart', token: undefined, options: { maxAge: 3600 } }], () => undefined);
 
     expect(on.response.getSetCookie()).toEqual(['cart=; Path=/; SameSite=Lax; HttpOnly; Max-Age=0']);
   });

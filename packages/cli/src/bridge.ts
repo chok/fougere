@@ -1,7 +1,5 @@
-import { Lifecycle, Role } from '@fougere/schema';
+import { Lifecycle, Role, Shapes, Visibility, type Fields, type ShapeType } from '@fougere/schema';
 /** Entity → citty bridge. */
-import type { Fields } from '@fougere/schema';
-import { Shapes, Visibility, type ShapeType } from '@fougere/schema';
 import type { ArgsDef, ArgDef } from 'citty';
 
 function toKebab(name: string): string {

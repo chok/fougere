@@ -10,7 +10,7 @@ import { type InvocationContext } from '../wire/InvocationContext.js';
 import { ErrorCode } from '../wire/ErrorCode.js';
 import { FougereError } from '../wire/FougereError.js';
 import { Card, type SchemaView } from '@fougere/schema';
-import { dynamicOperations } from '../entry/facade.js';
+import { dynamicOperations, facadeOperations } from '../entry/facade.js';
 import { decoded } from '../dispatch/decoded.js';
 import type { RemoteListener } from '../module/fact/RemoteListener.js';
 import type { Fronds } from '../descriptor/Fronds.js';
@@ -22,7 +22,6 @@ import { addressOf, isFacadeKey } from '../wire/Facade.js';
 import type { OperationKind } from '../wire/OperationKind.js';
 import type { OperationsMap } from '../wire/OperationsMap.js';
 import { remoteRoutes } from '../dispatch/remoteRoutes.js';
-import { facadeOperations } from '../entry/facade.js';
 
 interface Route {
   frond: string;

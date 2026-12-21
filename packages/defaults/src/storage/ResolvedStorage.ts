@@ -1,8 +1,7 @@
-import type { App } from '@fougere/core';
+import { type App, FougereValue, FOUGERE_VALUE, Logger, Sources, sourceViewOf, type Constraint, type Source, type SourceConfig, type SourceView, type ValueSources } from '@fougere/core';
 import { lowerFirst } from '@fougere/core/contract';
 import { existsSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
-import { FougereValue, FOUGERE_VALUE, Logger, Sources, sourceViewOf, type Constraint, type Source, type SourceConfig, type SourceView, type ValueSources } from '@fougere/core';
 import { createMemorySource } from '@fougere/adapter-memory';
 import type { SourceEntities } from './SourceEntities.js';
 

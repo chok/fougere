@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createLocalRunner, validationErrorsOf, type App } from '@fougere/core';
 import { Invocation } from '@fougere/core/contract';
-import { lowerFirst, Visibility, type SchemaView, type ValidationError } from '@fougere/schema';
-import { Cases } from '@fougere/schema';
+import { lowerFirst, Visibility, type SchemaView, type ValidationError, Cases } from '@fougere/schema';
 import { derivedCases } from '../derive.js';
 import { sampleInput, replaySeed } from '../sample.js';
 import type { CheckOptions } from './CheckOptions.js';

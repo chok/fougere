@@ -108,7 +108,7 @@ describe('createApp + storageFactory', () => {
     const storage = fakeStorage();
     const storageFactory: StorageFactory = vi.fn(() => storage);
 
-    await using app = await createApp({ fronds, createContainer, storageFactory });
+    await using _app = await createApp({ fronds, createContainer, storageFactory });
 
     // Should have been called for Brand, Item, and Product
     expect(storageFactory).toHaveBeenCalledTimes(3);

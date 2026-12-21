@@ -4,7 +4,6 @@ import { serveRelationReadings } from '../module/relation/readings.js';
 import type { RowHosts } from '../module/relation/RowHosts.js';
 import type { Journal } from '../wire/Journal.js';
 import type { App } from './App.js';
-import type { CreateAppOptions } from './CreateAppOptions.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import { Logger } from '../builtin/Logger.js';
 import { request } from '../slots.js';
@@ -48,7 +47,6 @@ interface Dispatching {
 }
 
 export function dispatching(
-  options: CreateAppOptions,
   log: Logger,
   fronds: Fronds,
   journalOf: () => Journal | undefined,

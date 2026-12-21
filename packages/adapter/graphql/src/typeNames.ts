@@ -1,5 +1,4 @@
 import { upperFirst } from '@fougere/schema';
-import type { FrondDescriptor } from '@fougere/core/descriptor';
 
 /**
  * The GraphQL type an entity or an address is projected as, its frond first.

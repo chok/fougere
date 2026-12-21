@@ -22,10 +22,10 @@ describe('ambient.queue', () => {
     await ambient.enterFrame('A', async () => {
       // Asserted BEFORE the clock moves: the rejection would otherwise cross a microtask
       // with nobody listening, and vitest reports that as an unhandled error.
-      const refused = expect(ambient.enterFrame('B', async () => 'never'))
-        .rejects.toThrow(/Together B waited 5000ms for A/);
-      await vi.advanceTimersByTimeAsync(5_000);
-      await refused;
+      await Promise.all([
+        expect(ambient.enterFrame('B', async () => 'never')).rejects.toThrow(/Together B waited 5000ms for A/),
+        vi.advanceTimersByTimeAsync(5_000),
+      ]);
     });
   });
 

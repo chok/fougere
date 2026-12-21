@@ -218,7 +218,7 @@ describe('an upsert over a row that exists', () => {
   }) {}
 
   it('updates what it names — `immutable` included, which is the facade\'s to refuse — and leaves the rest', async () => {
-    const pages = await createMemoryStorage(Page as never, 'page') as any;
+    const pages = createMemoryStorage(Page as never, 'page') as any;
     const first = await pages.create({ slug: 'hello', title: 'A', note: 'kept' });
     await pages.update(first.id, { views: 5 });
 

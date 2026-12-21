@@ -83,7 +83,8 @@ jobs:
       # `@fougere/schema` through its `dist/`. A separate job that only installed
       # loaded no config at all — which is how this first shipped, and how it broke.
 
-      # Warnings exit 0 on their own; only a genuine error stops this.
+      # The one GATE among them: a warning fails it too. An unused import was reported for
+      # months as a warning nobody read. It starts green, so nothing is cleared in bulk.
       - run: pnpm lint
 
       # `--no-exit-code` is what makes this a reading. The finding that pays for

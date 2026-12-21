@@ -159,14 +159,13 @@ describe('a link in another process', () => {
    * announcing depends on another process.
    */
   const twoProcesses = async (link: new () => unknown) => {
-    let far: App;
     const near = await createApp({
       fronds: [subject(), links(link)],
       remotes: { links: 'http://links.test' },
       remoteTransport: () => (call, invocation) => createPeerRunner(far)(call, invocation),
       createContainer,
     });
-    far = await createApp({ fronds: [subject(), links(link)], createContainer });
+    const far: App = await createApp({ fronds: [subject(), links(link)], createContainer });
 
     // Announced through the emitter the frond injects — `deliver` hands a fact to subscribers,
     // and a link runs where the fact is MADE final, which is on the announcing side.

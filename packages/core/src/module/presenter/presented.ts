@@ -1,5 +1,4 @@
 import type { Container } from '@fougere/container';
-import { lowerFirst } from '@fougere/schema';
 import type { Diagnostic } from '../../diagnostic.js';
 import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
 import type { PresenterEntry } from '../../descriptor/PresenterEntry.js';

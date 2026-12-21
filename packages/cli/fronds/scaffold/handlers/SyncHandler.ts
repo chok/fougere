@@ -1,12 +1,10 @@
-import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { upperFirst, type SchemaDescriptor } from '@fougere/schema';
 import { EntityTypes } from '../../../src/typescript/EntityTypes.js';
 import { FacadeTypes } from '../../../src/typescript/FacadeTypes.js';
-import { assertIdentityCard, type IdentityCard } from '@fougere/core';
-import { resolveConventions } from '@fougere/core';
-import { REMOTES, loadConfig } from '@fougere/core/node';
-import { codesOf, facadeModule, type Served } from '@fougere/core/node';
+import { assertIdentityCard, type IdentityCard, resolveConventions } from '@fougere/core';
+import { REMOTES, loadConfig, codesOf, facadeModule, type Served } from '@fougere/core/node';
 
 function assertSafeName(kind: string, name: string): void {
   if (typeof name !== 'string' || !/^[A-Za-z_$][A-Za-z0-9_$-]*$/.test(name)) {

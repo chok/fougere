@@ -24,7 +24,7 @@ describe('a Date primary key survives the round trip', () => {
 
   beforeEach(async () => {
     const setup = createSqliteSource({ path: ':memory:' });
-    autoMigrate(appOf() as never, setup.sqlite);
+    await autoMigrate(appOf() as never, setup.sqlite);
     storage = setup.storageFactory(Reading as never, 'reading');
   });
 

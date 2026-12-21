@@ -10,7 +10,7 @@ import { Role } from './role/Role.js';
 class AxisRegistry extends Registry<Axis> {
   private composed?: JsonSchema;
 
-  register(name: string, axis: Axis): Axis {
+  override register(name: string, axis: Axis): Axis {
     this.composed = undefined;
 
     return super.register(name, axis);

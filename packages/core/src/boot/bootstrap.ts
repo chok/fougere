@@ -161,7 +161,7 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
     const transportAt = await transportAtOf(options);
     const remoteRouter = remoteRouterOf(options, transportAt);
     const { inflight, routeRegistry, dispatchLifecycle, dispatcher, localDispatcher, getMiddlewares, use } =
-      dispatching(options, log, fronds, () => journalOf());
+      dispatching(log, fronds, () => journalOf());
 
     const refused: Diagnostic[] = [];
     refuseDuplicateKeys(fronds, options.remotes, refused);
@@ -267,6 +267,7 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
     try {
       await release();
     } catch (refused) {
+      // oxlint-disable-next-line preserve-caught-error -- its `errors` hold both
       throw new AggregateError(
         [cause, ...(refused instanceof AggregateError ? refused.errors : [refused])],
         `The boot failed and could not release everything it had taken: ${(cause as Error)?.message ?? String(cause)}`,

@@ -9,7 +9,7 @@
 import { createApp, createLocalRunner, FougereError } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
-import type { App, InvocationContext, Transport } from '@fougere/core';
+import type { InvocationContext, Transport } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { serve, createHttpTransport } from '@fougere/transport-http';
 import { createMemoryStorage } from '@fougere/adapter-memory';
@@ -110,4 +110,4 @@ async function main() {
 }
 
 
-main();
+await main();

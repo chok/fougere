@@ -69,8 +69,8 @@ async function served(id: number, url: string, body: string) {
 
 onmessage = ({ data }) => {
   if (data.type === 'boot') boot(data).catch((error) => postMessage({ type: 'failed', error: String(error?.message ?? error) }));
-  if (data.type === 'call') run(data.id, data.address, data.op, data.params);
-  if (data.type === 'rpc') served(data.id, data.url, data.body);
+  if (data.type === 'call') void run(data.id, data.address, data.op, data.params);
+  if (data.type === 'rpc') void served(data.id, data.url, data.body);
   if (data.type === 'reply') legs.get(data.id)?.resolve(data);
   if (data.type === 'refused') legs.get(data.id)?.reject(new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } }));
 };

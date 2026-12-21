@@ -62,7 +62,7 @@ describe('a receiver with a door beside it', () => {
 });
 
 describe('what stands around beside', () => {
-  const stamp = (name: string) => async (request: Request, next: () => Promise<Response>) => {
+  const stamp = (name: string) => async (_request: Request, next: () => Promise<Response>) => {
     const answered = await next();
     const headers = new Headers(answered.headers);
     headers.append('x-trail', name);

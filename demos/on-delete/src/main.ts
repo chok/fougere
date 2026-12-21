@@ -5,11 +5,10 @@
  * nothing is read first. Uncomment `archive` in fougere.config.ts and run again — the same
  * entities, the same rows left behind, and one line of boot output that is not the same.
  */
-import { appOptionsOf } from '@fougere/defaults';
 import { log } from '@fougere/log';
 import { createApp, createLocalRunner, Invocation, migrating, type App, type FougereConfig } from '@fougere/core';
 import { createContainer } from '@fougere/container';
-import { layerOf, resolveStorage } from '@fougere/defaults';
+import { appOptionsOf, layerOf, resolveStorage } from '@fougere/defaults';
 import { workflow } from '@fougere/workflow';
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';

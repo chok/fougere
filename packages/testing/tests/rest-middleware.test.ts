@@ -4,9 +4,8 @@
  * same op through JSON-RPC never meets it.
  */
 import { describe, expect, it } from 'vitest';
-import { openApiOf, Rest, type ResponseResult, type RestRequest, type RestResponse } from '@fougere/adapter-rest';
+import { openApiOf, Rest, type ResponseResult, type RestRequest, type RestResponse, tableOf } from '@fougere/adapter-rest';
 import { configureFougere, useFougereApp } from '@fougere/app';
-import { tableOf } from '@fougere/adapter-rest';
 import { answered, called } from './web.js';
 import { createContainer } from '@fougere/container';
 import { createApp, ErrorCode, FougereError, frond } from '@fougere/core';

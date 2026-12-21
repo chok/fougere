@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { createPeerRunner, createLocalRunner, type IdentityCard } from '@fougere/core';
+import { createPeerRunner, type IdentityCard } from '@fougere/core';
 import { Invocation } from '@fougere/core/contract';
 import { testApp, driftOf, agrees, explain } from '../src/index.js';
 

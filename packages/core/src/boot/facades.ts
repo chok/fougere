@@ -37,7 +37,6 @@ function stepsOver({ frond, scope, presenterFields }: Building, handler: Handler
 
 function buildFacadeInto(
   building: Building,
-  entity: EntityEntry | undefined,
   handler: HandlerEntry,
   targetScope: Container,
   facadeKey: string,
@@ -114,7 +113,7 @@ export function buildDefaultFacades(building: Building, handlers: readonly Handl
   for (const handler of handlers) {
     const entity = building.frond.entities.find((e) => e.name === handler.address);
     const facadeKey = facadeKeyOf(handler.address);
-    buildFacadeInto(building, entity, handler, building.scope, facadeKey);
+    buildFacadeInto(building, handler, building.scope, facadeKey);
     sayFacade(building, facadeKey, entity);
   }
 }
@@ -133,7 +132,7 @@ export function buildSurfaceFacades(building: Building, handlers: readonly Handl
     if (entity) registerSurfaceStorage(entity, handler, surfaceScope, building);
 
     const facadeKey = facadeKeyOf(handler.address, handler.surface);
-    buildFacadeInto(building, entity, handler, surfaceScope, facadeKey);
+    buildFacadeInto(building, handler, surfaceScope, facadeKey);
     sayFacade(building, facadeKey, entity);
   }
 }

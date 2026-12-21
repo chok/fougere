@@ -9,7 +9,6 @@ import {
   resolveEffectiveOperations,
   type FrondDescriptor,
   type HandlerEntry,
-  type OperationContract,
 } from '../src/index.js';
 import { EFFECTIVE_OPERATION_SEMANTICS } from '../src/operation/EffectiveOperationSemantics.js';
 import { identityCardOf } from '../src/boot/card.js';

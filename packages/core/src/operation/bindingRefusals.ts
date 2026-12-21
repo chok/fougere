@@ -1,10 +1,9 @@
-import { lowerFirst, upperFirst, type SchemaView } from '@fougere/schema';
+import { upperFirst, type SchemaView } from '@fougere/schema';
 import { directoryOf, type Conventions } from '../config/Conventions.js';
 import type { BindingPlan } from '../wire/binding.js';
 import type { CollectorEntry } from '../descriptor/CollectorEntry.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
-import { OperationOverrides } from '../descriptor/OperationOverrides.js';
 import type { Diagnostic } from '../diagnostic.js';
 import type { OperationContract } from '../wire/OperationContract.js';
 import type { TypeRef } from '../wire/TypeRef.js';
@@ -68,7 +67,6 @@ export function normalizeBinding(
 }
 
 export function validateProvenance(
-  fronds: readonly FrondDescriptor[],
   frond: FrondDescriptor,
   handler: HandlerEntry,
   name: string,

@@ -11,12 +11,6 @@ class Post extends entity({
   createdAt: created(),
 }) {}
 
-class Author extends entity({
-  id: primary(),
-  name: text({ min: 1 }),
-  email: text(),
-}) {}
-
 function fakeCrud() {
   return {
     list: vi.fn(async () => []),

@@ -5,16 +5,16 @@ import {
   clusterEntities,
   resolveEffectiveOperations,
   type Diagnostic,
+  type FrondDescriptor,
+  resolveConventions,
+  Topology,
 } from '@fougere/core';
 import { adaptersOf, crossFrondImports, handlerDeclarations, outsideConventions, testsReachingCode } from '@fougere/compiler';
-import { resolveConventions } from '@fougere/core';
 import ProjectScan from '../services/ProjectScan.js';
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { FACADE_OUT, DEFAULT_OUT } from './BuildHandler.js';
 import { appOptionsFileIn, appOptionsIn } from '@fougere/core/node';
-import { Topology } from '@fougere/core';
-import type { FrondDescriptor } from '@fougere/core';
 
 export interface CheckResult {
   fronds: number;

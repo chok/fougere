@@ -4,7 +4,7 @@ import { Logger } from '@fougere/core';
 export default class AuditLogger extends Logger {
   readonly seen: string[] = [];
 
-  info(msg: string) {
+  override info(msg: string) {
     this.seen.push(msg);
   }
 }

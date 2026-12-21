@@ -9,7 +9,7 @@ type Ui = ReturnType<typeof createUi>;
 
 /** Creates the root key; it is written, never printed. */
 export default class KeysCommand {
-  constructor(private app: App, private ui: Ui) {}
+  constructor(_app: App, private ui: Ui) {}
 
   async run() {
     const path = join(process.cwd(), ROOT_KEY);

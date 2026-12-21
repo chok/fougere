@@ -3,7 +3,6 @@
  * to it, GraphQL no field, and the envelope a page calls refuses it. The announcement still reaches
  * it — through the facade, as before.
  */
-import '@fougere/adapter-graphql';
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
 import { generateRoutes } from '@fougere/adapter-rest';

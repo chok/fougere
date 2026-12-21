@@ -1,8 +1,7 @@
 import { addressOf, keyOf, subjectKeyOf, type Dependency, getPresenterFields, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type Extended, viewIn, viewsOf, isExtension, type ExtensionEntry } from '@fougere/core/descriptor';
 import type { ErrorCode } from '@fougere/core';
 import { basename } from 'node:path';
-import { ANONYMOUS_SCHEMA_NAME, type SchemaView } from '@fougere/schema';
-import { lowerFirst } from '@fougere/schema';
+import { ANONYMOUS_SCHEMA_NAME, type SchemaView, lowerFirst } from '@fougere/schema';
 import { loadModule, loadOnce, record } from './run.js';
 import { loadClass, loadDefault, isEntityClass } from './project.js';
 import { asksOf } from './deps.js';

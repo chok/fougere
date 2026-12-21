@@ -66,10 +66,10 @@ class CreateProduct extends Product.pick('categoryId', 'name', 'slug', 'price', 
 class UpdateProduct extends Product.pick('name', 'price', 'stock', 'active', 'metadata').partial() {}
 
 // GET /products (liste)
-class ProductSummary extends Product.pick('id', 'name', 'slug', 'price', 'stock', 'active') {}
+export class ProductSummary extends Product.pick('id', 'name', 'slug', 'price', 'stock', 'active') {}
 
 // GET /products/:id (détail)
-class ProductDetail extends Product.extend({
+export class ProductDetail extends Product.extend({
   categoryName: text(),
 }) {}
 
@@ -80,7 +80,7 @@ class CreateOrder extends Order.pick('customerId', 'note') {}
 class OrderSummary extends Order.pick('id', 'status', 'total', 'createdAt') {}
 
 // GET /orders/:id (détail avec données enrichies)
-class OrderDetail extends Order.extend({
+export class OrderDetail extends Order.extend({
   customerName: text(),
   lineCount: number(),
 }) {}

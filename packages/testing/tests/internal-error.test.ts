@@ -3,9 +3,8 @@
  * `toPublicError` states, which GraphQL did not apply: the message below reached the client whole.
  */
 import '@fougere/adapter-rest';
-import '@fougere/adapter-graphql';
+import {executeOn} from '@fougere/adapter-graphql';
 import { describe, expect, it } from 'vitest';
-import { executeOn } from '@fougere/adapter-graphql';
 import { configureFougere, useFougereApp } from '@fougere/app';
 import { answered, called } from './web.js';
 import { frond } from '@fougere/core';

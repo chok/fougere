@@ -1,7 +1,6 @@
-import { upperFirst, Role } from '@fougere/schema';
+import { upperFirst, Role, Boundary, Card } from '@fougere/schema';
 import type SchemaBuilder from '@pothos/core';
 import type { Entity } from '@fougere/schema';
-import { Boundary, Card } from '@fougere/schema';
 import { claimTypeName } from './typeNames.js';
 import type { TypeConfig } from './TypeConfig.js';
 import type { InputConfig } from './InputConfig.js';

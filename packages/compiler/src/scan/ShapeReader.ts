@@ -58,7 +58,7 @@ export class ShapeReader {
   /** What an interface takes from those it extends. */
   private async extended(node: ts.InterfaceDeclaration, bound: Bound): Promise<Properties | undefined> {
     const typescript = getTS();
-    const bases = await Promise.all((node.heritageClauses ?? []).flatMap((clause) => clause.types).map((base) => {
+    const bases = await Promise.all((node.heritageClauses ?? []).flatMap((clause) => clause.types).map(async (base) => {
       const declared = this.reader.symbolOf(base.expression)?.declarations?.find(typescript.isInterfaceDeclaration);
 
       return declared && this.properties(declared, this.reader.bind(declared.typeParameters, base.typeArguments, bound));

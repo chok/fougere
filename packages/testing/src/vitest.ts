@@ -35,7 +35,7 @@ export async function fougereTest({ platform = false, ...overrides }: Record<str
   return {
     ...base,
     ...overrides,
-    resolve: { ...base.resolve, ...(overrides.resolve as object ?? {}) },
+    resolve: { ...base.resolve, ...(overrides.resolve as object | undefined) },
     test: processes.length === 0
       ? { ...test, projects: projectsOf(processes) }
       : { ...test, projects: projectsOf(processes), reporters: [...((test as { reporters?: unknown[] }).reporters ?? ['default']), new CrossingsReporter(root)] },

@@ -6,7 +6,7 @@ export class NewArticle extends Article.pick('title', 'body') {}
 
 export default class ArticleHandler extends Crud<Article> {
   /** Publish an article. */
-  async create(input: NewArticle): Promise<Article> {
+  override async create(input: NewArticle): Promise<Article> {
     return super.create(input);
   }
 }

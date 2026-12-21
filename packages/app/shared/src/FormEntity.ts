@@ -1,5 +1,4 @@
-import { Lifecycle } from '@fougere/schema';
-import { FieldSet, Shapes, lowerFirst, Role, Visibility } from '@fougere/schema';
+import { Lifecycle, FieldSet, Shapes, lowerFirst, Role, Visibility } from '@fougere/schema';
 import type { Field, SchemaView, ShapeType, ValidationError } from '@fougere/schema';
 import type { FormField, FormReference } from './FormField.js';
 import type { FormErrors, FormFieldName } from './FormRow.js';

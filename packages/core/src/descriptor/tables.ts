@@ -52,6 +52,6 @@ export function tablesOf(
 }
 
 function shapeOf(field: Field): string {
-  return JSON.stringify(field, (key, value: unknown) =>
+  return JSON.stringify(field, (_key, value: unknown) =>
     typeof value === 'function' ? (value as () => { name?: string })().name ?? 'anonymous' : value);
 }

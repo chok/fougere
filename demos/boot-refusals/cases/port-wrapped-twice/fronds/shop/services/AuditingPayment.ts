@@ -4,5 +4,5 @@ import Payment from './Payment.js';
 export default class AuditingPayment extends Payment {
   constructor(private inner: Payment) { super(); }
 
-  async charge(cents: number) { return this.inner.charge(cents); }
+  override async charge(cents: number) { return this.inner.charge(cents); }
 }

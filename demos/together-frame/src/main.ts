@@ -5,11 +5,10 @@
  * frames are transactions. Uncomment the block in fougere.config.ts and run again — the
  * same handlers, the same results, and one line of boot output that is not the same.
  */
-import { appOptionsOf } from '@fougere/defaults';
 import { log } from '@fougere/log';
 import { createApp, createLocalRunner, migrating, type App, type FougereConfig, Invocation } from '@fougere/core';
 import { createContainer } from '@fougere/container';
-import { layerOf, resolveStorage } from '@fougere/defaults';
+import { appOptionsOf, layerOf, resolveStorage } from '@fougere/defaults';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { observeWith } from '../fronds/banking/extensions/observe.js';
 import { rmSync } from 'node:fs';

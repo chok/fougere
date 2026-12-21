@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import { createRequire } from 'module';
+import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const graphqlDir = require.resolve('graphql').replace(/\/index\.js$/, '');

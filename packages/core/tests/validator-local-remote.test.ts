@@ -13,11 +13,10 @@
 import validated from './fixtures-validator/fronds.js';
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { dotted } from '@fougere/schema';
+import { dotted, Cases } from '@fougere/schema';
 import { createApp, createLocalRunner, createAppRunner, FougereError } from '../src/index.js';
 import type { Transport, Storage, StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
-import { Cases } from '@fougere/schema';
 import Product from './fixtures-validator/fronds/shop/entities/Product.js';
 
 
@@ -59,7 +58,7 @@ async function shopOnAnotherProcess(): Promise<Transport> {
 /** The verdict, reduced to what a caller can act on: refused or not, and why. */
 type Verdict = { ok: boolean; errors: { path: string[]; message: string }[] };
 
-function verdictOf(outcome: unknown, error: unknown): Verdict {
+function verdictOf(_outcome: unknown, error: unknown): Verdict {
   if (!error) return { ok: true, errors: [] };
   // `details` IS the error array — `bootstrap.ts:314` passes `result.errors`
   // straight in. An earlier version of this helper looked for `details.errors`,

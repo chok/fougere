@@ -1,5 +1,4 @@
-import { Cases, type ValidationCase } from '@fougere/schema';
-import type { SchemaView } from '@fougere/schema';
+import { Cases, type ValidationCase, type SchemaView } from '@fougere/schema';
 import { sampleInput, type SampleOptions } from './sample.js';
 
 /** The cases, with the valid body generated rather than handed in. */

@@ -4,9 +4,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { NodeRequest, sendNodeResponse } from 'srvx/node';
-import { RUNTIME_PACKAGES } from '@fougere/core/node';
+import { RUNTIME_PACKAGES, FACADE, frondAliases, projectRootOf } from '@fougere/core/node';
 import { type Conventions, DEFAULT_CONVENTIONS } from '@fougere/core';
-import { FACADE, frondAliases, projectRootOf } from '@fougere/core/node';
 
 /** The entity names a build must not rename, read off the filesystem. */
 export function entityNamesIn(root: string, conventions: Conventions = DEFAULT_CONVENTIONS): string[] {

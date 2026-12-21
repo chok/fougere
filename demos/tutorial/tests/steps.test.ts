@@ -9,8 +9,7 @@ import { testApp } from '@fougere/testing';
 import { bootApp } from '@fougere/defaults';
 import { answer } from '@fougere/app/answer';
 import { loadConfig } from '@fougere/core/node';
-import { Topology } from '@fougere/core';
-import { identityCardOf, type App } from '@fougere/core';
+import { Topology, identityCardOf, type App } from '@fougere/core';
 
 const STEPS = join(import.meta.dirname, '..', 'steps');
 const names = readdirSync(STEPS).filter((name) => !name.startsWith('.')).sort();

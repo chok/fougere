@@ -1,8 +1,7 @@
 /** Fougere server bootstrap — single entry point for an app's lifecycle, whatever hosts it. */
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { applyConfig, createApp, Logger, migrating, loadedFronds, Topology } from '@fougere/core';
-import { resolveConventions } from '@fougere/core';
+import { applyConfig, createApp, Logger, migrating, loadedFronds, Topology, resolveConventions } from '@fougere/core';
 import { appRunningIn, frondAliases, loadNearestConfig, setModuleLoader, configModules } from '@fougere/core/node';
 
 import type { App, AuthRuntime, CreateAppOptions, FougereConfig, Transport } from '@fougere/core';

@@ -5,7 +5,7 @@
 import { scannedAppOptions } from '@fougere/compiler';
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import { join } from 'node:path';
-import { createPeerRunner, createApp, createLocalRunner } from '@fougere/core';
+import { createPeerRunner, createApp } from '@fougere/core';
 import type { App } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { tracing, metrics, activeCalls, type Metrics, type SpanSink } from '../src/index.js';

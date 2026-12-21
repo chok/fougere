@@ -1,8 +1,6 @@
-import { upperFirst } from '@fougere/schema';
+import { upperFirst, Field, Schema, Visibility } from '@fougere/schema';
 import type SchemaBuilder from '@pothos/core';
-import { Field, Schema } from '@fougere/schema';
 import type { SchemaView } from '@fougere/schema';
-import { Visibility } from '@fougere/schema';
 import { anchorOf, criteriaOf, LIST_OPTION_KEYS, LIST_OPTION_SHAPES, Logger, Page, type InvocationContext } from '@fougere/core';
 import type { Signature } from '@fougere/core/descriptor';
 import type { OperationMeta } from './OperationMeta.js';

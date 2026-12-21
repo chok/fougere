@@ -9,7 +9,7 @@ const pots = await categoryStorage.create({ name: 'Pots', slug: 'pots' });
 
 // Products — active/createdAt are realised by the storage (SQL default, auto timestamp)
 const prod1 = await productStorage.create({ categoryId: plantes.id, name: 'Fougère de Boston', price: 24.99, stock: 50 });
-const prod2 = await productStorage.create({ categoryId: plantes.id, name: 'Fougère Maidenhair', price: 19.99, stock: 30 });
+await productStorage.create({ categoryId: plantes.id, name: 'Fougère Maidenhair', price: 19.99, stock: 30 });
 const prod3 = await productStorage.create({ categoryId: pots.id, name: 'Pot en terre cuite', price: 12.50, stock: 100 });
 
 // Customers

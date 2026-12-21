@@ -4,13 +4,12 @@ import type { Dependent } from './Dependent.js';
 import type { RelationCheck } from './RelationCheck.js';
 import type { RowHosts } from './RowHosts.js';
 import type { Diagnostic } from '../../diagnostic.js';
-import type { Releasing } from './Release.js';
+import type { Releasing, Rows } from './Release.js';
 import type { EntityEntry } from '../../descriptor/EntityEntry.js';
 import { hasForeignKey } from './sourceViewOf.js';
 import { markOf } from './FougereTarget.js';
 import { frame } from '../../slots.js';
 import type { Marks } from './Marks.js';
-import type { Rows } from './Release.js';
 
 function keyed(namer: string, target: string, rowHosts: RowHosts, seen = new Set<string>()): boolean {
   const pair = hasForeignKey(namer, target, rowHosts.sourceOf, (source) => rowHosts.enforces(source, 'relation'));

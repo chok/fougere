@@ -1,9 +1,6 @@
-import { upperFirst } from '@fougere/schema';
+import { upperFirst, Shapes, type Shape, Boundary, Lifecycle, type Field } from '@fougere/schema';
 import type SchemaBuilder from '@pothos/core';
-import { Shapes, type Shape } from '@fougere/schema';
 import { claimTypeName } from './typeNames.js';
-import type { Field } from '@fougere/schema';
-import { Boundary, Lifecycle } from '@fougere/schema';
 
 export function fieldToGraphQL(
   t: any,
@@ -267,7 +264,6 @@ export function fieldToInput(
       return built ? t.field({ type: built, required }) : t.string({ required });
     }
 
-    case 'string':
     default:
       return t.string({ required });
   }

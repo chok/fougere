@@ -5,7 +5,7 @@
 import { scannedAppOptions } from '@fougere/compiler';
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { createPeerRunner, createApp, createLocalRunner } from '@fougere/core';
+import { createPeerRunner, createApp } from '@fougere/core';
 import type { AppMiddleware, InvocationContext } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { observability, tracing, activeCalls, flushTelemetry, registerFlush } from '../src/index.js';

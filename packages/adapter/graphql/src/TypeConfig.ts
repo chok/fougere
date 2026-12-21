@@ -1,6 +1,5 @@
-import type { Entity } from '@fougere/schema';
+import type { Entity, SchemaView } from '@fougere/schema';
 import type { PresenterInstance } from './PresenterInstance.js';
-import type { SchemaView } from '@fougere/schema';
 import type { RelationConfig } from './RelationConfig.js';
 
 export interface TypeConfig {

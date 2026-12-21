@@ -1,5 +1,4 @@
 import { Field, type Defaulted, type Shared } from '../../field/Field.js';
-import type { SchemaView } from '../../SchemaView.js';
 import type { Entity } from '../../entity/Entity.js';
 import { Boundary } from '../../axis/boundary/Boundary.js';
 import { InputValidator } from '../../validator/InputValidator.js';

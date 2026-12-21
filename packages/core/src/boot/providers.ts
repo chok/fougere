@@ -1,7 +1,6 @@
 import type { Container } from '@fougere/container';
 import { aroundCalls, DISPATCH } from './calls.js';
 import { doorStepOf, standingAtDoors } from './doors.js';
-import type { Plugged } from '../wire/Plugged.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { Logger } from '../builtin/Logger.js';
 import { type OwnLogger } from '../builtin/OwnLoggers.js';

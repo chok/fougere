@@ -2,7 +2,6 @@
  * One GraphQL document is one request and several calls — one per root field. Through the door,
  * every call says which request it answers, which an observer reads to put them back together.
  */
-import '@fougere/adapter-graphql';
 import { afterAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { graphqlDoor, schemaOf } from '@fougere/adapter-graphql';

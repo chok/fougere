@@ -25,12 +25,12 @@ const app = await bootApp(root, { migrates: true });
 const call = createLocalRunner(app);
 const refresh = () => call({ address: 'catalog', op: 'refresh' }, Invocation.empty) as Promise<Refreshed>;
 
-const say = (label: string, r: Refreshed) =>
+const say = (r: Refreshed) =>
   console.log(`   → ${r.written} row(s) written, asked the partner for everything since `
     + `${r.since ?? 'the beginning of time'}`);
 
 console.log(`\n1. nothing has been pulled yet, so the pass asks for everything`);
-say('first', await refresh());
+say(await refresh());
 
 console.log(`\n   the partner moves one price and adds a book`);
 await new Promise((r) => setTimeout(r, 1100));
@@ -38,7 +38,7 @@ partner.change('9780132350884', 3100);
 partner.add({ isbn: '9780596007126', title: 'Head First Design Patterns', author: 'Freeman', priceCents: 4100 });
 
 console.log(`\n2. the same pass again — from the mark the first one left behind`);
-say('second', await refresh());
+say(await refresh());
 
 console.log(`\n3. a query the source could not have served — findCheapest three, from the copy`);
 const findCheapest = await call({ address: 'catalog', op: 'findCheapest' }, Invocation.empty) as { title: string; priceCents: number }[];

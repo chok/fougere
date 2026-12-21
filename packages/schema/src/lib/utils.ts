@@ -13,7 +13,7 @@ export function upperFirst(text: string): string {
  * Ex: `orderItem` → `orderItems`, `category` → `categories`.
  */
 export function pluralOf(name: string): string {
-  const [, head, last] = /^(.*?)([A-Za-z][a-z0-9]*)$/.exec(name) ?? [, '', name];
+  const [, head, last] = /^(.*?)([A-Za-z][a-z0-9]*)$/.exec(name) ?? ['', '', name];
 
   return head + pluralize(last!);
 }

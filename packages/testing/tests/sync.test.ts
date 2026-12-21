@@ -5,9 +5,8 @@
  * the consumer's types are the old ones and consistent with themselves — so production is
  * where this is found today.
  */
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { mkdir, writeFile } from 'node:fs/promises';
 import { createLocalRunner, type IdentityCard } from '@fougere/core';
 import { Invocation } from '@fougere/core/contract';
 import { testApp } from '../src/index.js';

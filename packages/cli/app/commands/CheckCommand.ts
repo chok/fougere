@@ -1,6 +1,5 @@
 import type { CheckResult } from '../../fronds/analysis/handlers/CheckHandler.js';
-import type { Diagnostic } from '@fougere/core';
-import type { App } from '@fougere/core';
+import type { Diagnostic, App } from '@fougere/core';
 import type { ui as createUi } from '../../src/ui.js';
 import { ask } from '../../src/ask.js';
 import pc from 'picocolors';

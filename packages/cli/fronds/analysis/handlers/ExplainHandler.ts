@@ -11,11 +11,11 @@ import {
   type FrondDescriptor,
   type ProtocolConfig,
   type ProtocolType,
+  Topology,
 } from '@fougere/core';
 import { relative } from 'node:path';
 import ProjectScan from '../services/ProjectScan.js';
 import { ANONYMOUS_SCHEMA_NAME, type SchemaView } from '@fougere/schema';
-import { Topology } from '@fougere/core';
 
 export type ExplainedBinding = Binding['source'];
 

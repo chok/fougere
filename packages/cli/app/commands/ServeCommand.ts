@@ -1,13 +1,11 @@
-import { createLocalRunner, envLevel, identityFromEnv, Protocols, setLogLevel, Topology, type ProcessPlacement } from '@fougere/core';
+import { createLocalRunner, envLevel, identityFromEnv, Protocols, setLogLevel, Topology, type ProcessPlacement, type App, type Transport } from '@fougere/core';
 import { answer as webAnswer } from '@fougere/app/answer';
 import { ALIASES, BUILD_DIRECTORY, loadConfig, registerFrondAliases, appOptionsFileIn } from '@fougere/core/node';
-import { readFileSync } from 'node:fs';
+import { readFileSync, watch } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { Registry } from '@fougere/registry';
 import { serve, type ReceiveOptions } from '@fougere/transport-http';
-import { watch } from 'node:fs';
-import type { App, Transport } from '@fougere/core';
 import type { ui as createUi } from '../../src/ui.js';
 
 type Ui = ReturnType<typeof createUi>;
@@ -30,7 +28,7 @@ export default class ServeCommand {
   /** The command a usage line names. */
   protected verb = 'serve';
 
-  constructor(private app: App, private ui: Ui) {}
+  constructor(_app: App, private ui: Ui) {}
 
   /** The port of the process's `url`, so it listens where its callers will look. */
   static portOf(url: string | undefined): number {

@@ -47,11 +47,11 @@ async function read(repository: string, ts: TS) {
       doc: docOf(ts, member),
     }));
 
-  const textOf = (node: import('@typescript/typescript6').default.Expression, source: import('@typescript/typescript6').default.SourceFile): string => {
+  const textOf = (node: import('@typescript/typescript6').default.Expression): string => {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
     if (ts.isTemplateExpression(node)) return node.head.text + node.templateSpans.map((span) => '…' + span.literal.text).join('');
-    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) return textOf(node.left, source) + textOf(node.right, source);
-    if (ts.isParenthesizedExpression(node)) return textOf(node.expression, source);
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) return textOf(node.left) + textOf(node.right);
+    if (ts.isParenthesizedExpression(node)) return textOf(node.expression);
 
     return '…';
   };
@@ -65,7 +65,7 @@ async function read(repository: string, ts: TS) {
         diagnostics.push({
           code: code.initializer.text,
           severity: ts.isStringLiteral(severity.initializer) ? severity.initializer.text : 'blocking',
-          message: message ? oneLine(textOf(message.initializer, source)) : '',
+          message: message ? oneLine(textOf(message.initializer)) : '',
           file,
         });
       }
@@ -185,7 +185,7 @@ async function project(repository: string, out: string) {
     .filter(({ file, name }) => {
       const last = name.split('/').pop() ?? '';
 
-      return /^@fougere\//.test(name)
+      return name.startsWith('@fougere/')
         && new RegExp(`export (async )?function ${last}\\(|export const ${last}\\b|export \\{[^}]*\\b${last}\\b[^}]*\\}`).test(sources.get(file)?.getFullText() ?? '');
     })
     .map(({ name }) => `[\`'${name}'\`](${pageOf(name)})`);
@@ -355,11 +355,11 @@ async function project(repository: string, out: string) {
         .filter((peer) => !peer.startsWith('@fougere/') && !json.peerDependenciesMeta?.[peer]?.optional);
       lines.push('```bash pm', `npm install ${[json.name, ...peers].join(' ')}`, '```', '');
       if (config.length) {
-        lines.push('```ts', '// fougere.config.ts', ...(extended.length ? [`import '${json.name}';`, ''] : []), 'export default defineFougere({', ...[...new Set(config)], '});', '```', '');
+        lines.push('```ts', '// fougere.config.ts', ...(extended.length ? [`import '${json.name}';`, ''] : []), 'export default defineFougere({', ...new Set(config), '});', '```', '');
         if (isModule) lines.push(`The key names the package, and every process that reads the config calls its \`${moduleExport}()\` export and rises with it. Options that are more than a word go where the extension is built — in a frond's \`extensions/\`, or in \`createApp({ extensions })\`.`, '');
         if (extended.length) lines.push('The import is what makes the word exist: without it, the editor and the boot both refuse it.', '');
       }
-      if (frondConfig.length) lines.push('```ts', '// fronds/blog/frond.config.ts', 'export default defineFrond({', ...[...new Set(frondConfig)], '});', '```', '');
+      if (frondConfig.length) lines.push('```ts', '// fronds/blog/frond.config.ts', 'export default defineFrond({', ...new Set(frondConfig), '});', '```', '');
       if (entityConfig.length) lines.push('```ts', ...new Set(entityConfig), '```', '');
       const linkFor: Record<string, string> = { FougereSources: '/reference/sources', FougereProtocols: '/reference/protocols', FougereStates: '/reference/states' };
       const each = extended.filter((one) => linkFor[one.iface]);

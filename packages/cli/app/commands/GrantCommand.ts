@@ -9,7 +9,7 @@ type Ui = ReturnType<typeof createUi>;
 
 /** Binds one frond's name to a fresh key signed by the root; the key is printed, never stored. */
 export default class GrantCommand {
-  constructor(private app: App, private ui: Ui) {}
+  constructor(_app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
     const frond = raw.frond as string | undefined;

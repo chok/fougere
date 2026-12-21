@@ -25,18 +25,7 @@ class Post extends entity({
   status: readOnly(oneOf('draft', 'published', { default: 'draft' })),
 }) {}
 
-/**
- * The facade, named — what a page holds instead of an entity class. The handler type is the
- * page's contract: which operations exist, and what each answers. It never reaches a bundle.
- */
-interface PostHandler {
-  list(): Promise<{ id: string; title: string }[]>;
-  publish(): Promise<{ id: string }>;
-}
-interface AuthorHandler {
-  list(): Promise<{ id: string; name: string }[]>;
-}
-
+/** The facades, named — what a page holds instead of an entity class. */
 const posts = facade('post');
 const authors = facade('author');
 
@@ -151,10 +140,9 @@ describe('the link — a command revalidates the reads on its entity', () => {
   });
 
   it('leaves another entity\'s reads alone', async () => {
-    class Author extends entity({ id: primary(), name: text() }) {}
     const calls = wire(() => []);
 
-    const rows = track(useQuery(authors, 'list'));
+    track(useQuery(authors, 'list'));
     await settle();
     await useCommand(posts, 'publish').execute();
     await settle();

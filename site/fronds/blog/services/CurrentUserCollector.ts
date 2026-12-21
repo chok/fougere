@@ -13,7 +13,7 @@ export default class CurrentUserCollector extends Collect<User> {
   }
 
   /** A required `user: User` with nobody signed in. */
-  missing(): never {
+  override missing(): never {
     throw new FougereError({ code: ErrorCode.UNAUTHORIZED, message: 'Sign in to write' });
   }
 }

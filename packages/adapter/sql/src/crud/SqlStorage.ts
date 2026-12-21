@@ -1,6 +1,5 @@
-import { Lifecycle, Role, UUID_GENERATORS } from '@fougere/schema';
+import { Lifecycle, Role, UUID_GENERATORS, applyCreate, applyUpdate, type Field, type Fields, type SchemaView } from '@fougere/schema';
 import { sql, type Kysely } from 'kysely';
-import { applyCreate, applyUpdate, type Field, type Fields, type SchemaView } from '@fougere/schema';
 import { isKeyed, toTable, toTableName, type TableDef } from '../table/TableDef.js';
 import { columnTypeFor, resolveDialect, type Dialect } from '../dialect/Dialect.js';
 import { type DialectName } from '../dialect/DialectName.js';

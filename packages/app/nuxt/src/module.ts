@@ -11,14 +11,12 @@ import {
   useLogger,
 } from '@nuxt/kit';
 import type { Nuxt } from '@nuxt/schema';
-import { Fronds, Protocols, Topology, WITHOUT_GLOBAL_INSTALL, orderSeeds, type ScanResult } from '@fougere/core';
-import { frondPackage, resolveConventions, namedModules, type Conventions } from '@fougere/core';
+import { Fronds, Protocols, Topology, WITHOUT_GLOBAL_INSTALL, orderSeeds, type ScanResult, frondPackage, resolveConventions, namedModules, type Conventions, type FougereConfig, type SeedEntry } from '@fougere/core';
 import { emitFacade, emitNames, frondAliases, frondNamesOf, NAMES, REMOTES, appOptionsFileIn, appOptionsIn, setModuleLoader, loadNearestConfig, configFileNear, projectRootOf, appNameOf, refuseUnknownApps } from '@fougere/core/node';
 import { declaresStorage } from '@fougere/defaults';
-import type { SeedEntry, FougereConfig } from '@fougere/core';
 import { createJiti } from 'jiti';
 import { dirname, resolve, relative, join } from 'node:path';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 
 export interface FougereModuleOptions extends FougereConfig {
   /** Where `fronds/` lives, relative to the app's rootDir — found on its own (`projectRootOf`), so written only when it is elsewhere. */

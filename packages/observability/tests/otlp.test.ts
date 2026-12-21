@@ -32,7 +32,7 @@ describe('a span on the wire', () => {
       'fougere.caller_frond': 'shop',
       'fougere.statements': '3',
     });
-    exporter.stop();
+    await exporter.stop();
   });
 
   it('draws a hop as the CLIENT that sent it and the SERVER that received it', async () => {
@@ -55,6 +55,6 @@ describe('a span on the wire', () => {
     await exporter.flush();
 
     expect(posted[0]!.resourceSpans[0]!.scopeSpans[0]!.spans.map((one) => one.kind)).toEqual([3, 2, 1, 3]);
-    exporter.stop();
+    await exporter.stop();
   });
 });

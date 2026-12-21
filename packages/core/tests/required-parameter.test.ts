@@ -15,7 +15,7 @@ class Note extends entity({ title: text() }) {}
 
 class VisitorCollector extends Collect<Visitor> {
   async collect(ctx: InvocationContext) { return ctx.state.visitor as Visitor | undefined; }
-  missing(ctx: InvocationContext): never {
+  override missing(ctx: InvocationContext): never {
     throw new FougereError({
       code: ErrorCode.UNAUTHORIZED,
       message: ctx.state.expired ? 'Your session expired.' : 'Sign in first.',

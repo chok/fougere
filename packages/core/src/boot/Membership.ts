@@ -54,7 +54,7 @@ export class Membership {
     try {
       return this.serving.container.resolve<T>(name);
     } catch (err) {
-      if (isFacadeKey(name) && !this.serving.remoteRouter) throw new Error(notLoaded(addressOf(name)));
+      if (isFacadeKey(name) && !this.serving.remoteRouter) throw new Error(notLoaded(addressOf(name)), { cause: err });
       throw err;
     }
   }

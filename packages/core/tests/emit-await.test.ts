@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner, createPeerRunner, frond } from '../src/index.js';
+import { createApp, createPeerRunner, frond } from '../src/index.js';
 import { entity, text, bool, optional, created } from '@fougere/schema';
 
 class CanBook extends entity({
@@ -35,7 +35,7 @@ const subscribing = (ctor: new () => unknown) => ({
 });
 
 class Rooms {
-  async check(question: CanBook): Promise<Verdict> {
+  async check(_question: CanBook): Promise<Verdict> {
     return { from: 'rooms', ok: true } as Verdict;
   }
 }

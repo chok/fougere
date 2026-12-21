@@ -13,7 +13,7 @@ export default class OrderHandler extends Crud<Order> {
   }
 
   /** Place an order. */
-  async create(input: Order): Promise<Order> {
+  override async create(input: Order): Promise<Order> {
     const row = await super.create(input);
     await this.log({ level: 'info', name: 'shop', message: `order ${row.id} for ${row.sku}` });
 

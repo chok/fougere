@@ -6,14 +6,13 @@ import {
   DispatchEvent,
   RouteAddress,
   createApp,
-  createAppRunner,
   createPeerRunner,
+  type CallPage,
   type StorageFactory,
 } from '@fougere/core';
 import { scannedAppOptions } from '@fougere/compiler';
 import { CallRing } from '../src/CallRing.js';
 import { calls } from '../src/index.js';
-import type { CallPage } from '@fougere/core';
 
 const fixtures = join(import.meta.dirname, 'fixtures');
 const rows = [{ id: '1', label: 'a first order' }];

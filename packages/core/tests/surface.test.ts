@@ -49,7 +49,7 @@ function storageFor(entity: { name: string }) {
 const boot = () => createApp({
   fronds,
   createContainer,
-  storageFactory: ((e: any, name: string) => storageFor({ name })) as unknown as StorageFactory,
+  storageFactory: ((_e: any, name: string) => storageFor({ name })) as unknown as StorageFactory,
 });
 
 describe('the envelope, per audience', () => {

@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Card, email, entity, oneOf, primary, readOnly, ref, text, type SchemaDescriptor } from '@fougere/schema';
 import type { CardOp, IdentityCard } from '@fougere/core/contract';
 import { applyAdminExtensions, defineAdminExtension, type AdminExtension } from '../src/AdminExtension.js';
-import { actionsOf } from '../src/AdminResource.js';
-import { resourcesOf } from '../src/AdminResource.js';
+import { actionsOf, resourcesOf } from '../src/AdminResource.js';
 
 class Post extends entity({
   id: primary(),

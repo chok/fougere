@@ -177,7 +177,7 @@ async function walk(
   const dependents = world.dependentsOf(entity);
 
   for (const dependent of dependents.filter((one) => one.onDelete === 'restrict')) {
-    await refuseRestricted(entity, dependent, keys, world);
+    await refuseRestricted(dependent, keys, world);
   }
 
   for (const dependent of dependents.filter((one) => one.onDelete !== 'restrict')) {
@@ -200,7 +200,6 @@ function keyOf(world: Releasing, entity: string): string {
 }
 
 async function refuseRestricted(
-  entity: string,
   dependent: Dependent,
   keys: readonly unknown[],
   world: Releasing,

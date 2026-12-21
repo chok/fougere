@@ -43,7 +43,7 @@ describe('StorageGuard', () => {
     ['upsertAll', (guarded: any, row: object) => guarded.upsertAll([row]), 'whole'],
     ['update', (guarded: any, row: object) => guarded.update('n1', row), 'change'],
     ['updateByKeys', (guarded: any, row: object) => guarded.updateByKeys(['n1'], () => row), 'change'],
-  ] as const)('%s', (name, write, states) => {
+  ] as const)('%s', (_name, write, states) => {
     const declared = { id: primary(), title: text({ min: 1 }), ownerId: readOnly(text()), tags: many(() => class Tag extends entity({ id: primary() }) {}) };
     const written: unknown[] = [];
     const guarded = new StorageGuard(declared, 'note').guard({

@@ -23,7 +23,7 @@ function parseFlags(tokens: string[]): Record<string, unknown> {
 
 /** Drives one operation on the project's app and prints the result, wherever `remotes:` places it. */
 export default class CallCommand {
-  constructor(private app: App, private ui: Ui) {}
+  constructor(_app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
     const target = raw.operation as string | undefined;

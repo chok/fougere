@@ -266,23 +266,23 @@ document.addEventListener('click', (event) => {
   if (target.dataset.split) {
     const frond = target.dataset.split as Frond;
     state.split[frond] = !state.split[frond];
-    boot();
+    void boot();
   }
   if (target.dataset.platform !== undefined) {
     state.platform = !state.platform;
-    boot();
+    void boot();
   }
   if (target.id === 'client-transport') {
     state.client = !state.client;
     target.setAttribute('aria-pressed', String(state.client));
-    boot().then(() => preference('current'));
+    void boot().then(() => preference('current'));
   }
   if (target.id === 'lose') {
     state.lose++;
     $('lose').textContent = `Perdre le prochain message (${state.lose} en attente)`;
   }
-  if (target.dataset.process) toggle(target.dataset.process);
-  if (target.id === 'call') call();
+  if (target.dataset.process) void toggle(target.dataset.process);
+  if (target.id === 'call') void call();
 });
 $<HTMLInputElement>('latency').addEventListener('input', (event) => {
   state.latency = Number((event.target as HTMLInputElement).value);
@@ -291,7 +291,7 @@ $<HTMLInputElement>('latency').addEventListener('input', (event) => {
 });
 $<HTMLInputElement>('timeout').addEventListener('change', (event) => {
   state.timeoutMs = Math.max(100, Number((event.target as HTMLInputElement).value) || 1000);
-  boot();
+  void boot();
 });
 for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="dead"]')) {
   radio.addEventListener('change', () => { state.silent = radio.value === 'silent' ? radio.checked : !radio.checked; });
@@ -339,8 +339,8 @@ async function bootLocal() {
 
 $<HTMLSelectElement>('currency').addEventListener('change', async (event) => {
   await preference('choose', { currency: (event.target as HTMLSelectElement).value });
-  if (document.querySelector('#result .figure:not(.refused)')) call();
+  if (document.querySelector('#result .figure:not(.refused)')) void call();
 });
 
 new ResizeObserver(picture).observe($('picture'));
-bootLocal().then(boot).then(() => preference('current'));
+void bootLocal().then(boot).then(() => preference('current'));

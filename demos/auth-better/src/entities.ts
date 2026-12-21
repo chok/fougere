@@ -5,7 +5,7 @@
  * an app-specific `role` field. Better-auth sees it as the user model and
  * accepts the extra column via `additionalFields` (handled by the adapter).
  */
-import { entity, primary, text, bool, date, created, ref, optional, oneOf } from '@fougere/schema';
+import { entity, primary, text, created, optional, oneOf } from '@fougere/schema';
 import { AuthUser } from '@fougere/auth-better';
 
 /**

@@ -15,7 +15,7 @@ type Ui = ReturnType<typeof createUi>;
 
 /** A plan, from the flags or the composer, then one write. */
 export default class NewCommand {
-  constructor(private app: App, private ui: Ui) {}
+  constructor(_app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
     const writer = new ProjectWriter();

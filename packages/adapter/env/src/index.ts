@@ -107,7 +107,7 @@ export function createEnvSource(variables?: Variables): Source {
     storageFactory: storageOver((entity, name) => readOnlyStore(env, entity, name)),
     name: 'env',
     value: async (entity, name) => env.value(entity, name),
-    valueAt: (entity, name, field) => (field === undefined ? `${variableOf(name)}_*` : env.variable(name, field)),
+    valueAt: (_entity, name, field) => (field === undefined ? `${variableOf(name)}_*` : env.variable(name, field)),
   };
 }
 

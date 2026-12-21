@@ -356,8 +356,8 @@ describe('Container', () => {
 
     it('names the descent that led to a missing name', () => {
       const container = createContainer();
-      container.register('A', class { constructor(b: unknown) {} }, { deps: ['B'] });
-      container.register('B', class { constructor(z: unknown) {} }, { deps: ['Zzz'] });
+      container.register('A', class { constructor(_b: unknown) {} }, { deps: ['B'] });
+      container.register('B', class { constructor(_z: unknown) {} }, { deps: ['Zzz'] });
 
       expect(() => container.resolve('A'))
         .toThrow("'Zzz' is not registered (resolving: A → B → Zzz)");
@@ -365,17 +365,17 @@ describe('Container', () => {
 
     it('refuses a cycle, naming the turn', () => {
       const container = createContainer();
-      container.register('A', class { constructor(b: unknown) {} }, { deps: ['B'] });
-      container.register('B', class { constructor(a: unknown) {} }, { deps: ['A'] });
+      container.register('A', class { constructor(_b: unknown) {} }, { deps: ['B'] });
+      container.register('B', class { constructor(_a: unknown) {} }, { deps: ['A'] });
 
       expect(() => container.resolve('A')).toThrow('dependency cycle: A → B → A');
     });
 
     it('names the turn, not the path that led to it', () => {
       const container = createContainer();
-      container.register('A', class { constructor(b: unknown) {} }, { deps: ['B'] });
-      container.register('B', class { constructor(c: unknown) {} }, { deps: ['C'] });
-      container.register('C', class { constructor(b: unknown) {} }, { deps: ['B'] });
+      container.register('A', class { constructor(_b: unknown) {} }, { deps: ['B'] });
+      container.register('B', class { constructor(_c: unknown) {} }, { deps: ['C'] });
+      container.register('C', class { constructor(_b: unknown) {} }, { deps: ['B'] });
 
       expect(() => container.resolve('A')).toThrow('dependency cycle: A → B → C → B');
     });
@@ -383,8 +383,8 @@ describe('Container', () => {
     it('carries the path across scopes, since the descent continues in the parent', () => {
       const root = createContainer();
       const child = root.createScope();
-      child.register('A', class { constructor(b: unknown) {} }, { deps: ['B'] });
-      root.register('B', class { constructor(a: unknown) {} }, { deps: ['A'] });
+      child.register('A', class { constructor(_b: unknown) {} }, { deps: ['B'] });
+      root.register('B', class { constructor(_a: unknown) {} }, { deps: ['A'] });
 
       expect(() => child.resolve('A'))
         .toThrow("'A' is not registered (resolving: A → B → A)");

@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { createContainer } from '@fougere/container';
 import { entity, optional, primary, ref, text } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
-import { crud, Crud, createApp, createLocalRunner, createPeerRunner, frond, migrating, type App, type Storage, type Transport } from '@fougere/core';
+import { crud, Crud, createApp, createPeerRunner, frond, migrating, type App, type Storage, type Transport } from '@fougere/core';
 import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
 
 class User extends entity({ id: primary(text()), name: text() }) {}
@@ -261,7 +261,6 @@ describe('a chain cut twice, and code that is not here', () => {
     const blog = frond('blog', { entities: [Post], handlers: [crud(PostHandler, Post)] });
     const talk = frond('talk', { entities: [Comment], handlers: [crud(CommentHandler, Comment)] });
 
-    let a: App; let b: App; let c: App;
     const to = (get: () => App): Transport => (call, invocation) => createPeerRunner(get())(call, invocation);
     /**
      * What a process CARRIES is not what it hosts. `fougere sync` writes a card and no sources,
@@ -281,9 +280,9 @@ describe('a chain cut twice, and code that is not here', () => {
       createContainer, ...layer, fronds: [people, blog, talk], extensions: [migrating(storage.migrate)],
     } as never);
     await whole.dispose();
-    a = await open(people, { blog: 'b', talk: 'c' }, { b: () => b, c: () => c });
-    b = await open(blog, { people: 'a', talk: 'c' }, { a: () => a, c: () => c });
-    c = await open(talk, { people: 'a', blog: 'b' }, { a: () => a, b: () => b });
+    const a: App = await open(people, { blog: 'b', talk: 'c' }, { b: () => b, c: () => c });
+    const b: App = await open(blog, { people: 'a', talk: 'c' }, { a: () => a, c: () => c });
+    const c: App = await open(talk, { people: 'a', blog: 'b' }, { a: () => a, b: () => b });
     for (const spy of spies) spy.mockRestore();
 
     return {

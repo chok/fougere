@@ -114,7 +114,7 @@ export function resolveEffectiveOperations(
 }
 
 function resolveOperation(resolving: Resolving, name: string, rawContract: OperationContract): EffectiveOperation | undefined {
-  const { fronds, frond, handler, schemas, served, collectorsByType, chainsByType, options, diagnostics } = resolving;
+  const { frond, handler, schemas, served, collectorsByType, chainsByType, options, diagnostics } = resolving;
   const contract = normalizeBinding(rawContract, handler, frond, name, diagnostics);
   if (!contract || !answersData(resolving, name, contract)) return undefined;
 
@@ -124,7 +124,7 @@ function resolveOperation(resolving: Resolving, name: string, rawContract: Opera
   if (!implementation) return undefined;
 
   const parameters = parametersOf(contract);
-  if (!validateProvenance(fronds, frond, handler, name, parameters, collectorsByType, diagnostics, options.conventions ?? resolveConventions())) {
+  if (!validateProvenance(frond, handler, name, parameters, collectorsByType, diagnostics, options.conventions ?? resolveConventions())) {
     return undefined;
   }
 
@@ -135,7 +135,7 @@ function resolveOperation(resolving: Resolving, name: string, rawContract: Opera
   const input = contract.input ?? fact;
   const output = announced?.source.kind === 'pipe' && fact
     ? { schema: fact, closed: false }
-    : effectiveOutput(frond, handler, name, contract);
+    : effectiveOutput(frond, handler, contract);
 
   const errors = refusalsWithCollected(contract.errors, contract.binding, chainsByType);
   const className = handler.ctor.name.replace(/Handler$/, '');
@@ -273,7 +273,6 @@ function implementationOf(
 function effectiveOutput(
   frond: FrondDescriptor,
   handler: HandlerEntry,
-  name: string,
   contract: OperationContract,
 ): { schema?: SchemaView; closed: boolean } {
   if (contract.output) return { schema: contract.output, closed: isView(contract.output) || contract.output.name === ANONYMOUS_SCHEMA_NAME };

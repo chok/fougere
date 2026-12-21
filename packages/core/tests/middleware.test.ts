@@ -38,7 +38,7 @@ describe('runMiddlewares', () => {
   it('executes middlewares in onion order', async () => {
     const order: string[] = [];
 
-    const mw1: AppMiddleware = async (ctx, next) => {
+    const mw1: AppMiddleware = async (_ctx, next) => {
       order.push('mw1:before');
       const result = await next();
       order.push('mw1:after');
@@ -46,7 +46,7 @@ describe('runMiddlewares', () => {
       return result;
     };
 
-    const mw2: AppMiddleware = async (ctx, next) => {
+    const mw2: AppMiddleware = async (_ctx, next) => {
       order.push('mw2:before');
       const result = await next();
       order.push('mw2:after');
@@ -79,7 +79,7 @@ describe('runMiddlewares', () => {
   it('propagates errors from handler through middlewares', async () => {
     const caught: unknown[] = [];
 
-    const catcher: AppMiddleware = async (ctx, next) => {
+    const catcher: AppMiddleware = async (_ctx, next) => {
       try {
         return await next();
       } catch (err) {

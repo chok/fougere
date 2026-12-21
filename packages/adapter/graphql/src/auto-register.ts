@@ -1,8 +1,7 @@
-import { upperFirst, FieldSet, Role } from '@fougere/schema';
+import { upperFirst, FieldSet, Role, Shapes } from '@fougere/schema';
 /** Auto-register GraphQL types and operations from a fougere App. */
 import type SchemaBuilder from '@pothos/core';
 import type { Fields, SchemaView } from '@fougere/schema';
-import { Shapes } from '@fougere/schema';
 import { type OperationMeta } from './OperationMeta.js';
 import { listens, presentedFields, type ProviderEntry, type EntityEntry as CoreEntityEntry, type HandlerEntry as CoreHandlerEntry } from '@fougere/core';
 import { answerTypeName, typeNameOf } from './typeNames.js';

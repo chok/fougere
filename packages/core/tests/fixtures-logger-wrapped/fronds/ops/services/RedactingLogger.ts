@@ -8,7 +8,7 @@ export default class RedactingLogger extends Logger {
   }
 
   /** The one method it changes: what it leaves out runs Logger's code on the real logger's line. */
-  info(message: string, ...args: unknown[]) { super.info(this.redact(message), ...args); }
+  override info(message: string, ...args: unknown[]) { super.info(this.redact(message), ...args); }
 
   private redact(message: string): string {
     return message.replace(RedactingLogger.SECRET, '$1=***');

@@ -1,5 +1,4 @@
-import type { Fact, LogLine } from '@fougere/core';
-import type { LogSink } from '@fougere/core';
+import type { Fact, LogLine, LogSink } from '@fougere/core';
 
 /** Every line this process logged, on its way to a collector. */
 export default class ExportHandler {
