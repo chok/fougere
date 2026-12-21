@@ -24,7 +24,7 @@ export default class FreezeHandler {
   constructor(private projectScan: ProjectScan) {}
 
   /** Record this version — or report what stops it, having written nothing. */
-  async execute(input: Omit<Freeze, 'json'> & { renamed?: Record<string, Record<string, string>> }): Promise<FreezeInspection> {
+  async execute(input: { version: Freeze['version']; root?: string; renamed?: Record<string, Record<string, string>> }): Promise<FreezeInspection> {
     const { fronds, versions } = await this.read(input);
     const version = input.version;
     const entities = fronds.flatMap(({ bundle }) => Object.keys(bundle.$defs ?? {}));
@@ -66,8 +66,8 @@ export default class FreezeHandler {
     await writeFile(join(directory, 'shape.json'), `${JSON.stringify(bundle, null, 2)}\n`);
   }
 
-  private async read(input: Omit<Freeze, 'json'>) {
-    const scan = await this.projectScan.at(input.root ?? undefined);
+  private async read(input: { version: string; root?: string }) {
+    const scan = await this.projectScan.at(input.root);
     const { versions } = resolveConventions(scan.config.conventions).dirs;
     const fronds = await Promise.all(
       scan.fronds
