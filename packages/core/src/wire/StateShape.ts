@@ -11,7 +11,7 @@ export interface StateDeclaration {
 /**
  * What a call's `state` may hold in this process: the members its extensions declare.
  *
- * Documented: [collectors](https://fougere.dev/docs/access/authentication#know-who-calls).
+ * Documented: [collectors](https://fougere.dev/docs/access/authentication#what-the-request-state-may-hold).
  */
 export class StateShape {
   static readonly empty = new StateShape(Schema.of({ fields: {} }));

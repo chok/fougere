@@ -7,7 +7,7 @@ const COLLECT = Symbol.for('fougere.collect');
 /**
  * `Collect<User>`: `collect` fills a parameter of that type, `missing` refuses when a required one found nothing.
  *
- * Documented: [collectors](https://fougere.dev/docs/access/authentication#know-who-calls).
+ * Documented: [collectors](https://fougere.dev/docs/access/authentication#get-the-current-user-in-an-operation).
  */
 export abstract class Collect<T> {
   abstract collect(context: InvocationContext): Promise<T | undefined> | T | undefined;

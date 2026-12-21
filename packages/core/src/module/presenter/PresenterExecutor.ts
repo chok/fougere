@@ -5,7 +5,7 @@ import type { PresenterArgs } from './PresenterArgs.js';
 import type { OperationContract } from '../../wire/OperationContract.js';
 import { asPage } from '../../wire/Page.js';
 
-/** Adds a presenter's computed fields after output projection. */
+/** Adds a presenter's computed fields to an answer, before its view projects it. */
 export class PresenterExecutor {
   constructor(
     private readonly presenter: Record<string, unknown> | undefined,
