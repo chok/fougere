@@ -166,7 +166,7 @@ export class Emissions {
           filePath: this.fileOf.get(facadeOf(fact)) ?? '',
           subject: fact,
           message: `Emit<${fact}, …> waits for answers, but this app sends facts through a carrier (onEmit), `
-            + "which brings no answer back. Give the subscribers' fronds an address in `fronds:`, "
+            + "which brings no answer back. Place the subscribers' fronds in `processes:`, "
             + `or use Emit<${fact}> without the second type.`,
         });
         continue;

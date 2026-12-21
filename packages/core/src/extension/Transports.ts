@@ -45,7 +45,7 @@ export function transportsOf(
 
   return (address) => {
     const transport = opened.get(address);
-    if (!transport) throw new Error(`No transport was opened for '${address}': \`fronds:\` names no frond there.`);
+    if (!transport) throw new Error(`No transport was opened for '${address}': \`processes:\` places no frond there.`);
 
     return transport;
   };

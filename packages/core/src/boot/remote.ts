@@ -109,8 +109,8 @@ export function createRemoteRouter(
       }
       throw new FougereError({
         code: ErrorCode.NOT_FOUND,
-        message: `Nothing serves '${address}', here or at any address in \`fronds:\`. `
-          + 'Add its frond to this app, or give the frond that serves it an address in `fronds:`.',
+        message: `Nothing serves '${address}', here or at any address in \`processes:\`. `
+          + 'Add its frond to this app, or give the frond that serves it a process in `processes:`.',
         address,
       });
     },
@@ -170,7 +170,7 @@ function registerRemoteFacades(
           code: ErrorCode.INTERNAL_ERROR,
           message:
             `[claim] Two remotes serve '${facade.name}': '${first.label}' and '${label}'. `
-            + 'Give only one of them an address in `fronds:`, or rename the handler in one of them.',
+            + 'Place only one of them in `processes:`, or rename the handler in one of them.',
           address: facade.name,
         });
       }

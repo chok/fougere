@@ -86,7 +86,7 @@ describe('fetchTopology', () => {
 
   /** The admin frond not being extended is an ANSWER — the panel explains it, it does not fail. */
   it('reads an app with no admin frond as an answer, not as a failure', async () => {
-    const refusal = new FougereError({ code: ErrorCode.NOT_FOUND, message: "Nothing serves 'admin', here or at any address in `fronds:`." });
+    const refusal = new FougereError({ code: ErrorCode.NOT_FOUND, message: "Nothing serves 'admin', here or at any address in `processes:`." });
     expect(await fetchTopology('/call', refusing(refusal) as never)).toBeUndefined();
   });
 
