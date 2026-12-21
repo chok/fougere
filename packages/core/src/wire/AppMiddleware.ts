@@ -13,7 +13,7 @@ export function runMiddlewares(
 ): Promise<unknown> {
   const from = (index: number): AppNext => () => {
     if (index < middlewares.length) {
-      return middlewares[index](ctx, from(index + 1));
+      return middlewares[index]!(ctx, from(index + 1));
     }
 
     return handler();

@@ -6,7 +6,7 @@ import { envKeyOf } from '../module/value/Env.js';
 import type { Plugged } from '../wire/Plugged.js';
 import type { StateShape } from '../wire/StateShape.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
-import { type SchemaView } from '@fougere/schema';
+import type { SchemaView } from '@fougere/schema';
 import type { Logger } from '../builtin/Logger.js';
 import { ownLoggers } from '../builtin/OwnLoggers.js';
 import { basesOf } from '../descriptor/bases.js';
@@ -26,7 +26,7 @@ import type { RelationCheck } from '../module/relation/RelationCheck.js';
 import { registerCollectors } from '../module/collector/install.js';
 import { exposePresenters, registerPresenters } from '../module/presenter/install.js';
 import { chainFields } from '../module/presenter/presented.js';
-import { Building, buildDefaultFacades, buildSurfaceFacades, noteRemoteFrond, sayUnhandledEntities, sayWhatSurfacesServe } from './facades.js';
+import { type Building, buildDefaultFacades, buildSurfaceFacades, noteRemoteFrond, sayUnhandledEntities, sayWhatSurfacesServe } from './facades.js';
 import { inheritedHostPorts, registerMiddlewares, registerProviders } from './providers.js';
 import { ownershipOf, registerFramesOf, registerReads, registerStorages } from './storages.js';
 

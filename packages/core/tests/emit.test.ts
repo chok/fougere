@@ -94,7 +94,7 @@ describe('a fact is validated where it lands', () => {
     // `PostPublished` picks `title: text({ min: 1 })` from Post, so an empty title is not
     // one. The scan fills no `input` from a parameter type, so this used to pass straight
     // through: a subscriber met no validator at all.
-    await expect(facade.reindex({ ...Invocation.empty, input: { id: 'x', title: '' } }))
+    await expect(facade.reindex!({ ...Invocation.empty, input: { id: 'x', title: '' } }))
       .rejects.toThrow(/title/);
     expect(heard()).toEqual([]);
   });
@@ -103,7 +103,7 @@ describe('a fact is validated where it lands', () => {
     await using app = await createApp({ fronds: emitted, createContainer });
     const facade = app.facadeFor('index')!;
 
-    await facade.reindex({ ...Invocation.empty, input: { id: 'ok', title: 'A fern', at: new Date().toISOString() } });
+    await facade.reindex!({ ...Invocation.empty, input: { id: 'ok', title: 'A fern', at: new Date().toISOString() } });
     expect(heard()).toEqual(['search:ok']);
   });
 });
@@ -223,7 +223,7 @@ describe('a fact on the identity card', () => {
     await using app = await createApp({ fronds: emitted, createContainer });
     const search = identityCardOf(app).fronds.find((frond) => frond.name === 'search')!;
 
-    expect(search.facades[0].ops).toMatchObject([{ name: 'reindex', listens: 'postPublished' }]);
+    expect(search.facades[0]!.ops).toMatchObject([{ name: 'reindex', listens: 'postPublished' }]);
   });
 
   it('publishes what a frond announces, next to what it serves', async () => {
@@ -234,7 +234,7 @@ describe('a fact on the identity card', () => {
     expect(blog.facades.map((facade) => facade.name)).toEqual(['post']);
     expect(blog.facts.map((fact) => fact.name)).toEqual(['postPublished']);
     // The shape, so `sync` can write the class the subscriber would otherwise copy.
-    expect(blog.facts[0].schema?.properties).toMatchObject({ title: expect.anything() });
+    expect(blog.facts[0]!.schema?.properties).toMatchObject({ title: expect.anything() });
 
     // A frond that only listens announces nothing — `Emit<T>` is what puts a name here,
     // never `Fact<T>`. What a process ACCEPTS is `app.listensTo()`, and it is not the card.

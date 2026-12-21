@@ -1,4 +1,4 @@
-import { type FougereConfig, type ScanResult } from '@fougere/core';
+import type { FougereConfig, ScanResult } from '@fougere/core';
 import { scanProject } from '@fougere/compiler';
 import { nested, resolveConventions } from '@fougere/core';
 import { frondAliases, setModuleLoader, loadConfig } from '@fougere/core/node';

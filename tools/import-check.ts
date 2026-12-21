@@ -38,11 +38,11 @@ for (const manifest of tracked('packages/**/package.json').filter((p) => p.split
 function entryOf(specifier: string): string | undefined {
   const segments = specifier.split('/');
   const name = specifier.startsWith('@') ? segments.slice(0, 2).join('/') : segments[0];
-  const directory = packages.get(name);
+  const directory = packages.get(name!);
   if (!directory) return undefined;
 
   const declared = JSON.parse(readFileSync(path.join(directory, 'package.json'), 'utf8'));
-  const subpath = specifier === name ? '.' : `.${specifier.slice(name.length)}`;
+  const subpath = specifier === name ? '.' : `.${specifier.slice(name!.length)}`;
   const exported = declared.exports?.[subpath];
   const file = typeof exported === 'string' ? exported : exported?.import ?? exported?.default ?? declared.main;
 
@@ -62,13 +62,13 @@ for (const file of tracked('*.ts', '*.tsx', '*.mjs', '*.js', '*.vue', '*.md', '*
   }
   for (const found of text.matchAll(NAMED)) {
     if (found[1]) continue;
-    const specifier = found[3];
+    const specifier = found[3]!;
     const names = wanted.get(specifier) ?? new Map<string, string>();
     wanted.set(specifier, names);
-    for (const raw of found[2].split(',')) {
+    for (const raw of found[2]!.split(',')) {
       const written = raw.trim();
       if (!written || /^type\s/.test(written)) continue;
-      const name = written.split(/\s+as\s+/)[0].trim();
+      const name = written.split(/\s+as\s+/)[0]!.trim();
       // The FIRST file that names it, because that is the one a refusal should send you to.
       if (!names.has(name)) names.set(name, file);
     }

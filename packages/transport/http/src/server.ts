@@ -3,10 +3,10 @@ import {
   answerAt, FougereError, ErrorCode, type Answering, type Door, type InvocationContext, type SignedCall, type Transport,
 } from '@fougere/core/contract';
 import { APP_ERROR, INVALID_REQUEST } from './jsonrpc/RpcErrorShape.js';
-import { type PageDoorOptions } from './PageDoorOptions.js';
-import { type RpcCall } from './jsonrpc/RpcCall.js';
-import { type RpcRequest } from './jsonrpc/RpcRequest.js';
-import { type RpcResponse } from './jsonrpc/RpcResponse.js';
+import type { PageDoorOptions } from './PageDoorOptions.js';
+import type { RpcCall } from './jsonrpc/RpcCall.js';
+import type { RpcRequest } from './jsonrpc/RpcRequest.js';
+import type { RpcResponse } from './jsonrpc/RpcResponse.js';
 
 /** What a receiver does with the caller's envelope. */
 export interface ReceiveOptions {

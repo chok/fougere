@@ -1,4 +1,4 @@
-import { type Source } from '@fougere/core';
+import type { Source } from '@fougere/core';
 
 /** One source: what realizes it, and the entities it holds — no `rows` on the default one. */
 export interface SourceEntities {

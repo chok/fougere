@@ -50,7 +50,7 @@ describe('the logger has a facade', () => {
     expect(seen).toHaveLength(1);
     // A scalar travels wrapped: `LogLine.args` states `json()`, and a `json()` is an object.
     expect(seen[0]).toMatchObject({ level: 'info', name: 'boot:app', message: 'scanned %s fronds', args: [{ value: 3 }] });
-    expect(seen[0].at).toBeGreaterThan(0);
+    expect(seen[0]!.at).toBeGreaterThan(0);
   });
 
   it('respects the level — a filtered line is never forwarded either', () => {
@@ -120,10 +120,10 @@ describe('a line carries the call it was written inside', () => {
       return next();
     });
 
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
     expect(spans).toHaveLength(1);
-    expect(sent[0].traceId).toBe(spans[0].traceId);
+    expect(sent[0]!.traceId).toBe(spans[0]!.traceId);
   });
 
   it('leaves a boot line with no trace rather than a forged one', () => {
@@ -138,6 +138,6 @@ describe('a line carries the call it was written inside', () => {
 
     new Logger('boot', { lineBuffer: carry }).info('booting');
 
-    expect(kept[0].traceId).toBeUndefined();
+    expect(kept[0]!.traceId).toBeUndefined();
   });
 });

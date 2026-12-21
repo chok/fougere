@@ -9,11 +9,11 @@ import {
   type ColumnDefinitionBuilder,
 } from 'kysely';
 import type { SourceView } from '@fougere/core';
-import { type ColumnDef } from '../table/ColumnDef.js';
+import type { ColumnDef } from '../table/ColumnDef.js';
 import { isKeyed, toTableName, toTables, type TableDef } from '../table/TableDef.js';
 import { deferredColumnsByTable, orderTables } from '../order/TableOrder.js';
 import { columnTypeFor, resolveDialect } from '../dialect/Dialect.js';
-import { type DialectName } from '../dialect/DialectName.js';
+import type { DialectName } from '../dialect/DialectName.js';
 import { checkFor } from '../check.js';
 import type { GenerateOptions } from './GenerateOptions.js';
 

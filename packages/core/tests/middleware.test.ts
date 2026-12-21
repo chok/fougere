@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { runMiddlewares, type AppMiddleware } from '../src/wire/AppMiddleware.js';
-import { type OperationContext } from '../src/wire/OperationContext.js';
+import type { OperationContext } from '../src/wire/OperationContext.js';
 import { ErrorCode } from '../src/wire/ErrorCode.js';
 import { FougereError } from '../src/wire/FougereError.js';
 

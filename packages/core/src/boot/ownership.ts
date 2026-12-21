@@ -1,6 +1,6 @@
 import { lowerFirst, upperFirst } from '@fougere/schema';
 import { nameOf, type FrondDescriptor } from '../descriptor/FrondDescriptor.js';
-import { type ProviderEntry } from '../descriptor/ProviderEntry.js';
+import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { Subject } from '../descriptor/Subject.js';
 import { entitiesKeptBy, entityOfRepositoryKey } from '../prefab/Repository.js';
 import { entityOfStorageKey, membersOfTogetherKey } from '../storage/Storage.js';

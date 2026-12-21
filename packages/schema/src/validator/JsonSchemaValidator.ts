@@ -35,7 +35,7 @@ export class JsonSchemaValidator {
 
     const reasons = named(refused);
 
-    return at(path, reasons.length ? deepestOf(reasons) : refused[0]);
+    return at(path, reasons.length ? deepestOf(reasons) : refused[0]!);
   }
 
   /** Every refusal, one per key. */
@@ -49,7 +49,7 @@ export class JsonSchemaValidator {
 
     const faults = [...byKey(named(refused)).values()];
 
-    return faults.length ? faults.map((units) => at(path, deepestOf(units))) : [at(path, refused[0])];
+    return faults.length ? faults.map((units) => at(path, deepestOf(units))) : [at(path, refused[0]!)];
   }
 }
 

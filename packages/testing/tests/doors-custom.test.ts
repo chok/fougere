@@ -47,7 +47,7 @@ async function viaGraphql(id: string): Promise<unknown> {
   const built = mutationFor(schemaOf(app as never) as never, Article, 'publish', { id });
   if (!built) throw new Error('GraphQL serves no article.publish');
   const answered = await executeOn(app as never, { query: built.query, state: {} });
-  if (answered.errors?.length) throw new Error(answered.errors[0].message);
+  if (answered.errors?.length) throw new Error(answered.errors[0]!.message);
 
   return at(answered.data, built.at);
 }

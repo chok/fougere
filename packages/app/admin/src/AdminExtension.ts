@@ -1,5 +1,5 @@
 import type { FormField, TableColumn } from '@fougere/app/client';
-import { type AdminOperation } from './AdminOperation.js';
+import type { AdminOperation } from './AdminOperation.js';
 import { capabilitiesOf, type AdminResource } from './AdminResource.js';
 import { mergeAdminFacets, type AdminFacets } from './AdminFacets.js';
 import type { AdminFieldExtension } from './AdminFieldExtension.js';

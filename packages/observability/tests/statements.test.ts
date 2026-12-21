@@ -61,28 +61,28 @@ describe('a statement belongs to the step it ran under', () => {
   it('is a child of the operation, in the same trace', async () => {
     collect();
     running = [5];
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
     const [op] = operations();
     const [ran] = statements();
-    expect(ran.parentId).toBe(op.spanId);
-    expect(ran.traceId).toBe(op.traceId);
-    expect(ran.frond).toBe(op.frond);
+    expect(ran!.parentId).toBe(op!.spanId);
+    expect(ran!.traceId).toBe(op!.traceId);
+    expect(ran!.frond).toBe(op!.frond);
     // The label a viewer draws: the table it touched, and what it did to it.
-    expect(`${ran.address}.${ran.operation}`).toBe('product.select');
+    expect(`${ran!.address}.${ran!.operation}`).toBe('product.select');
   });
 
   it('never begins before the operation that issued it', async () => {
     collect();
     running = [5];
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
     const [op] = operations();
     const [ran] = statements();
     // Two clocks: the op takes `Date.now()` at its start, a statement subtracts microseconds
     // from a `Date.now()` taken at its end. A millisecond of rounding drew six queries to the
     // LEFT of their parent in a real viewer.
-    expect(ran.startedAt).toBeGreaterThanOrEqual(op.startedAt);
+    expect(ran!.startedAt).toBeGreaterThanOrEqual(op!.startedAt);
   });
 
   it('opens nothing when no operation is in flight', () => {
@@ -99,36 +99,36 @@ describe('what a statement took is taken out of the step that waited for it', ()
   it('deducts the time and counts the statements', async () => {
     collect();
     running = [5, 5];
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
     const [op] = operations();
-    expect(op.statements).toBe(2);
+    expect(op!.statements).toBe(2);
     // The op really waited — and NOT `>= SLOW`, which is a guarantee no platform gives: the
     // timer is armed on one clock and the span measured on `performance.now()`, so a sleep of
     // 30 ms is reported as 29.94 often enough to fail a run. CI, 2026-09-13.
-    expect(op.ms).toBeGreaterThan(SLOW * 0.9);
+    expect(op!.ms).toBeGreaterThan(SLOW * 0.9);
     // The subject: what the two statements took comes OUT of the step that waited for them.
-    expect(op.ms - op.selfMs).toBeCloseTo(10, 5);
+    expect(op!.ms - op!.selfMs).toBeCloseTo(10, 5);
   });
 
   it('reports no self time rather than a negative one', async () => {
     collect();
     // Four queries behind one `Promise.all` add up to more than the op that holds them.
     running = [SLOW, SLOW, SLOW, SLOW];
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
     const [op] = operations();
-    expect(op.selfMs).toBe(0);
+    expect(op!.selfMs).toBe(0);
   });
 
   it('leaves a statement its whole time — it delegates to nothing observed', async () => {
     collect();
     running = [5];
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
     const [ran] = statements();
-    expect(ran.selfMs).toBe(ran.ms);
-    expect(ran.statements).toBe(0);
+    expect(ran!.selfMs).toBe(ran!.ms);
+    expect(ran!.statements).toBe(0);
   });
 });
 
@@ -156,9 +156,9 @@ describe('a statement is charged upward without a span of its own', () => {
     await call([5, 5, 5]);
 
     expect(kept).toHaveLength(1);
-    expect(kept[0].kind).toBe('operation');
-    expect(kept[0].statements).toBe(3);
-    expect(kept[0].ms - kept[0].selfMs).toBeCloseTo(15, 5);
+    expect(kept[0]!.kind).toBe('operation');
+    expect(kept[0]!.statements).toBe(3);
+    expect(kept[0]!.ms - kept[0]!.selfMs).toBeCloseTo(15, 5);
   });
 });
 
@@ -168,13 +168,13 @@ describe('the one reader that has to choose', () => {
     const measured = metrics(app);
     takers.push(measured.sink);
     running = [5, 5, 5];
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
     const { series } = measured.snapshot();
     // `product.select` is not an operation this process answers: published as one, it would
     // appear in the topology, in the saturation figure and in every rate built on them.
     expect(series.map((row) => `${row.address}.${row.operation}`)).toEqual(['product.list']);
-    expect(series[0].count).toBe(1);
-    expect(series[0].statements).toBe(3);
+    expect(series[0]!.count).toBe(1);
+    expect(series[0]!.statements).toBe(3);
   });
 });

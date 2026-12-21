@@ -2,7 +2,7 @@ import { Lifecycle, Role, UUID_GENERATORS, applyCreate, applyUpdate, type Field,
 import { sql, type Kysely } from 'kysely';
 import { isKeyed, toTable, toTableName, type TableDef } from '../table/TableDef.js';
 import { columnTypeFor, resolveDialect, type Dialect } from '../dialect/Dialect.js';
-import { type DialectName } from '../dialect/DialectName.js';
+import type { DialectName } from '../dialect/DialectName.js';
 import { comparisonOf, comparisonsIn, ErrorCode, FougereError, isChange, pagesByKey, Turns, type Change, type Comparison } from '@fougere/core/contract';
 import { codecsOf, type ValueCodec } from '../values.js';
 import type { QueriedTable } from '@fougere/core';
@@ -195,7 +195,7 @@ export class SqlStorage {
 
       return this.pk.names.reduce((q, name) => q.where(this.column(name), '=', this.sought(name, composite[name])), query);
     }
-    const name = this.pk.names[0];
+    const name = this.pk.names[0]!;
 
     return query.where(this.column(name), '=', this.sought(name, id));
   }
@@ -269,8 +269,8 @@ export class SqlStorage {
       query = this.whereAll(query as any, options.where) as any;
     }
 
-    if (options?.after) query = query.where(this.column(this.pk.names[0]), '>', options.after);
-    if (pagesByKey(options)) query = query.orderBy(this.column(this.pk.names[0]), 'asc');
+    if (options?.after) query = query.where(this.column(this.pk.names[0]!), '>', options.after);
+    if (pagesByKey(options)) query = query.orderBy(this.column(this.pk.names[0]!), 'asc');
     if (options?.orderBy) {
       query = query.orderBy(this.column(options.orderBy), options.order === 'desc' ? 'desc' : 'asc');
     }
@@ -296,7 +296,7 @@ export class SqlStorage {
     const result = data as ListResult<Record<string, unknown>>;
     result.hasMore = hasMore;
 
-    if (pagesByKey(options) && data.length > 0) result.endCursor = String(data[data.length - 1]![this.pk.names[0]] ?? '');
+    if (pagesByKey(options) && data.length > 0) result.endCursor = String(data[data.length - 1]![this.pk.names[0]!] ?? '');
 
     return result;
   }
@@ -542,7 +542,7 @@ export class SqlStorage {
   private async reread(data: Record<string, unknown>): Promise<Record<string, unknown> | undefined> {
     const id = this.pk.isComposite
       ? Object.fromEntries(this.pk.names.map((name) => [name, data[name]]))
-      : (data[this.pk.names[0]] as string | undefined);
+      : (data[this.pk.names[0]!] as string | undefined);
 
     return id === undefined ? undefined : this.findById(id);
   }

@@ -49,6 +49,6 @@ describe('translatePlugins', () => {
       },
     });
     expect(plugins).toHaveLength(1);
-    expect(plugins[0].id).toBe('generic-oauth');
+    expect(plugins[0]!.id).toBe('generic-oauth');
   });
 });

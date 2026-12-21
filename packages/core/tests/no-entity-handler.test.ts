@@ -29,7 +29,7 @@ describe('a handler with no entity', () => {
 
     // Not `{}`: an absent field set means nothing to encode, not everything to drop.
     expect(Object.keys(facade)).toEqual(['check']);
-    expect(await facade.check()).toEqual({ status: 'up' });
+    expect(await facade.check!()).toEqual({ status: 'up' });
   });
 
   it('is served under a NAMED surface too, not only the default one', async () => {
@@ -41,13 +41,13 @@ describe('a handler with no entity', () => {
     const facade = app.facadeFor('health', 'public');
 
     expect(facade).toBeDefined();
-    expect(await facade!.check(Invocation.empty)).toEqual({ status: 'up', audience: 'public' });
+    expect(await facade!.check!(Invocation.empty)).toEqual({ status: 'up', audience: 'public' });
   });
 
   it('keeps the two audiences apart — a surface is closed, it does not shadow', async () => {
     await using app = await createApp({ fronds, createContainer });
 
-    expect(await app.facadeFor('health')!.check(Invocation.empty)).toEqual({ status: 'up' });
+    expect(await app.facadeFor('health')!.check!(Invocation.empty)).toEqual({ status: 'up' });
   });
 
   it('appears in the identity card, so a consumer can discover it', async () => {
@@ -56,17 +56,17 @@ describe('a handler with no entity', () => {
     // The card walked `frond.entities`, so this facade was built, served, and invisible:
     // `sync` could not generate it and a remote consumer had no way to know it existed.
     const card = identityCardOf(app);
-    const health = card.fronds[0].facades.find((d) => d.name === 'health');
+    const health = card.fronds[0]!.facades.find((d) => d.name === 'health');
 
     expect(health?.ops.map((op) => op.name)).toEqual(['check']);
     // No shape, and that is the fact rather than an empty one: nothing is stored.
-    expect(card.fronds[0].entities).toEqual([]);
+    expect(card.fronds[0]!.entities).toEqual([]);
   });
 
   it('carries its named surface into the card too', async () => {
     await using app = await createApp({ fronds, createContainer });
 
     const publicCard = identityCardOf(app, 'public');
-    expect(publicCard.fronds[0].facades.map((d) => d.name)).toEqual(['health']);
+    expect(publicCard.fronds[0]!.facades.map((d) => d.name)).toEqual(['health']);
   });
 });

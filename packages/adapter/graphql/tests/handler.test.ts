@@ -428,7 +428,7 @@ describe('registerAll', () => {
 
     const queryFields = schema.getQueryType()!.getFields();
     expect(queryFields['listFeatured']).toBeDefined();
-    expect(queryFields['listFeatured'].args).toHaveLength(0);
+    expect(queryFields['listFeatured']!.args).toHaveLength(0);
   });
 
   it('surface config filters entities for this surface', () => {
@@ -720,7 +720,7 @@ describe('an entity a client can supply nothing for', () => {
     const schema = builder.toSchema();
 
     expect(schema.getTypeMap()['CreateTestStampInput']).toBeUndefined();
-    const createStamp = schema.getMutationType()!.getFields()['createStamp'];
+    const createStamp = schema.getMutationType()!.getFields()['createStamp']!;
     expect(createStamp).toBeDefined();
     expect(createStamp.args.map((a) => a.name)).toEqual([]);
   });

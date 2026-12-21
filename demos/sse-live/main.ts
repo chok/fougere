@@ -84,7 +84,7 @@ async function main() {
   const stop = await Promise.all(
     ['alice', 'bob'].map((name) =>
       watch(live.port, name, async () => {
-        nudges[name] += 1;
+        nudges[name]! += 1;
         screen[name] = await seenBy(app, name);
       }),
     ),

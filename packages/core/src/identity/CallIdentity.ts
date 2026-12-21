@@ -38,9 +38,8 @@ async function signJws(header: object, payload: object, signer: Signer): Promise
 }
 
 async function verifyJws(token: string, verifier: Verifier, what: string): Promise<Record<string, unknown>> {
-  const parts = token.split('.');
-  if (parts.length !== 3) throw new Error(`Malformed ${what}`);
-  const [encodedHeader, encodedPayload, encodedSignature] = parts;
+  const [encodedHeader, encodedPayload, encodedSignature, ...rest] = token.split('.');
+  if (!encodedHeader || !encodedPayload || !encodedSignature || rest.length > 0) throw new Error(`Malformed ${what}`);
   if (!await verifier.verify(bytesOf(`${encodedHeader}.${encodedPayload}`), unb64url(encodedSignature))) {
     throw new Error(`Bad ${what} signature`);
   }
@@ -65,8 +64,10 @@ export async function signEnvelope(identity: FrondIdentity, call: SignedCall): P
 }
 
 async function sealWith(signer: Signer, grant: string, call: SignedCall): Promise<string> {
+  const claims = grant.split('.')[1];
+  if (!claims) throw new Error('Malformed grant: FOUGERE_GRANT is not what `fougere grant` printed. Print it again and set it whole.');
   const now = Date.now();
-  const { sub } = JSON.parse(textOf(unb64url(grant.split('.')[1]))) as { sub: string };
+  const { sub } = JSON.parse(textOf(unb64url(claims))) as { sub: string };
 
   return signJws(
     { alg: 'EdDSA', typ: 'fougere-call', grant },

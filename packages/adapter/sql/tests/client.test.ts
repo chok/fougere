@@ -35,7 +35,7 @@ describe('storage.client', () => {
     const client = storage.client();
     const rows = await client.selectFrom('products').selectAll().execute();
     expect(rows).toHaveLength(1);
-    expect(rows[0].name).toBe('Clavier');
+    expect(rows[0]!.name).toBe('Clavier');
   });
 
   it('échappe au juge du domaine, pas à celui du stockage', async () => {

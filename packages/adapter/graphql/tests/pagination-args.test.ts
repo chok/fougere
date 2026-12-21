@@ -31,7 +31,7 @@ describe('a list op that declares ListOptions', () => {
 
   it('takes the fields of its rows, and how it is paged and sorted in one input', () => {
     const schema = schemaFor(() => []);
-    const names = schema.getQueryType()!.getFields().posts.args.map((argument) => argument.name);
+    const names = schema.getQueryType()!.getFields().posts!.args.map((argument) => argument.name);
     const paged = schema.getType('Pagination') as unknown as { getFields(): object };
     expect(names.sort()).toEqual(['id', 'pagination', 'title']);
     expect(Object.keys(paged.getFields()).sort()).toEqual(['after', 'count', 'limit', 'offset', 'order', 'orderBy', 'page']);

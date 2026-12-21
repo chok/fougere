@@ -1,7 +1,7 @@
 import { isFacadeKey } from '../wire/Facade.js';
 import { answeringAtDoor, doorStepOf } from './doors.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
-import { type ProviderEntry } from '../descriptor/ProviderEntry.js';
+import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import { basesOf } from '../descriptor/bases.js';
 import type { Diagnostic } from '../diagnostic.js';
 

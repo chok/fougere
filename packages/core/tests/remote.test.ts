@@ -97,8 +97,8 @@ describe('remote façade (repli)', () => {
     // Code holds the facade: the rows as the handler answered them, on either side.
     const facade = consumer.resolve<Record<string, () => Promise<unknown>>>('Facade<ProductHandler>');
     const local = host.resolve<Record<string, () => Promise<unknown>>>('Facade<ProductHandler>');
-    expect(await facade.list()).toEqual(JSON.parse(JSON.stringify(await local.list())));
-    expect(await facade.list()).toEqual(products);
+    expect(await facade.list!()).toEqual(JSON.parse(JSON.stringify(await local.list!())));
+    expect(await facade.list!()).toEqual(products);
 
     // A door sends a call: the presenter's fields, computed where the frond is hosted and
     // carried across untouched.
@@ -143,10 +143,10 @@ describe('remote façade (repli)', () => {
     const consumer = await bootConsumer(host);
 
     const facade = consumer.resolve<Record<string, (id: string) => Promise<unknown>>>('Facade<ProductHandler>');
-    expect(await facade.findById('2')).toEqual({ id: '2', name: 'Moss', price: 320 });
+    expect(await facade.findById!('2')).toEqual({ id: '2', name: 'Moss', price: 320 });
 
     // A miss is null on every transport — undefined has no wire form.
-    expect(await facade.findById('nope')).toBeNull();
+    expect(await facade.findById!('nope')).toBeNull();
 
     await consumer.dispose();
     await host.dispose();
@@ -157,7 +157,7 @@ describe('remote façade (repli)', () => {
     const consumer = await bootConsumer(host);
 
     const facade = consumer.resolve<Record<string, (...args: unknown[]) => Promise<unknown>>>('Facade<ProductHandler>');
-    const failure = facade.explode();
+    const failure = facade.explode!();
     await expect(failure).rejects.toBeInstanceOf(FougereError);
     await expect(failure).rejects.toMatchObject({
       code: ErrorCode.NOT_FOUND,
@@ -174,7 +174,7 @@ describe('remote façade (repli)', () => {
     const consumer = await bootConsumer(host);
 
     const facade = consumer.resolve<Record<string, (...args: unknown[]) => Promise<unknown>>>('Facade<UnicornHandler>');
-    await expect(facade.list()).rejects.toMatchObject({
+    await expect(facade.list!()).rejects.toMatchObject({
       code: ErrorCode.NOT_FOUND,
       address: 'unicorn',
     });
@@ -189,7 +189,7 @@ describe('remote façade (repli)', () => {
     const consumer = await bootConsumer(host, dead);
 
     const facade = consumer.resolve<Record<string, (...args: unknown[]) => Promise<unknown>>>('Facade<ProductHandler>');
-    const failure = facade.list();
+    const failure = facade.list!();
     await expect(failure).rejects.toBeInstanceOf(FougereError);
     await expect(failure).rejects.toMatchObject({ code: ErrorCode.SERVICE_UNAVAILABLE });
     await expect(failure).rejects.toThrow(/catalog/);
@@ -205,9 +205,9 @@ describe('remote façade (repli)', () => {
     const consumer = await bootConsumer(host, spy);
 
     const facade = consumer.resolve<Record<string, (...args: unknown[]) => Promise<unknown>>>('Facade<ProductHandler>');
-    await facade.list();
-    await facade.list();
-    await facade.findById('1');
+    await facade.list!();
+    await facade.list!();
+    await facade.findById!('1');
 
     const discoverCalls = spy.mock.calls.filter(([call]) => call.address === 'rpc' && call.op === 'discover');
     expect(discoverCalls).toHaveLength(1);
@@ -270,7 +270,7 @@ describe('remote façade (repli)', () => {
 
     const strayField = Item.validate({ name: 'Fern', quantity: 5, color: 'green' });
     expect(strayField.success).toBe(false);
-    if (!strayField.success) expect(strayField.errors[0].message).toMatch(/Unknown field/);
+    if (!strayField.success) expect(strayField.errors[0]!.message).toMatch(/Unknown field/);
 
     // id is auto-generated ({generate}) — a create payload need not supply it.
     const valid = Item.validate({ name: 'Fern', quantity: 5 });
@@ -313,7 +313,7 @@ describe('remote façade (repli)', () => {
     expect(consumer.container.has('Facade<ProductHandler>')).toBe(false);
 
     const facade = consumer.resolve<Record<string, (...args: unknown[]) => Promise<unknown>>>('Facade<ProductHandler>');
-    expect(await facade.list()).toMatchObject([{ id: '1' }, { id: '2' }]);
+    expect(await facade.list!()).toMatchObject([{ id: '1' }, { id: '2' }]);
 
     await consumer.dispose();
     await host.dispose();
@@ -350,7 +350,7 @@ describe('two remotes serving one entity', () => {
     const facade = consumer.resolve<Record<string, () => Promise<unknown>>>('Facade<ProductHandler>');
     // Routing is lazy, so the refusal lands on the first call that misses — the same
     // place every other routing answer lands.
-    await expect(facade.list()).rejects.toThrow(/Two remotes serve 'product': 'east' and 'west'/);
+    await expect(facade.list!()).rejects.toThrow(/Two remotes serve 'product': 'east' and 'west'/);
   });
 
   it('reads two fronds placed at one address as the one process they are', async () => {
@@ -369,7 +369,7 @@ describe('two remotes serving one entity', () => {
     });
 
     const facade = consumer.resolve<Record<string, () => Promise<unknown>>>('Facade<ProductHandler>');
-    await expect(facade.list()).resolves.toEqual([]);
+    await expect(facade.list!()).resolves.toEqual([]);
   });
 
   it('says the same thing whichever remote answers first', async () => {
@@ -390,7 +390,7 @@ describe('two remotes serving one entity', () => {
     });
 
     const facade = consumer.resolve<Record<string, () => Promise<unknown>>>('Facade<ProductHandler>');
-    await expect(facade.list()).rejects.toThrow(/'east' and 'west'/);
+    await expect(facade.list!()).rejects.toThrow(/'east' and 'west'/);
   });
 
   it('leaves a name only one of them serves alone', async () => {
@@ -402,6 +402,6 @@ describe('two remotes serving one entity', () => {
     });
 
     const facade = consumer.resolve<Record<string, () => Promise<unknown>>>('Facade<CrateHandler>');
-    await expect(facade.list()).resolves.toEqual([]);
+    await expect(facade.list!()).resolves.toEqual([]);
   });
 });

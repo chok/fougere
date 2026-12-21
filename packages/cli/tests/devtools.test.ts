@@ -66,7 +66,7 @@ describe('devtools', () => {
     try {
       const view = await devtools().execute({ url: `http://127.0.0.1:${port}` });
 
-      expect(view.sources[0].refusal).toContain('not a Fougere receiver');
+      expect(view.sources[0]!.refusal).toContain('not a Fougere receiver');
     } finally {
       await new Promise<void>((closed) => stranger.close(() => closed()));
     }

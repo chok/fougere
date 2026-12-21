@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { identityFromEnv, signEnvelope, verifyEnvelope } from '../src/identity/CallIdentity.js';
-import { type FrondIdentity } from '../src/identity/FrondIdentity.js';
+import type { FrondIdentity } from '../src/identity/FrondIdentity.js';
 // Making keys is a deployment gesture and lives on the Node entry — the test issues real
 // ones rather than fixtures, because a fixture key proves nothing about the parsing.
 import { generateKeyPair, issueGrant } from '../src/identity/identity-keys.js';
@@ -39,7 +39,7 @@ describe('caller identity', () => {
     // Same system, real key, wrong name: the grant is the authority, the envelope repeats.
     const reader = issue(root, 'reader');
     const forged = await signEnvelope(reader, { ...CALL, state: { user: { role: 'admin' } } });
-    const header = JSON.parse(Buffer.from(forged.split('.')[0], 'base64url').toString());
+    const header = JSON.parse(Buffer.from(forged.split('.')[0]!, 'base64url').toString());
     const payload = { iss: 'billing', state: {}, bound: {}, iat: Date.now(), exp: Date.now() + 60_000 };
     const tampered = [
       Buffer.from(JSON.stringify(header)).toString('base64url'),
@@ -56,6 +56,13 @@ describe('caller identity', () => {
     const impostor = issue(outsider, 'blog');
 
     await expect(verifyEnvelope(await signEnvelope(impostor, CALL), root.publicKey, CALL)).rejects.toThrow(/grant signature/);
+  });
+
+  it('names FOUGERE_GRANT when the grant it signs with is not one', async () => {
+    const { privateKey } = generateKeyPair();
+
+    await expect(signEnvelope({ privateKey, grant: 'pasted-by-half' }, CALL))
+      .rejects.toThrow('Malformed grant: FOUGERE_GRANT');
   });
 
   it('refuses a tampered state', async () => {

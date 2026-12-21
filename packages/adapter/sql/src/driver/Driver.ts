@@ -69,7 +69,7 @@ function quoted(names: string[]): string {
 }
 
 export function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message.split('\n')[0] : String(error);
+  return error instanceof Error ? error.message.split('\n')[0]! : String(error);
 }
 
 /** The dialect `url` names, over the driver the app installed beside it. */

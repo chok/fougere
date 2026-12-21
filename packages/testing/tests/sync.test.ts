@@ -41,21 +41,21 @@ describe('what a consumer synced', () => {
   it('is rebuilt from the classes, since the card itself was not kept', async () => {
     const [blog] = await syncedRemotes(consumer);
 
-    const held = await heldShapes(blog);
+    const held = await heldShapes(blog!);
 
     expect([...held.keys()]).toEqual(['Post']);
   });
 
   it('still matches a producer that has not moved', async () => {
     const [blog] = await syncedRemotes(consumer);
-    const drift = syncDriftOf(await heldShapes(blog), await cardOf('fixtures-drift-old'), 'blog');
+    const drift = syncDriftOf(await heldShapes(blog!), await cardOf('fixtures-drift-old'), 'blog');
 
     expect(inSync(drift), JSON.stringify(drift)).toBe(true);
   });
 
   it('no longer matches one that has', async () => {
     const [blog] = await syncedRemotes(consumer);
-    const drift = syncDriftOf(await heldShapes(blog), await cardOf('fixtures-drift-new'), 'blog');
+    const drift = syncDriftOf(await heldShapes(blog!), await cardOf('fixtures-drift-new'), 'blog');
 
     expect(inSync(drift)).toBe(false);
     expect(drift.moved.flatMap((one) => one.changes.map((change) => change.kind))).toContain('reshaped');

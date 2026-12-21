@@ -1,6 +1,6 @@
 /** What a handler file declares besides its handler. */
-import { type Conventions } from '@fougere/core';
-import { type HandlerEntry } from '@fougere/core/descriptor';
+import type { Conventions } from '@fougere/core';
+import type { HandlerEntry } from '@fougere/core/descriptor';
 import type ts from '@typescript/typescript6';
 import { loadTS } from './scan/TypeProgram.js';
 import { readFile } from 'node:fs/promises';

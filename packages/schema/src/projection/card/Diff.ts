@@ -128,7 +128,7 @@ function candidates(
   const found: RenameCandidate[] = [];
   for (const gone of removed) {
     for (const appeared of added) {
-      if (dequal(shapeOf(before[gone]), shapeOf(after[appeared])))
+      if (dequal(shapeOf(before[gone]!), shapeOf(after[appeared]!)))
         found.push({ removed: gone, added: appeared });
     }
   }

@@ -5,7 +5,7 @@ import { argumentText, type LogRecord } from '@fougere/core';
 import type { CapturedLog } from './CapturedLog.js';
 import type { LogsOptions } from './LogsOptions.js';
 
-const SEVERITY: Record<string, { number: number; text: string }> = {
+const SEVERITY: Record<LogRecord['level'], { number: number; text: string }> = {
   debug: { number: 5, text: 'DEBUG' },
   info: { number: 9, text: 'INFO' },
   warn: { number: 13, text: 'WARN' },

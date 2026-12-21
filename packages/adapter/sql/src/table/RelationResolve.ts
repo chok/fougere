@@ -1,4 +1,4 @@
-import { type SchemaView } from '@fougere/schema';
+import type { SchemaView } from '@fougere/schema';
 import type { HostedNames } from './HostedNames.js';
 
 /** How a `ref()` field's target table+column is resolved — see {@link referenceFor}. */

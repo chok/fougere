@@ -4,11 +4,11 @@ import { Box, Card, CardContent, Chip, Skeleton, Typography, type Theme } from '
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { Title, useTranslate } from 'react-admin';
 import { CALL_ENDPOINT, fetcher as browserFetcher, type Fetcher } from '@fougere/app/client';
-import { type Edge } from '@fougere/core';
+import type { Edge } from '@fougere/core';
 import type { AdminTopology } from './frond/AdminTopology.js';
 import { ErrorCode } from '@fougere/core/contract';
 import { fetchTopology, figureOf, isOpaque, layoutOf, nodesOf } from './Drawing.js';
-import { type TopologyNode } from './TopologyNode.js';
+import type { TopologyNode } from './TopologyNode.js';
 
 type State =
   | { status: 'loading' }

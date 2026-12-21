@@ -196,7 +196,7 @@ export class Composer {
   private type(char: string): void {
     if (this.asking) return this.answer(char);
     if (this.editing !== undefined) return this.edit(char);
-    if (char === '\r' && this.step !== 'apps') return this.hold(() => this.go(STEPS[STEPS.indexOf(this.step) + 1]));
+    if (char === '\r' && this.step !== 'apps') return this.hold(() => this.go(STEPS[STEPS.indexOf(this.step) + 1]!));
     if (char === 'r') this.editing = this.current()?.name;
     if (char === '+') this.another();
   }

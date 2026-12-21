@@ -19,10 +19,10 @@ import {
   type SchemaView,
   text,
 } from '../src/index.js';
-import { type RoleRules } from '../src/axis/role/Role.js';
-import { type RelationDescriptor, type RoleDescriptor } from '../src/projection/card/RoleDescriptor.js';
-import { type Entity } from '../src/entity/Entity.js';
-import { type Relation } from '../src/axis/role/Relation.js';
+import type { RoleRules } from '../src/axis/role/Role.js';
+import type { RelationDescriptor, RoleDescriptor } from '../src/projection/card/RoleDescriptor.js';
+import type { Entity } from '../src/entity/Entity.js';
+import type { Relation } from '../src/axis/role/Relation.js';
 
 class Author extends entity({ id: primary() }) {}
 class Tag extends entity({ id: primary() }) {}
@@ -57,7 +57,7 @@ group('Card.fromSchema — schema to JSON Schema card', () => {
   });
 
   it('folds nullable into a [T, null] type union', () => {
-    expect(card.properties.rating.type).toEqual(['number', 'null']);
+    expect(card.properties.rating!.type).toEqual(['number', 'null']);
   });
 
   it('emits a date as string + format, with no boundary (it is the derived default)', () => {
@@ -104,7 +104,7 @@ group('a shape the card wrote whole is read back whole', () => {
     const wire = JSON.parse(JSON.stringify(Card.fromSchema(Boxed, 'boxed').descriptor));
     const Remote = Card.fromDescriptor(wire).toSchema();
 
-    expect(Remote.getFields().at.shape).toEqual(Boxed.getFields().at.shape);
+    expect(Remote.getFields().at!.shape).toEqual(Boxed.getFields().at.shape);
     expect(Boxed.validate({ id: 'b1', at: { label: 'x', extra: 1 } }).success).toBe(false);
     expect(Remote.validate({ id: 'b1', at: { label: 'x', extra: 1 } }).success).toBe(false);
   });
@@ -136,7 +136,7 @@ group('Card.toSchema — card to working schema', () => {
   });
 
   it('keeps the relation kind and a name-bearing stand-in target', () => {
-    const author = Remote.getFields().author;
+    const author = Remote.getFields().author!;
     expect(author.role?.relation?.kind).toBe('one');
     expect((author.role!.relation!.to() as { name: string }).name).toBe('author');
   });
@@ -147,7 +147,7 @@ group('Card.toSchema — card to working schema', () => {
       class Comment extends entity({ id: primary(), authorId: ref(Author, { onDelete: action }) }) {}
       const travelled = JSON.parse(JSON.stringify(Card.fromSchema(Comment, 'comment').descriptor));
       expect(travelled.properties.authorId['x-fougere'].role.relation.onDelete).toBe(action);
-      expect(Role.of(Card.fromDescriptor(travelled).toSchema().getFields().authorId).onDelete).toBe(action);
+      expect(Role.of(Card.fromDescriptor(travelled).toSchema().getFields().authorId!).onDelete).toBe(action);
     }
 
     const stated = JSON.parse(JSON.stringify(Card.fromSchema(Post, 'post').descriptor));
@@ -179,7 +179,7 @@ group('Card.toSchema — card to working schema', () => {
     // `type: 'array'` for it, and now the field it rebuilds says the same thing it did.
     expect(Card.fromDescriptor(
       JSON.parse(JSON.stringify(Card.fromSchema(Post, 'post').descriptor)),
-    ).toSchema().getFields().tags.shape).toEqual({ type: 'array' });
+    ).toSchema().getFields().tags!.shape).toEqual({ type: 'array' });
   });
 
   it('an embedded value object (json(Entity)) travels and still validates after reconstruction', () => {
@@ -203,7 +203,7 @@ group('Bundle — self-contained $defs map', () => {
   it('packs every entity under $defs, keyed by name', () => {
     expect(Object.keys(bundle.$defs).sort()).toEqual(['author', 'post', 'tag']);
     expect(bundle['x-fougere-version']).toBe(1);
-    expect(bundle.$defs.post.properties.author['x-fougere']?.role?.relation?.to).toBe('author');
+    expect(bundle.$defs.post!.properties.author!['x-fougere']?.role?.relation?.to).toBe('author');
   });
 
   it('survives a JSON round-trip — pure data, no function leaked', () => {
@@ -214,7 +214,7 @@ group('Bundle — self-contained $defs map', () => {
     const wire = JSON.parse(JSON.stringify(bundle));
     const schemas = Bundle.fromDescriptor(wire).toSchemas();
 
-    const authorTarget = schemas.post.getFields().author.role!.relation!.to();
+    const authorTarget = schemas.post!.getFields().author!.role!.relation!.to();
     // Not a {name} stand-in: the actual reconstructed Author, with its fields.
     expect(authorTarget).toBe(schemas.author);
     // `relation.to()` answers an `Entity` — a bare construct signature,
@@ -225,7 +225,7 @@ group('Bundle — self-contained $defs map', () => {
 
   it('a many relation resolves its element target too', () => {
     const schemas = Bundle.fromDescriptor(JSON.parse(JSON.stringify(bundle))).toSchemas();
-    expect(schemas.post.getFields().tags.role!.relation!.to()).toBe(schemas.tag);
+    expect(schemas.post!.getFields().tags!.role!.relation!.to()).toBe(schemas.tag);
   });
 
   it('round-trips through schemas and back to a bundle', () => {
@@ -240,7 +240,7 @@ group('Bundle — self-contained $defs map', () => {
     const set = Bundle.fromDescriptor(
       JSON.parse(JSON.stringify(Bundle.fromSchemas({ node: Node }).descriptor)),
     ).toSchemas();
-    expect(set.node.getFields().parent.role!.relation!.to()).toBe(set.node);
+    expect(set.node!.getFields().parent!.role!.relation!.to()).toBe(set.node);
   });
 
   it('keeps a name stand-in for a target absent from the set', () => {
@@ -248,7 +248,7 @@ group('Bundle — self-contained $defs map', () => {
       JSON.parse(JSON.stringify(Bundle.fromSchemas({ post: Post }).descriptor)),
     ).toSchemas();
     // author/tag not in the set → unresolved $ref → name stand-in
-    expect((onlyPost.post.getFields().author.role!.relation!.to() as { name: string }).name).toBe('author');
+    expect((onlyPost.post!.getFields().author!.role!.relation!.to() as { name: string }).name).toBe('author');
   });
 });
 

@@ -77,7 +77,7 @@ function collect(): void {
 
 /** The caller's span and the receiver's, told apart by which one has no parent. */
 function halves(): [FinishedSpan, FinishedSpan] {
-  return spans[0].parentId === undefined ? [spans[0], spans[1]] : [spans[1], spans[0]];
+  return spans[0]!.parentId === undefined ? [spans[0]!, spans[1]!] : [spans[1]!, spans[0]!];
 }
 
 beforeAll(async () => {
@@ -119,14 +119,14 @@ afterEach(() => { takers.length = 0; });
 describe('a span per operation', () => {
   it('opens none when nobody listens', async () => {
     spans = [];
-    await host.resolve<Facade>('Facade<ProductHandler>').list();
+    await host.resolve<Facade>('Facade<ProductHandler>').list!();
     expect(spans).toEqual([]);
   });
 
   it('names the op, its duration and its verdict', async () => {
     collect();
-    await host.resolve<Facade>('Facade<ProductHandler>').list();
-    await expect(host.resolve<Facade>('Facade<ProductHandler>').reserve()).rejects.toThrow();
+    await host.resolve<Facade>('Facade<ProductHandler>').list!();
+    await expect(host.resolve<Facade>('Facade<ProductHandler>').reserve!()).rejects.toThrow();
 
     expect(spans.map((s) => [s.address, s.operation, s.error])).toEqual([
       ['product', 'list', undefined],
@@ -136,18 +136,18 @@ describe('a span per operation', () => {
 
   it('in-process, one call is one span with no parent and no crossing', async () => {
     collect();
-    await host.resolve<Facade>('Facade<ProductHandler>').list();
+    await host.resolve<Facade>('Facade<ProductHandler>').list!();
 
     expect(spans).toHaveLength(1);
-    expect(spans[0].parentId).toBeUndefined();
-    expect(spans[0].crossing).toBeUndefined();
+    expect(spans[0]!.parentId).toBeUndefined();
+    expect(spans[0]!.crossing).toBeUndefined();
   });
 });
 
 describe('across a wire — any wire', () => {
   it('over HTTP, both halves share one trace and the receiver hangs off the caller', async () => {
     collect();
-    await overHttp.resolve<Facade>('Facade<ProductHandler>').list();
+    await overHttp.resolve<Facade>('Facade<ProductHandler>').list!();
 
     expect(spans).toHaveLength(2);
     const [caller, received] = halves();
@@ -164,7 +164,7 @@ describe('across a wire — any wire', () => {
    */
   it('over a bare socket, the same trace crosses just the same', async () => {
     collect();
-    await overSocket.resolve<Facade>('Facade<ProductHandler>').list();
+    await overSocket.resolve<Facade>('Facade<ProductHandler>').list!();
 
     expect(spans).toHaveLength(2);
     const [caller, received] = halves();
@@ -174,7 +174,7 @@ describe('across a wire — any wire', () => {
 
   it('carries the trace even when the call is refused', async () => {
     collect();
-    await expect(overHttp.resolve<Facade>('Facade<ProductHandler>').reserve()).rejects.toThrow();
+    await expect(overHttp.resolve<Facade>('Facade<ProductHandler>').reserve!()).rejects.toThrow();
 
     expect(new Set(spans.map((s) => s.traceId)).size).toBe(1);
     expect(spans.every((s) => s.error === 'CONFLICT')).toBe(true);

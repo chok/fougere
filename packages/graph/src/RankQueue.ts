@@ -13,8 +13,8 @@ export class RankQueue {
     let child = heap.length - 1;
     while (child > 0) {
       const parent = (child - 1) >> 1;
-      if (heap[parent] <= rank) break;
-      heap[child] = heap[parent];
+      if (heap[parent]! <= rank) break;
+      heap[child] = heap[parent]!;
       child = parent;
     }
     heap[child] = rank;
@@ -22,7 +22,7 @@ export class RankQueue {
 
   pop(): number {
     const heap = this.heap;
-    const lowest = heap[0];
+    const lowest = heap[0]!;
     const last = heap.pop()!;
     if (heap.length === 0) return lowest;
 
@@ -31,9 +31,9 @@ export class RankQueue {
       const left = 2 * parent + 1;
       if (left >= heap.length) break;
       const right = left + 1;
-      const smaller = right < heap.length && heap[right] < heap[left] ? right : left;
-      if (heap[smaller] >= last) break;
-      heap[parent] = heap[smaller];
+      const smaller = right < heap.length && heap[right]! < heap[left]! ? right : left;
+      if (heap[smaller]! >= last) break;
+      heap[parent] = heap[smaller]!;
       parent = smaller;
     }
     heap[parent] = last;

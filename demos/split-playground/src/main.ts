@@ -55,7 +55,7 @@ function route(origin: string, { id, url, body }: { id: number; url: string; bod
 
     return;
   }
-  const to = hostOf(url);
+  const to = hostOf(url)!;
   const entry: Entry = { from: origin, to, method: JSON.parse(body).method, outcome: 'en route', sent: performance.now() };
   entries.push(entry);
   flash(to);
@@ -67,7 +67,7 @@ function route(origin: string, { id, url, body }: { id: number; url: string; bod
     return;
   }
   later(() => {
-    const target = processes.get(to);
+    const target = processes.get(to!);
     if (target?.alive) {
       const net = ++nextNet;
       pending.set(net, { origin, id, entry });

@@ -21,7 +21,7 @@ describe('toHttpError', () => {
     const { body } = toHttpError(new Error('SELECT * FROM users WHERE token = abc'));
     expect(body.message).toBe('Internal error');
     expect(err).toHaveBeenCalledOnce();
-    expect(String(err.mock.calls[0].join(' '))).toContain('SELECT');
+    expect(String(err.mock.calls[0]!.join(' '))).toContain('SELECT');
   });
 
   it('carries a FougereError whole, with its own status', () => {

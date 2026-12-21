@@ -17,7 +17,7 @@ export class StockSearchOutput extends entity({
 export default class StockHandler extends Repository<Item> {
   override async list(): Promise<ListResult<Item>> { return []; }
 
-  async searchStock(input: StockSearchInput): Promise<StockSearchOutput[]> {
+  async searchStock(_input: StockSearchInput): Promise<StockSearchOutput[]> {
     return [];
   }
 }

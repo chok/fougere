@@ -71,12 +71,12 @@ class Shouting extends Present<Post> {
 }
 
 class Counting implements Partial<Present<Post>> {
-  constructor(private inner: Present<Post>) {}
+  constructor(_inner: Present<Post>) {}
   async length(rows: { title: string }[]) { return rows.map((row) => row.title.length); }
 }
 
 class Whispering implements Partial<Present<Post>> {
-  constructor(private inner: Present<Post>) {}
+  constructor(_inner: Present<Post>) {}
   async shout(rows: { title: string }[]) { return rows.map((row) => row.title.toLowerCase()); }
 }
 

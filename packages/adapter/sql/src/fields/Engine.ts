@@ -3,8 +3,7 @@ import type { DialectName } from '../dialect/DialectName.js';
 /** The engines an entry may address: the dialects this adapter speaks, and nothing else. */
 export const ENGINES = ['sqlite', 'pg', 'mysql', 'mssql'] as const;
 
-export type Engine = (typeof ENGINES)[number];
+/** `Listed`, or `never` when it leaves out one of `All`. */
+type Exhaustive<All, Listed extends All> = [Exclude<All, Listed>] extends [never] ? Listed : never;
 
-type Assert<T extends true> = T;
-
-type _EnginesMatchDialects = Assert<[Exclude<DialectName, Engine>] extends [never] ? true : false>;
+export type Engine = Exhaustive<DialectName, (typeof ENGINES)[number]>;

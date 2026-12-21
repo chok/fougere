@@ -1,4 +1,4 @@
-import { type AppMiddleware } from '../wire/AppMiddleware.js';
+import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import type { EffectiveOperationsMap } from '../operation/EffectiveOperationsMap.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import type { StateShape } from '../wire/StateShape.js';

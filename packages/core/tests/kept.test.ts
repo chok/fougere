@@ -11,7 +11,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createApp } from '../src/boot/bootstrap.js';
 import { frond } from '../src/index.js';
 import { op } from './contract.js';
-import { type StorageFactory } from '../src/storage/StorageFactory.js';
+import type { StorageFactory } from '../src/storage/StorageFactory.js';
 import Ledger from './fixtures-kept/fronds/shop/services/Ledger.js';
 import Clock from './fixtures-kept/fronds/shop/services/Clock.js';
 import fronds from './fixtures-kept/fronds.js';

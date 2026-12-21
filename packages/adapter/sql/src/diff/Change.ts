@@ -1,11 +1,11 @@
 import { sql, type Kysely } from 'kysely';
-import { type GenerateOptions } from '../ddl/GenerateOptions.js';
+import type { GenerateOptions } from '../ddl/GenerateOptions.js';
 import { addForeignKeyConstraintSQL, compiler, createTableSQL, indexSQL, referencing } from '../ddl/SqlSink.js';
 import { checkFor } from '../check.js';
 import { columnTypeFor, resolveDialect } from '../dialect/Dialect.js';
-import { type DialectName } from '../dialect/DialectName.js';
+import type { DialectName } from '../dialect/DialectName.js';
 import type { SourceView } from '@fougere/core';
-import { type ColumnDef } from '../table/ColumnDef.js';
+import type { ColumnDef } from '../table/ColumnDef.js';
 import { isKeyed, toTableName, toTables, type TableDef } from '../table/TableDef.js';
 import { deferredColumnsByTable, orderTables } from '../order/TableOrder.js';
 import { actualTypes, type ColumnTypes } from './ColumnTypes.js';

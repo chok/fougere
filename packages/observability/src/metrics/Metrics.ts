@@ -57,11 +57,11 @@ export function metrics(app?: App, bounds: readonly number[] = BOUNDS): Metrics 
       const seconds = span.ms / 1000;
       row.count += 1;
       row.sum += seconds;
-      row.buckets[bucketOf(seconds, bounds)] += 1;
+      row.buckets[bucketOf(seconds, bounds)]! += 1;
 
       const self = span.selfMs / 1000;
       row.selfSum += self;
-      row.selfBuckets[bucketOf(self, bounds)] += 1;
+      row.selfBuckets[bucketOf(self, bounds)]! += 1;
       row.statements += span.statements;
     },
     snapshot: () => ({

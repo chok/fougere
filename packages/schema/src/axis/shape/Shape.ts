@@ -3,13 +3,16 @@ import type { JSONSchema7TypeName } from 'json-schema';
 import type { StringFormat } from './StringFormat.js';
 import type { ShapeType } from './ShapeType.js';
 
+/** `Listed`, or `never` when it leaves out one of `All`. */
+type Exhaustive<All, Listed extends All> = [Exclude<All, Listed>] extends [never] ? Listed : never;
+
 type Nullably<T extends string> = T | readonly [T, 'null'];
 
 /** The keywords the engine judges — its own type, less the index signature and its `__` bookkeeping. */
 export type Judged = keyof { [K in keyof Schema as string extends K ? never : K extends `__${string}` ? never : K]: true };
 
 interface Narrowed {
-  type: Nullably<(typeof SHAPE_TYPES)[number]>;
+  type: Nullably<Exhaustive<Exclude<JSONSchema7TypeName, 'null'>, (typeof SHAPE_TYPES)[number]>>;
   items?: Shape;
   prefixItems?: readonly Shape[];
   enum?: readonly (string | number | null)[];
@@ -45,16 +48,6 @@ interface ShapeParts {
   base?: BaseShape;
   nullable: boolean;
 }
-
-type Assert<T extends true> = T;
-
-type _ShapeTypesAreTheStandardsLessNull = Assert<
-  [Exclude<Exclude<JSONSchema7TypeName, 'null'>, (typeof SHAPE_TYPES)[number]>] extends [
-    never,
-  ]
-    ? true
-    : false
->;
 
 export class Shapes {
   private static readonly cache = new WeakMap<object, ShapeParts>();

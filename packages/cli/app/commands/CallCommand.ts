@@ -8,7 +8,7 @@ type Ui = ReturnType<typeof createUi>;
 function parseFlags(tokens: string[]): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (let i = 0; i < tokens.length; i++) {
-    const t = tokens[i];
+    const t = tokens[i]!;
     if (!t.startsWith('--')) continue;
     const eq = t.indexOf('=');
     if (eq !== -1) { out[t.slice(2, eq)] = t.slice(eq + 1); continue; }
@@ -32,7 +32,7 @@ export default class CallCommand {
 
       return;
     }
-    const [address, op] = target.split('.');
+    const [address = '', op = ''] = target.split('.');
 
     const { bootApp } = await import('@fougere/defaults');
     const app = await bootApp(process.cwd(), {});

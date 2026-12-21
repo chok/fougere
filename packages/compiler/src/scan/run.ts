@@ -1,5 +1,5 @@
-import { type Diagnostic } from '@fougere/core';
-import { type VocabularyEntry } from '@fougere/core/descriptor';
+import type { Diagnostic } from '@fougere/core';
+import type { VocabularyEntry } from '@fougere/core/descriptor';
 import { getModuleLoader } from '@fougere/core/node';
 
 let diagnostics: Diagnostic[] = [];

@@ -1,6 +1,6 @@
 /** What a class's body says beside its signatures: what it refuses, and what a door link may answer. */
-import { type DeclaredAnswer } from '@fougere/core/descriptor';
-import { type ErrorCode } from '@fougere/core';
+import type { DeclaredAnswer } from '@fougere/core/descriptor';
+import type { ErrorCode } from '@fougere/core';
 import { refusalsIn } from './refusals.js';
 import { loadTS, checkedSourceOf, findDefaultClass, projectOf } from './TypeProgram.js';
 

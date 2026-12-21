@@ -68,7 +68,7 @@ export class Graph<N = string, L = string> {
 
     const ordered: N[] = [];
     while (ready.size > 0) {
-      const node = nodes[ready.pop()];
+      const node = nodes[ready.pop()]!;
       ordered.push(node);
 
       for (const { from } of this.incoming(node)) {
@@ -87,8 +87,8 @@ export class Graph<N = string, L = string> {
   /** One closed path per knot of nodes that reach each other — `[a, b, a]`, or `[a, a]` for a loop. */
   cycles(): N[][] {
     return this.stronglyConnectedComponents()
-      .filter((component) => component.length > 1 || this.outgoing(component[0]).some((edge) => edge.to === component[0]))
-      .map((component) => this.loopThrough(component[0], new Set(component)));
+      .filter((component) => component.length > 1 || this.outgoing(component[0]!).some((edge) => edge.to === component[0]))
+      .map((component) => this.loopThrough(component[0]!, new Set(component)));
   }
 
   /** What is joined, whichever way the edges point. */
@@ -107,8 +107,8 @@ export class Graph<N = string, L = string> {
         component.push(neighbour);
       };
       for (let next = 0; next < component.length; next++) {
-        for (const { to } of this.outgoing(component[next])) join(to);
-        for (const { from } of this.incoming(component[next])) join(from);
+        for (const { to } of this.outgoing(component[next]!)) join(to);
+        for (const { from } of this.incoming(component[next]!)) join(from);
       }
       components.push(component);
     }
@@ -132,7 +132,7 @@ export class Graph<N = string, L = string> {
     const reached = [start];
     const seen = new Set(reached);
     for (let index = 0; index < reached.length; index++) {
-      for (const node of next(reached[index])) {
+      for (const node of next(reached[index]!)) {
         if (seen.has(node)) continue;
         seen.add(node);
         reached.push(node);
@@ -162,11 +162,11 @@ export class Graph<N = string, L = string> {
 
       const path = [{ node: root, edge: 0 }];
       while (path.length > 0) {
-        const frame = path[path.length - 1];
+        const frame = path[path.length - 1]!;
         const edges = this.outgoing(frame.node);
 
         if (frame.edge < edges.length) {
-          const target = edges[frame.edge++].to;
+          const target = edges[frame.edge++]!.to;
           if (!index.has(target)) {
             enter(target);
             path.push({ node: target, edge: 0 });
@@ -192,7 +192,7 @@ export class Graph<N = string, L = string> {
       }
     }
 
-    return stronglyConnectedComponents.sort((a, b) => this.rank.get(a[0])! - this.rank.get(b[0])!);
+    return stronglyConnectedComponents.sort((a, b) => this.rank.get(a[0]!)! - this.rank.get(b[0]!)!);
   }
 
   private loopThrough(start: N, component: Set<N>): N[] {
@@ -200,15 +200,15 @@ export class Graph<N = string, L = string> {
     const queue = [start];
 
     for (let index = 0; index < queue.length; index++) {
-      for (const { to } of this.outgoing(queue[index])) {
+      for (const { to } of this.outgoing(queue[index]!)) {
         if (to === start) {
           const back: N[] = [];
-          for (let node = queue[index]; node !== start; node = cameFrom.get(node)!) back.push(node);
+          for (let node = queue[index]!; node !== start; node = cameFrom.get(node)!) back.push(node);
 
           return [start, ...back.reverse(), start];
         }
         if (!component.has(to) || cameFrom.has(to)) continue;
-        cameFrom.set(to, queue[index]);
+        cameFrom.set(to, queue[index]!);
         queue.push(to);
       }
     }

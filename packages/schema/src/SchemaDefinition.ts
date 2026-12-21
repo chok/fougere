@@ -1,11 +1,11 @@
-import { type Fields } from './field/Fields.js';
+import type { Fields } from './field/Fields.js';
 import { FieldSet } from './field/FieldSet.js';
 
-import { type EntityDeclarations } from './entity/EntityDeclarations.js';
-import { type PreviousNames } from './entity/PreviousNames.js';
+import type { EntityDeclarations } from './entity/EntityDeclarations.js';
+import type { PreviousNames } from './entity/PreviousNames.js';
 import { EntityAdapterSet } from './entity/EntityAdapterSet.js';
 import { SchemaDerivation } from './SchemaDerivation.js';
-import { type ValidateOptions } from './validator/ValidateOptions.js';
+import type { ValidateOptions } from './validator/ValidateOptions.js';
 import type { SchemaView } from './SchemaView.js';
 import { SchemaConstraints } from './SchemaConstraints.js';
 import { SchemaError } from './SchemaError.js';

@@ -28,7 +28,7 @@ export function logLevel(): LogLevel {
   return (Object.keys(LEVELS) as LogLevel[]).find((l) => LEVELS[l] === threshold) ?? 'info';
 }
 
-const COLORS: Record<string, string> = {
+const COLORS = {
   reset: '\x1b[0m',
   dim: '\x1b[2m',
   bold: '\x1b[1m',
@@ -38,9 +38,9 @@ const COLORS: Record<string, string> = {
   cyan: '\x1b[36m',
   magenta: '\x1b[35m',
   gray: '\x1b[90m',
-};
+} as const;
 
-const LEVEL_STYLE: Record<string, { badge: string; color: string }> = {
+const LEVEL_STYLE: Record<LogRecord['level'], { badge: string; color: keyof typeof COLORS }> = {
   debug: { badge: 'DBG', color: 'gray' },
   info:  { badge: 'INF', color: 'green' },
   warn:  { badge: 'WRN', color: 'yellow' },

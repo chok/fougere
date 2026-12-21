@@ -23,7 +23,7 @@ import { Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, D
 import { cloneElement, useMemo, useState, type ComponentProps, type ReactElement } from 'react';
 import { createAdminRuntime } from './AdminRuntime.js';
 import type { AdminExtension } from './AdminExtension.js';
-import { type AdminOperation } from './AdminOperation.js';
+import type { AdminOperation } from './AdminOperation.js';
 import { actionsOf, type AdminResource } from './AdminResource.js';
 import type { EditorialFacet } from './EditorialFacet.js';
 import type { UsersFacet } from './UsersFacet.js';
@@ -34,7 +34,7 @@ import { FougereLayout, fougereDarkTheme, fougereLightTheme } from './theme.js';
 import { FougereTopology } from './topology-page.js';
 export { FougereTopology, type FougereTopologyProps } from './topology-page.js';
 
-import { type FougereResourceOptions } from './FougereResourceOptions.js';
+import type { FougereResourceOptions } from './FougereResourceOptions.js';
 import { FougereDashboard } from './dashboard.js';
 import { FougereContentIcon, FougereUsersIcon } from './dashboard/icons.js';
 

@@ -1,4 +1,4 @@
-import { type Fields } from '@fougere/schema';
+import type { Fields } from '@fougere/schema';
 
 /** What a guard says about a filter it let through. The boot owns the voice. */
 export interface GuardReport {

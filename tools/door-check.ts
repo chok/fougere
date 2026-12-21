@@ -127,7 +127,7 @@ async function open(host: string, name: PackageManager['name'], tarball: Record<
 
   console.log(`${where}: booting`);
   const [bin, ...args] = devOf[name];
-  const server: ChildProcess = spawn(bin, args, {
+  const server: ChildProcess = spawn(bin!, args, {
     cwd: path.join(app, 'apps', host),
     env,
     stdio: ['ignore', 'pipe', 'pipe'],

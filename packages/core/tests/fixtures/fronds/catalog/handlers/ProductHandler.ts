@@ -26,7 +26,7 @@ export default class ProductHandler {
   async findById(id: string) { return this.products.findById(id); }
 
   /** Find products by name. Matches on a prefix, never on the description. */
-  async search(input: SearchInput): Promise<SearchOutput[]> {
+  async search(_input: SearchInput): Promise<SearchOutput[]> {
     return this.products.list();
   }
 }

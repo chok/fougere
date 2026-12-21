@@ -1,4 +1,4 @@
-import { type CardOp } from '@fougere/core/contract';
+import type { CardOp } from '@fougere/core/contract';
 
 /** One operation as the admin meets it, before a renderer decides its widget. */
 export interface AdminOperation extends CardOp {

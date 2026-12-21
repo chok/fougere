@@ -136,7 +136,7 @@ function declaredStep(app: App, frozen: SetDiff): SetDiff {
       const properties = Card.fromSchema(entityClass).descriptor.properties;
       const changes = Object.entries(previous)
         .filter(([now, was]) => !known.some((change) => change.kind === 'renamed' && change.from === was && change.to === now))
-        .map(([now, was]): Change => ({ kind: 'renamed', from: was, to: now, field: properties[now] }));
+        .map(([now, was]): Change => ({ kind: 'renamed', from: was, to: now, field: properties[now]! }));
       if (changes.length > 0) entities[key] = { changes, ambiguous: [] };
     }
   }

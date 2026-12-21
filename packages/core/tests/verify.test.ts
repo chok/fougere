@@ -50,18 +50,18 @@ describe('verify — cross-frond dependency', () => {
     const violations = verify(app);
 
     expect(violations).toHaveLength(1);
-    expect(violations[0].code).toBe('cross-frond-dependency');
-    expect(violations[0].frond).toBe('blog');
-    expect(violations[0].subject).toBe('PostHandler');
+    expect(violations[0]!.code).toBe('cross-frond-dependency');
+    expect(violations[0]!.frond).toBe('blog');
+    expect(violations[0]!.subject).toBe('PostHandler');
     // The message carries the sentence `Known issues` asks a human to remember —
     // and states the mechanism, per-frond scopes, rather than a topology that has
     // nothing to do with it.
-    expect(violations[0].message).toContain("which belongs to the frond 'identity'");
-    expect(violations[0].message).toContain('cannot see it');
+    expect(violations[0]!.message).toContain("which belongs to the frond 'identity'");
+    expect(violations[0]!.message).toContain('cannot see it');
     // The target as a FIELD, not as prose. A reader deciding whether this
     // violation concerns a frond named in `remotes:` reads it here — parsing the
     // sentence would be a second opinion on a fact already held.
-    expect(violations[0].dependsOn).toEqual({ key: 'Collect<User>', frond: 'identity', kind: 'collector' });
+    expect(violations[0]!.dependsOn).toEqual({ key: 'Collect<User>', frond: 'identity', kind: 'collector' });
   });
 
   it('says nothing when the collector lives in the consuming frond', () => {
@@ -96,8 +96,8 @@ describe('verify — cross-frond dependency', () => {
     const violations = verify(app);
 
     expect(violations).toHaveLength(1);
-    expect(violations[0].subject).toBe('PostPresenter');
-    expect(violations[0].message).toContain("which belongs to the frond 'ops'");
+    expect(violations[0]!.subject).toBe('PostPresenter');
+    expect(violations[0]!.message).toContain("which belongs to the frond 'ops'");
   });
 
   it('assertSplittable throws with every violation spelled out', () => {
@@ -127,14 +127,14 @@ describe('verify — collector in another frond', () => {
       'PostHandler.whoExplicit(user)',
       'PostHandler.whoOptional(user)',
     ]);
-    expect(violations[0].frond).toBe('blog');
-    expect(violations[0].severity).toBe('warning');
-    expect(violations[0].message).toContain("takes user from the request, but the frond 'identity' has a User collector that 'blog' cannot see");
+    expect(violations[0]!.frond).toBe('blog');
+    expect(violations[0]!.severity).toBe('warning');
+    expect(violations[0]!.message).toContain("takes user from the request, but the frond 'identity' has a User collector that 'blog' cannot see");
     // What the boot filters on when `remotes:` names a frond.
-    expect(violations[0].dependsOn).toEqual({ key: 'Collect<User>', frond: 'identity', kind: 'collector' });
+    expect(violations[0]!.dependsOn).toEqual({ key: 'Collect<User>', frond: 'identity', kind: 'collector' });
     // The consumer is 'blog', the target is 'identity' — two different fields,
     // and the pair is what a caller needs to decide anything.
-    expect(violations[0].frond).not.toBe(violations[0].dependsOn.frond);
+    expect(violations[0]!.frond).not.toBe(violations[0]!.dependsOn.frond);
   });
 
   // The rule looked its parameter up with `toLowerCase()` while the index is keyed the
@@ -154,7 +154,7 @@ describe('verify — collector in another frond', () => {
     }).filter((v) => v.code === 'collector-in-another-frond');
 
     expect(violations).toHaveLength(1);
-    expect(violations[0].subject).toBe('PostHandler.draft(author)');
-    expect(violations[0].dependsOn.frond).toBe('identity');
+    expect(violations[0]!.subject).toBe('PostHandler.draft(author)');
+    expect(violations[0]!.dependsOn.frond).toBe('identity');
   });
 });

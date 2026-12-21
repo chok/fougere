@@ -1,4 +1,4 @@
-import { type StorageFactoryOptions } from '../crud/StorageFactoryOptions.js';
+import type { StorageFactoryOptions } from '../crud/StorageFactoryOptions.js';
 
 export interface SqlSourceOptions {
   /** Override naming for specific entities (e.g. better-auth wants singular table names). */

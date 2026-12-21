@@ -1,6 +1,6 @@
 import { lowerFirst } from '@fougere/schema';
 import { Invocation } from './wire/Invocation.js';
-import { type InvocationContext } from './wire/InvocationContext.js';
+import type { InvocationContext } from './wire/InvocationContext.js';
 import type { FrondCall } from './wire/FrondCall.js';
 
 export { ErrorCode } from './wire/ErrorCode.js';

@@ -390,7 +390,7 @@ describe('registerOperations', () => {
       }]]),
     });
 
-    const publish = builder.toSchema().getMutationType()!.getFields()['publish'];
+    const publish = builder.toSchema().getMutationType()!.getFields()['publish']!;
     expect(publish.args.map((arg) => arg.name)).toEqual(['id']);
   });
 
@@ -430,7 +430,7 @@ describe('registerOperations', () => {
       }]]),
     });
 
-    const inspect = builder.toSchema().getMutationType()!.getFields()['inspect'];
+    const inspect = builder.toSchema().getMutationType()!.getFields()['inspect']!;
     expect(Object.fromEntries(inspect.args.map((arg) => [arg.name, arg.type.toString()]))).toEqual({
       requiredNullable: 'String',
       optional: 'String',

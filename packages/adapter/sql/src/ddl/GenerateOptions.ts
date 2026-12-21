@@ -1,4 +1,4 @@
-import { type DialectName } from '../dialect/DialectName.js';
+import type { DialectName } from '../dialect/DialectName.js';
 
 export interface GenerateOptions {
   /** Override table name resolution. Default: camelCase → snake_case + 's'. */

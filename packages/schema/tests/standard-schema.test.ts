@@ -60,7 +60,7 @@ describe('Standard Schema v1', () => {
     it('returns no path for top-level errors', () => {
       const issues = issuesOf(Post['~standard'].validate(null));
       expect(issues.length).toBe(1);
-      expect(issues[0].path).toBeUndefined();
+      expect(issues[0]!.path).toBeUndefined();
     });
 
     it('satisfies StandardSchemaV1 interface', () => {
@@ -111,6 +111,6 @@ describe('a field name that contains a dot', () => {
 
   it('is one path segment, not two', () => {
     const issues = issuesOf(Odd['~standard'].validate({ id: '1', 'a.b': 'x' }));
-    expect(issues[0].path).toEqual([{ key: 'a.b' }]);
+    expect(issues[0]!.path).toEqual([{ key: 'a.b' }]);
   });
 });

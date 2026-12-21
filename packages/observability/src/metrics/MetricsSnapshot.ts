@@ -1,5 +1,5 @@
 import type { Bucketed } from './Bucketed.js';
-import { type Edge, type FrondPlacement } from '@fougere/core';
+import type { Edge, FrondPlacement } from '@fougere/core';
 
 export interface MetricsSnapshot {
   /** When this process started counting — cumulative metrics are read against it. */

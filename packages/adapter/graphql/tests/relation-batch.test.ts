@@ -196,7 +196,7 @@ describe('the many side of a relation', () => {
     const groups = await Promise.all(shelves.map((sh) => relation.resolve(sh, {}, ctx, {})));
 
     expect(calls).toHaveLength(1);
-    expect([...calls[0]].sort()).toEqual(['sh0', 'sh1', 'sh2']);
+    expect([...calls[0]!].sort()).toEqual(['sh0', 'sh1', 'sh2']);
     expect(groups.map((g: any[]) => g.length)).toEqual([10, 10, 10]);
     // A parent with no child gets an empty list, never the whole table.
     expect(await relation.resolve({ id: 'nobody' }, {}, {}, {})).toEqual([]);

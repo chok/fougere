@@ -27,21 +27,21 @@ describe('AuthSession', () => {
     expect('expiresAt' in fields).toBe(true);
     expect('ipAddress' in fields).toBe(true);
     expect('userAgent' in fields).toBe(true);
-    expect(Shapes.isNullable(fields.ipAddress.shape)).toBe(true);
+    expect(Shapes.isNullable(fields.ipAddress!.shape)).toBe(true);
   });
 
   it('id is single primary key', () => {
     const fields = AuthSession.getFields();
-    expect(fields.id.role?.primary).toBe(true);
+    expect(fields.id!.role?.primary).toBe(true);
   });
 });
 
 describe('AuthAccount', () => {
   it('has single id PK and accountId/providerId pair', () => {
     const fields = AuthAccount.getFields();
-    expect(fields.id.role?.primary).toBe(true);
-    expect(fields.accountId.role?.primary).toBeFalsy();
-    expect(fields.providerId.role?.primary).toBeFalsy();
+    expect(fields.id!.role?.primary).toBe(true);
+    expect(fields.accountId!.role?.primary).toBeFalsy();
+    expect(fields.providerId!.role?.primary).toBeFalsy();
   });
 
   it('exposes separate token columns and password slot', () => {
@@ -50,8 +50,8 @@ describe('AuthAccount', () => {
     expect('refreshToken' in fields).toBe(true);
     expect('idToken' in fields).toBe(true);
     expect('password' in fields).toBe(true);
-    expect(Shapes.isNullable(fields.accessToken.shape)).toBe(true);
-    expect(Shapes.isNullable(fields.password.shape)).toBe(true);
+    expect(Shapes.isNullable(fields.accessToken!.shape)).toBe(true);
+    expect(Shapes.isNullable(fields.password!.shape)).toBe(true);
   });
 });
 

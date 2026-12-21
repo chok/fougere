@@ -23,7 +23,7 @@ function referencesTo(target: string, rowHosts: RowHosts): { entity: string; fie
   return rowHosts.relations().incoming(target).map(({ from, label }) => ({
     entity: from,
     field: label,
-    role: Role.of(rowHosts.entities().get(from)!.getFields()[label]),
+    role: Role.of(rowHosts.entities().get(from)!.getFields()[label]!),
   }));
 }
 

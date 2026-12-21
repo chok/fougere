@@ -1,9 +1,9 @@
 import { DEFAULT_CONVENTIONS } from '@fougere/core';
-import { type ProviderEntry } from '@fougere/core/descriptor';
+import type { ProviderEntry } from '@fougere/core/descriptor';
 import { readdir } from 'node:fs/promises';
 import { existsSync, type Dirent } from 'node:fs';
 import { join, dirname, resolve as resolvePath } from 'node:path';
-import { type SchemaView } from '@fougere/schema';
+import type { SchemaView } from '@fougere/schema';
 import { loadModule, record } from './run.js';
 
 async function readEntries(path: string): Promise<Dirent[]> {

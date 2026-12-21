@@ -45,7 +45,7 @@ function verdictOfForm(schema: SchemaView & { validate(i: unknown): unknown }, i
 async function verdictOfFacade(run: ReturnType<typeof createLocalRunner>, op: string, input: unknown): Promise<Verdict> {
   const [address, name] = op.split('.');
   try {
-    await run({ address, op: name }, { ...Invocation.empty, input });
+    await run({ address: address!, op: name! }, { ...Invocation.empty, input });
 
     return { ok: true };
   } catch (error) {

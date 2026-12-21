@@ -45,8 +45,8 @@ const count = async (app: Awaited<ReturnType<typeof boot>>['app'], entity: strin
 describe('a write inside a frame', () => {
   it('through what run() hands is taken back, a cascade onto a listed entity with it', async () => {
     const { app, run } = await boot(['Post', 'Note'], async ([posts]) => {
-      await posts.create({ title: 'inside' });
-      await posts.delete('p1');
+      await posts!.create({ title: 'inside' });
+      await posts!.delete('p1');
     });
 
     await expect(run()).rejects.toThrow('panne');
@@ -56,7 +56,7 @@ describe('a write inside a frame', () => {
 
   it.each<[string, string[], Step, RegExp]>([
     ['a service writing with its repository', ['Post'], (_, writer) => writer.write(), /post\.create\(\) does not go through what run\(\) hands inside Together<\[Post\]>/],
-    ['an entity the frame does not list', ['Post'], ([posts]) => posts.delete('p1'), /note\.delete\(\) does not go through what run\(\) hands.*listing Note/],
+    ['an entity the frame does not list', ['Post'], ([posts]) => posts!.delete('p1'), /note\.delete\(\) does not go through what run\(\) hands.*listing Note/],
     ['a call to another frond', ['Post'], (_, __, other) => other.ping(), /other\.ping is called inside Together<\[Post\]>/],
   ])('is refused when it is %s, and nothing stays', async (_what, members, step, refusal) => {
     const { app, run } = await boot(members, step);

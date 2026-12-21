@@ -27,7 +27,7 @@ export function parseTraceparent(header: string | undefined): SpanContext | unde
   const [, traceId, spanId, flags] = found;
   if (traceId === NO_TRACE || spanId === NO_SPAN) return undefined;
 
-  return { traceId, spanId, sampled: (parseInt(flags, 16) & 1) === 1 };
+  return { traceId: traceId!, spanId: spanId!, sampled: (parseInt(flags!, 16) & 1) === 1 };
 }
 
 const HEX = '0123456789abcdef';
@@ -37,7 +37,7 @@ export function randomHex(bytes: number): string {
   const buffer = new Uint8Array(bytes);
   crypto.getRandomValues(buffer);
   let out = '';
-  for (const byte of buffer) out += HEX[byte >> 4] + HEX[byte & 15];
+  for (const byte of buffer) out += HEX[byte >> 4]! + HEX[byte & 15]!;
 
   return out;
 }

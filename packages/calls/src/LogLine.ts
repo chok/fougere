@@ -1,4 +1,4 @@
-import { type LogRecord } from '@fougere/core';
+import type { LogRecord } from '@fougere/core';
 
 /** One line this process wrote. `args` is the developer's own choice of what to record. */
 export interface LogLine {

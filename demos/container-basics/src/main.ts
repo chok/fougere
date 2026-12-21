@@ -49,6 +49,7 @@ class UserService {
     const user = this.userRepository.findById(id);
     if (!user) throw new Error(`User ${id} not found`);
     this.notificationService.send(user.email, `Hello ${user.name}!`);
+    this.logger.info(`greeted ${user.name}`);
 
     return user;
   }

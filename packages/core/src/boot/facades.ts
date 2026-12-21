@@ -2,7 +2,7 @@ import type { Container } from '@fougere/container';
 import type { AnswerStep } from '../dispatch/AnswerStep.js';
 import { lowerFirst } from '@fougere/schema';
 import type { Logger } from '../builtin/Logger.js';
-import { type OwnLogger } from '../builtin/OwnLoggers.js';
+import type { OwnLogger } from '../builtin/OwnLoggers.js';
 import type { EntityEntry } from '../descriptor/EntityEntry.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';

@@ -37,7 +37,7 @@ describe('a post without an items field', () => {
       })],
     });
 
-    expect(await app.facadeFor('post')!.search()).toEqual(expected);
+    expect(await app.facadeFor('post')!.search!()).toEqual(expected);
   });
 });
 
@@ -76,7 +76,7 @@ describe.each([
 
     expect(await run({ address: 'post', op: 'find' }, Invocation.empty))
       .toEqual({ ...visible, published: published.toISOString() });
-    expect(await app.facadeFor('post')!.find()).toEqual(visible);
+    expect(await app.facadeFor('post')!.find!()).toEqual(visible);
   });
 
   it('presents and encodes the rows of a page and keeps its metadata', async () => {
@@ -85,7 +85,7 @@ describe.each([
 
     expect(await run({ address: 'post', op: 'list' }, Invocation.empty))
       .toEqual({ items: [{ ...visible, published: published.toISOString() }], ...metadata });
-    expect(await app.facadeFor('post')!.list()).toEqual({ items: [visible], ...metadata });
+    expect(await app.facadeFor('post')!.list!()).toEqual({ items: [visible], ...metadata });
   });
 
   it('decodes the dates of a row and a page from the remote contract', async () => {
@@ -96,7 +96,7 @@ describe.each([
     });
     const posts = caller.facadeFor('post')!;
 
-    expect.soft(await posts.find()).toEqual(visible);
-    expect(await posts.list()).toEqual({ items: [visible], ...metadata });
+    expect.soft(await posts.find!()).toEqual(visible);
+    expect(await posts.list!()).toEqual({ items: [visible], ...metadata });
   });
 });

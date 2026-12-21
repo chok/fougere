@@ -1,6 +1,6 @@
-import { type FieldName } from './field/FieldName.js';
-import { type Fields } from './field/Fields.js';
-import { type FieldGroups } from './field/FieldGroups.js';
+import type { FieldName } from './field/FieldName.js';
+import type { Fields } from './field/Fields.js';
+import type { FieldGroups } from './field/FieldGroups.js';
 import type { EntityDeclarations } from './entity/EntityDeclarations.js';
 
 /** What a schema states beyond a single field: groups of field names. */

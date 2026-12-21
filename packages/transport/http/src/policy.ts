@@ -1,6 +1,6 @@
 /** What every receiver of the envelope decides the same way, and what it does not. */
 import { PARSE_ERROR } from './jsonrpc/RpcErrorShape.js';
-import { type RpcResponse } from './jsonrpc/RpcResponse.js';
+import type { RpcResponse } from './jsonrpc/RpcResponse.js';
 
 /** What a receiver reads before it stops — the caller's limit and the envelope's room, both core's. */
 export { maxFrameBytes } from '@fougere/core';

@@ -216,7 +216,7 @@ export default class ProjectWriter {
     const pkg = JSON.parse(readFileSync(path, 'utf8')) as { scripts?: Record<string, string> };
     const run = (app: string) => manager.inApp(app, 'dev');
     pkg.scripts = {
-      ...(apps.length ? { dev: run(apps[0]), build: manager.inEveryApp('build') } : {}),
+      ...(apps.length ? { dev: run(apps[0]!), build: manager.inEveryApp('build') } : {}),
       ...Object.fromEntries(apps.map((app) => [`dev:${app}`, run(app)])),
       ...pkg.scripts,
     };

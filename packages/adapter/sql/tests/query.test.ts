@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
-import { type QueryEvent } from '../src/query/QueryEvent.js';
+import type { QueryEvent } from '../src/query/QueryEvent.js';
 import { onQuery } from '../src/query/QuerySink.js';
 
 /**

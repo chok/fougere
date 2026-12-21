@@ -1,4 +1,4 @@
-import { type SampleOptions } from './sample.js';
+import type { SampleOptions } from './sample.js';
 
 export interface DoorOptions extends SampleOptions {
   given?: Record<string, unknown>;

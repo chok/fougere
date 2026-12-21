@@ -53,7 +53,7 @@ describe('what a derivation may now state about itself', () => {
 
     const rebuilt = Card.fromDescriptor(Card.fromSchema(stated, 'post').descriptor).toSchema();
     expect(rebuilt.getIndex()).toEqual([['tenantId', 'status']]);
-    expect(Role.of(rebuilt.getFields().title).isIndexed()).toBe(true);
+    expect(Role.of(rebuilt.getFields().title!).isIndexed()).toBe(true);
   });
 
   it('refuses an index group naming a field the entity does not declare', () => {

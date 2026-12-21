@@ -124,7 +124,7 @@ function argumentsOf(
 
     for (const { name, optional } of parameters) {
       const type = types.get(name);
-      if (type) definitions[name] = PRIMITIVES[type.name](field, !optional && !type.nullable);
+      if (type) definitions[name] = PRIMITIVES[type.name]!(field, !optional && !type.nullable);
     }
 
     if (input && inputType) {
@@ -246,7 +246,7 @@ export function registerOperations(builder: InstanceType<typeof SchemaBuilder>, 
         ...(meta.description && { description: meta.description }),
         resolve: async (_: unknown, values: Record<string, unknown>, context: any) => {
           const invocation = buildInvocation(values, context);
-          const result = await config.facade[opName](invocation);
+          const result = await config.facade[opName]!(invocation);
 
           if (output.serialized) return serializedAnswer(result);
 

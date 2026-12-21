@@ -2,7 +2,7 @@ import { sql, type Kysely } from 'kysely';
 import type { Change as ShapeChange, SetDiff } from '@fougere/schema';
 import { dequal } from 'dequal';
 import { compiler } from '../ddl/SqlSink.js';
-import { type DialectName } from '../dialect/DialectName.js';
+import type { DialectName } from '../dialect/DialectName.js';
 import { toSnakeCase, toTableName, type TableDef } from '../table/TableDef.js';
 import type { StepChange } from './StepChange.js';
 import type { Refusal } from './Refusal.js';

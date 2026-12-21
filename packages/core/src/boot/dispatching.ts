@@ -10,7 +10,7 @@ import { request } from '../slots.js';
 import { InFlight } from '../dispatch/InFlight.js';
 import { RPC_ADDRESS } from '../wire/RpcAnswer.js';
 import { identityCardOf } from './card.js';
-import { type Storage } from '../storage/Storage.js';
+import type { Storage } from '../storage/Storage.js';
 import { RouteAddress } from '../wire/RouteAddress.js';
 import { DispatchLifecycle } from '../dispatch/DispatchLifecycle.js';
 import { Dispatcher } from '../dispatch/Dispatcher.js';

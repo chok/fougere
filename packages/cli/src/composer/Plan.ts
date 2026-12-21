@@ -32,7 +32,7 @@ export function planOf(stated: Stated): Plan | undefined {
 
 function piecesOf(spec: string): Piece[] {
   return spec.split(',').map((piece) => piece.trim()).filter(Boolean).map((piece) => {
-    const [template, name = template, ...rest] = piece.split(':');
+    const [template = piece, name = template, ...rest] = piece.split(':');
     if (rest.length) throw new Error(`'${piece}' is a template and a name, 'blog:news' — one colon at most.`);
 
     return { template, name };

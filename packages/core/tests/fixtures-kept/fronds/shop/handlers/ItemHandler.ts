@@ -2,7 +2,7 @@ import Ledger from '../services/Ledger.js';
 import Clock from '../services/Clock.js';
 
 export default class ItemHandler {
-  constructor(private ledger: Ledger, private clock: Clock) {}
+  constructor(_ledger: Ledger, _clock: Clock) {}
 
   async list(): Promise<string[]> { return []; }
 }

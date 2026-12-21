@@ -27,7 +27,7 @@ describe('an op on a card is judged, whoever wrote the card', () => {
 
   it('sets aside the words a newer minor added, and judges the rest', () => {
     const [major, minor] = CARD_FORMAT.split('.').map(Number);
-    const newer = `${major}.${minor + 1}`;
+    const newer = `${major}.${minor! + 1}`;
     const read = assertIdentityCard(cardOf({ name: 'find', kind: 'query', cardinality: 'beaucoup', errors: ['NOT_FOUND', 'NAWAK'], retries: 3 }, newer), 'The card');
 
     expect(read.fronds[0]?.facades[0]?.ops[0]).toEqual({ name: 'find', kind: 'query', errors: ['NOT_FOUND'], params: [] });

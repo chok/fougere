@@ -153,7 +153,7 @@ describe('restrict — the row stays until nothing names it', () => {
     }));
     const frame = world.app.container.resolve<Container>('frond:app').resolve<Frame>(key);
 
-    await expect(frame.run(([users]) => users.delete('bob'))).rejects.toThrow(/comment\.authorId/);
+    await expect(frame.run(([users]) => users!.delete('bob'))).rejects.toThrow(/comment\.authorId/);
     await world.dispose();
   });
 

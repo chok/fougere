@@ -1,6 +1,6 @@
-import { type ShapeType } from '@fougere/schema';
-import { type ShapeBounds } from '../check.js';
-import { type SqlField } from '../fields/SqlField.js';
+import type { ShapeType } from '@fougere/schema';
+import type { ShapeBounds } from '../check.js';
+import type { SqlField } from '../fields/SqlField.js';
 import type { ColumnReference } from './ColumnReference.js';
 
 /** One column, described by the axes — plus, at most, what the entity stated for sql. */

@@ -1,4 +1,4 @@
-import { type Metrics } from '../metrics/Metrics.js';
+import type { Metrics } from '../metrics/Metrics.js';
 
 export interface OtlpOptions {
   /** Which service these spans belong to — what a dashboard groups by. */

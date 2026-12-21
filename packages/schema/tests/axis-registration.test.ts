@@ -59,9 +59,9 @@ describe('an axis registered from outside', () => {
     expect(Doc.getFields().owner.tenancy).toEqual({ scope: 'tenant' });
 
     const descriptor = Card.fromSchema(Doc, 'doc').descriptor;
-    expect(descriptor.properties.owner['x-fougere']?.tenancy).toEqual({ scope: 'tenant' });
+    expect(descriptor.properties.owner!['x-fougere']?.tenancy).toEqual({ scope: 'tenant' });
 
     const rebuilt = Card.fromDescriptor(descriptor).toSchema();
-    expect(rebuilt.getFields().owner.tenancy).toEqual({ scope: 'tenant' });
+    expect(rebuilt.getFields().owner!.tenancy).toEqual({ scope: 'tenant' });
   });
 });

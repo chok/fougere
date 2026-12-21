@@ -1,6 +1,6 @@
-import { type ReactElement } from 'react';
-import { type AdminResource } from './AdminResource.js';
-import { type TableColumn } from '@fougere/app/client';
+import type { ReactElement } from 'react';
+import type { AdminResource } from './AdminResource.js';
+import type { TableColumn } from '@fougere/app/client';
 
 export interface ReactAdminFieldContext {
   resource: AdminResource;

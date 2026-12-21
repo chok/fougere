@@ -6,7 +6,7 @@ import type { SelectOption } from '../storage/SelectOption.js';
 import type { Change } from '../storage/Change.js';
 import type { OutputOf } from './OutputOf.js';
 import type { ClientOf, QueriedEntities } from '../storage/FougereClient.js';
-import { type Storage } from '../storage/Storage.js';
+import type { Storage } from '../storage/Storage.js';
 import { anchorOf } from '../wire/anchorOf.js';
 import type { Extended } from './Extended.js';
 

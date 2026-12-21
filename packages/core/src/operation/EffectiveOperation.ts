@@ -1,7 +1,7 @@
 import { EFFECTIVE_OPERATION_SEMANTICS } from './EffectiveOperationSemantics.js';
-import { type BindingPlan } from '../wire/binding.js';
-import { type OperationContract } from '../wire/OperationContract.js';
-import { type OperationKind } from '../wire/OperationKind.js';
+import type { BindingPlan } from '../wire/binding.js';
+import type { OperationContract } from '../wire/OperationContract.js';
+import type { OperationKind } from '../wire/OperationKind.js';
 import type { EffectiveParameter } from './EffectiveParameter.js';
 import type { EffectiveCollector } from './EffectiveCollector.js';
 import type { Placement } from '../wire/Placement.js';

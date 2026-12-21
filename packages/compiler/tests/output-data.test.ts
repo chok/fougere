@@ -37,7 +37,7 @@ describe('an operation answers data', () => {
     // 18 of the 42 unannotated ops in this repo answer a declared entity. Without this they
     // carried no output, so nothing put their `created()` field back for the caller.
     expect((operations.get('findFirst')?.output as { name?: string } | undefined)?.name).toBe('Run');
-    expect(operations.get('findFirst')?.cardinality).toBe('one');
+    expect(operations.get('findFirst')?.cardinality).toBe('maybe');
   });
 
   it('leaves an entity alone wherever it was declared, and says where the refusal sits', async () => {

@@ -1,6 +1,6 @@
 /** A file inside a frond that no convention names. */
 import { frondDirsOf, type Conventions } from '@fougere/core';
-import { type FrondDescriptor } from '@fougere/core/descriptor';
+import type { FrondDescriptor } from '@fougere/core/descriptor';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 

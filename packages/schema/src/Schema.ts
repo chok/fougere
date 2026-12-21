@@ -1,15 +1,15 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 import { Boundary } from './axis/boundary/Boundary.js';
-import { type Fields } from './field/Fields.js';
-import { type FieldGroups } from './field/FieldGroups.js';
-import { type EntityDeclarations } from './entity/EntityDeclarations.js';
-import { type PreviousNames } from './entity/PreviousNames.js';
-import { type EntityAdapters } from './entity/EntityAdapters.js';
+import type { Fields } from './field/Fields.js';
+import type { FieldGroups } from './field/FieldGroups.js';
+import type { EntityDeclarations } from './entity/EntityDeclarations.js';
+import type { PreviousNames } from './entity/PreviousNames.js';
+import type { EntityAdapters } from './entity/EntityAdapters.js';
 import { InputValidator } from './validator/InputValidator.js';
 import { SchemaDerivation } from './SchemaDerivation.js';
 import { SchemaDefinition, type SchemaDeclaration } from './SchemaDefinition.js';
-import { type ValidateOptions } from './validator/ValidateOptions.js';
+import type { ValidateOptions } from './validator/ValidateOptions.js';
 
 import type { SchemaView } from './SchemaView.js';
 

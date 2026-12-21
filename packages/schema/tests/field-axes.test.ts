@@ -181,7 +181,7 @@ describe('descriptor carries the axes verbatim', () => {
     const { Card } = await import('../src/index.js');
     class Memo extends entity({ id: primary(), note: nullable(text()) }) {}
     const card = Card.fromSchema(Memo, 'memo').descriptor;
-    expect(card.properties.note.type).toEqual(['string', 'null']);
+    expect(card.properties.note!.type).toEqual(['string', 'null']);
     expect(card.required).toContain('note'); // nullable-but-required survives the wire
   });
 });
@@ -224,12 +224,12 @@ describe('unique / indexed — declared here, enforced by the storage', () => {
     const card = Card.fromSchema(Account, 'account').descriptor;
     // Members are NAMED on the wire: a consumer reads the constraint without having to
     // know which property the group hangs on.
-    expect(card.properties.email['x-fougere']).toMatchObject({ role: { unique: [['email']] } });
-    expect(card.properties.city['x-fougere']).toMatchObject({ role: { index: [['city']] } });
+    expect(card.properties.email!['x-fougere']).toMatchObject({ role: { unique: [['email']] } });
+    expect(card.properties.city!['x-fougere']).toMatchObject({ role: { index: [['city']] } });
 
     const rebuilt = Card.fromDescriptor(card).toSchema();
     expect(Role.of(rebuilt.getFields().email!).isUnique()).toBe(true);
-    expect(rebuilt.getFields().city.role?.index).toBe(true);
+    expect(rebuilt.getFields().city!.role?.index).toBe(true);
     // A constraint of one is not a composite — it is fully stated by the field itself.
     expect(rebuilt.getUnique()).toEqual([]);
   });

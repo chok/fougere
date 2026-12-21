@@ -1,4 +1,4 @@
-import { type OperationContract } from '@fougere/core/descriptor';
+import type { OperationContract } from '@fougere/core/descriptor';
 import { isTypeNode, type DeclaredOperation, type DeclaredParam, type DeclaredParams, type DeclaredType } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView } from '@fougere/schema';
 import type { Aliases } from './Aliases.js';

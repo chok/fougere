@@ -29,8 +29,8 @@ describe('statementsOf', () => {
     const ran = await statementsOf(() => call({ address: 'item', op: 'list' }, Invocation.empty));
 
     expect(ran).toHaveLength(1);
-    expect(ran[0].verb).toBe('select');
-    expect(ran[0].subject).toBe('items');
+    expect(ran[0]!.verb).toBe('select');
+    expect(ran[0]!.subject).toBe('items');
   });
 
   it('counts the reads a row-at-a-time answer makes', async () => {
@@ -56,8 +56,8 @@ describe('spansOf', () => {
     const [op] = spans.filter((span) => span.kind === 'operation');
     const under = spans.filter((span) => span.kind === 'statement');
 
-    expect(op.statements).toBe(under.length);
-    expect(op.ms - op.selfMs).toBeCloseTo(under.reduce((sum, one) => sum + one.ms, 0), 5);
+    expect(op!.statements).toBe(under.length);
+    expect(op!.ms - op!.selfMs).toBeCloseTo(under.reduce((sum, one) => sum + one.ms, 0), 5);
   });
 
   /**
@@ -71,7 +71,7 @@ describe('spansOf', () => {
     const spans = await spansOf(app, () => call({ address: 'item', op: 'listOneByOne' }, Invocation.empty));
     const [op] = spans.filter((span) => span.kind === 'operation');
 
-    expect(op.selfMs).toBeGreaterThan(0);
-    expect(op.selfMs).toBeLessThan(op.ms);
+    expect(op!.selfMs).toBeGreaterThan(0);
+    expect(op!.selfMs).toBeLessThan(op!.ms);
   });
 });

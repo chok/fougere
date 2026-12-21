@@ -34,7 +34,7 @@ export function orderTables(tables: TableDef[]): TableOrder {
       needs.delete(ready);
       continue;
     }
-    const [name, deps] = [...needs.entries()][0];
+    const [name, deps] = [...needs.entries()][0]!;
     const dep = [...deps].find((d) => !done.has(d))!;
     const table = byName.get(name)!;
     for (const column of table.columns) {

@@ -29,7 +29,7 @@ import type { Extended } from '../src/prefab/Extended.js';
 import { ownersOf } from '../src/boot/ownership.js';
 import { storageKeyOf } from '../src/storage/Storage.js';
 import type { Storage } from '../src/storage/Storage.js';
-import { type StorageFactory } from '../src/storage/StorageFactory.js';
+import type { StorageFactory } from '../src/storage/StorageFactory.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
 function makeStorage() {

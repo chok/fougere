@@ -67,11 +67,11 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   const outgoing = (url: string) => faulty(crossings.noting(createHttpTransport(url)), options.faults ?? {});
   const processes = split ? Object.entries(config.processes ?? {}) : [];
   const urls = await Promise.all(processes.map(async () => `http://127.0.0.1:${await Apart.freePort()}`));
-  const placedAt: Record<string, string> = Object.fromEntries(processes.flatMap(([, entry], index) => entry.fronds.map((frond) => [frond, urls[index]])));
+  const placedAt: Record<string, string> = Object.fromEntries(processes.flatMap(([, entry], index) => entry.fronds.map((frond) => [frond, urls[index]!] as const)));
   const aparts = await Promise.all(processes.map(([name, entry], index) => Apart.start({
     root,
     fronds: entry.fronds,
-    port: Number(new URL(urls[index]).port),
+    port: Number(new URL(urls[index]!).port),
     remotes: Object.fromEntries(Object.entries(placedAt).filter(([frond]) => !entry.fronds.includes(frond))),
     transport: outgoing,
     named,

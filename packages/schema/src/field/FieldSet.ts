@@ -1,8 +1,8 @@
 import { Role } from '../axis/role/Role.js';
 import type { FieldGroups } from './FieldGroups.js';
 import { Field } from './Field.js';
-import { type FieldName } from './FieldName.js';
-import { type Fields } from './Fields.js';
+import type { FieldName } from './FieldName.js';
+import type { Fields } from './Fields.js';
 import { SchemaError } from '../SchemaError.js';
 import { SchemaConstraints, type ConstraintKind } from '../SchemaConstraints.js';
 

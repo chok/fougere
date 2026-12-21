@@ -68,7 +68,7 @@ async function main(): Promise<void> {
 
   // Un frond peut ne rien stocker — la carte publie alors ses ops et aucune entité.
   // Ce frond en déclare une, donc l'absence est une panne, pas un cas à contourner.
-  const descriptor = card.fronds[0].entities[0]?.schema;
+  const descriptor = card.fronds[0]!.entities[0]?.schema;
   if (!descriptor) throw new Error("le frond Rust n'a publié aucun schéma — la carte est incomplète");
 
   console.log(`   ${Object.keys(descriptor.properties).length} champs · requis à la création : ${descriptor.required?.join(', ')}`);
@@ -98,23 +98,23 @@ async function main(): Promise<void> {
 
   const sensor = doublure('sensor', transport);
 
-  const listed = (await sensor.list()) as { id: string; label: string }[];
+  const listed = (await sensor.list!()) as { id: string; label: string }[];
   console.log(`   sensor.list()      → ${listed.length} relevés : ${listed.map((s) => s.label).join(', ')}`);
 
-  const created = (await sensor.record({ input: good })) as { id: string; checksum: string; recordedAt: string };
+  const created = (await sensor.record!({ input: good })) as { id: string; checksum: string; recordedAt: string };
   console.log(`   sensor.record()    → ${created.id}`);
   console.log(`                        checksum ${created.checksum} — calculé en Rust, illisible d'ici`);
   console.log(`                        recordedAt ${created.recordedAt} — lifecycle create:'now', réalisé là-bas`);
 
-  const found = (await sensor.findById({ params: { id: created.id } })) as { label: string };
+  const found = (await sensor.findById!({ params: { id: created.id } })) as { label: string };
   console.log(`   sensor.findById()  → ${found.label}`);
 
   // ─── 6. L'erreur typée traverse ──────────────────────────────────
   title('6.', 'L\'erreur traverse le fil et redevient typée');
 
   for (const attempt of [
-    { what: 'findById sur un id absent', run: () => sensor.findById({ params: { id: 'nexiste-pas' } }) },
-    { what: 'record avec le payload refusé plus haut', run: () => sensor.record({ input: bad }) },
+    { what: 'findById sur un id absent', run: () => sensor.findById!({ params: { id: 'nexiste-pas' } }) },
+    { what: 'record avec le payload refusé plus haut', run: () => sensor.record!({ input: bad }) },
   ]) {
     try {
       await attempt.run();

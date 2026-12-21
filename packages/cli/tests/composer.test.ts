@@ -17,7 +17,7 @@ function reread(command: string): Plan | undefined {
   const flags: Record<string, string | boolean> = {};
   for (let at = 0; at < rest.length; at++) {
     if (rest[at] === '--blank') flags.blank = true;
-    else flags[rest[at].slice(2)] = rest[++at];
+    else flags[rest[at]!.slice(2)] = rest[++at]!;
   }
 
   return planOf({ name, ...flags });
@@ -32,8 +32,8 @@ describe('a plan', () => {
     ];
 
     for (const plan of plans) expect(reread(commandOf(plan))).toEqual(plan);
-    expect(commandOf(plans[2])).toBe('npm create fougere shop -- --blank');
-    expect(commandOf(plans[2], new PackageManager('bun'))).toBe('bun create fougere shop --blank');
+    expect(commandOf(plans[2]!)).toBe('npm create fougere shop -- --blank');
+    expect(commandOf(plans[2]!, new PackageManager('bun'))).toBe('bun create fougere shop --blank');
   });
 
   it('leaves the asking to the composer when the flags compose nothing', () => {

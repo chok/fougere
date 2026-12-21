@@ -29,7 +29,7 @@ let db: Kysely<any>;
 beforeEach(async () => {
   db = new Kysely<any>({ dialect: new SqliteDialect({ database: new Database(':memory:') }) });
   const [table] = desiredTables(appOf(V1));
-  await sql.raw(createTableSQL(table, 'sqlite')).execute(db);
+  await sql.raw(createTableSQL(table!, 'sqlite')).execute(db);
   await db.insertInto('posts').values({ id: '1', title: 'Hello', body: 'the text' }).execute();
 });
 
@@ -233,7 +233,7 @@ describe('a chain composes before it is planned', () => {
       { id: primary(), title: text() },
     );
 
-    const plan = planStep(collapseChain([renaming, gone]), desiredTables(appOf({ id: primary(), title: text() })));
+    const plan = planStep(collapseChain([renaming!, gone]), desiredTables(appOf({ id: primary(), title: text() })));
     expect(plan.changes).toEqual([{ kind: 'dropColumn', table: 'posts', column: 'body' }]);
   });
 });

@@ -54,10 +54,10 @@ describe('drain', () => {
     const a = await app();
     const facade = a.facadeFor('slow')!;
 
-    await expect(facade.boom()).rejects.toThrow('nope');
+    await expect(facade.boom!()).rejects.toThrow('nope');
     expect(a.inFlight()).toBe(0);
 
-    const calls = [facade.work(), facade.work(), facade.work()];
+    const calls = [facade.work!(), facade.work!(), facade.work!()];
     expect(a.inFlight()).toBe(3);
     await Promise.all(calls);
     expect(a.inFlight()).toBe(0);

@@ -1,5 +1,5 @@
 export default class OrderService {
-  constructor(private orderRepository: OrderRepository, private logger: Logger) {}
+  constructor(_orderRepository: OrderRepository, _logger: Logger) {}
 
   findAll() {
     return [{ id: '1', status: 'pending' }];

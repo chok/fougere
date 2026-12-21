@@ -35,38 +35,38 @@ describe('formFieldsOf — membership and axes', () => {
   });
 
   it('requiredness comes from the lifecycle axis', () => {
-    expect(byName.title.required).toBe(true);
-    expect(byName.subtitle.required).toBe(false);
+    expect(byName.title!.required).toBe(true);
+    expect(byName.subtitle!.required).toBe(false);
   });
 
   it('controls derive from the shape', () => {
-    expect(byName.title.control).toBe('text');
-    expect(byName.views.control).toBe('number');
-    expect(byName.published.control).toBe('boolean');
-    expect(byName.status.control).toBe('select');
-    expect(byName.status.options).toEqual(['draft', 'live']);
+    expect(byName.title!.control).toBe('text');
+    expect(byName.views!.control).toBe('number');
+    expect(byName.published!.control).toBe('boolean');
+    expect(byName.status!.control).toBe('select');
+    expect(byName.status!.options).toEqual(['draft', 'live']);
     // A format the browser has a type for is a control of its own. Before this, an
     // email field came out as `text` and the page typed `type="email"` by hand —
     // spelling a second time what the card already said.
-    expect(byName.contact.control).toBe('email');
-    expect(byName.source.control).toBe('url');
-    expect(byName.publishAt.control).toBe('date');
+    expect(byName.contact!.control).toBe('email');
+    expect(byName.source!.control).toBe('url');
+    expect(byName.publishAt!.control).toBe('date');
   });
 
   it('a reference chooses among its target rows, named by the first text they show', () => {
-    expect(byName.authorId.control).toBe('reference');
+    expect(byName.authorId!.control).toBe('reference');
     // `password` comes first and is text, but a choice is read by whoever fills the form.
-    expect(byName.authorId.reference).toEqual({ to: 'author', key: 'id', label: 'name' });
-    expect(byName.authorId.attrs).toEqual({ required: true });
+    expect(byName.authorId!.reference).toEqual({ to: 'author', key: 'id', label: 'name' });
+    expect(byName.authorId!.attrs).toEqual({ required: true });
   });
 
   it('a reference whose target shows no text is named by its key', () => {
-    expect(byName.tagId.reference).toEqual({ to: 'tag', key: 'code', label: 'code' });
+    expect(byName.tagId!.reference).toEqual({ to: 'tag', key: 'code', label: 'code' });
   });
 
   it('labels are convention keys — the schema carries no display text', () => {
-    expect(byName.title.labelKey).toBe('article.title');
-    expect(byName.title.label).toBe('Title');
+    expect(byName.title!.labelKey).toBe('article.title');
+    expect(byName.title!.label).toBe('Title');
   });
 });
 
@@ -161,39 +161,39 @@ describe('formFieldsOf — what the browser enforces, under the names it knows',
   );
 
   it('carries a string field bounds as minLength/maxLength', () => {
-    expect(byName.title.attrs).toEqual({ required: true, minLength: 1, maxLength: 200 });
+    expect(byName.title!.attrs).toEqual({ required: true, minLength: 1, maxLength: 200 });
   });
 
   it('carries a number field bound as min, and omits the one not stated', () => {
-    expect(byName.views.attrs).toEqual({ type: 'number', required: true, min: 0 });
+    expect(byName.views!.attrs).toEqual({ type: 'number', required: true, min: 0 });
   });
 
   it('names the type a format has, so the page states no rule of its own', () => {
     // The whole point: `type="email"` used to be typed by hand in the page, next to a
     // card that already said `format: 'email'`. The browser checks it live, per field.
-    expect(byName.contact.attrs).toEqual({ type: 'email', required: true });
-    expect(byName.source.attrs).toEqual({ type: 'url', required: true });
+    expect(byName.contact!.attrs).toEqual({ type: 'email', required: true });
+    expect(byName.source!.attrs).toEqual({ type: 'url', required: true });
   });
 
   it('emits no `required` when the lifecycle answers the absence', () => {
     // Absence emits nothing rather than `required="false"` — a browser reads presence.
-    expect(byName.subtitle.attrs).toBeUndefined();
+    expect(byName.subtitle!.attrs).toBeUndefined();
   });
 
   it('gives a date no type: the browser would accept what the validator refuses', () => {
     // Neither `date` nor `datetime-local` produces the RFC 3339 string a `date-time`
     // shape validates. `control` still says `date` — the page picks the widget.
-    expect(byName.publishAt.attrs).toEqual({ required: true });
+    expect(byName.publishAt!.attrs).toEqual({ required: true });
   });
 
   it('gives a checkbox no `required`: there it would mean "must be checked"', () => {
     // The shape says the value must be SUPPLIED, and `false` is a value.
-    expect(byName.published.attrs).toBeUndefined();
+    expect(byName.published!.attrs).toBeUndefined();
   });
 
   it('leaves an enum to `options` — a select is not an input', () => {
-    expect(byName.status.attrs).toEqual({ required: true });
-    expect(byName.status.options).toEqual(['draft', 'live']);
+    expect(byName.status!.attrs).toEqual({ required: true });
+    expect(byName.status!.options).toEqual(['draft', 'live']);
   });
 });
 
@@ -212,16 +212,16 @@ describe('tableColumnsOf — the dual', () => {
   });
 
   it('renders derive from the shape, and a closed set prints as its value', () => {
-    expect(byName.title.render).toBe('text');
-    expect(byName.views.render).toBe('number');
-    expect(byName.published.render).toBe('boolean');
-    expect(byName.publishAt.render).toBe('date');
-    expect(byName.status.render).toBe('text');
+    expect(byName.title!.render).toBe('text');
+    expect(byName.views!.render).toBe('number');
+    expect(byName.published!.render).toBe('boolean');
+    expect(byName.publishAt!.render).toBe('date');
+    expect(byName.status!.render).toBe('text');
   });
 
   it('a reference is a link, and names the facade it points at', () => {
-    expect(byName.authorId.render).toBe('link');
-    expect(byName.authorId.to).toBe('author');
+    expect(byName.authorId!.render).toBe('link');
+    expect(byName.authorId!.to).toBe('author');
   });
 
   it('a collection is no column: a cell holds one value', () => {
@@ -231,8 +231,8 @@ describe('tableColumnsOf — the dual', () => {
   });
 
   it('the label convention is the form’s, spelled once', () => {
-    expect(byName.title.labelKey).toBe('article.title');
-    expect(byName.title.label).toBe('Title');
+    expect(byName.title!.labelKey).toBe('article.title');
+    expect(byName.title!.label).toBe('Title');
   });
 
   it('works on an entity rebuilt from the card — the back-office case', () => {
@@ -244,6 +244,6 @@ describe('tableColumnsOf — the dual', () => {
     );
     expect(Object.keys(cols)).toEqual(Object.keys(byName));
     expect(cols.authorId).toEqual({ ...byName.authorId });
-    expect(cols.publishAt.render).toBe('date');
+    expect(cols.publishAt!.render).toBe('date');
   });
 });

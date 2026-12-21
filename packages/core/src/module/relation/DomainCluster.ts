@@ -39,7 +39,7 @@ export function clusterEntities(nodes: Map<string, EntityNode>): DomainCluster[]
 function hubOf(entities: string[], nodes: Map<string, EntityNode>): string {
   return entities
     .map((name) => ({ name, score: nodes.get(name)!.referencedBy.length }))
-    .sort((a, b) => b.score - a.score)[0].name;
+    .sort((a, b) => b.score - a.score)[0]!.name;
 }
 
 /** Splits one big cluster at the entity with the fewest cross-links. */
@@ -55,7 +55,7 @@ export function suggestSplit(
 
   if (clusters.length === 0) return clusters;
 
-  const allEntities = clusters[0].entities;
+  const allEntities = clusters[0]!.entities;
   if (allEntities.length <= minClusterSize) return clusters;
 
   const subClusters: string[][] = [];

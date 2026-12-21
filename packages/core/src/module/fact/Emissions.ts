@@ -234,7 +234,7 @@ export class Emissions {
     const settled = await Promise.allSettled(handed.map((h) => h.done));
 
     const refused = settled.flatMap((result, i) =>
-      result.status === 'rejected' ? [{ ...handed[i], reason: result.reason as unknown }] : []);
+      result.status === 'rejected' ? [{ ...handed[i]!, reason: result.reason as unknown }] : []);
     for (const { facade, op, reason } of refused) {
       this.log.error(`${fact} → ${namedOf({ facade, op })}`, this.describeRefusal(fact, reason) ?? reason);
     }
@@ -251,7 +251,7 @@ export class Emissions {
   private async finished(fact: string, payload: unknown): Promise<unknown> {
     let current = payload;
     for (const link of this.pipes.get(fact) ?? []) {
-      const answer = await this.reach(link.facade, fact)[link.op]({ ...Invocation.empty, input: current });
+      const answer = await this.reach(link.facade, fact)[link.op]!({ ...Invocation.empty, input: current });
 
       if (answer === null || answer === undefined) {
         throw new Error(
@@ -313,7 +313,7 @@ export class Emissions {
       facade,
       op,
       done: chain.within([...walked, fact], async () => {
-        return this.reach(facade, fact)[op]({ ...Invocation.empty, input: payload });
+        return this.reach(facade, fact)[op]!({ ...Invocation.empty, input: payload });
       }),
     }));
   }

@@ -1,4 +1,4 @@
-import { type DeclaredEdge, type Edge, type FrondPlacement } from '@fougere/core/contract';
+import type { DeclaredEdge, Edge, FrondPlacement } from '@fougere/core/contract';
 
 /** One frond as the page draws it: its placement, and the calls observed around it. */
 export interface TopologyNode extends FrondPlacement {

@@ -48,8 +48,8 @@ async function main() {
 
   // Seed some data
   const postHandler = app.resolve<Record<string, Function>>('Facade<PostHandler>');
-  await postHandler.create({ title: 'Hello from remote blog', body: 'This post lives on a separate server.', views: 0 });
-  await postHandler.create({ title: 'Second post', body: 'Another one.', views: 42 });
+  await postHandler.create!({ title: 'Hello from remote blog', body: 'This post lives on a separate server.', views: 0 });
+  await postHandler.create!({ title: 'Second post', body: 'Another one.', views: 42 });
 
   serve({ fetch: hono.fetch, port: PORT }, () => {
     console.log('');

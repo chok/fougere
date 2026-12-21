@@ -1,5 +1,5 @@
 /** A frond reaching into another one by FILE PATH. */
-import { type FrondDescriptor } from '@fougere/core/descriptor';
+import type { FrondDescriptor } from '@fougere/core/descriptor';
 import type { Conventions } from '@fougere/core';
 import { loadTS } from './scan/TypeProgram.js';
 import { readdir, readFile } from 'node:fs/promises';

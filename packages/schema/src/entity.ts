@@ -1,7 +1,7 @@
-import { type Fields } from './field/Fields.js';
-import { type EntityDeclarations } from './entity/EntityDeclarations.js';
+import type { Fields } from './field/Fields.js';
+import type { EntityDeclarations } from './entity/EntityDeclarations.js';
 import { Schema } from './Schema.js';
-import { type SchemaConstructor } from './SchemaConstructor.js';
+import type { SchemaConstructor } from './SchemaConstructor.js';
 
 /**
  * Declares an entity: its fields, and what it states about them.

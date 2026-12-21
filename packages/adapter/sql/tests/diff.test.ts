@@ -50,7 +50,7 @@ describe('delta', () => {
   it('asks to create a missing table', () => {
     const changes = delta(desiredTables(appOf(PostV1)), new Map());
     expect(changes).toHaveLength(1);
-    expect(changes[0].kind).toBe('createTable');
+    expect(changes[0]!.kind).toBe('createTable');
   });
 
   it('asks for nothing when the database already matches', async () => {
@@ -76,14 +76,14 @@ describe('changeSQL', () => {
   it('renders ALTER TABLE ADD for a new column', async () => {
     await migrate(appOf(PostV1), setup.db);
     const [change] = delta(desiredTables(appOf(PostV2)), await actualState(setup.db));
-    expect(changeSQL(change, 'sqlite')).toContain('alter table "posts" add column "views"');
+    expect(changeSQL(change!, 'sqlite')).toContain('alter table "posts" add column "views"');
   });
 
   it('keeps not null only when a default answers existing rows', async () => {
     await migrate(appOf(PostV1), setup.db);
     const changes = delta(desiredTables(appOf(PostV2)), await actualState(setup.db));
-    const views = changeSQL(changes[0], 'sqlite'); // has default 0
-    const note = changeSQL(changes[1], 'sqlite'); // optional, no default
+    const views = changeSQL(changes[0]!, 'sqlite'); // has default 0
+    const note = changeSQL(changes[1]!, 'sqlite'); // optional, no default
     expect(views).toContain('not null');
     expect(note).not.toContain('not null');
   });
@@ -91,8 +91,8 @@ describe('changeSQL', () => {
   it('renders per dialect', async () => {
     await migrate(appOf(PostV1), setup.db);
     const [change] = delta(desiredTables(appOf(PostV2)), await actualState(setup.db));
-    expect(changeSQL(change, 'mysql')).toContain('`views` int');
-    expect(changeSQL(change, 'pg')).toContain('"views" integer');
+    expect(changeSQL(change!, 'mysql')).toContain('`views` int');
+    expect(changeSQL(change!, 'pg')).toContain('"views" integer');
   });
 });
 

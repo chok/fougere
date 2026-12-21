@@ -3,7 +3,7 @@ import { aroundCalls, DISPATCH } from './calls.js';
 import { doorStepOf, standingAtDoors } from './doors.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { Logger } from '../builtin/Logger.js';
-import { type OwnLogger } from '../builtin/OwnLoggers.js';
+import type { OwnLogger } from '../builtin/OwnLoggers.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';

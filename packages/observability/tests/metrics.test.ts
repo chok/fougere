@@ -37,9 +37,9 @@ describe('rate, errors and duration come from one histogram', () => {
   it('counts calls and sums their time, per op', async () => {
     collect();
     const facade = app.resolve<Facade>('Facade<ProductHandler>');
-    await facade.list();
-    await facade.list();
-    await facade.findById('p1');
+    await facade.list!();
+    await facade.list!();
+    await facade.findById!('p1');
 
     const { series } = measured.snapshot();
     const list = series.find((s) => s.operation === 'list')!;
@@ -52,8 +52,8 @@ describe('rate, errors and duration come from one histogram', () => {
   it('separates a refusal into its own series, named by its code', async () => {
     collect();
     const facade = app.resolve<Facade>('Facade<ProductHandler>');
-    await facade.list();
-    await expect(facade.reserve()).rejects.toThrow();
+    await facade.list!();
+    await expect(facade.reserve!()).rejects.toThrow();
 
     const { series } = measured.snapshot();
     expect(series.map((s) => [s.operation, s.error])).toEqual(
@@ -63,9 +63,9 @@ describe('rate, errors and duration come from one histogram', () => {
 
   it('carries the frond — the unit that gets deployed', async () => {
     collect();
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
-    expect(measured.snapshot().series[0].frond).toBe('catalog');
+    expect(measured.snapshot().series[0]!.frond).toBe('catalog');
   });
 
   /**
@@ -75,7 +75,7 @@ describe('rate, errors and duration come from one histogram', () => {
   it('does not grow a series per call', async () => {
     collect();
     const facade = app.resolve<Facade>('Facade<ProductHandler>');
-    for (let i = 0; i < 50; i++) await facade.list();
+    for (let i = 0; i < 50; i++) await facade.list!();
 
     expect(measured.snapshot().series).toHaveLength(1);
   });
@@ -84,7 +84,7 @@ describe('rate, errors and duration come from one histogram', () => {
 describe('saturation and topology', () => {
   it('counts nothing as active once every call has returned', async () => {
     collect();
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
     expect(activeCalls()).toBe(0);
   });
 
@@ -99,7 +99,7 @@ describe('saturation and topology', () => {
 
     app.use('product', async (_ctx, next) => { underway = activeCalls(); return next(); });
 
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
     expect(underway).toBe(1);
     expect(activeCalls()).toBe(0);
@@ -114,7 +114,7 @@ describe('saturation and topology', () => {
     collect();
     serveTopology(app, measured);
     const run = createPeerRunner(app);
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
     const report = await run({ address: 'rpc', op: 'topology' }, { params: {}, query: {}, input: undefined, state: {} }) as {
       fronds: { frond: string; placement: string }[];
@@ -141,10 +141,10 @@ describe('saturation and topology', () => {
 describe('what leaves as OTLP', () => {
   it('publishes both metrics, with cumulative temporality and matching bucket counts', async () => {
     collect();
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
     const body = metricsPayload('catalog', measured.snapshot());
-    const published = body.resourceMetrics[0].scopeMetrics[0].metrics;
+    const published = body.resourceMetrics[0]!.scopeMetrics[0]!.metrics;
     // No edges here — one process, one frond — and the edge metrics are therefore absent
     // rather than empty. See the emptiness test below for why that matters.
     // `fougere.operation.statements` is absent for the same reason the edges are: this app
@@ -157,7 +157,7 @@ describe('what leaves as OTLP', () => {
       'fougere.frond.facades',
     ]);
 
-    const histogram = published[0].histogram!;
+    const histogram = published[0]!.histogram!;
     expect(histogram.aggregationTemporality).toBe(2);
     const point = histogram.dataPoints[0];
     // OTLP requires exactly one more bucket than there are bounds.
@@ -174,10 +174,10 @@ describe('what leaves as OTLP', () => {
    */
   it('never publishes a metric with no data points', async () => {
     collect();
-    await app.resolve<Facade>('Facade<ProductHandler>').list();
+    await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
     const published = metricsPayload('catalog', measured.snapshot())
-      .resourceMetrics[0].scopeMetrics[0].metrics as Record<string, any>[];
+      .resourceMetrics[0]!.scopeMetrics[0]!.metrics as Record<string, any>[];
 
     for (const metric of published) {
       const points = (metric.histogram ?? metric.gauge ?? metric.sum).dataPoints;

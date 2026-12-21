@@ -173,8 +173,8 @@ group('what the readers will ask it', () => {
   it('the direction is the instruction — reversing it reverses the news', () => {
     const V2 = shapeOf({ id: primary(), title: text(), body: text(), slug: text() });
 
-    expect(V1.diff(V2).changes[0].kind).toBe('added');
-    expect(V2.diff(V1).changes[0].kind).toBe('removed');
+    expect(V1.diff(V2).changes[0]!.kind).toBe('added');
+    expect(V2.diff(V1).changes[0]!.kind).toBe('removed');
   });
 });
 
@@ -205,7 +205,7 @@ group('two sets of entities — what a freeze actually compares', () => {
     const answer = bundleOf({ post: V1, author: AUTHOR }).diff(bundleOf({ post: V2, author: AUTHOR }));
 
     expect(Object.keys(answer.entities)).toEqual(['post']);
-    expect(answer.entities.post.ambiguous).toEqual([{ removed: 'body', added: 'content' }]);
+    expect(answer.entities.post!.ambiguous).toEqual([{ removed: 'body', added: 'content' }]);
   });
 
   it('takes the declaration per entity', () => {
@@ -215,8 +215,8 @@ group('two sets of entities — what a freeze actually compares', () => {
       { renamed: { post: { body: 'content' } } },
     );
 
-    expect(answer.entities.post.ambiguous).toEqual([]);
-    expect(kinds(answer.entities.post.changes)).toEqual(['renamed']);
+    expect(answer.entities.post!.ambiguous).toEqual([]);
+    expect(kinds(answer.entities.post!.changes)).toEqual(['renamed']);
   });
 });
 

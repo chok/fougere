@@ -3,7 +3,7 @@ import type { Plugged } from '../wire/Plugged.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import { lowerFirst, type Fields, type SchemaView } from '@fougere/schema';
 import type { Logger } from '../builtin/Logger.js';
-import { type OwnLogger } from '../builtin/OwnLoggers.js';
+import type { OwnLogger } from '../builtin/OwnLoggers.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { EntityEntry } from '../descriptor/EntityEntry.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';

@@ -1,4 +1,4 @@
-import { type ProviderEntry } from './ProviderEntry.js';
+import type { ProviderEntry } from './ProviderEntry.js';
 import type { FrondDescriptor } from './FrondDescriptor.js';
 import { subjectKeyOf } from '../wire/SubjectKey.js';
 import { upperFirst } from '@fougere/schema';

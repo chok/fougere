@@ -1,6 +1,6 @@
 import { Lifecycle, Role, UUID_GENERATORS, SchemaError, Shapes, dotted, lowerFirst, pluralOf, type Field, type SchemaView } from '@fougere/schema';
 import { boundsOf } from '../check.js';
-import { type SqlField } from '../fields/SqlField.js';
+import type { SqlField } from '../fields/SqlField.js';
 import { sqlEntries } from '../fields/SqlFields.js';
 import type { ColumnDef } from './ColumnDef.js';
 import type { ColumnReference } from './ColumnReference.js';

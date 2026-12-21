@@ -103,7 +103,7 @@ export function checkDoors(app: App, entity: SchemaView, options: DoorOptions = 
       it('on update, over what the caller sent', async () => {
         const rows = await Promise.all(doors.map(() => facades.local('create', { input: inputOf() }))) as { id: string }[];
         const patch = inputOf();
-        const answers = await Promise.all(doors.map((door, index) => facades[door]('update', { id: rows[index].id, input: patch })));
+        const answers = await Promise.all(doors.map((door, index) => facades[door]('update', { id: rows[index]!.id, input: patch })));
 
         agree(answers.map((answer) => written(answer, patch)));
       });
@@ -112,7 +112,7 @@ export function checkDoors(app: App, entity: SchemaView, options: DoorOptions = 
     if (seeded('delete')) {
       it('on delete', async () => {
         const rows = await Promise.all(doors.map(() => facades.local('create', { input: inputOf() }))) as { id: string }[];
-        const answers = await Promise.all(doors.map((door, index) => facades[door]('delete', { id: rows[index].id })));
+        const answers = await Promise.all(doors.map((door, index) => facades[door]('delete', { id: rows[index]!.id })));
 
         const onTheWire = answers.map((answer) => (answer === undefined || answer === null ? true : wire(answer)));
         expect(new Set(onTheWire).size, `the facades disagree: ${JSON.stringify(onTheWire)}`).toBe(1);
@@ -206,7 +206,7 @@ function facadesOf(app: App, entity: SchemaView, name: string, surface?: string)
       if (!built) throw new Error(`[checkDoors] GraphQL serves no ${entity.name} ${op}`);
 
       const answer = await executeOn(app as never, { query: built.query, state });
-      if (answer.errors?.length) throw new Error(`[checkDoors] GraphQL: ${answer.errors[0].message}`);
+      if (answer.errors?.length) throw new Error(`[checkDoors] GraphQL: ${answer.errors[0]!.message}`);
 
       return at(answer.data, built.at);
     },

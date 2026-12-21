@@ -2,7 +2,7 @@ import { ambient } from '#ambient';
 import { upperFirst, lowerFirst, type SchemaView } from '@fougere/schema';
 import type { Container } from '@fougere/container';
 import { membersOfTogetherKey, type Storage } from '../../storage/Storage.js';
-import { type StorageFactory } from '../../storage/StorageFactory.js';
+import type { StorageFactory } from '../../storage/StorageFactory.js';
 import type { Logger } from '../../builtin/Logger.js';
 import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
 import { recording, unwind, type Undo } from './frame.js';

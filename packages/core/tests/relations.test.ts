@@ -162,7 +162,7 @@ describe('a write inside a frame', () => {
     });
     const frame = world.app.container.resolve<Container>('frond:blog').resolve<Frame>(key);
 
-    await expect(frame.run(([posts]) => posts.create({ id: 'p1', title: 'Hello', authorId: 'nobody' })))
+    await expect(frame.run(([posts]) => posts!.create({ id: 'p1', title: 'Hello', authorId: 'nobody' })))
       .rejects.toThrow(/no author holds it/);
     await world.dispose();
   });

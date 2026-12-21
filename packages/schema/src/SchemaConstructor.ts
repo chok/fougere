@@ -1,8 +1,8 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import { type Fields } from './field/Fields.js';
+import type { Fields } from './field/Fields.js';
 
-import { type EntityDeclarations } from './entity/EntityDeclarations.js';
+import type { EntityDeclarations } from './entity/EntityDeclarations.js';
 import type { SchemaView } from './SchemaView.js';
 import type { Row, Values } from './field/Values.js';
 

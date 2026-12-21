@@ -81,8 +81,8 @@ describe('the envelope, per audience', () => {
     const all = await createAppRunner(app)({ address: 'rpc', op: 'discover' }, Invocation.empty) as IdentityCard;
     const pub = await createAppRunner(app, 'public')({ address: 'rpc', op: 'discover' }, Invocation.empty) as IdentityCard;
 
-    expect(all.fronds[0].facades.map((d) => d.name).sort()).toEqual(['ledger', 'note']);
-    expect(pub.fronds[0].facades.map((d) => d.name)).toEqual(['note']);
+    expect(all.fronds[0]!.facades.map((d) => d.name).sort()).toEqual(['ledger', 'note']);
+    expect(pub.fronds[0]!.facades.map((d) => d.name)).toEqual(['note']);
     await app.dispose();
   });
 });

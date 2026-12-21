@@ -110,7 +110,7 @@ describe('EffectiveOperation as the shared runtime contract', () => {
       address: 'archive',
       method: 'execute',
     });
-    await expect(app.facadeFor('post')!.publish(invocation))
+    await expect(app.facadeFor('post')!.publish!(invocation))
       .resolves.toMatchObject({ handledBy: 'delegate' });
     await expect(createAppRunner(app)({ address: 'post', op: 'publish' }, invocation))
       .resolves.toMatchObject({ handledBy: 'delegate' });

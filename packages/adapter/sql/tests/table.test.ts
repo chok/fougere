@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Card, entity, primary, text, number, bool, created, oneOf, ref, optional, many, json, type Entity } from '@fougere/schema';
 import { toTable, dialects } from '../src/index.js';
-import { type ColumnDef } from '../src/table/ColumnDef.js';
+import type { ColumnDef } from '../src/table/ColumnDef.js';
 import { isKeyed } from '../src/table/TableDef.js';
 
 // ─── Fixtures ──────────────────────────────────────
@@ -129,7 +129,7 @@ describe('references', () => {
   it('carries onDelete only when the field declares it', () => {
     class CascadingProduct extends entity({ id: primary(), categoryId: ref(Category, { onDelete: 'cascade' }) }) {}
     const cascading = toTable('products', CascadingProduct);
-    expect(cascading.columns[1].references?.onDelete).toBe('cascade');
+    expect(cascading.columns[1]!.references?.onDelete).toBe('cascade');
     expect(column(toTable('products', Product), 'categoryId').references?.onDelete).toBeUndefined();
   });
 

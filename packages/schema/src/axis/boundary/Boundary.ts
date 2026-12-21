@@ -2,7 +2,7 @@ import type { Decoder } from './Decoder.js';
 import type { Encoder } from './Encoder.js';
 import { Boundaries } from './Decoder.js';
 import type { Field } from '../../field/Field.js';
-import { type Shape } from '../shape/Shape.js';
+import type { Shape } from '../shape/Shape.js';
 import { Shapes } from '../shape/Shape.js';
 import { SchemaError } from '../../SchemaError.js';
 import { Format, type Accepted } from '../../lib/Format.js';

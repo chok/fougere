@@ -4,7 +4,7 @@ import type { App } from './App.js';
 import { servedSurfaces } from '../descriptor/surface.js';
 import { factsAnnouncedBy, listens as listensToAnnouncement } from '../wire/Emit.js';
 import type { BindingPlan } from '../wire/binding.js';
-import { type CardOp } from '../wire/card/CardOp.js';
+import type { CardOp } from '../wire/card/CardOp.js';
 import type { CardParam } from '../wire/card/CardParam.js';
 import { CARD_FORMAT, type IdentityCard } from '../wire/card/IdentityCard.js';
 

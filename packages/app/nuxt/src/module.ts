@@ -303,7 +303,7 @@ export function generateBootPlugin(
   lines.push(``);
 
   for (let i = 0; i < seeds.length; i++) {
-    lines.push(`import seed_${i} from '${seeds[i].filePath}';`);
+    lines.push(`import seed_${i} from '${seeds[i]!.filePath}';`);
   }
   if (seeds.length) lines.push(``);
 
@@ -326,7 +326,7 @@ export function generateBootPlugin(
   if (seeds.length) {
     lines.push(`        { name: 'seeds', up: (app) => runSeeds(app, [`);
     for (let i = 0; i < seeds.length; i++) {
-      lines.push(`          { entityName: '${seeds[i].entityName}', data: seed_${i}, filePath: ${JSON.stringify(seeds[i].filePath)} },`);
+      lines.push(`          { entityName: '${seeds[i]!.entityName}', data: seed_${i}, filePath: ${JSON.stringify(seeds[i]!.filePath)} },`);
     }
     lines.push(`        ], (message) => console.log('[fougere:seed]' + message)) },`);
   }

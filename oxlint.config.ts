@@ -44,6 +44,7 @@ export default defineConfig({
     "unicorn/prefer-node-protocol": "error",
     "typescript/await-thenable": "error",
     "typescript/no-floating-promises": "error",
+    "typescript/no-import-type-side-effects": "error",
     "typescript/no-misused-promises": ["error", { checksVoidReturn: false }],
     "vitest/no-focused-tests": "error",
     "vitest/no-identical-title": "error",

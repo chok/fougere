@@ -1,8 +1,8 @@
 import { format as engineFormats } from '@cfworker/json-schema';
 import { Boundary } from '../axis/boundary/Boundary.js';
-import { type FormatPredicate } from '../axis/shape/FormatPredicate.js';
+import type { FormatPredicate } from '../axis/shape/FormatPredicate.js';
 import { StringFormats } from '../axis/shape/StringFormats.js';
-import { type Shape } from '../axis/shape/Shape.js';
+import type { Shape } from '../axis/shape/Shape.js';
 import { Shapes } from '../axis/shape/Shape.js';
 import type { Field } from '../field/Field.js';
 import type { Verdict } from '../lib/Verdict.js';

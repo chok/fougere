@@ -174,11 +174,11 @@ describe('the protocol changes, the call does not', () => {
   }, 15_000);
 
   it('the identity card crosses a socket, so `remotes:` routes without HTTP', async () => {
-    expect(await facade.list()).toEqual({ items: PRODUCTS });
+    expect(await facade.list!()).toEqual({ items: PRODUCTS });
   });
 
   it('a business failure keeps its details over TCP', async () => {
-    await expect(facade.reserve()).rejects.toMatchObject({
+    await expect(facade.reserve!()).rejects.toMatchObject({
       code: ErrorCode.CONFLICT,
       message: 'stock déjà réservé',
       details: { reason: 'held' },

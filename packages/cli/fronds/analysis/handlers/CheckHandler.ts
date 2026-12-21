@@ -46,8 +46,8 @@ export default class CheckHandler {
         findings.push({
           severity: 'warning',
           code: 'frond-holds-several-domains',
-          filePath: fronds[0].source.path,
-          message: `The frond '${fronds[0].name}' has ${clusters.length} groups of entities with no relation between them `
+          filePath: fronds[0]!.source.path,
+          message: `The frond '${fronds[0]!.name}' has ${clusters.length} groups of entities with no relation between them `
             + `(${clusters.map((c) => c.name).join(', ')}). A ref() is missing, or they are separate fronds — see \`fougere graph\`.`,
         });
       }

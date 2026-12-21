@@ -2,7 +2,7 @@ import { upperFirst, FieldSet, Role, Shapes } from '@fougere/schema';
 /** Auto-register GraphQL types and operations from a fougere App. */
 import type SchemaBuilder from '@pothos/core';
 import type { Fields, SchemaView } from '@fougere/schema';
-import { type OperationMeta } from './OperationMeta.js';
+import type { OperationMeta } from './OperationMeta.js';
 import { listens, presentedFields, type ProviderEntry, type EntityEntry as CoreEntityEntry, type HandlerEntry as CoreHandlerEntry } from '@fougere/core';
 import { answerTypeName, typeNameOf } from './typeNames.js';
 import { registerOperations } from './OperationsConfig.js';
@@ -311,7 +311,7 @@ export function registerAll(
             const fk = parent[fieldName];
             if (fk == null) return null;
             if (typeof targetList !== 'function') {
-              return targetFacade.findById({ params: { id: fk }, query: {}, input: undefined, state: stateIn(ctx) });
+              return targetFacade.findById!({ params: { id: fk }, query: {}, input: undefined, state: stateIn(ctx) });
             }
 
             return loadByKey(ctx, directionKey(targetKey(target), targetKeyName), String(fk), (ids) =>
@@ -351,7 +351,7 @@ export function registerAll(
 
             return loadByKey(ctx, directionKey(targetKey(target), reverseFkName), String(id), (ids) =>
               readInSlices(ids, async (slice) => {
-                const result = await targetFacade.list({
+                const result = await targetFacade.list!({
                   params: {}, query: { where: { [reverseFkName]: slice } }, input: undefined, state: stateIn(ctx),
                 }) as any;
                 const rows = Array.isArray(result) ? result : result?.items ?? result?.data ?? [];

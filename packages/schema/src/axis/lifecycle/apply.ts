@@ -1,6 +1,6 @@
 import { Lifecycle } from './Lifecycle.js';
-import { type Field } from '../../field/Field.js';
-import { type Fields } from '../../field/Fields.js';
+import type { Field } from '../../field/Field.js';
+import type { Fields } from '../../field/Fields.js';
 
 /** Fills what the declaration leaves to the storage, such as an id or a date. */
 export function applyCreate(

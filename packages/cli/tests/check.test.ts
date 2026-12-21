@@ -125,7 +125,7 @@ describe('check', () => {
       'TransferHandler.transferReversed',
     ]);
     expect(found.every((f) => f.severity === 'blocking')).toBe(true);
-    expect(found[0].message).toMatch(/source: Account|destination: Ledger/);
+    expect(found[0]!.message).toMatch(/source: Account|destination: Ledger/);
   });
 });
 

@@ -8,8 +8,8 @@ export type QueriedEntities = Record<string, SchemaView & (abstract new (...args
  *
  * Documented: [the underlying client](https://fougere.dev/docs/extending/source-adapter#use-the-underlying-client).
  */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/no-unused-vars
-export interface FougereClient<Rows> {}
+// @ts-ignore TS6196 -- `Rows` is read by the adapter that augments it
+export interface FougereClient<Rows> {} // oxlint-disable-line no-unused-vars
 
 /** The client typed by the entities it was asked for. */
 export type ClientOf<E extends QueriedEntities> = FougereClient<{ [Name in keyof E]: InstanceType<E[Name]> }>;

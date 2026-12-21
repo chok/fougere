@@ -2,7 +2,7 @@ import { Boundaries, created, date, entity, many, number, optional, primary, rea
 import { describe, expect, it, vi } from 'vitest';
 import { StorageGuard } from '../src/dispatch/StorageGuard.js';
 import { storageOver, type Store } from '../src/storage/Store.js';
-import { type Values } from '../src/storage/Values.js';
+import type { Values } from '../src/storage/Values.js';
 
 describe('StorageGuard', () => {
   const fields = { name: text(), stock: number({ min: 0 }) };

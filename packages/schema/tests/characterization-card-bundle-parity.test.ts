@@ -23,7 +23,7 @@ group('single-card and bundle parity', () => {
     const card = JSON.parse(JSON.stringify(Card.fromSchema(Post, 'post').descriptor));
     const bundle = JSON.parse(JSON.stringify(Bundle.fromSchemas({ post: Post }).descriptor));
     const single = Card.fromDescriptor(card).toSchema();
-    const fromSet = Bundle.fromDescriptor(bundle).toSchemas().post;
+    const fromSet = Bundle.fromDescriptor(bundle).toSchemas().post!;
 
     expect(Card.fromSchema(fromSet, 'post').descriptor).toEqual(Card.fromSchema(single, 'post').descriptor);
   });

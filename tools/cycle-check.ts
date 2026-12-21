@@ -74,7 +74,7 @@ const augments = (line: string): boolean => /^\s*declare\s+module\b/.test(line);
 function typeOnly(line: string): boolean {
   if (/^\s*(import|export)\s+type\b/.test(line)) return true;
   const braces = line.match(/\{([^}]*)\}/);
-  const members = braces ? braces[1].split(',').map((s) => s.trim()).filter(Boolean) : [];
+  const members = braces ? braces[1]!.split(',').map((s) => s.trim()).filter(Boolean) : [];
 
   return members.length > 0 && members.every((m) => m.startsWith('type '));
 }
@@ -97,7 +97,7 @@ function edgesOf(pkg: string): Map<string, Edge[]> {
       const ends = text.indexOf('\n', m.index);
       const line = text.slice(text.lastIndexOf('\n', m.index) + 1, ends === -1 ? text.length : ends);
       if (!/^\s*(import|export|declare)\b/.test(line)) continue; // a string, not a declaration
-      const target = path.relative(root, path.resolve(path.dirname(file), m[1].replace(/\.js$/, '.ts')));
+      const target = path.relative(root, path.resolve(path.dirname(file), m[1]!.replace(/\.js$/, '.ts')));
       const [a, b] = [familyOf(rel), familyOf(target)];
       if (a === b) continue;
       const key = `${a} ${b}`;

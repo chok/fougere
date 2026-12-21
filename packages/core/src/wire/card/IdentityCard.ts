@@ -70,7 +70,7 @@ export function assertIdentityCard(value: unknown, source: string): IdentityCard
   if (major !== readsMajor) {
     throw cardRefusal(source, `it is written in card format ${major}, and this version reads format ${readsMajor}`);
   }
-  const read = minor > readsMinor ? withKnownWordsOnly(value) : value;
+  const read = minor > readsMinor! ? withKnownWordsOnly(value) : value;
   const refusal = judge.refusalOf(read, []);
   if (refusal) throw cardRefusal(source, `${namedPath(read, refusal.path)}: ${refusal.message.replace(/\.$/, '')}`);
 

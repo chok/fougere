@@ -157,7 +157,7 @@ export class StorageGuard {
     const refused = each.find((one) => 'message' in one);
     if (refused) return refused;
 
-    return { value: Array.isArray(asked) ? each.map(unwrap) : unwrap(each[0]) };
+    return { value: Array.isArray(asked) ? each.map(unwrap) : unwrap(each[0]!) };
   }
 
   private beyondTheView(field: string): void {
