@@ -2,6 +2,7 @@ import { createServer } from 'node:net';
 import { createLocalRunner, migrating, type Extension, type Transport } from '@fougere/core';
 import { boot, resolveStorage } from '@fougere/defaults';
 import { serve } from '@fougere/transport-http';
+import { OutputJudge } from './OutputJudge.js';
 
 /** A process of `processes:` started beside a test, on loopback, reaching the others where they answer. */
 export class Apart {
@@ -37,6 +38,7 @@ export class Apart {
       storage: () => storage,
       extensions: [migrating(storage.migrate)],
     });
+    OutputJudge.watch(app);
     const receiver = await serve(createLocalRunner(app), { port: process.port });
 
     return new Apart(`http://127.0.0.1:${receiver.port}`, async () => {

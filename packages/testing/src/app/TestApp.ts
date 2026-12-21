@@ -14,6 +14,7 @@ import { Apart } from './Apart.js';
 import { faulty } from '../fault/Fault.js';
 import { Crossings } from '../fault/Crossings.js';
 import { Calls } from './Calls.js';
+import { OutputJudge } from './OutputJudge.js';
 import type { Answered, Operation } from './Operation.js';
 
 declare module 'vitest' {
@@ -120,6 +121,7 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   const doubles = installStubs(app, ports);
   calls.know(app);
   app.observe(calls.observer);
+  OutputJudge.watch(app);
 
   const run = createAppRunner(app);
 
