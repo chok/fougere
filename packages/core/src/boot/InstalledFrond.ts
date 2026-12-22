@@ -1,9 +1,7 @@
 import type { Container } from '@fougere/container';
 import type { Logger } from '../builtin/Logger.js';
 import { ownLoggers, type OwnLogger } from '../builtin/OwnLoggers.js';
-import { basesOf } from '../descriptor/bases.js';
 import type { Frond } from '../descriptor/Frond.js';
-import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { Subject } from '../descriptor/Subject.js';
 import type { DoorAround } from '../entry/door.js';
 import { lifetimeOf } from '../lifetime.js';
@@ -18,8 +16,8 @@ import type { Assembly } from './Assembly.js';
 import { aroundCalls, DISPATCH } from './calls.js';
 import { doorPorts, reserving, standingAtDoors } from './doors.js';
 import { FrondFacades } from './FrondFacades.js';
+import { FrondPorts } from './FrondPorts.js';
 import { FrondStorages } from './FrondStorages.js';
-import { registerProviders } from './providers.js';
 
 /** A frond mounted in this process: the scope its classes are built in, and what stands around them. */
 export class InstalledFrond {
@@ -31,8 +29,7 @@ export class InstalledFrond {
 
   readonly storages: FrondStorages;
 
-  /** What wraps each host port, its parent's links first. */
-  hostPorts: ReadonlyMap<string, ProviderEntry[]> = new Map();
+  readonly ports: FrondPorts;
 
   private readonly facades: FrondFacades;
 
@@ -51,9 +48,10 @@ export class InstalledFrond {
     this.scope = this.createScope();
     this.log = log.child(frond.name);
     this.scope.registerValue('Logger', container.resolve<Logger>('Logger').child(frond.name));
-    this.ownLogger = ownLoggers(this.scope, basesOf(frond.providers, (base) => base === 'Logger').has('Logger'));
+    this.ownLogger = ownLoggers(this.scope, frond.portCandidates((name) => name === 'Logger').has('Logger'));
     this.owners = new AggregateOwners(frond, assembly.refused);
     this.storages = new FrondStorages(this, this.owners);
+    this.ports = new FrondPorts(this, this.parent?.ports);
     this.facades = new FrondFacades(this);
   }
 
@@ -64,7 +62,7 @@ export class InstalledFrond {
     this.registerValues();
     this.registerCollectors();
     this.registerPresenters();
-    this.registerProviders();
+    this.ports.register();
     this.storages.register();
     this.storages.registerFrames();
     this.exposePresenters();
@@ -131,14 +129,6 @@ export class InstalledFrond {
 
     for (const presenter of presenters) this.registerClass(presenter.ctor.name, presenter);
     this.sayRegistered('presenter', presenters.map((presenter) => presenter.entityName));
-  }
-
-  private registerProviders(): void {
-    const declared = registerProviders(this);
-    const inherited = this.parent?.hostPorts ?? new Map<string, ProviderEntry[]>();
-    const ports = new Set([...declared.keys(), ...inherited.keys()]);
-
-    this.hostPorts = new Map([...ports].map((port) => [port, [...inherited.get(port) ?? [], ...declared.get(port) ?? []]] as const));
   }
 
   /** Each entity's presenter chain in the app's container, resolved on first access. */

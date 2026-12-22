@@ -1,13 +1,15 @@
-import { lowerFirst, type SchemaView } from '@fougere/schema';
+import { lowerFirst, upperFirst, type SchemaView } from '@fougere/schema';
 import { collectorKeyOf } from '../prefab/collector.js';
 import { presenterKeyOf } from '../prefab/presenter.js';
 import { entitiesKeptBy, repositoryKeyOf } from '../prefab/Repository.js';
 import { storageKeyOf } from '../storage/Storage.js';
 import { factOfAwaitKey, factOfEmitKey } from '../wire/Emit.js';
+import { subjectKeyOf } from '../wire/SubjectKey.js';
 import type { EntityEntry } from './EntityEntry.js';
 import type { FrondDescriptor } from './FrondDescriptor.js';
 import type { Fronds } from './Fronds.js';
 import type { HandlerEntry } from './HandlerEntry.js';
+import { PortCandidates } from './PortCandidates.js';
 import type { ProviderEntry } from './ProviderEntry.js';
 import type { Subject } from './Subject.js';
 
@@ -93,6 +95,14 @@ export class Frond {
     return [this, ...this.ancestors].flatMap((frond) => frond.providers);
   }
 
+  /** What could answer each port here, `isAnswered` telling which class names are keys. */
+  portCandidates(isAnswered: (name: string) => boolean): PortCandidates {
+    const collectors = this.collectors.map((collector) => this.realizing(collector, 'Collect', collector.typeName));
+    const presenters = this.presenters.map((presenter) => this.realizing(presenter, 'Present', presenter.entityName));
+
+    return new PortCandidates([...this.providers, ...collectors, ...presenters], isAnswered);
+  }
+
   /** The other fronds these dependencies call through a facade. */
   reachedBy(dependencies: readonly string[]): Frond[] {
     const reached = dependencies
@@ -142,6 +152,10 @@ export class Frond {
   /** The same frond extending `parent`: it serves its parent's handlers with its own. */
   extending(parent: Frond): FrondDescriptor {
     return { ...this, extends: parent.name, handlers: [...parent.handlers, ...this.handlers] };
+  }
+
+  private realizing({ ctor, asks, deps, filePath }: Subject, port: string, subject: string): ProviderEntry {
+    return { ctor, asks, deps, filePath, name: ctor.name, implements: [subjectKeyOf(port, upperFirst(subject))] };
   }
 
   private hasHandlerOn(surface: string, address: string): boolean {

@@ -17,7 +17,6 @@ import { FougereError } from '../wire/FougereError.js';
 import type { AggregateOwners } from './AggregateOwners.js';
 import { EntityQuery } from './EntityQuery.js';
 import type { InstalledFrond } from './InstalledFrond.js';
-import { wrapping } from './ports.js';
 
 type Rows = Pick<EntityEntry, 'name'> & { schema: SchemaView };
 
@@ -131,8 +130,7 @@ export class FrondStorages {
 
   /** What an engine hands out, behind the frond's links and the guards every write goes through. */
   rowsOf(entity: Rows, realization: Storage, { scope = this.installed.scope, report, inUnitOfWork = false }: RowsOptions = {}): Storage {
-    const links = this.installed.hostPorts.get('Storage') ?? [];
-    const linked = wrapping('Storage', links, realization, (dependency) => scope.resolve(dependency));
+    const linked = this.installed.ports.inFrontOf('Storage', realization, (dependency) => scope.resolve(dependency));
     const related = this.relationGuardOf(entity, inUnitOfWork).guard(linked);
     const judged = new StorageGuard(entity.schema.getFields(), entity.name, report).guard(related);
     const guarded = inUnitOfWork ? judged : outsideFrames(judged, entity.name);

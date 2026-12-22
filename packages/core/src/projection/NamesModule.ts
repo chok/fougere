@@ -1,4 +1,3 @@
-import { basesOf, realizationsOf } from '../descriptor/bases.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { ScanResult } from '../scan.js';
 import { appsIn } from '../project/Apps.js';
@@ -36,7 +35,7 @@ export function emitNames(scan: ScanResult): string {
     for (const provider of frond.providers) providers.add(provider.ctor.name);
 
     const declared = declaredIn(frond);
-    for (const [port, answering] of basesOf([...frond.providers, ...realizationsOf(frond)], (name) => declared.has(name))) {
+    for (const [port, answering] of frond.portCandidates((name) => declared.has(name)).entries) {
       const known = ports.get(port) ?? new Set<string>();
       for (const one of answering) known.add(one.ctor.name);
       ports.set(port, known);

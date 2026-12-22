@@ -1,7 +1,7 @@
 /**
  * A port is answered by EXTENDING it, and `implements` is erased.
  *
- * `basesOf` reads `Object.getPrototypeOf(ctor).name`, which an `implements` clause never
+ * `PortCandidates` reads `Object.getPrototypeOf(ctor).name`, which an `implements` clause never
  * writes — so the boot binds no port, registers the class under its own name, and the first
  * dependency on the port answers `'Payment' is not registered`, naming a key rather than the
  * line at fault. The source is the only place that still holds the intent, which is why the

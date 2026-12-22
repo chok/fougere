@@ -1,0 +1,71 @@
+import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
+import { isFacadeKey } from '../wire/Facade.js';
+import { answeringAtDoor, doorStepOf } from './doors.js';
+
+type Built = new (...args: unknown[]) => object;
+
+type Members = Record<PropertyKey, unknown>;
+
+/** A class standing in front of a port: what it does not write, the one behind it answers. */
+export class PortLink {
+  constructor(private readonly provider: ProviderEntry, private readonly port: string) {}
+
+  /** The class to build, forwarding to the one behind it. */
+  get ctor(): ProviderEntry['ctor'] {
+    const step = doorStepOf(this.port);
+    if (!this.isForwarding() && !step) return this.provider.ctor;
+
+    const link = this;
+    const Written = this.provider.ctor as unknown as Built;
+    const Forwarding = class extends Written {
+      constructor(...args: unknown[]) {
+        super(...args);
+        if (link.isForwarding()) {
+          const inner = args[link.provider.deps.indexOf(link.port)];
+          if (isFacadeKey(link.port)) return link.forwardingAtCall(this, inner as Members);
+          link.forward(this, inner);
+        }
+        if (step) answeringAtDoor(this, step);
+      }
+    };
+    Object.defineProperty(Forwarding, 'name', { value: Written.name });
+
+    return Forwarding as unknown as ProviderEntry['ctor'];
+  }
+
+  /** Builds it in front of an instance the framework holds. */
+  over<T extends object>(inner: T, resolve: (dependency: string) => unknown): T {
+    const Link = this.ctor as unknown as new (...args: unknown[]) => T;
+
+    return new Link(...this.provider.deps.map((dependency) => (dependency === this.port ? inner : resolve(dependency))));
+  }
+
+  /** A class that extends the port hands on by itself; one that only implements it has to be completed. */
+  private isForwarding(): boolean {
+    return this.provider.implements?.includes(this.port) === true && this.provider.deps.includes(this.port);
+  }
+
+  /** A facade lists its operations only once it answers, so what the link leaves out is looked up at the call. */
+  private forwardingAtCall(written: object, inner: Members): object {
+    return new Proxy(written, {
+      get: (own, name) => {
+        const member = (own as Members)[name];
+
+        return typeof member === 'function' ? member.bind(own) as unknown : member ?? inner[name];
+      },
+    });
+  }
+
+  private forward(written: object, inner: unknown): void {
+    if (!inner || typeof inner !== 'object') return;
+
+    for (let level = Object.getPrototypeOf(inner); level && level !== Object.prototype; level = Object.getPrototypeOf(level)) {
+      for (const name of Object.getOwnPropertyNames(level)) {
+        if (name === 'constructor' || name in written) continue;
+        const method = (inner as Members)[name];
+        if (typeof method !== 'function') continue;
+        Object.defineProperty(written, name, { value: (method as (...args: unknown[]) => unknown).bind(inner), configurable: true });
+      }
+    }
+  }
+}

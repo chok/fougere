@@ -3,7 +3,7 @@ import { upperFirst, FieldSet, Role, Shapes } from '@fougere/schema';
 import type SchemaBuilder from '@pothos/core';
 import type { Fields, SchemaView } from '@fougere/schema';
 import type { OperationMeta } from './OperationMeta.js';
-import { listens, presentedFields, type ProviderEntry, type EntityEntry as CoreEntityEntry, type HandlerEntry as CoreHandlerEntry } from '@fougere/core';
+import { listens, PresentedFields, type ProviderEntry, type EntityEntry as CoreEntityEntry, type HandlerEntry as CoreHandlerEntry } from '@fougere/core';
 import { answerTypeName, typeNameOf } from './typeNames.js';
 import { registerOperations } from './OperationsConfig.js';
 import { registerType } from './registerTypes.js';
@@ -200,7 +200,7 @@ export function registerAll(
   const entityOf = (view: unknown) => entities.find(({ entity }) => entity.entityClass === view);
   const inputOwner = (view: SchemaView) => entityOf(view)?.name ?? entityOf(view.derivation?.source)?.name;
   const presenters = new Map(app.fronds.flatMap((frond) => (frond.presenters ?? []).map((presenter) =>
-    [registryKey(presenter.entityName, frond.name), { ...presenter, fields: presentedFields(frond, presenter) }] as const)));
+    [registryKey(presenter.entityName, frond.name), { ...presenter, fields: new PresentedFields(frond, presenter).names }] as const)));
 
   const entityType = ({ entity, frond, key, name }: typeof entities[number]): any => {
     const known = typeRegistry.get(key);

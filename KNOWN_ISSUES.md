@@ -104,7 +104,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 - **A `Logger` wrapper's `child()` skips the wrapper** — `builtin/Logger.ts`. Both forms lose nothing
   else: `extends Logger` with `super(inner)` writes with the real logger's line, carry and operation,
   and `implements Partial<Logger>` with `inner` has what it leaves out forwarded as it is built
-  (`linkOf`, `boot/ports.ts`; both pinned by `core/tests/ports.test.ts`). `child()` hands back a bare
+  (`PortLink`, `boot/PortLink.ts`; both pinned by `core/tests/ports.test.ts`). `child()` hands back a bare
   child of the real logger, so `masked.child('x').info('token=abc')` is not masked. A single
   `write(line)` every level and every child funnels through is what would make nothing bypass the
   wrapper. Measured 2026-10-01, narrowed 2026-10-27.
@@ -326,7 +326,7 @@ One line each, kept because a past version of this file asserted the opposite.
   a key (`frond-key-taken`, `port-key-taken`) existed to get ahead of. Such a rule still
   answers first: a frond failing to install once a check refused it is answered by the check,
   with the fronds after it still installed and judged (`installing`, `boot/bootstrap.ts`). Measured 2026-10-17 over 861
-  tests: the only replacements were the port chains (`providers.ts`, `registerProviders`) and
+  tests: the only replacements were the port chains (`FrondPorts.bind`) and
   `installStubs`. Pinned by `container/tests/container.test.ts` and `core/tests/key-owner.test.ts`.
 - **A package that registers at load says so in its `package.json`** — Nitro reads every module as
   free of side effects unless its package states otherwise, so `import '@fougere/adapter-sql'` was

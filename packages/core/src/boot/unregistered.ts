@@ -4,7 +4,7 @@ import { statesPackage } from '../config/FrondEntries.js';
 import type { Diagnostic } from '../diagnostic.js';
 import type { Frond } from '../descriptor/Frond.js';
 import type { Fronds } from '../descriptor/Fronds.js';
-import { HOST_PORTS } from './ports.js';
+import { FrondPorts } from './FrondPorts.js';
 import { handlerOfFacade } from '../wire/Facade.js';
 
 /** What a constructor asks for that nothing in its frond's scope answers. */
@@ -23,7 +23,7 @@ export function unregistered(
     const declared = [...frond.handlers, ...builtBy(frond), ...(frond.parent ? builtBy(frond.parent) : [])];
     for (const { ctor, deps, filePath } of declared) {
       for (const missing of deps) {
-        if (scope.has(missing) || HOST_PORTS.has(missing) || facadeServedRemotely(missing)) continue;
+        if (scope.has(missing) || FrondPorts.HOST_PORTS.has(missing) || facadeServedRemotely(missing)) continue;
         if (refused.has(`${ctor.name}→${missing}`)) continue;
         const across = handlerFrond.get(missing);
         if (across) {

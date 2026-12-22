@@ -381,7 +381,7 @@ knows `PostCard` is cut from `Post` at whatever depth it is asked. The type's na
 mangles a class's; a handler is named because it may answer in another process. `keyOf` spells the container key,
 which is all the boot's checks read (`Subject.deps`). A link in front of `Facade<PostHandler>` stands around the calls its
 frond MAKES to that handler, where one in front of `Dispatcher<PostHandler>` stands around every call the handler
-ANSWERS; the facade is found at the call, since a link installs before it (`facadeLater`, `boot/providers.ts`;
+ANSWERS; the facade is found at the call, since a link installs before it (`FrondPorts.facadeAtCall`;
 pinned by `core/tests/facade-link.test.ts`). A handler, a presenter, a collector
 and a plain service are pointed at `<E>Repository`, and the aggregate check runs BEFORE the
 allowance, so an entity an aggregate owns refuses even the built-on case, naming the owner.
@@ -450,12 +450,12 @@ writes, `activeCalls()` counted log deliveries, and a hard-coded list missed a t
 party's destination. A reentrancy flag cannot see it: the carry is asynchronous.
 
 **`Collect<User>` and `Present<Post>` are ports, read at their own position** — a collector or a
-presenter REALIZES the key it extends (`InstalledFrond.registerCollectors`, `registerPresenters`, handed to `portBindings`
+presenter REALIZES the key it extends (`InstalledFrond.registerCollectors`, `registerPresenters`, handed to `FrondPorts`
 as realizations), so a link stands in front of either the way it stands in front of `Payment`:
 `implements Partial<Collect<User>>` with `inner: Collect<User>` (a cache, an audit), or `implements
 Partial<Present<Post>>` with `inner` (fields of its own). Two realizations refuse like any port's
 (`port-implemented-twice`) and `ports:` settles them; a field two classes of one chain compute refuses,
-naming both (`presenter-field-twice`, `chainFields`). The POSITION is each one's: `Collect<User>` is
+naming both (`presenter-field-twice`, `PresentedFields`). The POSITION is each one's: `Collect<User>` is
 resolved where the parameter is bound (the `collector` binding source), `Present<Post>` after the handler
 and before the view (`PresenterChain`, asked by `Execution.complete`). There used to be a third mechanism, the
 `install`/`steps` doors of a `ModuleExtension`, whose only user was `presenters()`. `app.extensionPoints()`
@@ -854,16 +854,16 @@ carries its caller and a handler's own line carries itself. The labels are the s
 context writes none. Pinned by `core/tests/own-logger.test.ts`.
 
 **Ports** — a class something already answers under, that a provider extends. Nothing
-declares one: `boot/ports.ts`, `portBindings` reads the prototype chain at boot, so
+declares one: `PortCandidates` (`descriptor/`) reads the prototype chain at boot, so
 `class StripePayment extends Payment` IS the registration. Two implementations REFUSE at
 boot naming both; `ports: { Payment: 'StripePayment' }` settles it. A class something
-extends is a port at any depth (`basesOf`, `descriptor/bases.ts`): a provider answers under
+extends is a port at any depth (`PortCandidates.ancestorsOf`): a provider answers under
 every ancestor up to the highest one that answers, so `StripePayment extends CardPayment
 extends Payment` answers both keys with `CardPayment` never declared. An `abstract` class is
 never a candidate — the scan reads the keyword TypeScript erases (`scan/Abstract.ts`) and
 carries it as `ProviderEntry.abstract`; a concrete one in between is a second candidate and
 refuses. A wrapper stops at the class it asks for. A BUILTIN takes a wrapper too: the chain
-ends on what the scope already answered, set aside under `ownKeyOf` (`boot/ports.ts`), so
+ends on what the scope already answered, set aside by `FrondPorts.setAside`, so
 `RedactingLogger(inner: Logger)` keeps the frond's logger — its carry and its `during`.
 Pinned by `tests/ports.test.ts` and `compiler/tests/abstract-port.test.ts`.
 
@@ -877,9 +877,9 @@ one — `ports: { Payment: ['Auditing', 'Stripe'] }` states the chain from the O
 and the last name is what actually charges. Pinned by `tests/ports.test.ts`. A builtin is a port too: `class AuditLogger extends Logger` takes the `Logger` key
 for that frond. Pinned by `tests/ports.test.ts`.
 
-**A HOST PORT is a port whose realization is handed in** — `HOST_PORTS` (`boot/ports.ts`), `Storage`
+**A HOST PORT is a port whose realization is handed in** — `FrondPorts.HOST_PORTS`, `Storage`
 today. `storageFactory` builds one per entity and no class declares it, so a class extending
-one can only stand IN FRONT of it: `hostPortChains` refuses a subclass that does not ask for the
+one can only stand IN FRONT of it: `FrondPorts` refuses a subclass that does not ask for the
 host port, since nothing else it could be. It is applied where the realization is BUILT
 (`FrondStorages.rowsOf`) rather than under a container key — nothing resolves `Storage`, and
 `<Entity>Storage` is what a handler asks for.
@@ -891,7 +891,7 @@ gradient promises the USER CODE is identical. Nesting cannot do that, because a 
 inherits from is REFUSED a placement of its own (`frond-parent-remote`) and serves nothing itself —
 its handlers are its children's — so with no façade, nothing can call it and nothing can move it, so it
 stands in every process that holds one of its children. Its links are carried down
-(`InstalledFrond.hostPorts`) and composed outside the child's own, the same shape the middlewares
+(`FrondPorts.inFrontOf`) and composed outside the child's own, the same shape the middlewares
 needed, since a host port has no container key either. A link that must reach fronds of no common
 parent is still a FROND that is everywhere, which `Extension.fronds` answers.
 

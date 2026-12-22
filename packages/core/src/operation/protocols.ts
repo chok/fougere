@@ -1,4 +1,4 @@
-import { subjectKeyOf } from '../descriptor/bases.js';
+import { subjectKeyOf } from '../wire/SubjectKey.js';
 import { OperationOverrides } from '../descriptor/OperationOverrides.js';
 import { Protocols } from '../extension/Protocol.js';
 import type { FougereOperationProtocols } from '../descriptor/FougereOperationProtocols.js';

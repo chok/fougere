@@ -1,7 +1,7 @@
 import type { Container } from '@fougere/container';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { Plugged } from '../wire/Plugged.js';
-import { subjectKeyOf } from '../descriptor/bases.js';
+import { subjectKeyOf } from '../wire/SubjectKey.js';
 
 interface Handed {
   next: () => Promise<unknown>;

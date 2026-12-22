@@ -30,7 +30,7 @@ export { Mirror } from './prefab/Mirror.js';
 export type { Refreshed } from './prefab/Refreshed.js';
 export { Present } from './prefab/presenter.js';
 export type { PresenterViews } from './prefab/PresenterViews.js';
-export { presentedFields } from './module/presenter/presented.js';
+export { PresentedFields } from './module/presenter/PresentedFields.js';
 export { Collect } from './prefab/collector.js';
 export { Repository } from './prefab/Repository.js';
 export { Crud } from './prefab/Crud.js';

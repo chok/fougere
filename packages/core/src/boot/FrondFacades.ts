@@ -6,7 +6,7 @@ import { HandlerFacade } from '../dispatch/HandlerFacade.js';
 import { OperationRoute } from '../dispatch/OperationRoute.js';
 import type { Presentation } from '../dispatch/Presentation.js';
 import { facadeOperations } from '../entry/facade.js';
-import { chainFields } from '../module/presenter/presented.js';
+import { PresentedFields } from '../module/presenter/PresentedFields.js';
 import { PresenterChain } from '../module/presenter/PresenterChain.js';
 import { operation } from '../slots.js';
 import { contractsKeyOf, facadeKeyOf } from '../wire/Facade.js';
@@ -35,8 +35,9 @@ export class FrondFacades {
     const { frond, scope, assembly } = this.installed;
 
     for (const presenter of frond.presenters) {
-      const fields = chainFields(frond, presenter, assembly.refused);
-      this.presentations.set(presenter.entityName, new PresenterChain(presenter, fields, scope));
+      const fields = new PresentedFields(frond, presenter);
+      assembly.refused.push(...fields.refusals);
+      this.presentations.set(presenter.entityName, new PresenterChain(presenter, fields.names, scope));
     }
   }
 

@@ -32,6 +32,6 @@ export { viewIn, type Extended } from '../prefab/Extended.js';
 export { keyOf, parsed, type Dependency } from '../wire/Dependency.js';
 export { entitiesKeptBy, isRepository, repositoryKeyOf } from '../prefab/Repository.js';
 
-export { basesOf } from './bases.js';
+export { PortCandidates } from './PortCandidates.js';
 export { subjectKeyOf, subjectsOf } from '../wire/SubjectKey.js';
 export { refusalOf } from '../diagnostic.js';

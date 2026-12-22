@@ -6,7 +6,6 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { basesOf } from '@fougere/core/descriptor';
 import { scanProject } from '../src/scan/scanner.js';
 
 const project = join(import.meta.dirname, 'fixtures-abstract-port');
@@ -24,9 +23,9 @@ describe('an abstract class between a port and its realization', () => {
     const { fronds } = await scanProject(project);
     const declared = new Set(fronds[0].providers.map((p) => p.name));
 
-    const bases = basesOf(fronds[0].providers, (name) => declared.has(name));
+    const bases = fronds[0].portCandidates((name) => declared.has(name));
 
-    expect([...bases].map(([port, all]) => [port, all.map((p) => p.name)])).toEqual([
+    expect(bases.entries.map(([port, all]) => [port, all.map((p) => p.name)])).toEqual([
       ['CardPayment', ['StripePayment']],
       ['Payment', ['StripePayment']],
     ]);

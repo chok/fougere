@@ -3,6 +3,7 @@ import type { BindingPlan } from '../wire/binding.js';
 import type { ErrorCode } from '../wire/ErrorCode.js';
 import type { CollectorEntry } from './CollectorEntry.js';
 import type { Frond } from './Frond.js';
+import { PortChain } from './PortChain.js';
 
 /** The collectors the operations of a frond can be handed: its own, then those of the fronds it extends. */
 export class Collectors {
@@ -43,8 +44,7 @@ export class Collectors {
   }
 
   private chainOf(typeName: string): Pick<CollectorEntry, 'errors'>[] {
-    const port = collectorKeyOf(typeName);
-    const links = this.frond.providersInScope.filter((provider) => provider.implements?.includes(port) && provider.deps.includes(port));
+    const links = PortChain.linksOf(collectorKeyOf(typeName), this.frond.providersInScope);
 
     return [...(this.byType.get(typeName) ?? []), ...links];
   }
