@@ -1,9 +1,9 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import module from 'node:module';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createPathsMatcher, getTsconfig } from 'get-tsconfig';
+import { createPathsMatcher, getTsconfig, type TsConfigResult } from 'get-tsconfig';
 import { DEFAULT_CONVENTIONS, frondPackage, type Conventions } from '../config/Conventions.js';
 
 /** Where `fougere sync` writes a frond another process serves — versioned, since only that process can write it again. */
@@ -26,7 +26,7 @@ export function frondNamesOf(root: string, conventions: Conventions = DEFAULT_CO
   const names = new Map<string, string>();
   if (!existsSync(join(root, 'tsconfig.json'))) return names;
 
-  const tsconfig = getTsconfig(root);
+  const tsconfig = tsconfigOf(root, conventions.scope);
   const matches = tsconfig ? createPathsMatcher(tsconfig) : null;
   const prefix = `${conventions.scope}/`;
   for (const key of Object.keys(tsconfig?.config.compilerOptions?.paths ?? {})) {
@@ -39,6 +39,18 @@ export function frondNamesOf(root: string, conventions: Conventions = DEFAULT_CO
   }
 
   return names;
+}
+
+function tsconfigOf(root: string, scope: string): TsConfigResult | null {
+  try {
+    return getTsconfig(root);
+  } catch (failure) {
+    const namesFronds = readFileSync(join(root, 'tsconfig.json'), 'utf8').includes(`"${scope}/`);
+    const extendsWhatIsNotWrittenYet = failure instanceof Error && failure.message.endsWith('not found.');
+    if (namesFronds || !extendsWhatIsNotWrittenYet) throw failure;
+
+    return null;
+  }
 }
 
 /** `@fronds/<name>` → the directory it names, for every frond of a project and every one `fougere sync` wrote. */
