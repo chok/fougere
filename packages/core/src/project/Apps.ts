@@ -4,7 +4,7 @@ import { SchemaError } from '@fougere/schema';
 import { projectRootOf, type FougereConfig } from '../config/FougereConfig.js';
 
 /** Where a project keeps its apps, one directory each. */
-export const APPS = 'apps';
+const APPS = 'apps';
 
 /** The apps a project holds: the directories under `apps/`. */
 export function appsIn(root: string): string[] {

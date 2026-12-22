@@ -4,7 +4,7 @@ import type { Fronds } from '../descriptor/Fronds.js';
 import type { SchemaView } from '@fougere/schema';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import type { RpcAnswer } from '../wire/RpcAnswer.js';
-import type { EffectiveOperationsMap } from '../operation/EffectiveOperationsMap.js';
+import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
 import type { Answering } from '../entry/door.js';
 import type { DispatchObserver } from '../dispatch/DispatchObserver.js';
 import type { DispatchPort } from '../dispatch/DispatchPort.js';
@@ -30,7 +30,7 @@ export interface App extends DispatchPort {
   /** The facade a name exposes to one audience, or `undefined` when it exposes none. */
   facadeFor(address: string, surface?: string): Record<string, Function> | undefined;
   /** The resolved contracts served beside a facade. */
-  operationsFor(address: string, surface?: string): EffectiveOperationsMap | undefined;
+  operationsFor(address: string, surface?: string): Map<string, EffectiveOperation> | undefined;
   /** The facts this app has a listener for — what a carrier must subscribe to on its behalf. */
   listensTo(): string[];
   /** Whether an announcement calls this op. */

@@ -36,7 +36,6 @@ export { Repository } from './prefab/Repository.js';
 export { Crud } from './prefab/Crud.js';
 export { Invocation } from './contract.js';
 export { InvocationContext } from './wire/InvocationContext.js';
-export type { PartialInvocation } from './contract.js';
 export { Call } from './contract.js';
 export { RouteAddress } from './contract.js';
 export { DispatchLifecycle } from './dispatch/DispatchLifecycle.js';

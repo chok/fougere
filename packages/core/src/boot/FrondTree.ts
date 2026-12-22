@@ -6,7 +6,7 @@ import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { Fronds } from '../descriptor/Fronds.js';
 import type { Diagnostic } from '../diagnostic.js';
 
-export interface FrondTreeOptions {
+interface FrondTreeOptions {
   remotes?: Readonly<Record<string, string>>;
   /** This process carries a subset of the project — its entry in `processes:` — so an absent name is expected. */
   isNarrowed?: boolean;

@@ -3,7 +3,7 @@ import { ErrorCode } from './ErrorCode.js';
 import { FougereError } from './FougereError.js';
 
 /** An extension and the members it puts on a call's `state`. */
-export interface StateDeclaration {
+interface StateDeclaration {
   name: string;
   state?: Readonly<Record<string, Field>>;
 }

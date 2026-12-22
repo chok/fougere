@@ -7,7 +7,6 @@ import { OperationOverrides } from '../descriptor/OperationOverrides.js';
 import type { Diagnostic } from '../diagnostic.js';
 import type { EffectiveOperation } from './EffectiveOperation.js';
 import type { EffectiveOperationOptions } from './EffectiveOperationOptions.js';
-import type { EffectiveOperationsMap } from './EffectiveOperationsMap.js';
 import { HandlerContracts } from './HandlerContracts.js';
 import { OperationResolution, type ResolutionContext } from './OperationResolution.js';
 import { Splittability } from './Splittability.js';
@@ -20,7 +19,7 @@ export class EffectiveOperationModel {
   /** What the resolution found alone. */
   readonly resolutionDiagnostics: readonly Diagnostic[];
 
-  private readonly byHandler = new Map<HandlerEntry, EffectiveOperationsMap>();
+  private readonly byHandler = new Map<HandlerEntry, Map<string, EffectiveOperation>>();
 
   constructor(fronds: Fronds, { diagnostics: scanned = [], protocols = {}, conventions = resolveConventions() }: EffectiveOperationOptions = {}) {
     const diagnostics = scanned.filter(({ code }) => code === 'input-contract-ambiguous');
@@ -48,7 +47,7 @@ export class EffectiveOperationModel {
     return [...this.byHandler.values()].flatMap((operations) => [...operations.values()]);
   }
 
-  forHandler(handler: HandlerEntry): EffectiveOperationsMap {
+  forHandler(handler: HandlerEntry): Map<string, EffectiveOperation> {
     return this.byHandler.get(handler) ?? new Map();
   }
 

@@ -9,7 +9,7 @@ interface Handed {
 }
 
 /** Where a step's chain stands: its key, and the addresses of the one handler it is bound to — none for the frond. */
-export interface Standing {
+interface Standing {
   key: string;
   at?: ReadonlySet<string>;
 }

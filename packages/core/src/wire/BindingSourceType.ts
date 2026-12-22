@@ -6,7 +6,7 @@ import type { InvocationContext } from './InvocationContext.js';
 type BindingSourceOf<K extends BindingSource['kind']> = Extract<BindingSource, { kind: K }>;
 
 /** What a call hands the source that fills one parameter. */
-export interface BindingCall {
+interface BindingCall {
   ctx: InvocationContext;
   /** The scope the handler resolves in — where a collector is found. */
   scope?: Container;

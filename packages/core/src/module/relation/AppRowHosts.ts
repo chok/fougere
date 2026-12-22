@@ -13,7 +13,7 @@ import { RemotePeer } from './RemotePeer.js';
 import type { RowHosts } from './RowHosts.js';
 
 /** What an app says of its rows: where each frond answers, and what each source keeps. */
-export interface HostedRows {
+interface HostedRows {
   fronds: Fronds;
   container: Container;
   options: {

@@ -844,9 +844,9 @@ the process reaches, the call lines only when `log()` is carried too. It used to
 about its calls. The starters write the line. Pinned by `log/tests/call-lines.test.ts`.
 
 **A line says who wrote it and what it was written DURING** — a class asking for `Logger` gets
-`child(<Class>)` under its own key (`ownLoggers`, `core/src/builtin/OwnLoggers.ts`), a substituted
+`child(<Class>)` under its own key (`OwnLoggers`, `core/src/builtin/`), a substituted
 dep like a port chain's, so the container learns nothing; a frond whose provider extends `Logger`
-keeps its class whole, since a wrapper builds itself again at each `child()` (`WrappedLogger`) and may keep a state. `during` is the operation the
+keeps its class whole, since a wrapper builds itself again at each `child()` (`PortLink.keepChildren`) and may keep a state. `during` is the operation the
 process is running (`blog:PostHandler.publish`), read from the async context
 (the `operation` slot, `boot/slots.ts`) that `Execution` enters INSIDE the middlewares — so a call line
 carries its caller and a handler's own line carries itself. The labels are the scan's

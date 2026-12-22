@@ -1,8 +1,8 @@
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
-import type { EffectiveOperationsMap } from '../operation/EffectiveOperationsMap.js';
+import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import type { StateShape } from '../wire/StateShape.js';
-import type { OwnLogger } from '../builtin/OwnLoggers.js';
+import type { OwnLoggers } from '../builtin/OwnLoggers.js';
 import type { EntityLookup } from './EntityLookup.js';
 import type { Presentation } from './Presentation.js';
 
@@ -15,7 +15,7 @@ export interface Facade {
   /** Handlers in the owning frond, used to realize a resolved implementation override. */
   handlers: readonly HandlerEntry[];
   /** The canonical operation table resolved before boot performs any side effect. */
-  operations: EffectiveOperationsMap;
+  operations: Map<string, EffectiveOperation>;
   /** Where a parameter typed `Post['title']` finds the rules of `title`. */
   entities: EntityLookup;
   /** What completes an answer before the view projects it — absent when no class presents the entity. */
@@ -29,5 +29,5 @@ export interface Facade {
   /** Runs the handler as the operation a line written inside it names. */
   enterOperation: <R>(label: string, fn: () => Promise<R>) => Promise<R>;
   /** The handler's deps, its `Logger` named after it. */
-  ownLogger: OwnLogger;
+  ownLoggers: OwnLoggers;
 }

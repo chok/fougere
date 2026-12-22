@@ -1,7 +1,7 @@
 import type { Logger } from '../../builtin/Logger.js';
 
 /** One write that landed, and how to take it back. */
-export interface Undo {
+interface Undo {
   /** What it will undo, in the sentence a failure report needs. */
   what: string;
   run(): Promise<void>;

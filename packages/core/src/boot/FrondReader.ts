@@ -10,7 +10,7 @@ import { FrondTree } from './FrondTree.js';
 import { GenericClasses } from './GenericClasses.js';
 import { ServedProtocols } from './ServedProtocols.js';
 
-export interface FrondsRead {
+interface FrondsRead {
   fronds: Fronds;
   operationModel: EffectiveOperationModel;
 }

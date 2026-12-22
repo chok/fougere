@@ -13,7 +13,6 @@ export type { Change } from './storage/Change.js';
 export { toPublicError } from './wire/http-error.js';
 export { Invocation } from './wire/Invocation.js';
 export type { InvocationContext } from './wire/InvocationContext.js';
-export type { PartialInvocation } from './wire/PartialInvocation.js';
 export { Call } from './wire/Call.js';
 export { RouteAddress } from './wire/RouteAddress.js';
 export type { FrondCall } from './wire/FrondCall.js';

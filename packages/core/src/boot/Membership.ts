@@ -5,7 +5,7 @@ import { storageKeyOf, type Storage } from '../storage/Storage.js';
 import type { AppDispatch } from './AppDispatch.js';
 import type { Remotes } from './Remotes.js';
 import type { Dispatcher } from '../dispatch/Dispatcher.js';
-import type { EffectiveOperationsMap } from '../operation/EffectiveOperationsMap.js';
+import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
 import type { Logger } from '../builtin/Logger.js';
 import { addressOf, facadeKeyOf, isFacadeKey } from '../wire/Facade.js';
 import { presenterKeyOf } from '../prefab/presenter.js';
@@ -33,14 +33,14 @@ export class Membership {
 
   private readonly servedHere: Fronds;
 
-  private readonly operations = new Map<string, EffectiveOperationsMap>();
+  private readonly operations = new Map<string, Map<string, EffectiveOperation>>();
 
   constructor(private readonly serving: Serving) {
     this.servedHere = serving.fronds.servedHere();
   }
 
   /** Notes what a facade serves, under its key. */
-  register(key: string, operations: EffectiveOperationsMap): void {
+  register(key: string, operations: Map<string, EffectiveOperation>): void {
     this.operations.set(key, operations);
   }
 
@@ -89,7 +89,7 @@ export class Membership {
       : undefined;
   }
 
-  operationsFor(address: string, surface?: string): EffectiveOperationsMap | undefined {
+  operationsFor(address: string, surface?: string): Map<string, EffectiveOperation> | undefined {
     if (!surface) return this.operations.get(facadeKeyOf(address));
 
     const own = this.operations.get(facadeKeyOf(address, surface));

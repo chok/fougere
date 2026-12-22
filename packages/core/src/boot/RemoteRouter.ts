@@ -11,7 +11,7 @@ import type { OperationsMap } from '../wire/OperationsMap.js';
 import { RPC_ADDRESS } from '../wire/RpcAnswer.js';
 import type { Transport } from '../wire/Transport.js';
 
-export interface RemoteRoute {
+interface RemoteRoute {
   frond: string;
   transport: Transport;
   /** What each operation answers, rebuilt from the identity card. */

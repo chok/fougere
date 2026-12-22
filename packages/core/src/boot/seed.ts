@@ -9,7 +9,7 @@ import type { App } from './App.js';
 import type { Extension } from './Extension.js';
 
 /** What the ordering satisfied, and what no order can. */
-export interface SeedOrder {
+interface SeedOrder {
   ordered: SeedEntry[];
   /** Seeds whose `ref()` targets wait on each other — no order plants them all. */
   cycle: SeedEntry[];

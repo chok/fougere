@@ -4,7 +4,7 @@ import { LogThreshold } from '../builtin/LogThreshold.js';
 import { maxBodyBytes, setMaxBodyBytes } from '../wire/BodyLimit.js';
 import { dequal } from 'dequal';
 
-export interface ConfigApplication {
+interface ConfigApplication {
   /** What this call changed in the running process. */
   applied: string[];
   /** What differs from the config in force and did NOT take effect. */

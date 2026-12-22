@@ -7,7 +7,7 @@ import { RouteAddress } from '../wire/RouteAddress.js';
 import { refuseInFrame } from '../slots.js';
 import type { DispatchPort } from '../dispatch/DispatchPort.js';
 import type { Received } from '../dispatch/Received.js';
-import type { PartialInvocation } from '../wire/PartialInvocation.js';
+import type { InvocationContext } from '../wire/InvocationContext.js';
 
 type Operation = (...args: any[]) => unknown;
 
@@ -55,11 +55,11 @@ export function callOperations(
 ): Record<string, Operation> {
   const send = sending(dispatcher, address, surface, received);
 
-  return operationsOf((name) => (invocation?: PartialInvocation) => send(name, invocation), operationNames);
+  return operationsOf((name) => (invocation?: Partial<InvocationContext>) => send(name, invocation), operationNames);
 }
 
 function sending(dispatcher: DispatchPort, address: string, surface?: string, received?: Received) {
-  return async (name: string, invocation?: PartialInvocation): Promise<unknown> => {
+  return async (name: string, invocation?: Partial<InvocationContext>): Promise<unknown> => {
     refuseInFrame(`${address}.${name} is called`);
     const answer = await dispatcher.dispatch(new Call(
       new RouteAddress({

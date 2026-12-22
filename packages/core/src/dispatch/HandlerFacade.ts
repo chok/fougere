@@ -2,7 +2,6 @@ import type { Container } from '@fougere/container';
 import { upperFirst } from '@fougere/schema';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
-import type { EffectiveOperationsMap } from '../operation/EffectiveOperationsMap.js';
 import { isRepository, storagesAskedBy } from '../prefab/Repository.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { OperationsMap } from '../wire/OperationsMap.js';
@@ -35,7 +34,7 @@ export class HandlerFacade {
   }
 
   /** Rich operation facts shared with check, explain and adapters. */
-  get effectiveOperations(): EffectiveOperationsMap {
+  get effectiveOperations(): Map<string, EffectiveOperation> {
     return this.facade.operations;
   }
 
@@ -81,7 +80,7 @@ export class HandlerFacade {
 
   private register(key: string, handler: HandlerEntry): void {
     this.refuseStorageless(handler);
-    const deps = handler.deps.length > 0 ? this.facade.ownLogger(handler.ctor.name, handler.deps) : [];
+    const deps = handler.deps.length > 0 ? this.facade.ownLoggers.depsOf(handler.ctor.name, handler.deps) : [];
 
     this.scope.register(key, handler.ctor, { deps, lifetime: 'singleton' });
     this.registered.add(key);

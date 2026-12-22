@@ -138,7 +138,7 @@ export class FrondPorts {
   }
 
   private registrationOf(provider: ProviderEntry, port: string, inner: string): Registration {
-    const deps = this.installed.ownLogger(nameOf(provider), provider.deps);
+    const deps = this.installed.ownLoggers.depsOf(nameOf(provider), provider.deps);
 
     return {
       ctor: new PortLink(provider, port).ctor,

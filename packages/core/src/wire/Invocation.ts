@@ -1,5 +1,4 @@
 import type { InvocationContext } from './InvocationContext.js';
-import type { PartialInvocation } from './PartialInvocation.js';
 
 const canonical = new WeakSet<object>();
 const EMPTY: Record<string, unknown> = Object.freeze({});
@@ -52,7 +51,7 @@ export class Invocation implements InvocationContext {
   readonly runAt?: number;
   readonly fromAnotherProcess?: true;
 
-  private constructor(context: PartialInvocation) {
+  private constructor(context: Partial<InvocationContext>) {
     this.params = canonicalRecord(context.params);
     this.query = canonicalRecord(context.query);
     this.input = canonicalValue(context.input);
@@ -67,7 +66,7 @@ export class Invocation implements InvocationContext {
   }
 
   /** Takes a raw object or an invocation, so a caller never has to know which it holds. */
-  static from(context?: PartialInvocation): Invocation {
+  static from(context?: Partial<InvocationContext>): Invocation {
     return context instanceof Invocation ? context : new Invocation(context ?? {});
   }
 

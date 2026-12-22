@@ -1,5 +1,5 @@
 import '@fougere/adapter-memory';
-import { IdentityCardReader, createAppRunner, AppCard, Invocation, migrating, Topology, type App, type IdentityCard, type PartialInvocation } from '@fougere/core';
+import { IdentityCardReader, createAppRunner, AppCard, Invocation, migrating, Topology, type App, type IdentityCard, type InvocationContext } from '@fougere/core';
 import { createHttpTransport } from '@fougere/transport-http';
 import { inject, type ProvidedContext } from 'vitest';
 import { loadConfig, projectRootOf } from '@fougere/core/node';
@@ -39,7 +39,7 @@ export interface TestApp extends App {
    * Call an operation by its name, through the facade a caller meets, wherever the topology places it.
    * Ex: `app.call('post.find', { params: { id } })`.
    */
-  call<Name extends Operation>(operation: Name, sent?: PartialInvocation): Promise<Answered<Name>>;
+  call<Name extends Operation>(operation: Name, sent?: Partial<InvocationContext>): Promise<Answered<Name>>;
 }
 
 /** An app to ask questions of, wired the conventional way. */
@@ -126,7 +126,7 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   const run = createAppRunner(app);
 
   return Object.assign(app, {
-    call<Name extends Operation>(operation: Name, sent: PartialInvocation = {}): Promise<Answered<Name>> {
+    call<Name extends Operation>(operation: Name, sent: Partial<InvocationContext> = {}): Promise<Answered<Name>> {
       const dot = operation.lastIndexOf('.');
       if (dot <= 0) throw new Error(`[call] '${operation}' names no operation: write it 'address.op', as in 'post.create'.`);
 

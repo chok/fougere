@@ -1,5 +1,5 @@
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
-import { WrappedLogger } from '../builtin/WrappedLogger.js';
+import type { Logger } from '../builtin/Logger.js';
 import { isFacadeKey } from '../wire/Facade.js';
 import { DoorStep } from './DoorStep.js';
 
@@ -22,9 +22,7 @@ export class PortLink {
     const Forwarding = class extends Written {
       constructor(...args: unknown[]) {
         super(...args);
-        if (wrapsLogger && !Object.hasOwn(Written.prototype as object, 'child')) {
-          new WrappedLogger(this, args, link.provider.deps.indexOf('Logger')).keepChildren(Forwarding);
-        }
+        if (wrapsLogger && !Object.hasOwn(Written.prototype as object, 'child')) link.keepChildren(this, args, Forwarding);
         if (link.isForwarding()) {
           const inner = args[link.provider.deps.indexOf(link.port)];
           if (isFacadeKey(link.port)) return link.forwardingAtCall(this, inner as Members);
@@ -59,6 +57,13 @@ export class PortLink {
         return typeof member === 'function' ? member.bind(own) as unknown : member ?? inner[name];
       },
     });
+  }
+
+  /** A child of a wrapped logger is the wrapper again, in front of a child of the one behind. */
+  private keepChildren(wrapper: object, args: readonly unknown[], Wrapper: Built): void {
+    const position = this.provider.deps.indexOf('Logger');
+    const inner = args[position] as Logger;
+    Object.defineProperty(wrapper, 'child', { value: (name: string) => new Wrapper(...args.with(position, inner.child(name))), configurable: true });
   }
 
   private forward(written: object, inner: unknown): void {

@@ -1,7 +1,6 @@
 import { ErrorCode } from '../../wire/ErrorCode.js';
 import { FougereError } from '../../wire/FougereError.js';
 import { preserveArrayProperties } from '../../dispatch/ArrayResult.js';
-import type { PresenterArgs } from './PresenterArgs.js';
 import type { OperationContract } from '../../wire/OperationContract.js';
 import { asPage } from '../../wire/Page.js';
 
@@ -12,7 +11,7 @@ export class PresenterExecutor {
     private readonly fieldNames: readonly string[] | undefined,
   ) {}
 
-  async present(result: unknown, args: PresenterArgs = {}, contract?: OperationContract): Promise<unknown> {
+  async present(result: unknown, args: Record<string, unknown[]> = {}, contract?: OperationContract): Promise<unknown> {
     if (!this.presenter || !this.fieldNames?.length || result === null || typeof result !== 'object') {
       return result;
     }

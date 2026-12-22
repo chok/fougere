@@ -4,7 +4,6 @@ import { WrittenOperation } from '../../frond/WrittenOperation.js';
 import type { Collected } from '../../frond/WrittenType.js';
 import type { BindingPlan } from '../../wire/binding.js';
 import type { InvocationContext } from '../../wire/InvocationContext.js';
-import type { PresenterArgs } from './PresenterArgs.js';
 
 /** What the computed fields of a presenter take besides the rows, and where each value comes from. */
 export class FieldArguments {
@@ -16,8 +15,8 @@ export class FieldArguments {
       .map(({ name, params }) => [name, new WrittenOperation(name, { params: params! }, collected).binding()] as const)));
   }
 
-  async resolve(invocation: InvocationContext, resolver: ArgumentResolver): Promise<PresenterArgs> {
-    const args: PresenterArgs = {};
+  async resolve(invocation: InvocationContext, resolver: ArgumentResolver): Promise<Record<string, unknown[]>> {
+    const args: Record<string, unknown[]> = {};
     for (const [field, plan] of this.plans) args[field] = await resolver.resolve(plan, invocation);
 
     return args;

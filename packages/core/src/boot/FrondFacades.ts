@@ -54,7 +54,7 @@ export class FrondFacades {
   }
 
   private createFacade(key: string, handler: HandlerEntry, scope: Container): HandlerFacade {
-    const { frond, assembly, ownLogger } = this.installed;
+    const { frond, assembly, ownLoggers } = this.installed;
 
     return new HandlerFacade(handler, scope, {
       key,
@@ -67,7 +67,7 @@ export class FrondFacades {
       hiding: assembly.hiding,
       state: assembly.state,
       enterOperation: (label, fn) => operation.within(label, fn),
-      ownLogger,
+      ownLoggers,
     });
   }
 

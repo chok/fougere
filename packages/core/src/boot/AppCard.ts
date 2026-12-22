@@ -11,7 +11,7 @@ import type { App } from './App.js';
 type CardFrond = IdentityCard['fronds'][number];
 
 /** Who reads a card: a page reads only what it may call. */
-export type CardReader = 'process' | 'page';
+type CardReader = 'process' | 'page';
 
 /** What an app says about itself to one audience — the answer to `rpc.discover`. */
 export class AppCard {

@@ -9,7 +9,7 @@ import type { FrameMember, FrameWorld } from './FrameWorld.js';
 import { TransactionFrame } from './TransactionFrame.js';
 
 /** A `Transaction<[…]>` a constructor asks for, and the file asking. */
-export interface FrameAsked {
+interface FrameAsked {
   key: string;
   filePath: string;
 }

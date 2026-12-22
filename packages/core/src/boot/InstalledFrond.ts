@@ -1,6 +1,6 @@
 import type { Container } from '@fougere/container';
 import type { Logger } from '../builtin/Logger.js';
-import { ownLoggers, type OwnLogger } from '../builtin/OwnLoggers.js';
+import { OwnLoggers } from '../builtin/OwnLoggers.js';
 import type { Frond } from '../descriptor/Frond.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { Subject } from '../descriptor/Subject.js';
@@ -27,7 +27,7 @@ export class InstalledFrond {
 
   readonly log: Logger;
 
-  readonly ownLogger: OwnLogger;
+  readonly ownLoggers: OwnLoggers;
 
   readonly storages: FrondStorages;
 
@@ -50,7 +50,7 @@ export class InstalledFrond {
     this.scope = this.createScope();
     this.log = log.child(frond.name);
     this.scope.registerValue('Logger', container.resolve<Logger>('Logger').child(frond.name));
-    this.ownLogger = ownLoggers(this.scope, frond.portCandidates((name) => name === 'Logger').has('Logger'));
+    this.ownLoggers = new OwnLoggers(this.scope, frond.portCandidates((name) => name === 'Logger').has('Logger'));
     this.owners = new AggregateOwners(frond, assembly.refused);
     this.storages = new FrondStorages(this, this.owners);
     this.ports = new FrondPorts(this, this.parent?.ports);
@@ -75,7 +75,7 @@ export class InstalledFrond {
 
   /** Registers a class under a key, its `Logger` named after it. */
   registerClass(key: string, { ctor, deps }: Pick<Subject, 'ctor' | 'deps'>, name = key): void {
-    this.scope.register(key, ctor, { deps: this.ownLogger(name, deps), ...lifetimeOf(ctor) });
+    this.scope.register(key, ctor, { deps: this.ownLoggers.depsOf(name, deps), ...lifetimeOf(ctor) });
   }
 
   /** Whether the entity is held as one value rather than as rows. */

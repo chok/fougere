@@ -16,7 +16,7 @@ import type { RemoteListeners } from './RemoteListeners.js';
 /** Carries an announced fact out of this process, and brings no answer back. */
 type Carrier = (fact: string, payload: unknown) => void | Promise<void>;
 
-export interface EmissionsOptions {
+interface EmissionsOptions {
   fronds: Fronds;
   container: Container;
   /** Every entity, by name: a fact is filled and judged by its own. */

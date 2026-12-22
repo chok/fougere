@@ -2,7 +2,7 @@ import { OperationRoute } from './OperationRoute.js';
 import type { RouteResolver } from './RouteResolver.js';
 
 type RemoteFacade = Record<string, Function>;
-export type RemoteFacadeResolver = (address: string) => RemoteFacade | undefined;
+type RemoteFacadeResolver = (address: string) => RemoteFacade | undefined;
 
 /** Builds a remote route on the first call, once the remote façade can be resolved. */
 export function remoteRoutes(facades: RemoteFacadeResolver): RouteResolver {

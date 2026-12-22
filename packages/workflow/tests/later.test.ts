@@ -8,7 +8,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, text, type SchemaView } from '@fougere/schema';
-import { crud, Crud, Call, createApp, frond, RouteAddress, storageOver, type App, type PartialInvocation, type Storage, type Store } from '@fougere/core';
+import { crud, Crud, Call, createApp, frond, RouteAddress, storageOver, type App, type InvocationContext, type Storage, type Store } from '@fougere/core';
 import { workflow } from '../src/index.js';
 
 class Note extends entity({ id: primary(text()), body: text() }) {}
@@ -39,7 +39,7 @@ async function booting(sweepMs: number): Promise<App> {
   });
 }
 
-const calling = (address: string, operation: string, invocation: PartialInvocation) =>
+const calling = (address: string, operation: string, invocation: Partial<InvocationContext>) =>
   new Call(new RouteAddress({ address, operation }), invocation);
 
 const notes = (app: App) => app.storageFor('note') as Storage;

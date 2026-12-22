@@ -5,7 +5,7 @@ import { FougereError } from '../../wire/FougereError.js';
 import { MarkRows, type MarkState } from './MarkRows.js';
 
 /** Runs work in one transaction of the source, handed its rows bound to it. */
-export type InTransaction = <R>(work: (rows: StorageFactory) => Promise<R>) => Promise<R>;
+type InTransaction = <R>(work: (rows: StorageFactory) => Promise<R>) => Promise<R>;
 
 /** A mark was taken out between the moment it was placed and the moment it was locked. */
 class MarkForgotten extends Error {}

@@ -9,7 +9,7 @@ import type { Plugged } from '../wire/Plugged.js';
 import { StepPort } from './StepPort.js';
 
 /** What stands at a door, and the addresses of the one handler it is bound to — none for the frond. */
-export type StandingAtDoor = DoorAround & { at?: ReadonlySet<string> };
+type StandingAtDoor = DoorAround & { at?: ReadonlySet<string> };
 
 /**
  * The step around a request at one door.
