@@ -5,9 +5,6 @@ the page of what it is about, and a missing feature is not a problem.
 
 ## Between processes
 
-- **`fougere serve` listens on this machine alone** — `ServeCommand.run` hands `serve` no `host`, so the receiver binds
-  `127.0.0.1` whatever the port. In a container of its own nothing outside reaches it, though `run/deploy.md` starts
-  one that way. `hosts:` exists on `serve()`, for a host that calls it. Read 2026-12-22, not run.
 - **A remote's listeners are read once.** `RemoteRouter.listenersOf` indexes the cards at
   the first `discover`, like the routes, so a subscriber added to a running remote is not seen
   until the announcer restarts. Stated 2026-10-02, the day cards began to carry `listens`.

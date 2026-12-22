@@ -36,6 +36,14 @@ export function packAll(root: string, store: string): Record<string, string> {
   return tarball;
 }
 
+/** A pnpm override does not reach a peer: named at the root, the compiler `@fougere/nuxt` asks for is this commit's. */
+function stateCompiler(root: string, specs: Record<string, string>): void {
+  const pkg = JSON.parse(readFileSync(root, 'utf8')) as Record<string, Record<string, string> | undefined>;
+  if (pkg.dependencies?.['@fougere/compiler']) return;
+  pkg.devDependencies = { ...pkg.devDependencies, '@fougere/compiler': specs['@fougere/compiler']! };
+  writeFileSync(root, JSON.stringify(pkg, null, 2) + '\n');
+}
+
 /**
  * Every `@fougere/*` the project names, pointed at this commit's tarball — directly, and as an override
  * for the packages that name each other. npm refuses an override that disagrees with a direct dependency,
@@ -59,6 +67,7 @@ export function fromTarballs(app: string, manager: PackageManager, tarball: Reco
     const kept = existsSync(workspace) ? readFileSync(workspace, 'utf8').replace(/\noverrides:\n(?: {2}.*\n?)*/, '\n') : '';
     writeFileSync(workspace, kept);
     appendFileSync(workspace, `\noverrides:\n${lines}\n`);
+    stateCompiler(path.join(app, 'package.json'), specs);
 
     return;
   }

@@ -1,6 +1,6 @@
 /** Each command takes its own flags, through the program a user types: `--json` is read by the command, never sent. */
 import { execFile } from 'node:child_process';
-import { cp, mkdtemp } from 'node:fs/promises';
+import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -14,6 +14,21 @@ describe('the flags of a command', () => {
     const { stdout } = await fougere(...typed, '--json');
 
     expect(() => JSON.parse(stdout)).not.toThrow();
+  }, 30_000);
+
+  it('serve --host refuses to open to other machines when it cannot tell who calls', async () => {
+    const root = await mkdtemp(join(import.meta.dirname, '.serve-'));
+    try {
+      await cp(join(import.meta.dirname, 'fixtures-graph'), root, { recursive: true });
+      const typed = (...words: string[]) => promisify(execFile)(process.execPath, [bin, ...words], { cwd: root, env: { ...process.env, FOUGERE_ROOT_KEY: '' } });
+      await typed('build');
+      const refused = await typed('serve', '--host', '0.0.0.0', '--port', '4697').catch((failed: { code: number; stdout: string; stderr: string }) => failed);
+
+      expect(refused).toMatchObject({ code: 1 });
+      expect(refused.stdout + refused.stderr).toContain("A receiver on '0.0.0.0' can be reached from other machines");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   }, 30_000);
 
   it.each([[['v2']], [['--version', 'v2']]])('freeze %j records the version', async (typed) => {

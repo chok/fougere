@@ -65,11 +65,22 @@ export default class ServeCommand {
     const beside = (request: Request) => webAnswer(hosted, request);
     const answer: ReceiveOptions['answer'] = (door, received) => hosted.answer(door, received);
     const { use } = (await loadConfig(root)).server ?? {};
-    const { port: bound } = await serve((call, inv) => current(call, inv), { port, verify, requireIdentity, beside, answer, use });
-    this.ui.step(`${running === undefined ? 'app' : `process ${running}`} served — POST http://127.0.0.1:${bound}/_fougere/call`);
+    const host = (raw.host as string | undefined) ?? LOOPBACK_HOSTS[0]!;
+    let bound: number;
+    try {
+      ({ port: bound } = await serve((call, inv) => current(call, inv), { port, host, hosts: [host], verify, requireIdentity, beside, answer, use }));
+    } catch (refusal) {
+      this.ui.error((refusal as Error).message);
+      process.exitCode = 1;
+      await hosted.dispose();
+
+      return;
+    }
+    const origin = `http://${host.includes(':') ? `[${host}]` : host}:${bound}`;
+    this.ui.step(`${running === undefined ? 'app' : `process ${running}`} served — POST ${origin}/_fougere/call`);
     for (const [name, options] of Object.entries(hosted.protocols)) {
       const mountedAt = Protocols.resolve(name).mountedAt?.(options);
-      if (mountedAt !== undefined) this.ui.info(`${name} under http://127.0.0.1:${bound}${mountedAt}`);
+      if (mountedAt !== undefined) this.ui.info(`${name} under ${origin}${mountedAt}`);
     }
     this.ui.info(requireIdentity ? 'signed calls only (FOUGERE_ROOT_KEY is set)' : 'unsigned calls accepted — no FOUGERE_ROOT_KEY');
 

@@ -23,7 +23,7 @@ The tools read the same names:
 ```bash
 pnpm exec fougere check            # finds both fronds
 pnpm exec fougere build            # compiles domains/, logic/ and terms/
-pnpm exec fougere serve catalog    # starts what build wrote
+pnpm exec fougere serve            # starts what build wrote
 pnpm exec fougere freeze v2        # writes under history/
 pnpm exec fougere call order.place --productId fern
 ```
