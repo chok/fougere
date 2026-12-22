@@ -333,7 +333,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "blog/default/Observed.getBaseline": {
@@ -569,7 +569,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

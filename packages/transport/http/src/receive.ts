@@ -1,6 +1,6 @@
 import { handleRpc, type ReceiveOptions } from './server.js';
 import { maxFrameBytes, CALL_PATH, parseError, tooLarge } from './policy.js';
-import { BodyReader, ErrorCode, FougereError, type Transport } from '@fougere/core/contract';
+import { BodyReader, PayloadTooLargeError, type Transport } from '@fougere/core/contract';
 
 export interface ReceiveHttpOptions extends ReceiveOptions {
   /** The path this facade answers. Default: `/_fougere/call`. */
@@ -34,7 +34,7 @@ export function receive(
     try {
       raw = await new BodyReader(maxFrameBytes()).textOf(request);
     } catch (refused) {
-      if (!(refused instanceof FougereError && refused.code === ErrorCode.PAYLOAD_TOO_LARGE)) throw refused;
+      if (!(refused instanceof PayloadTooLargeError)) throw refused;
 
       return json(tooLarge(), 413);
     }

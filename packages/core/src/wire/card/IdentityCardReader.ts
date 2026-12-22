@@ -1,7 +1,6 @@
+import { FougereError } from '@fougere/error';
 import { dotted, Format, JsonSchemaValidator, type JsonSchema } from '@fougere/schema';
 import { CARDINALITIES } from '../Cardinality.js';
-import { ErrorCode } from '../ErrorCode.js';
-import { FougereError } from '../FougereError.js';
 import { OPERATION_KINDS } from '../OperationKind.js';
 import type { CardOp } from './CardOp.js';
 import { CARD_FORMAT, type IdentityCard } from './IdentityCard.js';
@@ -20,7 +19,7 @@ const op = Format.of()
   .key('input', Format.anything)
   .key('output', Format.anything)
   .key('cardinality', Format.tokens(CARDINALITIES))
-  .key('errors', Format.listOf(Format.tokens(Object.values(ErrorCode))))
+  .key('errors', Format.listOf(Format.either(Format.text, Format.of().key('code', Format.text).key('family', Format.text).needs('code', 'family').closed())))
   .key('listens', Format.text)
   .key('params', Format.listOf(param))
   .key('kind', Format.tokens(OPERATION_KINDS))
@@ -91,13 +90,11 @@ export class IdentityCardReader {
   }
 
   private knownWordsOf(written: CardOp): Partial<CardOp> {
-    const { cardinality, errors, ...known } = this.keep(written,
+    const { cardinality, ...known } = this.keep(written,
       ['name', 'description', 'input', 'output', 'cardinality', 'errors', 'listens', 'params', 'kind']);
-    const codes = Object.values(ErrorCode);
 
     return {
       ...known,
-      ...(Array.isArray(errors) && { errors: errors.filter((code) => codes.includes(code)) }),
       ...(cardinality && CARDINALITIES.includes(cardinality) && { cardinality }),
     };
   }
@@ -125,11 +122,9 @@ export class IdentityCardReader {
   }
 
   private refuse(what: string): never {
-    throw new FougereError({
-      code: ErrorCode.INTERNAL_ERROR,
-      message:
-        `${this.source} answered an invalid description of itself: ${what}. `
-        + 'Check that this address serves a Fougere app of a compatible version.',
-    });
+    throw new FougereError(
+      `${this.source} answered an invalid description of itself: ${what}. `
+      + 'Check that this address serves a Fougere app of a compatible version.',
+    );
   }
 }

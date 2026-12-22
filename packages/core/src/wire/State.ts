@@ -1,5 +1,4 @@
-import { ErrorCode } from './ErrorCode.js';
-import { FougereError } from './FougereError.js';
+import { FougereError } from '@fougere/error';
 import type { DoorRequest } from './DoorRequest.js';
 
 /**
@@ -21,18 +20,16 @@ export class State {
 
   set(name: string, value: unknown): void {
     if (!this.request) {
-      throw new FougereError({
-        code: ErrorCode.INTERNAL_ERROR,
-        message: `state.set('${name}') ran outside any request at a door, so there is no caller to keep it — `
-          + 'a call made in process, or a runtime with no async context (on a Worker, add "nodejs_compat").',
-      });
+      throw new FougereError(
+        `state.set('${name}') ran outside any request at a door, so there is no caller to keep it — `
+        + 'a call made in process, or a runtime with no async context (on a Worker, add "nodejs_compat").',
+      );
     }
     if (!this.request.keepable.has(name)) {
-      throw new FougereError({
-        code: ErrorCode.INTERNAL_ERROR,
-        message: `'${name}' cannot be kept at the door '${this.request.door}'. It keeps `
-          + `${[...this.request.keepable].join(', ') || 'nothing'}: declare '${name}' in state:, with a way this door carries.`,
-      });
+      throw new FougereError(
+        `'${name}' cannot be kept at the door '${this.request.door}'. It keeps `
+        + `${[...this.request.keepable].join(', ') || 'nothing'}: declare '${name}' in state:, with a way this door carries.`,
+      );
     }
     this.request.written.set(name, value);
   }

@@ -1,7 +1,7 @@
 import fronds from './fixtures/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner, createPeerRunner, callValueOf, FougereError, ErrorCode } from '../src/index.js';
+import { errorFrom, createApp, createLocalRunner, createPeerRunner, callValueOf, FougereError, ConflictError } from '../src/index.js';
 import type { IdentityCard, StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
@@ -18,16 +18,10 @@ const storageFactory: StorageFactory = () => fakeStorage as never;
 
 describe('FougereError.fromJSON (dual of toJSON)', () => {
   it('survives a JSON round-trip with code, entity, operation, details intact', () => {
-    const original = new FougereError({
-      code: ErrorCode.CONFLICT,
-      message: 'already exists',
-      address: 'product',
-      operation: 'create',
-      details: { field: 'name' },
-    });
-    const revived = FougereError.fromJSON(JSON.parse(JSON.stringify(original.toJSON())));
+    const original = new ConflictError('already exists', { address: 'product', operation: 'create', details: { field: 'name' } });
+    const revived = errorFrom(JSON.parse(JSON.stringify(original.toJSON())));
     expect(revived).toBeInstanceOf(FougereError);
-    expect(revived.code).toBe(ErrorCode.CONFLICT);
+    expect(revived.code).toBe('CONFLICT');
     expect(revived.message).toBe('already exists');
     expect(revived.address).toBe('product');
     expect(revived.operation).toBe('create');
@@ -35,15 +29,15 @@ describe('FougereError.fromJSON (dual of toJSON)', () => {
   });
 
   it('degrades an unknown code to INTERNAL_ERROR, keeping the original in details', () => {
-    const revived = FougereError.fromJSON({ code: 'MADE_UP', message: 'weird wire' });
-    expect(revived.code).toBe(ErrorCode.INTERNAL_ERROR);
+    const revived = errorFrom({ code: 'MADE_UP', message: 'weird wire' });
+    expect(revived.code).toBe('INTERNAL_ERROR');
     expect(revived.message).toBe('weird wire');
     expect(revived.details).toEqual({ originalCode: 'MADE_UP', details: undefined });
   });
 
   it('tolerates garbage input', () => {
-    const revived = FougereError.fromJSON('not even an object');
-    expect(revived.code).toBe(ErrorCode.INTERNAL_ERROR);
+    const revived = errorFrom('not even an object');
+    expect(revived.code).toBe('INTERNAL_ERROR');
     expect(revived.message).toBe('Unknown error');
   });
 });
@@ -65,7 +59,7 @@ describe('createLocalRunner', () => {
     const run = createLocalRunner(app);
     const failure = run({ address: 'product', op: 'explode' }, Invocation.empty);
     await expect(failure).rejects.toBeInstanceOf(FougereError);
-    await expect(failure).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND, address: 'product', operation: 'explode' });
+    await expect(failure).rejects.toMatchObject({ code: 'NOT_FOUND', address: 'product', operation: 'explode' });
     await app.dispose();
   });
 
@@ -73,7 +67,7 @@ describe('createLocalRunner', () => {
     const app = await createApp({ fronds, createContainer, storageFactory });
     const run = createLocalRunner(app);
     await expect(run({ address: 'unicorn', op: 'list' }, Invocation.empty))
-      .rejects.toMatchObject({ code: ErrorCode.NOT_FOUND, address: 'unicorn' });
+      .rejects.toMatchObject({ code: 'NOT_FOUND', address: 'unicorn' });
     await app.dispose();
   });
 
@@ -88,7 +82,7 @@ describe('createLocalRunner', () => {
       // The whole degradation for `@fougere/observability` not being wired: the op it
       // would have declared is simply not there, and the refusal says what is.
       await expect(run({ address: 'rpc', op: 'topology' }, Invocation.empty))
-        .rejects.toMatchObject({ code: ErrorCode.NOT_FOUND, address: 'rpc', operation: 'topology' });
+        .rejects.toMatchObject({ code: 'NOT_FOUND', address: 'rpc', operation: 'topology' });
       await expect(run({ address: 'rpc', op: 'topology' }, Invocation.empty))
         .rejects.toThrow(/Unknown rpc operation 'topology'\. It serves discover, holds, dependents, refuses, forget, release\./);
     });
@@ -147,7 +141,7 @@ describe('createLocalRunner', () => {
     const app = await createApp({ fronds, createContainer, storageFactory });
     const run = createLocalRunner(app);
     await expect(run({ address: 'rpc', op: 'selfdestruct' }, Invocation.empty))
-      .rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+      .rejects.toMatchObject({ code: 'NOT_FOUND' });
     await app.dispose();
   });
 });

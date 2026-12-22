@@ -634,7 +634,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "mail/default/Digest.count": {
@@ -1271,7 +1271,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

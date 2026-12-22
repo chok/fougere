@@ -1,9 +1,8 @@
+import { errorFrom, FougereError, PublicError } from '@fougere/error';
 import { DoorEvent } from '../dispatch/DoorEvent.js';
 import type { KeptState } from '../module/state/KeptState.js';
 import { DoorRequest } from '../wire/DoorRequest.js';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
-import { toPublicError } from '../wire/http-error.js';
+import { toPublicError } from '../wire/toPublicError.js';
 import type { Door, DoorCycle } from './door.js';
 
 /** One request at a door, from what arrived to what the door answers; the calls it makes run inside it. */
@@ -79,10 +78,10 @@ export class DoorExecution<Received, Decoded, Answer> {
   private refusalOf(failure: unknown): FougereError {
     const refusal = failure instanceof FougereError
       ? failure
-      : new FougereError({ code: ErrorCode.INTERNAL_ERROR, message: (failure as Error)?.message ?? String(failure), cause: failure });
-    if (this.door.trusted || refusal.code !== ErrorCode.INTERNAL_ERROR) return refusal;
+      : new FougereError((failure as Error)?.message ?? String(failure), { cause: failure });
+    if (this.door.trusted || refusal instanceof PublicError) return refusal;
 
-    return new FougereError(toPublicError(refusal));
+    return errorFrom(toPublicError(refusal));
   }
 
   private publish(stage: 'received' | 'decoded' | 'encoded'): void {

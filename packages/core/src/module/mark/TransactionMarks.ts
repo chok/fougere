@@ -1,7 +1,6 @@
+import { NotFoundError } from '@fougere/error';
 import type { TargetLock } from '../../extension/TargetLock.js';
 import type { StorageFactory } from '../../storage/StorageFactory.js';
-import { ErrorCode } from '../../wire/ErrorCode.js';
-import { FougereError } from '../../wire/FougereError.js';
 import { MarkRows, type MarkState } from './MarkRows.js';
 
 /** Runs work in one transaction of the source, handed its rows bound to it. */
@@ -64,7 +63,7 @@ export class TransactionMarks implements TargetLock {
   }
 
   private refuseForgotten(refusal: unknown): never {
-    if (refusal instanceof FougereError && refusal.code === ErrorCode.NOT_FOUND) throw new MarkForgotten();
+    if (refusal instanceof NotFoundError) throw new MarkForgotten();
     throw refusal;
   }
 }

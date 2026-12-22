@@ -4,7 +4,7 @@
  * away, once the forwarding process had added its trace, its identity and its state.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { ENVELOPE_BYTES, ErrorCode, Invocation, maxBodyBytes, setMaxBodyBytes, type Transport } from '@fougere/core';
+import { ENVELOPE_BYTES, Invocation, maxBodyBytes, setMaxBodyBytes, type Transport } from '@fougere/core';
 import { createHttpTransport, serve } from '../src/index.js';
 
 const DEFAULT_LIMIT = maxBodyBytes();
@@ -37,6 +37,6 @@ describe('the body limit across a hop', () => {
     const forward = createHttpTransport('http://127.0.0.1:9');
 
     await expect(forward({ address: 'note', op: 'create' }, { ...Invocation.empty, input: { text: 'x'.repeat(LIMIT + ENVELOPE_BYTES) } }))
-      .rejects.toMatchObject({ code: ErrorCode.PAYLOAD_TOO_LARGE });
+      .rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
   });
 });

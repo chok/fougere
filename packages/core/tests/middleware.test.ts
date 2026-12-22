@@ -1,8 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { runMiddlewares, type AppMiddleware } from '../src/wire/AppMiddleware.js';
 import type { OperationContext } from '../src/wire/OperationContext.js';
-import { ErrorCode } from '../src/wire/ErrorCode.js';
-import { FougereError } from '../src/wire/FougereError.js';
+import { FougereError, NotFoundError, ValidationFailedError } from '@fougere/error';
 
 function ctx(overrides?: Partial<OperationContext>): OperationContext {
   return {
@@ -115,15 +114,10 @@ describe('runMiddlewares', () => {
 
 describe('FougereError', () => {
   it('has code, address, operation', () => {
-    const err = new FougereError({
-      code: ErrorCode.NOT_FOUND,
-      message: 'Product not found',
-      address: 'product',
-      operation: 'findById',
-    });
+    const err = new NotFoundError('Product not found', { address: 'product', operation: 'findById' });
 
     expect(err).toBeInstanceOf(Error);
-    expect(err.name).toBe('FougereError');
+    expect(err.name).toBe('NotFoundError');
     expect(err.code).toBe('NOT_FOUND');
     expect(err.address).toBe('product');
     expect(err.operation).toBe('findById');
@@ -131,15 +125,10 @@ describe('FougereError', () => {
   });
 
   it('serializes to JSON', () => {
-    const err = new FougereError({
-      code: ErrorCode.VALIDATION_FAILED,
-      message: 'Invalid input',
-      address: 'order',
-      operation: 'create',
-    });
+    const err = new ValidationFailedError('Invalid input', { address: 'order', operation: 'create' });
 
     expect(err.toJSON()).toEqual({
-      code: ErrorCode.VALIDATION_FAILED,
+      code: 'VALIDATION_FAILED',
       message: 'Invalid input',
       address: 'order',
       operation: 'create',
@@ -148,7 +137,7 @@ describe('FougereError', () => {
 
   it('preserves cause', () => {
     const cause = new Error('original');
-    const err = new FougereError({ code: ErrorCode.INTERNAL_ERROR, message: 'wrapped', cause });
+    const err = new FougereError('wrapped', { cause });
     expect(err.cause).toBe(cause);
   });
 });

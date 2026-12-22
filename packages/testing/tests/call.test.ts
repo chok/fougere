@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { join } from 'node:path';
-import { ErrorCode } from '@fougere/core';
 import { testApp } from '../src/index.js';
 
 const root = join(import.meta.dirname, 'fixtures-served');
@@ -16,8 +15,8 @@ describe('an operation called by its name', () => {
   it('refuses as the facade does', async () => {
     await using app = await testApp({ root });
 
-    await expect(app.call('post.find', { params: { id: 'absent' } })).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
-    await expect(app.call('post.create', { input: { title: '' } })).rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
+    await expect(app.call('post.find', { params: { id: 'absent' } })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(app.call('post.create', { input: { title: '' } })).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
   });
 
   it('says how to write a name that names no operation', async () => {

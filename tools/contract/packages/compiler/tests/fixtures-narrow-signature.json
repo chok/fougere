@@ -314,7 +314,7 @@
               "name": "billing"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "billing/default/Invoice.doubleCents": {
@@ -550,7 +550,7 @@
               "name": "billing"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

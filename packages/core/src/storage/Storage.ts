@@ -1,3 +1,4 @@
+import { BadRequestError } from '@fougere/error';
 import type { SchemaView, Shape } from '@fougere/schema';
 import type { ListOptions } from './ListOptions.js';
 import type { ListResult } from './ListResult.js';
@@ -5,8 +6,6 @@ import type { SelectOption } from './SelectOption.js';
 import type { Change } from './Change.js';
 import type { QueriedTable } from './QueriedTable.js';
 import type { QueriedEntities } from './FougereClient.js';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 
 /** The scalar shape of each list option, absent for criteria and schema views. */
 export const LIST_OPTION_SHAPES: Readonly<Record<string, Shape | undefined>> = {
@@ -59,7 +58,7 @@ export function assertListOptions(
 }
 
 function refuse(message: string): never {
-  throw new FougereError({ code: ErrorCode.BAD_REQUEST, message });
+  throw new BadRequestError(message);
 }
 
 /** Per-entity storage — scoped CRUD operations on a single entity type. */

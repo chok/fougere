@@ -73,6 +73,8 @@ alone could be a driver, `nuxt` could only ever be the Nuxt module.
 ```
 packages/
   schema/              @fougere/schema        entity(), field vocabulary, 4 axes, validation
+  error/               @fougere/error         FougereError, PublicError, a class per family — under everything,
+                                                zero deps
   registry/            @fougere/registry      one answer per name — under schema, zero deps
   container/           @fougere/container     type-based DI, zero deps
   graph/               @fougere/graph         a labelled directed multigraph and its four questions —
@@ -581,6 +583,18 @@ compiling when an op learns to refuse something else. `readOperations` writes `e
 emitted scan like every other member: a contract that loses a field on disk answers differently
 depending on how it was booted. Pinned by `compiler/tests/refusals.test.ts` (two hops through
 helpers) and `core/tests/refusals.test.ts`.
+
+**An error's PLACE IN THE TREE says who may read it** — `@fougere/error`. `FougereError` is what Fougere or
+the app knew was wrong, `PublicError` what its caller may read, one class per family under it (`ConflictError`,
+`NotFoundError`…), `OutageError` a public one somebody has to be told about. An app writes its own by extending a
+family and overriding `code`, a literal: nothing is registered, and there is no list of codes, since `ErrorCode`
+was an enum and a closed enum is what kept a package from naming its case. The scan reads the class of a `new`
+through the checker (`errorIn`, `compiler/src/scan/refusals.ts`), so the card carries `{ code, family }`. The class
+does not cross a process and the family does: `errorFrom` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. Every
+door asks `toPublicError` (`core/src/wire/`), and the HTTP status is `@fougere/http`'s (`statusOf`), a
+`Record<Family, number>`, so a family with no status does not compile. A trace counts a refusal as `refused` and
+an outage or an accident as `error` (`outcomeOf`, `observability/src/Outcome.ts`). Pinned by `error/tests/error.test.ts`
+and `testing/tests/own-error.test.ts`.
 
 **A page IMPORTS its facade, and the module is written by the scan** — `@fronds/facade`, one
 `const` per address carrying the handler that answers there as a TYPE. Compiled, the whole of
@@ -1223,7 +1237,7 @@ door of no real kind.
 **What REST serves, it can publish, and only on request** — `openApiOf`
 (`adapter/rest/src/openapi/document.ts`) reads OpenAPI 3.1 off `generateRoutes` and `operationsFor`,
 never off a declaration of its own: the status `responseOf` answers, the `responses` a link at REST's door declares,
-and `refusalsOf` at `toHttpError`'s status, each status narrowing `Refusal.code` to its own. A schema is the card's
+and `refusalsOf` at the status of its family (`statusOf`, `http/src/`), each status narrowing `Refusal.code` to its own. A schema is the card's
 descriptor — JSON Schema already — named by the entity, and a view cut from it by its use
 (`PostUpdateInput`). `protocols: { rest: { openapi: {} } }` serves it at `{prefix}/openapi.json`, and `ui`
 adds a page at `{prefix}/docs` — `true` for Swagger UI, `'scalar'` for Scalar with its telemetry off —

@@ -1857,7 +1857,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "auth/default/Session.get": {
@@ -4045,7 +4045,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

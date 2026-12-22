@@ -264,7 +264,7 @@
               "name": "team"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "team/default/Invite.listRoles": {
@@ -432,7 +432,7 @@
               "name": "team"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

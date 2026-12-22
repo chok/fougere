@@ -1,4 +1,4 @@
-import { Collect, ErrorCode, FougereError } from '@fougere/core';
+import { Collect, UnauthorizedError } from '@fougere/core';
 import type { InvocationContext } from '@fougere/core';
 import User from '../entities/User.js';
 
@@ -13,6 +13,6 @@ export default class CurrentUserCollector extends Collect<User> {
 
   /** A required `user: User` with nobody signed in. */
   override missing(): never {
-    throw new FougereError({ code: ErrorCode.UNAUTHORIZED, message: 'sign in to write' });
+    throw new UnauthorizedError('sign in to write');
   }
 }

@@ -1,7 +1,7 @@
 /** Twenty buyers, ten units — a change waits for the write before it on the same row. */
 import { describe, it, expect } from 'vitest';
 import { entity, number, primary, text } from '@fougere/schema';
-import { ErrorCode, FougereError } from '@fougere/core';
+import { ConflictError } from '@fougere/core';
 import { createMemorySource } from '../src/index.js';
 
 class Stock extends entity({
@@ -12,7 +12,7 @@ class Stock extends entity({
 const sell = async (current: Record<string, unknown>) => {
   await Promise.resolve();
   const units = current.units as number;
-  if (units < 1) throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Insufficient stock' });
+  if (units < 1) throw new ConflictError('Insufficient stock');
 
   return { units: units - 1 };
 };
@@ -37,7 +37,7 @@ describe('update(id, change) over a Map', () => {
     const storage = storageFactory(Stock as never, 'Stock');
     await storage.create({ sku: 'widget', units: 0 });
 
-    await expect(storage.update('widget', sell)).rejects.toMatchObject({ code: ErrorCode.CONFLICT });
+    await expect(storage.update('widget', sell)).rejects.toMatchObject({ code: 'CONFLICT' });
     await storage.update('widget', () => ({ units: 3 }));
 
     expect(await storage.findById('widget')).toEqual({ sku: 'widget', units: 3 });
@@ -64,8 +64,8 @@ describe('createAll over a Map', () => {
     const storage = storageFactory(Stock as never, 'Stock');
     await storage.create({ sku: 'widget', units: 1 });
 
-    await expect(storage.createAll([{ sku: 'gadget', units: 1 }, { sku: 'widget', units: 2 }])).rejects.toMatchObject({ code: ErrorCode.CONFLICT });
-    await expect(storage.createAll([{ sku: 'bolt', units: 1 }, { sku: 'bolt', units: 2 }])).rejects.toMatchObject({ code: ErrorCode.CONFLICT });
+    await expect(storage.createAll([{ sku: 'gadget', units: 1 }, { sku: 'widget', units: 2 }])).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(storage.createAll([{ sku: 'bolt', units: 1 }, { sku: 'bolt', units: 2 }])).rejects.toMatchObject({ code: 'CONFLICT' });
     expect(await storage.findAllBy({})).toEqual([{ sku: 'widget', units: 1 }]);
 
     expect(await storage.createAll([{ sku: 'b', units: 2 }, { sku: 'a', units: 1 }])).toEqual([{ sku: 'b', units: 2 }, { sku: 'a', units: 1 }]);

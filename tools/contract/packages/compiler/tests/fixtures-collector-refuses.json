@@ -275,7 +275,7 @@
               "name": "desk"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "desk/default/Desk.maybe": {
@@ -429,7 +429,7 @@
               "name": "desk"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

@@ -1,5 +1,4 @@
-import { ErrorCode } from './ErrorCode.js';
-import { FougereError } from './FougereError.js';
+import { BadRequestError, PayloadTooLargeError, UnsupportedMediaTypeError } from '@fougere/error';
 
 export type Body = ReadableStream<Uint8Array> | AsyncIterable<Uint8Array> | null | undefined;
 
@@ -46,7 +45,7 @@ export class BodyReader {
     try {
       return JSON.parse(text);
     } catch (cause) {
-      throw new FougereError({ code: ErrorCode.BAD_REQUEST, message: 'The body is not valid JSON.', cause });
+      throw new BadRequestError('The body is not valid JSON.', { cause });
     }
   }
 
@@ -67,18 +66,16 @@ export class BodyReader {
   private refuseLarger(size: number): void {
     if (!(size > this.max)) return;
 
-    throw new FougereError({
-      code: ErrorCode.PAYLOAD_TOO_LARGE,
-      message: `The body is larger than ${this.max} bytes. Send less, or raise maxBodyBytes in fougere.config.ts.`,
-    });
+    throw new PayloadTooLargeError(
+      `The body is larger than ${this.max} bytes. Send less, or raise maxBodyBytes in fougere.config.ts.`,
+    );
   }
 
   private refuseOtherThanJson(contentType: string): void {
     if (contentType.toLowerCase().includes('json')) return;
 
-    throw new FougereError({
-      code: ErrorCode.UNSUPPORTED_MEDIA_TYPE,
-      message: `The body is sent as ${contentType || 'no declared type'}. Send it as application/json.`,
-    });
+    throw new UnsupportedMediaTypeError(
+      `The body is sent as ${contentType || 'no declared type'}. Send it as application/json.`,
+    );
   }
 }

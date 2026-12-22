@@ -19,7 +19,7 @@ import {
 } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createMemorySource } from '@fougere/adapter-memory';
-import { crud, Crud, Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, ErrorCode, frond, Invocation, migrating, Present, type App, type Call, type Dispatcher, type Storage, type Transport, Key } from '@fougere/core';
+import { crud, Crud, Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, frond, Invocation, migrating, Present, type App, type Call, type Dispatcher, type Storage, type Transport, Key } from '@fougere/core';
 import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
 
 class Author extends entity({
@@ -302,7 +302,7 @@ describe('validation — the same input, the same refusal', () => {
     const one = await world(where);
 
     await expect(ask(one, 'author', 'create', { name: '', email: 'a@b.co' }))
-      .rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
+      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
     await one.dispose();
   });
 
@@ -310,7 +310,7 @@ describe('validation — the same input, the same refusal', () => {
     const one = await world(where);
 
     await expect(ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co', nickname: 'ada' }))
-      .rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
+      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
     await one.dispose();
   });
 });
@@ -345,7 +345,7 @@ describe('boundary — a readOnly field never crosses inward', () => {
     const one = await world(where);
 
     await expect(ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co', rank: 'admin' }))
-      .rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
+      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
 
     const made = await ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co' }) as { rank: string };
     expect(made.rank).toBe('member');
@@ -533,6 +533,6 @@ describe('state — judged where it entered, read the same at every placement', 
     } as never);
 
     await expect(createAppRunner(entry)({ address: 'visit', op: 'read' }, signedIn as never))
-      .rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED, message: expect.stringContaining('state.user: Unknown field') });
+      .rejects.toMatchObject({ code: 'VALIDATION_FAILED', message: expect.stringContaining('state.user: Unknown field') });
   });
 });

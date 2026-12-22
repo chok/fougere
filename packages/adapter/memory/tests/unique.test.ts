@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text, unique, optional } from '@fougere/schema';
-import { ErrorCode } from '@fougere/core';
 import { createMemorySource, createMemoryStorage } from '../src/index.js';
 
 class Author extends entity({
@@ -14,7 +13,7 @@ class Slot extends entity(
   { unique: [['room', 'hour']] },
 ) {}
 
-const conflict = { code: ErrorCode.CONFLICT };
+const conflict = { code: 'CONFLICT' };
 
 describe('a Map keeps unique the way a table does', () => {
   it('refuses a second row with the same value', async () => {

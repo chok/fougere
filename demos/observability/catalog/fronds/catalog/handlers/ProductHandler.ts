@@ -1,4 +1,4 @@
-import { FougereError, ErrorCode, type Repository } from '@fougere/core';
+import { type Repository, ConflictError } from '@fougere/core';
 import type Product from '../entities/Product.js';
 
 /** The catalog's facade. Nothing here knows it is called from another process. */
@@ -15,9 +15,6 @@ export default class ProductHandler {
 
   /** Deliberately refuses — a dashboard needs a real error rate, not a simulated one. */
   async reserve(): Promise<never> {
-    throw new FougereError({
-      code: ErrorCode.CONFLICT,
-      message: 'stock already held',
-    });
+    throw new ConflictError('stock already held');
   }
 }

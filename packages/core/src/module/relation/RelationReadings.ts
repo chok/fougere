@@ -1,6 +1,5 @@
+import { BadRequestError } from '@fougere/error';
 import type { Storage } from '../../storage/Storage.js';
-import { ErrorCode } from '../../wire/ErrorCode.js';
-import { FougereError } from '../../wire/FougereError.js';
 import type { InvocationContext } from '../../wire/InvocationContext.js';
 import type { RpcAnswer } from '../../wire/RpcAnswer.js';
 import type { Relations } from './Relations.js';
@@ -32,10 +31,9 @@ export class RelationReadings {
   private async holds(entity: string, keys: readonly unknown[]): Promise<{ missing: unknown[] }> {
     const rows = this.storageFor(entity);
     if (!rows) {
-      throw new FougereError({
-        code: ErrorCode.BAD_REQUEST,
-        message: `No ${entity} rows are held here, so none can be said missing. Ask the process serving ${entity}.`,
-      });
+      throw new BadRequestError(
+        `No ${entity} rows are held here, so none can be said missing. Ask the process serving ${entity}.`,
+      );
     }
     const found = await rows.findByKeys(keys.map(String));
 

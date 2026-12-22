@@ -1,17 +1,4 @@
-import {
-  FougereError,
-  ErrorCode,
-  RPC_ADDRESS,
-  IdentityCardReader,
-  decoded,
-  lowerFirst,
-  type InvocationContext,
-  type FrondCall,
-  type FacadeName,
-  type Addresses,
-  type HandlerOf,
-  type AnyHandler,
-} from '@fougere/core/contract';
+import { FougereError, RPC_ADDRESS, IdentityCardReader, decoded, lowerFirst, type InvocationContext, type FrondCall, type FacadeName, type Addresses, type HandlerOf, type AnyHandler, ServiceUnavailableError } from '@fougere/core/contract';
 import { frameCall, unframeResponse, type RpcResponse } from '@fougere/transport-http/client';
 import type { EntityClass } from './EntityClass.js';
 import type { CallInput } from './CallInput.js';
@@ -199,13 +186,7 @@ export function pageOf(data: unknown): { total?: number; hasMore?: boolean; endC
 export function asFougereError(err: unknown, entityKey: string, op: string): FougereError {
   return err instanceof FougereError
     ? err
-    : new FougereError({
-        code: ErrorCode.SERVICE_UNAVAILABLE,
-        message: (err as Error)?.message ?? String(err),
-        address: entityKey,
-        operation: op,
-        cause: err,
-      });
+    : new ServiceUnavailableError((err as Error)?.message ?? String(err), { address: entityKey, operation: op, cause: err });
 }
 
 export { errorsByField, formFieldsOf, openingOf, payloadOf, tableColumnsOf } from './FormEntity.js';

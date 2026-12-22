@@ -377,7 +377,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "shop/default/Item.add": {
@@ -688,7 +688,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

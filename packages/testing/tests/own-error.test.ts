@@ -1,0 +1,116 @@
+/**
+ * An error an app writes by extending a family, as each reader takes it: REST, GraphQL, OpenAPI, the
+ * traces, and another process — none of which was told of it.
+ */
+import { describe, expect, it, vi } from 'vitest';
+import '@fougere/adapter-graphql';
+import { AppCard, ConflictError, createApp, createLocalRunner, createPeerRunner, FougereError, frond, type App } from '@fougere/core';
+import { openApiOf } from '@fougere/adapter-rest';
+import { observability, type FinishedSpan } from '@fougere/observability';
+import { answered } from './web.js';
+
+class SoldOutError extends ConflictError {
+  override readonly code = 'SOLD_OUT';
+}
+class SeatFileMissingError extends FougereError {
+  override readonly code = 'seat-file-missing';
+}
+class ShowHandler {
+  async book(): Promise<string> {
+    throw new SoldOutError('No seat left for this show.', { details: { waitingList: 12 } });
+  }
+
+  async open(): Promise<string> {
+    throw new SeatFileMissingError('/etc/seats.json does not exist.');
+  }
+}
+
+const shows = () => frond('hall', {
+  handlers: [{
+    ctor: ShowHandler,
+    operations: { book: { params: {}, output: 'string', errors: [{ code: 'SOLD_OUT', family: 'CONFLICT' }] }, open: { params: {}, output: 'string' } },
+  }],
+} as never);
+
+async function boot(options: object = {}): Promise<{ app: App; spans: FinishedSpan[] }> {
+  const spans: FinishedSpan[] = [];
+  const app = await createApp({
+    fronds: [shows()], protocols: { rest: {}, graphql: {} },
+    extensions: [observability({ service: 'hall', onSpan: (span) => { spans.push(span); } })], ...options,
+  } as never);
+
+  return { app, spans };
+}
+
+describe('SOLD_OUT, which nothing here was told about', () => {
+  it('is a 409 over REST, with its code, its message and its details', async () => {
+    const { app } = await boot();
+    await using _ = app;
+
+    expect(await answered(app, 'POST', '/api/hall/shows/book')).toMatchObject({
+      status: 409,
+      body: { code: 'SOLD_OUT', family: 'CONFLICT', message: 'No seat left for this show.', details: { waitingList: 12 } },
+    });
+  });
+
+  it('keeps its code over GraphQL', async () => {
+    const { app } = await boot();
+    await using _ = app;
+    const answer = await answered(app, 'POST', '/graphql', { body: { query: 'mutation { book }' } });
+
+    expect(answer?.body).toMatchObject({ errors: [{ message: 'No seat left for this show.', extensions: { code: 'SOLD_OUT' } }] });
+  });
+
+  it('is published at 409 by OpenAPI, and on the card', async () => {
+    const { app } = await boot();
+    await using _ = app;
+    const document = openApiOf(app as never);
+
+    expect(document.paths).toHaveProperty(['/api/hall/shows/book', 'post', 'responses', '409', 'description'], expect.stringContaining('SOLD_OUT'));
+    expect(JSON.stringify(AppCard.write(app, undefined, 'process'))).toContain('"errors":[{"code":"SOLD_OUT","family":"CONFLICT"}]');
+  });
+
+  it('is a refusal to the traces, where a failure is an error', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { app, spans } = await boot();
+    await using _ = app;
+    const run = createLocalRunner(app);
+    await run({ address: 'show', op: 'book' }, {} as never).catch(() => {});
+    await run({ address: 'show', op: 'open' }, {} as never).catch(() => {});
+
+    expect(spans.map(({ operation, outcome, error }) => [operation, outcome, error])).toEqual([
+      ['book', 'refused', 'SOLD_OUT'],
+      ['open', 'error', 'seat-file-missing'],
+    ]);
+    vi.restoreAllMocks();
+  });
+
+  it('is still a conflict once it crossed a process', async () => {
+    const { app: there } = await boot();
+    await using _there = there;
+    const wire = createPeerRunner(there);
+    const { app: here } = await boot({
+      remotes: { hall: 'mem://hall' },
+      remoteTransport: () => async (call: never, invocation: never) => wire(call, invocation)
+        .catch(async (error: FougereError) => { throw (await import('@fougere/core')).errorFrom(JSON.parse(JSON.stringify(error))); }),
+    });
+    await using _here = here;
+
+    expect(await answered(here, 'POST', '/_fougere/call', { body: { jsonrpc: '2.0', id: 1, method: 'show.book', params: {} } }))
+      .toMatchObject({ body: { error: { data: { code: 'SOLD_OUT', family: 'CONFLICT', details: { waitingList: 12 } } } } });
+    const thrown: unknown = await here.facadeFor('show')!.book!().catch((error: unknown) => error);
+    expect(thrown).toBeInstanceOf(ConflictError);
+  });
+});
+
+it('says nothing to a caller of an error meant for the developer', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { app } = await boot();
+  await using _ = app;
+  const answer = await answered(app, 'POST', '/api/hall/shows/open');
+
+  expect(answer).toMatchObject({ status: 500, body: { code: 'INTERNAL_ERROR', message: 'Internal error' } });
+  expect(JSON.stringify(answer)).not.toContain('seats.json');
+  expect(logged.mock.calls.flat().join(' ')).toContain('/etc/seats.json does not exist.');
+  vi.restoreAllMocks();
+});

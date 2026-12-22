@@ -771,7 +771,7 @@
               "name": "press"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "press/default/Article.create": {
@@ -1643,7 +1643,7 @@
               "name": "press"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

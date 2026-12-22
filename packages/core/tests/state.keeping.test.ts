@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { Format } from '@fougere/schema';
-import { createApp, ErrorCode, FougereError, frond, States, type Door, type DoorOutcome, type State } from '../src/index.js';
+import { createApp, FougereError, frond, States, type Door, type DoorOutcome, type State, ConflictError } from '../src/index.js';
 import { kept, op } from './contract.js';
 
 /** What the door carries a caller's state in, per request: what arrived, and what leaves. */
@@ -32,7 +32,7 @@ class CartHandler {
   async remember(state: State) { state.set('cart', 'c42'); return state.get('cart'); }
   async recall(state: State) { return state.get('cart') ?? null; }
   async stray(state: State) { state.set('wishlist', 'w1'); return null; }
-  async fails(state: State): Promise<never> { state.set('cart', 'c99'); throw new FougereError({ code: ErrorCode.CONFLICT, message: 'No.' }); }
+  async fails(state: State): Promise<never> { state.set('cart', 'c99'); throw new ConflictError('No.'); }
 }
 
 const shop = frond('shop', {

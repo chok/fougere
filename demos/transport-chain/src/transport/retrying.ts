@@ -1,7 +1,7 @@
-import { ErrorCode, FougereError, type Transport } from '@fougere/core';
+import { FougereError, type Transport } from '@fougere/core';
 
 /** What says the call never got an answer — a far side draining, or a line that gave out. */
-const UNANSWERED: ReadonlySet<string> = new Set([ErrorCode.BAD_GATEWAY, ErrorCode.GATEWAY_TIMEOUT, ErrorCode.SERVICE_UNAVAILABLE]);
+const UNANSWERED: ReadonlySet<string> = new Set(['BAD_GATEWAY', 'GATEWAY_TIMEOUT', 'SERVICE_UNAVAILABLE']);
 
 /**
  * A link that asks again when the crossing failed, and never when the far side answered. A refusal

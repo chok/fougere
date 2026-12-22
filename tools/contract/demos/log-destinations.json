@@ -634,7 +634,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "keep/default/Keep.list": {
@@ -1360,7 +1360,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

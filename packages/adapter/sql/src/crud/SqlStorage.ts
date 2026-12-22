@@ -3,7 +3,7 @@ import { sql, type Kysely } from 'kysely';
 import { isKeyed, toTable, toTableName, type TableDef } from '../table/TableDef.js';
 import { columnTypeFor, resolveDialect, type Dialect } from '../dialect/Dialect.js';
 import type { DialectName } from '../dialect/DialectName.js';
-import { comparisonOf, comparisonsIn, ErrorCode, FougereError, isChange, pagesByKey, Turns, type Change, type Comparison } from '@fougere/core/contract';
+import { comparisonOf, comparisonsIn, isChange, pagesByKey, Turns, type Change, type Comparison, NotFoundError, ConflictError } from '@fougere/core/contract';
 import { codecsOf, type ValueCodec } from '../values.js';
 import type { QueriedTable } from '@fougere/core';
 import { NamedTables } from '../query/NamedTables.js';
@@ -539,7 +539,7 @@ export class SqlStorage {
     if (isChange(input)) return this.changed(id, input, options);
 
     const updated = await this.writtenRow(id, this.toRow(applyUpdate(this.fields, input)));
-    if (!updated) throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `No row in ${this.table.name} for ${JSON.stringify(id)}.` });
+    if (!updated) throw new NotFoundError(`No row in ${this.table.name} for ${JSON.stringify(id)}.`);
     const sel = this.resolveSelect(options);
 
     return sel ? pick(updated, sel) : updated;
@@ -563,7 +563,7 @@ export class SqlStorage {
     }
 
     const current = await this.inTurn([String(id)], () => this.refusal(() => this.locked(id)));
-    if (!current) throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `No row in ${this.table.name} for ${JSON.stringify(id)}.` });
+    if (!current) throw new NotFoundError(`No row in ${this.table.name} for ${JSON.stringify(id)}.`);
     const shown = this.selectFields ? pick(current, this.selectFields) : current;
 
     return this.update(id, await change(shown), options);
@@ -586,7 +586,7 @@ export class SqlStorage {
     const held = await this.inTurn(keys, () => this.refusal(() => this.lockedAll(keys)));
     const absent = keys.find((key) => !held.has(key));
     if (absent !== undefined) {
-      throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `No row in ${this.table.name} for ${JSON.stringify(absent)}.` });
+      throw new NotFoundError(`No row in ${this.table.name} for ${JSON.stringify(absent)}.`);
     }
 
     const patches: [string, Record<string, unknown>][] = [];
@@ -717,18 +717,10 @@ export class SqlStorage {
       return await write();
     } catch (cause) {
       if (this.dialect.isContention(cause)) {
-        throw new FougereError({
-          code: ErrorCode.CONFLICT,
-          message: `Another write held these rows of ${this.table.name}; try again.`,
-          cause,
-        });
+        throw new ConflictError(`Another write held these rows of ${this.table.name}; try again.`, { cause });
       }
       if (!this.dialect.isUniqueViolation(cause)) throw cause;
-      throw new FougereError({
-        code: ErrorCode.CONFLICT,
-        message: `A row with these values already exists in ${this.table.name}.`,
-        cause,
-      });
+      throw new ConflictError(`A row with these values already exists in ${this.table.name}.`, { cause });
     }
   }
 

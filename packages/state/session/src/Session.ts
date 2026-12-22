@@ -1,4 +1,4 @@
-import { ErrorCode, FougereError, States, type KeeperEntry, type Storage, type StorageFor, type WrittenName } from '@fougere/core';
+import { NotFoundError, States, type KeeperEntry, type Storage, type StorageFor, type WrittenName } from '@fougere/core';
 import type { SessionOptions } from './index.js';
 import type StateSession from './StateSession.js';
 
@@ -70,7 +70,7 @@ export class Session {
 
       return true;
     } catch (cause) {
-      if (cause instanceof FougereError && cause.code === ErrorCode.NOT_FOUND) return false;
+      if (cause instanceof NotFoundError) return false;
       throw cause;
     }
   }

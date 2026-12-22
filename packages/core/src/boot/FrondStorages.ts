@@ -1,3 +1,4 @@
+import { ValidationFailedError } from '@fougere/error';
 import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import { lowerFirst, type SchemaView } from '@fougere/schema';
@@ -15,8 +16,6 @@ import { RelationGuard, type Holding } from '../module/relation/RelationGuard.js
 import { Relations } from '../module/relation/Relations.js';
 import { entitiesKeptBy } from '../prefab/Repository.js';
 import type { Storage } from '../storage/Storage.js';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 import type { AggregateOwners } from './AggregateOwners.js';
 import { EntityQuery } from './EntityQuery.js';
 import type { InstalledFrond } from './InstalledFrond.js';
@@ -197,11 +196,7 @@ export class FrondStorages {
 
     return (targets, write) => lock.whileNamed(targets, async (factory, leaving) => {
       if (leaving.length > 0) {
-        throw new FougereError({
-          code: ErrorCode.VALIDATION_FAILED,
-          message: `${entity.name} names rows being deleted: ${leaving.join(', ')}`,
-          details: leaving,
-        });
+        throw new ValidationFailedError(`${entity.name} names rows being deleted: ${leaving.join(', ')}`, { details: leaving });
       }
       const { storages } = installed.get(frondOf.get(entity.name)!)!;
 

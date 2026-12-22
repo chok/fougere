@@ -7,7 +7,6 @@
  * across this repo today, five incompatible versions of one Post among them.
  */
 import { describe, it, expect } from 'vitest';
-import { ErrorCode } from '@fougere/core/contract';
 import { facade } from '@fougere/app/client';
 import { useQuery, useCommand } from '../src/useFougereData.js';
 
@@ -25,7 +24,7 @@ interface AuthorHandler {
 declare module '@fougere/core/contract' {
   interface FougereOperations {
     'post.list': { kind: 'query'; errors: never };
-    'post.publish': { kind: 'command'; errors: ErrorCode.CONFLICT | ErrorCode.FORBIDDEN };
+    'post.publish': { kind: 'command'; errors: 'CONFLICT' | 'FORBIDDEN' };
     'author.list': { kind: 'query'; errors: never };
   }
   interface FougereHandlers {
@@ -55,7 +54,7 @@ export function pinned(): void {
 
   // The refusals come from the generated keys, not from the class: TypeScript records
   // nothing about what a function throws, so only the scan's walk can say.
-  const refused: ErrorCode.CONFLICT | ErrorCode.FORBIDDEN | undefined = publish.error?.code;
+  const refused: 'CONFLICT' | 'FORBIDDEN' | undefined = publish.error?.code;
   void [refused, publish.error && reasonFor(publish.error.code)];
 
   // @ts-expect-error — `publsh` is not an operation of PostHandler.
@@ -77,10 +76,10 @@ export function pinned(): void {
  * the old behaviour writes `default: show(error.message)` and nothing ever breaks — the
  * exhaustiveness is the page's choice, not the framework's rule.
  */
-function reasonFor(code: ErrorCode.CONFLICT | ErrorCode.FORBIDDEN): string {
+function reasonFor(code: 'CONFLICT' | 'FORBIDDEN'): string {
   switch (code) {
-    case ErrorCode.CONFLICT: return 'Already published.';
-    case ErrorCode.FORBIDDEN: return 'Only the author can publish it.';
+    case 'CONFLICT': return 'Already published.';
+    case 'FORBIDDEN': return 'Only the author can publish it.';
     default: return assertNever(code);
   }
 }

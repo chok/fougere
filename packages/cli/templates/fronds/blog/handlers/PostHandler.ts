@@ -1,4 +1,4 @@
-import { Crud, FougereError, ErrorCode } from '@fougere/core';
+import { Crud, NotFoundError, ConflictError } from '@fougere/core';
 import Post from '../entities/Post.js';
 import type PostCard from '../entities/PostCard.js';
 import PostRepository from '../services/PostRepository.js';
@@ -13,10 +13,10 @@ export default class PostHandler extends Crud<Post> {
   async publish(id: Primary<Post>): Promise<Post> {
     const post = await this.posts.findById(id);
     if (!post) {
-      throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });
+      throw new NotFoundError(`Post '${id}' not found`);
     }
     if (post.status === 'published') {
-      throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Already published' });
+      throw new ConflictError('Already published');
     }
 
     return this.posts.update(id, { status: 'published' });

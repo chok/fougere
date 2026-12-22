@@ -1,6 +1,6 @@
+import type { DeclaredError } from '../wire/refusals.js';
 import type { SchemaView } from '@fougere/schema';
 import type { DeclaredOutput, DeclaredParams } from '../wire/DeclaredType.js';
-import type { ErrorCode } from '../wire/ErrorCode.js';
 
 /**
  * An operation written by hand: what TypeScript erases of its method.
@@ -13,6 +13,6 @@ export interface DeclaredOperation {
   input?: SchemaView;
   output?: DeclaredOutput;
   /** What it refuses. The scan follows the `throw`s; a list written here is taken as stated. */
-  errors?: ErrorCode[];
+  errors?: DeclaredError[];
   description?: string;
 }

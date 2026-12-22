@@ -28,15 +28,15 @@ export function metrics(app?: App, bounds: readonly number[] = BOUNDS): Metrics 
     sink: (span: FinishedSpan) => {
       if (span.kind !== 'operation') return;
 
-      const own = `${span.address}\0${span.operation}\0${span.error ?? ''}`;
+      const own = `${span.address}\0${span.operation}\0${span.outcome}\0${span.error ?? ''}`;
       const kept = series.has(own) || series.size < SERIES;
       const key = kept ? own : OVERFLOW;
       let row = series.get(key);
       if (!row) {
         row = {
           ...(kept
-            ? { frond: span.frond, address: span.address, operation: span.operation, error: span.error }
-            : { frond: undefined, address: OVERFLOW, operation: OVERFLOW, error: undefined }),
+            ? { frond: span.frond, address: span.address, operation: span.operation, outcome: span.outcome, error: span.error }
+            : { frond: undefined, address: OVERFLOW, operation: OVERFLOW, outcome: 'ok' as const, error: undefined }),
           count: 0,
           sum: 0,
           buckets: new Array(bounds.length + 1).fill(0),
@@ -51,7 +51,7 @@ export function metrics(app?: App, bounds: readonly number[] = BOUNDS): Metrics 
         const key = `${span.callerFrond}\u0000${span.frond}`;
         const edge = edges.get(key) ?? { from: span.callerFrond, to: span.frond, count: 0, errors: 0 };
         edge.count += 1;
-        if (span.error) edge.errors += 1;
+        if (span.outcome === 'error') edge.errors += 1;
         edges.set(key, edge);
       }
       const seconds = span.ms / 1000;
@@ -120,7 +120,7 @@ export function metricsPayload(service: string, snapshot: MetricsSnapshot) {
     ...(row.frond ? [attr('fougere.frond', row.frond)] : []),
     attr('fougere.address', row.address),
     attr('fougere.operation', row.operation),
-    attr('fougere.outcome', row.error ? 'error' : 'ok'),
+    attr('fougere.outcome', row.outcome),
     ...(row.error ? [attr('fougere.error.code', row.error)] : []),
   ];
 

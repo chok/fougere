@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { ENVELOPE_BYTES, FougereError, ErrorCode, Invocation, maxBodyBytes, setMaxBodyBytes } from '@fougere/core';
+import { errorFrom, ENVELOPE_BYTES, FougereError, Invocation, maxBodyBytes, setMaxBodyBytes, ConflictError, NotFoundError } from '@fougere/core';
 
 const DEFAULT_LIMIT = maxBodyBytes();
 import type { Transport } from '@fougere/core';
@@ -19,20 +19,14 @@ const runner: Transport = async (call, invocation) => {
   if (call.op === 'absence') return { params: invocation.params, input: invocation.input };
   if (call.op === 'empty') return null;
   if (call.op === 'boom') {
-    throw new FougereError({
-      code: ErrorCode.CONFLICT,
-      message: 'already exists',
-      address: call.address,
-      operation: call.op,
-      details: { field: 'name' },
-    });
+    throw new ConflictError('already exists', { address: call.address, operation: call.op, details: { field: 'name' } });
   }
   if (call.op === 'slow') {
     await new Promise((r) => setTimeout(r, 400));
 
     return 'late';
   }
-  throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Unknown op '${call.op}'`, address: call.address, operation: call.op });
+  throw new NotFoundError(`Unknown op '${call.op}'`, { address: call.address, operation: call.op });
 };
 
 let receiver: RunningReceiver;
@@ -99,7 +93,7 @@ describe('sender ↔ receiver over real HTTP', () => {
     const failure = transport({ address: 'product', op: 'boom' }, Invocation.empty);
     await expect(failure).rejects.toBeInstanceOf(FougereError);
     await expect(failure).rejects.toMatchObject({
-      code: ErrorCode.CONFLICT,
+      code: 'CONFLICT',
       message: 'already exists',
       address: 'product',
       operation: 'boom',
@@ -110,14 +104,14 @@ describe('sender ↔ receiver over real HTTP', () => {
   it('a timed-out call fails GATEWAY_TIMEOUT and is not retried', async () => {
     const transport = createHttpTransport(base, { timeoutMs: 80 });
     const failure = transport({ address: 'product', op: 'slow' }, Invocation.empty);
-    await expect(failure).rejects.toMatchObject({ code: ErrorCode.GATEWAY_TIMEOUT });
+    await expect(failure).rejects.toMatchObject({ code: 'GATEWAY_TIMEOUT' });
   });
 
   it('an unreachable receiver fails SERVICE_UNAVAILABLE after retrying', async () => {
     const transport = createHttpTransport('http://127.0.0.1:9', { retries: 1, timeoutMs: 500 });
     const failure = transport({ address: 'product', op: 'list' }, Invocation.empty);
     await expect(failure).rejects.toBeInstanceOf(FougereError);
-    await expect(failure).rejects.toMatchObject({ code: ErrorCode.SERVICE_UNAVAILABLE });
+    await expect(failure).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
   });
 
   it('answers 404 outside POST /_fougere/call', async () => {
@@ -184,8 +178,8 @@ describe('handleRpc (receiving half alone)', () => {
     const bad: Transport = async () => { throw new Error('kaboom'); };
     const response = await handleRpc(bad, { jsonrpc: '2.0', id: 1, method: 'product.list' });
     if (!('error' in response)) throw new Error('expected error');
-    const revived = FougereError.fromJSON(response.error.data);
-    expect(revived.code).toBe(ErrorCode.INTERNAL_ERROR);
+    const revived = errorFrom(response.error.data);
+    expect(revived.code).toBe('INTERNAL_ERROR');
     expect(revived.message).toBe('Internal error');
   });
 });
@@ -206,7 +200,7 @@ describe('an answer that is not a JSON-RPC response', () => {
       throw new Error('should have refused');
     } catch (err) {
       expect(err).toBeInstanceOf(FougereError);
-      expect((err as FougereError).code).toBe(ErrorCode.BAD_GATEWAY);
+      expect((err as FougereError).code).toBe('BAD_GATEWAY');
     }
   });
 

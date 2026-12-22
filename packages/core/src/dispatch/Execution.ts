@@ -1,5 +1,5 @@
+import { FougereError } from '@fougere/error';
 import { runMiddlewares } from '../wire/AppMiddleware.js';
-import { FougereError } from '../wire/FougereError.js';
 import { Invocation } from '../wire/Invocation.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { OperationContext } from '../wire/OperationContext.js';

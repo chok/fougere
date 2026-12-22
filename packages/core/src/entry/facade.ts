@@ -1,7 +1,6 @@
+import { FougereError } from '@fougere/error';
 import { Call } from '../wire/Call.js';
 import { behaviourIn } from '../wire/behaviourIn.js';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 
 import { RouteAddress } from '../wire/RouteAddress.js';
 import { refuseInFrame } from '../slots.js';
@@ -86,10 +85,9 @@ function refuseBehaviour(address: string, operation: string, args: readonly unkn
     if (!path) continue;
 
     const where = path.length > 0 ? ` at '${path.join('.')}'` : '';
-    throw new FougereError({
-      code: ErrorCode.INTERNAL_ERROR,
-      message: `${address}.${operation}: argument ${index + 1} carries behaviour${where} — only data crosses a frond.`,
-    });
+    throw new FougereError(
+      `${address}.${operation}: argument ${index + 1} carries behaviour${where} — only data crosses a frond.`,
+    );
   }
 }
 

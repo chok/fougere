@@ -6,7 +6,6 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { sql } from 'kysely';
 import { entity, number, oneOf, primary, ref, text } from '@fougere/schema';
-import { ErrorCode } from '@fougere/core/contract';
 import { autoMigrate, createKyselySource, toTableName, type SqlSource } from '../src/index.js';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 import { dialectFor } from '../src/driver/Driver.js';
@@ -56,7 +55,7 @@ describe.each(sources)('createAll on %s', (_, open) => {
     const [first] = await storage.createAll([{ sku: 'a', quantity: 1 }]);
 
     await expect(storage.createAll([{ sku: 'b', quantity: 1 }, { id: first!.id, sku: 'c', quantity: 1 }]))
-      .rejects.toMatchObject({ code: ErrorCode.CONFLICT });
+      .rejects.toMatchObject({ code: 'CONFLICT' });
     expect((await storage.list()).length).toBe(1);
   });
 

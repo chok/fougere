@@ -505,7 +505,7 @@
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "notes/default/Note.create": {
@@ -1090,7 +1090,7 @@
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

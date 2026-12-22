@@ -13,7 +13,6 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { renderHook, act, waitFor, cleanup } from '@testing-library/react';
 import { entity, primary, text, oneOf, readOnly, created, ref } from '@fougere/schema';
-import { ErrorCode } from '@fougere/core/contract';
 import { facade } from '@fougere/app/client';
 import { useQuery, useCommand } from '../src/useFougereData.js';
 import { useFormFor } from '../src/useFormFor.js';
@@ -213,7 +212,7 @@ describe('useFormFor', () => {
   it('lands a remote refusal per field, so the form never knows who validated', async () => {
     wire(() =>
       Object.assign(new Error('title: too short'), {
-        data: { code: ErrorCode.VALIDATION_FAILED, details: [{ path: ['title'], message: 'too short' }] },
+        data: { code: 'VALIDATION_FAILED', details: [{ path: ['title'], message: 'too short' }] },
       }),
     );
     const { result } = renderHook(() => useFormFor(Post));

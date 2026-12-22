@@ -1,7 +1,7 @@
+import type { FougereError } from '@fougere/error';
 import type { DispatchLifecycle } from '../dispatch/DispatchLifecycle.js';
 import type { DoorRequest } from '../wire/DoorRequest.js';
 import type { StateKeeping } from '../module/state/StateKeeping.js';
-import type { FougereError } from '../wire/FougereError.js';
 import { DoorExecution } from './DoorExecution.js';
 
 /** What a door's calls answered, or the refusal it is to say instead — already fit for its caller. */

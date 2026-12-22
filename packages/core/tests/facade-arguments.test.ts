@@ -11,7 +11,7 @@ import type ArticleHandler from './fixtures-facade-arguments/fronds/stock/handle
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { json } from '@fougere/schema';
-import { createApp, createAppRunner, createLocalRunner, ErrorCode, FougereError } from '../src/index.js';
+import { errorFrom, createApp, createAppRunner, createLocalRunner, FougereError } from '../src/index.js';
 import type { App, Extension, Facade, Transport } from '../src/index.js';
 
 /** What an auth extension would declare: the user a door's middleware puts in `state`. */
@@ -26,7 +26,7 @@ const asWire = (runner: Transport): Transport => async (call, invocation) => {
   try {
     return JSON.parse(JSON.stringify(await runner(sent.call, { ...sent.invocation, fromAnotherProcess: true })));
   } catch (err) {
-    if (err instanceof FougereError) throw FougereError.fromJSON(JSON.parse(JSON.stringify(err.toJSON())));
+    if (err instanceof FougereError) throw errorFrom(JSON.parse(JSON.stringify(err.toJSON())));
     throw err;
   }
 };
@@ -69,7 +69,7 @@ describe.each([
     expect(await articles.restock('a1', { quantity: 3 }, admin))
       .toEqual({ id: 'a1', sku: 'fern', quantity: 3, by: 'admin@fern.dev' });
     await expect(articles.restock('a1', { quantity: 0 }))
-      .rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
+      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
 
     await done();
   });
@@ -98,7 +98,7 @@ describe.each([
 
     expect(await articles.record({ quantity: 4 })).toBe(4);
     await expect(articles.record({ quantity: 0 }))
-      .rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
+      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
 
     await done();
   });

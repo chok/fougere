@@ -34,11 +34,11 @@ describe('a statement written from the scan', () => {
     expect(statement).not.toContain(root);
   });
 
-  it('imports ErrorCode only when an operation refuses something, since a project may refuse an unused import', async () => {
+  it('imports `frond` alone, whatever an operation refuses, since a project may refuse an unused import', async () => {
     const written = async (fixture: string) => emitAppOptions(await scanProject(join(import.meta.dirname, fixture)));
 
     expect(await written('fixtures-config-contract')).toContain("import { frond } from '@fougere/core';");
-    expect(await written('fixtures-refusals')).toContain("import { ErrorCode, frond } from '@fougere/core';");
+    expect(await written('fixtures-refusals')).toContain("import { frond } from '@fougere/core';");
   });
 
   it('brings back what the frond is made of beyond its classes', async () => {

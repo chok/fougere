@@ -7,7 +7,6 @@ import { Dispatcher } from '../src/dispatch/Dispatcher.js';
 import type { Route } from '../src/dispatch/Route.js';
 import { RouteRegistry } from '../src/dispatch/RouteRegistry.js';
 import { InFlight } from '../src/dispatch/InFlight.js';
-import { ErrorCode } from '../src/wire/ErrorCode.js';
 
 function setup(execute: Route['execute']) {
   const address = new RouteAddress({ address: 'product', operation: 'list' });
@@ -52,7 +51,7 @@ describe('Dispatcher', () => {
     const call = new Call(new RouteAddress({ address: 'missing', operation: 'list' }));
 
     await expect(dispatcher.dispatch(call)).rejects.toMatchObject({
-      code: ErrorCode.NOT_FOUND,
+      code: 'NOT_FOUND',
       address: 'missing',
       operation: 'list',
     });
@@ -94,7 +93,7 @@ describe('Dispatcher', () => {
 
     await expect(dispatcher.dispatch(new Call(
       new RouteAddress({ address: 'product', operation: 'list' }),
-    ))).rejects.toMatchObject({ code: ErrorCode.SERVICE_UNAVAILABLE });
+    ))).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
     expect(events.map(({ stage }) => stage)).toEqual(['received', 'failed', 'settled']);
     expect(inFlight.count).toBe(0);
   });

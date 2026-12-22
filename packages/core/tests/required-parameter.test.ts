@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { bool, entity, json, optional, primary, text } from '@fougere/schema';
-import { Collect, createApp, createLocalRunner, ErrorCode, FougereError, frond, type InvocationContext } from '../src/index.js';
+import { Collect, createApp, createLocalRunner, frond, type InvocationContext, UnauthorizedError } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { collected, input, op } from './contract.js';
 
@@ -16,10 +16,7 @@ class Note extends entity({ title: text() }) {}
 class VisitorCollector extends Collect<Visitor> {
   async collect(ctx: InvocationContext) { return ctx.state.visitor as Visitor | undefined; }
   override missing(ctx: InvocationContext): never {
-    throw new FougereError({
-      code: ErrorCode.UNAUTHORIZED,
-      message: ctx.state.expired ? 'Your session expired.' : 'Sign in first.',
-    });
+    throw new UnauthorizedError(ctx.state.expired ? 'Your session expired.' : 'Sign in first.');
   }
 }
 
@@ -65,8 +62,8 @@ async function call(op: string, state: Record<string, unknown> = {}, given?: unk
 
 describe('a required parameter nothing filled', () => {
   it('is refused in its collector\'s words, which may tell one absence from another', async () => {
-    expect(await call('mine')).toMatchObject({ code: ErrorCode.UNAUTHORIZED, message: 'Sign in first.' });
-    expect(await call('mine', { expired: true })).toMatchObject({ code: ErrorCode.UNAUTHORIZED, message: 'Your session expired.' });
+    expect(await call('mine')).toMatchObject({ code: 'UNAUTHORIZED', message: 'Sign in first.' });
+    expect(await call('mine', { expired: true })).toMatchObject({ code: 'UNAUTHORIZED', message: 'Your session expired.' });
   });
 
   it('is filled when its source has a value, and left out when the parameter says it may be', async () => {
@@ -75,11 +72,11 @@ describe('a required parameter nothing filled', () => {
   });
 
   it('is refused with Required when its source has no words for the absence', async () => {
-    expect(await call('guest')).toMatchObject({ code: ErrorCode.VALIDATION_FAILED, message: 'guest: Required' });
+    expect(await call('guest')).toMatchObject({ code: 'VALIDATION_FAILED', message: 'guest: Required' });
   });
 
   it('is refused for an input view nothing was sent for, rather than handed undefined', async () => {
-    expect(await call('write')).toMatchObject({ code: ErrorCode.VALIDATION_FAILED, message: 'note: Required' });
+    expect(await call('write')).toMatchObject({ code: 'VALIDATION_FAILED', message: 'note: Required' });
     expect(await call('write', {}, { title: 'Ferns' })).toBe('Ferns');
   });
 });

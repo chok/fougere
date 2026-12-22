@@ -1,6 +1,5 @@
+import { FougereError } from '@fougere/error';
 import type { Fields } from '@fougere/schema';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 
 /**
  * The answer of an operation written by hand that states none: nothing says which of its fields a caller may see.
@@ -35,10 +34,9 @@ export class UnstatedAnswer {
   }
 
   private refuse(what: string): never {
-    throw new FougereError({
-      code: ErrorCode.INTERNAL_ERROR,
-      message: `${this.subject} answered ${what}, and states no output. ${this.hiding} keeps a field from its callers, `
-        + 'and nothing here tells whether it is in there. State it in fronds.ts: `output:` an entity, a view of one, or `json()` of either.',
-    });
+    throw new FougereError(
+      `${this.subject} answered ${what}, and states no output. ${this.hiding} keeps a field from its callers, `
+      + 'and nothing here tells whether it is in there. State it in fronds.ts: `output:` an entity, a view of one, or `json()` of either.',
+    );
   }
 }

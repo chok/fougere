@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner, frond, FougereError, ErrorCode } from '../src/index.js';
+import { createApp, createLocalRunner, frond, FougereError, UnprocessableEntityError, NotFoundError } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { op } from './contract.js';
 
 class CheckoutHandler {
   async pay(): Promise<never> {
-    throw new FougereError({ code: ErrorCode.UNPROCESSABLE_ENTITY, message: 'Nothing to pay' });
+    throw new UnprocessableEntityError('Nothing to pay');
   }
 }
 
@@ -19,7 +19,7 @@ describe('a refusal names where it happened', () => {
     await using app = await createApp({ fronds, createContainer });
 
     await expect(createLocalRunner(app)({ address: 'checkout', op: 'pay' }, Invocation.empty))
-      .rejects.toMatchObject({ code: ErrorCode.UNPROCESSABLE_ENTITY, address: 'checkout', operation: 'pay' });
+      .rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY', address: 'checkout', operation: 'pay' });
   });
 
   it('is addressed before a middleware reads it', async () => {
@@ -36,7 +36,7 @@ describe('a refusal names where it happened', () => {
   });
 
   it('keeps the address a deeper facade wrote', () => {
-    const refused = new FougereError({ code: ErrorCode.NOT_FOUND, message: 'no such product' })
+    const refused = new NotFoundError('no such product')
       .at('product', 'findById')
       .at('cart', 'add');
 

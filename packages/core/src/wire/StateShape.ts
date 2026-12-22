@@ -1,6 +1,5 @@
+import { ValidationFailedError } from '@fougere/error';
 import { Schema, dotted, optional, type Field, type Fields, type SchemaConstructor, type SchemaView } from '@fougere/schema';
-import { ErrorCode } from './ErrorCode.js';
-import { FougereError } from './FougereError.js';
 
 /** An extension and the members it puts on a call's `state`. */
 interface StateDeclaration {
@@ -56,13 +55,10 @@ export class StateShape {
     const declared = Object.keys(this.schema.getFields());
     const errors = result.errors.map((error) => ({ ...error, path: ['state', ...error.path] }));
 
-    throw new FougereError({
-      code: ErrorCode.VALIDATION_FAILED,
-      message: errors.map((error) => `${dotted(error.path)}: ${error.message}`).join(', ')
-        + (declared.length ? ` (known state: ${declared.join(', ')})` : ' (this process declares no state)'),
-      details: errors,
-      address,
-      operation,
-    });
+    throw new ValidationFailedError(
+      errors.map((error) => `${dotted(error.path)}: ${error.message}`).join(', ')
+      + (declared.length ? ` (known state: ${declared.join(', ')})` : ' (this process declares no state)'),
+      { details: errors, address, operation },
+    );
   }
 }

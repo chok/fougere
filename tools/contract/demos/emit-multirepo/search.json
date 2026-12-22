@@ -289,7 +289,7 @@
               "name": "search"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "search/default/Index.reindex": {
@@ -348,7 +348,7 @@
               "name": "search"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": []
       }

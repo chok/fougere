@@ -5,7 +5,7 @@ import {
   sendCall,
   type Fetcher,
 } from '@fougere/app/client';
-import { ErrorCode, type FrondPlacement, type TopologyReport, Invocation } from '@fougere/core/contract';
+import { type FrondPlacement, type TopologyReport, Invocation } from '@fougere/core/contract';
 import type { AdminTopology } from './frond/AdminTopology.js';
 import type { TopologyNode } from './TopologyNode.js';
 import type { Point } from './Point.js';
@@ -25,7 +25,7 @@ export async function fetchTopology(
       endpoint,
     ) as AdminTopology;
   } catch (error) {
-    if ((error as { code?: unknown })?.code === ErrorCode.NOT_FOUND) return undefined;
+    if ((error as { code?: unknown })?.code === 'NOT_FOUND') return undefined;
     throw error;
   }
 }

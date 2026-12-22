@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
-import { createAppRunner, createLocalRunner, ErrorCode, migrating, Invocation, type Transport } from '@fougere/core';
+import { createAppRunner, createLocalRunner, migrating, Invocation, type Transport } from '@fougere/core';
 import { boot, resolveStorage } from '@fougere/defaults';
 import { answer } from '@fougere/app/answer';
 import { schemaOf } from '@fougere/adapter-graphql';
@@ -60,10 +60,10 @@ describe('a frond served by another process — the caller’s doors agree with 
     const short = { ...sent, title: 'ab' };
 
     await expect(createLocalRunner(far)({ address: 'article', op: 'create' }, { ...Invocation.empty, input: short as never }))
-      .rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
+      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
     await expect(createAppRunner(near)({ address: 'article', op: 'create' }, { ...Invocation.empty, input: short as never }))
-      .rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
-    expect((await rpc('create', { input: short })).error).toMatchObject({ data: { code: ErrorCode.VALIDATION_FAILED } });
+      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    expect((await rpc('create', { input: short })).error).toMatchObject({ data: { code: 'VALIDATION_FAILED' } });
   });
 
   it('serves no REST route for it: the route answers where the frond is hosted', async () => {

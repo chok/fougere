@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createAppRunner, createLocalRunner, ErrorCode, FougereError, frond, Invocation, type Transport } from '../src/index.js';
+import { createApp, createAppRunner, createLocalRunner, FougereError, frond, Invocation, type Transport, GatewayTimeoutError } from '../src/index.js';
 import { op } from './contract.js';
 
 const trail: string[] = [];
@@ -33,7 +33,7 @@ class RetryingProducts {
     try {
       return await this.inner.charge();
     } catch (cause) {
-      if (!(cause instanceof FougereError) || cause.code !== ErrorCode.GATEWAY_TIMEOUT) throw cause;
+      if (!(cause instanceof FougereError) || cause.code !== 'GATEWAY_TIMEOUT') throw cause;
       trail.push('retried');
 
       return this.inner.charge();
@@ -58,7 +58,7 @@ const timingOutOnce = (far: Parameters<typeof createLocalRunner>[0]): Transport 
   return async (call, invocation) => {
     if (call.address !== 'rpc' && first) {
       first = false;
-      throw new FougereError({ code: ErrorCode.GATEWAY_TIMEOUT, message: 'the far side did not answer in time' });
+      throw new GatewayTimeoutError('the far side did not answer in time');
     }
 
     return createLocalRunner(far)(call, invocation);

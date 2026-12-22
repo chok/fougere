@@ -9,7 +9,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { FougereError, ErrorCode } from '@fougere/core/contract';
+import { ValidationFailedError } from '@fougere/core/contract';
 import { addressOf, asFougereError, callOf, entityKeyOf, invocationOf, itemsOf, mountedKeys, pageOf, queryKeyOf, trackQuery } from '../src/Designation.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
@@ -119,18 +119,13 @@ describe('invocationOf', () => {
 
 describe('asFougereError', () => {
   it('hands back a domain refusal untouched — the code is the server’s answer', () => {
-    const refusal = new FougereError({
-      code: ErrorCode.VALIDATION_FAILED,
-      message: 'title: too short',
-      address: 'post',
-      operation: 'create',
-    });
+    const refusal = new ValidationFailedError('title: too short', { address: 'post', operation: 'create' });
     expect(asFougereError(refusal, 'post', 'create')).toBe(refusal);
   });
 
   it('wraps a transport failure as unavailable rather than borrowing a code nobody sent', () => {
     const failure = asFougereError(new TypeError('Failed to fetch'), 'post', 'list');
-    expect(failure.code).toBe(ErrorCode.SERVICE_UNAVAILABLE);
+    expect(failure.code).toBe('SERVICE_UNAVAILABLE');
     expect(failure.message).toBe('Failed to fetch');
     expect(failure.address).toBe('post');
   });

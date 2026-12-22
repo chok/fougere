@@ -212,7 +212,7 @@ describe('remote frond sync', () => {
             name: 'post',
             ops: [
               { name: 'list', kind: 'query', params: [] },
-              { name: 'publish', kind: 'command', params: [], errors: ['CONFLICT', 'FORBIDDEN', 'MADE_UP_CODE'] },
+              { name: 'publish', kind: 'command', params: [], errors: ['CONFLICT', 'FORBIDDEN', { code: 'SOLD_OUT', family: 'CONFLICT' }, "it's"] },
             ],
           }],
           entities: [{
@@ -228,18 +228,14 @@ describe('remote frond sync', () => {
       const written = readFileSync(join(root, 'remotes', 'blog', 'facade.ts'), 'utf8');
 
       expect(written).toContain(
-        "'post.publish': { errors: ErrorCode.BAD_GATEWAY | ErrorCode.BAD_REQUEST | ErrorCode.CONFLICT"
-        + ' | ErrorCode.FORBIDDEN | ErrorCode.GATEWAY_TIMEOUT | ErrorCode.SERVICE_UNAVAILABLE };',
+        "'post.publish': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFLICT' | 'FORBIDDEN'"
+        + " | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' | 'SOLD_OUT' | 'it\\'s' };",
       );
       // The synthetic interface is a NAMED export, not a default: the module must reach it
       // the way the file actually exports it, or `keyof Handler` is empty and no op compiles.
       const handler = readFileSync(join(root, 'remotes', 'blog', 'handlers', 'PostHandler.ts'), 'utf8');
       expect(handler).toContain('export interface PostHandler {');
       expect(written).toContain("'post': import('./handlers/PostHandler.js').PostHandler;");
-
-      // A card from a NEWER host names codes this version has no member for. Writing one
-      // would stop the consumer's build on a name that resolves to nothing.
-      expect(written).not.toContain('MADE_UP_CODE');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

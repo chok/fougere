@@ -1,6 +1,7 @@
 /** What a class's body says beside its signatures: what it refuses, and what a door link may answer. */
 import type { DeclaredAnswer } from '@fougere/core/descriptor';
-import type { ErrorCode } from '@fougere/core';
+import type { DeclaredError } from '@fougere/core';
+import { eachOnce } from '@fougere/core';
 import { refusalsIn } from './refusals.js';
 import { loadTS, checkedSourceOf, findDefaultClass, projectOf } from './TypeProgram.js';
 
@@ -9,12 +10,12 @@ export async function parseRefusals(
   filePath: string,
   isOperation: (name: string) => boolean,
   projectRoot?: string,
-): Promise<Map<string, ErrorCode[]>> {
+): Promise<Map<string, DeclaredError[]>> {
   const typescript = await loadTS();
   const { program } = projectOf(filePath, projectRoot);
   const { byMethod } = refusalsIn(typescript, program, isOperation);
 
-  return new Map([...byMethod].map(([method, codes]) => [method, [...codes].sort()]));
+  return new Map([...byMethod].map(([method, codes]) => [method, eachOnce(codes)]));
 }
 
 /** What each method of a door link declares it may answer: every `status` literal, with its `headers` keys. */

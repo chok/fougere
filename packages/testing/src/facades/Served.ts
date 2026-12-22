@@ -1,4 +1,4 @@
-import { ErrorCode, FougereError, type App } from '@fougere/core';
+import { FougereError, type App } from '@fougere/core';
 
 type Operations = NonNullable<ReturnType<App['operationsFor']>>;
 
@@ -18,7 +18,7 @@ export class Served {
 
   /** Whether an error is a refusal the operation declares, past the validation it already passed. */
   declines(operation: string, error: unknown): boolean {
-    if (!(error instanceof FougereError) || error.code === ErrorCode.VALIDATION_FAILED) return false;
+    if (!(error instanceof FougereError) || error.code === 'VALIDATION_FAILED') return false;
 
     return this.operations.get(operation)?.errors?.includes(error.code) ?? false;
   }

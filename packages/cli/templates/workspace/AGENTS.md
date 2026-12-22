@@ -41,7 +41,7 @@ export default class Post extends entity({
 ## A handler: the operations of one address
 
 ```ts
-import { ErrorCode, FougereError, type Facade, type Repository } from '@fougere/core';
+import { NotFoundError, type Facade, type Repository } from '@fougere/core';
 import type { Primary } from '@fougere/schema';
 import type AuthorHandler from '@fronds/people/handlers/AuthorHandler.js';
 import Post from '../entities/Post.js';
@@ -59,7 +59,7 @@ export default class PostHandler {
 
   async find(id: Primary<Post>): Promise<Post> {
     const post = await this.posts.findById(id);
-    if (!post) throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });
+    if (!post) throw new NotFoundError(`Post '${id}' not found`);
 
     return post;
   }

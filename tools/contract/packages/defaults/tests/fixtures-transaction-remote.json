@@ -268,7 +268,7 @@
               "name": "banking"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "banking/default/Transfer.move": {
@@ -412,7 +412,7 @@
               "name": "banking"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

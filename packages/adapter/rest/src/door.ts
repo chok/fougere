@@ -1,4 +1,5 @@
-import { ErrorCode, FougereError, toHttpError, type Door } from '@fougere/core';
+import { statusOf } from '@fougere/http';
+import { FougereError, toPublicError, type Door, NotFoundError } from '@fougere/core';
 import type { HttpCarrier, ResponseResult } from '@fougere/http';
 import type { RestInvocation } from './RestInvocation.js';
 import type { RouteDefinition } from './routes/RouteDefinition.js';
@@ -95,11 +96,9 @@ function leaving(answer: ResponseResult, carrier: HttpCarrier | undefined): Resp
 }
 
 function notFound(route: RouteDefinition): FougereError {
-  return new FougereError({ code: ErrorCode.NOT_FOUND, message: `No row answers ${route.method} ${route.path}.` });
+  return new NotFoundError(`No row answers ${route.method} ${route.path}.`);
 }
 
 function refused(failure: FougereError): ResponseResult {
-  const { status, body } = toHttpError(failure);
-
-  return { status, data: body };
+  return { status: statusOf(failure), data: toPublicError(failure) };
 }

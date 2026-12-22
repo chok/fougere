@@ -18,7 +18,7 @@ describe('an op on a card is judged, whoever wrote the card', () => {
     ['an op with no kind', { name: 'find' }, /ops\.'find'/],
     ['a kind no version knows', { name: 'find', kind: 'banane' }, /ops\.'find'\.kind/],
     ['a cardinality this format does not have', { name: 'find', kind: 'query', cardinality: 'beaucoup' }, /ops\.'find'\.cardinality/],
-    ['a refusal code this format does not have', { name: 'find', kind: 'query', errors: ['NAWAK'] }, /ops\.'find'\.errors/],
+    ['a refusal that is no code', { name: 'find', kind: 'query', errors: [{ code: 'SOLD_OUT' }] }, /ops\.'find'\.errors/],
     ['an op that does not say what it takes', { name: 'find', kind: 'query', params: undefined }, /ops\.'find'/],
     ['a key this format does not have', { name: 'find', kind: 'query', retries: 3 }, /ops\.'find'/],
   ])('refuses %s', (_, op, where) => {
@@ -30,7 +30,7 @@ describe('an op on a card is judged, whoever wrote the card', () => {
     const newer = `${major}.${minor! + 1}`;
     const read = IdentityCardReader.read(cardOf({ name: 'find', kind: 'query', cardinality: 'beaucoup', errors: ['NOT_FOUND', 'NAWAK'], retries: 3 }, newer), 'The card');
 
-    expect(read.fronds[0]?.facades[0]?.ops[0]).toEqual({ name: 'find', kind: 'query', errors: ['NOT_FOUND'], params: [] });
+    expect(read.fronds[0]?.facades[0]?.ops[0]).toEqual({ name: 'find', kind: 'query', errors: ['NOT_FOUND', 'NAWAK'], params: [] });
     expect(judged({ name: 'find' }, newer)).toThrow(/ops\.'find'/);
   });
 

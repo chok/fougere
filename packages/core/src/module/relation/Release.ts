@@ -1,8 +1,7 @@
+import { ConflictError, LockedError } from '@fougere/error';
 import { FieldSet, type SchemaView } from '@fougere/schema';
 import type { Dependent } from './Dependent.js';
 import type { Journal } from '../../wire/Journal.js';
-import { ErrorCode } from '../../wire/ErrorCode.js';
-import { FougereError } from '../../wire/FougereError.js';
 import { ambient } from '../../slots.js';
 import { targetOf } from './targetOf.js';
 
@@ -201,11 +200,10 @@ export class Release {
     const journal = this.isAskedAgain ? undefined : this.relations.journal(this.entity);
     if (!journal || await journal.open(this.entity, String(this.key)) !== 'busy') return journal;
 
-    throw new FougereError({
-      code: ErrorCode.LOCKED,
-      message: `Another process is releasing ${this.entity} ${JSON.stringify(this.key)}. `
-        + 'Retry once it finishes, or once its lease runs out.',
-    });
+    throw new LockedError(
+      `Another process is releasing ${this.entity} ${JSON.stringify(this.key)}. `
+      + 'Retry once it finishes, or once its lease runs out.',
+    );
   }
 
   private async rowsNaming(rows: Rows, dependent: Dependent, keys: readonly unknown[]): Promise<Record<string, unknown>[]> {
@@ -217,11 +215,10 @@ export class Release {
   private refuseNamed({ entity, field }: Dependent, naming: readonly unknown[]): void {
     if (naming.length === 0) return;
 
-    throw new FougereError({
-      code: ErrorCode.CONFLICT,
-      message: `${naming.length} ${entity} row(s) still point to this one through ${field}. `
-        + `Delete them first, or set onDelete on ${entity}.${field} ('cascade' or 'set null').`,
-    });
+    throw new ConflictError(
+      `${naming.length} ${entity} row(s) still point to this one through ${field}. `
+      + `Delete them first, or set onDelete on ${entity}.${field} ('cascade' or 'set null').`,
+    );
   }
 
   /** The keys of these rows it has not come across yet, each seen from now on. */
@@ -254,6 +251,6 @@ export class Release {
 
   /** A refusal is an answer, and asking again would give the same; anything else is an interruption to resume. */
   private isDecided(stopped: unknown): boolean {
-    return stopped instanceof FougereError && stopped.code === ErrorCode.CONFLICT;
+    return stopped instanceof ConflictError;
   }
 }

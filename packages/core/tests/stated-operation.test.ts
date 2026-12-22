@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
-import { Collect, Crud, ErrorCode, createApp, createAppRunner, frond, AppCard, Invocation } from '../src/index.js';
+import { Collect, Crud, createApp, createAppRunner, frond, AppCard, Invocation } from '../src/index.js';
 import { memory } from './memory.js';
 import { crud } from './contract.js';
 
@@ -34,7 +34,7 @@ const blog = () => frond('blog', {
   collectors: [{ ctor: CurrentUserCollector, extends: [Collect, User] }],
   handlers: [crud(PostHandler, Post, {
     operations: {
-      publish: { params: { id: [Post, 'id'], user: { type: User, optional: true } }, output: Post, errors: [ErrorCode.CONFLICT] },
+      publish: { params: { id: [Post, 'id'], user: { type: User, optional: true } }, output: Post, errors: ['CONFLICT'] },
       searchByTitle: { params: { input: Post.pick('title') }, input: Post.pick('title'), output: [Post.pick('id', 'title')] },
     },
   })],
@@ -64,7 +64,7 @@ describe('an operation written by hand', () => {
     await using app = await createApp({ createContainer, storageFactory: memory, fronds: [blog()] });
     const ops = AppCard.write(app).fronds[0]!.facades[0]!.ops;
 
-    expect(ops.find((op) => op.name === 'publish')?.errors).toEqual([ErrorCode.CONFLICT]);
+    expect(ops.find((op) => op.name === 'publish')?.errors).toEqual(['CONFLICT']);
   });
 
   it('is on the card with the kind its verb tells', async () => {

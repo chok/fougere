@@ -31,7 +31,7 @@ export default class PostHandler extends Crud<Post> {
   async publish(id: Primary<Post>): Promise<Post> {
     const post = await this.findById(id);
     if (post?.status === 'published') {
-      throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Already published' });
+      throw new ConflictError('Already published');
     }
 
     return this.repository.update(id, { status: 'published' });

@@ -1,7 +1,7 @@
+import type { DeclaredError } from './refusals.js';
 import type { SchemaView } from '@fougere/schema';
 import type { BindingPlan } from './binding.js';
 import type { Signature } from './Signature.js';
-import type { ErrorCode } from './ErrorCode.js';
 import type { OperationKind } from './OperationKind.js';
 import { Verbs } from './Verbs.js';
 import type { Cardinality } from './Cardinality.js';
@@ -21,7 +21,7 @@ export interface OperationContract {
   /** The argument names and TYPES — the one thing `binding` cannot say. */
   signature?: Signature;
   /** The refusals this operation can reach, walked from every `throw` upward; the framework's are not here. */
-  errors?: ErrorCode[];
+  errors?: DeclaredError[];
 }
 
 const COMPOUND_CONNECTORS = new Set(['and', 'or', 'then']);

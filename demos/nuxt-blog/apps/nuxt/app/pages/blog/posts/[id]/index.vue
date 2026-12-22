@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ErrorCode } from '@fougere/core/contract';
 import Post from '@fronds/blog/entities/Post.js';
 import { post as postFacade } from '@fronds/facade';
 
@@ -18,7 +17,7 @@ async function destroy() {
 /**
  * What `publish` can refuse — read off the handler, not written here.
  *
- * `@fronds/facade` carries `ErrorCode.UNAUTHORIZED | NOT_FOUND | FORBIDDEN | CONFLICT |
+ * `@fronds/facade` carries `'UNAUTHORIZED' | NOT_FOUND | FORBIDDEN | CONFLICT |
  * SERVICE_UNAVAILABLE | BAD_REQUEST`, walked from the four `throw` sites in `PostHandler`
  * plus what the framework adds from `kind`. Add a fifth refusal there and this `switch`
  * stops compiling: `assertNever` receives a code it was never given a case for.
@@ -27,12 +26,12 @@ type Refused = NonNullable<typeof publish.error.value>['code'];
 
 function reasonFor(code: Refused): string {
   switch (code) {
-    case ErrorCode.UNAUTHORIZED: return 'Sign in to publish this post.';
-    case ErrorCode.FORBIDDEN: return 'Only the author can publish it.';
-    case ErrorCode.NOT_FOUND: return 'This post no longer exists.';
-    case ErrorCode.CONFLICT: return 'It is already published.';
-    case ErrorCode.BAD_REQUEST: return 'The server refused what was sent.';
-    case ErrorCode.SERVICE_UNAVAILABLE: return 'The blog is restarting — try again in a moment.';
+    case 'UNAUTHORIZED': return 'Sign in to publish this post.';
+    case 'FORBIDDEN': return 'Only the author can publish it.';
+    case 'NOT_FOUND': return 'This post no longer exists.';
+    case 'CONFLICT': return 'It is already published.';
+    case 'BAD_REQUEST': return 'The server refused what was sent.';
+    case 'SERVICE_UNAVAILABLE': return 'The blog is restarting — try again in a moment.';
     default: return assertNever(code);
   }
 }

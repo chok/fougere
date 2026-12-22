@@ -1,8 +1,8 @@
+import { validationErrorsOf } from '../../wire/validationErrorsOf.js';
 import { ambient } from '#ambient';
 import { applyCreate, dotted, type SchemaView } from '@fougere/schema';
 import type { Logger } from '../../builtin/Logger.js';
 import { WITHOUT_GLOBAL_INSTALL } from '../../command.js';
-import { validationErrorsOf } from '../../wire/FougereError.js';
 import { Invocation } from '../../wire/Invocation.js';
 import type { Listener } from './Listener.js';
 

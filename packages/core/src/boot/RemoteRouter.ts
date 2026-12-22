@@ -1,10 +1,9 @@
+import { FougereError, NotFoundError, ServiceUnavailableError } from '@fougere/error';
 import { Card, type SchemaView } from '@fougere/schema';
 import type { RemoteListener } from '../module/fact/RemoteListener.js';
 import type { RemoteListeners } from '../module/fact/RemoteListeners.js';
 import type { IdentityCard } from '../wire/card/IdentityCard.js';
 import { IdentityCardReader } from '../wire/card/IdentityCardReader.js';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 import { Invocation } from '../wire/Invocation.js';
 import type { OperationKind } from '../wire/OperationKind.js';
 import type { OperationsMap } from '../wire/OperationsMap.js';
@@ -126,32 +125,28 @@ export class RemoteRouter implements RemoteListeners {
   private claim(address: string, remote: Remote): void {
     const first = this.remoteOf.get(address);
     if (first && first.url !== remote.url) {
-      throw new FougereError({
-        code: ErrorCode.INTERNAL_ERROR,
-        message:
-          `[claim] Two remotes serve '${address}': '${first.label}' and '${remote.label}'. `
-          + 'Place only one of them in `processes:`, or rename the handler in one of them.',
-        address,
-      });
+      throw new FougereError(
+        `[claim] Two remotes serve '${address}': '${first.label}' and '${remote.label}'. `
+        + 'Place only one of them in `processes:`, or rename the handler in one of them.',
+        { address },
+      );
     }
     this.remoteOf.set(address, remote);
   }
 
   private refuseUnrouted(address: string): never {
     if (this.pending.size > 0) {
-      throw new FougereError({
-        code: ErrorCode.SERVICE_UNAVAILABLE,
-        message: `No remote answered for '${address}'. Not reachable: ${this.unreachable().join(', ')}.`,
-        address,
-      });
+      throw new ServiceUnavailableError(
+        `No remote answered for '${address}'. Not reachable: ${this.unreachable().join(', ')}.`,
+        { address },
+      );
     }
 
-    throw new FougereError({
-      code: ErrorCode.NOT_FOUND,
-      message: `Nothing serves '${address}', here or at any address in \`processes:\`. `
-        + 'Add its frond to this app, or give the frond that serves it a process in `processes:`.',
-      address,
-    });
+    throw new NotFoundError(
+      `Nothing serves '${address}', here or at any address in \`processes:\`. `
+      + 'Add its frond to this app, or give the frond that serves it a process in `processes:`.',
+      { address },
+    );
   }
 
   private unreachable(): string[] {

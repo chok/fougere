@@ -349,7 +349,7 @@
               "name": "calendar"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "calendar/default/Event.passthrough": {
@@ -621,7 +621,7 @@
               "name": "calendar"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

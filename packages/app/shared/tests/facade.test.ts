@@ -7,15 +7,14 @@
  */
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { ErrorCode } from '@fougere/core/contract';
 import { addressOf, callOf, facade } from '../src/Designation.js';
-import type { Addresses, Refused } from '@fougere/core/contract';
+import type { Addresses, ErrorCode, Refused } from '@fougere/core/contract';
 
 declare module '@fougere/core/contract' {
   interface FougereOperations {
     'order.quote': { kind: 'query'; errors: never };
-    'order.ship': { kind: 'command'; errors: ErrorCode.CONFLICT | ErrorCode.GONE };
-    'checkout.pay': { kind: 'command'; errors: ErrorCode.BAD_REQUEST };
+    'order.ship': { kind: 'command'; errors: 'CONFLICT' | 'GONE' };
+    'checkout.pay': { kind: 'command'; errors: 'BAD_REQUEST' };
   }
 }
 
@@ -39,8 +38,8 @@ describe('the facades a page may name', () => {
    * nothing about what a function throws. It comes from the scan's walk, keyed by the pair.
    */
   it('narrows what one facade refuses, both halves together', () => {
-    exact<Exact<Refused<'order', 'ship'>, ErrorCode.CONFLICT | ErrorCode.GONE>>(true);
-    exact<Exact<Refused<'checkout', 'pay'>, ErrorCode.BAD_REQUEST>>(true);
+    exact<Exact<Refused<'order', 'ship'>, 'CONFLICT' | 'GONE'>>(true);
+    exact<Exact<Refused<'checkout', 'pay'>, 'BAD_REQUEST'>>(true);
 
     // A facade this app does not serve answers every code, which is what a client had before
     // any of this existed.

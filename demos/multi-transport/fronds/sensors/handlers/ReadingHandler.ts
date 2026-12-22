@@ -1,4 +1,4 @@
-import { FougereError, ErrorCode, type Repository } from '@fougere/core';
+import { type Repository, ConflictError } from '@fougere/core';
 import type Reading from '../entities/Reading.js';
 import type { Primary } from '@fougere/schema';
 
@@ -21,10 +21,6 @@ export default class ReadingHandler {
 
   /** A deliberate business failure, to show a typed error crossing intact. */
   async sendCalibration(): Promise<never> {
-    throw new FougereError({
-      code: ErrorCode.CONFLICT,
-      message: 'station is mid-cycle',
-      details: { retryAfterSeconds: 30 },
-    });
+    throw new ConflictError('station is mid-cycle', { details: { retryAfterSeconds: 30 } });
   }
 }

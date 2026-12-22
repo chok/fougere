@@ -1,5 +1,5 @@
 import { addressOf, keyOf, type Dependency, getPresenterFields, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type Extended, viewIn, viewsOf, isExtension, type ExtensionEntry, Key } from '@fougere/core/descriptor';
-import type { ErrorCode } from '@fougere/core';
+import type { DeclaredError } from '@fougere/core';
 import { basename } from 'node:path';
 import { ANONYMOUS_SCHEMA_NAME, type SchemaView, lowerFirst } from '@fougere/schema';
 import { loadModule, loadOnce, record } from './run.js';
@@ -169,7 +169,7 @@ export async function toCollectorEntry(filePath: string): Promise<CollectorEntry
 
 /** What each method of a class refuses, by the method's name. */
 async function errorsOf(filePath: string, className: string): Promise<Pick<CollectorEntry, 'errors'>> {
-  const walked = await parseRefusals(filePath, (name) => name.startsWith(`${className}.`)).catch(() => new Map<string, ErrorCode[]>());
+  const walked = await parseRefusals(filePath, (name) => name.startsWith(`${className}.`)).catch(() => new Map<string, DeclaredError[]>());
   const errors = Object.fromEntries([...walked].map(([name, codes]) => [name.slice(className.length + 1), codes] as const).sort());
 
   return walked.size > 0 ? { errors } : {};

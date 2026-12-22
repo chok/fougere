@@ -1,6 +1,5 @@
+import { FougereError, NotFoundError } from '@fougere/error';
 import type { Call } from '../wire/Call.js';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 import { RPC_ADDRESS } from '../wire/RpcAnswer.js';
 import type { Route } from './Route.js';
 import type { RoutePolicy } from './RoutePolicy.js';
@@ -31,5 +30,5 @@ export function routeNotFound(
       ? `Unknown operation '${operation}' on '${address}'. It serves ${served.join(', ')}.`
       : `No route serves '${call.address}'`;
 
-  return new FougereError({ code: ErrorCode.NOT_FOUND, message, address, operation });
+  return new NotFoundError(message, { address, operation });
 }

@@ -1,7 +1,6 @@
+import { ValidationFailedError } from '@fougere/error';
 import { ANONYMOUS_SCHEMA_NAME, InputRefusal, Shapes, Visibility, type SchemaView, type Shape } from '@fougere/schema';
 import type { ListOptions } from '../storage/ListOptions.js';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 import { anchorOf } from '../wire/anchorOf.js';
 import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/Storage.js';
 
@@ -53,11 +52,10 @@ export class ListQuery {
     const hidden = [...Object.keys(where ?? {}), ...(orderBy === undefined ? [] : [orderBy])].find((name) => !Object.hasOwn(seen, name));
     if (hidden === undefined) return;
 
-    throw new FougereError({
-      code: ErrorCode.VALIDATION_FAILED,
-      message: `${hidden}: ${InputRefusal.unknownField}`,
-      details: [{ path: [hidden], message: InputRefusal.unknownField }],
-    });
+    throw new ValidationFailedError(
+      `${hidden}: ${InputRefusal.unknownField}`,
+      { details: [{ path: [hidden], message: InputRefusal.unknownField }] },
+    );
   }
 
   static read(query: Record<string, unknown> | undefined, output: SchemaView | undefined): Record<string, unknown> | undefined {

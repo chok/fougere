@@ -8,7 +8,7 @@ import { openApiOf, Rest, type ResponseResult, type RestRequest, type RestRespon
 import { configureFougere, useFougereApp } from '@fougere/app';
 import { answered, called } from './web.js';
 import { createContainer } from '@fougere/container';
-import { createApp, ErrorCode, FougereError, frond } from '@fougere/core';
+import { createApp, frond, PayloadTooLargeError } from '@fougere/core';
 import { entity, primary, text } from '@fougere/schema';
 
 class Note extends entity({ id: primary(), title: text() }) {}
@@ -30,7 +30,7 @@ class UploadLimit implements Partial<Rest> {
   constructor(private inner: Rest) {}
   async answer(request: RestRequest): Promise<ResponseResult> {
     if (Number(request.headers.get('content-length')) > 1000) {
-      throw new FougereError({ code: ErrorCode.PAYLOAD_TOO_LARGE, message: 'Notes stop at 1000 bytes.' });
+      throw new PayloadTooLargeError('Notes stop at 1000 bytes.');
     }
 
     return this.inner.answer(request);

@@ -1,8 +1,7 @@
+import { FougereError, ValidationFailedError } from '@fougere/error';
 import { InputRefusal, Shapes, type SchemaView, type Shape } from '@fougere/schema';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { BindingPlan } from '../wire/binding.js';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 import type { Container } from '@fougere/container';
 import type { EntityLookup } from './EntityLookup.js';
 import { BindingSources } from '../extension/BindingSources.js';
@@ -126,10 +125,6 @@ export class ArgumentResolver {
   }
 
   private static refused(name: string, message: string): FougereError {
-    return new FougereError({
-      code: ErrorCode.VALIDATION_FAILED,
-      message: `${name}: ${message}`,
-      details: [{ path: [name], message }],
-    });
+    return new ValidationFailedError(`${name}: ${message}`, { details: [{ path: [name], message }] });
   }
 }

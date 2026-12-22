@@ -1,7 +1,10 @@
+import type { Outcome } from '../Outcome.js';
+
 export interface Bucketed {
   frond: string | undefined;
   address: string;
   operation: string;
+  outcome: Outcome;
   error: string | undefined;
   count: number;
   sum: number;

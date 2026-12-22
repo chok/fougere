@@ -7,7 +7,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
 import { Bundle, entity, indexed, number, primary, text, unique, type Entity, type Fields } from '@fougere/schema';
-import { ErrorCode } from '@fougere/core/contract';
 import {
   actualTypes, applyStep, createKyselySource, createSqliteSource, desiredTables, migrate, planStep, type SqlSource,
 } from '../src/index.js';
@@ -59,7 +58,7 @@ describe.each(sources)('%s', (name, source) => {
     const rows = await gauges();
     await rows.create({ code: 'a', rank: 1, label: 'x' });
 
-    await expect(rows.create({ code: 'a', rank: 2, label: 'x' })).rejects.toMatchObject({ code: ErrorCode.CONFLICT });
+    await expect(rows.create({ code: 'a', rank: 2, label: 'x' })).rejects.toMatchObject({ code: 'CONFLICT' });
   });
 
   it('counts a text in characters', async () => {

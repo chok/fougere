@@ -1,4 +1,4 @@
-import type { ErrorCode } from './ErrorCode.js';
+import type { ErrorCode } from '@fougere/error';
 import type { FougereOperations } from './FougereOperations.js';
 
 /** What one call can come back refusing, the frond's codes and the framework's. */

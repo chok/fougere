@@ -378,7 +378,7 @@
               "name": "warehouse"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "shop/default/Order.list": {
@@ -611,7 +611,7 @@
               "name": "warehouse"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

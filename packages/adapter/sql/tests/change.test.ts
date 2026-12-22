@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, afterAll } from 'vitest';
 import { entity, number, primary, text } from '@fougere/schema';
-import { ErrorCode, FougereError } from '@fougere/core/contract';
+import { ConflictError } from '@fougere/core/contract';
 import { sql } from 'kysely';
 import { autoMigrate, createKyselySource, toTableName, type SqlSource } from '../src/index.js';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
@@ -42,7 +42,7 @@ async function stocked(open: () => Promise<SqlSource>, units: number) {
 
 const sell = (current: Record<string, unknown>) => {
   const units = current.units as number;
-  if (units < 1) throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Insufficient stock' });
+  if (units < 1) throw new ConflictError('Insufficient stock');
 
   return { units: units - 1 };
 };
@@ -64,7 +64,7 @@ describe.each(sources)('update(id, change) on %s', (_, open) => {
     const replies = await Promise.allSettled(Array.from({ length: 20 }, () => storage.update('widget', sell)));
 
     expect(replies.filter((reply) => reply.status === 'fulfilled')).toHaveLength(10);
-    expect(replies.filter((reply) => reply.status === 'rejected' && reply.reason.code === ErrorCode.CONFLICT)).toHaveLength(10);
+    expect(replies.filter((reply) => reply.status === 'rejected' && reply.reason.code === 'CONFLICT')).toHaveLength(10);
     expect(await storage.findById('widget')).toEqual({ sku: 'widget', units: 0 });
   });
 
@@ -94,7 +94,7 @@ describe.each(sources)('update(id, change) on %s', (_, open) => {
     const replies = await Promise.allSettled([both('widget', 'gadget'), both('gadget', 'widget')]);
 
     for (const reply of replies) {
-      if (reply.status === 'rejected') expect(reply.reason).toMatchObject({ code: ErrorCode.CONFLICT });
+      if (reply.status === 'rejected') expect(reply.reason).toMatchObject({ code: 'CONFLICT' });
     }
   });
 
@@ -118,7 +118,7 @@ describe.each(sources)('update(id, change) on %s', (_, open) => {
   it('refuses the whole set when one key has no row, and writes none of it', async () => {
     const { storage } = await stocked(open, 10);
 
-    await expect(storage.updateByKeys(['widget', 'nothing'], sell)).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+    await expect(storage.updateByKeys(['widget', 'nothing'], sell)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect(await storage.findById('widget')).toEqual({ sku: 'widget', units: 10 });
   });
 
@@ -138,6 +138,6 @@ describe.each(sources)('update(id, change) on %s', (_, open) => {
   it('answers NOT_FOUND for a row that is not there', async () => {
     const { storage } = await stocked(open, 1);
 
-    await expect(storage.update('nothing', sell)).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+    await expect(storage.update('nothing', sell)).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 });

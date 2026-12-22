@@ -322,7 +322,7 @@
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "catalog/default/Product.charge": {
@@ -531,7 +531,7 @@
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

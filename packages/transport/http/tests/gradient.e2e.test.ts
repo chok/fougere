@@ -9,7 +9,7 @@ import { scannedAppOptions } from '@fougere/compiler';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { join } from 'node:path';
-import { createApp, FougereError, ErrorCode } from '@fougere/core';
+import { createApp, FougereError } from '@fougere/core';
 import type { App } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { createHttpTransport } from '../src/index.js';
@@ -108,13 +108,13 @@ describe('gradient — the moved Frond behaves identically', () => {
   it('the validation verdict happens handler-side and crosses typed', async () => {
     const failure = facade.create!({ stock: -2 });
     await expect(failure).rejects.toBeInstanceOf(FougereError);
-    await expect(failure).rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED, address: 'product', operation: 'create' });
+    await expect(failure).rejects.toMatchObject({ code: 'VALIDATION_FAILED', address: 'product', operation: 'create' });
   });
 
   it('a business failure keeps its details across the wire', async () => {
     const failure = facade.reserve!();
     await expect(failure).rejects.toMatchObject({
-      code: ErrorCode.CONFLICT,
+      code: 'CONFLICT',
       message: 'stock déjà réservé',
       details: { reason: 'held' },
     });
@@ -135,7 +135,7 @@ describe('gradient — the moved Frond goes down', () => {
     const lateFacade = lateConsumer.resolve<Facade>('Facade<ProductHandler>');
     const failure = lateFacade.list!();
     await expect(failure).rejects.toBeInstanceOf(FougereError);
-    await expect(failure).rejects.toMatchObject({ code: ErrorCode.SERVICE_UNAVAILABLE });
+    await expect(failure).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
     await expect(failure).rejects.toThrow(/catalog/);
     await lateConsumer.dispose();
   }, 20_000);
@@ -143,6 +143,6 @@ describe('gradient — the moved Frond goes down', () => {
   it('an already-routed consumer degrades the same way', async () => {
     const failure = facade.list!();
     await expect(failure).rejects.toBeInstanceOf(FougereError);
-    await expect(failure).rejects.toMatchObject({ code: ErrorCode.SERVICE_UNAVAILABLE });
+    await expect(failure).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
   }, 20_000);
 });

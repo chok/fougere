@@ -518,7 +518,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "auth/default/Session.get": {
@@ -1834,7 +1834,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {
@@ -1867,7 +1867,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "blog/public/Author.create": {
@@ -2466,7 +2466,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": []
       }
@@ -4848,7 +4848,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "blog/default/Author.create": {
@@ -8013,7 +8013,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {
@@ -8998,7 +8998,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "blog/public/Author.create": {
@@ -10441,7 +10441,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

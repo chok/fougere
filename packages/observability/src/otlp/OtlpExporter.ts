@@ -70,7 +70,7 @@ function payload(service: string, spans: FinishedSpan[]) {
               attributes: attributesOf(span),
               startTimeUnixNano: nanos(span.startedAt),
               endTimeUnixNano: nanos(span.startedAt + span.ms),
-              status: span.error ? { code: ERROR, message: span.error } : { code: OK },
+              status: span.outcome === 'error' ? { code: ERROR, message: span.error } : { code: OK },
             })),
           },
         ],
@@ -93,6 +93,7 @@ function attributesOf(span: FinishedSpan) {
     ['fougere.frond', span.frond],
     ['fougere.caller_frond', span.callerFrond],
     ['fougere.statements', span.kind === 'operation' ? span.statements : undefined],
+    ['fougere.outcome', span.outcome],
     ['fougere.error', span.error],
   ];
 

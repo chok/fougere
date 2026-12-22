@@ -11,8 +11,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { entity, primary, text, oneOf, email, number, optional, readOnly } from '@fougere/schema';
 import { StorageGuard } from '../src/dispatch/StorageGuard.js';
-import { ErrorCode } from '../src/wire/ErrorCode.js';
-import { FougereError } from '../src/wire/FougereError.js';
+import { FougereError } from '@fougere/error';
 
 class Contact extends entity({
   id: primary(),
@@ -61,7 +60,7 @@ describe('what the shape refuses never reaches storage', () => {
     const { guarded } = validated();
 
     await guarded.create({ ...ok, status: 'nope' }).catch((e: FougereError) => {
-      expect(e.code).toBe(ErrorCode.INTERNAL_ERROR);
+      expect(e.code).toBe('INTERNAL_ERROR');
       expect(e.message).toContain('contact.create');
       expect(e.address).toBeUndefined();
     });

@@ -10,7 +10,7 @@ import { scannedAppOptions } from '../src/index.js';
 import { describe, it, expect, vi } from 'vitest';
 import { join } from 'node:path';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner, FougereError, ErrorCode } from '@fougere/core';
+import { createApp, createLocalRunner, FougereError } from '@fougere/core';
 import type { InvocationContext, StorageFactory } from '@fougere/core';
 
 const root = join(import.meta.dirname, 'fixtures-config-contract');
@@ -57,7 +57,7 @@ describe('config states a contract the scan could not derive', () => {
 
     // `title` is `text({ min: 1 })`, and `input` is not in the declared view.
     await expect(run({ address: 'note', op: 'retitle' }, call({ input: { title: '' } })))
-      .rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
+      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
 
     await expect(run({ address: 'note', op: 'retitle' }, call({ input: { title: 'Ok', input: 'intrus' } })))
       .rejects.toThrow(/Unknown field/);
@@ -83,7 +83,7 @@ describe('config declares an op the scan never saw', () => {
     const { app, run } = await boot();
 
     await expect(run({ address: 'note', op: 'archive' }, call()))
-      .rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED, message: 'id: Required' });
+      .rejects.toMatchObject({ code: 'VALIDATION_FAILED', message: 'id: Required' });
 
     await app.dispose();
   });
@@ -96,7 +96,7 @@ describe('an op nobody declared stays unreachable', () => {
     await expect(run({ address: 'note', op: 'constructor' }, call()))
       .rejects.toBeInstanceOf(FougereError);
     await expect(run({ address: 'note', op: 'toString' }, call()))
-      .rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+      .rejects.toMatchObject({ code: 'NOT_FOUND' });
 
     await app.dispose();
   });

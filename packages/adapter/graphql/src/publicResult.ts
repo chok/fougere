@@ -1,5 +1,5 @@
 import { GraphQLError, type ExecutionResult } from 'graphql';
-import { ErrorCode, FougereError, toPublicError } from '@fougere/core';
+import { toPublicError } from '@fougere/core';
 
 /** What a GraphQL caller may read: a refusal in its own words, an accident as `Internal error`. */
 export function publicResult(result: ExecutionResult): ExecutionResult {
@@ -12,10 +12,7 @@ function publicError(error: GraphQLError): GraphQLError {
   const thrown = error.originalError;
   if (!thrown || thrown instanceof GraphQLError) return error;
 
-  const failure = thrown instanceof FougereError
-    ? thrown
-    : new FougereError({ code: ErrorCode.INTERNAL_ERROR, message: thrown.message, cause: thrown });
-  const { message, ...extensions } = toPublicError(failure);
+  const { message, ...extensions } = toPublicError(thrown);
 
   return new GraphQLError(message, {
     nodes: error.nodes,

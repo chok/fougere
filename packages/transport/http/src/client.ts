@@ -1,5 +1,5 @@
 /** Sending half — frame the call, POST it, unframe the result. */
-import { FougereError, ErrorCode, maxBodyBytes, maxFrameBytes, type Transport, type FrondCall, type InvocationContext, type SignedCall } from '@fougere/core/contract';
+import { errorFrom, FougereError, maxBodyBytes, maxFrameBytes, type Transport, type FrondCall, type InvocationContext, type SignedCall, BadGatewayError, GatewayTimeoutError, ServiceUnavailableError, PayloadTooLargeError } from '@fougere/core/contract';
 import type { RpcErrorShape } from './jsonrpc/RpcErrorShape.js';
 import type { RpcRequest } from './jsonrpc/RpcRequest.js';
 import type { RpcResponse } from './jsonrpc/RpcResponse.js';
@@ -13,30 +13,18 @@ export function frameCall(call: FrondCall, invocation: InvocationContext, id: nu
 /** Unframe a JSON-RPC response — the result, or the revived FougereError thrown. */
 export function unframeResponse(response: unknown, call: FrondCall): unknown {
   if (!response || typeof response !== 'object' || !('result' in response || 'error' in response)) {
-    throw new FougereError({
-      code: ErrorCode.BAD_GATEWAY,
-      message: 'Answered neither a result nor an error — not a Fougere receiver?',
-      address: call.address,
-      operation: call.op,
-    });
+    throw new BadGatewayError(
+      'Answered neither a result nor an error — not a Fougere receiver?',
+      { address: call.address, operation: call.op },
+    );
   }
   if ('error' in response) {
     const error = response.error as Partial<RpcErrorShape> | null;
     if (!error || typeof error !== 'object') {
-      throw new FougereError({
-        code: ErrorCode.BAD_GATEWAY,
-        message: 'Answered an error that is not a JSON-RPC error object',
-        address: call.address,
-        operation: call.op,
-      });
+      throw new BadGatewayError('Answered an error that is not a JSON-RPC error object', { address: call.address, operation: call.op });
     }
-    if (error.data !== undefined) throw FougereError.fromJSON(error.data);
-    throw new FougereError({
-      code: ErrorCode.INTERNAL_ERROR,
-      message: `${error.message} (rpc ${error.code})`,
-      address: call.address,
-      operation: call.op,
-    });
+    if (error.data !== undefined) throw errorFrom(error.data);
+    throw new FougereError(`${error.message} (rpc ${error.code})`, { address: call.address, operation: call.op });
   }
 
   return response.result;
@@ -82,46 +70,34 @@ export function createHttpTransport(baseUrl: string, options: HttpTransportOptio
         });
       } catch (err) {
         if (isTimeout(err)) {
-          throw new FougereError({
-            code: ErrorCode.GATEWAY_TIMEOUT,
-            message: `${call.address}.${call.op} timed out after ${timeoutMs}ms`,
-            cause: new Error(`${baseUrl} did not answer in ${timeoutMs}ms`),
-            address: call.address,
-            operation: call.op,
-          });
+          throw new GatewayTimeoutError(
+            `${call.address}.${call.op} timed out after ${timeoutMs}ms`,
+            { cause: new Error(`${baseUrl} did not answer in ${timeoutMs}ms`), address: call.address, operation: call.op },
+          );
         }
         if (attempt < retries && isConnectionFailure(err)) continue;
-        throw new FougereError({
-          code: ErrorCode.SERVICE_UNAVAILABLE,
-          message: `${call.address}.${call.op}: the process serving it is unreachable`,
-          address: call.address,
-          operation: call.op,
-          cause: new Error(`${baseUrl} unreachable: ${(err as Error)?.message ?? err}`, { cause: err }),
-        });
+        throw new ServiceUnavailableError(
+          `${call.address}.${call.op}: the process serving it is unreachable`,
+          { address: call.address, operation: call.op, cause: new Error(`${baseUrl} unreachable: ${(err as Error)?.message ?? err}`, { cause: err }) },
+        );
       }
 
       if (res.status === 413) throw tooLarge(call, baseUrl);
       if (!res.ok) {
-        throw new FougereError({
-          code: ErrorCode.BAD_GATEWAY,
-          message: `${call.address}.${call.op}: the receiver answered HTTP ${res.status} — not a Fougere receiver?`,
-          cause: new Error(`${baseUrl} answered HTTP ${res.status}`),
-          address: call.address,
-          operation: call.op,
-        });
+        throw new BadGatewayError(
+          `${call.address}.${call.op}: the receiver answered HTTP ${res.status} — not a Fougere receiver?`,
+          { cause: new Error(`${baseUrl} answered HTTP ${res.status}`), address: call.address, operation: call.op },
+        );
       }
 
       let response: RpcResponse;
       try {
         response = (await res.json()) as RpcResponse;
       } catch {
-        throw new FougereError({
-          code: ErrorCode.BAD_GATEWAY,
-          message: `${call.address}.${call.op}: the receiver answered non-JSON`,
-          cause: new Error(`${baseUrl} answered non-JSON`),
-          address: call.address,
-          operation: call.op,
-        });
+        throw new BadGatewayError(
+          `${call.address}.${call.op}: the receiver answered non-JSON`,
+          { cause: new Error(`${baseUrl} answered non-JSON`), address: call.address, operation: call.op },
+        );
       }
 
       return unframeResponse(response, call);
@@ -130,13 +106,10 @@ export function createHttpTransport(baseUrl: string, options: HttpTransportOptio
 }
 
 function tooLarge(call: FrondCall, baseUrl: string): FougereError {
-  return new FougereError({
-    code: ErrorCode.PAYLOAD_TOO_LARGE,
-    message: `${call.address}.${call.op} carries more than the ${maxBodyBytes()} bytes a caller may send (maxBodyBytes).`,
-    cause: new Error(`refused for ${baseUrl}`),
-    address: call.address,
-    operation: call.op,
-  });
+  return new PayloadTooLargeError(
+    `${call.address}.${call.op} carries more than the ${maxBodyBytes()} bytes a caller may send (maxBodyBytes).`,
+    { cause: new Error(`refused for ${baseUrl}`), address: call.address, operation: call.op },
+  );
 }
 
 function isTimeout(err: unknown): boolean {

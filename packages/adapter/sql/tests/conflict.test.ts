@@ -9,7 +9,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { autoMigrate } from '../src/index.js';
 import { mssqlDialect, mysqlDialect, pgDialect, sqliteDialect } from '../src/dialect/Dialect.js';
-import { ErrorCode } from '@fougere/core/contract';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
 
 class Member extends entity({ id: primary(), email: text({ min: 3 }) }, { unique: [['email']] }) {}
@@ -28,7 +27,7 @@ describe('a duplicate', () => {
 
     // `.rejects.toMatchObject` and not a try/catch: the point is the SHAPE of the refusal.
     await expect(storage.create({ id: 'b', email: 'ada@x.io' })).rejects.toMatchObject({
-      code: ErrorCode.CONFLICT,
+      code: 'CONFLICT',
     });
   });
 
@@ -48,7 +47,7 @@ describe('a duplicate', () => {
     await storage.create({ id: 'b', email: 'grace@x.io' });
 
     await expect(storage.update('b', { email: 'ada@x.io' })).rejects.toMatchObject({
-      code: ErrorCode.CONFLICT,
+      code: 'CONFLICT',
     });
   });
 
@@ -58,7 +57,7 @@ describe('a duplicate', () => {
     const storage = setup.storageFactory(Member as never, 'Member');
 
     await expect(storage.create({ id: 'a', email: 'ada@x.io', nope: 1 })).rejects.not.toMatchObject({
-      code: ErrorCode.CONFLICT,
+      code: 'CONFLICT',
     });
   });
 });
@@ -88,7 +87,7 @@ describe('an update on a row that is not there', () => {
     const storage = setup.storageFactory(Member as never, 'Member');
 
     await expect(storage.update('ghost', { email: 'ghost@x.io' })).rejects.toMatchObject({
-      code: ErrorCode.NOT_FOUND,
+      code: 'NOT_FOUND',
     });
     expect(await storage.findById('ghost')).toBeUndefined();
   });

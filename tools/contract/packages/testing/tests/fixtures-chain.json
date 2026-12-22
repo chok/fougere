@@ -293,7 +293,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "cart/default/Cart.checkout": {
@@ -459,7 +459,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {
@@ -672,7 +672,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "pricing/default/Price.total": {
@@ -725,7 +725,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {
@@ -1014,7 +1014,7 @@
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "catalog/default/Product.list": {
@@ -1147,7 +1147,7 @@
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

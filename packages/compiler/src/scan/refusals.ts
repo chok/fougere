@@ -1,20 +1,18 @@
 import type ts from '@typescript/typescript6';
-import { ErrorCode } from '@fougere/core';
+import type { DeclaredError } from '@fougere/core';
 
 interface Site {
   /** `ClassName.method`, or `<fn>.name` for a module function. */
   at: string;
-  code: ErrorCode;
+  error: DeclaredError;
 }
 
 export interface Refusals {
-  /** `Handler.method` → the codes any path from it can reach. */
-  byMethod: Map<string, Set<ErrorCode>>;
+  /** `Handler.method` → what any path from it can reach. */
+  byMethod: Map<string, Set<DeclaredError>>;
   /** How many refusal sites the walk started from — zero is a claim, not a failure. */
   sites: number;
 }
-
-const MASKED = new Set(['INTERNAL_ERROR']);
 
 function nameOf(typescript: typeof ts, node: ts.Node): string | undefined {
   const named = node as { name?: ts.Node };
@@ -35,18 +33,21 @@ function holderOf(typescript: typeof ts, node: ts.Node): string | undefined {
   return at ? nameOf(typescript, at) : undefined;
 }
 
-function codeIn(typescript: typeof ts, node: ts.NewExpression): ErrorCode | undefined {
-  if (node.expression.getText() !== 'FougereError') return undefined;
-  const first = node.arguments?.[0];
-  if (!first || !typescript.isObjectLiteralExpression(first)) return undefined;
+/** What a `new` says a caller may read: a class with a family, by its code when it writes its own. */
+function errorIn(checker: ts.TypeChecker, node: ts.NewExpression): DeclaredError | undefined {
+  const made = checker.getTypeAtLocation(node);
+  const written = (name: string): string | undefined => {
+    const property = made.getProperty(name);
+    const type = property && checker.getTypeOfSymbolAtLocation(property, node);
 
-  const written = first.properties.find((one) => one.name?.getText() === 'code');
-  const value = written && typescript.isPropertyAssignment(written) ? written.initializer.getText() : undefined;
-  if (!value?.startsWith('ErrorCode.')) return undefined;
+    return type?.isStringLiteral() ? type.value : undefined;
+  };
+  if (!made.getProperty('family') || !made.getProperty('code') || !made.getProperty('operation')) return undefined;
 
-  const member = value.slice('ErrorCode.'.length);
+  const family = written('family') ?? 'BAD_REQUEST';
+  const code = written('code') ?? family;
 
-  return member in ErrorCode ? ErrorCode[member as keyof typeof ErrorCode] : undefined;
+  return code === family ? code : { code, family };
 }
 
 function into<T>(held: Map<string, Set<T>>, key: string): Set<T> {
@@ -70,9 +71,9 @@ export function refusalsIn(typescript: typeof ts, program: ts.Program, isOperati
 
     const visit = (node: ts.Node): void => {
       if (typescript.isNewExpression(node)) {
-        const code = codeIn(typescript, node);
-        const at = code ? holderOf(typescript, node) : undefined;
-        if (code && at && !MASKED.has(code)) sites.push({ at, code });
+        const error = errorIn(checker, node);
+        const at = error ? holderOf(typescript, node) : undefined;
+        if (error && at) sites.push({ at, error });
       }
 
       if (typescript.isMethodDeclaration(node)) {
@@ -134,8 +135,8 @@ function reached(
   sites: readonly Site[],
   callers: Map<string, Set<string>>,
   isOperation: (name: string) => boolean,
-): Map<string, Set<ErrorCode>> {
-  const found = new Map<string, Set<ErrorCode>>();
+): Map<string, Set<DeclaredError>> {
+  const found = new Map<string, Set<DeclaredError>>();
 
   for (const site of sites) {
     const walked = new Set([site.at]);
@@ -143,7 +144,7 @@ function reached(
 
     while (queue.length > 0) {
       const at = queue.shift()!;
-      if (isOperation(at)) into(found, at).add(site.code);
+      if (isOperation(at)) into(found, at).add(site.error);
       for (const caller of callers.get(at) ?? []) {
         if (walked.has(caller)) continue;
         walked.add(caller);

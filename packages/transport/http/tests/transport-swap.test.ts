@@ -17,7 +17,7 @@ import { scannedAppOptions } from '@fougere/compiler';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createServer, connect, type Server, type Socket } from 'node:net';
 import { join } from 'node:path';
-import { createApp, createLocalRunner, FougereError, ErrorCode } from '@fougere/core';
+import { createApp, createLocalRunner, FougereError } from '@fougere/core';
 import type { App, InvocationContext, Transport } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { frameCall, unframeResponse, handleRpc, serve, createHttpTransport } from '../src/index.js';
@@ -179,7 +179,7 @@ describe('the protocol changes, the call does not', () => {
 
   it('a business failure keeps its details over TCP', async () => {
     await expect(facade.reserve!()).rejects.toMatchObject({
-      code: ErrorCode.CONFLICT,
+      code: 'CONFLICT',
       message: 'stock déjà réservé',
       details: { reason: 'held' },
     });
@@ -201,7 +201,7 @@ describe('asynchrony — what the socket makes visible and HTTP hid', () => {
 
     expect(second).toEqual(PRODUCTS[1]);
     expect(first).toEqual(PRODUCTS[0]);
-    expect(failure).toMatchObject({ failed: { code: ErrorCode.CONFLICT } });
+    expect(failure).toMatchObject({ failed: { code: 'CONFLICT' } });
     expect((card as { fronds: { name: string }[] }).fronds.map((f) => f.name)).toEqual(['catalog']);
   }, 15_000);
 

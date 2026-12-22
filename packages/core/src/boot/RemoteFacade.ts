@@ -1,7 +1,7 @@
+import { FougereError } from '@fougere/error';
 import { decoded } from '../dispatch/decoded.js';
 import { dynamicOperations } from '../entry/facade.js';
 import { runMiddlewares, type AppMiddleware } from '../wire/AppMiddleware.js';
-import { FougereError } from '../wire/FougereError.js';
 import { Invocation } from '../wire/Invocation.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { OperationContext } from '../wire/OperationContext.js';

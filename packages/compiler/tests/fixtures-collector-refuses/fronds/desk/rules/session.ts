@@ -1,5 +1,5 @@
-import { ErrorCode, FougereError } from '@fougere/core';
+import { UnauthorizedError } from '@fougere/core';
 
 export function signInFirst(): never {
-  throw new FougereError({ code: ErrorCode.UNAUTHORIZED, message: 'Sign in first.' });
+  throw new UnauthorizedError('Sign in first.');
 }

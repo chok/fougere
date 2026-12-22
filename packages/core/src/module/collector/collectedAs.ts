@@ -1,6 +1,5 @@
+import { ValidationFailedError } from '@fougere/error';
 import { FieldValueValidator, dotted, json, type Entity, type Field } from '@fougere/schema';
-import { ErrorCode } from '../../wire/ErrorCode.js';
-import { FougereError } from '../../wire/FougereError.js';
 
 const readers = new WeakMap<object, Field>();
 
@@ -18,8 +17,7 @@ export function collectedAs(collected: unknown, value: unknown, collector: objec
   const parsed = FieldValueValidator.of(reader).parse(value);
   if ('value' in parsed) return parsed.value;
 
-  throw new FougereError({
-    code: ErrorCode.VALIDATION_FAILED,
-    message: `${collector.constructor.name}: ${parsed.path?.length ? `${dotted(parsed.path)}: ` : ''}${parsed.message}`,
-  });
+  throw new ValidationFailedError(
+    `${collector.constructor.name}: ${parsed.path?.length ? `${dotted(parsed.path)}: ` : ''}${parsed.message}`,
+  );
 }

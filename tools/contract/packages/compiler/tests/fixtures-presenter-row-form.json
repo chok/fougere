@@ -294,7 +294,7 @@
               "name": "orders"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "orders/default/Order.list": {
@@ -412,7 +412,7 @@
               "name": "orders"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

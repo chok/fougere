@@ -5,14 +5,14 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { Format } from '@fougere/schema';
-import { createApp, DispatchEvent, DoorEvent, ErrorCode, FougereError, frond, Protocols, type Door, type DoorOutcome } from '../src/index.js';
+import { createApp, DispatchEvent, DoorEvent, FougereError, frond, Protocols, type Door, type DoorOutcome, ForbiddenError, BadRequestError } from '../src/index.js';
 import { op } from './contract.js';
 
 class OrderHandler {
   async list() { return ['a', 'b']; }
   async count() { return 2; }
   async boom(): Promise<never> { throw new Error('secret at /etc/db.sqlite'); }
-  async locked(): Promise<never> { throw new FougereError({ code: ErrorCode.FORBIDDEN, message: 'Not yours.' }); }
+  async locked(): Promise<never> { throw new ForbiddenError('Not yours.'); }
 }
 
 const shop = frond('shop', {
@@ -31,7 +31,7 @@ function lineDoor(app: Awaited<ReturnType<typeof createApp>>, refuseOn?: string)
   return {
     name: 'line',
     decode: async (received) => {
-      if (received === refuseOn) throw new FougereError({ code: ErrorCode.BAD_REQUEST, message: 'Unreadable line.' });
+      if (received === refuseOn) throw new BadRequestError('Unreadable line.');
 
       return received.split(' ');
     },
@@ -81,8 +81,8 @@ describe('a door', () => {
     const locked = await app.answer(lineDoor(app), 'locked') as { refused: FougereError };
     const boom = await app.answer(lineDoor(app), 'boom') as { refused: FougereError };
 
-    expect([locked.refused.code, locked.refused.message]).toEqual([ErrorCode.FORBIDDEN, 'Not yours.']);
-    expect([boom.refused.code, boom.refused.message]).toEqual([ErrorCode.INTERNAL_ERROR, 'Internal error']);
+    expect([locked.refused.code, locked.refused.message]).toEqual(['FORBIDDEN', 'Not yours.']);
+    expect([boom.refused.code, boom.refused.message]).toEqual(['INTERNAL_ERROR', 'Internal error']);
   });
 
   it('hands a trusted door the accident whole — its caller is the operator', async () => {
@@ -90,7 +90,7 @@ describe('a door', () => {
 
     const boom = await app.answer({ ...lineDoor(app), trusted: true }, 'boom') as { refused: FougereError };
 
-    expect([boom.refused.code, boom.refused.message]).toEqual([ErrorCode.INTERNAL_ERROR, 'secret at /etc/db.sqlite']);
+    expect([boom.refused.code, boom.refused.message]).toEqual(['INTERNAL_ERROR', 'secret at /etc/db.sqlite']);
   });
 
   it('refuses a request it cannot decode before any call, and still answers it', async () => {
@@ -100,7 +100,7 @@ describe('a door', () => {
 
     const answer = await app.answer(lineDoor(app, 'garbled'), 'garbled') as { refused: FougereError };
 
-    expect(answer.refused.code).toBe(ErrorCode.BAD_REQUEST);
+    expect(answer.refused.code).toBe('BAD_REQUEST');
     expect(seen).toEqual(['door:received', 'door:failed', 'door:encoded']);
   });
 
@@ -140,7 +140,7 @@ class Gate implements Partial<Line> {
   constructor(private inner: Line) {}
   async answer(received: Line.Received): Promise<DoorOutcome> {
     heard.push(`gate:${received.line}`);
-    if (received.line === 'forbidden') throw new FougereError({ code: ErrorCode.FORBIDDEN, message: 'Not at this door.' });
+    if (received.line === 'forbidden') throw new ForbiddenError('Not at this door.');
     const answer = await this.inner.answer(received);
 
     return 'answered' in answer ? { answered: { wrapped: answer.answered } } : answer;
@@ -201,7 +201,7 @@ describe('a link at a door', () => {
 
     const answer = await app.answer({ ...boxedDoor(app), address: 'order' }, { line: 'forbidden' }) as { refused: FougereError };
 
-    expect([answer.refused.code, answer.refused.message]).toEqual([ErrorCode.FORBIDDEN, 'Not at this door.']);
+    expect([answer.refused.code, answer.refused.message]).toEqual(['FORBIDDEN', 'Not at this door.']);
     expect(steps).toEqual(['received', 'failed', 'encoded']);
   });
 

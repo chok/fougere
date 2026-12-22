@@ -6,7 +6,6 @@ import { Title, useTranslate } from 'react-admin';
 import { CALL_ENDPOINT, fetcher as browserFetcher, type Fetcher } from '@fougere/app/client';
 import type { Edge } from '@fougere/core';
 import type { AdminTopology } from './frond/AdminTopology.js';
-import { ErrorCode } from '@fougere/core/contract';
 import { fetchTopology, figureOf, isOpaque, layoutOf, nodesOf } from './Drawing.js';
 import type { TopologyNode } from './TopologyNode.js';
 
@@ -242,7 +241,7 @@ export function FougereTopology({ endpoint = CALL_ENDPOINT, fetcher = browserFet
       .then((report) => { if (live) setState(report ? { status: 'served', report } : { status: 'unobserved' }); })
       .catch((error: unknown) => {
         if (!live) return;
-        setState((error as { code?: unknown })?.code === ErrorCode.FORBIDDEN ? { status: 'refused' } : { status: 'failed', error });
+        setState((error as { code?: unknown })?.code === 'FORBIDDEN' ? { status: 'refused' } : { status: 'failed', error });
       });
 
     return () => { live = false; };

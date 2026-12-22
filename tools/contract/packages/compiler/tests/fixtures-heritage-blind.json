@@ -347,7 +347,7 @@
               "name": "press"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "press/default/Article.ping": {
@@ -590,7 +590,7 @@
               "name": "press"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

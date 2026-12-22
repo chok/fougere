@@ -1,4 +1,4 @@
-import { Repository, FougereError, ErrorCode, Page } from '@fougere/core';
+import { Repository, Page, NotFoundError, ForbiddenError, ConflictError } from '@fougere/core';
 import Post from '../entities/Post.js';
 import User from '@fronds/user/entities/User.js';
 import type { Primary } from '@fougere/schema';
@@ -36,13 +36,13 @@ export default class PostHandler {
   async publish(id: Primary<Post>, user: User): Promise<Post> {
     const post = await this.posts.findById(id);
     if (!post) {
-      throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });
+      throw new NotFoundError(`Post '${id}' not found`);
     }
     if (post.authorId !== user.id) {
-      throw new FougereError({ code: ErrorCode.FORBIDDEN, message: 'Only the author can publish' });
+      throw new ForbiddenError('Only the author can publish');
     }
     if (post.status === 'published') {
-      throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Already published' });
+      throw new ConflictError('Already published');
     }
 
     return this.posts.update(id, { status: 'published', publishedAt: new Date() });

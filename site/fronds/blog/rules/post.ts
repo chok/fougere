@@ -1,4 +1,4 @@
-import { FougereError, ErrorCode } from '@fougere/core';
+import { NotFoundError, ForbiddenError, ConflictError } from '@fougere/core';
 import Post from '../entities/Post.js';
 import PostRepository from '../services/PostRepository.js';
 import User from '@fronds/user/entities/User.js';
@@ -10,10 +10,10 @@ import User from '@fronds/user/entities/User.js';
 export async function requireOwn(posts: PostRepository, id: string, author: User): Promise<Post> {
   const post = await posts.findById(id);
   if (!post) {
-    throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `Post '${id}' not found` });
+    throw new NotFoundError(`Post '${id}' not found`);
   }
   if (post.authorId !== author.id) {
-    throw new FougereError({ code: ErrorCode.FORBIDDEN, message: 'Only the author can do that' });
+    throw new ForbiddenError('Only the author can do that');
   }
 
   return post;
@@ -22,6 +22,6 @@ export async function requireOwn(posts: PostRepository, id: string, author: User
 export async function requireFreeSlug(posts: PostRepository, slug: string, ownId: string | undefined): Promise<void> {
   const clash = await posts.findBySlug(slug);
   if (clash && clash.id !== ownId) {
-    throw new FougereError({ code: ErrorCode.CONFLICT, message: `Slug '${slug}' is already taken` });
+    throw new ConflictError(`Slug '${slug}' is already taken`);
   }
 }

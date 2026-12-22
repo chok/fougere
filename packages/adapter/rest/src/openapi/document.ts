@@ -1,5 +1,6 @@
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView } from '@fougere/schema';
-import { criteriaOf, ErrorCode, FougereError, LIST_OPTION_KEYS, LIST_OPTION_SHAPES, refusalsOf, toHttpError, type TypeRef } from '@fougere/core';
+import { codeOf, criteriaOf, eachOnce, type ErrorCode, errorFrom, familyIn, LIST_OPTION_KEYS, LIST_OPTION_SHAPES, refusalsOf, type TypeRef } from '@fougere/core';
+import { statusOf } from '@fougere/http';
 import { generateRoutes, type AppLike, type RouteDefinition } from '../routes/RouteDefinition.js';
 import type { OperationMeta } from '../routes/OperationMeta.js';
 
@@ -17,7 +18,7 @@ export interface OpenApiDocument {
 const REFUSAL: Schema = {
   type: 'object',
   properties: {
-    code: { type: 'string', enum: Object.values(ErrorCode) },
+    code: { type: 'string' },
     message: { type: 'string' },
     details: {},
   },
@@ -164,11 +165,11 @@ function responsesOf(route: RouteDefinition, meta: OperationMeta, designates: bo
   }
 
   const missing = designates && (route.method === 'DELETE' || meta.cardinality === 'one' || meta.cardinality === 'maybe');
-  const codes = new Set([...refusalsOf({ kind: meta.kind, input: meta.input, errors: meta.errors, remote: meta.placement === 'remote' || (meta.reach?.hops ?? 0) > 0 }), ...(missing ? [ErrorCode.NOT_FOUND] : [])]);
+  const refusals = eachOnce([...refusalsOf({ kind: meta.kind, input: meta.input, errors: meta.errors, remote: meta.placement === 'remote' || (meta.reach?.hops ?? 0) > 0 }), ...(missing ? ['NOT_FOUND'] : [])]);
   const refusedAt = new Map<number, ErrorCode[]>();
-  for (const code of codes) {
-    const { status } = toHttpError(new FougereError({ code, message: code }));
-    refusedAt.set(status, [...(refusedAt.get(status) ?? []), code]);
+  for (const error of refusals) {
+    const status = statusOf(errorFrom({ code: codeOf(error), family: familyIn(error) }));
+    refusedAt.set(status, [...(refusedAt.get(status) ?? []), codeOf(error)]);
   }
   for (const [status, refused] of refusedAt) {
     responses[String(status)] = {

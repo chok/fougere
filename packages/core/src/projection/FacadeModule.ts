@@ -1,6 +1,5 @@
 import { dirname, relative } from 'node:path';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { refusalsOf, type Refusable } from '../wire/refusals.js';
+import { codeOf, refusalsOf, type Refusable } from '../wire/refusals.js';
 import type { ScanResult } from '../scan.js';
 import { Fronds } from '../descriptor/Fronds.js';
 import type { FacadeOptions } from './FacadeOptions.js';
@@ -11,12 +10,14 @@ function specifierOf(filePath: string, outFile: string): string {
   return path.startsWith('.') ? path : `./${path}`;
 }
 
-/** The codes a call can come back refusing, as a union of `ErrorCode` members. */
-export function codesOf(contract: Refusable): string {
-  const known = refusalsOf(contract).filter((code) => code in ErrorCode);
-  if (known.length === 0) return 'never';
+/** A string as the module writes it — a card names operations and codes this process did not choose. */
+function literal(text: string): string {
+  return `'${JSON.stringify(text).slice(1, -1).replaceAll("'", "\\'")}'`;
+}
 
-  return known.map((code) => `ErrorCode.${code}`).join(' | ');
+/** The codes a call can come back refusing, as a union a page narrows on. */
+export function codesOf(contract: Refusable): string {
+  return refusalsOf(contract).map((error) => literal(codeOf(error))).join(' | ') || 'never';
 }
 
 /**
@@ -61,7 +62,7 @@ export const FACADE = '.fougere/facade.generated.ts';
 
 /** The facade module, written from a scan or from a card. */
 export function facadeModule(served: readonly Served[], header: readonly string[]): string {
-  const rows = served.flatMap((one) => one.ops.map((op) => `  '${one.at}.${op.name}': { errors: ${op.codes} };`));
+  const rows = served.flatMap((one) => one.ops.map((op) => `  ${literal(`${one.at}.${op.name}`)}: { errors: ${op.codes} };`));
   const handlers = new Map(served.map((one) => [one.at, one.handler]));
 
   const facades = [...handlers].filter(([at]) => !at.includes(':')).sort();
@@ -69,7 +70,7 @@ export function facadeModule(served: readonly Served[], header: readonly string[
   return [
     ...header,
     '',
-    "import type { ErrorCode, FacadeName } from '@fougere/core/contract';",
+    "import type { FacadeName } from '@fougere/core/contract';",
     '',
     "declare module '@fougere/core/contract' {",
     '  /** Every facade this app serves, and what each one refuses beyond what `kind` implies. */',
@@ -79,7 +80,7 @@ export function facadeModule(served: readonly Served[], header: readonly string[
     '',
     '  /** The class that answers at each address — its operations, and what each one answers. */',
     '  interface FougereHandlers {',
-    ...[...handlers].sort().map(([at, type]) => `    '${at}': ${type};`),
+    ...[...handlers].sort().map(([at, type]) => `    ${literal(at)}: ${type};`),
     '  }',
     '}',
     '',
@@ -91,7 +92,7 @@ export function facadeModule(served: readonly Served[], header: readonly string[
     "// it `PostHandler` would be a value claiming to be a class it is not. A page whose rows are",
     '// already called `post` aliases it on the import, the way any other collision is settled.',
     ...facades.map(([at, type]) =>
-      `export const ${at}: FacadeName<${type}, '${at}'> = { address: '${at}' };`),
+      `export const ${at}: FacadeName<${type}, ${literal(at)}> = { address: ${literal(at)} };`),
     '',
   ].join('\n');
 }

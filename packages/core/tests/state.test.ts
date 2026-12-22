@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { date, entity, json, primary, text } from '@fougere/schema';
-import { Collect, createApp, createLocalRunner, ErrorCode, frond, Invocation, type Extension } from '../src/index.js';
+import { Collect, createApp, createLocalRunner, frond, Invocation, type Extension } from '../src/index.js';
 
 class Member extends entity({ id: primary(), since: date() }) {}
 
@@ -46,7 +46,7 @@ describe('the state of a call', () => {
     await using app = await built([session]);
 
     await expect(read(app, { tenant: 'acme' })).rejects.toMatchObject({
-      code: ErrorCode.VALIDATION_FAILED,
+      code: 'VALIDATION_FAILED',
       message: 'state.tenant: Unknown field (known state: user)',
     });
   });
@@ -108,6 +108,6 @@ describe('the state of a call', () => {
       createLocalRunner(app)({ address: 'since', op: 'read' }, { ...Invocation.empty, state: { user }, fromAnotherProcess: true });
 
     await expect(since({ id: 'u1', since: '2026-09-23T00:00:00.000Z' })).resolves.toBe('[object Date]');
-    await expect(since({ id: 'u1', since: 'yesterday' })).rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
+    await expect(since({ id: 'u1', since: 'yesterday' })).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
   });
 });

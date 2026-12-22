@@ -9,7 +9,7 @@
 import fronds from './fixtures-surface/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createAppRunner, ErrorCode } from '../src/index.js';
+import { createApp, createAppRunner } from '../src/index.js';
 import type { StorageFactory, IdentityCard } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
@@ -72,7 +72,7 @@ describe('the envelope, per audience', () => {
     const app = await boot();
     await expect(
       createAppRunner(app, 'public')({ address: 'ledger', op: 'list' }, Invocation.empty),
-    ).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await app.dispose();
   });
 

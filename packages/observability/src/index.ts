@@ -1,4 +1,5 @@
 /** @fougere/observability — one span per operation, and the trace that survives a wire. */
+import { outcomeOf, type Outcome } from './Outcome.js';
 import { traceContext } from './traceContext.js';
 import { CARRIES_LINE, type AppMiddleware } from '@fougere/core';
 import { parseTraceparent, traceparentOf, randomHex, type SpanContext } from './traceparent.js';
@@ -37,7 +38,8 @@ export interface FinishedSpan extends SpanContext {
   selfMs: number;
   /** How many statements ran under this step — one per row is the shape of an N+1. */
   statements: number;
-  /** The FougereError code when it refused, absent when it answered. */
+  outcome: Outcome;
+  /** The code it was refused or failed under, absent when it answered. */
   error: string | undefined;
 }
 
@@ -138,7 +140,7 @@ export function tracing(takers: readonly SpanSink[], options: TracingOptions = {
     if (ctx.invocation) ctx.invocation = { ...ctx.invocation, trace: traceparentOf(span) };
 
     active += 1;
-    const finish = (error: string | undefined) => {
+    const finish = ({ outcome, error }: { outcome: Outcome; error?: string }) => {
       active -= 1;
       const ms = performance.now() - start;
       const owed = charged.get(span.spanId);
@@ -156,6 +158,7 @@ export function tracing(takers: readonly SpanSink[], options: TracingOptions = {
         ms,
         selfMs: Math.max(0, ms - (owed?.ms ?? 0)),
         statements: owed?.statements ?? 0,
+        outcome,
         error,
       };
       for (const take of takers) { try { take(done); } catch { /* observing never refuses */ } }
@@ -164,11 +167,11 @@ export function tracing(takers: readonly SpanSink[], options: TracingOptions = {
     return traceContext.within(span, async () => {
       try {
         const result = await next();
-        finish(undefined);
+        finish({ outcome: 'ok' });
 
         return result;
       } catch (err) {
-        finish(codeOf(err));
+        finish(outcomeOf(err));
         throw err;
       }
     });
@@ -204,6 +207,7 @@ export function tracing(takers: readonly SpanSink[], options: TracingOptions = {
         ms: ran.ms,
         selfMs: ran.ms,
         statements: 0,
+        outcome: ran.failed ? 'error' : 'ok',
         error: ran.failed ? 'STATEMENT_FAILED' : undefined,
       };
       for (const take of takers) { try { take(done); } catch { /* observing never refuses */ } }
@@ -227,12 +231,7 @@ export async function statementsUnder(tracer: Tracing): Promise<() => void> {
   }
 }
 
-function codeOf(err: unknown): string {
-  const code = (err as { code?: unknown })?.code;
-
-  return typeof code === 'string' ? code : ((err as Error)?.name ?? 'error');
-}
-
+export type { Outcome } from './Outcome.js';
 export { otlp } from './otlp/OtlpExporter.js';
 export { metrics } from './metrics/Metrics.js';
 export type { Metrics } from './metrics/Metrics.js';

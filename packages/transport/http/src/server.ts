@@ -1,7 +1,5 @@
 /** Receiving half — unframe the call, run it, frame what comes out: a door, in JSON-RPC terms. */
-import {
-  answerAt, FougereError, ErrorCode, type Answering, type Door, type InvocationContext, type SignedCall, type Transport,
-} from '@fougere/core/contract';
+import { answerAt, FougereError, type Answering, type Door, type InvocationContext, type SignedCall, type Transport, BadRequestError, NotFoundError, UnauthorizedError } from '@fougere/core/contract';
 import { APP_ERROR, INVALID_REQUEST } from './jsonrpc/RpcErrorShape.js';
 import type { PageDoorOptions } from './PageDoorOptions.js';
 import type { RpcCall } from './jsonrpc/RpcCall.js';
@@ -72,20 +70,16 @@ export function pageDoor(runner: Transport, { state, carrier, listens }: PageDoo
     decode: async (raw) => {
       const { address, op, sent } = envelopeOf(raw);
       if (sent.args !== undefined) {
-        throw new FougereError({
-          code: ErrorCode.BAD_REQUEST,
-          message: `${address}.${op}: a page sends params, query and input, not \`args\` (only fronds send \`args\`).`,
-          address,
-          operation: op,
-        });
+        throw new BadRequestError(
+          `${address}.${op}: a page sends params, query and input, not \`args\` (only fronds send \`args\`).`,
+          { address, operation: op },
+        );
       }
       if (await listens?.(address, op)) {
-        throw new FougereError({
-          code: ErrorCode.NOT_FOUND,
-          message: `${address}.${op} is called by an announcement, never by a page: call the command that announces it.`,
-          address,
-          operation: op,
-        });
+        throw new NotFoundError(
+          `${address}.${op} is called by an announcement, never by a page: call the command that announces it.`,
+          { address, operation: op },
+        );
       }
 
       return {
@@ -130,12 +124,10 @@ function envelopeOf(raw: unknown): { address: string; op: string; sent: Partial<
     .map(([key]) => key);
   if (strangers.length > 0) {
     const admitted = Object.keys(SENT).filter((key) => SENT[key as keyof InvocationContext]);
-    throw new FougereError({
-      code: ErrorCode.BAD_REQUEST,
-      message: `Unknown invocation member ${strangers.map((key) => `'${key}'`).join(', ')} — one of ${admitted.join(', ')}.`,
-      address,
-      operation: op,
-    });
+    throw new BadRequestError(
+      `Unknown invocation member ${strangers.map((key) => `'${key}'`).join(', ')} — one of ${admitted.join(', ')}.`,
+      { address, operation: op },
+    );
   }
 
   return { address, op, sent };
@@ -146,9 +138,7 @@ async function called(runner: Transport, address: string, op: string, invocation
     return await runner({ address, op }, invocation);
   } catch (err) {
     if (err instanceof FougereError) throw err;
-    throw new FougereError({
-      code: ErrorCode.INTERNAL_ERROR, message: (err as Error)?.message ?? 'Internal error', address, operation: op, cause: err,
-    });
+    throw new FougereError((err as Error)?.message ?? 'Internal error', { address, operation: op, cause: err });
   }
 }
 
@@ -171,9 +161,9 @@ function idOf(raw: unknown): string | number | null {
 }
 
 function invalid(message: string): FougereError {
-  return new FougereError({ code: ErrorCode.BAD_REQUEST, message, details: { [ENVELOPE]: INVALID_REQUEST } });
+  return new BadRequestError(message, { details: { [ENVELOPE]: INVALID_REQUEST } });
 }
 
 function unauthorized(why: string, address: string, op: string): FougereError {
-  return new FougereError({ code: ErrorCode.UNAUTHORIZED, message: `Refused: ${why}`, address, operation: op });
+  return new UnauthorizedError(`Refused: ${why}`, { address, operation: op });
 }

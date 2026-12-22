@@ -1,5 +1,4 @@
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
+import { ServiceUnavailableError } from '@fougere/error';
 
 /** Controls dispatch admission and signals when every accepted call has settled. */
 export class InFlight {
@@ -13,12 +12,7 @@ export class InFlight {
 
   enter(address: string, operation: string): () => void {
     if (!this.accepting) {
-      throw new FougereError({
-        code: ErrorCode.SERVICE_UNAVAILABLE,
-        message: 'This app is shutting down and takes no new calls.',
-        address,
-        operation,
-      });
+      throw new ServiceUnavailableError('This app is shutting down and takes no new calls.', { address, operation });
     }
 
     this.running++;

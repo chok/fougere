@@ -66,6 +66,7 @@
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
+    "@fougere/error": "workspace:*",
     "@fougere/container": "workspace:*",
     "@fougere/graph": "workspace:*",
     "@fougere/registry": "workspace:*",

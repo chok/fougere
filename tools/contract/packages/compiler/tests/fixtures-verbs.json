@@ -195,7 +195,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "pricing/default/Price.totalPrice": {
@@ -246,7 +246,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

@@ -1,4 +1,4 @@
-import { FougereError, ErrorCode, Page } from '@fougere/core';
+import { Page, NotFoundError, ConflictError } from '@fougere/core';
 import Post from '../entities/Post.js';
 import PostRepository from '../services/PostRepository.js';
 import User from '@fronds/user/entities/User.js';
@@ -31,7 +31,7 @@ export default class PostHandler {
   async findBySlug(input: BySlugInput): Promise<Post> {
     const post = await this.posts.publishedBySlug(input.slug);
     if (!post) {
-      throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `No published post at '${input.slug}'` });
+      throw new NotFoundError(`No published post at '${input.slug}'`);
     }
 
     return post;
@@ -83,10 +83,10 @@ export default class PostHandler {
   async publish(id: Primary<Post>, author: User): Promise<Post> {
     const post = await requireOwn(this.posts, id, author);
     if (post.status === 'published') {
-      throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Already published' });
+      throw new ConflictError('Already published');
     }
     if (!post.body?.trim()) {
-      throw new FougereError({ code: ErrorCode.CONFLICT, message: 'Cannot publish an empty draft' });
+      throw new ConflictError('Cannot publish an empty draft');
     }
 
     return this.posts.update(id, { status: 'published', publishedAt: new Date() });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Call, DispatchEvent, RouteAddress, ErrorCode, FougereError } from '@fougere/core';
+import { Call, DispatchEvent, RouteAddress, ValidationFailedError, NotFoundError } from '@fougere/core';
 import { ErrorRing } from '../src/ErrorRing.js';
 import { LogRing } from '../src/LogRing.js';
 import { QueryRing } from '../src/QueryRing.js';
@@ -35,11 +35,7 @@ describe('the error ring', () => {
 
   it('unfolds a validation refusal field by field', () => {
     const ring = new ErrorRing();
-    ring.fromDispatch(failed('post', 'create', new FougereError({
-      code: ErrorCode.VALIDATION_FAILED,
-      message: 'title: is required',
-      details: [{ path: ['title'], message: 'is required' }],
-    })));
+    ring.fromDispatch(failed('post', 'create', new ValidationFailedError('title: is required', { details: [{ path: ['title'], message: 'is required' }] })));
 
     // What a span cannot carry: it keeps the code and drops the reason.
     expect(ring.since(0).lines[0]).toMatchObject({
@@ -53,7 +49,7 @@ describe('the error ring', () => {
 
   it('groups one kind of refusal and re-numbers it, so a reader sees the count grow', () => {
     const ring = new ErrorRing();
-    const boom = () => failed('post', 'create', new FougereError({ code: ErrorCode.NOT_FOUND, message: 'gone' }));
+    const boom = () => failed('post', 'create', new NotFoundError('gone'));
     ring.fromDispatch(boom());
     const first = ring.since(0);
     expect(first.lines).toHaveLength(1);
@@ -69,7 +65,7 @@ describe('the error ring', () => {
 
   it('forgets a group it dropped, so its next error is shown again', () => {
     const ring = new ErrorRing(2);
-    const invented = (op: string) => ring.fromDispatch(failed('post', op, new FougereError({ code: ErrorCode.NOT_FOUND, message: 'gone' })));
+    const invented = (op: string) => ring.fromDispatch(failed('post', op, new NotFoundError('gone')));
     for (const op of ['first', 'a', 'b', 'first']) invented(op);
 
     expect(ring.since(0).lines.map((one) => [one.operation, one.count])).toEqual([['b', 1], ['first', 1]]);

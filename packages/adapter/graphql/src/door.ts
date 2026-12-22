@@ -1,4 +1,5 @@
-import { ErrorCode, FougereError, toHttpError, type Door } from '@fougere/core';
+import { statusOf } from '@fougere/http';
+import { toPublicError, type Door, BadRequestError, MethodNotAllowedError } from '@fougere/core';
 import type { HttpCarrier, ResponseResult } from '@fougere/http';
 import { getOperationAST, graphql, parse, type ExecutionResult, type GraphQLSchema } from 'graphql';
 import { publicResult } from './publicResult.js';
@@ -29,7 +30,7 @@ export function graphqlDoor(schema: GraphQLSchema): Door<GraphQLReceived, GraphQ
     carrier: ({ headers }): HttpCarrier | undefined => (headers ? { request: headers, response: new Headers() } : undefined),
     decode: async ({ document, readOnly, state }) => {
       const read = await document();
-      if (!read?.query) throw new FougereError({ code: ErrorCode.BAD_REQUEST, message: 'Missing query' });
+      if (!read?.query) throw new BadRequestError('Missing query');
       if (readOnly) refuseMutation(read.query, read.operationName);
 
       return { ...read, query: read.query, state };
@@ -51,7 +52,8 @@ export function graphqlDoor(schema: GraphQLSchema): Door<GraphQLReceived, GraphQ
           headers: { 'content-type': 'application/json', ...(cookies.length > 0 && { 'set-cookie': cookies }) },
         };
       }
-      const { status, body } = toHttpError(outcome.refused);
+      const status = statusOf(outcome.refused);
+      const body = toPublicError(outcome.refused);
 
       const refused: ResponseResult = { status, data: { errors: [{ message: body.message, extensions: { code: body.code } }] } };
 
@@ -65,11 +67,11 @@ function refuseMutation(query: string, operationName: string | undefined): void 
   try {
     parsed = parse(query);
   } catch (cause) {
-    throw new FougereError({ code: ErrorCode.BAD_REQUEST, message: (cause as Error).message, cause });
+    throw new BadRequestError((cause as Error).message, { cause });
   }
 
   const operation = getOperationAST(parsed, operationName);
   if (operation && operation.operation !== 'query') {
-    throw new FougereError({ code: ErrorCode.METHOD_NOT_ALLOWED, message: 'Only GraphQL queries may be executed over GET' });
+    throw new MethodNotAllowedError('Only GraphQL queries may be executed over GET');
   }
 }

@@ -1,7 +1,6 @@
+import { ConflictError } from '@fougere/error';
 import { Role, lowerFirst, type SchemaView } from '@fougere/schema';
 import type { Storage } from '../storage/Storage.js';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 import { Page } from '../wire/Page.js';
 import { SeedKey } from './SeedKey.js';
 
@@ -47,7 +46,7 @@ export class SeedRows {
   }
 
   private isConflict(cause: unknown): boolean {
-    return cause instanceof FougereError && cause.code === ErrorCode.CONFLICT;
+    return cause instanceof ConflictError;
   }
 
   private failed(batch: readonly Row[], cause: unknown): Error {

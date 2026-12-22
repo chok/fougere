@@ -1,5 +1,4 @@
-import { ErrorCode } from '../../wire/ErrorCode.js';
-import { FougereError } from '../../wire/FougereError.js';
+import { ValidationFailedError } from '@fougere/error';
 import type { RelationCheck } from './RelationCheck.js';
 import { StorageWrite } from '../../storage/StorageWrite.js';
 import { Release, type Releasing } from './Release.js';
@@ -69,10 +68,9 @@ export class RelationGuard {
     const errors = refused.flat();
     if (errors.length === 0) return;
 
-    throw new FougereError({
-      code: ErrorCode.VALIDATION_FAILED,
-      message: `${this.entity}.${operation} names rows that do not exist: ${errors.join(', ')}`,
-      details: errors,
-    });
+    throw new ValidationFailedError(
+      `${this.entity}.${operation} names rows that do not exist: ${errors.join(', ')}`,
+      { details: errors },
+    );
   }
 }

@@ -1,7 +1,6 @@
+import { ValidationFailedError } from '@fougere/error';
 import { InputValidator, dotted, type SchemaView } from '@fougere/schema';
 import type { InvocationContext } from '../wire/InvocationContext.js';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 
 /** What an operation admits as its input — the dual of `OutputView`. */
 export class InputView {
@@ -15,10 +14,9 @@ export class InputView {
     const result = validator.validate(invocation.input);
     if (result.success) return { ...invocation, input: result.data };
 
-    throw new FougereError({
-      code: ErrorCode.VALIDATION_FAILED,
-      message: result.errors.map((error) => `${dotted(error.path)}: ${error.message}`).join(', '),
-      details: result.errors,
-    });
+    throw new ValidationFailedError(
+      result.errors.map((error) => `${dotted(error.path)}: ${error.message}`).join(', '),
+      { details: result.errors },
+    );
   }
 }

@@ -16,7 +16,7 @@
  * and the failure vocabulary is yours to write.
  */
 import { createServer, connect, type Server, type Socket } from 'node:net';
-import { FougereError, ErrorCode, Transports, type Transport } from '@fougere/core';
+import { FougereError, Transports, type Transport, ServiceUnavailableError, GatewayTimeoutError } from '@fougere/core';
 import { frameCall, unframeResponse, handleRpc, type RpcResponse } from '@fougere/transport-http';
 
 /** One JSON value per line — the whole framing a stream protocol needs. */
@@ -81,7 +81,7 @@ export function createSocketTransport(
   const strand = (reason: string) => {
     for (const [id, settle] of pending) {
       pending.delete(id);
-      settle({ error: new FougereError({ code: ErrorCode.SERVICE_UNAVAILABLE, message: reason }) });
+      settle({ error: new ServiceUnavailableError(reason) });
     }
   };
   socket.on('error', (err) => strand(`socket failed: ${err.message}`));
@@ -92,12 +92,10 @@ export function createSocketTransport(
     const outcome = await new Promise<{ response?: RpcResponse; error?: FougereError }>((resolve) => {
       const timer = setTimeout(() => {
         pending.delete(id);
-        resolve({ error: new FougereError({
-          code: ErrorCode.GATEWAY_TIMEOUT,
-          message: `${call.address}.${call.op} timed out after ${timeoutMs}ms`,
-          address: call.address,
-          operation: call.op,
-        }) });
+        resolve({ error: new GatewayTimeoutError(
+          `${call.address}.${call.op} timed out after ${timeoutMs}ms`,
+          { address: call.address, operation: call.op },
+        ) });
       }, timeoutMs);
       pending.set(id, (settled) => { clearTimeout(timer); pending.delete(id); resolve(settled); });
       socket.write(`${JSON.stringify(frameCall(call, invocation, id))}\n`);

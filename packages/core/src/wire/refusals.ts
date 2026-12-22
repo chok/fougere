@@ -1,26 +1,40 @@
-import { ErrorCode } from './ErrorCode.js';
+import type { ErrorCode } from '@fougere/error';
 import type { OperationKind } from './OperationKind.js';
+
+/** What an operation refuses: a family by its code, or a code of the app beside the family it belongs to. */
+export type DeclaredError = ErrorCode | { code: ErrorCode; family: ErrorCode };
 
 /** The little of an operation this reads — so a card op and an effective one both fit. */
 export interface Refusable {
   kind?: OperationKind;
   input?: unknown;
-  errors?: readonly string[];
+  errors?: readonly DeclaredError[];
   /** Whether it answers in another process, or calls a frond that does. */
   remote?: boolean;
 }
 
 const IMPLIED: { code: ErrorCode; when: (op: Refusable) => boolean }[] = [
-  { code: ErrorCode.SERVICE_UNAVAILABLE, when: () => true },
-  { code: ErrorCode.VALIDATION_FAILED, when: (op) => op.input !== undefined },
-  { code: ErrorCode.BAD_REQUEST, when: (op) => op.kind === 'command' },
-  { code: ErrorCode.GATEWAY_TIMEOUT, when: (op) => op.remote === true },
-  { code: ErrorCode.BAD_GATEWAY, when: (op) => op.remote === true },
+  { code: 'SERVICE_UNAVAILABLE', when: () => true },
+  { code: 'VALIDATION_FAILED', when: (op) => op.input !== undefined },
+  { code: 'BAD_REQUEST', when: (op) => op.kind === 'command' },
+  { code: 'GATEWAY_TIMEOUT', when: (op) => op.remote === true },
+  { code: 'BAD_GATEWAY', when: (op) => op.remote === true },
 ];
 
-/** Every code one operation can answer with, declared and implied, sorted. */
-export function refusalsOf(op: Refusable): ErrorCode[] {
-  const implied = IMPLIED.filter((one) => one.when(op)).map((one) => one.code);
+/** The code a page reads. */
+export const codeOf = (error: DeclaredError): ErrorCode => (typeof error === 'string' ? error : error.code);
 
-  return [...new Set([...(op.errors ?? []) as ErrorCode[], ...implied])].sort();
+/** What it is to who never heard of the code. */
+export const familyIn = (error: DeclaredError): ErrorCode => (typeof error === 'string' ? error : error.family);
+
+/** One of each code, sorted. */
+export function eachOnce(errors: Iterable<DeclaredError>): DeclaredError[] {
+  const byCode = new Map([...errors].map((error) => [codeOf(error), error] as const));
+
+  return [...byCode].sort(([one], [other]) => (one < other ? -1 : 1)).map(([, error]) => error);
+}
+
+/** Everything one operation can answer with, declared and implied, sorted. */
+export function refusalsOf(op: Refusable): DeclaredError[] {
+  return eachOnce([...op.errors ?? [], ...IMPLIED.filter((one) => one.when(op)).map((one) => one.code)]);
 }

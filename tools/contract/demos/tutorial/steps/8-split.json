@@ -838,7 +838,7 @@
               "name": "mail"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "blog/default/Post.create": {
@@ -1769,7 +1769,7 @@
               "name": "mail"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {
@@ -2067,7 +2067,7 @@
               "name": "mail"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "mail/default/Mail.onPublished": {
@@ -2119,7 +2119,7 @@
               "name": "mail"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": []
       }

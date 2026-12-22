@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { NodeRequest, sendNodeResponse } from 'srvx/node';
-import { BodyReader, ErrorCode, FougereError, type Transport } from '@fougere/core';
+import { BodyReader, PayloadTooLargeError, type Transport } from '@fougere/core';
 import type { RpcResponse } from '../jsonrpc/RpcResponse.js';
 import { handleRpc } from '../server.js';
 import { maxFrameBytes, CALL_PATH, parseError, tooLarge } from '../policy.js';
@@ -67,7 +67,7 @@ function answering(runner: Transport, options: ServeOptions) {
     try {
       raw = await new BodyReader(maxFrameBytes()).text(req, req.headers['content-length']);
     } catch (refused) {
-      if (!(refused instanceof FougereError && refused.code === ErrorCode.PAYLOAD_TOO_LARGE)) throw refused;
+      if (!(refused instanceof PayloadTooLargeError)) throw refused;
       res.writeHead(413, { 'content-type': 'application/json' }).end(JSON.stringify(tooLarge()));
 
       return;

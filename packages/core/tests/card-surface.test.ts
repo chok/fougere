@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
-import { createApp, createAppRunner, createPeerRunner, ErrorCode, frond, Invocation } from '../src/index.js';
+import { createApp, createAppRunner, createPeerRunner, frond, Invocation } from '../src/index.js';
 import { AppCard } from '../src/boot/AppCard.js';
 import { op, pipe } from './contract.js';
 import { memory } from './memory.js';
@@ -71,7 +71,7 @@ describe('a card says what a surface answers', () => {
     const before = AppCard.write(app);
 
     expect(before.fronds[0]!.facades[0]!.ops.map((one) => one.name)).toEqual(['list']);
-    await expect(call({ address: 'post', op: 'missing' }, Invocation.empty)).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+    await expect(call({ address: 'post', op: 'missing' }, Invocation.empty)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect(AppCard.write(app)).toEqual(before);
   });
 
@@ -96,7 +96,7 @@ describe('a card says what a surface answers', () => {
     const check = { address: 'health', op: 'check' };
 
     await expect(createAppRunner(host, 'public')(check, Invocation.empty)).resolves.toBe('up');
-    await expect(createAppRunner(app, 'public')(check, Invocation.empty)).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+    await expect(createAppRunner(app, 'public')(check, Invocation.empty)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect(app.facadeFor('health', 'public')).toBeUndefined();
     expect(app.operationsFor('health', 'public')).toBeUndefined();
     expect(AppCard.write(app, 'public').fronds.flatMap((one) => one.facades)).toEqual([]);

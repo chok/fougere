@@ -471,7 +471,7 @@
               "name": "invoice"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "cart/default/Cart.quote": {
@@ -736,7 +736,7 @@
               "name": "invoice"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

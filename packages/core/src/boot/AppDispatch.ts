@@ -1,3 +1,4 @@
+import { ForbiddenError } from '@fougere/error';
 import type { Logger } from '../builtin/Logger.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import { DispatchLifecycle } from '../dispatch/DispatchLifecycle.js';
@@ -10,8 +11,6 @@ import { RouteRegistry } from '../dispatch/RouteRegistry.js';
 import { request } from '../slots.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import type { Call } from '../wire/Call.js';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 import type { Journal } from '../wire/Journal.js';
 import { RouteAddress } from '../wire/RouteAddress.js';
 import { RPC_ADDRESS, type RpcAnswer } from '../wire/RpcAnswer.js';
@@ -84,11 +83,9 @@ export class AppDispatch {
   }
 
   private refuseSpokenHere(operation: string): never {
-    throw new FougereError({
-      code: ErrorCode.FORBIDDEN,
-      message: `${RPC_ADDRESS}.${operation} is spoken between processes: neither a page nor the app itself sends it.`,
-      address: RPC_ADDRESS,
-      operation,
-    });
+    throw new ForbiddenError(
+      `${RPC_ADDRESS}.${operation} is spoken between processes: neither a page nor the app itself sends it.`,
+      { address: RPC_ADDRESS, operation },
+    );
   }
 }

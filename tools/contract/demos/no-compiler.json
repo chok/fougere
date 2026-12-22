@@ -577,7 +577,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "library/default/Book.create": {
@@ -1217,7 +1217,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

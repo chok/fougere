@@ -6,7 +6,7 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
-import { createApp, createAppRunner, createLocalRunner, ErrorCode, frond, Invocation, type App, type Transport } from '../src/index.js';
+import { createApp, createAppRunner, createLocalRunner, frond, Invocation, type App, type Transport } from '../src/index.js';
 import { behaviourIn } from '../src/wire/behaviourIn.js';
 import { input, op } from './contract.js';
 
@@ -59,7 +59,7 @@ describe('only data crosses a frond', () => {
   it('refuses a method the same way at both placements', async () => {
     for (const [, give] of await placements()) {
       await expect(give({ id: 'i1', name: 'fern', shout() { return 'hey'; } }))
-        .rejects.toMatchObject({ code: ErrorCode.INTERNAL_ERROR, message: expect.stringContaining("argument 1 carries behaviour at 'shout'") });
+        .rejects.toMatchObject({ code: 'INTERNAL_ERROR', message: expect.stringContaining("argument 1 carries behaviour at 'shout'") });
     }
   });
 

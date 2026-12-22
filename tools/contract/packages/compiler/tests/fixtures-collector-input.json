@@ -501,7 +501,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "blog/default/Post.bodyFirst": {
@@ -986,7 +986,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

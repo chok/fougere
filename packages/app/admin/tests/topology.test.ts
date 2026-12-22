@@ -4,7 +4,7 @@
  * derivable.
  */
 import { describe, it, expect } from 'vitest';
-import { ErrorCode, FougereError } from '@fougere/core/contract';
+import { FougereError, NotFoundError } from '@fougere/core/contract';
 import { fetchTopology, isOpaque, layoutOf, nodesOf } from '../src/Drawing.js';
 import type { TopologyReport } from '@fougere/core';
 
@@ -86,7 +86,7 @@ describe('fetchTopology', () => {
 
   /** The admin frond not being extended is an ANSWER — the panel explains it, it does not fail. */
   it('reads an app with no admin frond as an answer, not as a failure', async () => {
-    const refusal = new FougereError({ code: ErrorCode.NOT_FOUND, message: "Nothing serves 'admin', here or at any address in `processes:`." });
+    const refusal = new NotFoundError("Nothing serves 'admin', here or at any address in `processes:`.");
     expect(await fetchTopology('/call', refusing(refusal) as never)).toBeUndefined();
   });
 
@@ -102,7 +102,7 @@ describe('fetchTopology', () => {
   });
 
   it('lets anything else stay a failure — an app that is down must not read as unobserved', async () => {
-    const down = new FougereError({ code: ErrorCode.INTERNAL_ERROR, message: 'connection refused' });
+    const down = new FougereError('connection refused');
     await expect(fetchTopology('/call', refusing(down) as never)).rejects.toThrow('connection refused');
   });
 });

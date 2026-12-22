@@ -1,4 +1,4 @@
-import { ErrorCode, FougereError, type FrondCall, type Transport } from '@fougere/core';
+import { type ErrorCode, errorFrom, type FrondCall, type Transport, ServiceUnavailableError } from '@fougere/core';
 
 /** What happens to one operation on its way to another process, in place of the line that works. */
 export type Fault = (call: FrondCall, answer: () => Promise<unknown>) => Promise<unknown>;
@@ -6,12 +6,10 @@ export type Fault = (call: FrondCall, answer: () => Promise<unknown>) => Promise
 /** The process does not answer, the way the HTTP transport says it: `SERVICE_UNAVAILABLE`. */
 export function down(): Fault {
   return async (call) => {
-    throw new FougereError({
-      code: ErrorCode.SERVICE_UNAVAILABLE,
-      message: `${call.address}.${call.op}: the process serving it is unreachable`,
-      address: call.address,
-      operation: call.op,
-    });
+    throw new ServiceUnavailableError(
+      `${call.address}.${call.op}: the process serving it is unreachable`,
+      { address: call.address, operation: call.op },
+    );
   };
 }
 
@@ -35,7 +33,7 @@ export function flaky(times: number): Fault {
 /** The process answers with a refusal. */
 export function refused(code: ErrorCode): Fault {
   return async (call) => {
-    throw new FougereError({ code, message: `${call.address}.${call.op} refused ${code}`, address: call.address, operation: call.op });
+    throw errorFrom({ code, message: `${call.address}.${call.op} refused ${code}`, address: call.address, operation: call.op });
   };
 }
 

@@ -1,4 +1,4 @@
-import { ErrorCode, FougereError, BodyReader, maxBodyBytes, type App } from '@fougere/core';
+import { BodyReader, maxBodyBytes, type App, BadRequestError } from '@fougere/core';
 import { responseOf } from '@fougere/http';
 import { schemaOf, surfacesOf } from './app.js';
 import { graphqlDoor, type GraphQLDocument } from './door.js';
@@ -45,7 +45,7 @@ function documentOf(search: URLSearchParams): GraphQLDocument {
   try {
     parsed = variables ? JSON.parse(variables) : undefined;
   } catch (cause) {
-    throw new FougereError({ code: ErrorCode.BAD_REQUEST, message: 'The variables are not valid JSON.', cause });
+    throw new BadRequestError('The variables are not valid JSON.', { cause });
   }
 
   return { query: search.get('query') ?? undefined, variables: parsed, operationName: search.get('operationName') ?? undefined };

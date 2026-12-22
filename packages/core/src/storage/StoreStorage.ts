@@ -1,6 +1,5 @@
+import { ConflictError, NotFoundError } from '@fougere/error';
 import { applyCreate, applyUpdate, Role, type Fields, type SchemaView } from '@fougere/schema';
-import { ErrorCode } from '../wire/ErrorCode.js';
-import { FougereError } from '../wire/FougereError.js';
 import { isChange, type Change } from './Change.js';
 import { pagesByKey, type ListOptions } from './ListOptions.js';
 import type { ListResult } from './ListResult.js';
@@ -249,10 +248,10 @@ export class StoreStorage implements Storage {
   }
 
   private refuseConflict(message: string): never {
-    throw new FougereError({ code: ErrorCode.CONFLICT, message });
+    throw new ConflictError(message);
   }
 
   private refuseMissing(id: string): never {
-    throw new FougereError({ code: ErrorCode.NOT_FOUND, message: `No row in ${this.name} for ${JSON.stringify(id)}.` });
+    throw new NotFoundError(`No row in ${this.name} for ${JSON.stringify(id)}.`);
   }
 }

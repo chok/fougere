@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { createApp, createLocalRunner, ErrorCode, FougereError, frond, Invocation, type InvocationContext } from '@fougere/core';
+import { createApp, createLocalRunner, frond, Invocation, type InvocationContext, ForbiddenError } from '@fougere/core';
 import { text } from '@fougere/schema';
 import adminFrond, { AdminAccess } from '../src/frond.js';
 
 class StaffOnly extends AdminAccess {
   async check(call: InvocationContext): Promise<void> {
     if (call.state.role !== 'admin') {
-      throw new FougereError({ code: ErrorCode.FORBIDDEN, message: 'Administrators only.' });
+      throw new ForbiddenError('Administrators only.');
     }
   }
 }
@@ -28,7 +28,7 @@ describe('the admin frond', () => {
   it('refuses a caller its access does not let in', async () => {
     await using app = await booted();
 
-    await expect(createLocalRunner(app)(topology, asking('reader'))).rejects.toMatchObject({ code: ErrorCode.FORBIDDEN });
+    await expect(createLocalRunner(app)(topology, asking('reader'))).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 
   it('draws the declared topology, and says the calls are not counted where nothing observes them', async () => {

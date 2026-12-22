@@ -72,7 +72,7 @@ function operationText(name: string, operation: DeclaredOperation, declaredIn: s
   const parts = [
     `params: ${paramsText(operation.params, declaredIn, imports)}`,
     ...(operation.output === undefined ? [] : [`output: ${typed(operation.output)}`]),
-    ...(operation.errors ? [`errors: [${operation.errors.map((code) => `ErrorCode.${code}`).join(', ')}]`] : []),
+    ...(operation.errors ? [`errors: [${operation.errors.map((error) => (typeof error === 'string' ? lit(error) : `{ code: ${lit(error.code)}, family: ${lit(error.family)} }`)).join(', ')}]`] : []),
     ...(operation.description ? [`description: ${lit(operation.description)}`] : []),
   ];
 

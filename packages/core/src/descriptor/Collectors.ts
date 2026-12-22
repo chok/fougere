@@ -1,6 +1,6 @@
+import { eachOnce, type DeclaredError } from '../wire/refusals.js';
 import { Key } from '../wire/Key.js';
 import type { BindingPlan } from '../wire/binding.js';
-import type { ErrorCode } from '../wire/ErrorCode.js';
 import type { CollectorEntry } from './CollectorEntry.js';
 import type { Frond } from './Frond.js';
 import { PortChain } from './PortChain.js';
@@ -28,15 +28,15 @@ export class Collectors {
   }
 
   /** What the operation refuses, with what the collectors it takes refuse. */
-  refusals(errors: readonly ErrorCode[] | undefined, binding: BindingPlan): ErrorCode[] | undefined {
+  refusals(errors: readonly DeclaredError[] | undefined, binding: BindingPlan): DeclaredError[] | undefined {
     const collected = binding.flatMap(({ source, optional }) =>
       (source.kind === 'collector' ? this.refusalsOf(source.typeName, optional === true) : []));
     if (collected.length === 0) return errors ? [...errors] : undefined;
 
-    return [...new Set([...(errors ?? []), ...collected])].sort();
+    return eachOnce([...(errors ?? []), ...collected]);
   }
 
-  private refusalsOf(typeName: string, optional: boolean): ErrorCode[] {
+  private refusalsOf(typeName: string, optional: boolean): DeclaredError[] {
     return this.chainOf(typeName).flatMap(({ errors }) => [
       ...(optional ? [] : errors?.missing ?? []),
       ...errors?.collect ?? [],

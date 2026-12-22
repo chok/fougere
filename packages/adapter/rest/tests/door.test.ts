@@ -4,7 +4,7 @@
  * got 200 where `delete` got 404.
  */
 import { describe, it, expect } from 'vitest';
-import { answerAt, ErrorCode, FougereError } from '@fougere/core';
+import { answerAt, ForbiddenError, UnsupportedMediaTypeError } from '@fougere/core';
 import { bool, number, text } from '@fougere/schema';
 import { restDoor, type RestRequest, type RouteDefinition } from '../src/index.js';
 
@@ -58,14 +58,14 @@ describe('a REST answer', () => {
   });
 
   it('answers a refusal with its status, and an accident as Internal error', async () => {
-    const refused = new FougereError({ code: ErrorCode.FORBIDDEN, message: 'Not yours.' });
+    const refused = new ForbiddenError('Not yours.');
 
     expect(await answer(route(refused), request)).toMatchObject({ status: 403, data: { code: 'FORBIDDEN', message: 'Not yours.' } });
     expect(await answer(route(new Error('secret')), request)).toMatchObject({ status: 500, data: { message: 'Internal error' } });
   });
 
   it('reads the body inside the cycle, and answers a body it refuses with its status', async () => {
-    const refusing: RestRequest = { ...request, body: async () => { throw new FougereError({ code: ErrorCode.UNSUPPORTED_MEDIA_TYPE, message: 'Send JSON.' }); } };
+    const refusing: RestRequest = { ...request, body: async () => { throw new UnsupportedMediaTypeError('Send JSON.'); } };
 
     expect(await answer(route({ id: 'a' }, { method: 'POST' }), refusing)).toMatchObject({ status: 415, data: { code: 'UNSUPPORTED_MEDIA_TYPE' } });
   });

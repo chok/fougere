@@ -830,7 +830,7 @@
               "name": "shelf"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "shelf/default/Book.amend": {
@@ -1884,7 +1884,7 @@
               "name": "shelf"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

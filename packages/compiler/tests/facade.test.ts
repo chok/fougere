@@ -52,15 +52,14 @@ describe('the facades file', () => {
   it('carries the framework half for an op that declares none of its own', async () => {
     const written = emitFacade(await scanProject(at('fixtures-refusals')), { outFile: at('fixtures-refusals/.fougere/facades.ts') });
 
-    expect(written).toContain("'order.quote': { errors: ErrorCode.SERVICE_UNAVAILABLE };");
+    expect(written).toContain("'order.quote': { errors: 'SERVICE_UNAVAILABLE' };");
   }, 30_000);
 
   it('names what an op can refuse, walked through the helpers beside it', async () => {
     const written = emitFacade(await scanProject(at('fixtures-refusals')), { outFile: at('fixtures-refusals/.fougere/facades.ts') });
 
     expect(written).toContain(
-      "'order.ship': { errors: ErrorCode.CONFLICT | ErrorCode.GONE | ErrorCode.PRECONDITION_FAILED"
-      + ' | ErrorCode.SERVICE_UNAVAILABLE };',
+      "'order.ship': { errors: 'CONFLICT' | 'GONE' | 'PRECONDITION_FAILED' | 'SERVICE_UNAVAILABLE' };",
     );
   }, 30_000);
 
@@ -69,14 +68,10 @@ describe('the facades file', () => {
    * with it — the code that throws is the same — but a client pointed at one must be offered its
    * own key, and `frond.config.ts` declares a surface just as a directory does.
    */
-  /**
-   * `ErrorCode` is a string ENUM, so `'CONFLICT'` is not assignable to it — a literal would
-   * read as the right thing and then refuse to narrow `FougereError<Code>`.
-   */
-  it('writes enum members, not the literals that look like them', async () => {
+  it('imports the facade name alone, a code being a literal', async () => {
     const written = emitFacade(await scanProject(at('fixtures-refusals')), { outFile: at('fixtures-refusals/.fougere/facades.ts') });
 
-    expect(written).toContain("import type { ErrorCode, FacadeName } from '@fougere/core/contract';");
+    expect(written).toContain("import type { FacadeName } from '@fougere/core/contract';");
   }, 30_000);
 
   /**
@@ -128,8 +123,8 @@ describe('the facades file', () => {
     const pricingApart = emitFacade(scan, { outFile: join(root, '.fougere/facade.ts'), remotes: { pricing: 'http://127.0.0.1:4610' } });
 
     expect(errorsOf(together, 'cart.checkout')).not.toContain('GATEWAY_TIMEOUT');
-    expect(errorsOf(pricingApart, 'cart.checkout')).toContain('ErrorCode.GATEWAY_TIMEOUT');
-    expect(errorsOf(pricingApart, 'price.total')).toContain('ErrorCode.BAD_GATEWAY');
+    expect(errorsOf(pricingApart, 'cart.checkout')).toContain("'GATEWAY_TIMEOUT'");
+    expect(errorsOf(pricingApart, 'price.total')).toContain("'BAD_GATEWAY'");
     expect(errorsOf(pricingApart, 'product.list')).not.toContain('GATEWAY_TIMEOUT');
   }, 30_000);
 });

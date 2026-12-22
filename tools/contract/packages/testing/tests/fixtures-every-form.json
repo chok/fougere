@@ -1278,7 +1278,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "library/default/Author.create": {
@@ -1892,7 +1892,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {
@@ -6611,7 +6611,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "desk/default/Ticket.about": {
@@ -13932,7 +13932,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {
@@ -14739,7 +14739,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "library/public/Book.create": {
@@ -15469,7 +15469,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {

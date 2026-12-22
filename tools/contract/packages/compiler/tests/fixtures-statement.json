@@ -622,7 +622,7 @@
               "name": "shelf"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "shelf/default/Book.create": {
@@ -1254,7 +1254,7 @@
               "name": "shelf"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": []
       }

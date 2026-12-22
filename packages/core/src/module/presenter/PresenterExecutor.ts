@@ -1,5 +1,4 @@
-import { ErrorCode } from '../../wire/ErrorCode.js';
-import { FougereError } from '../../wire/FougereError.js';
+import { FougereError } from '@fougere/error';
 import { AnsweredRows } from '../../dispatch/AnsweredRows.js';
 import type { OperationContract } from '../../wire/OperationContract.js';
 
@@ -49,11 +48,7 @@ export class PresenterExecutor {
 
       return answer;
     } catch (cause) {
-      throw new FougereError({
-        code: ErrorCode.INTERNAL_ERROR,
-        message: `Computed field '${name}' failed: ${(cause as Error)?.message ?? cause}`,
-        cause,
-      });
+      throw new FougereError(`Computed field '${name}' failed: ${(cause as Error)?.message ?? cause}`, { cause });
     }
   }
 }

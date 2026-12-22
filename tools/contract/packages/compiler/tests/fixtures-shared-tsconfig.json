@@ -244,7 +244,7 @@
               "name": "digest"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "operations": {
           "blog/default/Post.list": {
@@ -344,7 +344,7 @@
               "name": "digest"
             }
           ],
-          "x-fougere-card": "2.0"
+          "x-fougere-card": "2.1"
         },
         "routes": [
           {
