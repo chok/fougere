@@ -1,5 +1,15 @@
 # fougere-demo-cloudflare-web
 
+## 0.0.5
+
+### Patch Changes
+
+- @fougere/nuxt@0.32.2
+- @fougere/container@0.32.2
+- @fougere/core@0.32.2
+- @fougere/schema@0.32.2
+- @fougere/transport-http@0.32.2
+
 ## 0.0.4
 
 ### Patch Changes

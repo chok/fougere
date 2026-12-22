@@ -1,5 +1,21 @@
 # @fougere/cli
 
+## 0.32.2
+
+### Patch Changes
+
+- `fougere freeze v1` records the version. It stopped on `The "path" argument must be of type string`: every argument typed was dropped.
+  - @fougere/adapter-sql@0.32.2
+  - @fougere/app@0.32.2
+  - @fougere/compiler@0.32.2
+  - @fougere/container@0.32.2
+  - @fougere/core@0.32.2
+  - @fougere/defaults@0.32.2
+  - @fougere/registry@0.32.2
+  - @fougere/schema@0.32.2
+  - @fougere/testing@0.32.2
+  - @fougere/transport-http@0.32.2
+
 ## 0.32.1
 
 ### Patch Changes

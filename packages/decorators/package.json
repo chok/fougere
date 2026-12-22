@@ -1,6 +1,6 @@
 {
   "name": "@fougere/decorators",
-  "version": "0.32.1",
+  "version": "0.32.2",
   "description": "Configuration sugar (@config) — declarative, never hidden runtime.",
   "keywords": [
     "fougere",

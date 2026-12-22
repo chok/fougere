@@ -1,5 +1,14 @@
 # fougere
 
+## 0.32.2
+
+### Patch Changes
+
+- Updated dependencies
+  - @fougere/cli@0.32.2
+  - @fougere/core@0.32.2
+  - @fougere/schema@0.32.2
+
 ## 0.32.1
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @fougere/core
 
+## 0.32.2
+
+### Patch Changes
+
+- @fougere/container@0.32.2
+- @fougere/graph@0.32.2
+- @fougere/registry@0.32.2
+- @fougere/schema@0.32.2
+
 ## 0.32.1
 
 ### Patch Changes

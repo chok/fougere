@@ -1,5 +1,14 @@
 # @fougere/nuxt
 
+## 0.32.2
+
+### Patch Changes
+
+- @fougere/app@0.32.2
+- @fougere/compiler@0.32.2
+- @fougere/core@0.32.2
+- @fougere/defaults@0.32.2
+
 ## 0.32.1
 
 ### Patch Changes
