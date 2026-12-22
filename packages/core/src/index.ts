@@ -144,6 +144,7 @@ export { Transports, type TransportType } from './extension/Transports.js';
 export type { ClientOf, FougereClient, QueriedEntities } from './storage/FougereClient.js';
 export type { QueriedTable } from './storage/QueriedTable.js';
 export type { FougereSources } from './extension/FougereSources.js';
+export type { SourceRouting } from './extension/SourceRouting.js';
 export { storageOver } from './storage/Store.js';
 export type { Store } from './storage/Store.js';
 export type { Values } from './storage/Values.js';

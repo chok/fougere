@@ -45,7 +45,7 @@ export class TransactionFrame {
   }
 
   private transact<R>(source: string, work: Work<R>): Promise<R> {
-    return this.world.transacted!(source, (factory) => this.within(factory, this.world.rowsOf, work));
+    return this.world.sources.transacted!(source, (factory) => this.within(factory, this.world.rowsOf, work));
   }
 
   private async compensate<R>(work: Work<R>): Promise<R> {
@@ -74,13 +74,13 @@ export class TransactionFrame {
   }
 
   private sourceOf({ name }: FrameMember): string {
-    return this.world.sourceOf?.(name) ?? 'default';
+    return this.world.sources.sourceOf?.(name) ?? 'default';
   }
 
   private transactingSource(): string | undefined {
     const [source, ...others] = this.sources;
-    if (!this.world.transacted || source === undefined || others.length > 0) return undefined;
+    if (!this.world.sources.transacted || source === undefined || others.length > 0) return undefined;
 
-    return this.world.transacts?.(source) ?? true ? source : undefined;
+    return this.world.sources.transacts?.(source) ?? true ? source : undefined;
   }
 }

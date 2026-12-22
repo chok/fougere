@@ -121,9 +121,7 @@ export class FrondStorages {
       entityByName,
       frondOf,
       storageFactory: options.storageFactory,
-      sourceOf: options.sourceOf,
-      transacts: options.transacts,
-      transacted: options.transacted,
+      sources: options,
       rowsOf: (member, realization) => installed.get(member.frond)!.storages.rowsOf(member, realization, { inUnitOfWork: true }),
       log,
     };

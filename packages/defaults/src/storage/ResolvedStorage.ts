@@ -1,28 +1,18 @@
-import { type App, FougereValue, FOUGERE_VALUE, Logger, Sources, sourceViewOf, type Constraint, type Source, type SourceConfig, type SourceView, type ValueSources } from '@fougere/core';
+import { type App, FougereValue, FOUGERE_VALUE, Logger, Sources, sourceViewOf, type Source, type SourceConfig, type SourceRouting, type SourceView, type ValueSources } from '@fougere/core';
 import { lowerFirst } from '@fougere/core/contract';
 import { existsSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { createMemorySource } from '@fougere/adapter-memory';
 import type { SourceEntities } from './SourceEntities.js';
 
-export interface ResolvedStorage {
+export interface ResolvedStorage extends SourceRouting {
   storageFactory: ((entity: any, name: string) => any) | undefined;
-  /** The source an entity's rows live in. */
-  sourceOf?: (entityName: string) => string | undefined;
-  /** The rows of one source by its name, whichever entity they belong to. */
-  factoryIn?: (source: string) => Source['storageFactory'] | undefined;
   /** The engine a source runs on. */
   dbOf?: (source: string) => unknown;
   /** The SQL dialect that engine speaks. */
   dialectOf?: (source: string) => string | undefined;
   /** Every source that has an engine, the default one first. */
   sources?: () => string[];
-  /** Whether that source hands out a transaction — the dual of running one in it. */
-  transacts?: (source: string) => boolean;
-  /** Whether that source refuses a constraint at the rows — the dual of an entity declaring one. */
-  enforces?: (source: string, constraint: Constraint) => boolean;
-  /** Run `fn` inside one transaction of that source, with a storage factory bound to it. */
-  transacted?: <R>(source: string, fn: (storageFactory: (entity: any, name: string) => any) => Promise<R>) => Promise<R>;
   /** Brings the schema up to date, and answers what it could not. */
   migrate?: (app: App) => Promise<string | void>;
   /** What `migrate` would create, READ — the dual the boot checks and never writes past. */

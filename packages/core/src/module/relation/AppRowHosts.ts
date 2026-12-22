@@ -4,6 +4,7 @@ import type { SchemaView } from '@fougere/schema';
 import type { Fronds } from '../../descriptor/Fronds.js';
 import type { Constraint } from '../../extension/Constraint.js';
 import type { TargetLock } from '../../extension/TargetLock.js';
+import type { SourceRouting } from '../../extension/SourceRouting.js';
 import type { Storage } from '../../storage/Storage.js';
 import { JOURNAL, type Journal } from '../../wire/Journal.js';
 import type { Transport } from '../../wire/Transport.js';
@@ -16,11 +17,7 @@ import type { RowHosts } from './RowHosts.js';
 interface HostedRows {
   fronds: Fronds;
   container: Container;
-  options: {
-    remotes?: Record<string, string>;
-    sourceOf?: (entityName: string) => string | undefined;
-    enforces?: (source: string, constraint: Constraint) => boolean;
-  };
+  options: SourceRouting & { remotes?: Record<string, string> };
   /** The other processes, absent when every frond runs here. */
   remotes: { transportAt(url: string): Transport; router: { route(address: string): Promise<{ transport: Transport }> } } | undefined;
   entityByName: ReadonlyMap<string, SchemaView>;

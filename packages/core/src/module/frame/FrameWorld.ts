@@ -2,6 +2,7 @@ import type { SchemaView } from '@fougere/schema';
 import type { Logger } from '../../builtin/Logger.js';
 import type { Frond } from '../../descriptor/Frond.js';
 import type { Fronds } from '../../descriptor/Fronds.js';
+import type { SourceRouting } from '../../extension/SourceRouting.js';
 import type { Storage } from '../../storage/Storage.js';
 import type { StorageFactory } from '../../storage/StorageFactory.js';
 
@@ -21,10 +22,7 @@ export interface FrameWorld {
   entityByName: ReadonlyMap<string, SchemaView>;
   frondOf: ReadonlyMap<string, string>;
   storageFactory?: StorageFactory;
-  sourceOf?: (entityName: string) => string | undefined;
-  /** Whether that source hands a transaction out — asked before the frame is built, not at the call. */
-  transacts?: (source: string) => boolean;
-  transacted?: <R>(source: string, fn: (storageFactory: StorageFactory) => Promise<R>) => Promise<R>;
+  sources: SourceRouting;
   /** A member's rows as its own frond hands them out — its links, then the guards. */
   rowsOf: (member: FrameMember, realization: Storage) => Storage;
   log: Logger;
