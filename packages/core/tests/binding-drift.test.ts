@@ -8,7 +8,8 @@
  * nothing is wrong with either half on its own.
  */
 import { describe, it, expect } from 'vitest';
-import { bindingDrift, operationsWithoutMethod } from '../src/operation/bindingDrift.js';
+import { Fronds } from '../src/descriptor/Fronds.js';
+import { HandlerContracts } from '../src/operation/HandlerContracts.js';
 import type { FrondDescriptor } from '../src/descriptor/FrondDescriptor.js';
 import type { HandlerEntry } from '../src/descriptor/HandlerEntry.js';
 
@@ -32,6 +33,10 @@ const frondStating = (bound: string[]): FrondDescriptor => ({
     'post.publish': { binding: bound.map((name) => ({ name, source: { kind: 'param' as const, name }, optional: false })) },
   },
 } as unknown as FrondDescriptor);
+
+const contractsOf = (frond: FrondDescriptor, handler: HandlerEntry) => new HandlerContracts(Fronds.list([frond])[0]!, handler);
+const bindingDrift = (frond: FrondDescriptor, handler: HandlerEntry) => contractsOf(frond, handler).driftedBindings();
+const operationsWithoutMethod = (frond: FrondDescriptor, handler: HandlerEntry, names: string[]) => contractsOf(frond, handler).withoutMethod(names);
 
 describe('a stated binding, against the signature it is about', () => {
   it('says nothing while the two agree', () => {

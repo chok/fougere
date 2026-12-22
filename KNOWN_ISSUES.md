@@ -20,15 +20,15 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   the fact's owner and stops the announcement when it throws, which a card read late cannot
   promise.
 - **The declared topology and an op's `reach` count the listeners read from CODE, never those
-  read off a card** — `declaredTopologyOf` (`module/topology/declared.ts`) and `reachOf`. A served frond
+  read off a card** — `declaredTopologyOf` (`module/topology/declared.ts`) and `OperationResolution.reach`. A served frond
   reaching `mail` through its card draws no edge to it.
 - **A log line never crosses** — `remoteListenersOf` leaves `logLine` out, since delivering it
   is a call and a call writes lines. A destination in another process receives that process's
   lines only.
 
 - **An op's `reach` does not see a fact, where the declared topology now does.** `Fronds.servingFacade`
-  indexes a dep key to ONE frond and an announcement reaches every listener, so `reachOf`
-  (`EffectiveOperationModel.ts`) counts a façade crossing and not an announced one — and with it
+  indexes a dep key to ONE frond and an announcement reaches every listener, so `reach`
+  (`OperationResolution.ts`) counts a façade crossing and not an announced one — and with it
   `hops`, the sampling that always keeps an op with hops, and the k6 threshold `base + hops *
   perHop`. Measured 2026-09-14 on `demos/pipe-split`: `declaredTopologyOf` reports three edges out
   of `blog` and `fougere explain blog/default/Post.publish` answers `reach: { fronds: [], hops: 0 }`.
@@ -36,8 +36,8 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   several fronds moves a sampling rate and a load threshold at once.
 - **A card does not carry `reach`, so a chain stops at the first neighbour.** `CardOp`
   (`core/src/wire/card/CardOp.ts`) publishes everything an op states about itself — `input`,
-  `output`, `kind`, `cardinality`, `errors` — except where its own work goes. And `reachOf`
-  (`EffectiveOperationModel.ts`) reads `handler.deps` against the fronds THIS process places
+  `output`, `kind`, `cardinality`, `errors` — except where its own work goes. And `reach`
+  (`OperationResolution.ts`) reads `handler.deps` against the fronds THIS process places
   remotely, so `hops` is a WIDTH, how many remote fronds one handler calls, never a depth.
   Measured 2026-09-17. While a repository is one process nothing notices: what is local to a
   neighbour is already paid in its latency, and the caller measures that. The day a neighbour
@@ -219,7 +219,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   `facadeFor` resolves a surface key in the local container only. True of all three doors.
 - **`expose` is a third membership mechanism, and the membership rule is blind to it.** The
   scan sets `e.exposed`/`h.exposed`, never `surfaces`. Three readers, one inside core
-  (`EffectiveOperationModel.ts`, `exposedAdapters`). `packages/decorators` holds the method-level
+  (`OperationResolution.ts`, `exposure`). `packages/decorators` holds the method-level
   `@expose` and is simply not wired yet — that is a state, not a defect.
 - **The cross-source read is raw SQL while `ref()` already declares the join.** A path in
   `orderBy` is REFUSED at the door now rather than swallowed, so the join it would need is
@@ -429,7 +429,7 @@ One line each, kept because a past version of this file asserted the opposite.
   beyond loopback with no `verify`. Do not reintroduce a link secret.
 - An operation's input contract is read from PROVENANCE, and two candidates REFUSE rather than
   one being picked by parameter order.
-- A collector in another frond is not used and WARNS (`core/src/operation/verify.ts`), since `inviteUser(user: User)` reads
+- A collector in another frond is not used and WARNS (`core/src/operation/Splittability.ts`), since `inviteUser(user: User)` reads
   its user from the request on purpose; a declared binding silences it, and names only the parameters it changes.
 - `@fronds/<name>` resolves in the scan; `fougere check` reports the relative form as
   `cross-frond-import`.
@@ -437,4 +437,4 @@ One line each, kept because a past version of this file asserted the opposite.
 - The signature parser reads the CHECKER, so `type CurrentUser = User | undefined` binds like
   `user?: User`.
 - `OperationContract.output` has three readers including the façade; it gives the FIELDS and
-  does not close the view. `kind` is resolved by `core/src/operation/EffectiveOperationModel.ts`.
+  does not close the view. `kind` is resolved by `core/src/operation/OperationResolution.ts`.

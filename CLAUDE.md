@@ -1098,7 +1098,7 @@ a `readOnly` status included, where `update` takes only what a caller may change
 the five DIFFERENT — published only, a draft visible to its author — does not extend `Crud`: it asks
 for its repository and writes the ones it serves (`site/fronds/blog/handlers/PostHandler.ts`). An op
 answering a VIEW (`Page<PostCard>`, a derivation not anchored) closes its output — the façade projects
-onto it, a computed field included (`isView`, `EffectiveOperationModel.ts`); `Crud<PostPublic>` asks
+onto it, a computed field included (`OperationResolution.isView`); `Crud<PostPublic>` asks
 for `Repository<PostPublic>`, which is the rows of `Post` read through the view
 (`keyOf`, off `['Repository', PostPublic]`, and `viewIn`, off `extends: [Crud, PostPublic]`). A list a storage answered is marked in
 its type (`ListResult`, an optional brand) and the façade crosses it as a page, so `Answer` reads it as
@@ -1374,7 +1374,7 @@ handed anything. What it is NOT for is dropping a field: a fact is a PROJECTION
 (`Post.pick('id', 'title')` — five of them in the tree), so what should not travel is
 simply not declared. A link earns its place on what remains and must be TRANSFORMED — a
 hash `pick` cannot produce, a lookup needing a dependency the announcer should not hold. An op taking `Pipe<T>` ANSWERS the fact every subscriber then reads, so its
-output is DERIVED from the fact rather than projected (`EffectiveOperationModel.ts`) and it is
+output is DERIVED from the fact rather than projected (`OperationResolution.factTaken`) and it is
 handed the whole of it (`ArgumentResolver`, the `fact` branch). Several may finish one fact, and they run in
 the ORDER their fact's owner declared — `pipes: { postPublished: ['RedactHandler',
 'StampHandler'] }` in `frond.config.ts`, where the second reads what the first answered.
