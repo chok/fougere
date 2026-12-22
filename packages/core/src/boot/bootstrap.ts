@@ -11,7 +11,9 @@ import type { SchemaView } from '@fougere/schema';
 import { valuing } from '../module/value/valuing.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import type { Frond } from '../descriptor/Frond.js';
-import { installFrond, type Assembly } from './install.js';
+import type { Assembly } from './Assembly.js';
+import { InstalledFrond } from './InstalledFrond.js';
+import { RemoteFrond } from './RemoteFrond.js';
 import { releasing, unpaired } from '../module/relation/relations.js';
 import { rowHostsFor } from '../module/relation/rowHostsFor.js';
 import { warnAboutRelations } from '../module/relation/warnAboutRelations.js';
@@ -29,8 +31,6 @@ import LogLine, { CARRIES_LINE, LOG_LINE } from '../builtin/LogLine.js';
 import { emitKeyOf, listens, type Emit } from '../wire/Emit.js';
 import type { RemoteRouter } from './remote.js';
 import { Emissions } from '../module/fact/Emissions.js';
-import type { OperationContract } from '../wire/OperationContract.js';
-import type { OperationsMap } from '../wire/OperationsMap.js';
 import type { EffectiveOperationsMap } from '../operation/EffectiveOperationsMap.js';
 import { addressOf } from '../wire/Facade.js';
 import { AppLifecycle, checking, closeAll } from './AppLifecycle.js';
@@ -87,7 +87,7 @@ function refuseWhatDoesNotHold(refused: Diagnostic[]): void {
 
 async function installing(frond: Frond, assembly: Assembly): Promise<void> {
   try {
-    await installFrond(frond, assembly);
+    await (frond.isRemote() ? new RemoteFrond(frond, assembly) : new InstalledFrond(frond, assembly)).install();
   } catch (failure) {
     if (!assembly.refused.some((one) => one.severity === 'blocking')) throw failure;
   }
@@ -182,8 +182,8 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
     const keeping = await keepingOf(declaredState, storageFor, log);
     const assembly: Assembly = {
       container, routeRegistry, emissions, dispatcher, localDispatcher, effectiveByKey,
-      boundPorts, refused, relations, rowHosts: hosting, operationModel, fronds, entityByName, frondOf, contractsOf,
-      getMiddlewares, use, middlewaresOf: new Map(), doorMiddlewaresOf: new Map(), doorMiddlewaresAt, hostPortsOf: new Map(), log, options,
+      boundPorts, refused, relations, rowHosts: hosting, operationModel, fronds, entityByName, frondOf,
+      getMiddlewares, use, installed: new Map(), doorMiddlewaresAt, log, options,
       state: appLifecycle.state(),
       plugged,
     };
@@ -275,8 +275,4 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
     }
     throw cause;
   }
-}
-
-function contractsOf(operations: EffectiveOperationsMap): OperationsMap {
-  return new Map([...operations].map(([name, operation]) => [name, operation as OperationContract] as const));
 }

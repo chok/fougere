@@ -26,7 +26,7 @@ import AccountRepository from './fixtures-aggregate-trap/fronds/bank/services/Ac
 import LedgerHandler from './fixtures-aggregate-trap/fronds/bank/handlers/LedgerHandler.js';
 import { repositoryKeyOf } from '../src/prefab/Repository.js';
 import type { Extended } from '../src/prefab/Extended.js';
-import { ownersOf } from '../src/boot/ownership.js';
+import { AggregateOwners } from '../src/boot/AggregateOwners.js';
 import { storageKeyOf } from '../src/storage/Storage.js';
 import type { Storage } from '../src/storage/Storage.js';
 import type { StorageFactory } from '../src/storage/StorageFactory.js';
@@ -73,11 +73,14 @@ describe('the arity is the declaration', () => {
     // every app that already declares a repository keeps behaving exactly as before.
     class One extends Repository<Account> {}
     class Two extends Repository<Account, Ledger> {}
-    const owners = (ctor: typeof One | typeof Two, deps: string[]) =>
-      ownersOf([{ ctor, deps, filePath: 'Bank.ts' }] as never, 'bank', []);
+    const owners = (ctor: typeof One | typeof Two, deps: string[]) => {
+      const aggregates = new AggregateOwners({ name: 'bank', providers: [{ ctor, deps, filePath: 'Bank.ts' }], classes: [] } as never, []);
 
-    expect(owners(One, ['Storage<Account>'])).toEqual(new Map());
-    expect(owners(Two, ['Storage<Account>', 'Storage<Ledger>'])).toEqual(new Map([['account', 'Two'], ['ledger', 'Two']]));
+      return [aggregates.of('account'), aggregates.of('ledger')];
+    };
+
+    expect(owners(One, ['Storage<Account>'])).toEqual([undefined, undefined]);
+    expect(owners(Two, ['Storage<Account>', 'Storage<Ledger>'])).toEqual(['Two', 'Two']);
   });
 });
 

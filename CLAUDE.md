@@ -81,7 +81,7 @@ packages/
                                                 needs a filesystem and a TypeScript program
   core/                @fougere/core          the phases below, and what sits outside them
     src/descriptor/      what a frond is made of, whoever produced it: FrondDescriptor, the entries, Fronds
-    src/boot/            what createApp does with it: bootstrap, install, AppLifecycle, seed,
+    src/boot/            what createApp does with it: bootstrap, InstalledFrond (a frond mounted here, its steps in `install()`), AppLifecycle, seed,
                          remote, and what is BUILT from an app: its identity card, its runners
     src/dispatch/        what happens per call: Execution (one call, a method per step: validate, bind, invoke, complete, respond), HandlerFacade, Dispatcher, the route registry, the validators and projectors, argument resolution, InFlight
     src/wire/            what travels, and the values a call is made of: Call, Invocation, RouteAddress, Emit,
@@ -359,7 +359,7 @@ thirteen gestures of the entity's rows. From TWO on — `Repository<Account, Led
 cap TypeScript itself refuses past — it is an aggregate: no default repository for any member, no
 forwarded gesture, `storages` the way in, and `ownersOf` refuses two aggregates over one entity. A
 class asking for `Repository<Ledger>` of an owned entity — a `Crud<Ledger>` does — is refused at boot
-naming the owner (`aggregate-storage-reached`, `refuseStorageReached`).
+naming the owner (`aggregate-storage-reached`, `AggregateOwners.refuseStorageReached`).
 `Repository` takes its storages in its constructor (`...storages`), so a class with none of its own
 inherits one asking for `Storage<Post>`, which the scan reads off the checker
 (`compiler/src/scan/deps.ts`) and the container hands over like
@@ -370,7 +370,7 @@ class is built on, whoever wrote it — climbed through `PostHandler extends Pos
 extends Repository<T>` (`compiler/src/scan/heritage.ts`) — and names none: `[Crud, Post]`, `[Collect, User]`,
 `[Present, Post]`, `[Rest, PostHandler]` are one reading. `entitiesKeptBy` (`prefab/Repository.ts`) reads it.
 Written by hand, `frond()` needs it for a collector, a presenter, and a repository whose constructor asks for
-several storages, and refuses without it. `Storage<E>` is reached only by a class keeping E's rows (`core/src/boot/ownership.ts`),
+several storages, and refuses without it. `Storage<E>` is reached only by a class keeping E's rows (`core/src/boot/AggregateOwners.ts`),
 which a `Mirror<BookCard>` is too: a repository that fills itself (`prefab/Mirror.ts`). The type
 a constructor asks for is the key, as written: `RankedStorage<Card>` is not `Storage<Card>`, and refuses
 unless something answers it — a class `RankedStorage<T>` of `services/` does, built once per type asked for
@@ -450,7 +450,7 @@ writes, `activeCalls()` counted log deliveries, and a hard-coded list missed a t
 party's destination. A reentrancy flag cannot see it: the carry is asynchronous.
 
 **`Collect<User>` and `Present<Post>` are ports, read at their own position** — a collector or a
-presenter REALIZES the key it extends (`registerCollectors`, `registerPresenters`, handed to `portBindings`
+presenter REALIZES the key it extends (`InstalledFrond.registerCollectors`, `registerPresenters`, handed to `portBindings`
 as realizations), so a link stands in front of either the way it stands in front of `Payment`:
 `implements Partial<Collect<User>>` with `inner: Collect<User>` (a cache, an audit), or `implements
 Partial<Present<Post>>` with `inner` (fields of its own). Two realizations refuse like any port's
@@ -881,7 +881,7 @@ for that frond. Pinned by `tests/ports.test.ts`.
 today. `storageFactory` builds one per entity and no class declares it, so a class extending
 one can only stand IN FRONT of it: `hostPortChains` refuses a subclass that does not ask for the
 host port, since nothing else it could be. It is applied where the realization is BUILT
-(`install.ts`) rather than under a container key — nothing resolves `Storage`, and
+(`FrondStorages.rowsOf`) rather than under a container key — nothing resolves `Storage`, and
 `<Entity>Storage` is what a handler asks for.
 
 The scope is the FROND and the fronds under it, and no KEY widens it — the widening is the
@@ -891,7 +891,7 @@ gradient promises the USER CODE is identical. Nesting cannot do that, because a 
 inherits from is REFUSED a placement of its own (`frond-parent-remote`) and serves nothing itself —
 its handlers are its children's — so with no façade, nothing can call it and nothing can move it, so it
 stands in every process that holds one of its children. Its links are carried down
-(`Assembly.hostPortsOf`) and composed outside the child's own, the same shape the middlewares
+(`InstalledFrond.hostPorts`) and composed outside the child's own, the same shape the middlewares
 needed, since a host port has no container key either. A link that must reach fronds of no common
 parent is still a FROND that is everywhere, which `Extension.fronds` answers.
 
@@ -946,7 +946,7 @@ a `Format` declared ONCE: the editor reads it as a type (`Accepted<typeof …>`)
 `Sources.open` judges the entry by it, so `pathh` is refused in both. `db:` is gone — an entry lists
 its `rows:` and its `values:`, the writable entry listing no `rows:` is the default (a type states
 `readOnly`, so `env` never is), two refuse naming both, and with none an entity left out of every
-list refuses the boot (`source-missing`, `boot/install.ts`) — memory only when no source holds rows,
+list refuses the boot (`source-missing`, `boot/FrondStorages.ts`) — memory only when no source holds rows,
 with a warning (`defaults/src/storage/ResolvedStorage.ts`, `defaultOf`). A type per engine, written on every entry (`sqlite`, `pg`, `mysql`, `mssql`, `d1`, `file`, `memory`), so a server's `url` is
 required by the format itself. NOTHING is imported for the app: a config imports
 `@fougere/adapter-sql`, and with no import no entry is a word the editor admits nor a type the
@@ -992,7 +992,7 @@ and `transport/http/tests/transports.test.ts`.
 **A query is typed by the entities it names, and core knows no builder** — `this.client({ post: Post })`
 on `Repository`. `FougereClient<Rows>` (`core/src/storage/FougereClient.ts`) is the empty interface
 `adapter/sql` augments with Kysely's `selectFrom` alone, and `Storage.query?(tables)` the gesture an engine
-brings. `withQueries` (`core/src/boot/queries.ts`) finds each entity by class, refuses one of another frond,
+brings. `EntityQuery` (`core/src/boot/EntityQuery.ts`) finds each entity by class, refuses one of another frond,
 and refuses two sources. It is a way out, not the way to read. `NamedTables` (`adapter/sql/src/query/`) replaces each name
 in FROM and JOIN by a subselect of the entity's own columns: a CTE named after its own table is refused by
 SQLite. `into(Schema)` ends the query on a schema, and duckdb's `read` converts through the same

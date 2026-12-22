@@ -14,7 +14,7 @@ import { dynamicOperations, facadeOperations } from '../entry/facade.js';
 import { decoded } from '../dispatch/decoded.js';
 import type { RemoteListener } from '../module/fact/RemoteListener.js';
 import type { Fronds } from '../descriptor/Fronds.js';
-import type { Assembly } from './install.js';
+import type { Assembly } from './Assembly.js';
 import { Transports, transportsOf } from '../extension/Transports.js';
 import { identityFromEnv } from '../identity/CallIdentity.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';

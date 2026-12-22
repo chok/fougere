@@ -1,5 +1,5 @@
 import { lowerFirst, upperFirst } from '@fougere/schema';
-import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
+import type { Frond } from '../../descriptor/Frond.js';
 import type { Diagnostic } from '../../diagnostic.js';
 import { repositoryKeyOf } from '../../prefab/Repository.js';
 import { storageKeyOf } from '../../storage/Storage.js';
@@ -12,18 +12,17 @@ interface Declared {
 
 /** Refuses an entity asked for as rows when it is a value, or the other way. */
 export function refuseValuesAsRows(
-  frond: FrondDescriptor,
+  frond: Frond,
   valued: (entity: string) => boolean,
   entities: ReadonlySet<string>,
   refused: Diagnostic[],
 ): void {
-  const declared: Declared[] = [...frond.handlers, ...frond.providers, ...frond.presenters, ...frond.collectors];
   const provided = new Set(frond.providers.map((provider) => provider.ctor.name));
 
   for (const presenter of frond.presenters) if (valued(presenter.entityName)) refused.push(asRows(frond, presenter, presenter.entityName, presenter.ctor.name));
   for (const collector of frond.collectors) if (valued(collector.typeName)) refused.push(asRows(frond, collector, collector.typeName, collector.ctor.name));
 
-  for (const decl of declared) {
+  for (const decl of frond.classes) {
     for (const dep of decl.deps) {
       const entity = [...entities].find((name) => dep === repositoryKeyOf(name) || dep === storageKeyOf(name));
       if (entity && valued(entity)) refused.push(asRows(frond, decl, entity, dep));
@@ -44,7 +43,7 @@ export function refuseValuesAsRows(
   }
 }
 
-function asRows(frond: FrondDescriptor, decl: Declared, entity: string, asked: string): Diagnostic {
+function asRows(frond: Frond, decl: Declared, entity: string, asked: string): Diagnostic {
   const name = upperFirst(entity);
 
   return {

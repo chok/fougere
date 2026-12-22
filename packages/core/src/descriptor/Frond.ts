@@ -9,6 +9,7 @@ import type { FrondDescriptor } from './FrondDescriptor.js';
 import type { Fronds } from './Fronds.js';
 import type { HandlerEntry } from './HandlerEntry.js';
 import type { ProviderEntry } from './ProviderEntry.js';
+import type { Subject } from './Subject.js';
 
 export interface Frond extends FrondDescriptor {}
 
@@ -58,6 +59,11 @@ export class Frond {
 
   serves(address: string): boolean {
     return this.handlers.some((handler) => handler.address === address);
+  }
+
+  /** Every class it declares. */
+  get classes(): Subject[] {
+    return [...this.handlers, ...this.presenters, ...this.collectors, ...this.providers];
   }
 
   /** The one entity a class extending `Repository` keeps the rows of — `undefined` for an aggregate or any other class. */

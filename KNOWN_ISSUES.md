@@ -224,7 +224,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 - **The cross-source read is raw SQL while `ref()` already declares the join.** A path in
   `orderBy` is REFUSED at the door now rather than swallowed, so the join it would need is
   named as missing instead of answered unordered. The next step is the two-source demo.
-- **`client({ … })` skips the links in front of `Storage`** — `withQueries` (`core/src/boot/queries.ts`)
+- **`client({ … })` skips the links in front of `Storage`** — `EntityQuery` (`core/src/boot/EntityQuery.ts`)
   asks the realization itself, so a tenant filter written as a `Storage` link does not apply to a query.
   A `many()` field is typed as a column and has none. Stated 2026-12-07.
 - **`reads:` and `Reads` are wired by no host** — `CreateAppOptions.sourcesFactory` is given by tests only,
@@ -326,7 +326,7 @@ One line each, kept because a past version of this file asserted the opposite.
   a key (`frond-key-taken`, `port-key-taken`) existed to get ahead of. Such a rule still
   answers first: a frond failing to install once a check refused it is answered by the check,
   with the fronds after it still installed and judged (`installing`, `boot/bootstrap.ts`). Measured 2026-10-17 over 861
-  tests: the only replacements were the port chains (`install.ts`, `registerProviders`) and
+  tests: the only replacements were the port chains (`providers.ts`, `registerProviders`) and
   `installStubs`. Pinned by `container/tests/container.test.ts` and `core/tests/key-owner.test.ts`.
 - **A package that registers at load says so in its `package.json`** — Nitro reads every module as
   free of side effects unless its package states otherwise, so `import '@fougere/adapter-sql'` was

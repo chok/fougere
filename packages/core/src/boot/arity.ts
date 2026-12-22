@@ -1,22 +1,9 @@
 import type { Diagnostic } from '../diagnostic.js';
-import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
-
-interface Constructed {
-  ctor: { name: string; length: number };
-  deps: string[];
-  filePath: string;
-}
+import type { Frond } from '../descriptor/Frond.js';
 
 /** Refuses a constructor that takes more arguments than its `deps`. */
-export function refuseArityDrift(frond: FrondDescriptor, refused: Diagnostic[]): void {
-  const constructed: Constructed[] = [
-    ...frond.handlers,
-    ...frond.presenters,
-    ...frond.collectors,
-    ...frond.providers,
-  ];
-
-  for (const { ctor, deps, filePath } of constructed) {
+export function refuseArityDrift(frond: Frond, refused: Diagnostic[]): void {
+  for (const { ctor, deps, filePath } of frond.classes) {
     if (ctor.length <= deps.length) continue;
 
     refused.push({
