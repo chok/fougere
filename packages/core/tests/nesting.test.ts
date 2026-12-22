@@ -9,7 +9,8 @@ import nested from './fixtures-nesting/fronds.js';
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, declaredTopologyOf, verify } from '../src/index.js';
-import { nestingOf } from '../src/boot/nesting.js';
+import { FrondTree } from '../src/boot/FrondTree.js';
+import type { FrondEntries } from '../src/config/FrondEntries.js';
 import { Fronds } from '../src/descriptor/Fronds.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import type { FrondDescriptor } from '../src/descriptor/FrondDescriptor.js';
@@ -18,6 +19,12 @@ const family = { cart: { extends: 'shop' } };
 
 const hosted = async (only?: string[]): Promise<Fronds> =>
   Fronds.list(only ? nested.filter((frond) => only.includes(frond.name)) : nested);
+
+const nestingOf = (entries: FrondEntries | undefined, fronds: Fronds, remotes: Record<string, string> | undefined) => {
+  const { parents: under, refusals: refused } = new FrondTree(entries, fronds, { remotes });
+
+  return { under, refused };
+};
 
 const codesOf = (refused: { code: string }[]): string[] => refused.map((one) => one.code);
 

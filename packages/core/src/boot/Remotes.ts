@@ -1,0 +1,53 @@
+import type { Container } from '@fougere/container';
+import type { Fronds } from '../descriptor/Fronds.js';
+import { remoteRoutes } from '../dispatch/remoteRoutes.js';
+import { facadeOperations } from '../entry/facade.js';
+import { Transports, transportsOf } from '../extension/Transports.js';
+import { identityFromEnv } from '../identity/CallIdentity.js';
+import { addressOf, isFacadeKey } from '../wire/Facade.js';
+import type { StateShape } from '../wire/StateShape.js';
+import type { Transport } from '../wire/Transport.js';
+import type { AppDispatch } from './AppDispatch.js';
+import type { CreateAppOptions } from './CreateAppOptions.js';
+import { RemoteFacade } from './RemoteFacade.js';
+import { RemoteRouter } from './RemoteRouter.js';
+
+/** The other processes this app reaches: a transport to each, opened at boot, and which of them serves what. */
+export class Remotes {
+  readonly router: RemoteRouter;
+
+  private constructor(
+    private readonly fronds: Fronds,
+    urls: Readonly<Record<string, string>>,
+    readonly transportAt: (url: string) => Transport,
+  ) {
+    this.router = new RemoteRouter(urls, transportAt);
+  }
+
+  /** `undefined` when every frond runs here. */
+  static async open(fronds: Fronds, { remotes = {}, remoteTransport }: CreateAppOptions): Promise<Remotes | undefined> {
+    if (Object.keys(remotes).length === 0) return undefined;
+    if (remoteTransport) return new Remotes(fronds, remotes, transportsOf(remotes, (url) => remoteTransport(url)));
+
+    const identity = await identityFromEnv();
+    const open = (url: string, label: string) => Transports.open(url, identity, `processes:, the url of '${label}'`);
+
+    return new Remotes(fronds, remotes, transportsOf(remotes, open));
+  }
+
+  /** Answers, from the process that serves it, each facade and each call no frond here does. */
+  serve(container: Container, dispatch: AppDispatch, state: StateShape): void {
+    const facadeAt = (address: string) =>
+      new RemoteFacade(address, this.router, () => dispatch.middlewaresOf(address), state).operations();
+
+    container.setFallback((key) => (this.servesFacade(key) ? facadeOperations(dispatch.dispatcher, addressOf(key)) : undefined));
+    dispatch.routes.addResolver(remoteRoutes(facadeAt));
+  }
+
+  servesFacade(key: string): boolean {
+    if (!isFacadeKey(key)) return false;
+    const owner = this.fronds.owner(addressOf(key));
+
+    return owner === undefined || owner.isRemote();
+  }
+}

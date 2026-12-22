@@ -42,13 +42,13 @@ export class FrondFacades {
   }
 
   private registerFacade(handler: HandlerEntry, scope: Container): void {
-    const { container, emissions, effectiveByKey } = this.installed.assembly;
+    const { container, emissions, membership } = this.installed.assembly;
     const key = facadeKeyOf(handler.address, handler.surface);
     const facade = this.createFacade(key, handler, scope);
 
     emissions.note(facade.contracts, key);
     container.registerValue(contractsKeyOf(handler.address, handler.surface), facade.contracts);
-    effectiveByKey.set(key, facade.effectiveOperations);
+    membership.register(key, facade.effectiveOperations);
     this.registerRoutes(facade, handler);
     this.registerCalls(key, facade, handler);
   }
@@ -63,7 +63,7 @@ export class FrondFacades {
       operations: assembly.operationModel.forHandler(handler),
       entities: (name) => frond.entity(lowerFirst(name))?.entityClass ?? assembly.entityByName.get(lowerFirst(name)),
       presentation: this.presentations.get(handler.address),
-      middlewares: () => assembly.getMiddlewares(handler.address),
+      middlewares: () => assembly.dispatch.middlewaresOf(handler.address),
       state: assembly.state,
       enterOperation: (label, fn) => operation.within(label, fn),
       ownLogger,
@@ -71,21 +71,21 @@ export class FrondFacades {
   }
 
   private registerRoutes(facade: HandlerFacade, handler: HandlerEntry): void {
-    const { frond, assembly: { routeRegistry } } = this.installed;
+    const { frond, assembly: { dispatch } } = this.installed;
 
     for (const name of facade.contracts.keys()) {
       for (const surface of frond.surfacesOf(handler)) {
         const address = new RouteAddress({ address: handler.address, operation: name, ...(surface === undefined ? {} : { surface }) });
-        routeRegistry.register(new OperationRoute('local', address, (call) => facade.execute(name, call.invocation)));
+        dispatch.routes.register(new OperationRoute('local', address, (call) => facade.execute(name, call.invocation)));
       }
     }
   }
 
   /** The operations as code calls them, under the key a `Facade<PostHandler>` asks for. */
   private registerCalls(key: string, facade: HandlerFacade, { address, surface }: HandlerEntry): void {
-    const { container, routeRegistry, dispatcher, localDispatcher } = this.installed.assembly;
-    const names = routeRegistry.operationNames(address, surface);
-    const calls = facadeOperations(surface ? localDispatcher : dispatcher, address, names, surface, (name, answer) => {
+    const { container, dispatch } = this.installed.assembly;
+    const names = dispatch.routes.operationNames(address, surface);
+    const calls = facadeOperations(surface ? dispatch.localDispatcher : dispatch.dispatcher, address, names, surface, (name, answer) => {
       const contract = facade.effectiveOperations.get(name);
 
       return decoded(contract?.output, answer, contract?.cardinality);

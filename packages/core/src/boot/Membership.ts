@@ -1,9 +1,10 @@
 import type { Container } from '@fougere/container';
 import type { SchemaView } from '@fougere/schema';
 import type { Fronds } from '../descriptor/Fronds.js';
-import type { RemoteRouter } from './remote.js';
+import { storageKeyOf, type Storage } from '../storage/Storage.js';
+import type { AppDispatch } from './AppDispatch.js';
+import type { Remotes } from './Remotes.js';
 import type { Dispatcher } from '../dispatch/Dispatcher.js';
-import type { RouteRegistry } from '../dispatch/RouteRegistry.js';
 import type { EffectiveOperationsMap } from '../operation/EffectiveOperationsMap.js';
 import type { Logger } from '../builtin/Logger.js';
 import { addressOf, facadeKeyOf, isFacadeKey } from '../wire/Facade.js';
@@ -17,25 +18,12 @@ const notLoaded = (entity: string) =>
   `  - leave it out of processes: in fougere.config.ts, or\n` +
   `  - give it a process of its own there`;
 
-export function ownedBy<T>(fronds: Fronds, container: Container, entity: string, key: string): T | undefined {
-  const owner = fronds.owner(entity);
-  const scopeKey = `frond:${owner?.name}`;
-  if (!owner || !container.has(scopeKey)) return undefined;
-
-  const scope = container.resolve<Container>(scopeKey);
-
-  return scope.has(key) ? scope.resolve<T>(key) : undefined;
-}
-
 /** What an app answers about what it serves is built from — every answer is about a SERVED entity. */
 export interface Serving {
   container: Container;
   fronds: Fronds;
-  remoteRouter: RemoteRouter | undefined;
-  dispatcher: Dispatcher;
-  localDispatcher: Dispatcher;
-  routeRegistry: RouteRegistry;
-  effectiveByKey: Map<string, EffectiveOperationsMap>;
+  remotes: Remotes | undefined;
+  dispatch: AppDispatch;
   log: Logger;
 }
 
@@ -45,26 +33,33 @@ export class Membership {
 
   private readonly servedHere: Fronds;
 
+  private readonly operations = new Map<string, EffectiveOperationsMap>();
+
   constructor(private readonly serving: Serving) {
     this.servedHere = serving.fronds.servedHere();
+  }
+
+  /** Notes what a facade serves, under its key. */
+  register(key: string, operations: EffectiveOperationsMap): void {
+    this.operations.set(key, operations);
   }
 
   resolve<T>(name: string): T {
     try {
       return this.serving.container.resolve<T>(name);
     } catch (err) {
-      if (isFacadeKey(name) && !this.serving.remoteRouter) throw new Error(notLoaded(addressOf(name)), { cause: err });
+      if (isFacadeKey(name) && !this.serving.remotes) throw new Error(notLoaded(addressOf(name)), { cause: err });
       throw err;
     }
   }
 
   async schemaFor(entity: string): Promise<SchemaView> {
-    const { fronds, remoteRouter } = this.serving;
+    const { fronds, remotes } = this.serving;
     const found = fronds.entity(entity);
     if (found) return found.entityClass;
-    if (!remoteRouter) throw new Error(notLoaded(entity));
+    if (!remotes) throw new Error(notLoaded(entity));
 
-    const stored = await remoteRouter.schemaOf(entity);
+    const stored = await remotes.router.schemaOf(entity);
     if (!stored) {
       throw new Error(
         `${entity} is not stored by this process or any remote, so it has no schema here. Call its operations instead.`,
@@ -75,7 +70,7 @@ export class Membership {
   }
 
   facadeFor(address: string, surface?: string): Record<string, Function> | undefined {
-    const { dispatcher, localDispatcher, routeRegistry } = this.serving;
+    const { dispatcher, localDispatcher, routes } = this.serving.dispatch;
     if (!surface) return this.facadeAt(facadeKeyOf(address), true) && this.callsAt(address, undefined, dispatcher);
 
     const own = this.facadeAt(facadeKeyOf(address, surface), false) && this.callsAt(address, surface, localDispatcher);
@@ -90,31 +85,43 @@ export class Membership {
     if (this.answersOwn(address, surface)) return own;
 
     return this.facadeAt(facadeKeyOf(address), false)
-      ? callOperations(localDispatcher, address, routeRegistry.operationNames(address, surface), surface)
+      ? callOperations(localDispatcher, address, routes.operationNames(address, surface), surface)
       : undefined;
   }
 
   operationsFor(address: string, surface?: string): EffectiveOperationsMap | undefined {
-    const { effectiveByKey } = this.serving;
-    if (!surface) return effectiveByKey.get(facadeKeyOf(address));
+    if (!surface) return this.operations.get(facadeKeyOf(address));
 
-    const own = effectiveByKey.get(facadeKeyOf(address, surface));
+    const own = this.operations.get(facadeKeyOf(address, surface));
     const surfaces = this.servedHere.surfacesOf(address);
     if (surfaces.length === 0) return own;
 
     if (!surfaces.includes(surface)) return undefined;
 
-    return this.answersOwn(address, surface) ? own : effectiveByKey.get(facadeKeyOf(address));
+    return this.answersOwn(address, surface) ? own : this.operations.get(facadeKeyOf(address));
   }
 
   private answersOwn(address: string, surface: string): boolean {
     return this.servedHere.some((frond) => frond.handlers.some((handler) => handler.address === address && handler.surface === surface));
   }
 
-  presenterFor(entity: string): unknown | undefined {
-    const { fronds, container } = this.serving;
+  /** The storage an entity is backed by, through its owning frond's scope. */
+  storageFor(entity: string): Storage | undefined {
+    return this.ownedBy<Storage>(entity, storageKeyOf(entity));
+  }
 
-    return ownedBy(fronds, container, entity, presenterKeyOf(entity));
+  presenterFor(entity: string): unknown | undefined {
+    return this.ownedBy(entity, presenterKeyOf(entity));
+  }
+
+  private ownedBy<T>(entity: string, key: string): T | undefined {
+    const { fronds, container } = this.serving;
+    const scopeKey = `frond:${fronds.owner(entity)?.name}`;
+    if (!container.has(scopeKey)) return undefined;
+
+    const scope = container.resolve<Container>(scopeKey);
+
+    return scope.has(key) ? scope.resolve<T>(key) : undefined;
   }
 
   private facadeAt(key: string, topology: boolean): Record<string, Function> | undefined {
@@ -128,10 +135,10 @@ export class Membership {
   }
 
   private callsAt(address: string, surface: string | undefined, through: Dispatcher): Record<string, Function> {
-    const { routeRegistry, effectiveByKey } = this.serving;
-    const names = routeRegistry.operationNames(address, surface);
+    const { routes } = this.serving.dispatch;
+    const names = routes.operationNames(address, surface);
     if (names.length === 0) return callOperations(through, address, undefined, surface);
-    const effective = effectiveByKey.get(facadeKeyOf(address, surface));
+    const effective = this.operations.get(facadeKeyOf(address, surface));
 
     return callOperations(through, address, names, surface, (operation, answer) => {
       const contract = effective?.get(operation);
@@ -141,7 +148,7 @@ export class Membership {
   }
 
   private sayNoSurfaceAcross(entity: string, surface: string): void {
-    if (!this.serving.remoteRouter || this.saidAbsent.has(`${surface}:${entity}`)) return;
+    if (!this.serving.remotes || this.saidAbsent.has(`${surface}:${entity}`)) return;
     this.saidAbsent.add(`${surface}:${entity}`);
     this.serving.log.warn(
       `The surface '${surface}' of ${entity} is not served: its frond runs in another process. `

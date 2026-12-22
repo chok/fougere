@@ -13,7 +13,7 @@ export type { ServerConfig, ServerMiddleware } from './config/ServerConfig.js';
 export { statesModule, type FrondEntries, type FrondEntry } from './config/FrondEntries.js';
 export { keyedFrondEntries, loadedFronds, namedModules, type KeyedFrondEntry, type NamedModule } from './config/KeyedFrondEntry.js';
 export { Topology, type AppEntry, type ProcessEntry, type ProcessPlacement, type TopologyStatement } from './config/Topology.js';
-export { nested } from './boot/nesting.js';
+export { nested } from './boot/FrondTree.js';
 export type { AnswerFor } from './extension/AnswerFor.js';
 export type { FougereNames } from './FougereNames.js';
 export { WITHOUT_GLOBAL_INSTALL } from './command.js';

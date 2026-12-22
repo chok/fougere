@@ -8,14 +8,14 @@ export class RemoteFrond {
 
   install(): void {
     const { name, url, handlers } = this.frond;
-    const { operationModel, effectiveByKey, emissions, log, plugged } = this.assembly;
+    const { operationModel, membership, emissions, log, plugged } = this.assembly;
 
     log.child(name).info('declared remote — not hosted locally');
     plugged.push({ point: 'served at', by: 'name', frond: name, answers: [url ?? 'another process'] });
     for (const handler of handlers) {
       const key = facadeKeyOf(handler.address, handler.surface);
       const operations = operationModel.forHandler(handler);
-      effectiveByKey.set(key, operations);
+      membership.register(key, operations);
       emissions.note(operations, key);
     }
   }

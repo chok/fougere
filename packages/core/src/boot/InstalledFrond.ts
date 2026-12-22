@@ -171,7 +171,7 @@ export class InstalledFrond {
 
   /** What stands around the calls and the requests of this frond, its parent's first. */
   private registerMiddlewares(): void {
-    const { use, plugged, refused, doorMiddlewaresAt } = this.assembly;
+    const { dispatch, plugged, refused, doorMiddlewaresAt } = this.assembly;
     const addresses = new Set(this.frond.handlers.map((handler) => handler.address));
     const calls = CallStep.DISPATCHER.standing(this.frond, plugged)
       .map(({ key, at }) => ({ at, around: CallStep.DISPATCHER.middleware(this.scope, key) }));
@@ -181,8 +181,8 @@ export class InstalledFrond {
     this.middlewares = [...this.parent?.middlewares ?? [], ...calls.filter((call) => !call.at).map((call) => call.around)];
     this.doorMiddlewares = [...inheritedDoors, ...doors.filter((door) => !door.at)];
 
-    for (const middleware of this.middlewares) for (const address of addresses) use(middleware, address);
-    for (const { at, around } of calls) for (const address of at ?? []) use(around, address);
+    for (const middleware of this.middlewares) for (const address of addresses) dispatch.use(middleware, address);
+    for (const { at, around } of calls) for (const address of at ?? []) dispatch.use(around, address);
     for (const address of addresses) {
       doorMiddlewaresAt.set(address, [...inheritedDoors, ...doors.filter((door) => !door.at || door.at.has(address))]);
     }

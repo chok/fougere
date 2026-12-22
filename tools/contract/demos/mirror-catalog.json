@@ -3,6 +3,29 @@
     "extensionPoints": [
       {
         "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
           "isoDate"
         ],
         "by": "name",
@@ -17,10 +40,15 @@
       },
       {
         "answers": [
-          "isoDate"
+          "role"
         ],
         "by": "name",
-        "point": "boundary alias"
+        "point": "card form"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
       },
       {
         "answers": [
@@ -30,27 +58,6 @@
         ],
         "by": "name",
         "point": "generator"
-      },
-      {
-        "answers": [
-          "role",
-          "lifecycle",
-          "boundary"
-        ],
-        "by": "name",
-        "point": "axis"
-      },
-      {
-        "answers": [],
-        "by": "name",
-        "point": "format"
-      },
-      {
-        "answers": [
-          "role"
-        ],
-        "by": "name",
-        "point": "card form"
       },
       {
         "answers": [
@@ -76,18 +83,6 @@
         "point": "protocol"
       },
       {
-        "answers": [],
-        "by": "name",
-        "point": "state keeper"
-      },
-      {
-        "answers": [
-          "collector"
-        ],
-        "by": "name",
-        "point": "binding source"
-      },
-      {
         "answers": [
           "memory",
           "sqlite",
@@ -99,6 +94,20 @@
         ],
         "by": "name",
         "point": "source type"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
       },
       {
         "answers": [
@@ -126,15 +135,6 @@
         ],
         "by": "name",
         "point": "verb"
-      },
-      {
-        "answers": [
-          "http",
-          "https",
-          "binding"
-        ],
-        "by": "name",
-        "point": "transport"
       },
       {
         "answers": [

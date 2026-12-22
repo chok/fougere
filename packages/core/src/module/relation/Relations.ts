@@ -151,8 +151,7 @@ export class Relations implements Releasing {
 
   /** Whether a foreign key holds the pair, and every pair below it: an engine's cascade never passes through the guard. */
   private isKeyed(namer: string, target: string, seen = new Set<string>()): boolean {
-    const { sourceOf } = this.rowHosts;
-    const isHeld = hasForeignKey(namer, target, sourceOf, (source) => this.rowHosts.enforces(source, 'relation'));
+    const isHeld = hasForeignKey(namer, target, (entity) => this.rowHosts.sourceOf(entity), (source) => this.rowHosts.enforces(source, 'relation'));
     if (!isHeld || seen.has(namer)) return isHeld;
     seen.add(namer);
 

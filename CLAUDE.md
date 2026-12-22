@@ -81,7 +81,7 @@ packages/
                                                 needs a filesystem and a TypeScript program
   core/                @fougere/core          the phases below, and what sits outside them
     src/descriptor/      what a frond is made of, whoever produced it: FrondDescriptor, the entries, Fronds
-    src/boot/            what createApp does with it: bootstrap, InstalledFrond (a frond mounted here, its steps in `install()`), AppLifecycle, seed,
+    src/boot/            what createApp does with it: AppBoot (assemble, install, raise), InstalledFrond (a frond mounted here, its steps in `install()`), AppLifecycle, seed,
                          remote, and what is BUILT from an app: its identity card, its runners
     src/dispatch/        what happens per call: Execution (one call, a method per step: validate, bind, invoke, complete, respond), HandlerFacade, Dispatcher, the route registry, the validators and projectors, argument resolution, InFlight
     src/wire/            what travels, and the values a call is made of: Call, Invocation, RouteAddress, Emit,
@@ -374,7 +374,7 @@ several storages, and refuses without it. `Storage<E>` is reached only by a clas
 which a `Mirror<BookCard>` is too: a repository that fills itself (`prefab/Mirror.ts`). The type
 a constructor asks for is the key, as written: `RankedStorage<Card>` is not `Storage<Card>`, and refuses
 unless something answers it — a class `RankedStorage<T>` of `services/` does, built once per type asked for
-(`withGenericProviders`, `boot/genericProviders.ts`; pinned by `core/tests/generic-provider.test.ts`). What a
+(`GenericClasses`, `boot/`; pinned by `core/tests/generic-provider.test.ts`). What a
 constructor asks for is a `Dependency` (`wire/Dependency.ts`): the type by name, then its arguments, an entity
 as its CLASS and anything else by name — `['Repository', PostCard]`, `['Facade', 'PostHandler']`, `'Clock'` — so core
 knows `PostCard` is cut from `Post` at whatever depth it is asked. The type's name is a text because a bundler
@@ -412,7 +412,7 @@ reach neither. `@fougere/calls` brings `KeepHandler`, `@fougere/observability`
 `Extension.state`, `{ user: json(User) }`, gathered by `AppLifecycle.state()` into a `StateShape`
 (`core/src/wire/StateShape.ts`) once the fronds are read, so a frond's own `extensions/` declares
 too, and an extension replaced by name declares nothing. Both facades judge it — the local one
-(`dispatch/Execution.ts`) and the one that sends a call away (`boot/remote.ts`) — unless the
+(`dispatch/Execution.ts`) and the one that sends a call away (`boot/RemoteFacade.ts`) — unless the
 invocation is `fromAnotherProcess`, which only the transport receiver writes and a caller may not send
 (`transport/http/src/server.ts`, `SENT`). After the middlewares, what they WROTE is judged, since
 that is where it entered. A receiver declares nothing: the envelope proves which process wrote the
@@ -752,7 +752,7 @@ registry answers every entity, whichever frond the file sits in. An entity still
 (`format: 'slug'`), which is what a card carries. It used to register at module level and be
 imported for that effect, and Nitro dropped such a module from `demos/nuxt-blog`'s server build:
 `Unknown format: 'slug'`, a 500 at the first write, measured 2026-10-18. A term an entity names and
-nothing answers now refuses the BOOT (`term-missing`, `boot/terms.ts`, over `NamedTerm`). An op is a
+nothing answers now refuses the BOOT (`term-missing`, `FrondReader.missingTerms`, over `NamedTerm`). An op is a
 query when every verb its name uses is a read verb, and a command otherwise: there is no list of
 write verbs and no refusal, since a read taken for a command still answers (ASP.NET Web API's
 POST fallback, the same direction). The other,
@@ -768,7 +768,7 @@ sits outside it — `remotes/`, which only the far side can write again and whic
 Pinned by `tests/conventions.test.ts`.
 
 **`fronds:` says what an app is MADE OF, and `extends:` says one thing only** —
-`FrondEntries` (`core/src/config/FrondEntries.ts`), judged by `boot/nesting.ts`. It is the INHERITOR
+`FrondEntries` (`core/src/config/FrondEntries.ts`), judged by `FrondTree` (`boot/`). It is the INHERITOR
 that names what it inherits from, and by a scalar: a name then lives in one place, so moving a
 frond is one edit and removing it leaves nothing dangling, where a parent listing its own put
 every name twice. It is also the form `tsconfig`, Maven and Kubernetes all chose for
@@ -897,7 +897,7 @@ parent is still a FROND that is everywhere, which `Extension.fronds` answers.
 
 The other two candidates were MEASURED and refused, 2026-09-11, because each already has its
 mechanism: an outgoing remote call runs `runMiddlewares` before the transport
-(`boot/remote.ts`, `createRemoteFacade`) — what is missing there is not a host port but a scope,
+(`boot/RemoteFacade.ts`) — what is missing there is not a host port but a scope,
 since a frond's middleware covers the addresses its handlers SERVE and not the ones they
 CALL, which is a different subject with no name yet. And HTTP is never held by the boot at all:
 the engine is the host's, the app mounts on it with `answer`, and the engine's own middleware
@@ -972,7 +972,7 @@ nearest file (`loadNearestConfig`). Pinned by `core/tests/values.test.ts`,
 
 **`protocols:` serves, an import makes available** — `FougereProtocols` and the `Protocols`
 registry (`core/src/extension/Protocol.ts`), augmented by `adapter-rest` and `adapter-graphql` at import.
-`protocols: { graphql: {} }` with no import refuses the boot naming it (`boot/protocols.ts`); an
+`protocols: { graphql: {} }` with no import refuses the boot naming it (`boot/ServedProtocols.ts`); an
 import alone serves nothing, since a helper imported anywhere would otherwise open `/graphql`.
 An adapter registers where it is mounted (`mountedAt`) and what it answers to a `Request` (`answer`), so the host (`app/shared/src/answer.ts`, the Nuxt module, `fougere serve`) reads the registry and imports no protocol package: a config that names `rest` without importing it refuses the boot, and `ProtocolConfig` is `Record<string, never>` until an adapter augments it.
 It replaced `adapters: { rest: true }`, whose open index admitted `grapql: true` in silence and
@@ -981,9 +981,8 @@ whose word already meant the storage engines on an entity.
 **A process `url` names its transport by its scheme** — `Transports` (`core/src/extension/Transports.ts`), a
 registry answering `http`, `https` and `binding` once `@fougere/transport-http` is imported (`binding://CATALOG`
 is a Cloudflare service binding, read off `cloudflare:workers` at the first call, the way `d1` reads its
-database). The boot opens each address ONCE, before the router (`transportsOf`, `transportAtOf` in
-`boot/bootstrap.ts`), so a scheme nothing registered refuses the boot naming the url in `processes:`, and the
-router and the relation readings (`peers`, `rowHostsFor.ts`) read one table — the readings used to build a
+database). The boot opens each address ONCE, before the router (`Remotes.open`), so a scheme nothing registered refuses the boot naming the url in `processes:`, and the
+router and the relation readings (`AppRowHosts.peers`) read one table — the readings used to build a
 transport per read, and five places built their own from the address. `remoteTransport:` is the host's word
 and wins whole: no scheme and no key is read then. `@fougere/defaults` imports the package for its effect, so
 the conventional boot answers `http` with nothing in the config. Pinned by `core/tests/transports.test.ts`
@@ -1053,7 +1052,7 @@ is nothing to undo, only something to finish. Pinned by `core/tests/on-delete.te
 `defaults/tests/on-delete.test.ts`, the bench that runs one declaration at six placements.
 
 **Core serves six readings in EVERY process** — `discover`, `holds`, `dependents`, `refuses`, `forget`, `release`
-(`discover` in `boot/bootstrap.ts`, the rest in `module/relation/RelationReadings.ts`, asked by a `RemotePeer`). They read the STORAGE and never a facade: a facade answers what its
+(`discover` in `boot/AppBoot.ts`, the rest in `module/relation/RelationReadings.ts`, asked by a `RemotePeer`). They read the STORAGE and never a facade: a facade answers what its
 handler chose to show, so `PostHandler.list` hiding drafts would hide exactly the row the
 question exists to find. `holds` is the write's question asked across, `release` the delete's;
 `peers()` is built from `fronds:` itself and not from the router, because the router indexes by
@@ -1404,7 +1403,7 @@ when it crosses a boundary, not when it stays in one process. A ring is
 refused, a diamond is legal. Announcing returns once every subscriber has been HANDED the
 fact; `app.deliver` waits for them all and REJECTS with an `AggregateError`. A fact is
 validated strictly. A listener whose code this process never READ is found on its card:
-`CardOp.listens`, indexed by `RemoteRouter.listenersOf` (`boot/remote.ts`) and called through
+`CardOp.listens`, indexed by `RemoteRouter.listenersOf` and called through
 the same remote facade, so `fougere serve blog` reaches `mail` and an `Emit<T, A>` gets its
 answers back. It used to reach nobody in silence: the served process scanned `only:` its
 frond, and `topology: false` — an option now gone — dropped every address besides. Pinned by

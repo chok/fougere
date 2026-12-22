@@ -2,7 +2,7 @@
 
 Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 
-- **A remote's listeners are read once.** `listenersOf` (`boot/remote.ts`) indexes the cards at
+- **A remote's listeners are read once.** `RemoteRouter.listenersOf` indexes the cards at
   the first `discover`, like the routes, so a subscriber added to a running remote is not seen
   until the announcer restarts. Stated 2026-10-02, the day cards began to carry `listens`.
 - **A listener in an app is unreachable from a frond another process serves** — an app has no `url`.
@@ -146,7 +146,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   `EntityAdapters<TFields>` is `Partial<{}>`, which in TypeScript means "anything
   non-nullish". The RUNTIME half is closed since the adapter's format; what remains open is the type.
 - **An outgoing call's line names the frond it goes to, and the address rather than the class.**
-  `callLines` reads the `OperationContext` the remote facade builds (`boot/remote.ts`), which holds
+  `callLines` reads the `OperationContext` the remote facade builds (`boot/RemoteFacade.ts`), which holds
   the TARGET frond and no `handler`, so the caller writes `[app:catalog] (shop:CartHandler.checkout)
   product.list` where the receiver writes `[app:catalog] ProductHandler.list`. Measured 2026-09-29
   on `demos/observability`. Left as is: the line is true, only its form differs.
@@ -215,7 +215,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 - **A `list` the handler writes itself carries no `total` in the admin** — `@fougere/admin`. An array has
   nowhere to hold it; a repository's `list` answers a page with `total`. Pagination stays exact (one row
   more than the page, `pageInfo`), only a row count may be absent.
-- **A named surface serves nothing when the frond is remote** — `boot/bootstrap.ts`,
+- **A named surface serves nothing when the frond is remote** — `boot/Membership.ts`,
   `facadeFor` resolves a surface key in the local container only. True of all three doors.
 - **`expose` is a third membership mechanism, and the membership rule is blind to it.** The
   scan sets `e.exposed`/`h.exposed`, never `surfaces`. Three readers, one inside core
@@ -259,7 +259,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 - `graphql` dual ESM/CJS hazard in tests — use `schema.getTypeMap()`, not `printSchema()`
 - **A hop is drawn as CLIENT and SERVER only when the receiver says it crossed** —
   `observability/src/otlp/OtlpExporter.ts`, `kindOf`. The sender knows it (`OperationContext.toAnotherProcess`,
-  set by `boot/remote.ts`), the receiver only through `invocation.fromAnotherProcess`, which
+  set by `boot/RemoteFacade.ts`), the receiver only through `invocation.fromAnotherProcess`, which
   `transport/http/src/server.ts` writes. A receiver written by hand — the bare socket of
   `observability/tests/trace.test.ts` — writes nothing, so its span stays `INTERNAL`. Measured
   2026-09-23.
@@ -309,12 +309,12 @@ One line each, kept because a past version of this file asserted the opposite.
 
 - **A dependency nothing answers refuses the BOOT, not the first call** — the boot reads what each
   class DECLARES against `has()` in the scope of its frond, after the ascent since `up` registers
-  too (`boot/unregistered.ts`, `dependency-unregistered`). A host port is answered by its link and a
+  too (`ScopeChecks.unanswered`, `dependency-unregistered`). A host port is answered by its link and a
   facade another process serves by its stand-in, so neither refuses. The rule is the boot's: the
   container answers `has()` and knows no policy about what a class may ask for. Pinned by `core/tests/unregistered.test.ts`. A neighbour's `AuthorRepository` used to
   answer `'AuthorRepository' is not registered` at the first call; the check found a host port link
   registered under its own name, which nothing could ever resolve, and it no longer is.
-- **Classes that ask for each other refuse the BOOT too** — `boot/dependencyCycles.ts`,
+- **Classes that ask for each other refuse the BOOT too** — `ScopeChecks.cycles`,
   `dependency-cycle`, over `Container.dependencies()`: what the container was HANDED, since a port's
   chain gives a wrapper the next link where its constructor names the port, and per scope, since a
   dependency is resolved where it is held. It used to be the container's `dependency cycle: a → b`
@@ -325,7 +325,7 @@ One line each, kept because a past version of this file asserted the opposite.
   is still a registration. Both used to be a silent `registry.set`, which every boot rule guarding
   a key (`frond-key-taken`, `port-key-taken`) existed to get ahead of. Such a rule still
   answers first: a frond failing to install once a check refused it is answered by the check,
-  with the fronds after it still installed and judged (`installing`, `boot/bootstrap.ts`). Measured 2026-10-17 over 861
+  with the fronds after it still installed and judged (`AppBoot.installFrond`). Measured 2026-10-17 over 861
   tests: the only replacements were the port chains (`FrondPorts.bind`) and
   `installStubs`. Pinned by `container/tests/container.test.ts` and `core/tests/key-owner.test.ts`.
 - **A package that registers at load says so in its `package.json`** — Nitro reads every module as
@@ -369,7 +369,7 @@ One line each, kept because a past version of this file asserted the opposite.
   back — the price a field legally named `a.b` sets. Pinned by `schema/tests/nested-path.test.ts`.
 
 - **A descriptor is converted at the door, and a schema circulates** — `Card.fromDescriptor(…)
-  .toSchema()`, which `boot/remote.ts` already did. `SchemaOrCard` had the adapters say they
+  .toSchema()`, which `RemoteRouter` already did. `SchemaOrCard` had the adapters say they
   took either form, and `toTable` rebuilt the schema twice for the one nobody passed them.
   The four adapters read `SchemaView`, and `schemaOf`/`fieldsOf` are gone with the union.
 
@@ -381,7 +381,7 @@ One line each, kept because a past version of this file asserted the opposite.
   a page before its first row lands, refuses a key the entity does not declare, and hands the
   storage the value it PARSED — the rule the client door already held. What it does NOT ask is
   what a handler is ALLOWED to write: a `readOnly` field is the server's to fill.
-- **A boot that refuses releases what it took, from its FIRST line** — `bootstrap.ts`. The
+- **A boot that refuses releases what it took, from its FIRST line** — `AppBoot.abandon`. The
   caller hands `onDispose` over before the ascent and never receives the app that would carry
   it back, and the sources and storages are opened long before an extension is asked to rise.
   `release` reads `built`, so before the app exists it runs the two levels that do. Pinned by
@@ -424,7 +424,7 @@ One line each, kept because a past version of this file asserted the opposite.
   (`schema/src/axis/boundary/Boundaries.ts`), pinned by `tests/boundary.test.ts`.
 - The façade hands on the value it PARSED (`dispatch/Execution.ts`, `validate`).
 - The `boundary` axis has ONE door, `Boundary.of` — alias and codecs resolved eagerly.
-- Two remotes serving one entity is REFUSED, naming both (`boot/remote.ts`, `remoteOfFacade`).
+- Two remotes serving one entity is REFUSED, naming both (`RemoteRouter.claim`).
 - A split receiver ESTABLISHES its caller (`core/src/identity/CallIdentity.ts`): `serve()` refuses to start
   beyond loopback with no `verify`. Do not reintroduce a link secret.
 - An operation's input contract is read from PROVENANCE, and two candidates REFUSE rather than
