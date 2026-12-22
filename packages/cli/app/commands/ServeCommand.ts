@@ -1,4 +1,4 @@
-import { createLocalRunner, envLevel, identityFromEnv, Protocols, setLogLevel, Topology, type ProcessPlacement, type App, type Transport } from '@fougere/core';
+import { createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type ProcessPlacement, type App, type Transport } from '@fougere/core';
 import { answer as webAnswer } from '@fougere/app/answer';
 import { ALIASES, BUILD_DIRECTORY, loadConfig, registerFrondAliases, appOptionsFileIn } from '@fougere/core/node';
 import { readFileSync, watch } from 'node:fs';
@@ -54,7 +54,7 @@ export default class ServeCommand {
     const hosting = await this.hosting(root, running);
     if (!hosting) return;
 
-    setLogLevel(envLevel() ?? 'info');
+    setLogLevel(LogThreshold.stated() ?? 'info');
     let hosted = await hosting.boot();
     let current: Transport = createLocalRunner(hosted);
 

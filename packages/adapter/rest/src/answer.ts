@@ -1,4 +1,4 @@
-import { jsonBodyOf, type App } from '@fougere/core';
+import { BodyReader, maxBodyBytes, type App } from '@fougere/core';
 import { responseOf } from '@fougere/http';
 import { describedAt } from './openapi/described.js';
 import { restDoor } from './door.js';
@@ -31,7 +31,7 @@ export async function answer(app: App, request: Request, state: () => Promise<Re
     headers: request.headers,
     params,
     query: Object.fromEntries([...url.searchParams.keys()].map((key) => [key, one(url.searchParams.getAll(key))])),
-    body: () => jsonBodyOf(request),
+    body: () => new BodyReader(maxBodyBytes()).jsonOf(request),
     state: await state(),
   }));
 }

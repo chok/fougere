@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { upperFirst, type SchemaDescriptor } from '@fougere/schema';
 import { EntityTypes } from '../../../src/typescript/EntityTypes.js';
 import { FacadeTypes } from '../../../src/typescript/FacadeTypes.js';
-import { assertIdentityCard, type IdentityCard, resolveConventions } from '@fougere/core';
+import { IdentityCardReader, type IdentityCard, resolveConventions } from '@fougere/core';
 import { REMOTES, loadConfig, codesOf, facadeModule, type Served } from '@fougere/core/node';
 
 function assertSafeName(kind: string, name: string): void {
@@ -51,7 +51,7 @@ function assertEntry(kind: string, frondName: string, entry: { name: string; sch
 }
 
 function identityCardOf(value: unknown): IdentityCard {
-  const card = assertIdentityCard(value, 'Remote rpc.discover');
+  const card = IdentityCardReader.read(value, 'Remote rpc.discover');
   for (const frond of card.fronds) {
     assertSafeName('frond', frond.name);
     if (frond.facts !== undefined && !Array.isArray(frond.facts)) {

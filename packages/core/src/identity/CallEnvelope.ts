@@ -5,6 +5,7 @@ import type { Signer } from '../crypto/Signer.js';
 import type { Verifier } from '../crypto/Verifier.js';
 import type { SignedCall } from '../wire/SignedCall.js';
 import { SignedToken } from './SignedToken.js';
+import type { FrondIdentity } from './FrondIdentity.js';
 import type { VerifiedCall } from './VerifiedCall.js';
 
 /** A call signed by the process that sends it, with the grant that says who that process is. */
@@ -12,6 +13,16 @@ export class CallEnvelope {
   private static readonly TTL_MS = 60_000;
 
   constructor(private readonly call: SignedCall) {}
+
+  /** Signs one call, whole. */
+  static async sign(identity: FrondIdentity, call: SignedCall): Promise<string> {
+    return new CallEnvelope(call).seal(await crypto.signerOf(identity.privateKey), identity.grant);
+  }
+
+  /** Establishes the caller, or throws. */
+  static async verify(token: string, rootPublicKey: string, presented: SignedCall): Promise<VerifiedCall> {
+    return new CallEnvelope(presented).open(token, await crypto.verifierOf(rootPublicKey));
+  }
 
   async seal(signer: Signer, grant: string): Promise<string> {
     const now = Date.now();

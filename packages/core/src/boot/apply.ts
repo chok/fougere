@@ -1,5 +1,6 @@
 import type { FougereConfig } from '../config/FougereConfig.js';
-import { envLevel, logLevel, setLogLevel } from '../builtin/Logger.js';
+import { logLevel, setLogLevel } from '../builtin/Logger.js';
+import { LogThreshold } from '../builtin/LogThreshold.js';
 import { maxBodyBytes, setMaxBodyBytes } from '../wire/BodyLimit.js';
 import { dequal } from 'dequal';
 
@@ -21,7 +22,7 @@ export function applyConfig(next: FougereConfig, inForce?: FougereConfig): Confi
   const applied: string[] = [];
   const pending: string[] = [];
 
-  const wanted = envLevel() ?? next.logLevel ?? logLevel();
+  const wanted = LogThreshold.stated() ?? next.logLevel ?? logLevel();
   const before = logLevel();
   if (wanted !== before) {
     setLogLevel(wanted);

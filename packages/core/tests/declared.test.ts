@@ -8,7 +8,7 @@
 import crossFrond from './fixtures-cross-frond/fronds.js';
 import announced from './fixtures-announced/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { declaredTopologyOf, resolveEffectiveOperations } from '../src/index.js';
+import { declaredTopologyOf, EffectiveOperationModel } from '../src/index.js';
 
 const between = (edges: readonly { from: string; to: string }[]): string[] =>
   edges.map((edge) => `${edge.from} → ${edge.to}`).sort();
@@ -70,7 +70,7 @@ describe('the edges', () => {
   /**
    * A dependency on this frond's own facade is not a crossing, and neither is a type key: the
    * two namespaces are separated by CASE — camelCase for a façade, PascalCase for a type —
-   * which is the rule `verify()` already states.
+   * which is the rule `Splittability` already states.
    */
   it('ignores a dependency that names something of this frond', async () => {
     const fronds = crossFrond;
@@ -138,14 +138,14 @@ describe('what an op reaches', () => {
    */
   it('counts a hop when the frond it reaches answers from another process', async () => {
     const fronds = crossFrond;
-    const { operations } = resolveEffectiveOperations(fronds, { remotes: { stock: 'http://127.0.0.1:4100' } });
+    const { operations } = EffectiveOperationModel.of(fronds, { remotes: { stock: 'http://127.0.0.1:4100' } });
     const servable = operations.find((op) => op.name === 'servable')!;
 
     expect(servable.reach).toEqual({ fronds: [{ frond: 'stock', placement: 'remote' }], hops: 1 });
   });
 
   it('counts none when everything it reaches runs here', async () => {
-    const { operations } = resolveEffectiveOperations(crossFrond, {});
+    const { operations } = EffectiveOperationModel.of(crossFrond, {});
     const servable = operations.find((op) => op.name === 'servable')!;
 
     expect(servable.reach).toEqual({ fronds: [{ frond: 'stock', placement: 'local' }], hops: 0 });
@@ -153,7 +153,7 @@ describe('what an op reaches', () => {
 
   /** Answering from elsewhere is not reaching elsewhere — `placement` already says the first. */
   it('says nothing of the op that is itself remote but reaches nobody', async () => {
-    const { operations } = resolveEffectiveOperations(crossFrond, { remotes: { stock: 'http://127.0.0.1:4100' } });
+    const { operations } = EffectiveOperationModel.of(crossFrond, { remotes: { stock: 'http://127.0.0.1:4100' } });
     const onHand = operations.find((op) => op.name === 'onHand')!;
 
     expect(onHand.placement).toBe('remote');

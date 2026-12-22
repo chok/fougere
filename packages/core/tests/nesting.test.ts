@@ -8,7 +8,7 @@
 import nested from './fixtures-nesting/fronds.js';
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner, declaredTopologyOf, verify } from '../src/index.js';
+import { createApp, createLocalRunner, declaredTopologyOf, Splittability } from '../src/index.js';
 import { FrondTree } from '../src/boot/FrondTree.js';
 import type { FrondEntries } from '../src/config/FrondEntries.js';
 import { Fronds } from '../src/descriptor/Fronds.js';
@@ -50,12 +50,12 @@ describe('a child resolves what its parent declared', () => {
   });
 });
 
-describe('verify', () => {
+describe('Splittability', () => {
   it('exempts an ancestor and keeps refusing a stranger', async () => {
     const fronds = [...await hosted()].map((frond): FrondDescriptor =>
       (frond.name === 'cart' ? { ...frond, extends: 'shop' } : frond));
 
-    const violations = verify({ fronds });
+    const violations = Splittability.of({ fronds }).violations();
 
     expect(violations.map((one) => one.frond)).toEqual(['blog']);
     expect(violations[0]?.dependsOn).toEqual({ key: 'Money', frond: 'shop', kind: 'provider' });

@@ -1,9 +1,9 @@
-import { createLocalRunner, identityCardOf, RPC_ADDRESS, type App, type Transport } from '@fougere/core';
+import { createLocalRunner, AppCard, RPC_ADDRESS, type App, type Transport } from '@fougere/core';
 
 /** What HTTP is, minus the socket: the far app, and a count of what actually reached it. */
 export function memory(far: App) {
   const runner = createLocalRunner(far);
-  const card = identityCardOf(far);
+  const card = AppCard.write(far);
   const reached: string[] = [];
 
   const transport: Transport = async (call, invocation) => {

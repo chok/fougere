@@ -8,9 +8,8 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import {
-  signEnvelope,
-  verifyEnvelope,
-  type Transport,
+  CallEnvelope,
+    type Transport,
   type FrondIdentity,
   Invocation,
 } from '@fougere/core';
@@ -40,7 +39,7 @@ let base: string;
 beforeAll(async () => {
   receiver = await serve(runner, {
     // The receiver holds the root public key and nothing else — no list of callers.
-    verify: (identity, presented) => verifyEnvelope(identity, root.publicKey, presented),
+    verify: (identity, presented) => CallEnvelope.verify(identity, root.publicKey, presented),
     requireIdentity: true,
   });
   base = `http://127.0.0.1:${receiver.port}`;
@@ -77,7 +76,7 @@ describe('a receiver that establishes its caller', () => {
   });
 
   it('lets a signed call through, and the state arrives as signed', async () => {
-    const transport = createHttpTransport(base, { sign: (call) => signEnvelope(app, call) });
+    const transport = createHttpTransport(base, { sign: (call) => CallEnvelope.sign(app, call) });
     const state = await transport(
       { address: 'post', op: 'list' },
       { ...Invocation.empty, state: { user: { id: 'alice', role: 'reader' } } },
@@ -89,7 +88,7 @@ describe('a receiver that establishes its caller', () => {
   it('carries an anonymous call — nobody is signed in and it still passes', async () => {
     // The correction that matters: a visitor listing posts has no user, and the call
     // must go through anyway. It is the PEER that is always present, not the user.
-    const transport = createHttpTransport(base, { sign: (call) => signEnvelope(app, call) });
+    const transport = createHttpTransport(base, { sign: (call) => CallEnvelope.sign(app, call) });
 
     expect(await transport({ address: 'post', op: 'list' }, Invocation.empty)).toEqual({ state: {}, caller: 'app' });
   });
@@ -97,7 +96,7 @@ describe('a receiver that establishes its caller', () => {
   it('refuses a frond signed by another root — a parallel system, valid throughout', async () => {
     const outsider = generateKeyPair();
     const impostor = issue(outsider.privateKey, 'app');
-    const transport = createHttpTransport(base, { sign: (call) => signEnvelope(impostor, call) });
+    const transport = createHttpTransport(base, { sign: (call) => CallEnvelope.sign(impostor, call) });
 
     await expect(transport({ address: 'post', op: 'list' }, Invocation.empty)).rejects.toThrow(/grant signature/);
   });
@@ -109,7 +108,7 @@ describe('a receiver that establishes its caller', () => {
       params: {},
       query: {},
       state: { user: { role: 'admin' } },
-      identity: await signEnvelope(app, { address: 'post', op: 'list', state: { user: { role: 'reader' } } }),
+      identity: await CallEnvelope.sign(app, { address: 'post', op: 'list', state: { user: { role: 'reader' } } }),
     });
 
     expect(answer.result).toEqual({ state: { user: { role: 'reader' } }, caller: 'app' });
@@ -118,7 +117,7 @@ describe('a receiver that establishes its caller', () => {
   it('names the LAST hop, never the first', async () => {
     // `shop → catalog → billing`: what billing must read is catalog. A sender that
     // spread its own invocation would forward the name it was handed.
-    const transport = createHttpTransport(base, { sign: (call) => signEnvelope(app, call) });
+    const transport = createHttpTransport(base, { sign: (call) => CallEnvelope.sign(app, call) });
     const relayed = await transport(
       { address: 'post', op: 'list' },
       { ...Invocation.empty, caller: 'shop' },
@@ -188,7 +187,7 @@ describe('loopback or signed — there is no third way', () => {
     const open = await serve(runner, {
       hosts,
       host: '0.0.0.0',
-      verify: (identity, presented) => verifyEnvelope(identity, root.publicKey, presented),
+      verify: (identity, presented) => CallEnvelope.verify(identity, root.publicKey, presented),
     });
     expect(open.port).toBeGreaterThan(0);
     await open.close();
@@ -213,7 +212,7 @@ describe('an envelope proves WHAT, not only WHO', () => {
   it('refuses a captured envelope replayed against another operation', async () => {
     // Signed for `post.list`, posted as `post.delete`: same signature, same grant, same
     // 60-second window. Binding the call is what closes it.
-    const captured = await signEnvelope(app, { address: 'post', op: 'list' });
+    const captured = await CallEnvelope.sign(app, { address: 'post', op: 'list' });
     const res = await fetch(`${base}/_fougere/call`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -231,7 +230,7 @@ describe('an envelope proves WHAT, not only WHO', () => {
   });
 
   it('refuses one replayed with a swapped body', async () => {
-    const captured = await signEnvelope(app, { address: 'post', op: 'list', input: { title: 'hello' } });
+    const captured = await CallEnvelope.sign(app, { address: 'post', op: 'list', input: { title: 'hello' } });
     const res = await fetch(`${base}/_fougere/call`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

@@ -76,7 +76,7 @@ export class RemoteRouter implements RemoteListeners {
     for (const one of reached) {
       if (!one) continue;
       this.pending.delete(one.remote.label);
-      this.register(one.remote, one.transport, new IdentityCardReader(one.answer, `Remote '${one.remote.label}' (${one.remote.url})`).read());
+      this.register(one.remote, one.transport, IdentityCardReader.read(one.answer, `Remote '${one.remote.label}' (${one.remote.url})`));
     }
   }
 

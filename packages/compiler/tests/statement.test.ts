@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createJiti } from 'jiti';
-import { resolveEffectiveOperations, type FrondDescriptor } from '@fougere/core';
+import { EffectiveOperationModel, type FrondDescriptor } from '@fougere/core';
 import { scanProject, emitAppOptions } from '../src/index.js';
 import { frondAliases } from '@fougere/core/node';
 
@@ -55,7 +55,7 @@ describe('a statement written from the scan', () => {
   it('keeps the contracts frond.config.ts states, a view included', async () => {
     const { scanned, written } = await stated('fixtures-config-contract');
     const opsOf = (frond: FrondDescriptor) =>
-      resolveEffectiveOperations([frond]).forHandler(frond.handlers.find((one) => one.address === 'note')!);
+      EffectiveOperationModel.of([frond]).forHandler(frond.handlers.find((one) => one.address === 'note')!);
 
     expect(Object.keys(opsOf(written).get('retitle')!.input!.getFields())).toEqual(Object.keys(opsOf(scanned).get('retitle')!.input!.getFields()));
     expect(opsOf(written).get('archive')?.kind).toBe('command');

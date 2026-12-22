@@ -9,7 +9,7 @@ import { testApp } from '@fougere/testing';
 import { bootApp } from '@fougere/defaults';
 import { answer } from '@fougere/app/answer';
 import { loadConfig } from '@fougere/core/node';
-import { Topology, identityCardOf, type App } from '@fougere/core';
+import { Topology, AppCard, type App } from '@fougere/core';
 
 const STEPS = join(import.meta.dirname, '..', 'steps');
 const names = readdirSync(STEPS).filter((name) => !name.startsWith('.')).sort();
@@ -181,7 +181,7 @@ describe('what the steps say beside "try it"', () => {
   it('step 7 serves what its page calls', async () => {
     const page = readFileSync(join(STEPS, '7-an-app', 'apps/nuxt/app/pages/posts.vue'), 'utf8');
     const app = await testApp({ root: join(STEPS, '7-an-app') });
-    const operations = identityCardOf(app).fronds.flatMap((frond) => frond.facades)
+    const operations = AppCard.write(app).fronds.flatMap((frond) => frond.facades)
       .filter((facade) => facade.name === 'post').flatMap((facade) => facade.ops.map((op) => op.name));
 
     for (const name of page.matchAll(/\(post, '(\w+)'\)/g)) expect(operations).toContain(name[1]);

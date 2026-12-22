@@ -1,7 +1,7 @@
 /** One rule, two readers: the routes the boot registers and the model's `exposure`. */
 import { describe, expect, it } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { resolveEffectiveOperations, type FrondDescriptor, type HandlerEntry } from '../src/index.js';
+import { EffectiveOperationModel, type FrondDescriptor, type HandlerEntry } from '../src/index.js';
 import { Fronds } from '../src/descriptor/Fronds.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
@@ -95,14 +95,14 @@ describe('the surfaces a handler answers on', () => {
 
     expect(surfacesOf(frond, handler)).toEqual([undefined, 'default']);
 
-    const model = resolveEffectiveOperations([frond]);
+    const model = EffectiveOperationModel.of([frond]);
     expect(model.forHandler(handler).get('list')!.exposure.surfaces).toEqual(['default', 'default']);
   });
 
   it('is what the effective model exposes, with the absence spelled `default`', () => {
     const handler = handlerFor('post');
     const frond = frondWith([handler], { public: ['post'] });
-    const model = resolveEffectiveOperations([frond]);
+    const model = EffectiveOperationModel.of([frond]);
 
     expect(model.forHandler(handler).get('list')!.exposure.surfaces).toEqual(['default', 'public']);
   });

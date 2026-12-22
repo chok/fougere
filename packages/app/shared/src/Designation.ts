@@ -2,7 +2,7 @@ import {
   FougereError,
   ErrorCode,
   RPC_ADDRESS,
-  assertIdentityCard,
+  IdentityCardReader,
   decoded,
   lowerFirst,
   type InvocationContext,
@@ -80,7 +80,7 @@ const schemas = new Map<string, Promise<OperationsMap>>();
 
 function schemasIn(answer: unknown, endpoint: string): OperationsMap {
   const found: OperationsMap = new Map();
-  const card = assertIdentityCard(answer, `The app at ${endpoint}`);
+  const card = IdentityCardReader.read(answer, `The app at ${endpoint}`);
   for (const frond of card.fronds) {
     for (const facade of frond.facades) {
       for (const op of facade.ops) {

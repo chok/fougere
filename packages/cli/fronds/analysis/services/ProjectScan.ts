@@ -1,6 +1,6 @@
 import type { FougereConfig, ScanResult } from '@fougere/core';
 import { scanProject } from '@fougere/compiler';
-import { nested, resolveConventions } from '@fougere/core';
+import { FrondTree, resolveConventions } from '@fougere/core';
 import { frondAliases, setModuleLoader, loadConfig } from '@fougere/core/node';
 import { resolve } from 'node:path';
 
@@ -26,6 +26,6 @@ export default class ProjectScan {
 
     const scanned = await scanProject(target, undefined, conventions);
 
-    return { config, ...scanned, fronds: nested(scanned.fronds, config.fronds) };
+    return { config, ...scanned, fronds: FrondTree.nested(scanned.fronds, config.fronds) };
   }
 }

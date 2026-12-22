@@ -21,7 +21,7 @@ export class AppCard {
   /** The name of each entity a contract may take or answer. */
   private readonly entityNames: ReadonlyMap<unknown, string>;
 
-  constructor(private readonly app: App, private readonly surface: string | undefined, private readonly reader: CardReader) {
+  private constructor(private readonly app: App, private readonly surface: string | undefined, private readonly reader: CardReader) {
     this.tables = app.fronds.schemas();
     this.entityNames = new Map<unknown, string>([
       ...[...this.tables].map(([name, schema]) => [schema, name] as const),
@@ -29,7 +29,12 @@ export class AppCard {
     ]);
   }
 
-  write(): IdentityCard {
+  /** Writes the card of an app for one surface and one reader. */
+  static write(app: App, surface?: string, reader: CardReader = 'process'): IdentityCard {
+    return new AppCard(app, surface, reader).card();
+  }
+
+  private card(): IdentityCard {
     const stated = this.app.fronds.filter((frond) => !frond.fromExtension);
 
     return { 'x-fougere-card': CARD_FORMAT, fronds: stated.map((frond) => this.frond(frond)) };

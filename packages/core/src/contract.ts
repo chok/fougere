@@ -19,7 +19,8 @@ export { RouteAddress } from './wire/RouteAddress.js';
 export type { FrondCall } from './wire/FrondCall.js';
 export type { SignedCall } from './wire/SignedCall.js';
 export type { Transport } from './wire/Transport.js';
-export { bodyTextOf, ENVELOPE_BYTES, maxBodyBytes, jsonBodyOf, maxFrameBytes, readWithin, setMaxBodyBytes } from './wire/BodyLimit.js';
+export { ENVELOPE_BYTES, maxBodyBytes, maxFrameBytes, setMaxBodyBytes } from './wire/BodyLimit.js';
+export { BodyReader } from './wire/BodyReader.js';
 export { RPC_ADDRESS } from './wire/RpcAnswer.js';
 export type { CallPage } from './wire/CallPage.js';
 export { Page } from './wire/Page.js';
@@ -51,7 +52,7 @@ export { PLACEMENTS, type Placement } from './wire/Placement.js';
 export type { FrondPlacement } from './wire/topology/FrondPlacement.js';
 export type { TopologyReport } from './wire/topology/TopologyReport.js';
 export { CARD_FORMAT } from './wire/card/IdentityCard.js';
-export { assertIdentityCard } from './wire/card/IdentityCardReader.js';
+export { IdentityCardReader } from './wire/card/IdentityCardReader.js';
 export { decoded } from './dispatch/decoded.js';
 
 /** The key a class name is filed under — 'Post' → 'post'. */

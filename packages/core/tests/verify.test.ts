@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import split from './fixtures-collector-split/fronds.js';
-import { verify, assertSplittable } from '../src/operation/verify.js';
+import { Splittability } from '../src/operation/Splittability.js';
 import type { FrondDescriptor } from '../src/descriptor/FrondDescriptor.js';
 
-// No fixture tree, no mount, no disk. `verify` is a pure function of the graph
+// No fixture tree, no mount, no disk. `Splittability` is a pure function of the graph
 // the scan produces, so its test builds that graph directly — which is also the
 // cheapest proof that the rule needs nothing running.
 
@@ -38,7 +38,7 @@ const collector = (typeName: string, ctor: Function) =>
 const presenter = (entityName: string, ctor: Function, deps: string[]) =>
   ({ entityName, ctor, fields: [], fieldMeta: [], deps, filePath: `/app/${ctor.name}.ts` }) as never;
 
-describe('verify — cross-frond dependency', () => {
+describe('Splittability — cross-frond dependency', () => {
   it('names the handler that will lose its collector at the split', () => {
     const app = {
       fronds: [
@@ -47,7 +47,7 @@ describe('verify — cross-frond dependency', () => {
       ],
     };
 
-    const violations = verify(app);
+    const violations = Splittability.of(app).violations();
 
     expect(violations).toHaveLength(1);
     expect(violations[0]!.code).toBe('cross-frond-dependency');
@@ -74,7 +74,7 @@ describe('verify — cross-frond dependency', () => {
       ],
     };
 
-    expect(verify(app)).toEqual([]);
+    expect(Splittability.of(app).violations()).toEqual([]);
   });
 
   it('leaves builtins alone — they are registered in the root, not in a frond', () => {
@@ -82,7 +82,7 @@ describe('verify — cross-frond dependency', () => {
       fronds: [frond('blog', { handlers: [handler(PostHandler, 'post', ['Logger'])] })],
     };
 
-    expect(verify(app)).toEqual([]);
+    expect(Splittability.of(app).violations()).toEqual([]);
   });
 
   it('catches a presenter reaching across, not only a handler', () => {
@@ -93,14 +93,14 @@ describe('verify — cross-frond dependency', () => {
       ],
     };
 
-    const violations = verify(app);
+    const violations = Splittability.of(app).violations();
 
     expect(violations).toHaveLength(1);
     expect(violations[0]!.subject).toBe('PostPresenter');
     expect(violations[0]!.message).toContain("which belongs to the frond 'ops'");
   });
 
-  it('assertSplittable throws with every violation spelled out', () => {
+  it('assert throws with every violation spelled out', () => {
     const app = {
       fronds: [
         frond('blog', { handlers: [handler(PostHandler, 'post', ['Collect<User>'])] }),
@@ -108,18 +108,18 @@ describe('verify — cross-frond dependency', () => {
       ],
     };
 
-    expect(() => assertSplittable(app)).toThrow(/would break this app once its fronds run in separate processes/);
-    expect(() => assertSplittable(app)).toThrow(/PostHandler/);
+    expect(() => Splittability.of(app).assert()).toThrow(/would break this app once its fronds run in separate processes/);
+    expect(() => Splittability.of(app).assert()).toThrow(/PostHandler/);
   });
 
   it('passes an app that has no frond boundary to cross', () => {
-    expect(() => assertSplittable({ fronds: [] })).not.toThrow();
+    expect(() => Splittability.of({ fronds: [] }).assert()).not.toThrow();
   });
 });
 
-describe('verify — collector in another frond', () => {
+describe('Splittability — collector in another frond', () => {
   it('names each parameter read from the request while another frond collects its type', async () => {
-    const violations = verify({ fronds: split }).filter((v) => v.code === 'collector-in-another-frond');
+    const violations = Splittability.of({ fronds: split }).violations().filter((v) => v.code === 'collector-in-another-frond');
 
     // Two ops, same misplacement — the spelling of the param changes nothing.
     expect(violations).toHaveLength(2);
@@ -146,12 +146,12 @@ describe('verify — collector in another frond', () => {
     const withOp = (ctor: Function, entityName: string) =>
       ({ name: `${entityName}Handler`, entityName, ctor, operations: new Map([['draft', op]]), deps: [], filePath: `/app/${ctor.name}.ts` }) as never;
 
-    const violations = verify({
+    const violations = Splittability.of({
       fronds: [
         frond('blog', { handlers: [withOp(PostHandler, 'post')] }),
         frond('identity', { collectors: [collector('authorUser', UserCollector)] }),
       ],
-    }).filter((v) => v.code === 'collector-in-another-frond');
+    }).violations().filter((v) => v.code === 'collector-in-another-frond');
 
     expect(violations).toHaveLength(1);
     expect(violations[0]!.subject).toBe('PostHandler.draft(author)');

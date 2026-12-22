@@ -1,5 +1,5 @@
 import { frameCall } from '@fougere/transport-http';
-import { resolveEffectiveOperations } from '@fougere/core';
+import { EffectiveOperationModel } from '@fougere/core';
 import type { FrondDescriptor } from '@fougere/core/descriptor';
 
 interface Serving {
@@ -30,7 +30,7 @@ export function reachableOps(
   given: LoadOptions['given'] = {},
   remotes: Record<string, string> = {},
 ): Reachable[] {
-  const { operations } = resolveEffectiveOperations(app.fronds, { remotes });
+  const { operations } = EffectiveOperationModel.of(app.fronds, { remotes });
   const hops = new Map(operations.map((op) => [`${op.handler.address}.${op.name}`, op.reach.hops]));
   const found: Reachable[] = [];
   for (const frond of app.fronds) {

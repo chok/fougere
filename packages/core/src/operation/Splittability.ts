@@ -1,7 +1,8 @@
 import { lowerFirst } from '@fougere/schema';
 import { Collectors } from '../descriptor/Collectors.js';
 import type { Frond } from '../descriptor/Frond.js';
-import type { Fronds } from '../descriptor/Fronds.js';
+import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import { Fronds } from '../descriptor/Fronds.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import { OperationOverrides } from '../descriptor/OperationOverrides.js';
 import type { Diagnostic } from '../diagnostic.js';
@@ -29,8 +30,21 @@ export class Splittability {
       frond.collectors.map((collector) => [collector.typeName, frond.name] as const)));
   }
 
+  static of(app: { fronds: readonly FrondDescriptor[] }): Splittability {
+    return new Splittability(Fronds.list(app.fronds));
+  }
+
   violations(): Misplaced[] {
     return this.fronds.flatMap((frond) => [...this.dependenciesAcross(frond), ...this.collectorsAcross(frond)]);
+  }
+
+  /** The same verdict as an assertion, naming every rule that failed. */
+  assert(): void {
+    const violations = this.violations();
+    if (violations.length === 0) return;
+
+    const lines = violations.map((one) => `  [${one.code}] ${one.frond}/${one.subject}\n    ${one.message}\n    ${one.filePath}`);
+    throw new Error(`${violations.length} problem(s) would break this app once its fronds run in separate processes:\n${lines.join('\n')}`);
   }
 
   private dependenciesAcross(frond: Frond): Misplaced[] {

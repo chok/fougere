@@ -45,13 +45,18 @@ const card = Format.of('card').key('x-fougere-card', Format.text).key('fronds', 
 export class IdentityCardReader {
   private static readonly judge = JsonSchemaValidator.of(card.schema as JsonSchema);
 
-  constructor(
+  private constructor(
     private readonly answered: unknown,
     /** Who answered it, as a refusal names them. */
     private readonly source: string,
   ) {}
 
-  read(): IdentityCard {
+  /** Ex: an op with no `kind`, or `kind: 'banane'` in a `1.0` card, is refused. */
+  static read(answered: unknown, source: string): IdentityCard {
+    return new IdentityCardReader(answered, source).card();
+  }
+
+  private card(): IdentityCard {
     const [major, minor] = this.format();
     const [readsMajor, readsMinor] = CARD_FORMAT.split('.').map(Number);
     if (major !== readsMajor) this.refuse(`it is written in card format ${major}, and this version reads format ${readsMajor}`);
@@ -127,12 +132,4 @@ export class IdentityCardReader {
         + 'Check that this address serves a Fougere app of a compatible version.',
     });
   }
-}
-
-/**
- * The card a reader may walk: judged whole when written at or below this version's format, its unknown words set aside when newer.
- * Ex: an op with no `kind`, or `kind: 'banane'` in a `1.0` card, is refused.
- */
-export function assertIdentityCard(value: unknown, source: string): IdentityCard {
-  return new IdentityCardReader(value, source).read();
 }

@@ -6,7 +6,7 @@ import { loadTS } from './scan/TypeProgram.js';
 import { readFile } from 'node:fs/promises';
 
 export interface HandlerDeclaration {
-  /** Stable rule name — the same vocabulary `verify()` uses. */
+  /** Stable rule name — the same vocabulary `Splittability` uses. */
   rule: 'handler-declaration';
   frond: string;
   filePath: string;

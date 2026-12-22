@@ -5,7 +5,7 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export interface OutsideConvention {
-  /** Stable rule name — the same vocabulary `verify()` uses. */
+  /** Stable rule name — the same vocabulary `Splittability` uses. */
   rule: 'outside-convention';
   frond: string;
   filePath: string;

@@ -51,8 +51,8 @@ async function understood(name: string | undefined): Promise<unknown> {
       fronds: fronds(app),
       surfaces: Object.fromEntries(surfacesOf(app).map((surface) => [surface ?? 'default', {
         operations: operations(app, surface),
-        card: core.identityCardOf(app, surface),
-        pageCard: core.identityCardOf(app, surface, 'page'),
+        card: core.AppCard.write(app, surface),
+        pageCard: core.AppCard.write(app, surface, 'page'),
         routes: routes(app, surface),
       }])),
       listens: app.listensTo(),

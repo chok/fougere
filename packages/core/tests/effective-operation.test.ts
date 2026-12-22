@@ -6,12 +6,12 @@ import {
   Protocols,
   createApp,
   createAppRunner,
-  resolveEffectiveOperations,
+  EffectiveOperationModel,
   type FrondDescriptor,
   type HandlerEntry,
 } from '../src/index.js';
 import { EFFECTIVE_OPERATION_SEMANTICS } from '../src/operation/EffectiveOperationSemantics.js';
-import { identityCardOf } from '../src/boot/card.js';
+import { AppCard } from '../src/boot/AppCard.js';
 import fixture from './fixtures-collector-input/fronds.js';
 import overrideFixture from './fixtures-operation-override/fronds.js';
 
@@ -28,7 +28,7 @@ declare module '../src/index.js' {
 
 describe('EffectiveOperation as the shared runtime contract', () => {
   it('carries the resolved handler, kind, provenance, placement, exposure and absence semantics', async () => {
-    const model = resolveEffectiveOperations(fixture, {
+    const model = EffectiveOperationModel.of(fixture, {
       protocols: { rest: {} },
     });
     const handler = fixture[0]!.handlers[0]!;
@@ -89,7 +89,7 @@ describe('EffectiveOperation as the shared runtime contract', () => {
     });
 
     const operation = app.operationsFor('post')?.get('bodyFirst');
-    const cardOperation = identityCardOf(app).fronds[0]!.facades
+    const cardOperation = AppCard.write(app).fronds[0]!.facades
       .find((facade) => facade.name === 'post')!.ops
       .find((op) => op.name === 'bodyFirst');
 
@@ -176,7 +176,7 @@ describe('deterministic operation resolution', () => {
   };
 
   it('accepts one interpretation and normalizes an explicit binding by parameter name', () => {
-    const model = resolveEffectiveOperations([frond], {
+    const model = EffectiveOperationModel.of([frond], {
       remotes: { blog: 'https://blog.internal' },
       protocols: { graphql: {}, rest: {} },
     });
@@ -196,7 +196,7 @@ describe('deterministic operation resolution', () => {
   });
 
   it('refuses a parameter with no provenance, and reads a name with no read verb as a command', () => {
-    const model = resolveEffectiveOperations([frond]);
+    const model = EffectiveOperationModel.of([frond]);
 
     expect(model.forHandler(handler).has('execute')).toBe(false);
     expect(model.forHandler(handler).get('computeReport')?.kind).toBe('command');

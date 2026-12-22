@@ -1,6 +1,6 @@
 import { handleRpc, type ReceiveOptions } from './server.js';
 import { maxFrameBytes, CALL_PATH, parseError, tooLarge } from './policy.js';
-import { bodyTextOf, ErrorCode, FougereError, type Transport } from '@fougere/core/contract';
+import { BodyReader, ErrorCode, FougereError, type Transport } from '@fougere/core/contract';
 
 export interface ReceiveHttpOptions extends ReceiveOptions {
   /** The path this facade answers. Default: `/_fougere/call`. */
@@ -18,7 +18,7 @@ export function receive(
 ): (request: Request) => Promise<Response> {
   if (!options.verify && !options.allowUnsigned) {
     throw new Error(
-      'This receiver would trust any caller. Pass `verify` (see `verifyEnvelope`, `fougere keys`, `fougere grant`),\n'
+      'This receiver would trust any caller. Pass `verify` (see `CallEnvelope.verify`, `fougere keys`, `fougere grant`),\n'
       + '  or `allowUnsigned: true` for local development or behind a proxy that already checks callers.',
     );
   }
@@ -32,7 +32,7 @@ export function receive(
 
     let raw: string;
     try {
-      raw = await bodyTextOf(request, maxFrameBytes());
+      raw = await new BodyReader(maxFrameBytes()).textOf(request);
     } catch (refused) {
       if (!(refused instanceof FougereError && refused.code === ErrorCode.PAYLOAD_TOO_LARGE)) throw refused;
 

@@ -1,5 +1,5 @@
 /** fougere CLI — a Fougere app powered by citty. */
-import { createApp, setLogLevel, envLevel } from '@fougere/core';
+import { createApp, LogThreshold, setLogLevel } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import fronds, * as statement from '../.fougere/fronds.generated.js';
 import { ui } from './ui.js';
@@ -16,7 +16,7 @@ const terminal = ui();
 container.registerValue('ui', terminal);
 container.registerValue('cwd', process.cwd());
 
-setLogLevel(envLevel() ?? 'warn');
+setLogLevel(LogThreshold.stated() ?? 'warn');
 
 const app = await createApp({ fronds, vocabulary: statement.vocabulary, createContainer: () => container });
 

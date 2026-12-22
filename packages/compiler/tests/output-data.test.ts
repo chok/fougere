@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { scanProject } from '../src/index.js';
-import { resolveEffectiveOperations } from '@fougere/core';
+import { EffectiveOperationModel } from '@fougere/core';
 
 const fixture = join(import.meta.dirname, 'fixtures-output-data');
 
@@ -15,7 +15,7 @@ const fixture = join(import.meta.dirname, 'fixtures-output-data');
 describe('an operation answers data', () => {
   it('refuses an undeclared output that carries methods, and nothing else', async () => {
     const scan = await scanProject(fixture);
-    const model = resolveEffectiveOperations(scan.fronds, { diagnostics: scan.diagnostics });
+    const model = EffectiveOperationModel.of(scan.fronds, { diagnostics: scan.diagnostics });
 
     expect(model.resolutionDiagnostics.map((one) => ({ code: one.code, subject: one.subject })))
       .toEqual([{ code: 'operation-output-not-data', subject: 'RunHandler.findLast' }]);
@@ -25,7 +25,7 @@ describe('an operation answers data', () => {
   it('leaves a declared entity alone, whatever its fields convert', async () => {
     const scan = await scanProject(fixture);
     const handler = scan.fronds[0]!.handlers[0]!;
-    const model = resolveEffectiveOperations(scan.fronds, { diagnostics: scan.diagnostics });
+    const model = EffectiveOperationModel.of(scan.fronds, { diagnostics: scan.diagnostics });
 
     expect([...model.forHandler(handler).keys()].sort()).toEqual(['findCount', 'findFirst', 'list']);
   });

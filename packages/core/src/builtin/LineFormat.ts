@@ -11,7 +11,7 @@ export class LineFormat {
     error: { badge: 'ERR', color: '\x1b[31m' },
   };
 
-  constructor(private readonly isColored: boolean) {}
+  constructor(private readonly isColored = LineFormat.isColorSupported()) {}
 
   /** `NO_COLOR` and `FORCE_COLOR` decide, then whether a terminal reads the output. */
   static isColorSupported(): boolean {

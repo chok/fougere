@@ -2,7 +2,6 @@ import { crypto } from '#crypto';
 import { textOf, unb64 } from '../crypto/encoding.js';
 import type { SignedCall } from '../wire/SignedCall.js';
 import { CallEnvelope } from './CallEnvelope.js';
-import type { FrondIdentity } from './FrondIdentity.js';
 import type { VerifiedCall } from './VerifiedCall.js';
 
 /** The two halves a boot needs, and the environment they come from. */
@@ -13,16 +12,6 @@ export interface CallIdentity {
   verify?: (identity: string, presented: SignedCall) => Promise<VerifiedCall>;
   /** Refuse an unsigned call. True exactly when a root is trusted. */
   requireIdentity: boolean;
-}
-
-/** Sign one call, whole. */
-export async function signEnvelope(identity: FrondIdentity, call: SignedCall): Promise<string> {
-  return new CallEnvelope(call).seal(await crypto.signerOf(identity.privateKey), identity.grant);
-}
-
-/** Establish the caller, or throw. */
-export async function verifyEnvelope(token: string, rootPublicKey: string, presented: SignedCall): Promise<VerifiedCall> {
-  return new CallEnvelope(presented).open(token, await crypto.verifierOf(rootPublicKey));
 }
 
 /** What the deployment injected, read once at boot. */

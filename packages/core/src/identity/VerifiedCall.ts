@@ -1,4 +1,4 @@
-/** What `verifyEnvelope` establishes — never what the caller asked for. */
+/** What `CallEnvelope.verify` establishes — never what the caller asked for. */
 export interface VerifiedCall {
   /** The frond that signed, as the root named it. */
   caller: string;

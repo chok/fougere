@@ -5,7 +5,7 @@
 import { WrittenOperation } from '../src/frond/WrittenOperation.js';
 import { describe, expect, it } from 'vitest';
 import { Format } from '@fougere/schema';
-import { Protocols, Verbs, resolveEffectiveOperations, type FrondDescriptor, type HandlerEntry } from '../src/index.js';
+import { Protocols, Verbs, EffectiveOperationModel, type FrondDescriptor, type HandlerEntry } from '../src/index.js';
 
 const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
 
@@ -41,18 +41,18 @@ const blog = (operationsOverrides: FrondDescriptor['operationsOverrides']): Fron
   operationsOverrides,
 });
 
-const codesOf = (fronds: FrondDescriptor[]) => resolveEffectiveOperations(fronds).diagnostics.map((one) => one.code);
+const codesOf = (fronds: FrondDescriptor[]) => EffectiveOperationModel.of(fronds).diagnostics.map((one) => one.code);
 
 describe('an override names one op of one address', () => {
   it('reaches the address it names, and leaves the other handler of the same op name alone', () => {
-    const model = resolveEffectiveOperations([blog({ 'post.tally': { kind: 'query', rest: { path: '/tally' } } })]);
+    const model = EffectiveOperationModel.of([blog({ 'post.tally': { kind: 'query', rest: { path: '/tally' } } })]);
 
     expect(model.forHandler(post).get('tally')).toMatchObject({ kind: 'query', protocols: { rest: { path: '/tally' } } });
     expect(model.forHandler(comment).get('tally')?.kind).toBe('command');
   });
 
   it('refuses a bare op name, and says the keys it could have been', () => {
-    const [refused] = resolveEffectiveOperations([blog({ tally: { kind: 'query' } })]).diagnostics
+    const [refused] = EffectiveOperationModel.of([blog({ tally: { kind: 'query' } })]).diagnostics
       .filter((one) => one.code === 'operation-override-unaddressed');
 
     expect(refused).toMatchObject({ severity: 'blocking', subject: 'tally', filePath: '/app/fronds/blog/frond.config.ts' });
@@ -60,7 +60,7 @@ describe('an override names one op of one address', () => {
   });
 
   it('refuses an address the frond does not serve, naming what it serves', () => {
-    const [refused] = resolveEffectiveOperations([blog({ 'page.tally': { kind: 'query' } })]).diagnostics
+    const [refused] = EffectiveOperationModel.of([blog({ 'page.tally': { kind: 'query' } })]).diagnostics
       .filter((one) => one.code === 'operation-override-unaddressed');
 
     expect(refused!.message).toContain("'page'");
@@ -68,7 +68,7 @@ describe('an override names one op of one address', () => {
   });
 
   it('carries nothing for a protocol this process does not serve', () => {
-    const model = resolveEffectiveOperations([blog({ 'post.tally': { kind: 'query', graphql: 'tallies' } as never })]);
+    const model = EffectiveOperationModel.of([blog({ 'post.tally': { kind: 'query', graphql: 'tallies' } as never })]);
 
     expect(model.forHandler(post).get('tally')?.protocols).toEqual({});
     expect(codesOf([blog({ 'post.tally': { kind: 'query' }, 'comment.tally': { kind: 'query' } })])).toEqual([]);
@@ -77,11 +77,11 @@ describe('an override names one op of one address', () => {
 
 describe('the kind an op whose name says nothing gets', () => {
   const only = (handler: HandlerEntry): FrondDescriptor => ({ ...blog(undefined), handlers: [handler] });
-  const kindOf = (handler: HandlerEntry, name: string) => resolveEffectiveOperations([only(handler)]).forHandler(handler).get(name)?.kind;
+  const kindOf = (handler: HandlerEntry, name: string) => EffectiveOperationModel.of([only(handler)]).forHandler(handler).get(name)?.kind;
 
   it('is a command, and no refusal is raised', () => {
     expect(kindOf(post, 'tally')).toBe('command');
-    expect(resolveEffectiveOperations([only(post)]).diagnostics).toEqual([]);
+    expect(EffectiveOperationModel.of([only(post)]).diagnostics).toEqual([]);
   });
 
   it('is a command when the name also carries a write', () => {
@@ -108,7 +108,7 @@ describe('a declared binding', () => {
     ({ ...blog({ 'invite.inviteUser': { binding } as never }), handlers: [invite] });
 
   it('states the exception alone, and the other parameters keep what Fougere derives', () => {
-    const model = resolveEffectiveOperations([declaring([{ name: 'user', source: { kind: 'input' } }])]);
+    const model = EffectiveOperationModel.of([declaring([{ name: 'user', source: { kind: 'input' } }])]);
 
     expect(model.diagnostics).toEqual([]);
     expect(model.forHandler(invite).get('inviteUser')?.binding.map((one) => [one.name, one.source.kind]))

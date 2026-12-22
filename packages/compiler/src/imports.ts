@@ -6,7 +6,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, resolve, dirname, relative, isAbsolute } from 'node:path';
 
 export interface CrossFrondImport {
-  /** Stable rule name — the same vocabulary `verify()` uses. */
+  /** Stable rule name — the same vocabulary `Splittability` uses. */
   rule: 'cross-frond-import';
   /** The frond doing the reaching. */
   frond: string;

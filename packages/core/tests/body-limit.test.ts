@@ -5,7 +5,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { applyConfig } from '../src/boot/apply.js';
 import { Readable } from 'node:stream';
-import { ENVELOPE_BYTES, maxBodyBytes, maxFrameBytes, readWithin, setMaxBodyBytes } from '../src/wire/BodyLimit.js';
+import { ENVELOPE_BYTES, maxBodyBytes, maxFrameBytes, setMaxBodyBytes } from '../src/wire/BodyLimit.js';
+import { BodyReader } from '../src/wire/BodyReader.js';
 
 const DEFAULT_LIMIT = maxBodyBytes();
 
@@ -37,7 +38,9 @@ describe('maxBodyBytes', () => {
   });
 });
 
-describe('readWithin', () => {
+const readWithin = (body: Parameters<BodyReader['text']>[0], max: number, declared?: string) => new BodyReader(max).text(body, declared);
+
+describe('BodyReader', () => {
   const stream = (...parts: string[]) => new Response(parts.join('')).body;
 
   it('reads a Web stream and a Node request the same', async () => {

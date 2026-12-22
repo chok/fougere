@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { resolveEffectiveOperations } from '@fougere/core';
+import { EffectiveOperationModel } from '@fougere/core';
 import { scanProject } from '../src/scan/scanner.js';
 
 const root = join(import.meta.dirname, 'fixtures-collector-refuses');
@@ -14,7 +14,7 @@ describe('a collector\'s missing() and collect()', () => {
   it('are walked like an operation: missing() joins the ops that require it, collect() every op it serves', async () => {
     const { fronds } = await scanProject(root);
     const desk = fronds.find((frond) => frond.name === 'desk')!;
-    const { operations } = resolveEffectiveOperations(fronds, { diagnostics: [] });
+    const { operations } = EffectiveOperationModel.of(fronds, { diagnostics: [] });
     const errorsOf = (name: string) => operations.find((op) => op.frond === 'desk' && op.name === name)!.errors ?? [];
 
     expect(desk.collectors[0]!.errors).toEqual({ missing: ['UNAUTHORIZED'], collect: ['FORBIDDEN'] });

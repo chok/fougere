@@ -142,7 +142,7 @@ export class AppBoot {
     const { options } = this;
     container.registerValue('Releasing', relations);
     dispatch.serveSystem('discover', ({ address, invocation }) =>
-      new AppCard(app, address.surface, invocation.fromAnotherProcess ? 'process' : 'page').write());
+      AppCard.write(app, address.surface, invocation.fromAnotherProcess ? 'process' : 'page'));
     new RelationReadings(relations, (entity) => membership.storageFor(entity)).serve(app.serveRpc);
 
     await this.lifecycle.up(app);

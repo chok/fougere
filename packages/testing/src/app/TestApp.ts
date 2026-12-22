@@ -1,5 +1,5 @@
 import '@fougere/adapter-memory';
-import { assertIdentityCard, createAppRunner, identityCardOf, Invocation, migrating, Topology, type App, type IdentityCard, type PartialInvocation } from '@fougere/core';
+import { IdentityCardReader, createAppRunner, AppCard, Invocation, migrating, Topology, type App, type IdentityCard, type PartialInvocation } from '@fougere/core';
 import { createHttpTransport } from '@fougere/transport-http';
 import { inject, type ProvidedContext } from 'vitest';
 import { loadConfig, projectRootOf } from '@fougere/core/node';
@@ -58,7 +58,7 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   const answers: Answers = Object.assign({}, ...stubs.filter((one) => typeof one !== 'function'));
   const only = options.fronds ?? (scope?.frond ? [scope.frond] : undefined);
 
-  const written = options.card === undefined ? undefined : assertIdentityCard(options.card, 'The card handed to testApp');
+  const written = options.card === undefined ? undefined : IdentityCardReader.read(options.card, 'The card handed to testApp');
   const everyFrond = async () => (await appOptionsOf(root, { conventions: config.conventions })).fronds.map((frond) => frond.name);
   const split = only === undefined && (options.split ?? provided('fougereSplit') ?? false);
   const mounted = options.platform ?? provided('fougerePlatform') ?? false;
@@ -96,7 +96,7 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
       extensions: [migrating(whole.migrate)],
     });
     try {
-      return identityCardOf(project);
+      return AppCard.write(project);
     } finally {
       await project.dispose();
     }

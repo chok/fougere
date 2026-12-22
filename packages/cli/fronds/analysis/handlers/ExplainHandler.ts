@@ -2,7 +2,7 @@ import {
   addressOf,
   Protocols,
   RouteAddress,
-  resolveEffectiveOperations,
+  EffectiveOperationModel,
   type Binding,
   type Cardinality,
   type EffectiveOperation,
@@ -125,7 +125,7 @@ export default class ExplainHandler {
 
     return {
       scan,
-      model: resolveEffectiveOperations(scan.fronds, {
+      model: EffectiveOperationModel.of(scan.fronds, {
         diagnostics: scan.diagnostics,
         remotes: Topology.of(scan.config).addresses(),
         protocols: scan.config.protocols,

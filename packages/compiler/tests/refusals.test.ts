@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { resolveEffectiveOperations } from '@fougere/core';
+import { EffectiveOperationModel } from '@fougere/core';
 import { parseRefusals } from '../src/scan/handler-parser.js';
 import { scanProject } from '../src/scan/scanner.js';
 
@@ -43,7 +43,7 @@ describe('the walk', () => {
    */
   it('crosses a port to every realization and link standing behind it', async () => {
     const { fronds } = await scanProject(join(import.meta.dirname, 'fixtures-refusals'));
-    const { operations } = resolveEffectiveOperations(fronds, { diagnostics: [] });
+    const { operations } = EffectiveOperationModel.of(fronds, { diagnostics: [] });
 
     expect(operations.find((op) => op.name === 'pay')!.errors).toEqual(['FORBIDDEN', 'UNPROCESSABLE_ENTITY']);
   }, 30_000);
@@ -51,7 +51,7 @@ describe('the walk', () => {
   /** A refusal of the frond it calls reaches its own caller, so it is promised there too. */
   it('crosses the facade of another frond', async () => {
     const { fronds } = await scanProject(join(import.meta.dirname, 'fixtures-refusals'));
-    const { operations } = resolveEffectiveOperations(fronds, { diagnostics: [] });
+    const { operations } = EffectiveOperationModel.of(fronds, { diagnostics: [] });
 
     expect(operations.find((op) => op.name === 'add')!.errors).toEqual(['NOT_FOUND']);
   }, 30_000);

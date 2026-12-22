@@ -1,7 +1,7 @@
 /**
  * A frond reaching into another one by file path.
  *
- * `verify()` answers "does this survive a split?" from the MODEL — what a constructor
+ * `Splittability` answers "does this survive a split?" from the MODEL — what a constructor
  * asks for, what a parameter is typed. This question cannot be answered there: a relative
  * import leaves no trace in the model at all, which is precisely what makes it costly.
  * So the rule reads source, and lives in its own file for that reason.

@@ -12,7 +12,7 @@ import { createApp, createLocalRunner, createPeerRunner } from '../src/index.js'
 import emitted, { blog } from './fixtures-emit/fronds.js';
 import cycle from './fixtures-emit-cycle/fronds.js';
 import { emitKeyOf, factOfEmitKey } from '../src/wire/Emit.js';
-import { identityCardOf } from '../src/boot/card.js';
+import { AppCard } from '../src/boot/AppCard.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
 
@@ -221,14 +221,14 @@ describe('a fact on the identity card', () => {
    */
   it('says which fact an op listens to, on the op itself', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
-    const search = identityCardOf(app).fronds.find((frond) => frond.name === 'search')!;
+    const search = AppCard.write(app).fronds.find((frond) => frond.name === 'search')!;
 
     expect(search.facades[0]!.ops).toMatchObject([{ name: 'reindex', listens: 'postPublished' }]);
   });
 
   it('publishes what a frond announces, next to what it serves', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
-    const card = identityCardOf(app);
+    const card = AppCard.write(app);
 
     const blog = card.fronds.find((frond) => frond.name === 'blog')!;
     expect(blog.facades.map((facade) => facade.name)).toEqual(['post']);
@@ -244,7 +244,7 @@ describe('a fact on the identity card', () => {
 
   it('keeps a fact out of the facades, where hosting means answering', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
-    const blog = identityCardOf(app).fronds.find((frond) => frond.name === 'blog')!;
+    const blog = AppCard.write(app).fronds.find((frond) => frond.name === 'blog')!;
 
     // Listing it as a facade would claim it is callable, and the runner would answer
     // NOT_FOUND on every op — a remote router would even route calls to it.

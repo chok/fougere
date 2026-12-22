@@ -507,7 +507,7 @@ sends the refusals together in an `AggregateError`. An extension belongs to the 
 to a frond. Pinned by `tests/lifecycle.test.ts`.
 
 **A topology has two halves, and neither may be read as the other** — `module/topology/declared.ts`,
-`declaredTopologyOf`, the dual of `identityCardOf`: the card says what this app SERVES, this
+`declaredTopologyOf`, the dual of `AppCard`: the card says what this app SERVES, this
 says where the rest is supposed to be. It reads `app.remotes` and `handler.deps` and calls
 nobody, so `TopologyReport.declared` sits beside `fronds` and `edges` — which stay COUNTED —
 and is never merged into them. The counted half cannot report a frond that never answered:
@@ -785,7 +785,7 @@ the parent looks for `Mailer` at home. What the child registers passes before wh
 value the parent was handed stays one object. Middlewares and host ports are not container keys, so
 both are CARRIED lists, composed outside the child's own. Nesting says nothing about placement and nothing
 about the right to CALL: two fronds still reach each other through a façade or an announced fact, and
-`verify()` exempts an ancestor and no one else. A frond a family inherits from serves nothing itself,
+`Splittability` exempts an ancestor and no one else. A frond a family inherits from serves nothing itself,
 may not be placed at an address (`frond-parent-remote`), and may not declare rows
 (`frond-parent-entities`) — with no façade nothing can call it, so nothing can move it, and it stands
 in every process holding one of its children. A frond a PACKAGE brings is named by the package

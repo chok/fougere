@@ -10,7 +10,7 @@ import fronds from './fixtures-no-entity/fronds.js';
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner } from '../src/index.js';
-import { identityCardOf } from '../src/boot/card.js';
+import { AppCard } from '../src/boot/AppCard.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
 
@@ -55,7 +55,7 @@ describe('a handler with no entity', () => {
 
     // The card walked `frond.entities`, so this facade was built, served, and invisible:
     // `sync` could not generate it and a remote consumer had no way to know it existed.
-    const card = identityCardOf(app);
+    const card = AppCard.write(app);
     const health = card.fronds[0]!.facades.find((d) => d.name === 'health');
 
     expect(health?.ops.map((op) => op.name)).toEqual(['check']);
@@ -66,7 +66,7 @@ describe('a handler with no entity', () => {
   it('carries its named surface into the card too', async () => {
     await using app = await createApp({ fronds, createContainer });
 
-    const publicCard = identityCardOf(app, 'public');
+    const publicCard = AppCard.write(app, 'public');
     expect(publicCard.fronds[0]!.facades.map((d) => d.name)).toEqual(['health']);
   });
 });

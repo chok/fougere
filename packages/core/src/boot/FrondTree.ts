@@ -39,6 +39,11 @@ export class FrondTree {
       .map((entry) => [entry.key, entry.extends!] as const));
   }
 
+  /** The fronds as a boot would nest them, for a reader that does not boot. */
+  static nested(fronds: readonly FrondDescriptor[], entries: FrondEntries | undefined): Fronds {
+    return new FrondTree(entries, Fronds.list(fronds), { isNarrowed: true }).apply();
+  }
+
   /** The fronds as the tree makes them: a child serves its parent's handlers, a parent serves nothing. */
   apply(): Fronds {
     return this.fronds.extending(this.parents);
@@ -129,9 +134,4 @@ export class FrondTree {
   private refuse(code: string, filePath: string, subject: string, message: string, frond?: string): void {
     this.refusals.push({ severity: 'blocking', code, filePath, subject, message, ...(frond === undefined ? {} : { frond }) });
   }
-}
-
-/** The tree a boot stamps, for a reader that does not boot. */
-export function nested(fronds: readonly FrondDescriptor[], entries: FrondEntries | undefined): Fronds {
-  return new FrondTree(entries, Fronds.list(fronds), { isNarrowed: true }).apply();
 }

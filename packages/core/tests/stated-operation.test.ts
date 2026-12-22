@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
-import { Collect, Crud, ErrorCode, createApp, createAppRunner, frond, identityCardOf, Invocation } from '../src/index.js';
+import { Collect, Crud, ErrorCode, createApp, createAppRunner, frond, AppCard, Invocation } from '../src/index.js';
 import { memory } from './memory.js';
 import { crud } from './contract.js';
 
@@ -62,14 +62,14 @@ describe('an operation written by hand', () => {
 
   it('publishes what it states it refuses', async () => {
     await using app = await createApp({ createContainer, storageFactory: memory, fronds: [blog()] });
-    const ops = identityCardOf(app).fronds[0]!.facades[0]!.ops;
+    const ops = AppCard.write(app).fronds[0]!.facades[0]!.ops;
 
     expect(ops.find((op) => op.name === 'publish')?.errors).toEqual([ErrorCode.CONFLICT]);
   });
 
   it('is on the card with the kind its verb tells', async () => {
     await using app = await createApp({ createContainer, storageFactory: memory, fronds: [blog()] });
-    const ops = identityCardOf(app).fronds[0]!.facades[0]!.ops;
+    const ops = AppCard.write(app).fronds[0]!.facades[0]!.ops;
 
     expect(ops.find((one) => one.name === 'publish')).toMatchObject({ kind: 'command', cardinality: 'one' });
     expect(ops.find((one) => one.name === 'searchByTitle')).toMatchObject({ kind: 'query', cardinality: 'many' });

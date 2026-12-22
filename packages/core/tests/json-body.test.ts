@@ -1,5 +1,7 @@
 import { afterEach, describe, it, expect } from 'vitest';
-import { jsonBodyOf, setMaxBodyBytes } from '../src/index.js';
+import { BodyReader, maxBodyBytes, setMaxBodyBytes } from '../src/index.js';
+
+const jsonBodyOf = (request: Request) => new BodyReader(maxBodyBytes()).jsonOf(request);
 
 const post = (body: string, type = 'application/json') =>
   new Request('http://localhost/api/blog/posts', { method: 'POST', body, headers: { 'content-type': type } });

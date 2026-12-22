@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, frond, identityCardOf } from '../src/index.js';
+import { createApp, frond, AppCard } from '../src/index.js';
 import { entity, primary, text } from '@fougere/schema';
 
 class Product extends entity({ id: primary(), title: text() }) {}
@@ -60,14 +60,14 @@ describe('a frond an extension brought', () => {
     // Two processes installing one extension both answered `export` on `rpc.discover`, and
     // the remote router refused: `Two remotes serve 'export'`. Measured on
     // `demos/observability`, where the third process could then reach neither of them.
-    const card = identityCardOf(app);
+    const card = AppCard.write(app);
     expect(card.fronds.map((one) => one.name)).toEqual(['catalog']);
   });
 
   it('leaves what the app does serve untouched', async () => {
     await using app = await built();
 
-    const facades = identityCardOf(app).fronds.flatMap((one) => one.facades.map((facade) => facade.name));
+    const facades = AppCard.write(app).fronds.flatMap((one) => one.facades.map((facade) => facade.name));
     expect(facades).toEqual(['product']);
   });
 });

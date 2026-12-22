@@ -1,4 +1,4 @@
-import { ErrorCode, FougereError, jsonBodyOf, type App } from '@fougere/core';
+import { ErrorCode, FougereError, BodyReader, maxBodyBytes, type App } from '@fougere/core';
 import { responseOf } from '@fougere/http';
 import { schemaOf, surfacesOf } from './app.js';
 import { graphqlDoor, type GraphQLDocument } from './door.js';
@@ -28,7 +28,7 @@ export async function answer(app: Parameters<typeof schemaOf>[0] & Pick<App, 'an
   const result = await app.answer(graphqlDoor(schemaOf(app, surface)), {
     ...(method === 'GET'
       ? { document: async () => documentOf(url.searchParams), readOnly: true }
-      : { document: async () => (await jsonBodyOf(request)) as GraphQLDocument | undefined }),
+      : { document: async () => (await new BodyReader(maxBodyBytes()).jsonOf(request)) as GraphQLDocument | undefined }),
     state: await state(),
     headers: request.headers,
   });

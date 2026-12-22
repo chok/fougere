@@ -3,7 +3,7 @@ import safeRegex from 'safe-regex';
 import {
   buildGraph,
   clusterEntities,
-  resolveEffectiveOperations,
+  EffectiveOperationModel,
   type Diagnostic,
   type FrondDescriptor,
   resolveConventions,
@@ -31,7 +31,7 @@ export default class CheckHandler {
   /** Report what does not hold in a Fougere app, without booting it. */
   async execute(input: { root?: string }): Promise<CheckResult> {
     const { fronds, diagnostics, config, root } = await this.projectScan.at(input.root);
-    const model = resolveEffectiveOperations(fronds, {
+    const model = EffectiveOperationModel.of(fronds, {
       diagnostics,
       remotes: Topology.of(config).addresses(),
       protocols: config.protocols,

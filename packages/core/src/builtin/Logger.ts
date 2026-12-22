@@ -4,12 +4,6 @@ import type { LoggerOptions } from './LoggerOptions.js';
 import type { LogLevel } from './LogLevel.js';
 import type { LogRecord } from './LogRecord.js';
 import { LogThreshold } from './LogThreshold.js';
-import type { Rendered } from './Rendered.js';
-
-/** The level the PROCESS was started with. */
-export function envLevel(): LogLevel | undefined {
-  return LogThreshold.stated();
-}
 
 /** Set the level for every logger in this process, at once. */
 export function setLogLevel(level: LogLevel): void {
@@ -19,11 +13,6 @@ export function setLogLevel(level: LogLevel): void {
 /** What the level is now — the dual, so a reload can report what it changed. */
 export function logLevel(): LogLevel {
   return LogThreshold.level;
-}
-
-/** A log line as the console prints it, and the method that prints it. */
-export function formatted(record: Rendered, color = LineFormat.isColorSupported()): ReturnType<LineFormat['format']> {
-  return new LineFormat(color).format(record);
 }
 
 export class Logger {

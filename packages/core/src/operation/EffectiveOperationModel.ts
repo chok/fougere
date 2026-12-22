@@ -39,6 +39,11 @@ export class EffectiveOperationModel {
     this.diagnostics = this.once([...scanned, ...this.resolutionDiagnostics]);
   }
 
+  /** Resolves it from descriptors, without starting the application. */
+  static of(fronds: readonly FrondDescriptor[], options: EffectiveOperationOptions = {}): EffectiveOperationModel {
+    return new EffectiveOperationModel(Fronds.list(fronds, options.remotes), options);
+  }
+
   get operations(): EffectiveOperation[] {
     return [...this.byHandler.values()].flatMap((operations) => [...operations.values()]);
   }
@@ -73,12 +78,4 @@ export class EffectiveOperationModel {
 
     return diagnostics.filter((_, at) => keys.indexOf(keys[at]!) === at);
   }
-}
-
-/** Resolve the complete operation model without starting the application. */
-export function resolveEffectiveOperations(
-  fronds: readonly FrondDescriptor[],
-  options: EffectiveOperationOptions = {},
-): EffectiveOperationModel {
-  return new EffectiveOperationModel(Fronds.list(fronds, options.remotes), options);
 }

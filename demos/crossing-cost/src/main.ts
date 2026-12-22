@@ -11,7 +11,7 @@
  */
 import { appOptionsOf } from '@fougere/defaults';
 import { log } from '@fougere/log';
-import { createApp, createLocalRunner, declaredTopologyOf, resolveEffectiveOperations, Topology, type CreateAppOptions, type Storage } from '@fougere/core';
+import { createApp, createLocalRunner, declaredTopologyOf, EffectiveOperationModel, Topology, type CreateAppOptions, type Storage } from '@fougere/core';
 import { loadConfig } from '@fougere/core/node';
 import { createContainer } from '@fougere/container';
 import { serve } from '@fougere/transport-http';
@@ -64,7 +64,7 @@ const answering = await Promise.all(Object.entries(remotes)
 await using app = await boot(statement, remotes);
 
 const declared = declaredTopologyOf(app);
-const { operations } = resolveEffectiveOperations(app.fronds, { remotes });
+const { operations } = EffectiveOperationModel.of(app.fronds, { remotes });
 
 console.log('\n  Declared — what the config says\n');
 for (const frond of declared.fronds) {

@@ -2,12 +2,12 @@
 import split, { identity } from './fixtures-collector-split/fronds.js';
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, resolveEffectiveOperations } from '../src/index.js';
+import { createApp, EffectiveOperationModel } from '../src/index.js';
 
 
 describe('a collector declared in the wrong frond', () => {
   it('is a warning for every affected operation', async () => {
-    const model = resolveEffectiveOperations(split, { diagnostics: [] });
+    const model = EffectiveOperationModel.of(split, { diagnostics: [] });
     const invalid = model.resolutionDiagnostics
       .filter((diagnostic) => diagnostic.code === 'collector-in-another-frond');
 
@@ -29,13 +29,13 @@ describe('a collector declared in the wrong frond', () => {
   it('says nothing once the request is declared, and the declaration names only that parameter', () => {
     const [blog, ...rest] = split;
     const declared = [{ ...blog!, operationsOverrides: { 'post.whoExplicit': { binding: [{ name: 'user', source: { kind: 'input' as const }, optional: true }] } } }, ...rest];
-    const model = resolveEffectiveOperations(declared, { diagnostics: [] });
+    const model = EffectiveOperationModel.of(declared, { diagnostics: [] });
 
     expect(model.resolutionDiagnostics.map((one) => one.subject)).toEqual(['PostHandler.whoOptional(user)']);
   });
 
   it('keeps a collector valid when it is declared in the consuming frond', async () => {
-    const model = resolveEffectiveOperations([identity], { diagnostics: [] });
+    const model = EffectiveOperationModel.of([identity], { diagnostics: [] });
 
     expect(identity.collectors.map((collector) => collector.typeName)).toEqual(['user']);
     expect(model.resolutionDiagnostics).toEqual([]);
