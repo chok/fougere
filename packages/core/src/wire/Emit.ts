@@ -1,7 +1,5 @@
 import { lowerFirst, upperFirst } from '@fougere/schema';
 import { subjectKeyOf, subjectsOf } from './SubjectKey.js';
-import type { OperationContract } from './OperationContract.js';
-import type { OperationsMap } from './OperationsMap.js';
 
 /** What an emitter injects; partial, because announcing fills the fact's `created()` fields. */
 export type Emit<T, A = never> = (fact: Partial<T>) => Promise<A[]>;
@@ -33,44 +31,7 @@ export function factOfAwaitKey(key: string): string | undefined {
   return subjects?.length === 2 ? lowerFirst(subjects[0]!) : undefined;
 }
 
-/** The keys a set of handlers asks to announce and wait under — `Emit<CanBook, Verdict>`, each as written. */
-export function awaitKeysIn(handlers: readonly { deps: readonly string[] }[]): string[] {
-  return [...new Set(handlers.flatMap((handler) => handler.deps.filter((dep) => factOfAwaitKey(dep) !== undefined)))];
-}
-
-/** What a set of handlers ANNOUNCES — `Emit<T>` read back out of their dependencies. */
-export function factsAnnouncedBy(handlers: readonly { deps: readonly string[] }[]): string[] {
-  return factsIn(handlers, factOfEmitKey);
-}
-
-/** What a set of handlers announces AND WAITS FOR — the same reading, one suffix apart. */
-export function factsAwaitedBy(handlers: readonly { deps: readonly string[] }[]): string[] {
-  return factsIn(handlers, factOfAwaitKey);
-}
-
-/** What a set of handlers listens to, read off their binding plans. */
-export function factsListenedTo(handlers: readonly { operations: OperationsMap }[]): string[] {
-  const taken = (contract: OperationContract): string[] => {
-    return (contract.binding ?? []).flatMap((bound) =>
-      bound.source.kind === 'fact' || bound.source.kind === 'pipe' ? [bound.source.factName] : []);
-  };
-
-  return [...new Set(handlers.flatMap((handler) => [...handler.operations.values()].flatMap(taken)))];
-}
-
 /** Whether an op is called by an announcement, through a `Fact<T>` or a `Pipe<T>`. */
 export function listens(op: { binding?: readonly { source: { kind: string } }[] }): boolean {
   return (op.binding ?? []).some(({ source }) => source.kind === 'fact' || source.kind === 'pipe');
-}
-
-function factsIn(
-  handlers: readonly { deps: readonly string[] }[],
-  behindKey: (key: string) => string | undefined,
-): string[] {
-  return [...new Set(
-    handlers
-      .flatMap((handler) => handler.deps)
-      .map(behindKey)
-      .filter((fact): fact is string => fact !== undefined),
-  )];
 }

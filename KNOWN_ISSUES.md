@@ -26,14 +26,14 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   is a call and a call writes lines. A destination in another process receives that process's
   lines only.
 
-- **An op's `reach` does not see a fact, where the declared topology now does.** `servedBy`
+- **An op's `reach` does not see a fact, where the declared topology now does.** `Fronds.servingFacade`
   indexes a dep key to ONE frond and an announcement reaches every listener, so `reachOf`
   (`EffectiveOperationModel.ts`) counts a façade crossing and not an announced one — and with it
   `hops`, the sampling that always keeps an op with hops, and the k6 threshold `base + hops *
   perHop`. Measured 2026-09-14 on `demos/pipe-split`: `declaredTopologyOf` reports three edges out
   of `blog` and `fougere explain blog/default/Post.publish` answers `reach: { fronds: [], hops: 0 }`.
-  Left as is on purpose — those three numbers are the operator's, and widening `servedBy` to
-  `Map<string, string[]>` moves a sampling rate and a load threshold at once.
+  Left as is on purpose — those three numbers are the operator's, and widening `servingFacade` to
+  several fronds moves a sampling rate and a load threshold at once.
 - **A card does not carry `reach`, so a chain stops at the first neighbour.** `CardOp`
   (`core/src/wire/card/CardOp.ts`) publishes everything an op states about itself — `input`,
   `output`, `kind`, `cardinality`, `errors` — except where its own work goes. And `reachOf`
@@ -422,7 +422,7 @@ One line each, kept because a past version of this file asserted the opposite.
   what arrives, `StorageGuard` on what a handler writes — because both hand the storage a PARSED
   value, which is the policy and not an oversight. Stated on `Decoder`
   (`schema/src/axis/boundary/Boundaries.ts`), pinned by `tests/boundary.test.ts`.
-- The façade hands on the value it PARSED (`dispatch/HandlerFacade.ts`, `validated`).
+- The façade hands on the value it PARSED (`dispatch/Execution.ts`, `validate`).
 - The `boundary` axis has ONE door, `Boundary.of` — alias and codecs resolved eagerly.
 - Two remotes serving one entity is REFUSED, naming both (`boot/remote.ts`, `remoteOfFacade`).
 - A split receiver ESTABLISHES its caller (`core/src/identity/CallIdentity.ts`): `serve()` refuses to start

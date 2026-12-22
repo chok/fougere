@@ -1,6 +1,6 @@
 import type { Container } from '@fougere/container';
 import type { SchemaView } from '@fougere/schema';
-import { Fronds } from '../descriptor/Fronds.js';
+import type { Fronds } from '../descriptor/Fronds.js';
 import type { RemoteRouter } from './remote.js';
 import type { Dispatcher } from '../dispatch/Dispatcher.js';
 import type { RouteRegistry } from '../dispatch/RouteRegistry.js';
@@ -37,7 +37,6 @@ export interface Serving {
   routeRegistry: RouteRegistry;
   effectiveByKey: Map<string, EffectiveOperationsMap>;
   log: Logger;
-  remotes?: Readonly<Record<string, string>>;
 }
 
 /** What an app answers about what it serves; `facadeFor` is the rule. */
@@ -47,7 +46,7 @@ export class Membership {
   private readonly servedHere: Fronds;
 
   constructor(private readonly serving: Serving) {
-    this.servedHere = Fronds.list(serving.fronds.filter((frond) => !(serving.remotes && Object.hasOwn(serving.remotes, frond.name))));
+    this.servedHere = serving.fronds.servedHere();
   }
 
   resolve<T>(name: string): T {

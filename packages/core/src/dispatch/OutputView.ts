@@ -10,15 +10,15 @@ export class OutputView {
     readonly closed = false,
   ) {}
 
-  project(result: unknown, cardinality?: Cardinality): unknown {
+  encode(result: unknown, cardinality?: Cardinality): unknown {
     if (result === null || result === undefined) return result;
 
     if (Array.isArray(result)) {
-      return preserveArrayProperties(result, result.map((item) => this.project(item)));
+      return preserveArrayProperties(result, result.map((item) => this.encode(item)));
     }
 
     const page = asPage(result, this.fields, cardinality);
-    if (page) return { ...page, items: page.items.map((item) => this.project(item)) };
+    if (page) return { ...page, items: page.items.map((item) => this.encode(item)) };
 
     if (typeof result !== 'object') return result;
 

@@ -1,12 +1,10 @@
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { Diagnostic } from '../diagnostic.js';
 import { lowerFirst } from '@fougere/schema';
-import { repositoryKeyOf } from '../prefab/Repository.js';
-import { storageKeyOf } from '../storage/Storage.js';
-import { presenterKeyOf } from '../prefab/presenter.js';
 import { collectorKeyOf } from '../prefab/collector.js';
 import { OperationOverrides } from '../descriptor/OperationOverrides.js';
-import { collectorsInScope } from './collectors.js';
+import { Collectors } from '../descriptor/Collectors.js';
+import { Fronds } from '../descriptor/Fronds.js';
 
 /** A subject declared in one frond and reached from another — the rules below find no other kind. */
 export type Misplaced = Diagnostic & {
@@ -15,32 +13,6 @@ export type Misplaced = Diagnostic & {
   /** What the subject reaches for, and where it actually lives. */
   dependsOn: { key: string; frond: string; kind: string };
 };
-
-type Registration = { frond: string; kind: string };
-
-function ancestors(frond: FrondDescriptor, byName: Map<string, FrondDescriptor>): Set<string> {
-  const above = new Set<string>();
-  for (let at = frond.extends; at !== undefined && !above.has(at); at = byName.get(at)?.extends) {
-    above.add(at);
-  }
-
-  return above;
-}
-
-function registrationsOf(frond: FrondDescriptor): Map<string, Registration> {
-  const out = new Map<string, Registration>();
-  const put = (key: string, kind: string) => out.set(key, { frond: frond.name, kind });
-
-  for (const provider of frond.providers) put(provider.ctor.name, 'provider');
-  for (const presenter of frond.presenters) put(presenterKeyOf(presenter.entityName), 'presenter');
-  for (const collector of frond.collectors) put(collectorKeyOf(collector.typeName), 'collector');
-  for (const e of frond.entities) {
-    put(storageKeyOf(e.name), 'storage');
-    put(repositoryKeyOf(e.name), 'repository');
-  }
-
-  return out;
-}
 
 function injectablesOf(frond: FrondDescriptor) {
   return [
@@ -52,24 +24,19 @@ function injectablesOf(frond: FrondDescriptor) {
 
 /** Whether this app survives being split into processes. */
 export function verify(app: { fronds: readonly FrondDescriptor[] }): Misplaced[] {
-  const index = new Map<string, Registration>();
-  const byName = new Map(app.fronds.map((frond) => [frond.name, frond]));
-  for (const frond of app.fronds) {
-    for (const [key, reg] of registrationsOf(frond)) index.set(key, reg);
-  }
-
-  const collectorFronds = new Map<string, string>();
-  for (const frond of app.fronds) {
-    for (const collector of frond.collectors) collectorFronds.set(collector.typeName, frond.name);
-  }
+  const fronds = Fronds.list(app.fronds);
+  const index = new Map(fronds.flatMap((frond) =>
+    [...frond.registrations()].map(([key, kind]) => [key, { frond: frond.name, kind }] as const)));
+  const collectorFronds = new Map(fronds.flatMap((frond) =>
+    frond.collectors.map((collector) => [collector.typeName, frond.name] as const)));
 
   const violations: Misplaced[] = [];
-  for (const frond of app.fronds) {
+  for (const frond of fronds) {
     for (const subject of injectablesOf(frond)) {
       for (const dep of subject.deps) {
         const declared = index.get(dep);
         if (!declared || declared.frond === frond.name) continue;
-        if (ancestors(frond, byName).has(declared.frond)) continue;
+        if (frond.ancestors.some((ancestor) => ancestor.name === declared.frond)) continue;
         violations.push({
           code: 'cross-frond-dependency',
           severity: 'warning',
@@ -84,7 +51,7 @@ export function verify(app: { fronds: readonly FrondDescriptor[] }): Misplaced[]
       }
     }
 
-    const own = new Set(collectorsInScope(frond, app.fronds).map((collector) => collector.typeName));
+    const collectors = Collectors.of(frond);
     const declared = OperationOverrides.of(frond);
     for (const handler of frond.handlers) {
       for (const [opName, op] of handler.operations) {
@@ -92,7 +59,7 @@ export function verify(app: { fronds: readonly FrondDescriptor[] }): Misplaced[]
         for (const param of op.signature?.params ?? []) {
           if (declaredBinding.some((entry) => entry.name === param.name)) continue;
           const wanted = lowerFirst(param.type.name);
-          if (own.has(wanted)) continue;
+          if (collectors.has(wanted)) continue;
           const inOtherFronds = collectorFronds.get(wanted);
           if (!inOtherFronds) continue;
           violations.push({

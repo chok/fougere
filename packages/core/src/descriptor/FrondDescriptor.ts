@@ -38,11 +38,6 @@ export interface FrondDescriptor extends Pick<FrondConfig, 'pipes' | 'surfaces' 
   }>;
 }
 
-/** Whether the frond was read from this project's sources, rather than written with `frond()`. */
-export function isScanned(frond: Pick<FrondDescriptor, 'source'>): boolean {
-  return frond.source.path !== '';
-}
-
 /** Recognized by its FORM, like everything a config holds: a name and the lists every frond carries. */
 export function isFrondDescriptor(value: unknown): value is FrondDescriptor {
   const shape = value as Partial<Record<keyof FrondDescriptor, unknown>> | null;

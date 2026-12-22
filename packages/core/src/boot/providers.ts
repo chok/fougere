@@ -5,7 +5,7 @@ import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { Logger } from '../builtin/Logger.js';
 import type { OwnLogger } from '../builtin/OwnLoggers.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
-import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import type { Frond } from '../descriptor/Frond.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 import { realizationsOf } from '../descriptor/bases.js';
@@ -19,7 +19,7 @@ import type { Assembly } from './install.js';
 import { registerRepositories } from './storages.js';
 
 export function registerMiddlewares(
-  frond: FrondDescriptor,
+  frond: Frond,
   scope: Container,
   assembly: Assembly,
 ): void {
@@ -51,7 +51,7 @@ export function registerMiddlewares(
 }
 
 export function inheritedHostPorts(
-  frond: FrondDescriptor,
+  frond: Frond,
   hostPortsOf: Map<string, Map<string, ProviderEntry[]>>,
   declared: Map<string, ProviderEntry[]>,
 ): Map<string, ProviderEntry[]> {
@@ -65,7 +65,7 @@ export function inheritedHostPorts(
 }
 
 export function registerProviders(
-  frond: FrondDescriptor,
+  frond: Frond,
   scope: Container,
   ports: CreateAppOptions['ports'],
   { container, fronds, options, boundPorts, refused, plugged }: Assembly,
@@ -135,7 +135,7 @@ function facadeLater(container: Container, key: string): object {
 }
 
 /** A link in front of something nothing answers. */
-function linkUnreached(link: ProviderEntry, port: string, frond: FrondDescriptor): Diagnostic {
+function linkUnreached(link: ProviderEntry, port: string, frond: Frond): Diagnostic {
   const handler = handlerOfFacade(port);
 
   return {

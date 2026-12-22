@@ -1,10 +1,7 @@
 import { resolveConventions } from '../config/Conventions.js';
 import { servedProtocols } from './protocols.js';
-import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
-import type { PresenterEntry } from '../descriptor/PresenterEntry.js';
-import { hostedBy } from './hosted.js';
 import { termRefusals } from './terms.js';
-import { inherited, nestingOf } from './nesting.js';
+import { nestingOf } from './nesting.js';
 import { Fronds } from '../descriptor/Fronds.js';
 import { withGenericProviders } from './genericProviders.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
@@ -16,8 +13,7 @@ import { facadeKeyOf } from '../wire/Facade.js';
 import { presenterKeyOf } from '../prefab/presenter.js';
 
 export function refuseDuplicateKeys(
-  fronds: { name: string; handlers: HandlerEntry[]; presenters: PresenterEntry[] }[],
-  remotes: Record<string, string> | undefined,
+  fronds: Fronds,
   refused: Diagnostic[],
 ): void {
   const owner = new Map<string, string>();
@@ -43,7 +39,7 @@ export function refuseDuplicateKeys(
   };
 
   for (const frond of fronds) {
-    if (remotes && frond.name in remotes) continue;
+    if (frond.isRemote()) continue;
     for (const handler of frond.handlers) register(facadeKeyOf(handler.address), frond.name, 'handler', handler.filePath);
     for (const presenter of frond.presenters) register(presenterKeyOf(presenter.entityName), frond.name, 'presenter', presenter.filePath);
   }
@@ -57,7 +53,7 @@ export async function readFronds(
   const scanStart = performance.now();
   const fromExtensions = [...(options.extensions ?? []).flatMap((extension) => extension?.fronds ?? []), ...keeperFronds]
     .map((frond) => ({ ...frond, fromExtension: true as const }));
-  const fronds = hostedBy([...(options.fronds ?? []), ...fromExtensions]);
+  const fronds = Fronds.copy([...(options.fronds ?? []), ...fromExtensions]);
   const diagnostics: Diagnostic[] = [];
   if (!options.fronds && fromExtensions.length === 0) {
     throw new Error(
@@ -72,8 +68,8 @@ export async function readFronds(
   const refusal = refusalOf(refused, 'thing(s) the frond tree does not allow');
   if (refusal) throw refusal;
 
-  const nested = inherited(fronds, under);
-  const ordered = Fronds.list(nested.map((frond) => withGenericProviders(frond, nested.find((one) => one.name === frond.extends))));
+  const nested = fronds.extending(under);
+  const ordered = Fronds.list(nested.map((frond) => withGenericProviders(frond, frond.parent)), options.remotes);
 
   for (const term of options.vocabulary ?? []) term.register();
   const termRefusal = refusalOf(termRefusals(ordered, conventions), 'term(s) nothing in this process answers');

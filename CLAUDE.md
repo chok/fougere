@@ -83,7 +83,7 @@ packages/
     src/descriptor/      what a frond is made of, whoever produced it: FrondDescriptor, the entries, Fronds
     src/boot/            what createApp does with it: bootstrap, install, AppLifecycle, seed,
                          remote, and what is BUILT from an app: its identity card, its runners
-    src/dispatch/        what happens per call: HandlerFacade, Dispatcher, the route registry, the validators and projectors, argument resolution, InFlight
+    src/dispatch/        what happens per call: Execution (one call, a method per step: validate, bind, invoke, complete, respond), HandlerFacade, Dispatcher, the route registry, the validators and projectors, argument resolution, InFlight
     src/wire/            what travels, and the values a call is made of: Call, Invocation, RouteAddress, Emit,
                          CallLog, the operation contract, its signature and binding plan, errors, middleware
     src/prefab/          what a user declares: Repository<…>, Present<T>, Collect<T>, Mirror
@@ -97,15 +97,15 @@ packages/
                          thirteen gestures from four (store.ts), and what a criterion compares
     src/module/          a SUBJECT the kernel wires but does not know — `fact/` (the emission, and
                          the `Fact`/`Pipe` markers), `collector/` (its binding source and its
-                         realization), `presenter/` (the answer step of its chain), `relation/` (refs and onDelete
+                         realization), `presenter/` (the presentation its chain makes), `relation/` (refs and onDelete
                          under the guard, `RowHosts`, the three readings it serves across processes),
                          `frame/` (Together), `topology/` (the
                          declared half). The kernel is cut by PHASE, a module by SUBJECT;
                          `arch:cycles` reads each `module/<x>` as a family, so two modules reading
                          each other fail CI. A module plugs into two primitives: a BINDING SOURCE
                          (`BindingSources`, `wire/BindingSourceType.ts` — bind a parameter, resolve
-                         it, judge a value code wrote), asked before the request's own parts, and an
-                         ANSWER STEP (`dispatch/AnswerStep.ts`, run over an answer before the view
+                         it, judge a value code wrote), asked before the request's own parts, and a
+                         PRESENTATION (`dispatch/Presentation.ts`, run over an answer before the view
                          projects it). What a subject puts ON THE WIRE stays in `wire/`, `storage/`
                          and `prefab/` (`Emit`, `Fact`, `Pipe`, `Together`, the `kind`s of a binding,
                          `Present<T>`, `Collect<T>`): the scan and the card read it, and moving it
@@ -412,7 +412,7 @@ reach neither. `@fougere/calls` brings `KeepHandler`, `@fougere/observability`
 `Extension.state`, `{ user: json(User) }`, gathered by `AppLifecycle.state()` into a `StateShape`
 (`core/src/wire/StateShape.ts`) once the fronds are read, so a frond's own `extensions/` declares
 too, and an extension replaced by name declares nothing. Both facades judge it — the local one
-(`dispatch/HandlerFacade.ts`) and the one that sends a call away (`boot/remote.ts`) — unless the
+(`dispatch/Execution.ts`) and the one that sends a call away (`boot/remote.ts`) — unless the
 invocation is `fromAnotherProcess`, which only the transport receiver writes and a caller may not send
 (`transport/http/src/server.ts`, `SENT`). After the middlewares, what they WROTE is judged, since
 that is where it entered. A receiver declares nothing: the envelope proves which process wrote the
@@ -457,7 +457,7 @@ Partial<Present<Post>>` with `inner` (fields of its own). Two realizations refus
 (`port-implemented-twice`) and `ports:` settles them; a field two classes of one chain compute refuses,
 naming both (`presenter-field-twice`, `chainFields`). The POSITION is each one's: `Collect<User>` is
 resolved where the parameter is bound (the `collector` binding source), `Present<Post>` after the handler
-and before the view (`presented`, built by `install.ts` itself). There used to be a third mechanism, the
+and before the view (`PresenterChain`, asked by `Execution.complete`). There used to be a third mechanism, the
 `install`/`steps` doors of a `ModuleExtension`, whose only user was `presenters()`. `app.extensionPoints()`
 reads what answers each point — every `Registry` by name, then per frond each port's links outside in
 and the realization they reach (`the rest of the call`, `the rest of the request`, `the source`, said
@@ -517,8 +517,8 @@ equal to `facadeKeyOf(address)` of an address ANOTHER frond serves, indexed FORW
 `registrationsOf` (`verify.ts`) — never by reparsing a suffix — so an address nothing scanned
 resolves to nothing and is left out rather than guessed. A crossing is ALSO an announcement,
 and that one has no dep to read: a subscriber names nothing — accepting a `Fact<T>` is the
-whole subscription — so it is found from BOTH ends, the announcer's deps (`factsAnnouncedBy`)
-and the listener's binding plan (`factsListenedTo`, `wire/Emit.ts`), which is what `Emissions`
+whole subscription — so it is found from BOTH ends, the announcer's deps (`Frond.announcedFacts`)
+and the listener's binding plan (`Frond.heardFacts`), which is what `Emissions`
 reads rather than a type name. Read from the deps alone, `demos/pipe-split` answered four
 fronds with nothing between them, and three of its four are reached by a fact. A `Pipe<T>` link
 counts as one: it is called the same way. Three readers that each held a
@@ -617,7 +617,7 @@ nothing would stop the consumer's build. A host that never generates falls back 
 **An op's REACH is the dual of its placement** — `EffectiveOperation.reach`, filled where
 `placement` already is. `placement` says where an op ANSWERS, `reach` where its work GOES: the
 fronds its handler crosses to, and how many of those are a process away. Both halves read the
-same index — `servedBy`/`reachedBy` (`module/topology/declared.ts`), shared with the declared topology so a
+same index — `Fronds.servingFacade`, read by `Frond.reachedBy` (`descriptor/`), shared with the declared topology so a
 crossing is recognized once. Read from the HANDLER: a dependency is declared on the constructor,
 so every op of one handler reaches the same fronds, and saying otherwise would dress a structural
 fact as a precise effect. Three constants are written down today that are all a function of one
@@ -777,7 +777,7 @@ wins". ONE level: the frond an `extends` names may not inherit itself (`frond-ex
 which is what keeps a cycle out without a cycle check, the way Cargo's single level does. A
 frond a family inherits from needs NO entry of its own, so what it may not be is asked of the
 NAMES rather than of the entries. A child TAKES its parent's code: it serves the parent's handlers
-(`inherited`, `boot/nesting.ts`), and its scope EXTENDS the parent's (`Container.extend()`), which
+(`Fronds.extending`, `descriptor/Fronds.ts`), and its scope EXTENDS the parent's (`Container.extend()`), which
 takes the parent's registrations and builds them itself — the way `this` is the child's in a method
 the parent wrote. So `class ResendMailer extends Mailer` in the child is what the parent's
 `MailService` is handed; a scope made by `createScope()` would have asked the parent to build it, and
@@ -848,7 +848,7 @@ about its calls. The starters write the line. Pinned by `log/tests/call-lines.te
 dep like a port chain's, so the container learns nothing; a frond whose provider extends `Logger`
 keeps its class whole, since `child()` hands back a bare one. `during` is the operation the
 process is running (`blog:PostHandler.publish`), read from the async context
-(the `operation` slot, `boot/slots.ts`) that `HandlerFacade` enters INSIDE the middlewares — so a call line
+(the `operation` slot, `boot/slots.ts`) that `Execution` enters INSIDE the middlewares — so a call line
 carries its caller and a handler's own line carries itself. The labels are the scan's
 (`implementation.className`), never `ctor.name`, which a bundler rewrites. A runtime with no async
 context writes none. Pinned by `core/tests/own-logger.test.ts`.
@@ -1127,7 +1127,7 @@ the config. A REST URL is three levels, each derived and each said by its owner:
 `protocols: { rest: { path } }` in its `frond.config.ts`), then the op. The segment of the frond
 used to be added by the web hosts alone, so a server calling `generateRoutes` answered `/api/posts`
 where Nuxt answered `/api/blog/posts`. `fougere.config.ts` may name an op's route only for a frond
-with no sources here (`isScanned`): `ProtocolType.refusals` is how an adapter judges its entry
+with no sources here (`Frond.isScanned`): `ProtocolType.refusals` is how an adapter judges its entry
 against the fronds at boot, and for a scanned frond it refuses with the line to write in that
 frond's file. A host that routes by FILE mounts REST where the file sits, which no config moves,
 so `rest(request)` answers a `404` naming the prefix when the file is elsewhere. A route or a root

@@ -2,7 +2,7 @@ import { applyCreate, dotted, lowerFirst, type SchemaView } from '@fougere/schem
 import { addressOf, facadeKeyOf, handlerOfFacade } from '../../wire/Facade.js';
 import type { Container } from '@fougere/container';
 import { validationErrorsOf } from '../../wire/FougereError.js';
-import { awaitKeysIn, emitKeyOf, factOfAwaitKey, factsAnnouncedBy, factsAwaitedBy } from '../../wire/Emit.js';
+import { emitKeyOf, factOfAwaitKey } from '../../wire/Emit.js';
 import { ambient } from '#ambient';
 import type { Diagnostic } from '../../diagnostic.js';
 import { Invocation } from '../../wire/Invocation.js';
@@ -50,9 +50,9 @@ export class Emissions {
       this.fileOf.set(frond.name, frond.source.path);
       for (const handler of frond.handlers) this.fileOf.set(facadeOf(handler.name), handler.filePath);
     }
-    this.announced = new Set(fronds.flatMap((frond) => factsAnnouncedBy(frond.handlers)));
-    this.awaited = new Set(fronds.flatMap((frond) => factsAwaitedBy(frond.handlers)));
-    this.awaitKeys = fronds.flatMap((frond) => awaitKeysIn(frond.handlers));
+    this.announced = new Set(fronds.flatMap((frond) => frond.announcedFacts()));
+    this.awaited = new Set(fronds.flatMap((frond) => frond.awaitedFacts()));
+    this.awaitKeys = fronds.flatMap((frond) => frond.awaitKeys());
     this.ordered = new Map(fronds.flatMap((frond) => {
       const owned = new Set(frond.entities.map((entity) => entity.name));
 

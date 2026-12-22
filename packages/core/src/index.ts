@@ -100,7 +100,6 @@ export type { Rows } from './wire/Rows.js';
 export { addressOf, type Facade } from './wire/Facade.js';
 export { criteriaOf } from './dispatch/ListQuery.js';
 export { anchorOf } from './wire/anchorOf.js';
-export { servedSurfaces } from './descriptor/surface.js';
 export type {
   FrondCall,
   Transport,
@@ -162,7 +161,7 @@ export { DEFAULT_CONVENTIONS, frondDirsOf, frondPackage, resolveConventions, typ
 export { type ConventionsInput } from './config/ConventionsInput.js';
 export type { CollectorEntry } from './descriptor/CollectorEntry.js';
 export type { EntityEntry } from './descriptor/EntityEntry.js';
-export { isScanned, type FrondDescriptor } from './descriptor/FrondDescriptor.js';
+export type { FrondDescriptor } from './descriptor/FrondDescriptor.js';
 export type { FrondSource } from './descriptor/FrondSource.js';
 export type { HandlerEntry } from './descriptor/HandlerEntry.js';
 export type { PresenterEntry } from './descriptor/PresenterEntry.js';
@@ -170,6 +169,7 @@ export type { PresenterFieldMeta } from './descriptor/PresenterFieldMeta.js';
 export type { ProviderEntry } from './descriptor/ProviderEntry.js';
 export type { SeedEntry } from './descriptor/SeedEntry.js';
 export { AUTH, type AuthRuntime } from './boot/AuthRuntime.js';
+export type { Frond } from './descriptor/Frond.js';
 export { Fronds } from './descriptor/Fronds.js';
 export { verify, type Misplaced } from './operation/verify.js';
 export { signEnvelope, verifyEnvelope, identityFromEnv, type CallIdentity } from './identity/CallIdentity.js';

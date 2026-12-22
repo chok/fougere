@@ -6,7 +6,7 @@ import type { Logger } from '../builtin/Logger.js';
 import type { OwnLogger } from '../builtin/OwnLoggers.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { EntityEntry } from '../descriptor/EntityEntry.js';
-import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import type { Frond } from '../descriptor/Frond.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 import { outsideFrames, registerFrames } from '../module/frame/together.js';
@@ -20,7 +20,6 @@ import type { GuardReport } from '../dispatch/GuardReport.js';
 import { wrapping } from './ports.js';
 import { withQueries } from './queries.js';
 import { entitiesKeptBy, repositoryKeyOf } from '../prefab/Repository.js';
-import { keptEntityOf } from '../descriptor/keptEntity.js';
 import { storageKeyOf, type Storage } from '../storage/Storage.js';
 import { declares } from '../extension/Source.js';
 import { relationChecksOf, refuseUnwritableNull, releasing } from '../module/relation/relations.js';
@@ -31,7 +30,7 @@ import type { Building } from './facades.js';
 import type { Assembly } from './install.js';
 
 export async function registerReads(
-  frond: FrondDescriptor,
+  frond: Frond,
   scope: Container,
   entityByName: Map<string, unknown>,
   sourcesFactory: CreateAppOptions['sourcesFactory'],
@@ -119,7 +118,7 @@ function holdingOf(assembly: Assembly, entity: { name: string; schema: SchemaVie
 }
 
 export function registerStorages(
-  frond: FrondDescriptor,
+  frond: Frond,
   assembly: Assembly,
   scope: Container,
   owners: Map<string, string>,
@@ -144,7 +143,7 @@ export function registerStorages(
     const baseStorage = options.storageFactory(entity.entityClass, entity.name);
 
     const defaultHandler = frond.handlers.find((h) => h.address === entity.name && !h.surface);
-    const outputSchema = defaultHandler?.outputOverride ?? (defaultHandler && keptEntityOf(frond, defaultHandler));
+    const outputSchema = defaultHandler?.outputOverride ?? (defaultHandler && frond.entityKeptBy(defaultHandler));
     const scoped = outputSchema && outputSchema !== entity.entityClass
       ? baseStorage.output(outputSchema)
       : baseStorage;
@@ -172,7 +171,7 @@ export function registerStorages(
   }
 }
 
-function sourceMissing(frond: FrondDescriptor, entity: FrondDescriptor['entities'][number]): Diagnostic {
+function sourceMissing(frond: Frond, entity: EntityEntry): Diagnostic {
   return {
     severity: 'blocking',
     code: 'source-missing',
@@ -184,7 +183,7 @@ function sourceMissing(frond: FrondDescriptor, entity: FrondDescriptor['entities
   };
 }
 
-export function registerRepositories(frond: FrondDescriptor, scope: Container, refused: Diagnostic[], ownLogger: OwnLogger, plugged: Plugged[]): void {
+export function registerRepositories(frond: Frond, scope: Container, refused: Diagnostic[], ownLogger: OwnLogger, plugged: Plugged[]): void {
   const byKey = new Map<string, ProviderEntry[]>();
   for (const provider of frond.providers) {
     const [kept, ...more] = entitiesKeptBy(provider);
@@ -222,7 +221,7 @@ export function registerSurfaceStorage(
   if (!options.storageFactory) return;
 
   const baseStorage = options.storageFactory(entity.entityClass, entity.name);
-  const outputSchema = handler.outputOverride ?? keptEntityOf(frond, handler);
+  const outputSchema = handler.outputOverride ?? frond.entityKeptBy(handler);
   const narrowed = outputSchema && outputSchema !== entity.entityClass;
   const scoped = narrowed ? baseStorage.output(outputSchema) : baseStorage;
   const guarded = rowsOf(assembly, frond.name, surfaceScope, { name: entity.name, schema: entity.entityClass }, scoped, {
@@ -234,7 +233,7 @@ export function registerSurfaceStorage(
   surfaceScope.registerValue(repositoryKeyOf(entity.name), guarded);
 }
 
-export function ownershipOf(frond: FrondDescriptor, assembly: Assembly): Map<string, string> {
+export function ownershipOf(frond: Frond, assembly: Assembly): Map<string, string> {
   const { entityByName, refused } = assembly;
   sharedNames(frond, refused);
   refuseArityDrift(frond, refused);
@@ -246,7 +245,7 @@ export function ownershipOf(frond: FrondDescriptor, assembly: Assembly): Map<str
   return owners;
 }
 
-export function registerFramesOf(frond: FrondDescriptor, assembly: Assembly, scope: Container, frondLog: Logger): void {
+export function registerFramesOf(frond: Frond, assembly: Assembly, scope: Container, frondLog: Logger): void {
   const { container, fronds, entityByName, frondOf, options, refused } = assembly;
   const wanted = [...frond.handlers, ...frond.providers, ...frond.presenters, ...frond.collectors]
     .flatMap((declared) => declared.deps.map((key) => ({ key, filePath: declared.filePath })));
@@ -256,7 +255,7 @@ export function registerFramesOf(frond: FrondDescriptor, assembly: Assembly, sco
     fronds,
     entityByName,
     frondOf,
-    hostedHere: (name) => !(options.remotes && Object.hasOwn(options.remotes, name)),
+    hostedHere: (name) => !fronds.isRemote(name),
     storageFactory: options.storageFactory,
     sourceOf: options.sourceOf,
     transacts: options.transacts,

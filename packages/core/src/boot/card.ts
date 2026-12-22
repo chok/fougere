@@ -1,8 +1,7 @@
 /** What an app says about ITSELF — the `rpc.discover` answer, built from the app. */
 import { Card, lowerFirst, type FieldDescriptor, type SchemaView } from '@fougere/schema';
 import type { App } from './App.js';
-import { servedSurfaces } from '../descriptor/surface.js';
-import { factsAnnouncedBy, listens as listensToAnnouncement } from '../wire/Emit.js';
+import { listens as listensToAnnouncement } from '../wire/Emit.js';
 import type { BindingPlan } from '../wire/binding.js';
 import type { CardOp } from '../wire/card/CardOp.js';
 import type { CardParam } from '../wire/card/CardParam.js';
@@ -19,8 +18,7 @@ export function identityCardOf(app: App, surface?: string, reader: 'process' | '
   return {
     'x-fougere-card': CARD_FORMAT,
     fronds: app.fronds.filter((frond) => !frond.fromExtension).map((frond) => {
-      const servedHere = !Object.hasOwn(app.remotes, frond.name);
-      const answering = frond.handlers.filter((handler) => servedHere && servedSurfaces(frond, handler).includes(surface));
+      const answering = frond.handlers.filter((handler) => !frond.isRemote() && frond.surfacesOf(handler).includes(surface));
       const addresses = [...new Set(answering.map((handler) => handler.address))];
 
       const reached = new Set<string>();
@@ -38,7 +36,7 @@ export function identityCardOf(app: App, surface?: string, reader: 'process' | '
         })),
         facades,
         /** What leaves on its own — the same list on every surface, deliberately. */
-        facts: reader === 'page' ? [] : factsAnnouncedBy(frond.handlers).map((name) => {
+        facts: reader === 'page' ? [] : frond.announcedFacts().map((name) => {
           const entityClass = declared.get(name);
 
           return { name, ...(entityClass ? { schema: Card.fromSchema(entityClass, name).descriptor } : {}) };

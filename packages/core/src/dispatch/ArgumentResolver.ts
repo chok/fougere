@@ -8,7 +8,7 @@ import type { EntityLookup } from './EntityLookup.js';
 import { BindingSources } from '../extension/BindingSources.js';
 import { Markers } from '../extension/Markers.js';
 import { parametersSchema, type ParamSource } from './parametersSchema.js';
-import { validateInput } from './validateInput.js';
+import { InputView } from './InputView.js';
 import { ListQuery } from './ListQuery.js';
 
 /** Resolves an operation's declared binding plan against one invocation. */
@@ -36,7 +36,7 @@ export class ArgumentResolver {
         case 'fact':
         case 'pipe':
         case 'input': {
-          if (ctx.input === undefined && !binding.optional) throw refused(binding.name, 'Required');
+          if (ctx.input === undefined && !binding.optional) throw ArgumentResolver.refused(binding.name, 'Required');
           args.push(ctx.input);
           break;
         }
@@ -50,7 +50,7 @@ export class ArgumentResolver {
           const value = await source.resolve(binding.source, call);
           if (value === undefined && !binding.optional) {
             source.missing?.(binding.source, call);
-            throw refused(binding.name, 'Required');
+            throw ArgumentResolver.refused(binding.name, 'Required');
           }
           args.push(value);
         }
@@ -73,7 +73,7 @@ export class ArgumentResolver {
         case 'fact':
         case 'pipe':
         case 'input':
-          return validateInput(input, { ...ctx, input: value }).input;
+          return new InputView(input).judge({ ...ctx, input: value }).input;
         case 'param':
           return parameters[binding.source.name];
         case 'query':
@@ -97,7 +97,7 @@ export class ArgumentResolver {
 
     const names = new Set(params.map((param) => param.name));
     const stranger = Object.keys(body).find((key) => !names.has(key));
-    if (stranger !== undefined) throw refused(stranger, InputRefusal.unknownField);
+    if (stranger !== undefined) throw ArgumentResolver.refused(stranger, InputRefusal.unknownField);
 
     return Object.fromEntries(changed.map(({ name }) => [name, body[name]]));
   }
@@ -122,14 +122,14 @@ export class ArgumentResolver {
       return source.kind === 'param' && value !== undefined ? [[source.name, value] as const] : [];
     }));
 
-    return validateInput(parametersSchema(plan, this.entities), { ...ctx, input }).input as Record<string, unknown>;
+    return new InputView(parametersSchema(plan, this.entities)).judge({ ...ctx, input }).input as Record<string, unknown>;
   }
-}
 
-function refused(name: string, message: string): FougereError {
-  return new FougereError({
-    code: ErrorCode.VALIDATION_FAILED,
-    message: `${name}: ${message}`,
-    details: [{ path: [name], message }],
-  });
+  private static refused(name: string, message: string): FougereError {
+    return new FougereError({
+      code: ErrorCode.VALIDATION_FAILED,
+      message: `${name}: ${message}`,
+      details: [{ path: [name], message }],
+    });
+  }
 }

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { resolveEffectiveOperations, type FrondDescriptor, type HandlerEntry } from '../src/index.js';
-import { servedSurfaces } from '../src/descriptor/surface.js';
+import { Fronds } from '../src/descriptor/Fronds.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
 
@@ -48,38 +48,40 @@ function frondWith(
   };
 }
 
+const surfacesOf = (frond: FrondDescriptor, handler: HandlerEntry) => Fronds.list([frond])[0]!.surfacesOf(handler);
+
 describe('the surfaces a handler answers on', () => {
   it('gives a handler with a facade of its own that facade alone', () => {
     const dedicated = handlerFor('post', 'public');
     const frond = frondWith([handlerFor('post'), dedicated], { public: ['post'] });
 
-    expect(servedSurfaces(frond, dedicated)).toEqual(['public']);
+    expect(surfacesOf(frond, dedicated)).toEqual(['public']);
   });
 
   it('gives a handler with no facade of its own the default alone when nothing names it', () => {
     const handler = handlerFor('post');
 
-    expect(servedSurfaces(frondWith([handler]), handler)).toEqual([undefined]);
+    expect(surfacesOf(frondWith([handler]), handler)).toEqual([undefined]);
   });
 
   it('adds every declared surface that names the address, sorted', () => {
     const handler = handlerFor('post');
     const frond = frondWith([handler], { public: ['post'], admin: ['post'], mobile: ['author'] });
 
-    expect(servedSurfaces(frond, handler)).toEqual([undefined, 'admin', 'public']);
+    expect(surfacesOf(frond, handler)).toEqual([undefined, 'admin', 'public']);
   });
 
   it('reads a declared address whatever its case — a config states `Post`, a handler answers to `post`', () => {
     const handler = handlerFor('post');
 
-    expect(servedSurfaces(frondWith([handler], { public: ['Post'] }), handler)).toEqual([undefined, 'public']);
+    expect(surfacesOf(frondWith([handler], { public: ['Post'] }), handler)).toEqual([undefined, 'public']);
   });
 
   it('steps aside where the surface opened a facade of its own', () => {
     const handler = handlerFor('post');
     const frond = frondWith([handler, handlerFor('post', 'public')], { public: ['post'], admin: ['post'] });
 
-    expect(servedSurfaces(frond, handler)).toEqual([undefined, 'admin']);
+    expect(surfacesOf(frond, handler)).toEqual([undefined, 'admin']);
   });
 
   /**
@@ -91,7 +93,7 @@ describe('the surfaces a handler answers on', () => {
     const handler = handlerFor('post');
     const frond = frondWith([handler], { default: ['post'] });
 
-    expect(servedSurfaces(frond, handler)).toEqual([undefined, 'default']);
+    expect(surfacesOf(frond, handler)).toEqual([undefined, 'default']);
 
     const model = resolveEffectiveOperations([frond]);
     expect(model.forHandler(handler).get('list')!.exposure.surfaces).toEqual(['default', 'default']);

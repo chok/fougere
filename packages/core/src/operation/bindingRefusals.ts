@@ -1,7 +1,7 @@
 import { upperFirst, type SchemaView } from '@fougere/schema';
 import { directoryOf, type Conventions } from '../config/Conventions.js';
 import type { BindingPlan } from '../wire/binding.js';
-import type { CollectorEntry } from '../descriptor/CollectorEntry.js';
+import type { Collectors } from '../descriptor/Collectors.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import type { Diagnostic } from '../diagnostic.js';
@@ -71,7 +71,7 @@ export function validateProvenance(
   handler: HandlerEntry,
   name: string,
   parameters: EffectiveParameter[],
-  localCollectors: Map<string, CollectorEntry[]>,
+  collectors: Collectors,
   diagnostics: Diagnostic[],
   conventions: Conventions,
 ): boolean {
@@ -83,7 +83,7 @@ export function validateProvenance(
   for (const parameter of parameters) {
     const source = parameter.binding.source;
     if (source.kind === 'collector') {
-      if (!localCollectors.has(source.typeName)) {
+      if (!collectors.has(source.typeName)) {
         valid = false;
         diagnostics.push({
           severity: 'blocking',

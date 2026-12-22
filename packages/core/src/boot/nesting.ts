@@ -1,13 +1,9 @@
 import type { Diagnostic } from '../diagnostic.js';
 import { frondPackage, resolveConventions, type Conventions } from '../config/Conventions.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
-import { Fronds } from '../descriptor/Fronds.js';
+import type { Fronds } from '../descriptor/Fronds.js';
 import { statesModule, type FrondEntries } from '../config/FrondEntries.js';
 import { keyedFrondEntries } from '../config/KeyedFrondEntry.js';
-
-function childOf(frond: FrondDescriptor, parent: FrondDescriptor): FrondDescriptor {
-  return { ...frond, extends: parent.name, handlers: [...parent.handlers, ...frond.handlers] };
-}
 
 function refuseParentEntities(
   parent: FrondDescriptor,
@@ -140,36 +136,9 @@ export function nestingOf(
   return { under, refused };
 }
 
-/** The same fronds, each parent before the ones inheriting from it. */
-export function parentsFirst(fronds: Fronds, under: Map<string, string>): Fronds {
-  if (under.size === 0) return fronds;
-
-  return Fronds.list([
-    ...fronds.filter((frond) => !under.has(frond.name)),
-    ...fronds.filter((frond) => under.has(frond.name)),
-  ]);
-}
-
-/** The fronds as the tree makes them: a child serves its parent's handlers, a parent serves nothing. */
-export function inherited(fronds: Fronds, under: Map<string, string>): Fronds {
-  if (under.size === 0) return fronds;
-
-  const byName = new Map(fronds.map((frond) => [frond.name, frond]));
-  const parents = new Set(under.values());
-  const made = fronds.map((frond): FrondDescriptor => {
-    const parent = byName.get(under.get(frond.name) ?? '');
-    if (parent) return childOf(frond, parent);
-    if (parents.has(frond.name)) return { ...frond, handlers: [] };
-
-    return frond;
-  });
-
-  return parentsFirst(Fronds.list(made), under);
-}
-
 /** The tree a boot stamps, for a reader that does not boot. */
 export function nested(fronds: Fronds, entries: FrondEntries | undefined): Fronds {
   const { under } = nestingOf(entries, fronds, undefined, true);
 
-  return inherited(fronds, under);
+  return fronds.extending(under);
 }

@@ -1,31 +1,8 @@
-import type { Container } from '@fougere/container';
 import type { Diagnostic } from '../../diagnostic.js';
 import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
 import type { PresenterEntry } from '../../descriptor/PresenterEntry.js';
 import type { ProviderEntry } from '../../descriptor/ProviderEntry.js';
-import type { AnswerStep } from '../../dispatch/AnswerStep.js';
-import { collectorKeyOf } from '../../prefab/collector.js';
 import { getPresenterFields, presenterKeyOf } from '../../prefab/presenter.js';
-import { PresenterExecutor } from './PresenterExecutor.js';
-import { presenterArguments, presenterPlans } from './presenterArguments.js';
-
-/**
- * The computed fields a `Present<Post>` chain adds, before the view projects the rows.
- *
- * Documented: [presenters](https://fougere.dev/docs/data/computed-field).
- */
-export function presented(presenter: PresenterEntry | undefined, fields: readonly string[], scope: Container): AnswerStep[] {
-  if (!presenter) return [];
-
-  const plans = presenterPlans(presenter, { has: (type) => scope.has(collectorKeyOf(type)) });
-  const present: AnswerStep = async (answered, invocation, args, contract) => {
-    const executor = new PresenterExecutor(scope.resolve(presenterKeyOf(presenter.entityName)), fields);
-
-    return executor.present(answered, await presenterArguments(plans, invocation, args), contract);
-  };
-
-  return [present];
-}
 
 /** The fields a `Present<Post>` chain computes — what GraphQL types, beside the boot that runs them. */
 export function presentedFields(frond: Chained, presenter: Chaining): string[] {

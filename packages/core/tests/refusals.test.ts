@@ -14,7 +14,7 @@ describe('what the framework implies', () => {
     expect(refusalsOf({ kind: 'query' })).toContain(ErrorCode.SERVICE_UNAVAILABLE);
   });
 
-  /** `validateInput` returns the invocation untouched when the op declares no view. */
+  /** `InputView` returns the invocation untouched when the op declares no view. */
   it('judges at the facade only where a view is declared', () => {
     expect(refusalsOf({ kind: 'query', input: {} })).toContain(ErrorCode.VALIDATION_FAILED);
     expect(refusalsOf({ kind: 'query' })).not.toContain(ErrorCode.VALIDATION_FAILED);

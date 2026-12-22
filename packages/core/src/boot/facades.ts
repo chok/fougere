@@ -1,17 +1,16 @@
 import type { Container } from '@fougere/container';
-import type { AnswerStep } from '../dispatch/AnswerStep.js';
+import type { Presentation } from '../dispatch/Presentation.js';
 import { lowerFirst } from '@fougere/schema';
 import type { Logger } from '../builtin/Logger.js';
 import type { OwnLogger } from '../builtin/OwnLoggers.js';
 import type { EntityEntry } from '../descriptor/EntityEntry.js';
-import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import type { Frond } from '../descriptor/Frond.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import { operation } from '../slots.js';
 import { HandlerFacade } from '../dispatch/HandlerFacade.js';
 import { contractsKeyOf, facadeKeyOf } from '../wire/Facade.js';
-import { presented } from '../module/presenter/presented.js';
+import { PresenterChain } from '../module/presenter/PresenterChain.js';
 import { RouteAddress } from '../wire/RouteAddress.js';
-import { servedSurfaces } from '../descriptor/surface.js';
 import { OperationRoute } from '../dispatch/OperationRoute.js';
 import { facadeOperations } from '../entry/facade.js';
 import { decoded } from '../dispatch/decoded.js';
@@ -19,7 +18,7 @@ import type { Assembly } from './install.js';
 import { registerSurfaceStorage } from './storages.js';
 
 export interface Building {
-  frond: FrondDescriptor;
+  frond: Frond;
   assembly: Assembly;
   /** The frond's own, which a presenter is resolved through whatever audience the facade serves. */
   scope: Container;
@@ -29,10 +28,10 @@ export interface Building {
   presenterFields: ReadonlyMap<string, string[]>;
 }
 
-function stepsOver({ frond, scope, presenterFields }: Building, handler: HandlerEntry): AnswerStep[] {
+function presentationOf({ frond, scope, presenterFields }: Building, handler: HandlerEntry): Presentation | undefined {
   const presenter = frond.presenters.find((one) => one.entityName === handler.address);
 
-  return presented(presenter, presenter ? presenterFields.get(presenter.entityName) ?? presenter.fields : [], scope);
+  return presenter && new PresenterChain(presenter, presenterFields.get(presenter.entityName) ?? presenter.fields, scope);
 }
 
 function buildFacadeInto(
@@ -53,8 +52,8 @@ function buildFacadeInto(
     frond: frond.name,
     handlers: frond.handlers,
     operations: operationModel.forHandler(handler),
-    entities: (name) => frond.entities.find((entity) => entity.name === lowerFirst(name))?.entityClass ?? assembly.entityByName.get(lowerFirst(name)),
-    steps: stepsOver(building, handler),
+    entities: (name) => frond.entity(lowerFirst(name))?.entityClass ?? assembly.entityByName.get(lowerFirst(name)),
+    presentation: presentationOf(building, handler),
     middlewares: () => getMiddlewares(handler.address),
     state: assembly.state,
     enterOperation: (label, fn) => operation.within(label, fn),
@@ -66,7 +65,7 @@ function buildFacadeInto(
   effectiveByKey.set(facadeKey, facade.effectiveOperations);
 
   for (const operation of facade.contracts.keys()) {
-    for (const surface of servedSurfaces(frond, handler)) {
+    for (const surface of frond.surfacesOf(handler)) {
       routeRegistry.register(new OperationRoute(
         'local',
         new RouteAddress({
@@ -92,9 +91,9 @@ function buildFacadeInto(
   ));
 }
 
-export function noteRemoteFrond(frond: FrondDescriptor, { operationModel, effectiveByKey, emissions, contractsOf, log, options, plugged }: Assembly): void {
+export function noteRemoteFrond(frond: Frond, { operationModel, effectiveByKey, emissions, contractsOf, log, plugged }: Assembly): void {
   log.child(frond.name).info('declared remote — not hosted locally');
-  plugged.push({ point: 'served at', by: 'name', frond: frond.name, answers: [options.remotes?.[frond.name] ?? 'another process'] });
+  plugged.push({ point: 'served at', by: 'name', frond: frond.name, answers: [frond.url ?? 'another process'] });
   for (const handler of frond.handlers) {
     const key = facadeKeyOf(handler.address, handler.surface);
     const operations = operationModel.forHandler(handler);
@@ -111,7 +110,7 @@ function sayFacade(building: Building, facadeKey: string, entity: EntityEntry | 
 
 export function buildDefaultFacades(building: Building, handlers: readonly HandlerEntry[]): void {
   for (const handler of handlers) {
-    const entity = building.frond.entities.find((e) => e.name === handler.address);
+    const entity = building.frond.entity(handler.address);
     const facadeKey = facadeKeyOf(handler.address);
     buildFacadeInto(building, handler, building.scope, facadeKey);
     sayFacade(building, facadeKey, entity);
@@ -127,7 +126,7 @@ export function sayUnhandledEntities(building: Building, handlers: readonly Hand
 
 export function buildSurfaceFacades(building: Building, handlers: readonly HandlerEntry[]): void {
   for (const handler of handlers) {
-    const entity = building.frond.entities.find((e) => e.name === handler.address);
+    const entity = building.frond.entity(handler.address);
     const surfaceScope = building.scope.createScope();
     if (entity) registerSurfaceStorage(entity, handler, surfaceScope, building);
 
@@ -137,7 +136,7 @@ export function buildSurfaceFacades(building: Building, handlers: readonly Handl
   }
 }
 
-export function sayWhatSurfacesServe(frond: FrondDescriptor, handlers: readonly HandlerEntry[], frondLog: Logger): void {
+export function sayWhatSurfacesServe(frond: Frond, handlers: readonly HandlerEntry[], frondLog: Logger): void {
   const surfaceNames = [...new Set(handlers.map((h) => h.surface as string))].sort();
   for (const surfaceName of surfaceNames) {
     const served = handlers.filter((h) => h.surface === surfaceName).map((h) => h.address).sort();

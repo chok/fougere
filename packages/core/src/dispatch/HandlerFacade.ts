@@ -1,209 +1,98 @@
-import { Page } from '../wire/Page.js';
-import { upperFirst, type Fields } from '@fougere/schema';
 import type { Container } from '@fougere/container';
-import { runMiddlewares } from '../wire/AppMiddleware.js';
-import type { OperationContext } from '../wire/OperationContext.js';
-import { isRepository, storagesAskedBy } from '../prefab/Repository.js';
-import type { OperationContract } from '../wire/OperationContract.js';
-import type { OperationsMap } from '../wire/OperationsMap.js';
+import { upperFirst } from '@fougere/schema';
+import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
 import type { EffectiveOperationsMap } from '../operation/EffectiveOperationsMap.js';
-import { Invocation } from '../wire/Invocation.js';
+import { isRepository, storagesAskedBy } from '../prefab/Repository.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
-import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
+import type { OperationsMap } from '../wire/OperationsMap.js';
 import { ArgumentResolver } from './ArgumentResolver.js';
-import { OutputView } from './OutputView.js';
-import { validateInput } from './validateInput.js';
-import { FougereError } from '../wire/FougereError.js';
+import { Execution } from './Execution.js';
 import type { Facade } from './Facade.js';
+import { ServedOperation } from './ServedOperation.js';
 
-/** Adapts one handler facade to executable operations. */
+/** The operations one handler serves at its address. */
 export class HandlerFacade {
-  /** Rich operation facts shared with check, explain and adapters. */
-  readonly effectiveOperations: EffectiveOperationsMap;
   /** Contracts served by this facade. */
   readonly contracts: OperationsMap;
 
-  private readonly cachedViews = new Map<string, OutputView>();
-  private instance: any;
-  private readonly implementationKeys = new Map<string, string>();
-  private readonly implementationInstances = new Map<string, any>();
-  private readonly arguments: ArgumentResolver;
+  private readonly operations: ReadonlyMap<string, ServedOperation>;
+
+  private readonly registered = new Set<string>();
 
   constructor(
     private readonly handler: HandlerEntry,
     private readonly scope: Container,
     private readonly facade: Facade,
   ) {
-    this.refuseStorageless(handler);
-    this.arguments = new ArgumentResolver(scope, facade.entities);
-
-    scope.register(this.handlerKey, handler.ctor, { deps: this.depsOf(handler), lifetime: 'singleton' });
-
-    this.effectiveOperations = facade.operations;
-    this.contracts = new Map(
-      [...facade.operations].map(([name, operation]) => [name, operation as OperationContract] as const),
-    );
+    this.contracts = new Map(facade.operations);
     handler.operations = this.contracts;
+    this.register(handler.name, handler);
 
-    for (const [name, operation] of facade.operations) {
-      if (this.isBaseImplementation(operation)) continue;
-      const implementation = this.implementationHandler(name);
-      this.refuseStorageless(implementation);
-      const key = `${this.handlerKey}:implementation:${operation.implementation.className}`;
-      if (!this.implementationKeys.has(operation.implementation.className)) {
-        scope.register(key, implementation.ctor, { deps: this.depsOf(implementation) });
-        this.implementationKeys.set(operation.implementation.className, key);
-      }
-    }
+    const args = new ArgumentResolver(scope, facade.entities);
+    this.operations = new Map([...facade.operations].map(([name, operation]) =>
+      [name, new ServedOperation(operation, facade, args, scope, this.implementationKeyOf(operation))] as const));
   }
 
-  /** One operation, through the same ordered boundary steps on every route. */
-  async execute(op: string, input?: Partial<InvocationContext>): Promise<unknown> {
-    const address = this.handler.address;
-    const contract = this.contracts.get(op);
-    if (!contract) {
+  /** Rich operation facts shared with check, explain and adapters. */
+  get effectiveOperations(): EffectiveOperationsMap {
+    return this.facade.operations;
+  }
+
+  /** One call of an operation, whichever route brings it. */
+  async execute(name: string, sent?: Partial<InvocationContext>): Promise<unknown> {
+    const operation = this.operations.get(name);
+    if (!operation) {
       throw new Error(
-        `${address} serves no operation '${op}'. `
-        + `It serves ${[...this.contracts.keys()].join(', ')}.`,
+        `${this.handler.address} serves no operation '${name}'. `
+        + `It serves ${[...this.operations.keys()].join(', ')}.`,
       );
     }
 
-    const received = Invocation.from(input);
-    const state = received.fromAnotherProcess ? { ...received.state } : this.facade.state.judge(received.state, address, op);
-    const invocation = received.withState(state);
-    const entered = { ...state };
-    const { implementation: { className, method }, kind } = this.effectiveOperations.get(op)!;
-    const context: OperationContext = {
-      address,
-      frond: this.facade.frond,
-      handler: className,
-      operation: op,
-      kind,
-      args: [],
-      state: invocation.state,
-      invocation,
-    };
-
-    const label = `${this.facade.frond}:${className}.${method}`;
-    const addressed = (error: unknown): never => { throw error instanceof FougereError ? error.at(address, op) : error; };
-
-    return runMiddlewares(this.facade.middlewares(), context, () =>
-      this.facade.enterOperation(label, () => this.answer(op, contract, context, invocation, entered)).catch(addressed))
-      .catch(addressed);
+    return Execution.receive(operation, sent).run();
   }
 
-  private async answer(
-    op: string,
-    contract: OperationContract,
-    context: OperationContext,
-    invocation: Invocation,
-    entered: Record<string, unknown>,
-  ): Promise<unknown> {
-    const state = this.facade.state.judge(context.state, this.handler.address, op, entered);
-    const written = invocation.args !== undefined;
-    const validated = written ? { ...invocation, state } : validateInput(contract.input, { ...invocation, state });
-    context.invocation = validated;
+  /** The key the class running an operation answers under, registered when it is not the handler itself. */
+  private implementationKeyOf(operation: EffectiveOperation): string {
+    if (this.isImplementedBy(this.handler, operation)) return this.handler.name;
 
-    const args = await this.argumentsOf(contract, validated);
-    const { instance, method } = this.resolveImplementation(op);
-    const returned = await instance[method](...args);
-    const answer = contract.cardinality === 'page' && Array.isArray(returned) ? Page.of(returned) : returned;
+    const key = `${this.handler.name}:implementation:${operation.implementation.className}`;
+    const implementation = this.implementationOf(operation);
+    if (!this.registered.has(key)) this.register(key, implementation);
 
-    const view = this.viewOf(op);
-    const computed = written || view.closed || this.facade.steps.length === 0 ? answer : await this.stepped(answer, validated, contract);
-
-    return view.project(computed, contract.cardinality);
+    return key;
   }
 
-  private async argumentsOf(contract: OperationContract, invocation: InvocationContext): Promise<unknown[]> {
-    if (!contract.binding) return [];
-    if (invocation.args !== undefined) return this.arguments.given(contract.binding, contract.input, invocation);
+  private implementationOf(operation: EffectiveOperation): HandlerEntry {
+    const [implementation, ...others] = this.facade.handlers.filter((handler) => this.isImplementedBy(handler, operation));
+    if (implementation && others.length === 0) return implementation;
 
-    return this.arguments.resolve(contract.binding, invocation, contract.output);
+    throw new Error(
+      `EffectiveOperation '${operation.id}' names ${operation.implementation.className}.${operation.implementation.method}, `
+      + `but boot found ${implementation ? others.length + 1 : 0} matching handlers.`,
+    );
   }
 
-  private async stepped(answer: unknown, invocation: InvocationContext, contract: OperationContract): Promise<unknown> {
-    let value = answer;
-    for (const step of this.facade.steps) value = await step(value, invocation, this.arguments, contract);
-
-    return value;
+  private isImplementedBy(handler: HandlerEntry, { implementation }: EffectiveOperation): boolean {
+    return implementation.className === handler.ctor.name
+      && implementation.address === handler.address
+      && implementation.filePath === handler.filePath;
   }
 
-  private get handlerKey(): string {
-    return this.handler.name;
-  }
+  private register(key: string, handler: HandlerEntry): void {
+    this.refuseStorageless(handler);
+    const deps = handler.deps.length > 0 ? this.facade.ownLogger(handler.ctor.name, handler.deps) : [];
 
-  private depsOf(handler: HandlerEntry): string[] {
-    return handler.deps.length > 0 ? this.facade.ownLogger(handler.ctor.name, handler.deps) : [];
+    this.scope.register(key, handler.ctor, { deps, lifetime: 'singleton' });
+    this.registered.add(key);
   }
 
   private refuseStorageless(handler: HandlerEntry): void {
     if (!isRepository(handler.ctor) || storagesAskedBy(handler.deps).length > 0) return;
+
     throw new Error(
       `${handler.ctor.name} extends Repository, and its constructor asks for no storage: TypeScript erases its type argument. `
       + `A frond written by hand states it — { ctor: ${handler.ctor.name}, deps: ['Storage<${upperFirst(handler.address)}>'] }.`,
     );
-  }
-
-  private viewOf(op: string): OutputView {
-    const known = this.cachedViews.get(op);
-    if (known) return known;
-
-    const operation = this.effectiveOperations.get(op);
-    const schema = operation?.output as { getFields?: () => Fields } | undefined;
-    const resolved = new OutputView(
-      typeof schema?.getFields === 'function' ? schema.getFields() : {},
-      operation?.outputClosed ?? false,
-    );
-    this.cachedViews.set(op, resolved);
-
-    return resolved;
-  }
-
-  private resolveHandler(): any {
-    if (!this.instance) this.instance = this.scope.resolve(this.handlerKey);
-
-    return this.instance;
-  }
-
-  private isBaseImplementation(operation: EffectiveOperation): boolean {
-    return operation.implementation.className === this.handler.ctor.name
-      && operation.implementation.address === this.handler.address
-      && operation.implementation.filePath === this.handler.filePath;
-  }
-
-  private implementationHandler(operationName: string): HandlerEntry {
-    const operation = this.effectiveOperations.get(operationName)!;
-    const matches = this.facade.handlers.filter((handler) =>
-      handler.ctor.name === operation.implementation.className
-      && handler.address === operation.implementation.address
-      && handler.filePath === operation.implementation.filePath);
-    if (matches.length !== 1) {
-      throw new Error(
-        `EffectiveOperation '${operation.id}' names ${operation.implementation.className}.`
-        + `${operation.implementation.method}, but boot found ${matches.length} matching handlers.`,
-      );
-    }
-
-    return matches[0]!;
-  }
-
-  private resolveImplementation(operationName: string): { instance: any; method: string } {
-    const operation = this.effectiveOperations.get(operationName)!;
-    if (this.isBaseImplementation(operation)) {
-      return { instance: this.resolveHandler(), method: operation.implementation.method };
-    }
-
-    const className = operation.implementation.className;
-    const key = this.implementationKeys.get(className);
-    if (!key) throw new Error(`No registered implementation for EffectiveOperation '${operation.id}'.`);
-    let instance = this.implementationInstances.get(key);
-    if (!instance) {
-      instance = this.scope.resolve(key);
-      this.implementationInstances.set(key, instance);
-    }
-
-    return { instance, method: operation.implementation.method };
   }
 }

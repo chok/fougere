@@ -1,6 +1,6 @@
 import SchemaBuilder from '@pothos/core';
 import { graphql, type ExecutionResult, type GraphQLSchema } from 'graphql';
-import { servedSurfaces } from '@fougere/core';
+import { Fronds } from '@fougere/core';
 import { registerAll } from './auto-register.js';
 import { publicResult } from './publicResult.js';
 import { servesCommand } from './rootFields.js';
@@ -22,8 +22,8 @@ const schemas = new WeakMap<object, Map<string | undefined, GraphQLSchema>>();
 
 /** The surfaces the fronds this process serves declare, the default one first as `undefined`. */
 export function surfacesOf(app: AppLike): (string | undefined)[] {
-  const servedHere = app.fronds.filter((frond) => !Object.hasOwn(app.remotes ?? {}, frond.name));
-  const declared = servedHere.flatMap((frond) => frond.handlers.flatMap((handler) => servedSurfaces(frond as never, handler as never)));
+  const servedHere = Fronds.list(app.fronds as never, app.remotes).servedHere();
+  const declared = servedHere.flatMap((frond) => frond.handlers.flatMap((handler) => frond.surfacesOf(handler)));
 
   return [...new Set([undefined, ...declared])];
 }

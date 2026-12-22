@@ -9,7 +9,7 @@ import nested from './fixtures-nesting/fronds.js';
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, declaredTopologyOf, verify } from '../src/index.js';
-import { inherited, nestingOf, parentsFirst } from '../src/boot/nesting.js';
+import { nestingOf } from '../src/boot/nesting.js';
 import { Fronds } from '../src/descriptor/Fronds.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import type { FrondDescriptor } from '../src/descriptor/FrondDescriptor.js';
@@ -64,7 +64,7 @@ describe('nestingOf', () => {
   });
 
   it('hands a parent\'s handlers to its child, which serves them', async () => {
-    const fronds = inherited(await hosted(['blog', 'shop']), new Map([['shop', 'blog']]));
+    const fronds = (await hosted(['blog', 'shop'])).extending(new Map([['shop', 'blog']]));
 
     expect(fronds.find((one) => one.name === 'blog')?.handlers).toEqual([]);
     expect(fronds.find((one) => one.name === 'shop')?.handlers.map((one) => one.address)).toEqual(['post']);
@@ -119,7 +119,7 @@ describe('nestingOf', () => {
 describe('parentsFirst', () => {
   it('puts a parent before the child that inherits from it', async () => {
     const fronds = await hosted();
-    const ordered = parentsFirst(fronds, new Map([['blog', 'cart']]));
+    const ordered = fronds.parentsFirst(new Map([['blog', 'cart']]));
 
     // Every frond that inherits goes last, the rest keep the order the scan gave them.
     expect(ordered.map((frond) => frond.name).at(-1)).toBe('blog');
@@ -128,7 +128,7 @@ describe('parentsFirst', () => {
   it('leaves a flat app exactly as it was', async () => {
     const fronds = await hosted();
 
-    expect(parentsFirst(fronds, new Map())).toBe(fronds);
+    expect(fronds.parentsFirst(new Map())).toBe(fronds);
   });
 });
 

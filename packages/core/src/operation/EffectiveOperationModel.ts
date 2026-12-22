@@ -1,17 +1,15 @@
 import { ANONYMOUS_SCHEMA_NAME, lowerFirst, type SchemaView } from '@fougere/schema';
 import { resolveConventions } from '../config/Conventions.js';
 import { bindingDrift, operationsWithoutMethod } from './bindingDrift.js';
-import { reachedBy, servedBy } from '../module/topology/declared.js';
 import type { BindingPlan } from '../wire/binding.js';
-import { keptEntityOf } from '../descriptor/keptEntity.js';
 import { EFFECTIVE_OPERATION_SEMANTICS } from './EffectiveOperationSemantics.js';
-import type { CollectorEntry } from '../descriptor/CollectorEntry.js';
-import { chainsOf, collectorsInScope, collectorsOf, groupedCollectors, refusalsWithCollected, type Refusing } from './collectors.js';
+import { Collectors } from '../descriptor/Collectors.js';
+import type { Frond } from '../descriptor/Frond.js';
+import { Fronds } from '../descriptor/Fronds.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import { OperationOverrides, type OperationOverrideEntry } from '../descriptor/OperationOverrides.js';
 import { protocolsOf } from './protocols.js';
-import { servedSurfaces } from '../descriptor/surface.js';
 import type { Diagnostic } from '../diagnostic.js';
 import { verify } from './verify.js';
 import { inferOperationKind, type OperationContract } from '../wire/OperationContract.js';
@@ -21,20 +19,15 @@ import type { EffectiveParameter } from './EffectiveParameter.js';
 import type { EffectiveOperation } from './EffectiveOperation.js';
 import type { EffectiveOperationsMap } from './EffectiveOperationsMap.js';
 import type { EffectiveOperationOptions } from './EffectiveOperationOptions.js';
-import type { Placement } from '../wire/Placement.js';
 import { normalizeBinding, validateProvenance, withBody, type BoundContract } from './bindingRefusals.js';
 
-function reachOf(
-  deps: readonly string[],
-  from: string,
-  index: Map<string, string>,
-  remotes: Record<string, string>,
-): EffectiveOperation['reach'] {
-  const fronds = reachedBy(deps, from, index)
-    .sort()
-    .map((frond) => ({ frond, placement: (Object.hasOwn(remotes, frond) ? 'remote' : 'local') as Placement }));
+function reachOf(frond: Frond, handler: HandlerEntry): EffectiveOperation['reach'] {
+  const reached = frond.reachedBy(handler.deps);
+  const fronds = reached
+    .map((one) => ({ frond: one.name, placement: one.isRemote() ? 'remote' as const : 'local' as const }))
+    .sort((one, other) => (one.frond < other.frond ? -1 : 1));
 
-  return { fronds, hops: fronds.filter((one) => one.placement === 'remote').length };
+  return { fronds, hops: reached.filter((one) => one.isRemote()).length };
 }
 
 /** One resolved program, keeping each handler's identity from the scan. */
@@ -52,47 +45,41 @@ export class EffectiveOperationModel {
 }
 
 interface Resolving {
-  fronds: readonly FrondDescriptor[];
-  frond: FrondDescriptor;
+  frond: Frond;
   handler: HandlerEntry;
   schemas: Map<string, SchemaView>;
-  served: Map<string, string>;
-  collectorsByType: Map<string, CollectorEntry[]>;
-  chainsByType: Map<string, Refusing[]>;
+  collectors: Collectors;
   options: EffectiveOperationOptions;
   diagnostics: Diagnostic[];
 }
 
 /** Resolve the complete operation model without starting the application. */
 export function resolveEffectiveOperations(
-  fronds: readonly FrondDescriptor[],
+  descriptors: readonly FrondDescriptor[],
   options: EffectiveOperationOptions = {},
 ): EffectiveOperationModel {
+  const fronds = Fronds.list(descriptors, options.remotes);
   const operations: EffectiveOperation[] = [];
   const byHandler = new Map<HandlerEntry, EffectiveOperationsMap>();
   const scanDiagnostics = [...(options.diagnostics ?? [])];
   const schemas = new Map(
     fronds.flatMap((frond) => frond.entities.map((entity) => [entity.name, entity.entityClass] as const)),
   );
-  const served = servedBy(fronds);
 
   const diagnostics = scanDiagnostics.filter((diagnostic) => diagnostic.code === 'input-contract-ambiguous');
 
   for (const frond of fronds) {
-    const seen = collectorsInScope(frond, fronds);
-    const collectorsByType = groupedCollectors(seen);
-    const collectorNames = new Set(seen.map((collector) => collector.typeName));
-    const chainsByType = chainsOf(frond, fronds, collectorsByType);
+    const collectors = Collectors.of(frond);
     const overrides = OperationOverrides.of(frond);
     diagnostics.push(...overrides.refusals());
     for (const handler of frond.handlers) {
       const effective = new Map<string, EffectiveOperation>();
       byHandler.set(handler, effective);
-      const contracts = resolveContracts(handler, overrides.at(handler.address), collectorNames);
+      const contracts = resolveContracts(handler, overrides.at(handler.address), collectors);
       diagnostics.push(...bindingDrift(frond, handler));
       diagnostics.push(...operationsWithoutMethod(frond, handler, contracts.keys()));
 
-      const resolving: Resolving = { fronds, frond, handler, schemas, served, collectorsByType, chainsByType, options, diagnostics };
+      const resolving: Resolving = { frond, handler, schemas, collectors, options, diagnostics };
       for (const [name, contract] of contracts) {
         const op = resolveOperation(resolving, name, contract);
         if (!op) continue;
@@ -102,7 +89,7 @@ export function resolveEffectiveOperations(
     }
   }
 
-  diagnostics.push(...placementRefusals(fronds, options));
+  diagnostics.push(...placementRefusals(fronds));
   const resolution = uniqueDiagnostics(diagnostics);
 
   return new EffectiveOperationModel(
@@ -114,7 +101,7 @@ export function resolveEffectiveOperations(
 }
 
 function resolveOperation(resolving: Resolving, name: string, rawContract: OperationContract): EffectiveOperation | undefined {
-  const { frond, handler, schemas, served, collectorsByType, chainsByType, options, diagnostics } = resolving;
+  const { frond, handler, schemas, collectors, options, diagnostics } = resolving;
   const contract = normalizeBinding(rawContract, handler, frond, name, diagnostics);
   if (!contract || !answersData(resolving, name, contract)) return undefined;
 
@@ -124,7 +111,7 @@ function resolveOperation(resolving: Resolving, name: string, rawContract: Opera
   if (!implementation) return undefined;
 
   const parameters = parametersOf(contract);
-  if (!validateProvenance(frond, handler, name, parameters, collectorsByType, diagnostics, options.conventions ?? resolveConventions())) {
+  if (!validateProvenance(frond, handler, name, parameters, collectors, diagnostics, options.conventions ?? resolveConventions())) {
     return undefined;
   }
 
@@ -137,10 +124,9 @@ function resolveOperation(resolving: Resolving, name: string, rawContract: Opera
     ? { schema: fact, closed: false }
     : effectiveOutput(frond, handler, contract);
 
-  const errors = refusalsWithCollected(contract.errors, contract.binding, chainsByType);
+  const errors = collectors.refusals(contract.errors, contract.binding);
   const className = handler.ctor.name.replace(/Handler$/, '');
   const surface = handler.surface ? `/${handler.surface}` : '/default';
-  const remote = options.remotes && Object.hasOwn(options.remotes, frond.name) ? options.remotes[frond.name] : undefined;
 
   return {
     ...contract,
@@ -157,13 +143,13 @@ function resolveOperation(resolving: Resolving, name: string, rawContract: Opera
     implementation,
     binding: contract.binding,
     parameters,
-    collectors: collectorsOf(parameters, collectorsByType, frond),
+    collectors: collectorsTaken(parameters, collectors, frond),
     frond: frond.name,
-    placement: remote ? 'remote' : 'local',
-    ...(remote ? { remote } : {}),
-    reach: reachOf(handler.deps, frond.name, served, options.remotes ?? {}),
+    placement: frond.url ? 'remote' : 'local',
+    ...(frond.url ? { remote: frond.url } : {}),
+    reach: reachOf(frond, handler),
     exposure: {
-      surfaces: servedSurfaces(frond, handler).map((surface) => surface ?? 'default'),
+      surfaces: frond.surfacesOf(handler).map((surface) => surface ?? 'default'),
       adapters: exposedAdapters(handler, options.protocols),
     },
     outputClosed: output.closed,
@@ -211,10 +197,9 @@ function parametersOf(contract: BoundContract): EffectiveParameter[] {
   });
 }
 
-function placementRefusals(fronds: readonly FrondDescriptor[], options: EffectiveOperationOptions): Diagnostic[] {
+function placementRefusals(fronds: Fronds): Diagnostic[] {
   return verify({ fronds }).map((misplaced) => {
-    const remoteBoundary = [misplaced.frond, misplaced.dependsOn.frond]
-      .some((frond) => options.remotes !== undefined && Object.hasOwn(options.remotes, frond));
+    const remoteBoundary = [misplaced.frond, misplaced.dependsOn.frond].some((frond) => fronds.isRemote(frond));
 
     return remoteBoundary && misplaced.code === 'cross-frond-dependency'
       ? { ...misplaced, severity: 'blocking' as const }
@@ -223,7 +208,7 @@ function placementRefusals(fronds: readonly FrondDescriptor[], options: Effectiv
 }
 
 function implementationOf(
-  frond: FrondDescriptor,
+  frond: Frond,
   handler: HandlerEntry,
   name: string,
   diagnostics: Diagnostic[],
@@ -271,15 +256,15 @@ function implementationOf(
 }
 
 function effectiveOutput(
-  frond: FrondDescriptor,
+  frond: Frond,
   handler: HandlerEntry,
   contract: OperationContract,
 ): { schema?: SchemaView; closed: boolean } {
   if (contract.output) return { schema: contract.output, closed: isView(contract.output) || contract.output.name === ANONYMOUS_SCHEMA_NAME };
-  const handlerWide = handler.outputOverride ?? keptEntityOf(frond, handler);
+  const handlerWide = handler.outputOverride ?? frond.entityKeptBy(handler);
   if (handlerWide) return { schema: handlerWide, closed: false };
 
-  const entity = frond.entities.find((candidate) => candidate.name === handler.address);
+  const entity = frond.entity(handler.address);
 
   return { ...(entity ? { schema: entity.entityClass } : {}), closed: false };
 }
@@ -291,6 +276,24 @@ function exposedAdapters(
   if (handler.exposed === false && !handler.surface) return [];
 
   return Object.keys(protocols ?? {}).sort();
+}
+
+function collectorsTaken(
+  parameters: readonly EffectiveParameter[],
+  collectors: Collectors,
+  frond: Frond,
+): EffectiveOperation['collectors'] {
+  return parameters.flatMap(({ name, binding: { source } }) => {
+    const collector = source.kind === 'collector' ? collectors.get(source.typeName) : undefined;
+
+    return collector ? [{
+      parameter: name,
+      typeName: collector.typeName,
+      className: collector.ctor.name,
+      frond: frond.name,
+      filePath: collector.filePath,
+    }] : [];
+  });
 }
 
 function uniqueDiagnostics(diagnostics: readonly Diagnostic[]): Diagnostic[] {
@@ -308,12 +311,12 @@ function uniqueDiagnostics(diagnostics: readonly Diagnostic[]): Diagnostic[] {
 function resolveContracts(
   handler: Pick<HandlerEntry, 'ctor' | 'operations'>,
   overrides: Map<string, OperationOverrideEntry>,
-  collectorTypeNames: Set<string>,
+  collectors: Collectors,
 ): OperationsMap {
   const contracts: OperationsMap = new Map();
 
   for (const [opName, scanned] of handler.operations) {
-    contracts.set(opName, collectedInScope(scanned, collectorTypeNames));
+    contracts.set(opName, collectedInScope(scanned, collectors));
   }
 
   for (const [opName, override] of overrides) {
@@ -331,11 +334,11 @@ function resolveContracts(
   return contracts;
 }
 
-function collectedInScope(contract: OperationContract, collectorTypeNames: Set<string>): OperationContract {
+function collectedInScope(contract: OperationContract, collectors: Collectors): OperationContract {
   const params = contract.signature?.params ?? [];
   const typeOf = (name: string) => params.find((param) => param.name === name && !param.type.sent)?.type.name ?? '';
   const moved = (contract.binding ?? []).filter((entry) =>
-    (entry.source.kind === 'input' || entry.source.kind === 'unknown') && collectorTypeNames.has(lowerFirst(typeOf(entry.name))));
+    (entry.source.kind === 'input' || entry.source.kind === 'unknown') && collectors.has(lowerFirst(typeOf(entry.name))));
   if (moved.length === 0) return contract;
 
   const binding = contract.binding!.map((entry) => moved.includes(entry)

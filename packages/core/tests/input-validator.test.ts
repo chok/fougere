@@ -1,16 +1,16 @@
 import { entity, number, text } from '@fougere/schema';
 import { describe, expect, it } from 'vitest';
 import { Invocation } from '../src/wire/Invocation.js';
-import { validateInput } from '../src/dispatch/validateInput.js';
+import { InputView } from '../src/dispatch/InputView.js';
 
 class Product extends entity({ name: text(), price: number({ min: 0 }) }) {}
 
-describe('validateInput', () => {
+describe('InputView', () => {
 
   it('returns a decoded invocation for a valid input', () => {
     const invocation = Invocation.from({ input: { name: 'Fern', price: 12 } });
 
-    const validated = validateInput(Product, invocation);
+    const validated = new InputView(Product).judge(invocation);
 
     expect(validated).not.toBe(invocation);
     expect(validated.input).toEqual({ name: 'Fern', price: 12 });
@@ -20,13 +20,13 @@ describe('validateInput', () => {
   it('returns the original invocation when no input schema applies', () => {
     const invocation = Invocation.from({ input: { anything: true } });
 
-    expect(validateInput(undefined, invocation)).toBe(invocation);
+    expect(new InputView(undefined).judge(invocation)).toBe(invocation);
   });
 
   it('returns a typed refusal', () => {
     const invocation = Invocation.from({ input: { name: 'Fern', price: -1 } });
 
-    expect(() => validateInput(Product, invocation))
+    expect(() => new InputView(Product).judge(invocation))
       .toThrow(expect.objectContaining({
         code: 'VALIDATION_FAILED',
       }));

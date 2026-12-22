@@ -2,27 +2,25 @@ import type { Container } from '@fougere/container';
 import { directoryOf, resolveConventions, type Conventions } from '../config/Conventions.js';
 import { statesPackage } from '../config/FrondEntries.js';
 import type { Diagnostic } from '../diagnostic.js';
-import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import type { Frond } from '../descriptor/Frond.js';
+import type { Fronds } from '../descriptor/Fronds.js';
 import { HOST_PORTS } from './ports.js';
 import { handlerOfFacade } from '../wire/Facade.js';
 
 /** What a constructor asks for that nothing in its frond's scope answers. */
 export function unregistered(
   container: Container,
-  fronds: readonly FrondDescriptor[],
+  fronds: Fronds,
   facadeServedRemotely: (name: string) => boolean,
   conventions: Conventions = resolveConventions(),
 ): Diagnostic[] {
   const refused = new Map<string, Diagnostic>();
   const handlerFrond = new Map(fronds.flatMap((frond) => frond.handlers.map((handler) => [handler.name, frond.name] as const)));
-  const byName = new Map(fronds.map((frond) => [frond.name, frond]));
-  const extended = new Set(fronds.flatMap((frond) => (frond.extends ? [frond.extends] : [])));
-  const builtBy = (frond: FrondDescriptor) => [...frond.providers, ...frond.presenters, ...frond.collectors];
+  const builtBy = (frond: Frond) => [...frond.providers, ...frond.presenters, ...frond.collectors];
   for (const frond of fronds) {
-    if (extended.has(frond.name) || !container.has(`frond:${frond.name}`)) continue;
+    if (frond.isExtended() || !container.has(`frond:${frond.name}`)) continue;
     const scope = container.resolve<Container>(`frond:${frond.name}`);
-    const parent = frond.extends ? byName.get(frond.extends) : undefined;
-    const declared = [...frond.handlers, ...builtBy(frond), ...(parent ? builtBy(parent) : [])];
+    const declared = [...frond.handlers, ...builtBy(frond), ...(frond.parent ? builtBy(frond.parent) : [])];
     for (const { ctor, deps, filePath } of declared) {
       for (const missing of deps) {
         if (scope.has(missing) || HOST_PORTS.has(missing) || facadeServedRemotely(missing)) continue;

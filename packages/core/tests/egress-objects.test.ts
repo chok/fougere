@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { OutputView } from '../src/dispatch/OutputView.js';
 import { PresenterExecutor } from '../src/module/presenter/PresenterExecutor.js';
 
-describe('OutputView.project', () => {
+describe('OutputView.encode', () => {
   const fields = { name: text(), secret: writeOnly(text()) };
 
   it('applies output boundaries and keeps list metadata', () => {
@@ -12,7 +12,7 @@ describe('OutputView.project', () => {
       { total: 1, hasMore: false },
     );
 
-    const output = new OutputView(fields).project(input) as typeof input;
+    const output = new OutputView(fields).encode(input) as typeof input;
 
     expect(output[0]).toEqual({ name: 'Fern' });
     expect(output.total).toBe(1);
@@ -21,7 +21,7 @@ describe('OutputView.project', () => {
 
   it('drops undeclared fields for a closed operation view', () => {
     const output = new OutputView({ name: text() }, true)
-      .project({ name: 'Fern', internal: true });
+      .encode({ name: 'Fern', internal: true });
 
     expect(output).toEqual({ name: 'Fern' });
   });

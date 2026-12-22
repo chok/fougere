@@ -1,6 +1,6 @@
 import { Format, type Accepted } from '@fougere/schema';
 import { HTTP_METHODS } from '@fougere/http';
-import { Protocols, RouteAddress, isScanned, listens, type EffectiveOperation, type FrondDescriptor, type ProtocolConfig } from '@fougere/core';
+import { Protocols, Fronds, RouteAddress, listens, type EffectiveOperation, type FrondDescriptor, type ProtocolConfig } from '@fougere/core';
 import { routeOf } from './routes/RouteDefinition.js';
 import { answer } from './answer.js';
 
@@ -58,9 +58,9 @@ function misplaced(overrides: Record<string, RestRoute> | undefined, fronds: rea
     const named = RouteAddress.parse(key);
     if (!named) return [`overrides: '${key}' names no address. An op is named '<address>.<op>'.`];
 
-    const owner = fronds.find((frond) => frond.handlers.some((handler) => handler.address === named.address));
+    const owner = Fronds.list(fronds).find((frond) => frond.serves(named.address));
     if (!owner) return [`overrides: '${key}' — no frond serves the address '${named.address}'.`];
-    if (!isScanned(owner)) return [];
+    if (!owner.isScanned()) return [];
 
     return [
       `overrides: '${key}' belongs to ${owner.name}, whose frond.config.ts is in this project — state it there:\n`

@@ -15,7 +15,8 @@ import type { RouteRegistry } from '../dispatch/RouteRegistry.js';
 import type { Emissions } from '../module/fact/Emissions.js';
 import type { EffectiveOperationModel } from '../operation/EffectiveOperationModel.js';
 import type { EffectiveOperationsMap } from '../operation/EffectiveOperationsMap.js';
-import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import type { Frond } from '../descriptor/Frond.js';
+import type { Fronds } from '../descriptor/Fronds.js';
 import type { OperationsMap } from '../wire/OperationsMap.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
@@ -53,7 +54,7 @@ export interface Assembly {
   /** What the model resolved before the boot performed any side effect. */
   operationModel: EffectiveOperationModel;
   /** Every frond this process read, whichever process serves it. */
-  fronds: readonly FrondDescriptor[];
+  fronds: Fronds;
   entityByName: Map<string, SchemaView>;
   frondOf: Map<string, string>;
   contractsOf: (operations: EffectiveOperationsMap) => OperationsMap;
@@ -75,10 +76,10 @@ export interface Assembly {
   state: StateShape;
 }
 
-export async function installFrond(frond: FrondDescriptor, assembly: Assembly): Promise<void> {
+export async function installFrond(frond: Frond, assembly: Assembly): Promise<void> {
   const { container, entityByName, options, log } = assembly;
 
-  if (options.remotes && Object.hasOwn(options.remotes, frond.name)) {
+  if (frond.isRemote()) {
     noteRemoteFrond(frond, assembly);
 
     return;

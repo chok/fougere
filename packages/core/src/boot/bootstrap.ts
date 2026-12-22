@@ -10,7 +10,7 @@ import { dependencyCycles } from './dependencyCycles.js';
 import type { SchemaView } from '@fougere/schema';
 import { valuing } from '../module/value/valuing.js';
 import type { Fronds } from '../descriptor/Fronds.js';
-import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import type { Frond } from '../descriptor/Frond.js';
 import { installFrond, type Assembly } from './install.js';
 import { releasing, unpaired } from '../module/relation/relations.js';
 import { rowHostsFor } from '../module/relation/rowHostsFor.js';
@@ -85,7 +85,7 @@ function refuseWhatDoesNotHold(refused: Diagnostic[]): void {
   if (refusal) throw refusal;
 }
 
-async function installing(frond: FrondDescriptor, assembly: Assembly): Promise<void> {
+async function installing(frond: Frond, assembly: Assembly): Promise<void> {
   try {
     await installFrond(frond, assembly);
   } catch (failure) {
@@ -164,7 +164,7 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
       dispatching(log, fronds, () => journalOf());
 
     const refused: Diagnostic[] = [];
-    refuseDuplicateKeys(fronds, options.remotes, refused);
+    refuseDuplicateKeys(fronds, refused);
     refuseWhatDoesNotHold(refused);
 
     const { entityByName, frondOf, emissions } = whatTheAppKnows(fronds, container, options, refused, remoteRouter);
@@ -196,7 +196,7 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
     warnAboutUnboundPorts(options, boundPorts, log);
 
     const membership = new Membership({
-      container, fronds, remoteRouter, dispatcher, localDispatcher, routeRegistry, effectiveByKey, log, remotes: options.remotes,
+      container, fronds, remoteRouter, dispatcher, localDispatcher, routeRegistry, effectiveByKey, log,
     });
     const facadeFor = (address: string, surface?: string) => membership.facadeFor(address, surface);
     const operationsFor = (address: string, surface?: string) => membership.operationsFor(address, surface);

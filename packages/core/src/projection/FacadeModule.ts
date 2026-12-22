@@ -2,8 +2,7 @@ import { dirname, relative } from 'node:path';
 import { ErrorCode } from '../wire/ErrorCode.js';
 import { refusalsOf, type Refusable } from '../wire/refusals.js';
 import type { ScanResult } from '../scan.js';
-import { servedSurfaces } from '../descriptor/surface.js';
-import { reachedBy, servedBy } from '../module/topology/declared.js';
+import { Fronds } from '../descriptor/Fronds.js';
 import type { FacadeOptions } from './FacadeOptions.js';
 
 function specifierOf(filePath: string, outFile: string): string {
@@ -26,13 +25,11 @@ export function codesOf(contract: Refusable): string {
  */
 export function emitFacade(scan: ScanResult, options: FacadeOptions): string {
   const served: Served[] = [];
-  const elsewhere = new Set(Object.keys(options.remotes ?? {}));
-  const index = servedBy([...scan.fronds]);
 
-  for (const frond of scan.fronds) {
+  for (const frond of Fronds.list(scan.fronds, options.remotes)) {
     for (const handler of frond.handlers) {
-      const remote = elsewhere.has(frond.name) || reachedBy(handler.deps, frond.name, index).some((one) => elsewhere.has(one));
-      for (const surface of servedSurfaces(frond, handler)) {
+      const remote = [frond, ...frond.reachedBy(handler.deps)].some((one) => one.isRemote());
+      for (const surface of frond.surfacesOf(handler)) {
         served.push({
           at: surface ? `${surface}:${handler.address}` : handler.address,
           handler: `import('${specifierOf(handler.filePath, options.outFile)}').default`,

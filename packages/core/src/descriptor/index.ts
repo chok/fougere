@@ -12,6 +12,7 @@ export * from './ExtensionEntry.js';
 export * from './VocabularyEntry.js';
 export { Term } from '@fougere/registry';
 export * from './FrondDescriptor.js';
+export { Frond } from './Frond.js';
 export { Fronds } from './Fronds.js';
 export { FrondConfigReading } from './FrondConfigReading.js';
 
@@ -30,9 +31,7 @@ export { viewsOf } from '../prefab/prefab.js';
 export { viewIn, type Extended } from '../prefab/Extended.js';
 export { keyOf, parsed, type Dependency } from '../wire/Dependency.js';
 export { entitiesKeptBy, isRepository, repositoryKeyOf } from '../prefab/Repository.js';
-export { keptEntityOf } from './keptEntity.js';
 
-export { servedSurfaces } from './surface.js';
 export { basesOf } from './bases.js';
 export { subjectKeyOf, subjectsOf } from '../wire/SubjectKey.js';
 export { refusalOf } from '../diagnostic.js';
