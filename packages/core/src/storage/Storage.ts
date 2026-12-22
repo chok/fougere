@@ -1,5 +1,4 @@
-import { subjectKeyOf, subjectsOf } from '../wire/SubjectKey.js';
-import { upperFirst, lowerFirst, type SchemaView, type Shape } from '@fougere/schema';
+import type { SchemaView, Shape } from '@fougere/schema';
 import type { ListOptions } from './ListOptions.js';
 import type { ListResult } from './ListResult.js';
 import type { SelectOption } from './SelectOption.js';
@@ -144,32 +143,4 @@ export abstract class Storage<T = Record<string, unknown>> {
   output(schema: SchemaView): Storage<T> { return behind<T>(this).output(schema); }
   /** What this storage wraps — the Kysely instance for the SQL one, something else elsewhere. */
   client(entities?: QueriedEntities): unknown { return behind<T>(this).client(entities); }
-}
-
-/** Container key of an entity's storage — 'reading' → 'ReadingStorage'. */
-export function storageKeyOf(entity: string): string {
-  return subjectKeyOf('Storage', upperFirst(entity));
-}
-
-/** The entity behind a storage key, or `undefined` when the key is not one. */
-export function entityOfStorageKey(key: string, known: (entity: string) => boolean): string | undefined {
-  const subjects = subjectsOf(key, 'Storage');
-  const entity = subjects?.length === 1 ? lowerFirst(subjects[0]!) : undefined;
-
-  return entity !== undefined && known(entity) ? entity : undefined;
-}
-
-/**
- * The container key of a frame, spelled as the type is written.
- * Ex: `['Account', 'Ledger']` → `Transaction<[Account, Ledger]>`.
- */
-export function transactionKeyOf(entities: readonly string[]): string {
-  return subjectKeyOf('Transaction', `[${entities.map(upperFirst).join(', ')}]`);
-}
-
-/** The entities behind a frame key, or `undefined` when the key is not one. */
-export function membersOfTransactionKey(key: string): string[] | undefined {
-  const [entities] = subjectsOf(key, 'Transaction') ?? [];
-
-  return entities?.replace(/^\[|\]$/g, '').split(',').map((one) => one.trim()).filter(Boolean);
 }

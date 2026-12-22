@@ -1,3 +1,4 @@
+import { Key } from '../wire/Key.js';
 import { lowerFirst } from '@fougere/schema';
 import { Collectors } from '../descriptor/Collectors.js';
 import type { Frond } from '../descriptor/Frond.js';
@@ -6,7 +7,6 @@ import { Fronds } from '../descriptor/Fronds.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import { OperationOverrides } from '../descriptor/OperationOverrides.js';
 import type { Diagnostic } from '../diagnostic.js';
-import { collectorKeyOf } from '../prefab/collector.js';
 import type { Param } from '../wire/Param.js';
 
 /** A subject declared in one frond and reached from another. */
@@ -94,7 +94,7 @@ export class Splittability {
       frond: frond.name,
       subject: `${ctor.name}.${operation}(${name})`,
       filePath,
-      dependsOn: { key: collectorKeyOf(typeName), frond: other, kind: 'collector' },
+      dependsOn: { key: Key.collect(typeName), frond: other, kind: 'collector' },
       message:
         `${ctor.name}.${operation} takes ${name} from the request, but the frond '${other}' has a `
         + `${type.name} collector that '${frond.name}' cannot see.\n`

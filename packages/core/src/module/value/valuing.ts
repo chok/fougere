@@ -1,9 +1,10 @@
+import { Key } from '../../wire/Key.js';
 import { applyCreate, InputValidator, dotted, upperFirst } from '@fougere/schema';
 import type { Container } from '@fougere/container';
 import { BootRefusal } from '../../BootRefusal.js';
 import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
 import type { ValueSources } from './ValueSources.js';
-import { envKeyOf, type Env } from './Env.js';
+import type { Env } from './Env.js';
 
 interface Valuing {
   name: 'values';
@@ -30,7 +31,7 @@ export function valuing(values?: ValueSources): Valuing {
         for (const { name, entityClass } of frond.entities) {
           if (values.sourceOf(name) === undefined) continue;
           const fields = entityClass.getFields();
-          const env = scope.has(envKeyOf(entityClass.name)) ? scope.resolve<Env<unknown>>(envKeyOf(entityClass.name)) : undefined;
+          const env = scope.has(Key.of('Env', entityClass.name)) ? scope.resolve<Env<unknown>>(Key.of('Env', entityClass.name)) : undefined;
           const read = env ? await env.read() as Record<string, unknown> | undefined : await values.read(name, entityClass);
           const judged = InputValidator.of(fields).validate(read ?? {});
           if (!judged.success) {

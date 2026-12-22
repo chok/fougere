@@ -1,7 +1,7 @@
+import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import type { Frond } from '../descriptor/Frond.js';
 import type { Plugged } from '../wire/Plugged.js';
-import { subjectKeyOf } from '../wire/SubjectKey.js';
 
 interface Handed {
   next: () => Promise<unknown>;
@@ -50,7 +50,7 @@ export class StepPort {
   standing(frond: Frond, plugged: readonly Plugged[]): Standing[] {
     const chained = (key: string) => plugged.some((one) => one.frond === frond.name && one.point === key);
     const byHandler = frond.handlerNames.flatMap((name) => {
-      const key = subjectKeyOf(this.port, name);
+      const key = Key.of(this.port, name);
 
       return chained(key) ? [{ key, at: new Set(frond.handlers.filter((one) => one.name === name).map((one) => one.address)) }] : [];
     });

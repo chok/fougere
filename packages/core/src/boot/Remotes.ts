@@ -1,10 +1,11 @@
+import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import type { Fronds } from '../descriptor/Fronds.js';
 import { remoteRoutes } from '../dispatch/remoteRoutes.js';
 import { facadeOperations } from '../entry/facade.js';
 import { Transports, transportsOf } from '../extension/Transports.js';
 import { identityFromEnv } from '../identity/CallIdentity.js';
-import { addressOf, isFacadeKey } from '../wire/Facade.js';
+import { addressOf } from '../wire/Facade.js';
 import type { StateShape } from '../wire/StateShape.js';
 import type { Transport } from '../wire/Transport.js';
 import type { AppDispatch } from './AppDispatch.js';
@@ -45,7 +46,7 @@ export class Remotes {
   }
 
   servesFacade(key: string): boolean {
-    if (!isFacadeKey(key)) return false;
+    if (!new Key(key).handler()) return false;
     const owner = this.fronds.owner(addressOf(key));
 
     return owner === undefined || owner.isRemote();

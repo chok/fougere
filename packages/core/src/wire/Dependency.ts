@@ -1,6 +1,6 @@
+import { Key } from './Key.js';
 import type { SchemaView } from '@fougere/schema';
 import { anchorOf } from './anchorOf.js';
-import { partsOf, subjectKeyOf } from './SubjectKey.js';
 
 /**
  * What a constructor asks for: the type it names, then its arguments, an entity as its class and anything else by name.
@@ -23,16 +23,15 @@ export function keyOf(dependency: Argument): string {
   if (isSchema(dependency)) return dependency.name;
   const [type, ...args] = dependency;
 
-  return subjectKeyOf(type, ...args.map((one) => keyOf(isSchema(one) && READS_ROWS.has(type) ? anchorOf(one) : one)));
+  return Key.of(type, ...args.map((one) => keyOf(isSchema(one) && READS_ROWS.has(type) ? anchorOf(one) : one)));
 }
 
 /** A dependency written as one text, `'Repository<Post>'`, with its arguments apart. */
 export function parsed(dependency: Dependency): Dependency {
-  const parts = typeof dependency === 'string' ? partsOf(dependency) : undefined;
-  if (!parts) return dependency;
-  const [type, ...args] = parts;
+  if (typeof dependency !== 'string') return dependency;
+  const { port, subjects } = new Key(dependency);
 
-  return [type, ...args.map(parsed)];
+  return port === undefined ? dependency : [port, ...subjects.map(parsed)];
 }
 
 /** What a generic class asks for, once its parameters stand for something. */

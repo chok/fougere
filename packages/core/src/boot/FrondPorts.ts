@@ -1,10 +1,9 @@
+import { Key } from '../wire/Key.js';
 import type { RegisterOptions } from '@fougere/container';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { PortChain } from '../descriptor/PortChain.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import { lifetimeOf } from '../lifetime.js';
-import { isEnvKey } from '../module/value/Env.js';
-import { handlerOfFacade, isFacadeKey } from '../wire/Facade.js';
 import { CallStep } from './CallStep.js';
 import { DoorStep } from './DoorStep.js';
 import type { InstalledFrond } from './InstalledFrond.js';
@@ -152,9 +151,8 @@ export class FrondPorts {
 
   private isServedFacade(port: string): boolean {
     const { fronds, options } = this.installed.assembly;
-    if (!isFacadeKey(port)) return false;
-
-    const handler = handlerOfFacade(port);
+    const handler = new Key(port).handler();
+    if (!handler) return false;
 
     return options.remotes !== undefined || fronds.some((frond) => frond.handlers.some(({ ctor }) => ctor.name === handler));
   }
@@ -180,7 +178,7 @@ export class FrondPorts {
     const step = [CallStep.DISPATCHER, ...DoorStep.all()].find((one) => one.covers(port));
     if (step) return step.innermost;
 
-    return isEnvKey(port) ? 'the source' : `the ${port} the frond had`;
+    return new Key(port).port === 'Env' ? 'the source' : `the ${port} the frond had`;
   }
 
   private sayAnswered(chain: PortChain, innermost?: string): void {
@@ -194,7 +192,7 @@ export class FrondPorts {
   private refuseUnreached({ port, providers }: PortChain): void {
     const { frond, assembly: { refused } } = this.installed;
     const link = providers.at(-1)!;
-    const handler = handlerOfFacade(port);
+    const handler = new Key(port).handler();
 
     refused.push({
       severity: 'blocking',

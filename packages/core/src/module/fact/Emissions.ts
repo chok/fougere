@@ -1,11 +1,11 @@
+import { Key } from '../../wire/Key.js';
 import { ambient } from '#ambient';
 import type { Container } from '@fougere/container';
 import type { SchemaView } from '@fougere/schema';
 import type { Logger } from '../../builtin/Logger.js';
 import type { Fronds } from '../../descriptor/Fronds.js';
 import type { Diagnostic } from '../../diagnostic.js';
-import { emitKeyOf, factOfAwaitKey } from '../../wire/Emit.js';
-import { addressOf, facadeKeyOf } from '../../wire/Facade.js';
+import { addressOf } from '../../wire/Facade.js';
 import type { OperationsMap } from '../../wire/OperationsMap.js';
 import { Announcement, type FacadeCalls } from './Announcement.js';
 import { FactListeners } from './FactListeners.js';
@@ -42,7 +42,7 @@ export class Emissions {
     const { fronds, log, refused, remote } = options;
 
     this.files = new Map(fronds.flatMap((frond) =>
-      frond.handlers.map((handler) => [facadeKeyOf(addressOf(handler.name)), handler.filePath] as const)));
+      frond.handlers.map((handler) => [Key.facade(addressOf(handler.name)), handler.filePath] as const)));
     this.listeners = new FactListeners(log, remote);
     this.pipes = new FactPipes(fronds, (facade) => this.files.get(facade) ?? '', refused);
   }
@@ -75,7 +75,7 @@ export class Emissions {
     this.calls = calls;
     this.pipes.order();
     for (const fact of new Set([...announced, ...this.listeners.facts()])) {
-      container.registerValue(emitKeyOf(fact), (raw: unknown) => this.announce(fact, raw));
+      container.registerValue(Key.emit(fact), (raw: unknown) => this.announce(fact, raw));
     }
     this.registerAwaited();
 
@@ -104,7 +104,7 @@ export class Emissions {
     }
 
     for (const key of new Set(fronds.flatMap((frond) => frond.awaitKeys()))) {
-      container.registerValue(key, (raw: unknown) => this.announceAndWait(factOfAwaitKey(key)!, raw));
+      container.registerValue(key, (raw: unknown) => this.announceAndWait(new Key(key).awaitedFact()!, raw));
     }
   }
 
@@ -145,7 +145,7 @@ export class Emissions {
   private refuseAwaitedByCarrier(fact: string): void {
     const { fronds, refused } = this.options;
     const announcing = fronds.flatMap((frond) => frond.handlers)
-      .find((handler) => handler.deps.some((key) => factOfAwaitKey(key) === fact));
+      .find((handler) => handler.deps.some((key) => new Key(key).awaitedFact() === fact));
 
     refused.push({
       severity: 'blocking',

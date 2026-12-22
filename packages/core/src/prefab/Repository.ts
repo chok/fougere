@@ -1,5 +1,5 @@
-import { subjectKeyOf, subjectsOf } from '../wire/SubjectKey.js';
-import { upperFirst, type Create, type Insert, type Primary, type SchemaView, type Update } from '@fougere/schema';
+import { Key } from '../wire/Key.js';
+import type { Create, Insert, Primary, SchemaView, Update } from '@fougere/schema';
 import type { ListOptions } from '../storage/ListOptions.js';
 import type { ListResult } from '../storage/ListResult.js';
 import type { SelectOption } from '../storage/SelectOption.js';
@@ -78,19 +78,7 @@ export function entitiesKeptBy(entry: { ctor: unknown; deps: readonly string[]; 
   return entry.extends?.slice(1).map((entity) => anchorOf(entity).name) ?? storagesAskedBy(entry.deps);
 }
 
-/** The entity whose rows a key names, `Repository<Post>`; nothing for an aggregate or any other key. */
-export function entityOfRepositoryKey(key: string): string | undefined {
-  const [entity, ...more] = subjectsOf(key, 'Repository') ?? [];
-
-  return more.length === 0 ? entity : undefined;
-}
-
 /** The entities whose `Storage<…>` a constructor asks for, in order. */
 export function storagesAskedBy(deps: readonly string[]): string[] {
-  return deps.flatMap((dep) => subjectsOf(dep, 'Storage') ?? []);
-}
-
-/** Container key of an entity's repository — 'reading' → 'ReadingRepository'. */
-export function repositoryKeyOf(entity: string): string {
-  return subjectKeyOf('Repository', upperFirst(entity));
+  return deps.flatMap((dep) => new Key(dep).subjectsOf('Storage') ?? []);
 }

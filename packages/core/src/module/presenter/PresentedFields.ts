@@ -1,9 +1,10 @@
+import { Key } from '../../wire/Key.js';
 import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
 import { PortChain } from '../../descriptor/PortChain.js';
 import type { PresenterEntry } from '../../descriptor/PresenterEntry.js';
 import type { ProviderEntry } from '../../descriptor/ProviderEntry.js';
 import type { Diagnostic } from '../../diagnostic.js';
-import { getPresenterFields, presenterKeyOf } from '../../prefab/presenter.js';
+import { getPresenterFields } from '../../prefab/presenter.js';
 
 type Chained = Pick<FrondDescriptor, 'name'> & { providers?: readonly Pick<ProviderEntry, 'ctor' | 'deps' | 'implements' | 'filePath'>[] };
 
@@ -17,7 +18,7 @@ export class PresentedFields {
   private readonly computedBy: Map<string, string>;
 
   constructor(frond: Chained, presenter: Presenting) {
-    const port = presenterKeyOf(presenter.entityName);
+    const port = Key.present(presenter.entityName);
     this.computedBy = new Map(presenter.fields.map((field) => [field, presenter.ctor?.name ?? 'Present'] as const));
 
     for (const link of PortChain.linksOf(port, frond.providers ?? [])) {

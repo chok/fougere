@@ -1,3 +1,4 @@
+import { Key } from '../src/wire/Key.js';
 import { describe, expect, it } from 'vitest';
 import { entity, number, oneOf, primary, text } from '@fougere/schema';
 import { WrittenOperation } from '../src/frond/WrittenOperation.js';
@@ -6,7 +7,6 @@ import type { BindingPlan } from '../src/wire/binding.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { createContainer } from '@fougere/container';
 import { ArgumentResolver } from '../src/dispatch/ArgumentResolver.js';
-import { collectorKeyOf } from '../src/prefab/collector.js';
 
 const bindingOf = (params: DeclaredOperation['params'], collected?: ReadonlySet<string>) => new WrittenOperation('op', { params }, collected).binding();
 
@@ -31,7 +31,7 @@ describe('ArgumentResolver', () => {
     ];
     const actor = { id: 'u1' };
     const scope = createContainer();
-    scope.registerValue(collectorKeyOf('user'), { collect: async () => actor });
+    scope.registerValue(Key.collect('user'), { collect: async () => actor });
     const resolver = new ArgumentResolver(scope);
 
     await expect(resolver.resolve(plan, Invocation.from()))

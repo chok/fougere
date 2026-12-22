@@ -1,3 +1,4 @@
+import { Key } from '../src/wire/Key.js';
 import { describe, it, expect } from 'vitest';
 import type { BindingPlan } from '../src/wire/binding.js';
 import { WrittenOperation } from '../src/frond/WrittenOperation.js';
@@ -5,7 +6,6 @@ import type { DeclaredOperation } from '../src/frond/DeclaredOperation.js';
 import { InvocationContext, ListOptions, type DeclaredParams } from '../src/index.js';
 import { ArgumentResolver } from '../src/dispatch/ArgumentResolver.js';
 import { createContainer } from '@fougere/container';
-import { collectorKeyOf } from '../src/prefab/collector.js';
 import type { CollectorResolver } from '../src/module/collector/CollectorResolver.js';
 import { Create, entity, primary, text } from '@fougere/schema';
 
@@ -18,7 +18,7 @@ function ctx(overrides: Partial<InvocationContext> = {}): InvocationContext {
 /** A scope holding these collectors, the way a frond's scope holds its own. */
 function scopeWith(collectors: Record<string, CollectorResolver>) {
   const scope = createContainer();
-  for (const [typeName, collector] of Object.entries(collectors)) scope.registerValue(collectorKeyOf(typeName), collector);
+  for (const [typeName, collector] of Object.entries(collectors)) scope.registerValue(Key.collect(typeName), collector);
 
   return scope;
 }

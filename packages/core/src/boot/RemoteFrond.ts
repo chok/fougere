@@ -1,5 +1,5 @@
+import { Key } from '../wire/Key.js';
 import type { Frond } from '../descriptor/Frond.js';
-import { facadeKeyOf } from '../wire/Facade.js';
 import type { Assembly } from './Assembly.js';
 
 /** A frond another process serves: its contracts are known here, and nothing of it is built. */
@@ -13,7 +13,7 @@ export class RemoteFrond {
     log.child(name).info('declared remote — not hosted locally');
     plugged.push({ point: 'served at', by: 'name', frond: name, answers: [url ?? 'another process'] });
     for (const handler of handlers) {
-      const key = facadeKeyOf(handler.address, handler.surface);
+      const key = Key.facade(handler.address, handler.surface);
       const operations = operationModel.forHandler(handler);
       membership.register(key, operations);
       emissions.note(operations, key);

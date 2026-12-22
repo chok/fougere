@@ -22,16 +22,14 @@ export { type Param } from '../wire/Param.js';
 export { type TypeRef } from '../wire/TypeRef.js';
 export { type BindingPlan } from '../wire/binding.js';
 export type { Signature } from '../wire/Signature.js';
-export { awaitKeyOf, emitKeyOf } from '../wire/Emit.js';
+export { Key } from '../wire/Key.js';
 export { addressOf } from '../wire/Facade.js';
-export { storageKeyOf } from '../storage/Storage.js';
 export { getPresenterFields, isPresent } from '../prefab/presenter.js';
 export { isCollect } from '../prefab/collector.js';
 export { viewsOf } from '../prefab/prefab.js';
 export { viewIn, type Extended } from '../prefab/Extended.js';
 export { keyOf, parsed, type Dependency } from '../wire/Dependency.js';
-export { entitiesKeptBy, isRepository, repositoryKeyOf } from '../prefab/Repository.js';
+export { entitiesKeptBy, isRepository } from '../prefab/Repository.js';
 
 export { PortCandidates } from './PortCandidates.js';
-export { subjectKeyOf, subjectsOf } from '../wire/SubjectKey.js';
 export { refusalOf } from '../diagnostic.js';

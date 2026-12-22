@@ -1,5 +1,6 @@
+import { Key } from '../src/wire/Key.js';
 import { describe, it, expect } from 'vitest';
-import { Collect, collectorKeyOf } from '../src/prefab/collector.js';
+import { Collect } from '../src/prefab/collector.js';
 import { frond } from '../src/index.js';
 
 /** No fields, no `getFields` — what a per-call value looks like. */
@@ -23,7 +24,7 @@ describe('Collector', () => {
   });
 
   it('keys it by the type name, like any other', () => {
-    expect(collectorKeyOf('ability')).toBe('Collect<Ability>');
-    expect(collectorKeyOf('authorUser')).toBe('Collect<AuthorUser>');
+    expect(Key.collect('ability')).toBe('Collect<Ability>');
+    expect(Key.collect('authorUser')).toBe('Collect<AuthorUser>');
   });
 });

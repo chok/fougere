@@ -1,6 +1,6 @@
+import { Key } from '../wire/Key.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { Logger } from '../builtin/Logger.js';
-import { isFacadeKey } from '../wire/Facade.js';
 import { DoorStep } from './DoorStep.js';
 
 type Built = new (...args: unknown[]) => object;
@@ -25,7 +25,7 @@ export class PortLink {
         if (wrapsLogger && !Object.hasOwn(Written.prototype as object, 'child')) link.keepChildren(this, args, Forwarding);
         if (link.isForwarding()) {
           const inner = args[link.provider.deps.indexOf(link.port)];
-          if (isFacadeKey(link.port)) return link.forwardingAtCall(this, inner as Members);
+          if (new Key(link.port).handler()) return link.forwardingAtCall(this, inner as Members);
           link.forward(this, inner);
         }
         step?.answerRefusals(this);

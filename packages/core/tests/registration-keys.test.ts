@@ -11,13 +11,12 @@
  * container contient répond à la clé que la fonction rend**. Une épellation qui
  * repart ailleurs le casse.
  */
+import { Key } from '../src/wire/Key.js';
 import fronds from './fixtures/fronds.js';
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { lowerFirst } from '@fougere/schema';
 import { createApp } from '../src/index.js';
-import { entityOfStorageKey, storageKeyOf } from '../src/storage/Storage.js';
-import { facadeKeyOf } from '../src/wire/Facade.js';
 import type { Storage } from '../src/storage/Storage.js';
 
 
@@ -39,7 +38,7 @@ describe('les clés d\'enregistrement ont une seule orthographe', () => {
       }
       for (const handler of frond.handlers) {
         if (handler.surface) continue;
-        expect(() => app.resolve(facadeKeyOf(handler.address)), handler.ctor.name).not.toThrow();
+        expect(() => app.resolve(Key.facade(handler.address)), handler.ctor.name).not.toThrow();
       }
     }
   });
@@ -48,17 +47,17 @@ describe('les clés d\'enregistrement ont une seule orthographe', () => {
     await using app = await createApp({ fronds, createContainer, storageFactory: fakeStorage });
 
     // `deps` vient de `depKeyOf` dans le scanner ; l'enregistrement vient de
-    // `bootstrap`. Les deux lisent `storageKeyOf` maintenant, et c'est ce que dit ce test :
+    // `bootstrap`. Les deux lisent `Key.storage` maintenant, et c'est ce que dit ce test :
     // toute dépendance qui ressemble à une clé de stockage est résoluble.
     const entities = app.fronds.flatMap((f) => f.entities.map((e) => lowerFirst(e.name)));
     const known = (entity: string) => entities.includes(entity);
-    const registered = new Set(entities.map(storageKeyOf));
+    const registered = new Set(entities.map(Key.storage));
     const asked = app.fronds.flatMap((f) => [
       ...f.handlers.flatMap((h) => h.deps),
       ...f.presenters.flatMap((p) => p.deps),
     ]);
 
-    for (const dep of asked.filter((d) => entityOfStorageKey(d, known))) {
+    for (const dep of asked.filter((d) => known(lowerFirst(new Key(d).entityOf('Storage') ?? '')))) {
       expect(registered.has(dep), `${dep} demandé mais jamais enregistré`).toBe(true);
     }
   });

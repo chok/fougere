@@ -1,10 +1,10 @@
+import { Key } from '../wire/Key.js';
 import { lowerFirst, upperFirst } from '@fougere/schema';
 import type { Frond } from '../descriptor/Frond.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { Subject } from '../descriptor/Subject.js';
 import type { Diagnostic } from '../diagnostic.js';
-import { entitiesKeptBy, entityOfRepositoryKey } from '../prefab/Repository.js';
-import { entityOfStorageKey, membersOfTransactionKey } from '../storage/Storage.js';
+import { entitiesKeptBy } from '../prefab/Repository.js';
 
 type Declared = Pick<Subject, 'ctor' | 'deps' | 'filePath' | 'extends'>;
 
@@ -52,15 +52,16 @@ export class AggregateOwners {
   }
 
   private judge(declared: Declared, dependency: string, isStored: (entity: string) => boolean): void {
-    const asked = membersOfTransactionKey(dependency) ?? [entityOfRepositoryKey(dependency)].filter((entity) => entity !== undefined);
+    const asked = new Key(dependency).transacted() ?? [new Key(dependency).entityOf('Repository')].filter((entity) => entity !== undefined);
     if (asked.length > 0) {
       for (const entity of asked.map(lowerFirst).filter(isStored)) this.refuseOwned(declared, dependency, entity);
 
       return;
     }
 
-    const entity = entityOfStorageKey(dependency, isStored);
-    if (!entity || this.refuseOwned(declared, dependency, entity)) return;
+    const stored = new Key(dependency).entityOf('Storage');
+    const entity = stored === undefined ? undefined : lowerFirst(stored);
+    if (!entity || !isStored(entity) || this.refuseOwned(declared, dependency, entity)) return;
     if (entitiesKeptBy(declared).map(lowerFirst).includes(entity)) return;
 
     this.refuse('storage-outside-repository', declared.filePath, `${declared.ctor.name}(${dependency})`,

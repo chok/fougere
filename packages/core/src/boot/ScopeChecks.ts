@@ -1,3 +1,4 @@
+import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import { Graph } from '@fougere/graph';
 import { directoryOf, type Conventions } from '../config/Conventions.js';
@@ -6,7 +7,6 @@ import type { Frond } from '../descriptor/Frond.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import type { Subject } from '../descriptor/Subject.js';
 import type { Diagnostic } from '../diagnostic.js';
-import { handlerOfFacade } from '../wire/Facade.js';
 import { FrondPorts } from './FrondPorts.js';
 import type { Remotes } from './Remotes.js';
 
@@ -88,7 +88,7 @@ export class ScopeChecks {
   }
 
   private providing(asked: string, { name }: Frond): string {
-    const handler = handlerOfFacade(asked);
+    const handler = new Key(asked).handler();
     if (handler) return `No frond this process loads serves ${handler}: load the one that does, or place it in processes:.`;
     if (asked.includes('<')) return 'Check the spelling of the type it asks for.';
 

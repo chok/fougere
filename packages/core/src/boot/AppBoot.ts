@@ -1,3 +1,4 @@
+import { Key } from '../wire/Key.js';
 import { createContainer, type Container } from '@fougere/container';
 import { Registry } from '@fougere/registry';
 import { Boundary, type SchemaView } from '@fougere/schema';
@@ -21,7 +22,7 @@ import { valuing } from '../module/value/valuing.js';
 import { operation, request } from '../slots.js';
 import type { Storage } from '../storage/Storage.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
-import { emitKeyOf, listens, type Emit } from '../wire/Emit.js';
+import { listens, type Emit } from '../wire/Emit.js';
 import { addressOf } from '../wire/Facade.js';
 import type { Plugged } from '../wire/Plugged.js';
 import type { App } from './App.js';
@@ -296,7 +297,7 @@ export class AppBoot {
       return undefined;
     }
 
-    const emit = this.container.resolve<Emit<LogLine>>(emitKeyOf(LogLine.name));
+    const emit = this.container.resolve<Emit<LogLine>>(Key.emit(LogLine.name));
 
     return this.lineBuffer.to(({ at, ...line }) => void emit({ ...line, at: new Date(at) }));
   }

@@ -1,7 +1,6 @@
+import { Key } from '../wire/Key.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import type { Diagnostic } from '../diagnostic.js';
-import { presenterKeyOf } from '../prefab/presenter.js';
-import { facadeKeyOf } from '../wire/Facade.js';
 
 interface Claimed {
   key: string;
@@ -28,8 +27,8 @@ export class KeyOwners {
 
   private claimed(): Claimed[] {
     return this.fronds.filter((frond) => !frond.isRemote()).flatMap(({ name: frond, handlers, presenters }) => [
-      ...handlers.map(({ address, filePath }) => ({ key: facadeKeyOf(address), frond, kind: 'handler', filePath })),
-      ...presenters.map(({ entityName, filePath }) => ({ key: presenterKeyOf(entityName), frond, kind: 'presenter', filePath })),
+      ...handlers.map(({ address, filePath }) => ({ key: Key.facade(address), frond, kind: 'handler', filePath })),
+      ...presenters.map(({ entityName, filePath }) => ({ key: Key.present(entityName), frond, kind: 'presenter', filePath })),
     ]);
   }
 

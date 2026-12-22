@@ -19,7 +19,7 @@ import {
 } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createMemorySource } from '@fougere/adapter-memory';
-import { crud, Crud, Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, ErrorCode, frond, Invocation, migrating, Present, transactionKeyOf, type App, type Call, type Dispatcher, type Storage, type Transport } from '@fougere/core';
+import { crud, Crud, Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, ErrorCode, frond, Invocation, migrating, Present, type App, type Call, type Dispatcher, type Storage, type Transport, Key } from '@fougere/core';
 import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
 
 class Author extends entity({
@@ -178,7 +178,7 @@ const fronds = ({ together = false, moved = false, strandCollector = false, fram
   // A frame over two entities, named the way a handler would: the boot refuses it the day one
   // of them answers in another process.
   const framed = frame
-    ? [{ ctor: LedgerHandler, deps: [transactionKeyOf(['author', 'article'])], operations: { write: { binding: [] } } }]
+    ? [{ ctor: LedgerHandler, deps: [Key.transaction(['author', 'article'])], operations: { write: { binding: [] } } }]
     : [];
   const announcer = { ctor: JoinHandler, deps: ['Emit<AuthorJoined>'], operations: { join: { binding: [] } } };
   const listener = {

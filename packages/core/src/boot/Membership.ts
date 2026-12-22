@@ -1,14 +1,14 @@
+import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import type { SchemaView } from '@fougere/schema';
 import type { Fronds } from '../descriptor/Fronds.js';
-import { storageKeyOf, type Storage } from '../storage/Storage.js';
+import type { Storage } from '../storage/Storage.js';
 import type { AppDispatch } from './AppDispatch.js';
 import type { Remotes } from './Remotes.js';
 import type { Dispatcher } from '../dispatch/Dispatcher.js';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
 import type { Logger } from '../builtin/Logger.js';
-import { addressOf, facadeKeyOf, isFacadeKey } from '../wire/Facade.js';
-import { presenterKeyOf } from '../prefab/presenter.js';
+import { addressOf } from '../wire/Facade.js';
 import { callOperations } from '../entry/facade.js';
 import { decoded } from '../dispatch/decoded.js';
 
@@ -48,7 +48,7 @@ export class Membership {
     try {
       return this.serving.container.resolve<T>(name);
     } catch (err) {
-      if (isFacadeKey(name) && !this.serving.remotes) throw new Error(notLoaded(addressOf(name)), { cause: err });
+      if (new Key(name).handler() && !this.serving.remotes) throw new Error(notLoaded(addressOf(name)), { cause: err });
       throw err;
     }
   }
@@ -71,9 +71,9 @@ export class Membership {
 
   facadeFor(address: string, surface?: string): Record<string, Function> | undefined {
     const { dispatcher, localDispatcher, routes } = this.serving.dispatch;
-    if (!surface) return this.facadeAt(facadeKeyOf(address), true) && this.callsAt(address, undefined, dispatcher);
+    if (!surface) return this.facadeAt(Key.facade(address), true) && this.callsAt(address, undefined, dispatcher);
 
-    const own = this.facadeAt(facadeKeyOf(address, surface), false) && this.callsAt(address, surface, localDispatcher);
+    const own = this.facadeAt(Key.facade(address, surface), false) && this.callsAt(address, surface, localDispatcher);
     const surfaces = this.servedHere.surfacesOf(address);
     if (surfaces.length === 0) {
       this.sayNoSurfaceAcross(address, surface);
@@ -84,21 +84,21 @@ export class Membership {
     if (!surfaces.includes(surface)) return undefined;
     if (this.answersOwn(address, surface)) return own;
 
-    return this.facadeAt(facadeKeyOf(address), false)
+    return this.facadeAt(Key.facade(address), false)
       ? callOperations(localDispatcher, address, routes.operationNames(address, surface), surface)
       : undefined;
   }
 
   operationsFor(address: string, surface?: string): Map<string, EffectiveOperation> | undefined {
-    if (!surface) return this.operations.get(facadeKeyOf(address));
+    if (!surface) return this.operations.get(Key.facade(address));
 
-    const own = this.operations.get(facadeKeyOf(address, surface));
+    const own = this.operations.get(Key.facade(address, surface));
     const surfaces = this.servedHere.surfacesOf(address);
     if (surfaces.length === 0) return own;
 
     if (!surfaces.includes(surface)) return undefined;
 
-    return this.answersOwn(address, surface) ? own : this.operations.get(facadeKeyOf(address));
+    return this.answersOwn(address, surface) ? own : this.operations.get(Key.facade(address));
   }
 
   private answersOwn(address: string, surface: string): boolean {
@@ -107,11 +107,11 @@ export class Membership {
 
   /** The storage an entity is backed by, through its owning frond's scope. */
   storageFor(entity: string): Storage | undefined {
-    return this.ownedBy<Storage>(entity, storageKeyOf(entity));
+    return this.ownedBy<Storage>(entity, Key.storage(entity));
   }
 
   presenterFor(entity: string): unknown | undefined {
-    return this.ownedBy(entity, presenterKeyOf(entity));
+    return this.ownedBy(entity, Key.present(entity));
   }
 
   private ownedBy<T>(entity: string, key: string): T | undefined {
@@ -138,7 +138,7 @@ export class Membership {
     const { routes } = this.serving.dispatch;
     const names = routes.operationNames(address, surface);
     if (names.length === 0) return callOperations(through, address, undefined, surface);
-    const effective = this.operations.get(facadeKeyOf(address, surface));
+    const effective = this.operations.get(Key.facade(address, surface));
 
     return callOperations(through, address, names, surface, (operation, answer) => {
       const contract = effective?.get(operation);

@@ -1,16 +1,16 @@
+import { Key } from '../../wire/Key.js';
 import type { Container } from '@fougere/container';
 import type { BindingSourceType } from '../../wire/BindingSourceType.js';
-import { collectedKeyOf, collectorKeyOf } from '../../prefab/collector.js';
 import { collectedAs } from './collectedAs.js';
 import type { CollectorResolver } from './CollectorResolver.js';
 
 function collectorIn(scope: Container | undefined, typeName: string): CollectorResolver | undefined {
-  try { return scope?.resolve<CollectorResolver>(collectorKeyOf(typeName)); }
+  try { return scope?.resolve<CollectorResolver>(Key.collect(typeName)); }
   catch { return undefined; }
 }
 
 const subjectIn = (scope: Container | undefined, typeName: string): unknown =>
-  (scope?.has(collectedKeyOf(typeName)) ? scope.resolve(collectedKeyOf(typeName)) : undefined);
+  (scope?.has(Key.collected(typeName)) ? scope.resolve(Key.collected(typeName)) : undefined);
 
 /**
  * A parameter whose type has a collector in the frond.

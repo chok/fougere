@@ -1,8 +1,9 @@
+import { Key } from '../../wire/Key.js';
 import { lowerFirst } from '@fougere/schema';
 import type { Frond } from '../../descriptor/Frond.js';
 import type { Fronds } from '../../descriptor/Fronds.js';
 import type { Diagnostic } from '../../diagnostic.js';
-import { addressOf, facadeKeyOf, handlerOfFacade } from '../../wire/Facade.js';
+import { addressOf } from '../../wire/Facade.js';
 import type { Listener } from './Listener.js';
 
 /** The operations that finish each fact before anyone is handed it, in the order the frond owning the fact gives them. */
@@ -42,7 +43,7 @@ export class FactPipes {
       return pipes;
     }
 
-    const facades = order.map((handler) => facadeKeyOf(addressOf(handler)));
+    const facades = order.map((handler) => Key.facade(addressOf(handler)));
     const unlisted = pipes.filter((pipe) => !facades.includes(pipe.facade));
     if (unlisted.length > 0) this.refuseUnlisted(fact, unlisted, order);
 
@@ -68,7 +69,7 @@ export class FactPipes {
       filePath: this.fileOf(pipes[0]!.facade),
       subject: fact,
       message: `${pipes.join(' and ')} ${pipes.length === 2 ? 'both' : 'all'} change ${fact}, in no set order. Give the order in `
-        + `frond.config.ts of the frond that owns ${fact}: pipes: { ${fact}: [${pipes.map((pipe) => `'${handlerOfFacade(pipe.facade)}'`).join(', ')}] }. `
+        + `frond.config.ts of the frond that owns ${fact}: pipes: { ${fact}: [${pipes.map((pipe) => `'${new Key(pipe.facade).handler()}'`).join(', ')}] }. `
         + 'Or, if only one of them changes it, make the others take Fact<…> instead.',
     });
   }

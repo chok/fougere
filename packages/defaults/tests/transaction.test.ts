@@ -11,7 +11,7 @@ import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createApp, createLocalRunner, transactionKeyOf } from '@fougere/core';
+import { createApp, createLocalRunner, Key } from '@fougere/core';
 import { Invocation } from '@fougere/core/contract';
 import { createContainer } from '@fougere/container';
 import { createSqliteSource } from '@fougere/adapter-sql';
@@ -91,8 +91,8 @@ describe('the key and its dual', () => {
   it('keeps the declared order, because the callback destructures it', () => {
     // Sorting would hand `[ledger, accounts]` to a signature that says the opposite —
     // the type and the runtime disagreeing about one line.
-    expect(transactionKeyOf(['Account', 'Ledger'])).toBe('Transaction<[Account, Ledger]>');
-    expect(transactionKeyOf(['Ledger', 'Account'])).toBe('Transaction<[Ledger, Account]>');
+    expect(Key.transaction(['Account', 'Ledger'])).toBe('Transaction<[Account, Ledger]>');
+    expect(Key.transaction(['Ledger', 'Account'])).toBe('Transaction<[Ledger, Account]>');
   });
 });
 

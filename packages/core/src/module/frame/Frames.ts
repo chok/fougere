@@ -1,10 +1,9 @@
+import { Key } from '../../wire/Key.js';
 import { ambient } from '#ambient';
 import type { Container } from '@fougere/container';
 import { lowerFirst } from '@fougere/schema';
 import type { Frond } from '../../descriptor/Frond.js';
 import type { Diagnostic } from '../../diagnostic.js';
-import { membersOfTransactionKey } from '../../storage/Storage.js';
-import { subjectsOf } from '../../wire/SubjectKey.js';
 import type { FrameMember, FrameWorld } from './FrameWorld.js';
 import { TransactionFrame } from './TransactionFrame.js';
 
@@ -24,7 +23,7 @@ export class Frames {
 
   register(asked: readonly FrameAsked[]): void {
     const keys = asked.map(({ key }) => key);
-    const frames = asked.filter(({ key }, at) => keys.indexOf(key) === at && membersOfTransactionKey(key));
+    const frames = asked.filter(({ key }, at) => keys.indexOf(key) === at && new Key(key).transacted());
     for (const one of frames) this.registerFrame(one);
 
     if (frames.length > 0 && ambient.degraded) {
@@ -36,7 +35,7 @@ export class Frames {
   }
 
   private registerFrame(asked: FrameAsked): void {
-    const names = membersOfTransactionKey(asked.key)!;
+    const names = new Key(asked.key).transacted()!;
     if (!this.isPossible(asked, names)) return;
 
     const members = names.map((name) => this.memberOf(name) ?? this.refuseUnknown(asked, name));
@@ -56,7 +55,7 @@ export class Frames {
       return false;
     }
 
-    if (subjectsOf(asked.key, 'Transaction')!.length > 1) {
+    if (new Key(asked.key).subjects.length > 1) {
       this.refuse(asked, 'transaction-lists-a-class',
         `${asked.key} lists classes beside its entities, and a Transaction lists the entities its run() writes. `
         + 'A service writing them opens its own Transaction, or is handed what run() hands.');

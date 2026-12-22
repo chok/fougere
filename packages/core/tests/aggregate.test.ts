@@ -10,6 +10,7 @@
  * The arity is the declaration, second reading of what `storage.ts` states for `Storage`
  * against `Transaction`: a boundary between one thing and nothing is not a boundary.
  */
+import { Key } from '../src/wire/Key.js';
 import aggregate from './fixtures-aggregate/fronds.js';
 import aggregateCrud from './fixtures-aggregate-crud/fronds.js';
 import aggregateTrap from './fixtures-aggregate-trap/fronds.js';
@@ -24,10 +25,8 @@ import Account from './fixtures-aggregate-trap/fronds/bank/entities/Account.js';
 import Ledger from './fixtures-aggregate-trap/fronds/bank/entities/Ledger.js';
 import AccountRepository from './fixtures-aggregate-trap/fronds/bank/services/AccountRepository.js';
 import LedgerHandler from './fixtures-aggregate-trap/fronds/bank/handlers/LedgerHandler.js';
-import { repositoryKeyOf } from '../src/prefab/Repository.js';
 import type { Extended } from '../src/prefab/Extended.js';
 import { AggregateOwners } from '../src/boot/AggregateOwners.js';
-import { storageKeyOf } from '../src/storage/Storage.js';
 import type { Storage } from '../src/storage/Storage.js';
 import type { StorageFactory } from '../src/storage/StorageFactory.js';
 import { Invocation } from '../src/wire/Invocation.js';
@@ -90,8 +89,8 @@ describe('an owned entity has no other facade', () => {
     // Providers live in the frond's scope, which is the container a handler resolves in.
     const bank = app.resolve<Container>('frond:bank');
 
-    expect(bank.has(repositoryKeyOf('ledger'))).toBe(false);
-    expect(bank.has(repositoryKeyOf('account'))).toBe(false);
+    expect(bank.has(Key.repository('ledger'))).toBe(false);
+    expect(bank.has(Key.repository('account'))).toBe(false);
     expect(bank.resolve('AccountRepository')).toBeDefined();
   });
 
@@ -166,7 +165,7 @@ describe('storage is reached through a repository, never through the port', () =
     const catalog = app.resolve<Container>('frond:catalog');
 
     expect(catalog.resolve('PartnerCatalog')).toBeDefined();
-    expect(catalog.has(storageKeyOf('bookCard'))).toBe(true);
+    expect(catalog.has(Key.storage('bookCard'))).toBe(true);
   });
 
   it('lets a facade depend on a class whose NAME ends in Storage', async () => {

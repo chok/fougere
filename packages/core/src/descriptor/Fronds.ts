@@ -1,5 +1,5 @@
+import { Key } from '../wire/Key.js';
 import type { SchemaView } from '@fougere/schema';
-import { facadeKeyOf } from '../wire/Facade.js';
 import type { EntityEntry } from './EntityEntry.js';
 import { Frond } from './Frond.js';
 import type { FrondDescriptor } from './FrondDescriptor.js';
@@ -89,7 +89,7 @@ export class Fronds extends Array<Frond> {
       .filter((frond) => !frond.fromExtension)
       .flatMap((frond) => frond.handlers
         .filter((handler) => !handler.surface)
-        .map((handler) => [facadeKeyOf(handler.address), frond] as const)));
+        .map((handler) => [Key.facade(handler.address), frond] as const)));
 
     return this.#facades.get(key);
   }

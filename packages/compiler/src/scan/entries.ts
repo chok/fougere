@@ -1,4 +1,4 @@
-import { addressOf, keyOf, subjectKeyOf, type Dependency, getPresenterFields, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type Extended, viewIn, viewsOf, isExtension, type ExtensionEntry } from '@fougere/core/descriptor';
+import { addressOf, keyOf, type Dependency, getPresenterFields, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type Extended, viewIn, viewsOf, isExtension, type ExtensionEntry, Key } from '@fougere/core/descriptor';
 import type { ErrorCode } from '@fougere/core';
 import { basename } from 'node:path';
 import { ANONYMOUS_SCHEMA_NAME, type SchemaView, lowerFirst } from '@fougere/schema';
@@ -21,7 +21,7 @@ export async function toProvider(filePath: string): Promise<ProviderEntry> {
   const stated = await parseImplements(filePath);
   const ports = [
     ...stated.filter((one) => one.isClass || one.partial).map((one) => one.name),
-    ...(built.extends ? [subjectKeyOf(...built.extends.map((one) => one.name) as [string, ...string[]])] : []),
+    ...(built.extends ? [Key.of(...built.extends.map((one) => one.name) as [string, ...string[]])] : []),
   ];
 
   for (const { name: port, partial } of stated.filter((one) => one.isClass && !deps.includes(one.name))) {

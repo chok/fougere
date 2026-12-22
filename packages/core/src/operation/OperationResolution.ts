@@ -1,3 +1,4 @@
+import { Key } from '../wire/Key.js';
 import { ANONYMOUS_SCHEMA_NAME, upperFirst, type SchemaView } from '@fougere/schema';
 import { directoryOf, type Conventions } from '../config/Conventions.js';
 import type { Collectors } from '../descriptor/Collectors.js';
@@ -10,7 +11,6 @@ import type { Diagnostic } from '../diagnostic.js';
 import { Protocols } from '../extension/Protocol.js';
 import { inferOperationKind, type OperationContract } from '../wire/OperationContract.js';
 import type { Param } from '../wire/Param.js';
-import { subjectKeyOf } from '../wire/SubjectKey.js';
 import type { Binding } from './Binding.js';
 import type { EffectiveOperation } from './EffectiveOperation.js';
 import type { EffectiveParameter } from './EffectiveParameter.js';
@@ -278,7 +278,7 @@ export class OperationResolution {
 
     return Protocols.entries.flatMap(([door, { port }]) => {
       if (!port) return [];
-      const keys = handlers.map((name) => subjectKeyOf(port, name));
+      const keys = handlers.map((name) => Key.of(port, name));
 
       return frond.providers
         .filter((provider) => provider.implements?.some((key) => keys.includes(key)))

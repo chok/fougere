@@ -1,3 +1,4 @@
+import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import { lowerFirst, type SchemaView } from '@fougere/schema';
 import type { EntityEntry } from '../descriptor/EntityEntry.js';
@@ -12,8 +13,8 @@ import { Frames } from '../module/frame/Frames.js';
 import type { FrameWorld } from '../module/frame/FrameWorld.js';
 import { RelationGuard, type Holding } from '../module/relation/RelationGuard.js';
 import { Relations } from '../module/relation/Relations.js';
-import { entitiesKeptBy, repositoryKeyOf } from '../prefab/Repository.js';
-import { storageKeyOf, type Storage } from '../storage/Storage.js';
+import { entitiesKeptBy } from '../prefab/Repository.js';
+import type { Storage } from '../storage/Storage.js';
 import { ErrorCode } from '../wire/ErrorCode.js';
 import { FougereError } from '../wire/FougereError.js';
 import type { AggregateOwners } from './AggregateOwners.js';
@@ -87,8 +88,8 @@ export class FrondStorages {
     };
     const rows = this.rowsOf(this.rowsIn(entity), this.realizationOf(entity, view), { scope, report });
 
-    scope.registerValue(storageKeyOf(entity.name), rows);
-    scope.registerValue(repositoryKeyOf(entity.name), rows);
+    scope.registerValue(Key.storage(entity.name), rows);
+    scope.registerValue(Key.repository(entity.name), rows);
   }
 
   /** The classes extending `Repository<Post>`, each under the key it answers. */
@@ -96,7 +97,7 @@ export class FrondStorages {
     const { frond, assembly: { plugged } } = this.installed;
     const repositories = Map.groupBy(
       frond.providers.filter((provider) => entitiesKeptBy(provider).length === 1),
-      (provider) => repositoryKeyOf(entitiesKeptBy(provider)[0]!),
+      (provider) => Key.repository(entitiesKeptBy(provider)[0]!),
     );
 
     for (const [key, [repository, ...others]] of repositories) {
@@ -150,11 +151,11 @@ export class FrondStorages {
     relationChecks.push(...relations.checksOf(name, entityClass));
 
     const rows = this.rowsOf(this.rowsIn(entity), realization);
-    scope.registerValue(storageKeyOf(name), rows);
+    scope.registerValue(Key.storage(name), rows);
 
     const owner = this.owners.of(name);
     if (owner) log.debug(`${name} — owned by ${owner}, no default repository`);
-    else if (!scope.has(repositoryKeyOf(name))) scope.registerValue(repositoryKeyOf(name), rows);
+    else if (!scope.has(Key.repository(name))) scope.registerValue(Key.repository(name), rows);
   }
 
   private rowsIn({ name, entityClass }: EntityEntry): Rows {

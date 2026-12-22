@@ -1,6 +1,6 @@
+import { Key } from '../../wire/Key.js';
 import { LOG_LINE } from '../../builtin/LogLine.js';
 import type { Logger } from '../../builtin/Logger.js';
-import { facadeKeyOf } from '../../wire/Facade.js';
 import { Listener } from './Listener.js';
 import type { RemoteListeners } from './RemoteListeners.js';
 
@@ -36,7 +36,7 @@ export class FactListeners {
     if (unreachable.length > 0) this.sayUnreachable(fact, unreachable, needsAll);
 
     return listeners
-      .map(({ address, op }) => new Listener(facadeKeyOf(address), op))
+      .map(({ address, op }) => new Listener(Key.facade(address), op))
       .filter((listener) => !this.here(fact).some((one) => one.isSame(listener)));
   }
 

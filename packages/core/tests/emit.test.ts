@@ -6,12 +6,12 @@
  * registers anything: a handler that declares `Emit<PostPublished>` and a handler that
  * accepts `Fact<PostPublished>` find each other because the scan read their signatures.
  */
+import { Key } from '../src/wire/Key.js';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, createPeerRunner } from '../src/index.js';
 import emitted, { blog } from './fixtures-emit/fronds.js';
 import cycle from './fixtures-emit-cycle/fronds.js';
-import { emitKeyOf, factOfEmitKey } from '../src/wire/Emit.js';
 import { AppCard } from '../src/boot/AppCard.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
@@ -22,12 +22,12 @@ const heard = () => ((globalThis as any).__heard ?? []) as string[];
 /** Dispatch is not delivery: the emitter returns before subscribers finish. */
 const settle = () => new Promise((r) => setTimeout(r, 50));
 
-describe('emitKeyOf and its dual', () => {
+describe('the key of an emission and its fact', () => {
   it('undoes exactly what it does', () => {
-    expect(factOfEmitKey(emitKeyOf('PostPublished'))).toBe('postPublished');
-    expect(factOfEmitKey('Facade<PostHandler>')).toBeUndefined();
+    expect(new Key(Key.emit('PostPublished')).emittedFact()).toBe('postPublished');
+    expect(new Key('Facade<PostHandler>').emittedFact()).toBeUndefined();
     // Not a key, just the suffix on its own — a fact with an empty name is not one.
-    expect(factOfEmitKey('Emit')).toBeUndefined();
+    expect(new Key('Emit').emittedFact()).toBeUndefined();
   });
 });
 
@@ -354,7 +354,7 @@ describe('a sender whose copy has moved ahead', () => {
 
   it('leaves the ANNOUNCEMENT untouched — a refusal reaches a log, never back up', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
-    const announce = app.container.resolve<(fact: unknown) => Promise<unknown[]>>(emitKeyOf('PostPublished'));
+    const announce = app.container.resolve<(fact: unknown) => Promise<unknown[]>>(Key.emit('PostPublished'));
 
     // The emission path, not `deliver`: this is the rule that protects the EMITTER, and
     // an earlier version of this test asserted it through the carrier's facade, which is
@@ -424,7 +424,7 @@ describe('a fact that would cause itself', () => {
 
     // alpha → beta → alpha. A chain and not a depth: a diamond (A→B→D, A→C→D) stays
     // legal, only a fact that leads back to itself is refused.
-    const emit = app.container.resolve<(f: unknown) => Promise<void>>(emitKeyOf('Alpha'));
+    const emit = app.container.resolve<(f: unknown) => Promise<void>>(Key.emit('Alpha'));
     await emit({ id: 'x' });
     await settle();
 

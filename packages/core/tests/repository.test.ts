@@ -8,12 +8,13 @@
  * declared one wins, exactly as a Crud op redefined in a subclass wins over the
  * prefab.
  */
+import { Key } from '../src/wire/Key.js';
 import fronds from './fixtures-repository/fronds.js';
 import { entity, primary } from '@fougere/schema';
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, Repository } from '../src/index.js';
-import { entitiesKeptBy, repositoryKeyOf } from '../src/prefab/Repository.js';
+import { entitiesKeptBy } from '../src/prefab/Repository.js';
 import type { StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
@@ -48,7 +49,7 @@ describe('Repository<Entity>', () => {
   });
 
   it('names its container key from the entity', () => {
-    expect(repositoryKeyOf('reading')).toBe('Repository<Reading>');
+    expect(Key.repository('reading')).toBe('Repository<Reading>');
   });
 
   it('forwards the port, gesture by gesture — the same shape the default has', async () => {

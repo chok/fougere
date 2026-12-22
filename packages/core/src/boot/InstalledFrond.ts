@@ -1,3 +1,4 @@
+import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import type { Logger } from '../builtin/Logger.js';
 import { OwnLoggers } from '../builtin/OwnLoggers.js';
@@ -6,12 +7,8 @@ import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { Subject } from '../descriptor/Subject.js';
 import type { DoorAround } from '../entry/door.js';
 import { lifetimeOf } from '../lifetime.js';
-import { envKeyOf } from '../module/value/Env.js';
 import { refuseValuesAsRows } from '../module/value/refusals.js';
-import { collectedKeyOf } from '../prefab/collector.js';
-import { presenterKeyOf } from '../prefab/presenter.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
-import { subjectKeyOf } from '../wire/SubjectKey.js';
 import { AggregateOwners } from './AggregateOwners.js';
 import { refuseArityDrift } from './arity.js';
 import type { Assembly } from './Assembly.js';
@@ -104,7 +101,7 @@ export class InstalledFrond {
   private registerSteps(): void {
     for (const step of [CallStep.DISPATCHER, ...DoorStep.all()]) {
       this.registerCoreAnswer(step.port, step.rest, step.innermost);
-      for (const handler of this.frond.handlerNames) this.scope.registerValue(subjectKeyOf(step.port, handler), step.rest);
+      for (const handler of this.frond.handlerNames) this.scope.registerValue(Key.of(step.port, handler), step.rest);
     }
   }
 
@@ -132,7 +129,7 @@ export class InstalledFrond {
     if (!values) return;
 
     for (const { name, entityClass } of this.frond.entities.filter((entity) => this.isValue(entity.name))) {
-      this.scope.registerValue(envKeyOf(entityClass.name), { read: () => values.read(name, entityClass) });
+      this.scope.registerValue(Key.of('Env', entityClass.name), { read: () => values.read(name, entityClass) });
     }
   }
 
@@ -141,7 +138,7 @@ export class InstalledFrond {
     const { collectors } = this.frond;
     const collected = new Map(collectors.map(({ typeName, extends: extended }) => [typeName, extended?.[1]] as const));
 
-    for (const [typeName, subject] of collected) if (subject) this.scope.registerValue(collectedKeyOf(typeName), subject);
+    for (const [typeName, subject] of collected) if (subject) this.scope.registerValue(Key.collected(typeName), subject);
     for (const collector of collectors) this.registerClass(collector.ctor.name, collector);
     this.sayRegistered('collector', collectors.map((collector) => collector.typeName));
   }
@@ -161,7 +158,7 @@ export class InstalledFrond {
     for (const { name } of this.frond.entities) {
       if (!this.frond.presenters.some((presenter) => presenter.entityName === name)) continue;
 
-      const key = presenterKeyOf(name);
+      const key = Key.present(name);
       let presenter: Record<PropertyKey, unknown> | undefined;
       container.registerValue(key, new Proxy({}, {
         get: (_, member) => (presenter ??= this.scope.resolve<Record<PropertyKey, unknown>>(key))[member],

@@ -378,7 +378,7 @@ unless something answers it — a class `RankedStorage<T>` of `services/` does, 
 constructor asks for is a `Dependency` (`wire/Dependency.ts`): the type by name, then its arguments, an entity
 as its CLASS and anything else by name — `['Repository', PostCard]`, `['Facade', 'PostHandler']`, `'Clock'` — so core
 knows `PostCard` is cut from `Post` at whatever depth it is asked. The type's name is a text because a bundler
-mangles a class's; a handler is named because it may answer in another process. `keyOf` spells the container key,
+mangles a class's; a handler is named because it may answer in another process. `keyOf` spells the container key (`Key`, `wire/Key.ts`, is the one place that writes and reads them),
 which is all the boot's checks read (`Subject.deps`). A link in front of `Facade<PostHandler>` stands around the calls its
 frond MAKES to that handler, where one in front of `Dispatcher<PostHandler>` stands around every call the handler
 ANSWERS; the facade is found at the call, since a link installs before it (`FrondPorts.facadeAtCall`;
@@ -513,7 +513,7 @@ nobody, so `TopologyReport.declared` sits beside `fronds` and `edges` — which 
 and is never merged into them. The counted half cannot report a frond that never answered:
 it is absent from it, so a system with a node down reads as a smaller healthy one, and
 `demos/observability` at rest reported three processes as a monolith. A crossing is a dep
-equal to `facadeKeyOf(address)` of an address ANOTHER frond serves, indexed FORWARD like
+equal to `Key.facade(address)` of an address ANOTHER frond serves, indexed FORWARD like
 `registrationsOf` (`verify.ts`) — never by reparsing a suffix — so an address nothing scanned
 resolves to nothing and is left out rather than guessed. A crossing is ALSO an announcement,
 and that one has no dep to read: a subscriber names nothing — accepting a `Fact<T>` is the
@@ -1509,6 +1509,7 @@ A choice and what it costs, so nobody repairs it. One that a user meets is in th
   answers `Unknown source`. `@fougere/nuxt` keeps an external import whole, where Nitro reads none.
 - **Core never depends on the compiler, not even in a test**: it closes a cycle pnpm 12 refuses to
   build. A core test states its fronds with `frond()`; what the scan deduces is tested in the compiler.
+- **`OperationsMap` stays an alias**: eleven files read better for it than for `Map<string, OperationContract>`.
 - **An error names itself with a literal**, never `new.target.name`: a bundler ships `class e`.
 - **A decoder answers a value it already produced**, since the façade and `StorageGuard` both decode.
 - **No link secret between processes**: a receiver establishes its caller with `verify`, and refuses to

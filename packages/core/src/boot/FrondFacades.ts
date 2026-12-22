@@ -1,3 +1,4 @@
+import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import { lowerFirst } from '@fougere/schema';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
@@ -9,7 +10,6 @@ import { facadeOperations } from '../entry/facade.js';
 import { PresentedFields } from '../module/presenter/PresentedFields.js';
 import { PresenterChain } from '../module/presenter/PresenterChain.js';
 import { operation } from '../slots.js';
-import { contractsKeyOf, facadeKeyOf } from '../wire/Facade.js';
 import { RouteAddress } from '../wire/RouteAddress.js';
 import type { InstalledFrond } from './InstalledFrond.js';
 
@@ -43,11 +43,11 @@ export class FrondFacades {
 
   private registerFacade(handler: HandlerEntry, scope: Container): void {
     const { container, emissions, membership } = this.installed.assembly;
-    const key = facadeKeyOf(handler.address, handler.surface);
+    const key = Key.facade(handler.address, handler.surface);
     const facade = this.createFacade(key, handler, scope);
 
     emissions.note(facade.contracts, key);
-    container.registerValue(contractsKeyOf(handler.address, handler.surface), facade.contracts);
+    container.registerValue(Key.contracts(handler.address, handler.surface), facade.contracts);
     membership.register(key, facade.effectiveOperations);
     this.registerRoutes(facade, handler);
     this.registerCalls(key, facade, handler);

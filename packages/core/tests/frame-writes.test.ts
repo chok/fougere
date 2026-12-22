@@ -1,8 +1,9 @@
 /** Inside `Transaction.run()`, only what the frame can take back runs. */
+import { Key } from '../src/wire/Key.js';
 import { describe, expect, it } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, ref, text } from '@fougere/schema';
-import { createApp, createLocalRunner, frond, Invocation, Repository, transactionKeyOf, type Transaction } from '../src/index.js';
+import { createApp, createLocalRunner, frond, Invocation, Repository, type Transaction } from '../src/index.js';
 import { memory } from './memory.js';
 
 class User extends entity({ id: primary(), name: text() }) {}
@@ -31,7 +32,7 @@ const boot = async (members: string[], step: Step) => {
     frond('blog', {
       entities: [User, Post, Note],
       providers: [{ ctor: Writer, deps: ['Repository<Post>'] }],
-      handlers: [{ ctor: TestHandler, deps: [transactionKeyOf(members), 'Writer', 'Facade<OtherHandler>'], operations: { run: { params: {} } } }],
+      handlers: [{ ctor: TestHandler, deps: [Key.transaction(members), 'Writer', 'Facade<OtherHandler>'], operations: { run: { params: {} } } }],
     }),
     frond('other', { handlers: [{ ctor: OtherHandler, operations: { ping: { params: {}, output: 'string' } } }] }),
   ] });

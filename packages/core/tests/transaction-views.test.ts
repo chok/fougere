@@ -1,7 +1,8 @@
+import { Key } from '../src/wire/Key.js';
 import { describe, expect, it } from 'vitest';
 import type { Container } from '@fougere/container';
 import { entity, optional, primary, ref, text } from '@fougere/schema';
-import { createApp, frond, storageOver, transactionKeyOf, type App, type FrondDescriptor, type Storage, type Store, type Transaction } from '../src/index.js';
+import { createApp, frond, storageOver, type App, type FrondDescriptor, type Storage, type Store, type Transaction } from '../src/index.js';
 import { mapStore } from './memory.js';
 
 class Author extends entity({ id: primary(), bio: text() }) {}
@@ -11,7 +12,7 @@ class Publishing {
   constructor(readonly authors: Transaction<[Author]>) {}
 }
 
-const publishing = { ctor: Publishing, deps: [transactionKeyOf(['Author'])] };
+const publishing = { ctor: Publishing, deps: [Key.transaction(['Author'])] };
 const blog = frond('blog', { entities: [Author], providers: [publishing] });
 const shop = frond('shop', { entities: [ShopAuthor] });
 const editorial = frond('editorial', { providers: [publishing] });
@@ -91,7 +92,7 @@ describe('Transaction over a shared table', () => {
     class Desk {
       constructor(readonly both: Transaction<[Publisher, Author]>) {}
     }
-    const desk = { ctor: Desk, deps: [transactionKeyOf(['Publisher', 'Author'])] };
+    const desk = { ctor: Desk, deps: [Key.transaction(['Publisher', 'Author'])] };
     const press = frond('blog', { entities: [Publisher, Author], providers: [desk] });
     const catalog = frond('shop', { entities: [ReferringAuthor] });
     const tables = new Map<string, Store>();

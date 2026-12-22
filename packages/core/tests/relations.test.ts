@@ -5,10 +5,11 @@
  * free; a target in another source gets a column and nothing else, and the guard reads the
  * row itself before the write. What neither can reach is announced instead.
  */
+import { Key } from '../src/wire/Key.js';
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer, type Container } from '@fougere/container';
 import { entity, many, primary, ref, text, type Entity, type SchemaView } from '@fougere/schema';
-import { createApp, frond, storageOver, transactionKeyOf, type Storage, type Store } from '../src/index.js';
+import { createApp, frond, storageOver, type Storage, type Store } from '../src/index.js';
 
 interface Frame {
   run<R>(block: (entities: Storage[]) => Promise<R>): Promise<R>;
@@ -154,7 +155,7 @@ describe('a write inside a frame', () => {
   // A frame rebuilds its members' storages, and a guard built there without the checks
   // would have let through inside `Transaction<[…]>` what it refuses outside.
   it('meets the same check as the storage it was rebuilt from', async () => {
-    const key = transactionKeyOf(['post']);
+    const key = Key.transaction(['post']);
     class Publishing {}
     const world = await booting({
       sources: { author: 'archive' },

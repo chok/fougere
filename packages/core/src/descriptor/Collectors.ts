@@ -1,4 +1,4 @@
-import { collectorKeyOf } from '../prefab/collector.js';
+import { Key } from '../wire/Key.js';
 import type { BindingPlan } from '../wire/binding.js';
 import type { ErrorCode } from '../wire/ErrorCode.js';
 import type { CollectorEntry } from './CollectorEntry.js';
@@ -44,7 +44,7 @@ export class Collectors {
   }
 
   private chainOf(typeName: string): Pick<CollectorEntry, 'errors'>[] {
-    const links = PortChain.linksOf(collectorKeyOf(typeName), this.frond.providersInScope);
+    const links = PortChain.linksOf(Key.collect(typeName), this.frond.providersInScope);
 
     return [...(this.byType.get(typeName) ?? []), ...links];
   }

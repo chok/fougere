@@ -1,7 +1,7 @@
 /**
  * Two fronds, one handler name — and the boot used to pick a winner in silence.
  *
- * A facade is registered on the ROOT container under `facadeKeyOf(address)`
+ * A facade is registered on the ROOT container under `Key.facade(address)`
  * (`bootstrap.ts`), and that key carries no frond. `registerValue` is a `Map.set`, so
  * `inventory`'s `ProductHandler` simply replaced `catalog`'s: every call meant for one
  * landed on the other, with nothing said at boot or at call time.

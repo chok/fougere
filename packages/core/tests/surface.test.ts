@@ -2,7 +2,7 @@
  * A surface is a key of the runner — the audience a facade serves.
  *
  * `handlers/public/NoteHandler.ts` builds a second façade under `public:noteHandler`
- * (`bootstrap.ts`, `facadeKeyOf`). What was missing until now: nothing tested the local
+ * (`bootstrap.ts`, `Key.facade`). What was missing until now: nothing tested the local
  * path. The REST and GraphQL adapters had their own tests; the runner and the identity
  * card, which the envelope stands on, had none.
  */

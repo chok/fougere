@@ -1,7 +1,3 @@
-
-import { subjectKeyOf } from '../wire/SubjectKey.js';
-import { upperFirst } from '@fougere/schema';
-
 const PRESENT = Symbol.for('fougere.present');
 
 /**
@@ -29,9 +25,4 @@ export function getPresenterFields(ctor: Function): string[] {
   }
 
   return [...fields];
-}
-
-/** Container key of an entity's presenter — 'post' → `Present<Post>`, spelled as the type is written. */
-export function presenterKeyOf(entity: string): string {
-  return subjectKeyOf('Present', upperFirst(entity));
 }

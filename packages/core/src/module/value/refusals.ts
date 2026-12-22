@@ -1,8 +1,7 @@
+import { Key } from '../../wire/Key.js';
 import { lowerFirst, upperFirst } from '@fougere/schema';
 import type { Frond } from '../../descriptor/Frond.js';
 import type { Diagnostic } from '../../diagnostic.js';
-import { repositoryKeyOf } from '../../prefab/Repository.js';
-import { storageKeyOf } from '../../storage/Storage.js';
 
 interface Declared {
   ctor: { name: string };
@@ -24,7 +23,7 @@ export function refuseValuesAsRows(
 
   for (const decl of frond.classes) {
     for (const dep of decl.deps) {
-      const entity = [...entities].find((name) => dep === repositoryKeyOf(name) || dep === storageKeyOf(name));
+      const entity = [...entities].find((name) => dep === Key.repository(name) || dep === Key.storage(name));
       if (entity && valued(entity)) refused.push(asRows(frond, decl, entity, dep));
 
       const asked = lowerFirst(dep);

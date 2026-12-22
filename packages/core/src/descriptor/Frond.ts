@@ -1,10 +1,6 @@
+import { Key } from '../wire/Key.js';
 import { lowerFirst, upperFirst, type SchemaView } from '@fougere/schema';
-import { collectorKeyOf } from '../prefab/collector.js';
-import { presenterKeyOf } from '../prefab/presenter.js';
-import { entitiesKeptBy, repositoryKeyOf } from '../prefab/Repository.js';
-import { storageKeyOf } from '../storage/Storage.js';
-import { factOfAwaitKey, factOfEmitKey } from '../wire/Emit.js';
-import { subjectKeyOf } from '../wire/SubjectKey.js';
+import { entitiesKeptBy } from '../prefab/Repository.js';
 import type { EntityEntry } from './EntityEntry.js';
 import type { FrondDescriptor } from './FrondDescriptor.js';
 import type { Fronds } from './Fronds.js';
@@ -120,17 +116,17 @@ export class Frond {
 
   /** The facts its handlers announce with `Emit<T>`. */
   announcedFacts(): string[] {
-    return this.factsBehind(factOfEmitKey);
+    return this.factsBehind((key) => key.emittedFact());
   }
 
   /** The facts its handlers announce with `Emit<T, A>`, waiting for the answers. */
   awaitedFacts(): string[] {
-    return this.factsBehind(factOfAwaitKey);
+    return this.factsBehind((key) => key.awaitedFact());
   }
 
   /** The keys those answers are waited under, each as its handler writes it. */
   awaitKeys(): string[] {
-    const keys = this.handlers.flatMap((handler) => handler.deps).filter((key) => factOfAwaitKey(key) !== undefined);
+    const keys = this.handlers.flatMap((handler) => handler.deps).filter((key) => new Key(key).awaitedFact() !== undefined);
 
     return [...new Set(keys)];
   }
@@ -148,9 +144,9 @@ export class Frond {
   registrations(): Map<string, string> {
     return new Map([
       ...this.providers.map((provider) => [provider.ctor.name, 'provider'] as const),
-      ...this.presenters.map((presenter) => [presenterKeyOf(presenter.entityName), 'presenter'] as const),
-      ...this.collectors.map((collector) => [collectorKeyOf(collector.typeName), 'collector'] as const),
-      ...this.entities.flatMap(({ name }) => [[storageKeyOf(name), 'storage'], [repositoryKeyOf(name), 'repository']] as const),
+      ...this.presenters.map((presenter) => [Key.present(presenter.entityName), 'presenter'] as const),
+      ...this.collectors.map((collector) => [Key.collect(collector.typeName), 'collector'] as const),
+      ...this.entities.flatMap(({ name }) => [[Key.storage(name), 'storage'], [Key.repository(name), 'repository']] as const),
     ]);
   }
 
@@ -160,17 +156,17 @@ export class Frond {
   }
 
   private realizing({ ctor, asks, deps, filePath }: Subject, port: string, subject: string): ProviderEntry {
-    return { ctor, asks, deps, filePath, name: ctor.name, implements: [subjectKeyOf(port, upperFirst(subject))] };
+    return { ctor, asks, deps, filePath, name: ctor.name, implements: [Key.of(port, upperFirst(subject))] };
   }
 
   private hasHandlerOn(surface: string, address: string): boolean {
     return this.handlers.some((handler) => handler.address === address && handler.surface === surface);
   }
 
-  private factsBehind(factOf: (key: string) => string | undefined): string[] {
+  private factsBehind(factOf: (key: Key) => string | undefined): string[] {
     const facts = this.handlers
       .flatMap((handler) => handler.deps)
-      .map(factOf)
+      .map((key) => factOf(new Key(key)))
       .filter((fact) => fact !== undefined);
 
     return [...new Set(facts)];
