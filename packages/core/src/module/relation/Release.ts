@@ -1,4 +1,3 @@
-/** What a delete does to the rows that name it, when no foreign key does it instead. */
 import { FieldSet, type SchemaView } from '@fougere/schema';
 import type { Dependent } from './Dependent.js';
 import type { Journal } from '../../wire/Journal.js';
@@ -36,217 +35,218 @@ export interface Releasing {
   forget(marks: readonly string[]): Promise<void>;
 }
 
-const released = ambient.slot<Set<string>>('released');
-
 /**
- * The rows that name a key, every refusal asked first, then taken out or emptied deepest FIRST.
+ * One deletion under way: every refusal is asked first, then the rows that name the key are taken out or emptied, deepest first.
  *
  * Documented: [entities](https://fougere.dev/docs/concepts/entity).
  */
-export async function release(
-  entity: string,
-  key: unknown,
-  world: Releasing,
-  visited: readonly string[] = [],
-  row?: () => Promise<unknown>,
-): Promise<void> {
-  const mark = markOf(entity, key);
-  const asked = visited.includes(mark);
-  const trail = asked ? visited : [...visited, mark];
+export class Release {
+  private static readonly running = ambient.slot<Set<string>>('released');
 
-  const marks = !asked && !answeredByOneStatement(entity, world) ? await refuse(entity, key, world, visited) : [];
+  /** The releases it is part of, itself included: what stops two processes from asking each other forever. */
+  private readonly trail: readonly string[];
 
-  const journal = asked ? undefined : world.journal(entity);
-  if (journal && await journal.open(entity, String(key)) === 'busy') throw drivenElsewhere(entity, key);
+  /** True when this process is asked again for a release it already takes part in: it walks its own rows and asks nobody. */
+  private readonly isAskedAgain: boolean;
 
-  try {
-    if (!asked) for (const peer of world.peers()) await peer.release(entity, key, trail);
-    const seen = new Set([...(released.current() ?? []), ...trail]);
-    await released.within(seen, () => walk(entity, [key], world, seen, trail));
-  } catch (stopped) {
-    if (decided(stopped)) {
-      await forgetEverywhere(marks, world);
-      await journal?.close(entity, String(key));
-    } else await journal?.leave(entity, String(key));
-    throw stopped;
+  /** What keeps a write from naming a row on its way out. */
+  private readonly marks: string[] = [];
+
+  private seen = new Set<string>();
+
+  constructor(
+    private readonly relations: Releasing,
+    private readonly entity: string,
+    private readonly key: unknown,
+    visited: readonly string[] = [],
+  ) {
+    const mark = markOf(entity, key);
+    this.isAskedAgain = visited.includes(mark);
+    this.trail = this.isAskedAgain ? visited : [...visited, mark];
   }
 
-  try {
-    await row?.();
-  } catch (stopped) {
-    await journal?.leave(entity, String(key));
-    throw stopped;
+  /** True when a release of this row is already under way in this async context, which deletes it itself. */
+  static isRunning(entity: string, key: unknown): boolean {
+    return Release.running.current()?.has(markOf(entity, key)) ?? false;
   }
 
-  await forgetEverywhere(marks, world);
-  await journal?.close(entity, String(key));
-}
+  /** Releases what names the row, then runs `deleteRow`, which takes out the row itself. */
+  async run(deleteRow?: () => Promise<unknown>): Promise<void> {
+    if (!this.isAskedAgain && !this.isOneStatement()) await this.refuse();
+    const journal = await this.openJournal();
 
-/**
- * What would refuse this release, asked over the whole tree and every peer while nothing moves.
- *
- * Documented: [entities](https://fougere.dev/docs/concepts/entity).
- */
-export async function refuse(
-  entity: string,
-  key: unknown,
-  world: Releasing,
-  visited: readonly string[] = [],
-): Promise<string[]> {
-  const mark = markOf(entity, key);
-  const asked = visited.includes(mark);
-  const trail = asked ? visited : [...visited, mark];
-  const marked: string[] = [];
+    try {
+      await this.releaseNamers();
+    } catch (stopped) {
+      if (this.isDecided(stopped)) {
+        await this.forgetMarks();
+        await journal?.close(this.entity, String(this.key));
+      } else await journal?.leave(this.entity, String(this.key));
+      throw stopped;
+    }
 
-  try {
-    if (!asked) for (const peer of world.peers()) marked.push(...await peer.refuses(entity, key, trail));
-    await refuseBelow(entity, [key], world, new Set(trail), trail, marked);
-  } catch (refusal) {
-    await forgetEverywhere(marked, world);
-    throw refusal;
+    try {
+      await deleteRow?.();
+    } catch (stopped) {
+      await journal?.leave(this.entity, String(this.key));
+      throw stopped;
+    }
+
+    await this.forgetMarks();
+    await journal?.close(this.entity, String(this.key));
   }
 
-  return marked;
-}
+  /** Asks the whole tree and every peer what would refuse it while nothing moves; answers the marks it set. */
+  async refuse(): Promise<readonly string[]> {
+    this.seen = new Set(this.trail);
 
-async function forgetEverywhere(marks: readonly string[], world: Releasing): Promise<void> {
-  if (marks.length === 0) return;
-  await world.forget(marks);
-  for (const peer of world.peers()) await peer.forget(marks);
-}
+    try {
+      if (!this.isAskedAgain) await this.refusePeers(this.entity, this.key);
+      await this.refuseBelow(this.entity, [this.key]);
+    } catch (refusal) {
+      await this.forgetMarks();
+      throw refusal;
+    }
 
-/** True when a release of this row is already under way in this async context, which deletes it itself. */
-export function beingReleased(entity: string, key: unknown): boolean {
-  return released.current()?.has(markOf(entity, key)) ?? false;
-}
+    return this.marks;
+  }
 
-function answeredByOneStatement(entity: string, world: Releasing): boolean {
-  return world.peers().length === 0 && world.dependentsOf(entity).length === 0;
-}
+  private async releaseNamers(): Promise<void> {
+    if (!this.isAskedAgain) await this.releasePeers(this.entity, this.key);
 
-function decided(stopped: unknown): boolean {
-  return stopped instanceof FougereError && stopped.code === ErrorCode.CONFLICT;
-}
+    this.seen = new Set([...(Release.running.current() ?? []), ...this.trail]);
+    await Release.running.within(this.seen, () => this.releaseBelow(this.entity, [this.key]));
+  }
 
-function drivenElsewhere(entity: string, key: unknown): FougereError {
-  return new FougereError({
-    code: ErrorCode.LOCKED,
-    message: `Another process is releasing ${entity} ${JSON.stringify(key)}. `
-      + 'Retry once it finishes, or once its lease runs out.',
-  });
-}
-
-async function refuseBelow(
-  entity: string,
-  keys: readonly unknown[],
-  world: Releasing,
-  seen: Set<string>,
-  trail: readonly string[],
-  marked: string[],
-): Promise<void> {
-  for (const dependent of world.namersOf(entity)) {
-    if (!world.rowsOf(dependent.entity)) {
-      for (const key of keys.filter((one) => !trail.includes(markOf(entity, one)))) {
-        for (const peer of world.peers()) marked.push(...await peer.refuses(entity, key, trail));
+  private async refuseBelow(entity: string, keys: readonly unknown[]): Promise<void> {
+    for (const dependent of this.relations.namersOf(entity)) {
+      if (!this.relations.rowsOf(dependent.entity)) {
+        for (const key of this.outsideTrail(entity, keys)) await this.refusePeers(entity, key);
+        continue;
       }
-      continue;
+
+      const naming = await this.relations.marking(dependent.entity, entity, keys, this.marks, async (rows) => {
+        if (dependent.onDelete === 'set null') return [];
+        const found = await this.rowsNaming(rows, dependent, keys);
+        if (dependent.onDelete === 'restrict') this.refuseNamed(dependent, found);
+
+        return found;
+      });
+      if (dependent.onDelete !== 'cascade') continue;
+
+      const below = this.unseenKeys(dependent.entity, naming);
+      if (below.length > 0) await this.refuseBelow(dependent.entity, below);
+    }
+  }
+
+  private async releaseBelow(entity: string, keys: readonly unknown[]): Promise<void> {
+    const dependents = this.relations.dependentsOf(entity);
+
+    for (const dependent of dependents.filter((one) => one.onDelete === 'restrict')) {
+      const rows = this.relations.rowsOf(dependent.entity);
+      if (rows) this.refuseNamed(dependent, await this.rowsNaming(rows, dependent, keys));
     }
 
-    const found = await world.marking(dependent.entity, entity, keys, marked, async (rows) => {
-      if (dependent.onDelete === 'set null') return [];
-      const naming = [...(await rows.findAllByKeys(dependent.field, keys.map(String))).values()].flat();
-      if (dependent.onDelete === 'restrict' && naming.length > 0) throw restricted(dependent, naming.length);
+    for (const dependent of dependents.filter((one) => one.onDelete !== 'restrict')) {
+      await this.releaseDependent(entity, dependent, keys);
+    }
+  }
 
-      return naming;
+  private async releaseDependent(entity: string, dependent: Dependent, keys: readonly unknown[]): Promise<void> {
+    const rows = this.relations.rowsOf(dependent.entity);
+    if (!rows) {
+      for (const key of this.outsideTrail(entity, keys)) await this.releasePeers(entity, key);
+
+      return;
+    }
+
+    const naming = await this.rowsNaming(rows, dependent, keys);
+    if (naming.length === 0) return;
+
+    if (dependent.onDelete === 'set null') {
+      const primary = this.primaryOf(dependent.entity);
+      for (const row of naming) await rows.update(String(row[primary]), { [dependent.field]: null });
+
+      return;
+    }
+
+    const below = this.unseenKeys(dependent.entity, naming);
+    await this.releaseBelow(dependent.entity, below);
+    for (const key of below) await rows.delete(String(key));
+  }
+
+  private async refusePeers(entity: string, key: unknown): Promise<void> {
+    for (const peer of this.relations.peers()) this.marks.push(...await peer.refuses(entity, key, this.trail));
+  }
+
+  private async releasePeers(entity: string, key: unknown): Promise<void> {
+    for (const peer of this.relations.peers()) await peer.release(entity, key, this.trail);
+  }
+
+  private async forgetMarks(): Promise<void> {
+    if (this.marks.length === 0) return;
+
+    await this.relations.forget(this.marks);
+    for (const peer of this.relations.peers()) await peer.forget(this.marks);
+  }
+
+  private async openJournal(): Promise<Journal | undefined> {
+    const journal = this.isAskedAgain ? undefined : this.relations.journal(this.entity);
+    if (!journal || await journal.open(this.entity, String(this.key)) !== 'busy') return journal;
+
+    throw new FougereError({
+      code: ErrorCode.LOCKED,
+      message: `Another process is releasing ${this.entity} ${JSON.stringify(this.key)}. `
+        + 'Retry once it finishes, or once its lease runs out.',
     });
-    if (dependent.onDelete !== 'cascade') continue;
-
-    const primary = keyOf(world, dependent.entity);
-    const below = found.map((one) => one[primary]).filter((id) => !taken(seen, dependent.entity, id));
-    if (below.length > 0) await refuseBelow(dependent.entity, below, world, seen, trail, marked);
-  }
-}
-
-async function walk(
-  entity: string,
-  keys: readonly unknown[],
-  world: Releasing,
-  seen: Set<string>,
-  trail: readonly string[],
-): Promise<void> {
-  const dependents = world.dependentsOf(entity);
-
-  for (const dependent of dependents.filter((one) => one.onDelete === 'restrict')) {
-    await refuseRestricted(dependent, keys, world);
   }
 
-  for (const dependent of dependents.filter((one) => one.onDelete !== 'restrict')) {
-    await releaseLevel(entity, dependent, keys, world, seen, trail);
-  }
-}
+  private async rowsNaming(rows: Rows, dependent: Dependent, keys: readonly unknown[]): Promise<Record<string, unknown>[]> {
+    const found = await rows.findAllByKeys(dependent.field, keys.map(String));
 
-function taken(seen: Set<string>, entity: string, key: unknown): boolean {
-  const mark = markOf(entity, key);
-  if (seen.has(mark)) return true;
-  seen.add(mark);
-
-  return false;
-}
-
-function keyOf(world: Releasing, entity: string): string {
-  const schema = world.schemaOf(entity);
-
-  return (schema && FieldSet.of(schema.getFields()).primary) ?? 'id';
-}
-
-async function refuseRestricted(
-  dependent: Dependent,
-  keys: readonly unknown[],
-  world: Releasing,
-): Promise<void> {
-  const rows = world.rowsOf(dependent.entity);
-  if (!rows) return;
-
-  const found = [...(await rows.findAllByKeys(dependent.field, keys.map(String))).values()].flat();
-  if (found.length > 0) throw restricted(dependent, found.length);
-}
-
-function restricted(dependent: Dependent, count: number): FougereError {
-  return new FougereError({
-    code: ErrorCode.CONFLICT,
-    message: `${count} ${dependent.entity} row(s) still point to this one through ${dependent.field}. `
-      + `Delete them first, or set onDelete on ${dependent.entity}.${dependent.field} ('cascade' or 'set null').`,
-  });
-}
-
-async function releaseLevel(
-  entity: string,
-  dependent: Dependent,
-  keys: readonly unknown[],
-  world: Releasing,
-  seen: Set<string>,
-  trail: readonly string[],
-): Promise<void> {
-  const rows = world.rowsOf(dependent.entity);
-  if (!rows) {
-    for (const key of keys.filter((one) => !trail.includes(markOf(entity, one)))) {
-      for (const peer of world.peers()) await peer.release(entity, key, trail);
-    }
-
-    return;
+    return [...found.values()].flat();
   }
 
-  const found = [...(await rows.findAllByKeys(dependent.field, keys.map(String))).values()].flat();
-  if (found.length === 0) return;
+  private refuseNamed({ entity, field }: Dependent, naming: readonly unknown[]): void {
+    if (naming.length === 0) return;
 
-  const primary = keyOf(world, dependent.entity);
-  if (dependent.onDelete === 'set null') {
-    for (const row of found) await rows.update(String(row[primary]), { [dependent.field]: null });
-
-    return;
+    throw new FougereError({
+      code: ErrorCode.CONFLICT,
+      message: `${naming.length} ${entity} row(s) still point to this one through ${field}. `
+        + `Delete them first, or set onDelete on ${entity}.${field} ('cascade' or 'set null').`,
+    });
   }
 
-  const below = found.map((row) => row[primary]).filter((id) => !taken(seen, dependent.entity, id));
-  await walk(dependent.entity, below, world, seen, trail);
-  for (const id of below) await rows.delete(String(id));
+  /** The keys of these rows it has not come across yet, each seen from now on. */
+  private unseenKeys(entity: string, rows: readonly Record<string, unknown>[]): unknown[] {
+    const primary = this.primaryOf(entity);
+
+    return rows.map((row) => row[primary]).filter((key) => {
+      const mark = markOf(entity, key);
+      const isNew = !this.seen.has(mark);
+      this.seen.add(mark);
+
+      return isNew;
+    });
+  }
+
+  private outsideTrail(entity: string, keys: readonly unknown[]): unknown[] {
+    return keys.filter((key) => !this.trail.includes(markOf(entity, key)));
+  }
+
+  private primaryOf(entity: string): string {
+    const schema = this.relations.schemaOf(entity);
+
+    return (schema && FieldSet.of(schema.getFields()).primary) ?? 'id';
+  }
+
+  /** Nothing to ask and nobody to ask it to: the row goes in one statement. */
+  private isOneStatement(): boolean {
+    return this.relations.peers().length === 0 && this.relations.dependentsOf(this.entity).length === 0;
+  }
+
+  /** A refusal is an answer, and asking again would give the same; anything else is an interruption to resume. */
+  private isDecided(stopped: unknown): boolean {
+    return stopped instanceof FougereError && stopped.code === ErrorCode.CONFLICT;
+  }
 }

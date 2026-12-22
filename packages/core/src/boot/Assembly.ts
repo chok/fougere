@@ -14,6 +14,7 @@ import type { CreateAppOptions } from './CreateAppOptions.js';
 import type { Diagnostic } from '../diagnostic.js';
 import type { DoorAround } from '../entry/door.js';
 import type { RowHosts } from '../module/relation/RowHosts.js';
+import type { Relations } from '../module/relation/Relations.js';
 import type { RelationCheck } from '../module/relation/RelationCheck.js';
 import type { InstalledFrond } from './InstalledFrond.js';
 
@@ -34,7 +35,9 @@ export interface Assembly {
   /** Where a check writes what does not hold — collected across fronds, refused together. */
   refused: Diagnostic[];
   /** The references this process reads itself, judged once every frond installed. */
-  relations: RelationCheck[];
+  relationChecks: RelationCheck[];
+  /** Which rows name which, and who holds each reference. */
+  relations: Relations;
   /** Where each entity is hosted — one answer for a frond's storage, its frames and its surfaces. */
   rowHosts: RowHosts;
   /** What the model resolved before the boot performed any side effect. */

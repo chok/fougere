@@ -3,9 +3,10 @@
  * walked through the guarded storage ends.
  */
 import { describe, it, expect } from 'vitest';
-import { release, type Releasing, type Rows, type ReleasePeer } from '../src/module/relation/Release.js';
+import { Release, type Releasing, type Rows, type ReleasePeer } from '../src/module/relation/Release.js';
 import { RelationGuard } from '../src/module/relation/RelationGuard.js';
-import { serveRelationReadings } from '../src/module/relation/readings.js';
+import { RelationReadings } from '../src/module/relation/RelationReadings.js';
+import { Relations } from '../src/module/relation/Relations.js';
 import type { Dependent } from '../src/module/relation/Dependent.js';
 import type { RowHosts } from '../src/module/relation/RowHosts.js';
 import type { RpcAnswer } from '../src/wire/RpcAnswer.js';
@@ -67,7 +68,7 @@ describe('every refusal before any row moves', () => {
       order: [{ entity: 'line', field: 'orderId', onDelete: 'restrict' }],
     });
 
-    await expect(release('user', 'u', world, [], async () => user.delete('u'))).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(new Release(world, 'user', 'u').run(async () => user.delete('u'))).rejects.toMatchObject({ code: 'CONFLICT' });
 
     expect([ids(user), ids(badges), ids(orders), ids(lines)]).toEqual([['u'], ['b'], ['o'], ['l']]);
   });
@@ -84,7 +85,7 @@ describe('every refusal before any row moves', () => {
       },
     ];
 
-    await expect(release('user', 'u', worldOf({ user }, {}, peers), [], async () => user.delete('u')))
+    await expect(new Release(worldOf({ user }, {}, peers), 'user', 'u').run(async () => user.delete('u')))
       .rejects.toThrow('still named');
 
     expect(released).toEqual([]);
@@ -109,7 +110,7 @@ describe('every refusal before any row moves', () => {
 describe('holds, asked of a process that holds no such rows', () => {
   it('refuses rather than answering that nothing is missing', async () => {
     const answers = new Map<string, RpcAnswer>();
-    serveRelationReadings((op, answer) => answers.set(op, answer), {} as RowHosts, () => undefined);
+    new RelationReadings(new Relations({} as RowHosts), () => undefined).serve((op, answer) => answers.set(op, answer));
 
     await expect(answers.get('holds')!({ params: { entity: 'user', keys: ['absent'] } } as never))
       .rejects.toMatchObject({ code: 'BAD_REQUEST' });

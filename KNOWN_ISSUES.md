@@ -54,10 +54,10 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   one key more → `extra: Unknown field`, 1 of 1 listener refused. Met on a Debezium envelope,
   whose top-level keys vary with the Debezium version.
 - **A `ref()` added to a table that already exists gets no foreign key, and the boot believes
-  it has one.** The additive pass has no `addForeignKey` (`diff/Change.ts`), and `relationChecksOf` reads
+  it has one.** The additive pass has no `addForeignKey` (`diff/Change.ts`), and `Relations.checksOf` reads
   what the source PROMISES, not what the live table holds, so it reads nothing either. Measured
   2026-09-14 on `site/.data/site.db`: the same dangling insert passes there and is refused on a
-  fresh database. `onDelete` widens it rather than adding a second hole: `keyed` answers from
+  fresh database. `onDelete` widens it rather than adding a second hole: `Relations.isKeyed` answers from
   what the source PROMISES, so the guard steps aside for a key the live table never got, and a
   cascade declared on an old table is carried out by nobody. A LIMIT and not a defect to chase:
   the pass is additive by design, a key cannot be added to a table holding rows that already

@@ -1,0 +1,211 @@
+import { lowerFirst, Role, Shapes, type SchemaView } from '@fougere/schema';
+import type { Logger } from '../../builtin/Logger.js';
+import type { EntityEntry } from '../../descriptor/EntityEntry.js';
+import type { Diagnostic } from '../../diagnostic.js';
+import { frame } from '../../slots.js';
+import type { Journal } from '../../wire/Journal.js';
+import type { Dependent } from './Dependent.js';
+import { markOf } from './FougereTarget.js';
+import type { Marks } from './Marks.js';
+import type { Peer } from './Peer.js';
+import type { RelationCheck } from './RelationCheck.js';
+import type { Releasing, Rows } from './Release.js';
+import type { RowHosts } from './RowHosts.js';
+import { hasForeignKey } from './sourceViewOf.js';
+
+interface Reference {
+  entity: string;
+  field: string;
+  role: Role;
+}
+
+/**
+ * Which rows name which, and who holds each `ref()`: the source it lives in, this process, or nobody.
+ *
+ * Documented: [entities](https://fougere.dev/docs/concepts/entity).
+ */
+export class Relations implements Releasing {
+  constructor(private readonly rowHosts: RowHosts) {}
+
+  /** `set null` on a field that may not hold one — refused where the FIELD is, not in `ref()`. */
+  static unwritableNulls({ entityClass, name, filePath }: Pick<EntityEntry, 'entityClass' | 'name' | 'filePath'>): Diagnostic[] {
+    return Object.entries(entityClass.getFields())
+      .filter(([, field]) => Role.of(field).onDelete === 'set null' && !Shapes.isNullable(field.shape))
+      .map(([field]) => ({
+        severity: 'blocking',
+        code: 'on-delete-null-refused',
+        filePath,
+        subject: `${name}.${field}`,
+        message: `${name}.${field} has onDelete: 'set null', but it cannot be null. `
+          + "Wrap it in optional(), or use onDelete: 'cascade'.",
+      }));
+  }
+
+  /** The references of an entity a foreign key cannot hold, each as a read the guard makes before the write. */
+  checksOf(name: string, schema: SchemaView): RelationCheck[] {
+    return Object.entries(schema.getFields()).flatMap(([field, declared]) => {
+      const role = Role.of(declared);
+      if (!role.isReference() || !role.target?.name) return [];
+
+      const target = lowerFirst(role.target.name);
+
+      return this.isKeyed(name, target) ? [] : [this.checkOf(name, field, target)];
+    });
+  }
+
+  /** The rows that name an entity's and that no foreign key takes care of, with what becomes of them. */
+  dependentsOf(target: string): Dependent[] {
+    return this.referencesTo(target)
+      .filter(({ entity }) => !this.isKeyed(entity, target))
+      .map((reference) => this.dependentOf(reference));
+  }
+
+  /** Every row that names an entity's, a foreign key's included — what a release asks before anything moves. */
+  namersOf(target: string): Dependent[] {
+    return this.referencesTo(target).map((reference) => this.dependentOf(reference));
+  }
+
+  rowsOf(entity: string): Rows | undefined {
+    return frame.current()?.rowsOf(entity) ?? this.rowHosts.storageOf(entity);
+  }
+
+  schemaOf(entity: string): SchemaView | undefined {
+    return this.rowHosts.entities().get(entity);
+  }
+
+  peers(): readonly Peer[] {
+    return this.rowHosts.peers();
+  }
+
+  journal(entity: string): Journal | undefined {
+    return this.rowHosts.journal(entity);
+  }
+
+  async marking<R>(namer: string, target: string, keys: readonly unknown[], marked: string[], read: (rows: Rows) => Promise<R>): Promise<R> {
+    const kept = this.marksBetween(namer, target);
+    if (!kept) return read(this.rowHosts.storageOf(namer) as unknown as Rows);
+
+    const marks = keys.map((key) => markOf(target, key));
+    const answer = await kept.marking(marks, (factory) => read(factory(this.schemaOf(namer)!, namer) as unknown as Rows));
+    marked.push(...marks);
+
+    return answer;
+  }
+
+  async forget(marks: readonly string[]): Promise<void> {
+    for (const source of this.sourcesKeepingMarks()) await this.rowHosts.marksIn(source)?.forget(marks);
+  }
+
+  /** Every `many()` of these entities whose target declares no `ref()` back. */
+  unpaired(entities: readonly EntityEntry[]): Diagnostic[] {
+    return entities.flatMap(({ name, entityClass, filePath }) => Object.entries(entityClass.getFields())
+      .map(([field, declared]) => ({ field, role: Role.of(declared) }))
+      .filter(({ role }) => role.isCollection() && role.target?.name && !this.isPaired(name, role.target.name))
+      .map(({ field, role }) => ({
+        severity: 'blocking',
+        code: 'many-without-reference',
+        filePath,
+        subject: `${name}.${field}`,
+        message: `${entityClass.name}.${field} is many(${role.target!.name}), but no field of ${role.target!.name} points back `
+          + `to ${entityClass.name}. Add one on ${role.target!.name}: ref(${entityClass.name}).`,
+      })));
+  }
+
+  /** What no single frond can see about a `ref()`, so it is said once every frond is installed. */
+  warn(checks: readonly RelationCheck[], log: Logger): void {
+    const unfinishable = this.unfinishable();
+    if (unfinishable.length > 0) {
+      log.warn(
+        `[relations] ${unfinishable.join(', ')}: a delete interrupted by a restart will not be finished. `
+        + 'Install @fougere/workflow to resume it.',
+      );
+    }
+
+    const unarbitrated = checks.filter((check) => check.inAnotherSource && !check.marked);
+    if (unarbitrated.length > 0) {
+      log.warn(
+        `[relations] ${unarbitrated.map(({ field, target }) => `${field} → ${target}`).join(', ')}: the target's rows are in another source `
+        + 'and this one holds no marks, so a row may point to one that was deleted.',
+      );
+    }
+  }
+
+  private checkOf(name: string, field: string, target: string): RelationCheck {
+    return {
+      field,
+      target,
+      inAnotherSource: this.rowHosts.sourceOf(name) !== this.rowHosts.sourceOf(target),
+      marked: this.marksBetween(name, target) !== undefined,
+      missing: (keys) => this.missing(target, keys),
+    };
+  }
+
+  private async missing(target: string, keys: readonly unknown[]): Promise<readonly unknown[]> {
+    const storage = this.rowHosts.storageOf(target);
+    if (!storage) return this.rowHosts.peerOf(target)?.missing(target, keys) ?? [];
+
+    const found = await storage.findByKeys(keys.map(String));
+
+    return keys.filter((key) => !found.has(String(key)));
+  }
+
+  /** Whether a foreign key holds the pair, and every pair below it: an engine's cascade never passes through the guard. */
+  private isKeyed(namer: string, target: string, seen = new Set<string>()): boolean {
+    const { sourceOf } = this.rowHosts;
+    const isHeld = hasForeignKey(namer, target, sourceOf, (source) => this.rowHosts.enforces(source, 'relation'));
+    if (!isHeld || seen.has(namer)) return isHeld;
+    seen.add(namer);
+
+    return this.referencesTo(namer).every(({ entity }) => this.isKeyed(entity, namer, seen));
+  }
+
+  private isPaired(name: string, target: string): boolean {
+    const namer = lowerFirst(target);
+    if (!this.rowHosts.hostedHere(namer)) return true;
+
+    return this.referencesTo(lowerFirst(name)).some(({ entity }) => entity === namer);
+  }
+
+  private referencesTo(target: string): Reference[] {
+    return this.rowHosts.relations().incoming(target).map(({ from, label }) => ({
+      entity: from,
+      field: label,
+      role: Role.of(this.schemaOf(from)!.getFields()[label]!),
+    }));
+  }
+
+  private dependentOf({ entity, field, role }: Reference): Dependent {
+    return { entity, field, onDelete: role.onDelete ?? 'restrict' };
+  }
+
+  private marksBetween(namer: string, target: string): Marks | undefined {
+    const source = this.rowHosts.sourceOf(namer);
+
+    return source !== undefined && source !== this.rowHosts.sourceOf(target) ? this.rowHosts.marksIn(source) : undefined;
+  }
+
+  private sourcesKeepingMarks(): string[] {
+    const sources = [...this.rowHosts.entities()]
+      .filter(([name]) => this.rowHosts.hostedHere(name))
+      .map(([name, schema]) => ({ schema, source: this.rowHosts.sourceOf(name) }))
+      .filter(({ schema, source }) => source !== undefined && this.rowHosts.marksIn(source) && this.namesElsewhere(schema, source))
+      .map(({ source }) => source!);
+
+    return [...new Set(sources)];
+  }
+
+  private namesElsewhere(schema: SchemaView, source: string | undefined): boolean {
+    return Object.values(schema.getFields())
+      .map((field) => Role.of(field))
+      .some((role) => role.isReference() && this.rowHosts.sourceOf(lowerFirst(role.target?.name ?? '')) !== source);
+  }
+
+  /** The releases this process can start and not finish. */
+  private unfinishable(): string[] {
+    if (this.rowHosts.journal('') !== undefined) return [];
+
+    return [...this.rowHosts.entities().keys()].flatMap((target) => this.dependentsOf(target)
+      .filter(({ onDelete }) => onDelete !== 'restrict')
+      .map(({ entity, field, onDelete }) => `${entity}.${field} → ${target} (${onDelete})`));
+  }
+}

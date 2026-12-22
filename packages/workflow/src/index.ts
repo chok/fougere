@@ -1,5 +1,5 @@
 import type { Container } from '@fougere/container';
-import { Call, frond, JOURNAL, releasing, RouteAddress, type App, type Extension } from '@fougere/core';
+import { Call, frond, JOURNAL, RouteAddress, type App, type Extension } from '@fougere/core';
 import Later from './Later.js';
 import LaterRepository from './LaterRepository.js';
 import Run from './Run.js';
@@ -61,5 +61,3 @@ export function workflow({ sweepMs = SWEEP_MS }: WorkflowOptions = {}): Extensio
     down: () => { if (beat) clearInterval(beat); },
   };
 }
-
-export { releasing };

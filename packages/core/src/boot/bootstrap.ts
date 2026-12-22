@@ -14,9 +14,8 @@ import type { Frond } from '../descriptor/Frond.js';
 import type { Assembly } from './Assembly.js';
 import { InstalledFrond } from './InstalledFrond.js';
 import { RemoteFrond } from './RemoteFrond.js';
-import { releasing, unpaired } from '../module/relation/relations.js';
+import { Relations } from '../module/relation/Relations.js';
 import { rowHostsFor } from '../module/relation/rowHostsFor.js';
-import { warnAboutRelations } from '../module/relation/warnAboutRelations.js';
 import type { RelationCheck } from '../module/relation/RelationCheck.js';
 import { refusalOf, type Diagnostic } from '../diagnostic.js';
 import type { App } from './App.js';
@@ -175,14 +174,15 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
       fronds, container, options, transportAt, remoteRouter, entityByName, frondOf, storageOf: storageFor,
     });
 
-    const relations: RelationCheck[] = [];
+    const relations = new Relations(hosting);
+    const relationChecks: RelationCheck[] = [];
     const plugged: Plugged[] = [];
     const boundPorts = new Set<string>();
     const doorMiddlewaresAt = new Map<string, DoorAround[]>();
     const keeping = await keepingOf(declaredState, storageFor, log);
     const assembly: Assembly = {
       container, routeRegistry, emissions, dispatcher, localDispatcher, effectiveByKey,
-      boundPorts, refused, relations, rowHosts: hosting, operationModel, fronds, entityByName, frondOf,
+      boundPorts, refused, relationChecks, relations, rowHosts: hosting, operationModel, fronds, entityByName, frondOf,
       getMiddlewares, use, installed: new Map(), doorMiddlewaresAt, log, options,
       state: appLifecycle.state(),
       plugged,
@@ -190,8 +190,8 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
     const facadeServedRemotely = remoteRouter ? answerRemotes(assembly, remoteRouter, fronds) : () => false;
     for (const frond of fronds) await installing(frond, assembly);
 
-    warnAboutRelations(relations, hosting, log);
-    refused.push(...unpaired(fronds.flatMap((frond) => frond.entities), hosting));
+    relations.warn(relationChecks, log);
+    refused.push(...relations.unpaired(fronds.flatMap((frond) => frond.entities)));
     refuseWhatDoesNotHold(refused);
     warnAboutUnboundPorts(options, boundPorts, log);
 
@@ -252,8 +252,8 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
       },
     };
 
-    container.registerValue('Releasing', releasing(hosting));
-    serveCoreRpc(app, routeRegistry, hosting, storageFor);
+    container.registerValue('Releasing', relations);
+    serveCoreRpc(app, routeRegistry, relations, storageFor);
 
     createdApp = app;
     await appLifecycle.up(app);

@@ -1,7 +1,7 @@
 import { DoorEvent } from '../dispatch/DoorEvent.js';
 import type { Fronds } from '../descriptor/Fronds.js';
-import { serveRelationReadings } from '../module/relation/readings.js';
-import type { RowHosts } from '../module/relation/RowHosts.js';
+import { RelationReadings } from '../module/relation/RelationReadings.js';
+import type { Relations } from '../module/relation/Relations.js';
 import type { Journal } from '../wire/Journal.js';
 import type { App } from './App.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
@@ -23,12 +23,12 @@ import { FougereError } from '../wire/FougereError.js';
 export function serveCoreRpc(
   app: App,
   routeRegistry: RouteRegistry,
-  rowHosts: RowHosts,
+  relations: Relations,
   storageFor: (entity: string) => Storage | undefined,
 ): void {
   routeRegistry.register(new OperationRoute('system', new RouteAddress({ address: RPC_ADDRESS, operation: 'discover' }),
     (call) => identityCardOf(app, call.address.surface, call.invocation.fromAnotherProcess ? 'process' : 'page')));
-  serveRelationReadings(app.serveRpc, rowHosts, storageFor);
+  new RelationReadings(relations, storageFor).serve(app.serveRpc);
 }
 
 interface Dispatching {

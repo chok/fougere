@@ -9,7 +9,7 @@ import { StorageGuard } from '../dispatch/StorageGuard.js';
 import { declares } from '../extension/Source.js';
 import { outsideFrames, registerFrames } from '../module/frame/together.js';
 import { RelationGuard, type Holding } from '../module/relation/RelationGuard.js';
-import { refuseUnwritableNull, relationChecksOf, releasing } from '../module/relation/relations.js';
+import { Relations } from '../module/relation/Relations.js';
 import { entitiesKeptBy, repositoryKeyOf } from '../prefab/Repository.js';
 import { storageKeyOf, type Storage } from '../storage/Storage.js';
 import { ErrorCode } from '../wire/ErrorCode.js';
@@ -139,13 +139,13 @@ export class FrondStorages {
   }
 
   private registerEntity(entity: EntityEntry): void {
-    const { frond, scope, log, assembly: { refused, relations, rowHosts } } = this.installed;
-    const { name, entityClass, filePath } = entity;
+    const { frond, scope, log, assembly: { refused, relationChecks, relations } } = this.installed;
+    const { name, entityClass } = entity;
     const handler = frond.handlers.find((one) => one.address === name && !one.surface);
     const realization = this.realizationOf(entity, handler && this.viewOf(entity, handler));
 
-    refused.push(...refuseUnwritableNull(entityClass, name, filePath));
-    relations.push(...relationChecksOf(entityClass, name, rowHosts));
+    refused.push(...Relations.unwritableNulls(entity));
+    relationChecks.push(...relations.checksOf(name, entityClass));
 
     const rows = this.rowsOf(this.rowsIn(entity), realization);
     scope.registerValue(storageKeyOf(name), rows);
@@ -177,9 +177,9 @@ export class FrondStorages {
     const known = guards.get(entity.schema);
     if (known) return known;
 
-    const { rowHosts } = this.installed.assembly;
-    const checks = relationChecksOf(entity.schema, entity.name, rowHosts);
-    const guard = new RelationGuard(entity.name, checks, releasing(rowHosts), inUnitOfWork ? undefined : this.holdingOf(entity));
+    const { relations } = this.installed.assembly;
+    const checks = relations.checksOf(entity.name, entity.schema);
+    const guard = new RelationGuard(entity.name, checks, relations, inUnitOfWork ? undefined : this.holdingOf(entity));
     guards.set(entity.schema, guard);
 
     return guard;

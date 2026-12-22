@@ -3,16 +3,13 @@ import type { Graph } from '@fougere/graph';
 import type { SchemaView } from '@fougere/schema';
 import type { Fronds } from '../../descriptor/Fronds.js';
 import type { Storage } from '../../storage/Storage.js';
-import { Invocation } from '../../wire/Invocation.js';
-import { RPC_ADDRESS } from '../../wire/RpcAnswer.js';
 import type { Transport } from '../../wire/Transport.js';
 import type { Constraint } from '../../extension/Constraint.js';
 import type { StorageFactory } from '../../storage/StorageFactory.js';
 import { marksInProcess, marksInTransactions, type Marks } from './Marks.js';
 import type { RowHosts } from './RowHosts.js';
 import { JOURNAL, type Journal } from '../../wire/Journal.js';
-import type { Peer } from './Peer.js';
-import { peerOver } from './peerOver.js';
+import { RemotePeer } from './RemotePeer.js';
 import { relationGraph } from './relationGraph.js';
 
 /** Where the process serving an entity answers — what the remote router hands a release. */
@@ -38,23 +35,6 @@ export interface Hosted {
   entityByName: Map<string, SchemaView>;
   frondOf: Map<string, string>;
   storageOf: (entity: string) => Storage | undefined;
-}
-
-function peerBehind(entity: string, router: Routing): Peer {
-  const ask = async (op: string, params: Record<string, unknown>): Promise<unknown> =>
-    (await router.route(entity)).transport(
-      { address: RPC_ADDRESS, op },
-      { ...Invocation.empty, params: params as never },
-    );
-
-  return {
-    dependents: async (named) => await ask('dependents', { entity: named }) as never,
-    missing: async (named, keys) =>
-      (await ask('holds', { entity: named, keys }) as { missing: readonly unknown[] }).missing,
-    release: async (named, key, visited) => { await ask('release', { entity: named, key, visited }); },
-    refuses: async (named, key, visited) => ((await ask('refuses', { entity: named, key, visited })) as { marked: readonly string[] }).marked,
-    forget: async (marks) => { await ask('forget', { marks }); },
-  };
 }
 
 export function rowHostsFor(
@@ -102,9 +82,9 @@ export function rowHostsFor(
     relations: () => (relations ??= relationGraph(entityByName)),
     journal: (entity) => (carriesRelease.has(entity) ? undefined : journalOf()),
     peers: () => (transportAt
-      ? Object.values(options.remotes ?? {}).map((url) => peerOver(transportAt(url)))
+      ? Object.values(options.remotes ?? {}).map((url) => new RemotePeer(() => transportAt(url)))
       : []),
-    peerOf: (entity) => (remoteRouter ? peerBehind(entity, remoteRouter) : undefined),
+    peerOf: (entity) => (remoteRouter ? new RemotePeer(async () => (await remoteRouter.route(entity)).transport) : undefined),
   };
 
   return { hosting: rowHosts, journalOf };

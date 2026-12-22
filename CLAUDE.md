@@ -1008,8 +1008,8 @@ not, since two processes writing one directory still see the same absence. The b
 entities a source that states nothing costs, rather than refusing them. Pinned by
 `core/tests/enforced.test.ts` and `adapter/memory/tests/unique.test.ts`.
 
-**A `ref()` is held by a key, read by the guard, or named at boot** — `module/relation/relations.ts`,
-`relationChecksOf`. `relation` is the second member of `Constraint`, and the PAIR decides, never the
+**A `ref()` is held by a key, read by the guard, or named at boot** — `module/relation/Relations.ts`,
+`checksOf`. `relation` is the second member of `Constraint`, and the PAIR decides, never the
 engine: SQL keeps a foreign key over rows it can see, so a key holds only when `sources:` puts both
 in the SAME source and that source keeps relations (`hasForeignKey`, `core/src/module/relation/sourceViewOf.ts`, read
 by the migration's view too). Where a frond answers has no part in it. Anything else becomes a
@@ -1038,10 +1038,10 @@ SQL Server, memory and files: no orphan. Pinned by `defaults/tests/marks.test.ts
 `demos/on-delete/audit` (`race`, `race_delete_first`).
 
 **A deletion is the dual of a write, and the ORDER is the guarantee** — `module/relation/Release.ts`,
-`release`. `ref(User, { onDelete })` states `restrict` (the default, since a key with nothing
-said already refuses), `cascade` or `set null`; `refuseUnwritableNull` refuses the third on a
+one object per deletion. `ref(User, { onDelete })` states `restrict` (the default, since a key with nothing
+said already refuses), `cascade` or `set null`; `Relations.unwritableNulls` refuses the third on a
 field admitting no null, read off the FIELD because `optional()` wraps `ref()` and only the
-final one knows. Who carries it out is `keyed` (`module/relation/relations.ts`), and one hop decides for
+final one knows. Who carries it out is `Relations.isKeyed`, and one hop decides for
 the WHOLE tree: an engine's cascade never passes through the guard, so a keyed hop above an
 unkeyed one would take rows out with their own dependents left behind — one unkeyed hop
 anywhere below and the guard takes all of it, the engine's cascade then finding nothing to do.
@@ -1053,7 +1053,7 @@ is nothing to undo, only something to finish. Pinned by `core/tests/on-delete.te
 `defaults/tests/on-delete.test.ts`, the bench that runs one declaration at six placements.
 
 **Core serves six readings in EVERY process** — `discover`, `holds`, `dependents`, `refuses`, `forget`, `release`
-(`discover` in `boot/bootstrap.ts`, the rest in `module/relation/readings.ts`). They read the STORAGE and never a facade: a facade answers what its
+(`discover` in `boot/bootstrap.ts`, the rest in `module/relation/RelationReadings.ts`, asked by a `RemotePeer`). They read the STORAGE and never a facade: a facade answers what its
 handler chose to show, so `PostHandler.list` hiding drafts would hide exactly the row the
 question exists to find. `holds` is the write's question asked across, `release` the delete's;
 `peers()` is built from `fronds:` itself and not from the router, because the router indexes by

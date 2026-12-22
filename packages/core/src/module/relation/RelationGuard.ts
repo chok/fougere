@@ -2,7 +2,7 @@ import { ErrorCode } from '../../wire/ErrorCode.js';
 import { FougereError } from '../../wire/FougereError.js';
 import type { RelationCheck } from './RelationCheck.js';
 import { isChange, type Change } from '../../storage/Change.js';
-import { beingReleased, release, type Releasing } from './Release.js';
+import { Release, type Releasing } from './Release.js';
 import { markOf } from './FougereTarget.js';
 
 /** The gestures a relation reads before they land. */
@@ -46,9 +46,9 @@ export class RelationGuard {
 
     const checking = this;
     guarded.delete = async function (id) {
-      if (beingReleased(checking.entity, id)) return remove.call(this, id);
+      if (Release.isRunning(checking.entity, id)) return remove.call(this, id);
       let gone = false;
-      await release(checking.entity, id, checking.releasing!, [], async () => {
+      await new Release(checking.releasing!, checking.entity, id).run(async () => {
         gone = await remove.call(this, id);
       });
 
