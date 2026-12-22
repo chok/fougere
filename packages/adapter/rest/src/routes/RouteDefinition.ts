@@ -234,7 +234,7 @@ function routeFor({ protocols, frond, address, facade, opName, meta }: Projectin
     successStatus: stated.status,
     ...(stated.responses && { responses: stated.responses }),
     cardinality: meta.cardinality,
-    answersNothing: !meta.output && !meta.signature?.returnType,
+    answersNothing: meta.signature ? !meta.signature.returnType : !meta.output,
     creates: method === 'POST' && meta.cardinality === 'one' && !designates(meta.binding),
     ...(meta.description && { description: meta.description }),
   };

@@ -40,6 +40,7 @@ describe('the OpenAPI document', () => {
   it('says the status the door answers, and the body it answers with', () => {
     expect(Object.keys(collection.post!.responses as object)).toContain('201');
     expect(Object.keys(row.delete!.responses as object)).toContain('204');
+    expect(Object.keys(document.paths['/api/press/articles/{id}/remind']!.post!.responses as object)).toContain('204');
     expect((collection.post!.requestBody as { content: Record<string, { schema: unknown }> }).content['application/json']!.schema)
       .toEqual({ $ref: '#/components/schemas/Article' });
   });

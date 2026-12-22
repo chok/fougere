@@ -57,4 +57,8 @@ describe('REST answers one status set, read off the contract', () => {
     expect(await rest('delete', { id: (await created()).id })).toMatchObject({ status: 204, body: null });
     expect((await rest('delete', { id: 'missing' })).status).toBe(404);
   });
+
+  it.each(['removeQuietly', 'remind'])('on %s, a method answering `Promise<void>`: 204 and no body', async (op) => {
+    expect(await rest(op, { id: (await created()).id })).toMatchObject({ status: 204, body: null });
+  });
 });
