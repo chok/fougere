@@ -25,7 +25,7 @@ export type { CallPage } from './wire/CallPage.js';
 export { Page } from './wire/Page.js';
 export type { CallRecord } from './wire/CallRecord.js';
 export { driftOf, agrees, explain } from './wire/drift.js';
-export type { CardDrift } from './wire/drift.js';
+export type { CardDrift } from './wire/card/CardComparison.js';
 
 /** What `rpc.discover` answers. */
 export { refusalsOf, type Refusable } from './wire/refusals.js';
@@ -50,7 +50,8 @@ export { CARDINALITIES, type Cardinality } from './wire/Cardinality.js';
 export { PLACEMENTS, type Placement } from './wire/Placement.js';
 export type { FrondPlacement } from './wire/topology/FrondPlacement.js';
 export type { TopologyReport } from './wire/topology/TopologyReport.js';
-export { assertIdentityCard, CARD_FORMAT } from './wire/card/IdentityCard.js';
+export { CARD_FORMAT } from './wire/card/IdentityCard.js';
+export { assertIdentityCard } from './wire/card/IdentityCardReader.js';
 export { decoded } from './dispatch/decoded.js';
 
 /** The key a class name is filed under — 'Post' → 'post'. */

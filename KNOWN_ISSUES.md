@@ -16,7 +16,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   `module/fact/Emissions.ts`). Once reached, a remote that stops is a subscriber that fails — `ERR …
   unreachable`, the announcement goes on. Nothing is queued in either case: that is a carrier's.
 - **A `Pipe<T>` link in a frond the announcer did not read is not found.** The card states the
-  `Fact<T>` an op listens to and never a link (`facadeOps`, `boot/card.ts`): a link is ordered by
+  `Fact<T>` an op listens to and never a link (`AppCard.operation`): a link is ordered by
   the fact's owner and stops the announcement when it throws, which a card read late cannot
   promise.
 - **The declared topology and an op's `reach` count the listeners read from CODE, never those
@@ -49,7 +49,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
 - **A fact received with a field its reader does not declare is refused** — `deliver`
   (`module/fact/Emissions.ts`) hands it to the local dispatch, whose validator refuses unknown keys
   (`InputValidator.unknownIn`): strict like an input, where a fact read off a wire would rather
-  be tolerant. Hence the order `wire/drift.ts` asks for — readers first, then the sender — even
+  be tolerant. Hence the order `DriftReport` asks for — readers first, then the sender — even
   for a field ADDED. Measured 2026-10-08 on `demos/emit-multirepo/search`: `postPublished` with
   one key more → `extra: Unknown field`, 1 of 1 listener refused. Met on a Debezium envelope,
   whose top-level keys vary with the Debezium version.
@@ -393,7 +393,7 @@ One line each, kept because a past version of this file asserted the opposite.
   (`app/shared/src/boot.ts`), and the Nuxt codegen passes it whole. Naming a few of its members
   left `transacted` and `close` behind, under Nuxt only.
 - **`output(schema)` restricts what it hands back on both realizations** — `storageOver`
-  (`core/src/storage/store.ts`) applies the scope SQL puts in its SELECT. Pinned by
+  (`StoreStorage.output`) applies the scope SQL puts in its SELECT. Pinned by
   `adapter/memory/tests/storage.test.ts`.
 
 - **A key with a subject is spelled as the type, and read back by one function** — `subjectKeyOf` /
@@ -425,7 +425,7 @@ One line each, kept because a past version of this file asserted the opposite.
 - The façade hands on the value it PARSED (`dispatch/Execution.ts`, `validate`).
 - The `boundary` axis has ONE door, `Boundary.of` — alias and codecs resolved eagerly.
 - Two remotes serving one entity is REFUSED, naming both (`RemoteRouter.claim`).
-- A split receiver ESTABLISHES its caller (`core/src/identity/CallIdentity.ts`): `serve()` refuses to start
+- A split receiver ESTABLISHES its caller (`core/src/identity/CallEnvelope.ts`): `serve()` refuses to start
   beyond loopback with no `verify`. Do not reintroduce a link secret.
 - An operation's input contract is read from PROVENANCE, and two candidates REFUSE rather than
   one being picked by parameter order.

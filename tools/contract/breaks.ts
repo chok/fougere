@@ -66,6 +66,6 @@ export const breaks: Break[] = [
   { name: "[Post, 'title'] by hand", file: 'core/dist/frond/WrittenType.js', from: 'field: { entity: entity.name, name }, ', to: '' },
   { name: 'errors by hand', file: 'core/dist/frond/WrittenOperation.js', from: 'errors ?', to: 'false ?' },
   { name: 'a description by hand', file: 'core/dist/frond/WrittenOperation.js', from: 'description ?', to: 'false ?' },
-  { name: "a parameter on the card", file: 'core/dist/boot/card.js', from: 'contract.binding.map(', to: '[].map(' },
+  { name: "a parameter on the card", file: 'core/dist/boot/AppCard.js', from: 'binding.map((bound)', to: '[].map((bound)' },
   { name: 'frond.config.ts', file: emitted, from: 'if (config)', to: 'if (false)' },
 ];

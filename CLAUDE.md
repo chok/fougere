@@ -402,7 +402,7 @@ and folded in beside `fronds:`. It is the only way an optional package can
 accept a fact: a subscription is a signature, and `up` receives an app that already exists.
 The boot marks what it took as `FrondDescriptor.fromExtension`, which is how a report says what
 the app SERVES rather than what instruments it — read by `calls`' panel, by `rpc.topology`,
-and by the identity card (`boot/card.ts`). The card because such a frond stands in EVERY
+and by the identity card (`boot/AppCard.ts`). The card because such a frond stands in EVERY
 process that installed the extension: two of them answered `export` on `rpc.discover` and
 the remote router refused, `Two remotes serve 'export'`, which left a third process able to
 reach neither. `@fougere/calls` brings `KeepHandler`, `@fougere/observability`
@@ -1001,8 +1001,8 @@ adapter implements. Pinned by `defaults/tests/query.test.ts`.
 **`enforces?` is not a gesture but a promise** — the constraints a source refuses AT THE ROWS.
 Nothing at the door judges `unique`: the place rows live keeps it or nobody does.
 `declares(schema, 'unique')` is its dual, read by `StorageRecorder` (`module/frame/`) too. SQL states
-`sqlEnforces`. A source built on `storageOver` keeps `unique` in the frame (`uniqueGroupsOf`,
-`storage/Store.ts`), its writes on one entity taking turns in the process; memory states it, files do
+`sqlEnforces`. A source built on `storageOver` keeps `unique` in the frame (`StoreStorage`,
+`core/src/storage/`), its writes on one entity taking turns in the process; memory states it, files do
 not, since two processes writing one directory still see the same absence. The boot names the
 entities a source that states nothing costs, rather than refusing them. Pinned by
 `core/tests/enforced.test.ts` and `adapter/memory/tests/unique.test.ts`.
@@ -1071,7 +1071,7 @@ the run (a decision redone is the same decision, and a run kept open for one is 
 an interruption leaves it open, which is what a run is for. The row goes LAST, handed in by
 whoever owns the gesture, so a run covers the whole thing. Pinned by `workflow/tests/release.test.ts`.
 
-**The thirteen gestures derive from five** — `core/src/storage/store.ts`, `storageOver(open)` over a
+**The thirteen gestures derive from five** — `StoreStorage` (`core/src/storage/`), `storageOver(open)` over a
 `Store` (`get`/`has`/`set`/`delete`/`all`/`client`). `adapter/memory` is 49 lines and
 `adapter/file` 142, two formats and the values included. `transacted` is deliberately not in the frame: a unit of work belongs to
 an engine that has one. `all()` reading everything is what bounds a file source.
@@ -1348,7 +1348,7 @@ the sources and names it (`operation-unstated`, `handler-unstated`). Pinned by
 
 **Call contract** (`core/src/wire/call.ts`) — a Frond call is a value `(address, op,
 invocation)`. `createLocalRunner` (`boot/runner.ts`) executes locally, `createAppRunner`
-follows the topology, `identityCardOf` (`boot/card.ts`) answers `rpc.discover`: per frond, the `entities` a served op
+follows the topology, `AppCard` (`boot/`) answers `rpc.discover`: per frond, the `entities` a served op
 takes or answers (never the rest, the auth tables included), and the `facades` by address, each
 op carrying its own output — titled with the entity's name when it IS one. Transports
 move the value, never reshape it. Browser-safe surface: `@fougere/core/contract`.

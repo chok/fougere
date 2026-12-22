@@ -27,7 +27,7 @@ import type { App } from './App.js';
 import { AppDispatch } from './AppDispatch.js';
 import { AppLifecycle, checking, closeAll } from './AppLifecycle.js';
 import type { Assembly } from './Assembly.js';
-import { identityCardOf } from './card.js';
+import { AppCard } from './AppCard.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 import { FrondReader } from './FrondReader.js';
 import { InstalledFrond } from './InstalledFrond.js';
@@ -142,7 +142,7 @@ export class AppBoot {
     const { options } = this;
     container.registerValue('Releasing', relations);
     dispatch.serveSystem('discover', ({ address, invocation }) =>
-      identityCardOf(app, address.surface, invocation.fromAnotherProcess ? 'process' : 'page'));
+      new AppCard(app, address.surface, invocation.fromAnotherProcess ? 'process' : 'page').write());
     new RelationReadings(relations, (entity) => membership.storageFor(entity)).serve(app.serveRpc);
 
     await this.lifecycle.up(app);

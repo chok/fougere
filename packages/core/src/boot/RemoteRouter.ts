@@ -1,7 +1,8 @@
 import { Card, type SchemaView } from '@fougere/schema';
 import type { RemoteListener } from '../module/fact/RemoteListener.js';
 import type { RemoteListeners } from '../module/fact/RemoteListeners.js';
-import { assertIdentityCard, type IdentityCard } from '../wire/card/IdentityCard.js';
+import type { IdentityCard } from '../wire/card/IdentityCard.js';
+import { IdentityCardReader } from '../wire/card/IdentityCardReader.js';
 import { ErrorCode } from '../wire/ErrorCode.js';
 import { FougereError } from '../wire/FougereError.js';
 import { Invocation } from '../wire/Invocation.js';
@@ -75,7 +76,7 @@ export class RemoteRouter implements RemoteListeners {
     for (const one of reached) {
       if (!one) continue;
       this.pending.delete(one.remote.label);
-      this.register(one.remote, one.transport, assertIdentityCard(one.answer, `Remote '${one.remote.label}' (${one.remote.url})`));
+      this.register(one.remote, one.transport, new IdentityCardReader(one.answer, `Remote '${one.remote.label}' (${one.remote.url})`).read());
     }
   }
 

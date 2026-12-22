@@ -147,9 +147,11 @@ describe('loadConfig re-reading a file that changed', () => {
  */
 describe('a process started at a level', () => {
   it('applies it to the very first emission, before any config is read', () => {
-    const probe = `import { Logger } from ${JSON.stringify(new URL('../src/builtin/Logger.ts', import.meta.url).href)};`
+    const readingSources = "import { registerHooks } from 'node:module';"
+      + " registerHooks({ resolve: (name, context, next) => next(name.startsWith('.') ? name.replace(/\\.js$/, '.ts') : name, context) });";
+    const probe = `${readingSources} const { Logger } = await import(${JSON.stringify(new URL('../src/builtin/Logger.ts', import.meta.url).href)});`
       + ` new Logger('probe').info('should not appear'); console.log('END');`;
-    const out = execFileSync(process.execPath, ['--experimental-strip-types', '--input-type=module', '-e', probe], {
+    const out = execFileSync(process.execPath, ['--experimental-transform-types', '--input-type=module', '-e', probe], {
       env: { ...process.env, FOUGERE_LOG_LEVEL: 'warn' },
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
