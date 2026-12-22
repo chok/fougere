@@ -3,7 +3,7 @@ import { graphql, type ExecutionResult, type GraphQLSchema } from 'graphql';
 import { Fronds } from '@fougere/core';
 import { registerAll } from './auto-register.js';
 import { publicResult } from './publicResult.js';
-import { servesCommand } from './rootFields.js';
+import { servesKind } from './rootFields.js';
 
 /** What a GraphQL request carries, whatever host read it. */
 export interface AppQuery {
@@ -40,7 +40,10 @@ export function schemaOf(app: AppLike, surface?: string): GraphQLSchema {
   const builder = new SchemaBuilder({});
   builder.queryType({});
   registerAll(builder as never, app, surface ? { surface } : undefined);
-  if (servesCommand(builder)) builder.mutationType({});
+  if (servesKind(builder, 'command')) builder.mutationType({});
+  if (!servesKind(builder, 'query')) builder.queryFields((fields) => ({
+    _empty: fields.boolean({ nullable: true, description: 'Nothing is read here: every operation is a mutation.', resolve: () => null }),
+  }));
 
   const schema = builder.toSchema() as GraphQLSchema;
   perApp.set(surface, schema);

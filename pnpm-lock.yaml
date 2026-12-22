@@ -2615,6 +2615,9 @@ importers:
         specifier: workspace:*
         version: link:../cookie
     devDependencies:
+      '@fougere/adapter-memory':
+        specifier: workspace:*
+        version: link:../../adapter/memory
       '@fougere/core':
         specifier: workspace:*
         version: link:../../core

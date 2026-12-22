@@ -1,20 +1,19 @@
 /** What `session` reads and writes for one request: one reference in a cookie, every name in one row. */
-import '../src/index.js';
 import { describe, it, expect } from 'vitest';
-import { States, type Storage } from '@fougere/core';
+import { createMemorySource } from '@fougere/adapter-memory';
+import { States, type Storage, type StorageFor } from '@fougere/core';
+import { StateSession } from '../src/index.js';
 
 const session = States.resolve('session');
 const carrier = (header?: string) => ({ request: new Headers(header ? { cookie: header } : {}), response: new Headers() });
 
-/** The three gestures the keeper uses, over a Map. */
-function rowsOf(rows = new Map<string, { id: string; values: Record<string, string> }>()) {
-  const storage = {
-    findById: async (id: string) => rows.get(id),
-    upsert: async (row: { id: string; values: Record<string, string> }) => { rows.set(row.id, row); return row; },
-    delete: async (id: string) => rows.delete(id),
-  } as unknown as Storage;
+const DAY = 24 * 3600 * 1_000;
 
-  return { rows, storageFor: (entity: string) => (entity === 'stateSession' ? storage : undefined) };
+/** The session rows of an app, over a Map. */
+function rowsOf(kept: { id: string; values: Record<string, string>; expiresAt?: Date }[] = []) {
+  const rows = createMemorySource().storageFactory(StateSession as never, 'stateSession') as unknown as Storage<StateSession>;
+
+  return { rows, storageFor: ((entity: string) => (entity === 'stateSession' ? rows : undefined)) as StorageFor, ready: Promise.all(kept.map((row) => rows.create(row))) };
 }
 
 const names = [{ name: 'cart', options: {} }, { name: 'draft', options: {} }];
@@ -29,17 +28,45 @@ describe('a session-kept state', () => {
     const [reference] = on.response.getSetCookie();
     const id = reference!.split(';')[0]!.split('=')[1]!;
     expect(reference).toMatch(/^session=[\w-]{43}; Path=\/; SameSite=Lax; HttpOnly$/);
-    expect(rows.get(id)!.values).toEqual({ cart: 'c.sig', draft: 'd.sig' });
+    expect((await rows.findById(id))!.values).toEqual({ cart: 'c.sig', draft: 'd.sig' });
     expect(await session.read(carrier(`session=${id}`), names, storageFor)).toEqual(new Map([['cart', 'c.sig'], ['draft', 'd.sig']]));
   });
 
   it('keeps the names a request did not write, and sets no reference the caller already holds', async () => {
-    const { rows, storageFor } = rowsOf(new Map([['s1', { id: 's1', values: { cart: 'c.sig', draft: 'd.sig' } }]]));
+    const { rows, storageFor, ready } = rowsOf([{ id: 's1', values: { cart: 'c.sig', draft: 'd.sig' }, expiresAt: new Date(Date.now() + 29 * DAY) }]);
+    await ready;
     const on = carrier('session=s1');
     await session.read(on, names, storageFor);
     await session.write(on, [{ name: 'cart', token: undefined, options: {} }], storageFor);
 
-    expect(rows.get('s1')!.values).toEqual({ draft: 'd.sig' });
+    expect((await rows.findById('s1'))!.values).toEqual({ draft: 'd.sig' });
     expect(on.response.getSetCookie()).toEqual([]);
+  });
+
+  it('reads an expired session as none, and a new one takes the expired rows away', async () => {
+    const { rows, storageFor, ready } = rowsOf([
+      { id: 'gone', values: { cart: 'c.sig' }, expiresAt: new Date(Date.now() - 1_000) },
+      { id: 'lost', values: { cart: 'c.sig' }, expiresAt: new Date(Date.now() - DAY) },
+      { id: 'other', values: { cart: 'c.sig' }, expiresAt: new Date(Date.now() + DAY) },
+    ]);
+    await ready;
+    const on = carrier('session=gone');
+
+    expect(await session.read(on, names, storageFor)).toEqual(new Map());
+    await session.write(on, [{ name: 'cart', token: 'new.sig', options: {} }], storageFor);
+
+    expect((await rows.list()).map((row) => row.values.cart).sort()).toEqual(['c.sig', 'new.sig']);
+    expect(await rows.findById('other')).toBeDefined();
+  });
+
+  it('is renewed by a visit past half its life, and its cookie with it when `maxAge` is stated', async () => {
+    const { rows, storageFor, ready } = rowsOf([{ id: 's1', values: { cart: 'c.sig' }, expiresAt: new Date(Date.now() + DAY) }]);
+    await ready;
+    const on = carrier('session=s1');
+    await session.read(on, [{ name: 'cart', options: { maxAge: 7 * 24 * 3600 } }], storageFor);
+
+    expect((await rows.findById('s1'))!.expiresAt!.getTime()).toBeGreaterThan(Date.now() + 6 * DAY);
+    expect((await rows.findById('s1'))!.values).toEqual({ cart: 'c.sig' });
+    expect(on.response.getSetCookie()).toEqual(['session=s1; Path=/; SameSite=Lax; HttpOnly; Max-Age=604800']);
   });
 });

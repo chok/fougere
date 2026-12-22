@@ -24,16 +24,18 @@ export function claimRootField(builder: object, fieldName: string, origin: strin
   perField.set(fieldName, origin);
 }
 
-const changing = new WeakSet<object>();
+type OperationKind = 'query' | 'command';
 
-/** Notes that a schema has a command to serve, so its `Mutation` type has a field. */
-export function serveCommand(builder: object): void {
-  changing.add(builder);
+const serving = new WeakMap<object, Set<OperationKind>>();
+
+/** Notes that a schema serves an operation of this kind, so the root type of that kind has a field. */
+export function serveKind(builder: object, kind: OperationKind): void {
+  serving.set(builder, (serving.get(builder) ?? new Set()).add(kind));
 }
 
-/** Whether a schema has a command to serve; GraphQL refuses a `Mutation` type with no field. */
-export function servesCommand(builder: object): boolean {
-  return changing.has(builder);
+/** Whether a schema serves one; GraphQL refuses a root type with no field. */
+export function servesKind(builder: object, kind: OperationKind): boolean {
+  return serving.get(builder)?.has(kind) === true;
 }
 
 /** The root field an operation answers to — what the frond stated, else what its name derives. */

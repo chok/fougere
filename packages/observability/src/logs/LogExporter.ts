@@ -40,6 +40,7 @@ export function logs(options: LogsOptions): LogExporter {
       if (SEVERITY[record.level].number < floor) return;
       const span = currentSpan();
       buffer.push({ ...record, traceId: span?.traceId, spanId: span?.spanId });
+      beat.start();
     },
     flush,
     stop: () => beat.stop(),

@@ -5,7 +5,7 @@ import { readFileSync, watch } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { Registry } from '@fougere/registry';
-import { serve, type ReceiveOptions } from '@fougere/transport-http';
+import { LOOPBACK_HOSTS, serve, type ReceiveOptions } from '@fougere/transport-http';
 import type { ui as createUi } from '../../src/ui.js';
 
 type Ui = ReturnType<typeof createUi>;
@@ -30,13 +30,15 @@ export default class ServeCommand {
 
   constructor(_app: App, private ui: Ui) {}
 
-  /** The port of the process's `url`, so it listens where its callers will look. */
-  static portOf(url: string | undefined): number {
-    if (url === undefined) return ServeCommand.DEFAULT_PORT;
+  /**
+   * Where it listens: the port of a `url` on this machine, else the one the platform gives in `PORT`.
+   * Ex: `https://blog.example.com` is where the others reach it, never where it listens.
+   */
+  static portOf(url: string | undefined, given = process.env.PORT): number {
+    const address = url === undefined ? undefined : new URL(url);
+    if (address?.port && LOOPBACK_HOSTS.includes(address.hostname.replace(/^\[|\]$/g, ''))) return Number(address.port);
 
-    const address = new URL(url);
-
-    return Number(address.port || (address.protocol === 'https:' ? 443 : 80));
+    return given ? Number(given) : ServeCommand.DEFAULT_PORT;
   }
 
   async run(raw: Record<string, unknown>) {

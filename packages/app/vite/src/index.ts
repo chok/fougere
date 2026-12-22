@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { NodeRequest, sendNodeResponse } from 'srvx/node';
+import { HostedProject } from '@fougere/app/project';
 import { RUNTIME_PACKAGES, FACADE, frondAliases, projectRootOf } from '@fougere/core/node';
 import { type Conventions, DEFAULT_CONVENTIONS } from '@fougere/core';
 
@@ -59,15 +60,6 @@ function serveDoors() {
 }
 
 
-async function writeDoors(root: string): Promise<void> {
-  try {
-    const { writeDerived } = await import('@fougere/compiler');
-    await writeDerived(root);
-  } catch (error) {
-    console.warn(`[fougere] the scan failed, so @fronds/facade was not written: ${(error as Error).message}`);
-  }
-}
-
 export function fougere(options: FougereViteOptions = {}): Plugin {
   const external = [...new Set([...RUNTIME_PACKAGES, ...(options.external ?? [])])];
   let app = process.cwd();
@@ -77,11 +69,11 @@ export function fougere(options: FougereViteOptions = {}): Plugin {
     name: 'fougere',
     configureServer(server: { config?: { root?: string }; middlewares: { use(handler: ReturnType<typeof serveDoors>): void } }) {
       const root = server.config?.root ?? app;
-      void writeDoors(frondsOf(root));
+      void new HostedProject(frondsOf(root)).writeDerived();
       if (options.serve !== false) server.middlewares.use(serveDoors());
     },
     async buildStart() {
-      await writeDoors(frondsOf(app));
+      await new HostedProject(frondsOf(app)).writeDerived();
     },
     /** `order. */
     config: {
@@ -94,7 +86,8 @@ export function fougere(options: FougereViteOptions = {}): Plugin {
         process.env.FOUGERE_ROOT = frondsOf(app);
         config.resolve ??= {};
         config.resolve.tsconfigPaths ??= true;
-        const fronds = await frondAliases(frondsOf(app));
+        const conventions = await new HostedProject(frondsOf(app)).conventions();
+        const fronds = await frondAliases(frondsOf(app), conventions);
         const facade = join(frondsOf(app), FACADE);
         config.resolve.alias = Array.isArray(config.resolve.alias)
           ? [...config.resolve.alias, { find: '@fronds/facade', replacement: facade }, ...Object.entries(fronds).map(([find, replacement]) => ({ find, replacement }))]
@@ -102,7 +95,7 @@ export function fougere(options: FougereViteOptions = {}): Plugin {
 
         if (options.keepClassNames === false) return;
 
-        const reserved = [...(options.reserved ?? []), ...entityNamesIn(frondsOf(app))];
+        const reserved = [...(options.reserved ?? []), ...entityNamesIn(frondsOf(app), conventions)];
         if (reserved.length === 0) return;
 
         config.build ??= {};

@@ -12,7 +12,10 @@
  * touched.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { nextConfigOf } from '../src/config.js';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { nextConfigOf, withFougere as hosted } from '../src/config.js';
 
 const withFougere = (config = {}) => nextConfigOf(config, { root: process.cwd(), app: process.cwd() });
 
@@ -25,6 +28,21 @@ function runWebpack(config: ReturnType<typeof withFougere>, webpackConfig: any =
 
   return (config.webpack as (c: any, ctx: any) => any)(webpackConfig, context);
 }
+
+describe('a project that renames its directories', () => {
+  it('resolves its fronds where its config puts them, under its scope', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'fougere-next-'));
+    mkdirSync(join(root, 'domains/catalog'), { recursive: true });
+    writeFileSync(join(root, 'fougere.config.ts'), "export default { conventions: { scope: '@shop', fronds: 'domains' } };\n");
+
+    const config = await hosted({}, { root })('phase-production-build');
+    const { resolve } = runWebpack(config);
+
+    expect(resolve.alias['@shop']).toBe(join(root, 'domains'));
+    expect(resolve.alias['@fronds']).toBeUndefined();
+    expect(Object.keys(config.turbopack!.resolveAlias!)).toContain('@shop/*.js');
+  });
+});
 
 describe('serverExternalPackages', () => {
   it('lists what a boot loads at runtime — it reads frond sources off disk', () => {

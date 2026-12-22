@@ -1212,7 +1212,7 @@ keeps nothing. A keeper is handed every name it keeps in one request at once, so
 place are read and written once, and it may bring the fronds it keeps rows in (`StateKeeper.fronds`),
 folded in beside an extension's only when `state:` names it. `@fougere/state-session` is that case: a
 `stateSession` row holds every name kept in `session`, the caller holds a random reference written
-through the `cookie` keeper, and a row whose names are all forgotten is deleted. A name `state:` does
+through the `cookie` keeper, and a row whose names are all forgotten is deleted. One past its `expiresAt` reads as absent, a visit past half its life renews it, and each new session deletes a few expired ones (`Session`). A name `state:` does
 not declare has no default way to be kept: a session needs a table, and a table appearing because an
 op called `state.set` is a hidden runtime. Signed, not encrypted (`FOUGERE_STATE_KEY`, HMAC through the crypto port): the caller
 reads its value and cannot change it, a changed one reads as absent, and what must stay hidden is a

@@ -49,6 +49,7 @@
     "@fougere/schema": "workspace:*"
   },
   "devDependencies": {
+    "@fougere/adapter-memory": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/schema": "workspace:*"
   }

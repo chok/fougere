@@ -1,12 +1,16 @@
 /** `session` — a caller's state kept in a row, the caller holding only a reference to it. Registered at import. */
 import '@fougere/state-cookie';
-import { frond, States, type StorageFor } from '@fougere/core';
+import { frond, States, type WrittenName } from '@fougere/core';
 import { Format, type Accepted } from '@fougere/schema';
+import { Session, type Names } from './Session.js';
 import StateSession from './StateSession.js';
 
 export { default as StateSession } from './StateSession.js';
 
-const SESSION = Format.of('state/session').closed();
+/** `maxAge`, in seconds, is how long a caller may stay away — 30 days when nothing says. */
+const SESSION = Format.of('state/session')
+  .key('maxAge', Format.count)
+  .closed();
 
 export type SessionOptions = Accepted<typeof SESSION>;
 
@@ -16,54 +20,19 @@ declare module '@fougere/core' {
   }
 }
 
-const REFERENCE = 'session';
-
-const held = new WeakMap<object, StateSession | undefined>();
-
-const cookie = () => States.resolve('cookie');
-
-function rowsIn(storageFor: StorageFor) {
-  const rows = storageFor('stateSession');
-  if (!rows) throw new Error('StateSession has no storage here — the session frond was not brought into this app.');
-
-  return rows;
-}
-
-function referenceOf(): string {
-  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(32));
-
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
+const held = new WeakMap<object, Session>();
 
 States.register('session', {
   over: 'http',
   format: SESSION,
   fronds: [frond('session', { entities: [StateSession] })],
   read: async (carrier, names, storageFor) => {
-    const reference = (await cookie().read(carrier, [{ name: REFERENCE, options: {} }], storageFor)).get(REFERENCE);
-    const row = reference === undefined ? undefined : await rowsIn(storageFor).findById(reference) as StateSession | undefined;
-    held.set(carrier as object, row);
+    const session = await Session.of(carrier, names as Names, storageFor);
+    held.set(carrier as object, session);
 
-    return new Map(names.flatMap(({ name }) => (row?.values[name] === undefined ? [] : [[name, row.values[name]!] as const])));
+    return session.tokens(names as Names);
   },
-  write: async (carrier, written, storageFor) => {
-    const row = held.get(carrier as object);
-    const values = { ...row?.values };
-    for (const { name, token } of written) {
-      if (token === undefined) delete values[name];
-      else values[name] = token;
-    }
-    const rows = rowsIn(storageFor);
-
-    if (Object.keys(values).length === 0) {
-      if (!row) return;
-      await rows.delete(row.id);
-      await cookie().write(carrier, [{ name: REFERENCE, token: undefined, options: {} }], storageFor);
-
-      return;
-    }
-    const id = row?.id ?? referenceOf();
-    await rows.upsert({ id, values });
-    if (!row) await cookie().write(carrier, [{ name: REFERENCE, token: id, options: {} }], storageFor);
+  write: async (carrier, written) => {
+    await held.get(carrier as object)!.write(written as readonly WrittenName<SessionOptions>[]);
   },
 });

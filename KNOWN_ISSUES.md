@@ -3,29 +3,11 @@
 Only what does not work, or not as it should: a fact, where it is, what it costs. A choice is told in
 the page of what it is about, and a missing feature is not a problem.
 
-## To fix
-
-- **`@fougere/vite` and `@fougere/next` do not read `conventions:`** — `fougere()` calls `frondAliases`
-  and `entityNamesIn` with the defaults, and `nextConfigOf` calls `resolveConventions()` with nothing, so
-  a page resolves `@fronds/<name>` under `fronds/` whatever the config says. `@fougere/nuxt` reads it.
-  Neither host loads the config: Next's `withFougere` answers synchronously. Stated 2026-11-06, read and
-  not run. `demos/conventions` covers the scan, the boot and the CLI.
-- **A session row is never swept** — `@fougere/state-session` deletes a row once its names are all
-  forgotten, and keeps every other one: a caller who never comes back leaves its row behind. Nothing
-  expires it yet, which is why `session: {}` admits no `maxAge`. Stated 2026-10-20.
-- **GraphQL answers nothing on an app, or a surface, that serves commands alone** — the specification wants one query
-  field, so every request hears `Type Query must define one or more fields.` (`schemaOf`, `adapter/graphql/src/app.ts`).
-  The other way round, reads alone, is served. Stated 2026-12-15.
-- **A process listens on the port of its `url`** — `ServeCommand.portOf`. The `url` is where the others
-  REACH it, which behind a proxy, in a container or through `binding://` is not where it listens; `--port`
-  is the way out today. Stated 2026-11-25.
-- **`flushMs: 0` is the only legal form on a Worker, and nothing says so.** `Beat.every`
-  (`observability/src/Beat.ts`) defaults to 1000 ms, so an app built at module scope builds
-  its exporter — and its `setInterval` — there. Cloudflare REFUSES that deployment:
-  "Disallowed operation called within global scope", error 10021, measured 2026-08-23.
-
 ## Between processes
 
+- **`fougere serve` listens on this machine alone** — `ServeCommand.run` hands `serve` no `host`, so the receiver binds
+  `127.0.0.1` whatever the port. In a container of its own nothing outside reaches it, though `run/deploy.md` starts
+  one that way. `hosts:` exists on `serve()`, for a host that calls it. Read 2026-12-22, not run.
 - **A remote's listeners are read once.** `RemoteRouter.listenersOf` indexes the cards at
   the first `discover`, like the routes, so a subscriber added to a running remote is not seen
   until the announcer restarts. Stated 2026-10-02, the day cards began to carry `listens`.

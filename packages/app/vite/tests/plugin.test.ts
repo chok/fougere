@@ -57,6 +57,22 @@ describe('entityNamesIn', () => {
   });
 });
 
+describe('a project that renames its directories', () => {
+  it('resolves its fronds and reserves its entities where its config puts them', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'fougere-vite-'));
+    mkdirSync(join(root, 'domains/catalog/models'), { recursive: true });
+    writeFileSync(join(root, 'domains/catalog/models/Product.ts'), '');
+    writeFileSync(join(root, 'fougere.config.ts'), `export default {
+  conventions: { scope: '@shop', fronds: 'domains', dirs: { entities: 'models' } },
+};
+`);
+    const config = await resolve(fougere({ root }));
+
+    expect(config.resolve.alias['@shop/catalog']).toBe(join(root, 'domains/catalog'));
+    expect(config.build.terserOptions.mangle.reserved).toContain('Product');
+  });
+});
+
 describe('the plugin runs last and writes, rather than proposing', () => {
   it('declares itself post so a framework plugin cannot overwrite it', async () => {
     expect((fougere().config as { order: string }).order).toBe('post');

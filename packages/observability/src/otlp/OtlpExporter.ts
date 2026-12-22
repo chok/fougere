@@ -44,7 +44,10 @@ export function otlp(options: OtlpOptions): OtlpExporter {
   const beat = Beat.every(options.flushMs, flush);
 
   return {
-    sink: (span) => { buffer.push(span); },
+    sink: (span) => {
+      buffer.push(span);
+      beat.start();
+    },
     flush,
     stop: () => beat.stop(),
   };

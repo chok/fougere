@@ -7,7 +7,7 @@ import type { OperationMeta } from './OperationMeta.js';
 import { enumTypeFor, fieldToInput } from './fieldTypes.js';
 import { registerInput, registerObjectType } from './registerTypes.js';
 import { claimTypeName } from './typeNames.js';
-import { claimRootField, rootFieldOf, serveCommand } from './rootFields.js';
+import { claimRootField, rootFieldOf, serveKind } from './rootFields.js';
 
 export interface OperationsConfig {
   /** The handler address in PascalCase used to name root fields. */
@@ -256,9 +256,10 @@ export function registerOperations(builder: InstanceType<typeof SchemaBuilder>, 
     });
 
     if (operationIsQuery(opName, meta.kind)) {
+      serveKind(builder, 'query');
       (builder as any).queryFields(fieldDef);
     } else {
-      serveCommand(builder);
+      serveKind(builder, 'command');
       (builder as any).mutationFields(fieldDef);
     }
   }
