@@ -1488,8 +1488,35 @@ X), `useFormFor` (contract, not rendering; local validator = remote validator), 
 - **Everything committed here is in English** — commit messages, PR bodies, comments, tests,
   `README.md`, `CLAUDE.md`.
 
+## Kept on purpose
+
+A choice and what it costs, so nobody repairs it. One that a user meets is in the docs instead.
+
+- **`reach` counts a façade crossing, never a fact, and stops at the first neighbour.** `hops` is a
+  width. Counting facts would move a sampling rate and a load threshold, which are the operator's;
+  a depth composed card by card would guess what a trace already measures.
+- **Migrating takes the whole project.** A process carrying one frond can check a table whose key
+  names an entity it never saw, and cannot write it: `fougere migrate` boots every frond.
+- **`onQuery` is a list of the MODULE** (`adapter/sql/src/query/QuerySink.ts`): the Kysely is built
+  before any app exists. The async context says which operation ran a statement; two apps in one
+  process share the list.
+- **With no adapter imported, `adapters:` accepts anything in the TYPE** — an empty interface admits
+  every value. The adapter's format refuses it at run time.
+- **`expose` narrows the protocols, `surfaces:` says who is served.** `packages/decorators` holds a
+  method-level `@expose` that nothing reads yet.
+- **A package that registers at load lists it in `sideEffects`** — the entry an app imports AND the
+  file that registers. Nitro drops an import it reads as free of effects, and the built site then
+  answers `Unknown source`. `@fougere/nuxt` keeps an external import whole, where Nitro reads none.
+- **Core never depends on the compiler, not even in a test**: it closes a cycle pnpm 12 refuses to
+  build. A core test states its fronds with `frond()`; what the scan deduces is tested in the compiler.
+- **An error names itself with a literal**, never `new.target.name`: a bundler ships `class e`.
+- **A decoder answers a value it already produced**, since the façade and `StorageGuard` both decode.
+- **No link secret between processes**: a receiver establishes its caller with `verify`, and refuses to
+  start beyond loopback without one.
+- **In a test, `schema.getTypeMap()` and never `printSchema()`**: `graphql` loaded twice, ESM and CJS.
+
 ## Known issues
 
-Fact — where — state, in their own file so a reader can find them without this one:
+Only what does not work, in its own file — never a choice, never a missing feature:
 
 @KNOWN_ISSUES.md
