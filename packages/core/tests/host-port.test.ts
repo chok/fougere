@@ -11,7 +11,7 @@ import shop from './fixtures-seam-storage/fronds.js';
 import familyFronds from './fixtures-seam-family/fronds.js';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { createApp, createAppRunner, createLocalRunner, frond, Invocation, togetherKeyOf, type FrondEntries, type Storage, type StorageFactory } from '../src/index.js';
+import { createApp, createAppRunner, createLocalRunner, frond, Invocation, transactionKeyOf, type FrondEntries, type Storage, type StorageFactory } from '../src/index.js';
 import type { Container } from '@fougere/container';
 import Product from './fixtures-seam-storage/fronds/shop/entities/Product.js';
 import ProductHandler from './fixtures-seam-storage/fronds/shop/handlers/ProductHandler.js';
@@ -148,7 +148,7 @@ describe('a link declared by the frond above', () => {
 describe('every way a frond builds its rows', () => {
   beforeEach(() => { (globalThis as Record<string, unknown>).__wrote = []; });
 
-  const framed = togetherKeyOf(['product']);
+  const framed = transactionKeyOf(['product']);
   class Restocking {}
   const shopWithEveryWay = [frond('shop', {
     entities: [Product],

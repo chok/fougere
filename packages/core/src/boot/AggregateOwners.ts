@@ -4,7 +4,7 @@ import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { Subject } from '../descriptor/Subject.js';
 import type { Diagnostic } from '../diagnostic.js';
 import { entitiesKeptBy, entityOfRepositoryKey } from '../prefab/Repository.js';
-import { entityOfStorageKey, membersOfTogetherKey } from '../storage/Storage.js';
+import { entityOfStorageKey, membersOfTransactionKey } from '../storage/Storage.js';
 
 type Declared = Pick<Subject, 'ctor' | 'deps' | 'filePath' | 'extends'>;
 
@@ -52,7 +52,7 @@ export class AggregateOwners {
   }
 
   private judge(declared: Declared, dependency: string, isStored: (entity: string) => boolean): void {
-    const asked = membersOfTogetherKey(dependency) ?? [entityOfRepositoryKey(dependency)].filter((entity) => entity !== undefined);
+    const asked = membersOfTransactionKey(dependency) ?? [entityOfRepositoryKey(dependency)].filter((entity) => entity !== undefined);
     if (asked.length > 0) {
       for (const entity of asked.map(lowerFirst).filter(isStored)) this.refuseOwned(declared, dependency, entity);
 

@@ -56,12 +56,12 @@ A key becomes a filename, so a key that would leave its directory is refused by 
 ## What it does not declare
 
 No `transacted`: a directory has no unit of work. So a
-[frame](https://fougere.dev/docs/data/together) spanning this source and another
+[frame](https://fougere.dev/docs/data/transaction) spanning this source and another
 compensates rather than transacting, and the boot says so:
 
 ```
-RateCard+Ledger|RateMirrorTogether — compensated: rateCard in 'archive', ledger in 'db' — no isolation
-Account+LedgerTogether            — transaction, source 'db'
+Transaction<[RateCard, Ledger]> — compensated: rateCard in 'archive', ledger in 'db' — no isolation
+Transaction<[Account, Ledger]>            — transaction, source 'db'
 ```
 
 Two frames in one app, two guarantees, and the handlers are the same either way.

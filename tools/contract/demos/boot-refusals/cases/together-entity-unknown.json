@@ -1,7 +1,0 @@
-{
-  "(app)": {
-    "refused": {
-      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [together-entity-unknown] Together<[Item, LineRepository]>\n    Together<[…LineRepository…]>: there is no entity named LineRepository. It lists the entities its run() writes.\n    fronds/shop/handlers/OrderHandler.ts"
-    }
-  }
-}

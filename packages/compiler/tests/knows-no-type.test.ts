@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { Markers } from '@fougere/core';
 
 const scan = join(import.meta.dirname, '../src/scan');
-const ASKED_FOR = ['Repository', 'Storage', 'Crud', 'Mirror', 'Collect', 'Present', 'Facade', 'Emit', 'Together', 'Env', 'Dispatcher', 'Rest', 'Logger', 'Reads'];
+const ASKED_FOR = ['Repository', 'Storage', 'Crud', 'Mirror', 'Collect', 'Present', 'Facade', 'Emit', 'Transaction', 'Env', 'Dispatcher', 'Rest', 'Logger', 'Reads'];
 
 describe('the scan', () => {
   it('names no type of Fougere', () => {

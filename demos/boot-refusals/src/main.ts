@@ -60,7 +60,7 @@ const CASES: Case[] = [
   { name: 'storage-outside-repository', states: 'ItemHandler asks for ItemStorage instead of ItemRepository' },
   { name: 'crud-on-owned-entity', states: 'LineHandler extends Crud<Line>, an entity an aggregate owns' },
   { name: 'frond-key-taken', states: "fronds 'shop' and 'stock' both answer Facade<ItemHandler>" },
-  { name: 'together-entity-unknown', states: 'the frame lists LineRepository among its entities, and it is none' },
+  { name: 'transaction-entity-unknown', states: 'the frame lists LineRepository among its entities, and it is none' },
   { name: 'pipes-unordered', states: 'RoundHandler and TaxHandler both finish itemPriced' },
   { name: 'output-contract-ambiguous', states: 'AccountHandler answers Account | Receipt, and Account has a writeOnly field' },
   { name: 'several-at-once', states: 'three of the rules above, in one project' },

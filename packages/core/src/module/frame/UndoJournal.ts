@@ -7,7 +7,7 @@ export interface Undo {
   run(): Promise<void>;
 }
 
-/** The writes of a `Together` whose source has no transaction, in the order they landed. */
+/** The writes of a `Transaction` whose source has no transaction, in the order they landed. */
 export class UndoJournal {
   readonly entries: Undo[] = [];
 
@@ -23,13 +23,13 @@ export class UndoJournal {
         await undo.run();
       } catch (failure) {
         stuck.push(`${undo.what} — ${(failure as Error).message}`);
-        log.error(`Together could not undo ${undo.what}`, failure);
+        log.error(`The Transaction could not undo ${undo.what}`, failure);
       }
     }
     if (stuck.length === 0) throw cause;
 
     throw new Error(
-      `Together failed, and ${stuck.length} of ${this.entries.length} write(s) could not be undone and stay in the database: `
+      `The Transaction failed, and ${stuck.length} of ${this.entries.length} write(s) could not be undone and stay in the database: `
       + `${stuck.join('; ')}. The failure was: ${(cause as Error)?.message ?? String(cause)}`,
       { cause },
     );

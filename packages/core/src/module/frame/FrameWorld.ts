@@ -5,7 +5,7 @@ import type { Fronds } from '../../descriptor/Fronds.js';
 import type { Storage } from '../../storage/Storage.js';
 import type { StorageFactory } from '../../storage/StorageFactory.js';
 
-/** An entity a `Together` lists, as the frond holding its rows declares it. */
+/** An entity a `Transaction` lists, as the frond holding its rows declares it. */
 export interface FrameMember {
   name: string;
   schema: SchemaView;

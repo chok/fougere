@@ -2,9 +2,9 @@ import { upperFirst } from '@fougere/schema';
 import { refuseInFrame } from '../../slots.js';
 
 /**
- * An entity's rows, refusing to write while a `Together` runs: what it writes then lands outside what it can take back.
+ * An entity's rows, refusing to write while a `Transaction` runs: what it writes then lands outside what it can take back.
  *
- * Documented: [write several rows as one](https://fougere.dev/docs/data/together).
+ * Documented: [write several rows as one](https://fougere.dev/docs/data/transaction).
  */
 export class FrameGuard {
   private static readonly WRITES = ['create', 'createAll', 'update', 'updateByKeys', 'upsert', 'upsertAll', 'delete'];

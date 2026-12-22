@@ -28,8 +28,8 @@ export function ambientOver(AsyncLocalStorage: AsyncContext): Ambient {
       const open = frame.getStore();
       if (open !== undefined) {
         return Promise.reject(new Error(
-          `Together ${key} is opened inside Together ${open}, which would hang. `
-          + `Use one Together that lists every entity of both.`,
+          `Transaction ${key} is opened inside Transaction ${open}, which would hang. `
+          + `Use one Transaction that lists every entity of both.`,
         ));
       }
 
@@ -41,7 +41,7 @@ export function ambientOver(AsyncLocalStorage: AsyncContext): Ambient {
       if (open === undefined) return Promise.resolve();
 
       return Promise.reject(new Error(
-        `${fact} is announced inside Together ${open}, whose writes may still be undone. `
+        `${fact} is announced inside Transaction ${open}, whose writes may still be undone. `
         + `Announce it after run() returns.`,
       ));
     },

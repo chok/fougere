@@ -404,7 +404,7 @@
           "LoanRepository": [
             "Storage<Loan>",
             "Storage<Fine>",
-            "Together<[Loan, Fine]>"
+            "Transaction<[Loan, Fine]>"
           ],
           "Logger": [],
           "Logger:MailNotifier": [],
@@ -484,7 +484,7 @@
           "Storage<Reader>": [],
           "Storage<Review>": [],
           "Storage<Verdict>": [],
-          "Together<[Loan, Fine]>": [],
+          "Transaction<[Loan, Fine]>": [],
           "WelcomeHandler": []
         },
         "entities": [
@@ -819,7 +819,7 @@
             "deps": [
               "Storage<Loan>",
               "Storage<Fine>",
-              "Together<[Loan, Fine]>"
+              "Transaction<[Loan, Fine]>"
             ],
             "extends": [
               "[function Repository]",

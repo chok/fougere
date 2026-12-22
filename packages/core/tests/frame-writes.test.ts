@@ -1,8 +1,8 @@
-/** Inside `Together.run()`, only what the frame can take back runs. */
+/** Inside `Transaction.run()`, only what the frame can take back runs. */
 import { describe, expect, it } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, ref, text } from '@fougere/schema';
-import { createApp, createLocalRunner, frond, Invocation, Repository, togetherKeyOf, type Together } from '../src/index.js';
+import { createApp, createLocalRunner, frond, Invocation, Repository, transactionKeyOf, type Transaction } from '../src/index.js';
 import { memory } from './memory.js';
 
 class User extends entity({ id: primary(), name: text() }) {}
@@ -19,9 +19,9 @@ type Step = (framed: { create(row: object): Promise<unknown>; delete(id: string)
 
 const boot = async (members: string[], step: Step) => {
   class TestHandler {
-    constructor(private together: Together<unknown[]>, private writer: Writer, private other: OtherHandler) {}
+    constructor(private transaction: Transaction<unknown[]>, private writer: Writer, private other: OtherHandler) {}
     async run() {
-      return this.together.run(async (framed) => {
+      return this.transaction.run(async (framed) => {
         await step(framed as never, this.writer, this.other);
         throw new Error('panne');
       });
@@ -31,7 +31,7 @@ const boot = async (members: string[], step: Step) => {
     frond('blog', {
       entities: [User, Post, Note],
       providers: [{ ctor: Writer, deps: ['Repository<Post>'] }],
-      handlers: [{ ctor: TestHandler, deps: [togetherKeyOf(members), 'Writer', 'Facade<OtherHandler>'], operations: { run: { params: {} } } }],
+      handlers: [{ ctor: TestHandler, deps: [transactionKeyOf(members), 'Writer', 'Facade<OtherHandler>'], operations: { run: { params: {} } } }],
     }),
     frond('other', { handlers: [{ ctor: OtherHandler, operations: { ping: { params: {}, output: 'string' } } }] }),
   ] });
@@ -55,9 +55,9 @@ describe('a write inside a frame', () => {
   });
 
   it.each<[string, string[], Step, RegExp]>([
-    ['a service writing with its repository', ['Post'], (_, writer) => writer.write(), /post\.create\(\) does not go through what run\(\) hands inside Together<\[Post\]>/],
+    ['a service writing with its repository', ['Post'], (_, writer) => writer.write(), /post\.create\(\) does not go through what run\(\) hands inside Transaction<\[Post\]>/],
     ['an entity the frame does not list', ['Post'], ([posts]) => posts!.delete('p1'), /note\.delete\(\) does not go through what run\(\) hands.*listing Note/],
-    ['a call to another frond', ['Post'], (_, __, other) => other.ping(), /other\.ping is called inside Together<\[Post\]>/],
+    ['a call to another frond', ['Post'], (_, __, other) => other.ping(), /other\.ping is called inside Transaction<\[Post\]>/],
   ])('is refused when it is %s, and nothing stays', async (_what, members, step, refusal) => {
     const { app, run } = await boot(members, step);
 
@@ -70,8 +70,8 @@ describe('a write inside a frame', () => {
     await expect(createApp({ createContainer, storageFactory: memory, fronds: [frond('blog', {
       entities: [Post],
       providers: [{ ctor: Writer, deps: ['Repository<Post>'] }],
-      handlers: [{ ctor: OtherHandler, deps: ['Together<[Post], [Writer]>'], operations: { ping: { params: {} } } }],
-    })] })).rejects.toThrow(/together-lists-a-class/);
+      handlers: [{ ctor: OtherHandler, deps: ['Transaction<[Post], [Writer]>'], operations: { ping: { params: {} } } }],
+    })] })).rejects.toThrow(/transaction-lists-a-class/);
   });
 
   it('lets the service write after run() returns', async () => {

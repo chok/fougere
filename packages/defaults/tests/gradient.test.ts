@@ -19,7 +19,7 @@ import {
 } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createMemorySource } from '@fougere/adapter-memory';
-import { crud, Crud, Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, ErrorCode, frond, Invocation, migrating, Present, togetherKeyOf, type App, type Call, type Dispatcher, type Storage, type Transport } from '@fougere/core';
+import { crud, Crud, Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, ErrorCode, frond, Invocation, migrating, Present, transactionKeyOf, type App, type Call, type Dispatcher, type Storage, type Transport } from '@fougere/core';
 import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
 
 class Author extends entity({
@@ -81,7 +81,7 @@ class CallerCollector extends Collect<Caller> {
   }
 }
 
-/** Writes both entities as one block — what `Together<[…]>` is for. */
+/** Writes both entities as one block — what `Transaction<[…]>` is for. */
 class LedgerHandler {
   constructor(private together: unknown) {}
 
@@ -178,7 +178,7 @@ const fronds = ({ together = false, moved = false, strandCollector = false, fram
   // A frame over two entities, named the way a handler would: the boot refuses it the day one
   // of them answers in another process.
   const framed = frame
-    ? [{ ctor: LedgerHandler, deps: [togetherKeyOf(['author', 'article'])], operations: { write: { binding: [] } } }]
+    ? [{ ctor: LedgerHandler, deps: [transactionKeyOf(['author', 'article'])], operations: { write: { binding: [] } } }]
     : [];
   const announcer = { ctor: JoinHandler, deps: ['Emit<AuthorJoined>'], operations: { join: { binding: [] } } };
   const listener = {
@@ -460,10 +460,10 @@ describe('what a placement may not soften — the refusals', () => {
   });
 
   it('refuses at boot a frame whose member answers in another process', async () => {
-    // `Together<[…]>` states that these two may not be separated by a change of topology —
+    // `Transaction<[…]>` states that these two may not be separated by a change of topology —
     // the one place where moving a boundary is refused out loud instead of quietly weakening.
     await expect(world({ apart: true, frame: true }))
-      .rejects.toThrow(/runs in another process, so Together cannot include it/);
+      .rejects.toThrow(/runs in another process, so a Transaction cannot include it/);
   });
 });
 

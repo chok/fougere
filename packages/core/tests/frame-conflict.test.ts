@@ -76,7 +76,7 @@ describe('a compensated update, replayed', () => {
     const { journal } = await updateThenUnwind(stored, wrote);
 
     await expect(journal.entries[0]!.run())
-      .rejects.toThrow(/was changed by someone else since Together wrote it \(payload\)/);
+      .rejects.toThrow(/was changed by someone else since the Transaction wrote it \(payload\)/);
   });
 
   /**

@@ -8,7 +8,7 @@
  * writes. Nothing here verifies anything; it verifies who may write.
  *
  * The arity is the declaration, second reading of what `storage.ts` states for `Storage`
- * against `Together`: a boundary between one thing and nothing is not a boundary.
+ * against `Transaction`: a boundary between one thing and nothing is not a boundary.
  */
 import aggregate from './fixtures-aggregate/fronds.js';
 import aggregateCrud from './fixtures-aggregate-crud/fronds.js';
@@ -111,14 +111,14 @@ describe('an owned entity has no other facade', () => {
   });
 
   it('refuses a handler that reaches around it through a frame', async () => {
-    const rejected = createApp({ fronds: bankWith([], ['Together<[Ledger]>']), createContainer, storageFactory });
+    const rejected = createApp({ fronds: bankWith([], ['Transaction<[Ledger]>']), createContainer, storageFactory });
 
-    await expect(rejected).rejects.toThrow(/\[aggregate-storage-reached\] LedgerHandler\(Together<\[Ledger\]>\)/);
+    await expect(rejected).rejects.toThrow(/\[aggregate-storage-reached\] LedgerHandler\(Transaction<\[Ledger\]>\)/);
     await expect(rejected).rejects.toThrow(/ledger belongs to AccountRepository/);
   });
 
   it('lets the owner frame its own members', async () => {
-    await using app = await createApp({ fronds: bankWith(['Together<[Account, Ledger]>'], ['AccountRepository']), createContainer, storageFactory });
+    await using app = await createApp({ fronds: bankWith(['Transaction<[Account, Ledger]>'], ['AccountRepository']), createContainer, storageFactory });
 
     expect(app.resolve<Container>('frond:bank').resolve('AccountRepository')).toBeDefined();
   });

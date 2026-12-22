@@ -131,7 +131,7 @@ jobs:
       # prove a frond can be deployed alone.
       #
       # A GATE on what blocks and a READING on the rest, by the rule stated above: half of
-      # what it reports asks a judgment call, and `together-frame` keeps a file whose own
+      # what it reports asks a judgment call, and `transaction-frame` keeps a file whose own
       # comment says `Nothing here is part of Fougere` — right, and no directory fits it.
       - run: pnpm frond:check
 

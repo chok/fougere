@@ -1,0 +1,24 @@
+{
+  "name": "fougere-demo-transaction-frame",
+  "version": "0.0.4",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "dependencies": {
+    "@fougere/log": "workspace:*",
+    "@fougere/adapter-sql": "workspace:*",
+    "@fougere/container": "workspace:*",
+    "@fougere/core": "workspace:*",
+    "@fougere/defaults": "workspace:*",
+    "@fougere/schema": "workspace:*",
+    "@fougere/adapter-file": "workspace:*",
+    "@fougere/compiler": "workspace:*",
+    "better-sqlite3": "^13.0.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0"
+  }
+}

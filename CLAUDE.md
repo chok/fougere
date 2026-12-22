@@ -51,7 +51,7 @@ pnpm -C demos/two-apps dev         # two apps and a process over one project —
 pnpm -C demos/pipe-split dev       # the op that FINISHES a fact — here, then behind `fronds:`
 pnpm -C demos/ask-quorum dev       # `Emit<T, A>` — the announcement that waits, across three processes
 pnpm -C demos/observability dev    # three processes; `pnpm load` (k6) and `pnpm signoz` beside it
-pnpm -C demos/together-frame dev   # two writes that stand or fall as one — then uncomment `sources:`
+pnpm -C demos/transaction-frame dev   # two writes that stand or fall as one — then uncomment `sources:`
 pnpm -C demos/crossing-cost dev    # a chain of three, and the config line that decides what it costs
 pnpm -C demos/oclif-catalog dev --help  # a frond as a terminal — topics, flags and help derived
 pnpm -C demos/boot-refusals dev    # thirteen projects that do not hold — a code, a subject, a file
@@ -99,7 +99,7 @@ packages/
                          the `Fact`/`Pipe` markers), `collector/` (its binding source and its
                          realization), `presenter/` (the presentation its chain makes), `relation/` (refs and onDelete
                          under the guard, `RowHosts`, the three readings it serves across processes),
-                         `frame/` (Together), `topology/` (the
+                         `frame/` (Transaction), `topology/` (the
                          declared half). The kernel is cut by PHASE, a module by SUBJECT;
                          `arch:cycles` reads each `module/<x>` as a family, so two modules reading
                          each other fail CI. A module plugs into two primitives: a BINDING SOURCE
@@ -107,7 +107,7 @@ packages/
                          it, judge a value code wrote), asked before the request's own parts, and a
                          PRESENTATION (`dispatch/Presentation.ts`, run over an answer before the view
                          projects it). What a subject puts ON THE WIRE stays in `wire/`, `storage/`
-                         and `prefab/` (`Emit`, `Fact`, `Pipe`, `Together`, the `kind`s of a binding,
+                         and `prefab/` (`Emit`, `Fact`, `Pipe`, `Transaction`, the `kind`s of a binding,
                          `Present<T>`, `Collect<T>`): the scan and the card read it, and moving it
                          would tie `descriptor/` to a module. The operation model judges that
                          vocabulary and stays in the kernel
@@ -171,7 +171,7 @@ demos/
   transport-chain/     journal, retry, a dropped line and a replay — none of it named by a handler
   config-reload/       the config re-read under a running app, the drain, and what it refuses to change
   mirror-catalog/      a copy of rows the app cannot query, and what the second pass costs
-  together-frame/      one frame, two realizations, and the config line that picks one
+  transaction-frame/      one frame, two realizations, and the config line that picks one
   crossing-cost/       cart → pricing → catalog: 0 hops or 2, decided by `fronds:` alone
   oclif-catalog/       a frond as a terminal — every flag read off the entity, nothing declared
   observability/       three Fronds in three processes, one trace — and what the wire cost
@@ -1019,7 +1019,7 @@ transaction: the read and the write sit in two engines by construction, so a tar
 between them passes. `RowHosts` reaches the target through its OWNING frond, because a scope
 sees its parent and never its siblings, and the frame and the surface build their guard from
 the same answer as the frond's storage. Pinned by `core/tests/relations.test.ts` and
-`demos/together-frame`, case 5. What a placement may not change BESIDE a deletion is
+`demos/transaction-frame`, case 5. What a placement may not change BESIDE a deletion is
 `defaults/tests/gradient.test.ts`: validation, boundary, lifecycle, `unique`, the reference,
 a presenter handed the PAGE, a collector reading what the door filled and a fact reaching its
 listener once — over the same matrix, two of whose placements keep their rows in memory, where
@@ -1149,10 +1149,10 @@ choose, so a browser build fell to the Node files. Without the flag a slot holds
 what the warnings used to advise.
 Core still holds no span: it carries values whose type it never sees. Observability used to keep a
 second `#trace-context` of its own, so the runtime was asked twice and a span could not see the
-request it ran within. The `Together` frame is a slot too (`frame`, `slots.ts`): inside `run()` only what the frame
+request it ran within. The `Transaction` frame is a slot too (`frame`, `slots.ts`): inside `run()` only what the frame
 can take back runs, so every other storage refuses to write (`FrameGuard`, `module/frame/`), a facade
 refuses to call, and a release reaches a listed entity through the frame's rows. With no async context it becomes a
-lock and refuses nothing it cannot see. Pinned by `defaults/tests/together.test.ts` and `core/tests/frame-writes.test.ts`.
+lock and refuses nothing it cannot see. Pinned by `defaults/tests/transaction.test.ts` and `core/tests/frame-writes.test.ts`.
 
 **Every way in runs ONE cycle, and core names no door** — `Door` (`core/src/entry/door.ts`), run by `DoorExecution`: a
 package brings `decode`, `run` and `encode` in its own terms, and `app.answer(door, received)` runs

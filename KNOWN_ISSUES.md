@@ -74,7 +74,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   Reasoned from `marksInTransactions`, not measured. Stated 2026-11-09.
 - **A source with no transaction arbitrates in one process** — `marksInProcess`, for memory, files and
   D1. A second process writing the same rows is not seen.
-- **A write inside `Together`, and an `update` handed a function, take no mark** — they read their
+- **A write inside `Transaction`, and an `update` handed a function, take no mark** — they read their
   targets and a delete at the same time still passes. A frame's transaction is already open, and such
   an update decides its keys inside its own.
 - **`list({ limit })` is refused on SQL Server** — `SqlStorage` calls `.limit()`, and the engine answers
@@ -90,7 +90,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   `const <Class>_base` is lost. `@fougere/log` states its frond rather than being scanned,
   which is the right form for a published package anyway — so this is a trap for a frond
   inside a workspace package, not a blocker.
-- **A `Together` opened in a frond with no view of a shared entity writes through the whole table** — `Frames.memberOf`
+- **A `Transaction` opened in a frond with no view of a shared entity writes through the whole table** — `Frames.memberOf`
   (`core/src/module/frame/Frames.ts`). With one view in the process the frame takes it; with several, a frond its family
   inherits from has none of its own and reaches the union, every field optional. Stated 2026-12-14.
 - **A view of a shared table cannot name its column otherwise** — `tablesOf` (`core/src/descriptor/tables.ts`).
@@ -237,7 +237,7 @@ Fact — where — state. The reasoning lives in `fougere-notes/docs/notes/`.
   number in a test, `FinishedSpan.statements` is the same number in production. Refusing it
   remains open — a page size is not a constant, so there is no threshold to hard-code.
 - **`client()` remains the anonymous multi-statement path, validator off** — everything else
-  writes through a guarded port, `Together<[…]>` included.
+  writes through a guarded port, `Transaction<[…]>` included.
 - **`Mirror` holds a loop and a page contract, and nothing else** (`core/src/prefab/Mirror.ts`), on top of the repository it is.
   What it held of its own is gone — `StorageGuard` guards every write gesture now, so a page is
   judged where every other row is. The mark is the CALLER's since it read one off its own rows,
@@ -398,7 +398,7 @@ One line each, kept because a past version of this file asserted the opposite.
 
 - **A key with a subject is spelled as the type, and read back by one function** — `subjectKeyOf` /
   `subjectsOf` (`core/src/wire/SubjectKey.ts`): `Repository<Post>`, `Storage<Post>`,
-  `Facade<PostHandler>`, `Emit<CanBook, Verdict>`, `Together<[Account, Ledger]>`, `Collect<User>`,
+  `Facade<PostHandler>`, `Emit<CanBook, Verdict>`, `Transaction<[Account, Ledger]>`, `Collect<User>`,
   `Present<Post>`. Each port used to glue its own suffix (`PostStorage`, `postHandler`,
   `canBookAwait`, `Account+LedgerTogether`) and hold its own way back; a class named `PostStorage`
   then took a storage's key, which `storage-key-is-provider` refused. No class name holds a `<`.

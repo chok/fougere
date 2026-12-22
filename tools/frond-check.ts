@@ -13,7 +13,7 @@
  *
  * A GATE on what blocks, a READING on the rest — the line this repo's CI already draws, and for
  * its stated reason: a gate asks no judgment call and starts green. Half of what this reports
- * asks one. `demos/together-frame` keeps a reader at the root of a frond whose own comment says
+ * asks one. `demos/transaction-frame` keeps a reader at the root of a frond whose own comment says
  * `Nothing here is part of Fougere`, and it is right — it is demo scaffolding, and no convention
  * directory is where it belongs. Failing the build on that would teach people to silence it.
  */

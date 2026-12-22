@@ -46,7 +46,7 @@ export class StorageRecorder {
     if (primary) return primary;
 
     throw new Error(
-      `${this.entity} has no primary field, so its writes cannot be undone inside Together on this source. Add one: id: primary().`,
+      `${this.entity} has no primary field, so its writes cannot be undone inside a Transaction on this source. Add one: id: primary().`,
     );
   }
 
@@ -121,7 +121,7 @@ export class StorageRecorder {
       const moved = touched.filter((field) => !dequal(current[field], written[field]));
       if (moved.length > 0) {
         throw new Error(
-          `${this.entity}#${id} was changed by someone else since Together wrote it (${moved.join(', ')}), `
+          `${this.entity}#${id} was changed by someone else since the Transaction wrote it (${moved.join(', ')}), `
           + 'so it is left as it is',
         );
       }
@@ -187,7 +187,7 @@ export class StorageRecorder {
     if (!declares(this.schema, 'unique')) return;
 
     throw new Error(
-      `${this.entity}.${operation}() cannot be undone inside Together: ${this.entity} has a unique field besides its key, `
+      `${this.entity}.${operation}() cannot be undone inside a Transaction: ${this.entity} has a unique field besides its key, `
       + 'and this source has no transactions. Use create() or update() instead, or put the entities in one SQL source.',
     );
   }

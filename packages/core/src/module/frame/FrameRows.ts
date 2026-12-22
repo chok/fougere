@@ -2,7 +2,7 @@ import type { OpenFrame } from '../../slots.js';
 import type { Storage } from '../../storage/Storage.js';
 import type { FrameMember } from './FrameWorld.js';
 
-/** The rows of one run of a `Together`: what it hands, and the whole tables a deletion inside it goes through. */
+/** The rows of one run of a `Transaction`: what it hands, and the whole tables a deletion inside it goes through. */
 export class FrameRows implements OpenFrame {
   private readonly rows: Storage[];
 

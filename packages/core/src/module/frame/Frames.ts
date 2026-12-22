@@ -3,12 +3,12 @@ import type { Container } from '@fougere/container';
 import { lowerFirst } from '@fougere/schema';
 import type { Frond } from '../../descriptor/Frond.js';
 import type { Diagnostic } from '../../diagnostic.js';
-import { membersOfTogetherKey } from '../../storage/Storage.js';
+import { membersOfTransactionKey } from '../../storage/Storage.js';
 import { subjectsOf } from '../../wire/SubjectKey.js';
 import type { FrameMember, FrameWorld } from './FrameWorld.js';
-import { TogetherFrame } from './TogetherFrame.js';
+import { TransactionFrame } from './TransactionFrame.js';
 
-/** A `Together<[…]>` a constructor asks for, and the file asking. */
+/** A `Transaction<[…]>` a constructor asks for, and the file asking. */
 export interface FrameAsked {
   key: string;
   filePath: string;
@@ -24,19 +24,19 @@ export class Frames {
 
   register(asked: readonly FrameAsked[]): void {
     const keys = asked.map(({ key }) => key);
-    const frames = asked.filter(({ key }, at) => keys.indexOf(key) === at && membersOfTogetherKey(key));
+    const frames = asked.filter(({ key }, at) => keys.indexOf(key) === at && membersOfTransactionKey(key));
     for (const one of frames) this.registerFrame(one);
 
     if (frames.length > 0 && ambient.degraded) {
       this.world.log.warn(
-        'This runtime has no async context: Together runs one at a time, and one opened inside another times out. '
+        'This runtime has no async context: transactions run one at a time, and one opened inside another times out. '
           + 'On a Worker, add "nodejs_compat" to compatibility_flags.',
       );
     }
   }
 
   private registerFrame(asked: FrameAsked): void {
-    const names = membersOfTogetherKey(asked.key)!;
+    const names = membersOfTransactionKey(asked.key)!;
     if (!this.isPossible(asked, names)) return;
 
     const members = names.map((name) => this.memberOf(name) ?? this.refuseUnknown(asked, name));
@@ -44,22 +44,22 @@ export class Frames {
 
     for (const member of members) if (this.world.fronds.isRemote(member.frond)) this.refuseRemote(asked, member);
 
-    const frame = new TogetherFrame(asked.key, members, this.world);
+    const frame = new TransactionFrame(asked.key, members, this.world);
     this.world.log.info(frame.describe());
     this.scope.registerValue(asked.key, frame);
   }
 
   private isPossible(asked: FrameAsked, names: readonly string[]): boolean {
     if (!this.world.storageFactory) {
-      this.refuse(asked, 'together-needs-storage', `Together<[${names.join(', ')}]> needs a storage, and this app has none.`);
+      this.refuse(asked, 'transaction-needs-storage', `Transaction<[${names.join(', ')}]> needs a storage, and this app has none.`);
 
       return false;
     }
 
-    if (subjectsOf(asked.key, 'Together')!.length > 1) {
-      this.refuse(asked, 'together-lists-a-class',
-        `${asked.key} lists classes beside its entities, and a Together lists the entities its run() writes. `
-        + 'A service writing them opens its own Together, or is handed what run() hands.');
+    if (subjectsOf(asked.key, 'Transaction')!.length > 1) {
+      this.refuse(asked, 'transaction-lists-a-class',
+        `${asked.key} lists classes beside its entities, and a Transaction lists the entities its run() writes. `
+        + 'A service writing them opens its own Transaction, or is handed what run() hands.');
 
       return false;
     }
@@ -89,13 +89,13 @@ export class Frames {
   }
 
   private refuseUnknown(asked: FrameAsked, name: string): undefined {
-    this.refuse(asked, 'together-entity-unknown',
-      `Together<[…${name}…]>: there is no entity named ${name}. It lists the entities its run() writes.`);
+    this.refuse(asked, 'transaction-entity-unknown',
+      `Transaction<[…${name}…]>: there is no entity named ${name}. It lists the entities its run() writes.`);
   }
 
   private refuseRemote(asked: FrameAsked, { name, frond }: FrameMember): void {
-    this.refuse(asked, 'together-member-remote',
-      `${name} belongs to the frond '${frond}', which runs in another process, so Together cannot include it. `
+    this.refuse(asked, 'transaction-member-remote',
+      `${name} belongs to the frond '${frond}', which runs in another process, so a Transaction cannot include it. `
       + 'Run that frond here, or split the work in two and link the halves with a fact.');
   }
 

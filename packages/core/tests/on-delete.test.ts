@@ -10,7 +10,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer, type Container } from '@fougere/container';
 import { entity, optional, primary, ref, text, type SchemaView } from '@fougere/schema';
-import { createApp, createLocalRunner, createPeerRunner, Crud, frond, Invocation, storageOver, togetherKeyOf, type Storage, type Store } from '../src/index.js';
+import { createApp, createLocalRunner, createPeerRunner, Crud, frond, Invocation, storageOver, transactionKeyOf, type Storage, type Store } from '../src/index.js';
 import { crud } from './contract.js';
 
 class User extends entity({ id: primary(text()), name: text() }) {}
@@ -143,7 +143,7 @@ describe('restrict — the row stays until nothing names it', () => {
   });
 
   it('refuses inside a frame, where the storage is rebuilt', async () => {
-    const key = togetherKeyOf(['user']);
+    const key = transactionKeyOf(['user']);
     class Purge {}
     const world = await populated(await booting({
       fronds: [frond('app', {

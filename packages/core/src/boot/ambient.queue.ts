@@ -29,8 +29,8 @@ export const ambient: Ambient = {
       const left = deadline - Date.now();
       if (left <= 0) {
         throw new Error(
-          `Together ${key} waited ${NESTED_TIMEOUT_MS}ms for ${holder} and gave up: it was probably opened inside it. `
-          + `Use one Together that lists every entity of both.`,
+          `Transaction ${key} waited ${NESTED_TIMEOUT_MS}ms for ${holder} and gave up: it was probably opened inside it. `
+          + `Use one Transaction that lists every entity of both.`,
         );
       }
       await raceWith(busy, left);

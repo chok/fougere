@@ -109,7 +109,7 @@ export class FrondStorages {
     }
   }
 
-  /** One frame per `Together<[…]>` a class of the frond asks for. */
+  /** One frame per `Transaction<[…]>` a class of the frond asks for. */
   registerFrames(): void {
     const { frond, scope, log, assembly } = this.installed;
     const { fronds, entityByName, frondOf, installed, options, refused } = assembly;

@@ -1,0 +1,826 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Fact",
+          "Pipe"
+        ],
+        "by": "name",
+        "point": "marker"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [
+          "memory",
+          "sqlite",
+          "pg",
+          "mysql",
+          "mssql",
+          "d1",
+          "file"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "RateMirror"
+        ],
+        "by": "type",
+        "frond": "accounting",
+        "point": "Repository<RateCard>"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "accounting": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<RefreshHandler>": [],
+          "Logger": [],
+          "RateMirror": [
+            "Storage<RateCard>"
+          ],
+          "RefreshHandler": [
+            "Transaction<[RateCard, Ledger]>",
+            "RateMirror"
+          ],
+          "Repository<Ledger>": [],
+          "Repository<RateCard>": [
+            "Storage<RateCard>"
+          ],
+          "Rest": [],
+          "Rest<RefreshHandler>": [],
+          "Storage<Ledger>": [],
+          "Storage<RateCard>": [],
+          "Transaction<[RateCard, Ledger]>": []
+        },
+        "entities": [
+          "ledger",
+          "rateCard"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "refresh",
+            "class": "RefreshHandler",
+            "deps": [
+              "Transaction<[RateCard, Ledger]>",
+              "RateMirror"
+            ],
+            "exposed": true,
+            "operations": [
+              "syncInside",
+              "importAndFail"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [
+          {
+            "class": "RateMirror",
+            "deps": [
+              "Storage<RateCard>"
+            ],
+            "extends": [
+              "[function Repository]",
+              "[function RateCard]"
+            ],
+            "name": "RateMirror"
+          }
+        ],
+        "seeds": []
+      },
+      "banking": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<TransferHandler>": [],
+          "Logger": [],
+          "Repository<Account>": [],
+          "Rest": [],
+          "Rest<TransferHandler>": [],
+          "Storage<Account>": [],
+          "Transaction<[Account, Ledger]>": [],
+          "TransferHandler": [
+            "Transaction<[Account, Ledger]>"
+          ]
+        },
+        "entities": [
+          "account"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "transfer",
+            "class": "TransferHandler",
+            "deps": [
+              "Transaction<[Account, Ledger]>"
+            ],
+            "exposed": true,
+            "operations": [
+              "move",
+              "moveAndFail",
+              "transferOverdrawn"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "refresh",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Pull the rates inside the frame — refused before a page lands.",
+                      "kind": "command",
+                      "name": "syncInside",
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Write a page of rates with what the frame hands, record it, and fail after both.",
+                      "kind": "command",
+                      "name": "importAndFail",
+                      "params": []
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "accounting"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "transfer",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Move an amount, and write the line that says so.",
+                      "kind": "command",
+                      "name": "move",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "move",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "The same three writes, and the network dying after the last one.",
+                      "kind": "command",
+                      "name": "moveAndFail",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "The validator refusing the LAST write — `balance` may not go below zero.",
+                      "kind": "command",
+                      "name": "transferOverdrawn",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "banking"
+            }
+          ],
+          "x-fougere-card": "2.0"
+        },
+        "operations": {
+          "accounting/default/Refresh.importAndFail": {
+            "cardinality": "one",
+            "collectors": [],
+            "description": "Write a page of rates with what the frame hands, record it, and fail after both.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "RefreshHandler.importAndFail",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "accounting/default/Refresh.syncInside": {
+            "cardinality": "one",
+            "collectors": [],
+            "description": "Pull the rates inside the frame — refused before a page lands.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "RefreshHandler.syncInside",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "banking/default/Transfer.move": {
+            "cardinality": "one",
+            "collectors": [],
+            "description": "Move an amount, and write the line that says so.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "TransferHandler.move",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "ok"
+              ],
+              "name": "Schema"
+            },
+            "outputClosed": true,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "from",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "from",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "to",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "to",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "amount",
+                  "shape": {
+                    "type": "number"
+                  }
+                },
+                "name": "amount",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "banking/default/Transfer.moveAndFail": {
+            "cardinality": "one",
+            "collectors": [],
+            "description": "The same three writes, and the network dying after the last one.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "TransferHandler.moveAndFail",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "from",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "from",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "to",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "to",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "amount",
+                  "shape": {
+                    "type": "number"
+                  }
+                },
+                "name": "amount",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "banking/default/Transfer.transferOverdrawn": {
+            "cardinality": "one",
+            "collectors": [],
+            "description": "The validator refusing the LAST write — `balance` may not go below zero.",
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "TransferHandler.transferOverdrawn",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "from",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "from",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "to",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "to",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "refresh",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Pull the rates inside the frame — refused before a page lands.",
+                      "kind": "command",
+                      "name": "syncInside",
+                      "params": []
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "Write a page of rates with what the frame hands, record it, and fail after both.",
+                      "kind": "command",
+                      "name": "importAndFail",
+                      "params": []
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "accounting"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "transfer",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Move an amount, and write the line that says so.",
+                      "kind": "command",
+                      "name": "move",
+                      "output": {
+                        "properties": {
+                          "ok": {
+                            "enum": [
+                              true
+                            ],
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "ok"
+                        ],
+                        "title": "move",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "The same three writes, and the network dying after the last one.",
+                      "kind": "command",
+                      "name": "moveAndFail",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "amount",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "one",
+                      "description": "The validator refusing the LAST write — `balance` may not go below zero.",
+                      "kind": "command",
+                      "name": "transferOverdrawn",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "from",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "to",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "banking"
+            }
+          ],
+          "x-fougere-card": "2.0"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "refresh.syncInside",
+            "route": "POST /api/accounting/refreshes/sync-inside"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "refresh.importAndFail",
+            "route": "POST /api/accounting/refreshes/import-and-fail"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "transfer.move",
+            "route": "POST /api/banking/transfers/move/:from/:to/:amount"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "transfer.moveAndFail",
+            "route": "POST /api/banking/transfers/move-and-fail/:from/:to/:amount"
+          },
+          {
+            "cardinality": "one",
+            "creates": true,
+            "operation": "transfer.transferOverdrawn",
+            "route": "POST /api/banking/transfers/transfer-overdrawn/:from/:to"
+          }
+        ]
+      }
+    }
+  }
+}

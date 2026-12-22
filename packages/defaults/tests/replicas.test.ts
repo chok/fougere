@@ -57,7 +57,7 @@ function outcomeOf(child: ChildProcess): Promise<string> {
   return new Promise((resolve) => child.once('exit', () => resolve(out.trim())));
 }
 
-async function bootTogether(path: string): Promise<string[]> {
+async function bootTransaction(path: string): Promise<string[]> {
   const children = await Promise.all(Array.from({ length: REPLICAS }, () => started(path)));
   const outcomes = children.map(outcomeOf);
   for (const child of children) child.stdin!.write('go\n');
@@ -78,7 +78,7 @@ describe.skip(`${REPLICAS} replicas booting together on one SQLite file`, () => 
   it.each(Array.from({ length: ROUNDS }, (_, round) => round + 1))('plant the seeds once — round %i', async () => {
     const path = await migratedDatabase();
 
-    const outcomes = await bootTogether(path);
+    const outcomes = await bootTransaction(path);
 
     expect(outcomes).toEqual(Array(REPLICAS).fill('BOOTED'));
     expect(await titlesIn(path)).toEqual([...SEEDED].sort());

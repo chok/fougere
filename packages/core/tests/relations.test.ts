@@ -8,7 +8,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer, type Container } from '@fougere/container';
 import { entity, many, primary, ref, text, type Entity, type SchemaView } from '@fougere/schema';
-import { createApp, frond, storageOver, togetherKeyOf, type Storage, type Store } from '../src/index.js';
+import { createApp, frond, storageOver, transactionKeyOf, type Storage, type Store } from '../src/index.js';
 
 interface Frame {
   run<R>(block: (entities: Storage[]) => Promise<R>): Promise<R>;
@@ -152,9 +152,9 @@ describe('the target in another frond', () => {
 
 describe('a write inside a frame', () => {
   // A frame rebuilds its members' storages, and a guard built there without the checks
-  // would have let through inside `Together<[…]>` what it refuses outside.
+  // would have let through inside `Transaction<[…]>` what it refuses outside.
   it('meets the same check as the storage it was rebuilt from', async () => {
-    const key = togetherKeyOf(['post']);
+    const key = transactionKeyOf(['post']);
     class Publishing {}
     const world = await booting({
       sources: { author: 'archive' },

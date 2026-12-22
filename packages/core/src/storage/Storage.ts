@@ -161,15 +161,15 @@ export function entityOfStorageKey(key: string, known: (entity: string) => boole
 
 /**
  * The container key of a frame, spelled as the type is written.
- * Ex: `['Account', 'Ledger']` → `Together<[Account, Ledger]>`.
+ * Ex: `['Account', 'Ledger']` → `Transaction<[Account, Ledger]>`.
  */
-export function togetherKeyOf(entities: readonly string[]): string {
-  return subjectKeyOf('Together', `[${entities.map(upperFirst).join(', ')}]`);
+export function transactionKeyOf(entities: readonly string[]): string {
+  return subjectKeyOf('Transaction', `[${entities.map(upperFirst).join(', ')}]`);
 }
 
 /** The entities behind a frame key, or `undefined` when the key is not one. */
-export function membersOfTogetherKey(key: string): string[] | undefined {
-  const [entities] = subjectsOf(key, 'Together') ?? [];
+export function membersOfTransactionKey(key: string): string[] | undefined {
+  const [entities] = subjectsOf(key, 'Transaction') ?? [];
 
   return entities?.replace(/^\[|\]$/g, '').split(',').map((one) => one.trim()).filter(Boolean);
 }
