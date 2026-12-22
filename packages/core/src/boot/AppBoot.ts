@@ -97,7 +97,7 @@ export class AppBoot {
     const frondOf = new Map(fronds.flatMap((frond) => frond.entities.map((entity) => [entity.name, frond.name] as const)));
     const dispatch = new AppDispatch(log, fronds, () => rowHosts.openJournal());
     const membership = new Membership({ container, fronds, remotes, dispatch, log });
-    const storageOf = (entity: string) => membership.storageFor(entity);
+    const storageOf = (entity: string, field?: string) => membership.storageFor(entity, field);
     const marks = new SourceMarks(options);
     const rowHosts: AppRowHosts = new AppRowHosts({
       fronds, container, options, remotes, entityByName, frondOf, storageOf, lockIn: (source) => marks.in(source),

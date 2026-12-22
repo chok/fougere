@@ -19,8 +19,8 @@ export interface RowHosts {
   /** What makes a write and a release wait for each other in a source, absent where this process cannot reach its rows by its name. */
   lockIn(source: string): TargetLock | undefined;
   enforces(source: string, constraint: Constraint): boolean;
-  /** Resolved through the frond that owns the entity, since a scope sees its parent and not its siblings. */
-  storageOf(entity: string): Storage | undefined;
+  /** Resolved through a frond that declares the entity — the one whose view holds `field`, when it is named. */
+  storageOf(entity: string, field?: string): Storage | undefined;
   /** Every entity of every frond — a row is named from wherever its namer was declared. */
   entities(): ReadonlyMap<string, SchemaView>;
   /** Every `ref()` among those entities, from the namer to the named, labelled by its field. */

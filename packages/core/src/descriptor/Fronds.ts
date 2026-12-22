@@ -78,9 +78,13 @@ export class Fronds extends Array<Frond> {
     ], this.#urls);
   }
 
-  /** The frond that hosts an entity — `undefined` when no loaded frond does. */
-  owner(entity: string): Frond | undefined {
-    return this.find((frond) => frond.entity(entity) !== undefined);
+  /** The frond that hosts an entity, the one whose view holds `field` when it is named — `undefined` when no loaded frond does. */
+  owner(entity: string, field?: string): Frond | undefined {
+    return this.find((frond) => {
+      const declared = frond.entity(entity);
+
+      return declared !== undefined && (field === undefined || field in declared.entityClass.getFields());
+    });
   }
 
   /** The frond whose default facade answers under that key. */

@@ -64,8 +64,8 @@ export class Relations implements Releasing {
     return this.referencesTo(target).map((reference) => this.dependentOf(reference));
   }
 
-  rowsOf(entity: string): Rows | undefined {
-    return frame.current()?.rowsOf(entity) ?? this.rowHosts.storageOf(entity);
+  rowsOf(entity: string, field?: string): Rows | undefined {
+    return frame.current()?.rowsOf(entity) ?? this.rowHosts.storageOf(entity, field);
   }
 
   schemaOf(entity: string): SchemaView | undefined {
@@ -81,13 +81,13 @@ export class Relations implements Releasing {
   }
 
   async whileLeaving<R>(
-    namer: string,
+    { entity: namer, field }: Pick<Dependent, 'entity' | 'field'>,
     target: string,
     keys: readonly unknown[],
     read: (rows: Rows) => Promise<R>,
   ): Promise<{ answer: R; leaving: readonly string[] }> {
     const lock = this.lockBetween(namer, target);
-    if (!lock) return { answer: await read(this.rowHosts.storageOf(namer) as unknown as Rows), leaving: [] };
+    if (!lock) return { answer: await read(this.rowHosts.storageOf(namer, field) as unknown as Rows), leaving: [] };
 
     const leaving = keys.map((key) => targetOf(target, key));
     const answer = await lock.whileLeaving(leaving, (factory) => read(factory(this.schemaOf(namer)!, namer) as unknown as Rows));

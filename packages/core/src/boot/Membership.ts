@@ -1,6 +1,7 @@
 import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import type { SchemaView } from '@fougere/schema';
+import type { Frond } from '../descriptor/Frond.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import type { Storage } from '../storage/Storage.js';
 import type { AppDispatch } from './AppDispatch.js';
@@ -105,18 +106,18 @@ export class Membership {
     return this.servedHere.some((frond) => frond.handlers.some((handler) => handler.address === address && handler.surface === surface));
   }
 
-  /** The storage an entity is backed by, through its owning frond's scope. */
-  storageFor(entity: string): Storage | undefined {
-    return this.ownedBy<Storage>(entity, Key.storage(entity));
+  /** The storage an entity is backed by, through its owning frond's scope — or the frond whose view holds `field`. */
+  storageFor(entity: string, field?: string): Storage | undefined {
+    return this.ownedBy<Storage>(Key.storage(entity), this.serving.fronds.owner(entity, field));
   }
 
   presenterFor(entity: string): unknown | undefined {
-    return this.ownedBy(entity, Key.present(entity));
+    return this.ownedBy(Key.present(entity), this.serving.fronds.owner(entity));
   }
 
-  private ownedBy<T>(entity: string, key: string): T | undefined {
-    const { fronds, container } = this.serving;
-    const scopeKey = `frond:${fronds.owner(entity)?.name}`;
+  private ownedBy<T>(key: string, owner: Frond | undefined): T | undefined {
+    const { container } = this.serving;
+    const scopeKey = `frond:${owner?.name}`;
     if (!container.has(scopeKey)) return undefined;
 
     const scope = container.resolve<Container>(scopeKey);

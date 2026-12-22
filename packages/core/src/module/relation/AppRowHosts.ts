@@ -22,7 +22,7 @@ interface HostedRows {
   remotes: { transportAt(url: string): Transport; router: { route(address: string): Promise<{ transport: Transport }> } } | undefined;
   entityByName: ReadonlyMap<string, SchemaView>;
   frondOf: ReadonlyMap<string, string>;
-  storageOf: (entity: string) => Storage | undefined;
+  storageOf: (entity: string, field?: string) => Storage | undefined;
   /** What keeps the targets of each source, by its name. */
   lockIn: (source: string) => TargetLock | undefined;
 }
@@ -57,8 +57,8 @@ export class AppRowHosts implements RowHosts {
     return this.app.options.enforces?.(source, constraint) ?? false;
   }
 
-  storageOf(entity: string): Storage | undefined {
-    return this.app.storageOf(entity);
+  storageOf(entity: string, field?: string): Storage | undefined {
+    return this.app.storageOf(entity, field);
   }
 
   entities(): ReadonlyMap<string, SchemaView> {

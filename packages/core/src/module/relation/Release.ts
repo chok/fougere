@@ -25,13 +25,14 @@ export interface ReleasePeer {
 export interface Releasing {
   dependentsOf(entity: string): readonly Dependent[];
   namersOf(entity: string): readonly Dependent[];
-  rowsOf(entity: string): Rows | undefined;
+  /** Through the view of the entity that declares `field`, when several fronds share its table. */
+  rowsOf(entity: string, field?: string): Rows | undefined;
   schemaOf(entity: string): SchemaView | undefined;
   journal(entity: string): Journal | undefined;
   peers(): readonly ReleasePeer[];
   /** Reads `namer`'s rows naming these keys of `target`, which no write may name from then on where something can arbitrate; answers those. */
   whileLeaving<R>(
-    namer: string,
+    namer: Pick<Dependent, 'entity' | 'field'>,
     target: string,
     keys: readonly unknown[],
     read: (rows: Rows) => Promise<R>,
@@ -125,12 +126,12 @@ export class Release {
 
   private async refuseBelow(entity: string, keys: readonly unknown[]): Promise<void> {
     for (const dependent of this.relations.namersOf(entity)) {
-      if (!this.relations.rowsOf(dependent.entity)) {
+      if (!this.relations.rowsOf(dependent.entity, dependent.field)) {
         for (const key of this.outsideTrail(entity, keys)) await this.refusePeers(entity, key);
         continue;
       }
 
-      const { answer: naming, leaving } = await this.relations.whileLeaving(dependent.entity, entity, keys, async (rows) => {
+      const { answer: naming, leaving } = await this.relations.whileLeaving(dependent, entity, keys, async (rows) => {
         if (dependent.onDelete === 'set null') return [];
         const found = await this.rowsNaming(rows, dependent, keys);
         if (dependent.onDelete === 'restrict') this.refuseNamed(dependent, found);
@@ -149,7 +150,7 @@ export class Release {
     const dependents = this.relations.dependentsOf(entity);
 
     for (const dependent of dependents.filter((one) => one.onDelete === 'restrict')) {
-      const rows = this.relations.rowsOf(dependent.entity);
+      const rows = this.relations.rowsOf(dependent.entity, dependent.field);
       if (rows) this.refuseNamed(dependent, await this.rowsNaming(rows, dependent, keys));
     }
 
@@ -159,7 +160,7 @@ export class Release {
   }
 
   private async releaseDependent(entity: string, dependent: Dependent, keys: readonly unknown[]): Promise<void> {
-    const rows = this.relations.rowsOf(dependent.entity);
+    const rows = this.relations.rowsOf(dependent.entity, dependent.field);
     if (!rows) {
       for (const key of this.outsideTrail(entity, keys)) await this.releasePeers(entity, key);
 
