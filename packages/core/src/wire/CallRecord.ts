@@ -18,5 +18,5 @@ export interface CallRecord {
   /** Known at `settled`. */
   ms?: number;
   status: 'running' | 'ok' | 'failed';
-  refusal?: { code?: string; message: string };
+  refusal?: { code?: string; message: string; id?: string };
 }

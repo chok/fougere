@@ -1,4 +1,4 @@
-import { errorFrom, FougereError, PublicError } from '@fougere/error';
+import { errorFrom, FougereError, outcomeOf } from '@fougere/error';
 import { DoorEvent } from '../dispatch/DoorEvent.js';
 import type { KeptState } from '../module/state/KeptState.js';
 import { DoorRequest } from '../wire/DoorRequest.js';
@@ -81,9 +81,7 @@ export class DoorExecution<Received, Decoded, Answer> {
       : new FougereError((failure as Error)?.message ?? String(failure), { cause: failure });
     if (this.door.trusted) return refusal;
 
-    const said = toPublicError(refusal);
-
-    return refusal instanceof PublicError ? refusal : errorFrom(said);
+    return outcomeOf(refusal).outcome === 'refused' ? refusal : errorFrom(toPublicError(refusal));
   }
 
   private publish(stage: 'received' | 'decoded' | 'encoded'): void {

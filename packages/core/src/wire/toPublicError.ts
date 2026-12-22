@@ -1,21 +1,19 @@
-import { FougereError, OutageError, PublicError, type ErrorDescriptor } from '@fougere/error';
+import { Failure, FougereError, outcomeOf, PublicError, type ErrorDescriptor } from '@fougere/error';
 import { Logger } from '../builtin/Logger.js';
 
 const log = new Logger('error');
 
-/** What a caller may read of anything thrown: a `PublicError` whole, the rest as `Internal error`. The log says every failure in full, and no refusal. */
+/** What a caller may read of anything thrown: a refusal whole, a failure under the id the log names it by — its message too when it is a `PublicError`. */
 export function toPublicError(thrown: unknown): ErrorDescriptor {
-  if (thrown instanceof OutageError) log.error(lineOf(thrown), ...(thrown.cause === undefined ? [] : [thrown.cause]));
-  if (thrown instanceof PublicError) return thrown.toJSON();
+  if (outcomeOf(thrown).outcome === 'refused') return (thrown as PublicError).toJSON();
 
-  const failure = thrown instanceof FougereError
-    ? thrown
-    : new FougereError((thrown as { message?: string })?.message ?? String(thrown), { cause: thrown });
-  const { address, operation } = failure;
-  log.error(lineOf(failure), failure.cause ?? failure);
+  const failure = Failure.of(thrown);
+  const { address, operation } = (thrown ?? {}) as Partial<FougereError>;
+  if (!failure.isWritten) {
+    failure.write([address, operation].filter(Boolean).join('.') || 'internal', thrown, (text, ...args) => log.error(text, ...args));
+  }
+  Failure.forget(thrown);
+  const said = thrown instanceof PublicError ? thrown.toJSON() : new FougereError('Internal error', { address, operation }).toJSON();
 
-  return new FougereError('Internal error', { address, operation }).toJSON();
+  return { ...said, id: failure.id };
 }
-
-const lineOf = ({ address, operation, message }: FougereError): string =>
-  `${[address, operation].filter(Boolean).join('.') || 'internal'}: ${message}`;

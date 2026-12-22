@@ -591,11 +591,14 @@ the app knew was wrong, `PublicError` what its caller may read, one class per fa
 family and overriding `code`, a literal: nothing is registered, and there is no list of codes, since `ErrorCode`
 was an enum and a closed enum is what kept a package from naming its case. The scan reads the class of a `new`
 through the checker (`errorIn`, `compiler/src/scan/refusals.ts`), so the card carries `{ code, family }`. The class
-does not cross a process and the family does: `errorFrom` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. Every
+does not cross a process and the family does: `errorFrom` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. A failure has an id
+that comes BACK with it, so nothing is carried on the way there (`Failure`, `error/src/`): the process it broke in
+writes it whole, each one it goes through writes a line without a stack, the caller receives the id. The door cycle
+alone makes an error public, or one failure would be two. Every
 door asks `toPublicError` (`core/src/wire/`), and the HTTP status is `@fougere/http`'s (`statusOf`), a
 `Record<Family, number>`, so a family with no status does not compile. A trace counts a refusal as `refused` and
 an outage or an accident as `error`, and a log line follows it: a refusal is an `info` without a stack
-(`outcomeOf`, `error/src/Outcome.ts`). Pinned by `error/tests/error.test.ts`
+(`outcomeOf`, `error/src/Outcome.ts`). Pinned by `error/tests/`, `log/tests/failure-across.test.ts`
 and `testing/tests/own-error.test.ts`.
 
 **A boot refuses with every reason it holds, and one class says them** — `BootError` (`core/src/`), whose `reasons`

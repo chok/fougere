@@ -5,4 +5,6 @@ export interface FougereErrorOptions {
   /** The operation that refused, filled by the facade when nobody says it. */
   address?: string;
   operation?: string;
+  /** The failure it is, when another process already named it. */
+  id?: string;
 }

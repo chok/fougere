@@ -18,7 +18,7 @@ export function errorFrom(json: unknown): FougereError {
   const text = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
   const code = text(sent.code);
   const message = text(sent.message) ?? 'Unknown error';
-  const options = { address: text(sent.address), operation: text(sent.operation), details: sent.details };
+  const options = { address: text(sent.address), operation: text(sent.operation), details: sent.details, id: text(sent.id) };
 
   const family = text(sent.family);
   const Known = familyOf(family ?? code ?? '');

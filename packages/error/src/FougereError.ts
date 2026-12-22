@@ -21,13 +21,17 @@ export class FougereError<Code extends string = string> extends Error {
 
   readonly details?: unknown;
 
-  constructor(message: string, { cause, details, address, operation }: FougereErrorOptions = {}) {
+  /** What the logs name this failure by, on an error another process answered. */
+  readonly id?: string;
+
+  constructor(message: string, { cause, details, address, operation, id }: FougereErrorOptions = {}) {
     super(message, cause === undefined ? undefined : { cause });
     const { errorName } = new.target;
     Object.defineProperty(this, 'name', { value: errorName, configurable: true, writable: true });
     this.address = address;
     this.operation = operation;
     this.details = details;
+    this.id = id;
   }
 
   static override [Symbol.hasInstance](value: unknown): boolean {
@@ -61,6 +65,7 @@ export class FougereError<Code extends string = string> extends Error {
       ...(this.address && { address: this.address }),
       ...(this.operation && { operation: this.operation }),
       ...(this.details !== undefined && { details: this.details }),
+      ...(this.id !== undefined && { id: this.id }),
     };
   }
 }
@@ -74,4 +79,6 @@ export interface ErrorDescriptor {
   address?: string;
   operation?: string;
   details?: unknown;
+  /** What the logs name it by, when it is a failure and not a refusal. */
+  id?: string;
 }

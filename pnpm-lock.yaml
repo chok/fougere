@@ -2542,6 +2542,9 @@ importers:
       '@fougere/testing':
         specifier: workspace:*
         version: link:../testing
+      '@fougere/transport-http':
+        specifier: workspace:*
+        version: link:../transport/http
       jiti:
         specifier: ^2.6.1
         version: 2.7.0

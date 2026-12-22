@@ -1,12 +1,14 @@
-import { RPC_ADDRESS, type CallPage, type CallRecord, type DispatchEvent } from '@fougere/core';
+import { outcomeOf, RPC_ADDRESS, type CallPage, type CallRecord, type DispatchEvent } from '@fougere/core';
 
 function refusalOf(error: unknown): CallRecord['refusal'] {
   if (error === null || error === undefined) return { message: 'unknown refusal' };
   const thrown = error as { code?: unknown; message?: unknown };
+  const { id } = outcomeOf(error);
 
   return {
     ...(typeof thrown.code === 'string' ? { code: thrown.code } : {}),
     message: typeof thrown.message === 'string' ? thrown.message : String(error),
+    ...(id !== undefined && { id }),
   };
 }
 

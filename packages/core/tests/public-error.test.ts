@@ -8,7 +8,7 @@ describe('toPublicError', () => {
   it('never lets an internal message out — and logs it, so it exists once', () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(toPublicError(new Error('SELECT * FROM users WHERE token = abc'))).toEqual({ code: 'INTERNAL_ERROR', message: 'Internal error' });
+    expect(toPublicError(new Error('SELECT * FROM users WHERE token = abc'))).toEqual({ code: 'INTERNAL_ERROR', message: 'Internal error', id: expect.any(String) });
     expect(logged).toHaveBeenCalledOnce();
     expect(String(logged.mock.calls[0]!.join(' '))).toContain('SELECT');
   });

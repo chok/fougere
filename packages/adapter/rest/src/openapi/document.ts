@@ -21,6 +21,7 @@ const REFUSAL: Schema = {
     code: { type: 'string' },
     message: { type: 'string' },
     details: {},
+    id: { type: 'string', description: 'What the logs name this failure by.' },
   },
   required: ['code', 'message'],
 };

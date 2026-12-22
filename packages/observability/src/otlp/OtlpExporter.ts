@@ -95,6 +95,7 @@ function attributesOf(span: FinishedSpan) {
     ['fougere.statements', span.kind === 'operation' ? span.statements : undefined],
     ['fougere.outcome', span.outcome],
     ['fougere.error', span.error],
+    ['fougere.failure', span.failure],
   ];
 
   return values

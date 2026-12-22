@@ -40,6 +40,8 @@ export interface FinishedSpan extends SpanContext {
   outcome: Outcome;
   /** The code it was refused or failed under, absent when it answered. */
   error: string | undefined;
+  /** What the logs name its failure by, in every process it went through. */
+  failure: string | undefined;
 }
 
 export type SpanSink = (span: FinishedSpan) => void;
@@ -139,7 +141,7 @@ export function tracing(takers: readonly SpanSink[], options: TracingOptions = {
     if (ctx.invocation) ctx.invocation = { ...ctx.invocation, trace: traceparentOf(span) };
 
     active += 1;
-    const finish = ({ outcome, error }: { outcome: Outcome; error?: string }) => {
+    const finish = ({ outcome, error, id }: { outcome: Outcome; error?: string; id?: string }) => {
       active -= 1;
       const ms = performance.now() - start;
       const owed = charged.get(span.spanId);
@@ -159,6 +161,7 @@ export function tracing(takers: readonly SpanSink[], options: TracingOptions = {
         statements: owed?.statements ?? 0,
         outcome,
         error,
+        failure: id,
       };
       for (const take of takers) { try { take(done); } catch { /* observing never refuses */ } }
     };
@@ -208,6 +211,7 @@ export function tracing(takers: readonly SpanSink[], options: TracingOptions = {
         statements: 0,
         outcome: ran.failed ? 'error' : 'ok',
         error: ran.failed ? 'STATEMENT_FAILED' : undefined,
+        failure: undefined,
       };
       for (const take of takers) { try { take(done); } catch { /* observing never refuses */ } }
     },
