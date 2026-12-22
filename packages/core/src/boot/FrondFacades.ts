@@ -36,7 +36,7 @@ export class FrondFacades {
 
     for (const presenter of frond.presenters) {
       const fields = new PresentedFields(frond, presenter);
-      assembly.refused.push(...fields.refusals);
+      assembly.findings.push(...fields.refusals);
       this.presentations.set(presenter.entityName, new PresenterChain(presenter, fields.names, scope));
     }
   }

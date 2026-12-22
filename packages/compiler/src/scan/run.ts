@@ -1,6 +1,6 @@
 import type { Diagnostic } from '@fougere/core';
 import type { VocabularyEntry } from '@fougere/core/descriptor';
-import { getModuleLoader } from '@fougere/core/node';
+import { ProjectFile } from '@fougere/core/node';
 
 let diagnostics: Diagnostic[] = [];
 export let vocabulary: VocabularyEntry[] = [];
@@ -10,7 +10,7 @@ export function record(d: Diagnostic): void {
 }
 
 export async function loadModule(filePath: string): Promise<Record<string, unknown>> {
-  return await getModuleLoader()(filePath);
+  return new ProjectFile(filePath).load();
 }
 
 let loaded = new Map<string, Promise<Record<string, unknown>>>();

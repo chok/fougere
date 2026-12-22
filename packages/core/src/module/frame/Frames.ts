@@ -1,9 +1,9 @@
+import type { Findings } from '../../Findings.js';
 import { Key } from '../../wire/Key.js';
 import { ambient } from '#ambient';
 import type { Container } from '@fougere/container';
 import { lowerFirst } from '@fougere/schema';
 import type { Frond } from '../../descriptor/Frond.js';
-import type { Diagnostic } from '../../diagnostic.js';
 import type { FrameMember, FrameWorld } from './FrameWorld.js';
 import { TransactionFrame } from './TransactionFrame.js';
 
@@ -18,7 +18,7 @@ export class Frames {
   constructor(
     private readonly world: FrameWorld,
     private readonly scope: Container,
-    private readonly refused: Diagnostic[],
+    private readonly findings: Findings,
   ) {}
 
   register(asked: readonly FrameAsked[]): void {
@@ -27,10 +27,13 @@ export class Frames {
     for (const one of frames) this.registerFrame(one);
 
     if (frames.length > 0 && ambient.degraded) {
-      this.world.log.warn(
-        'This runtime has no async context: transactions run one at a time, and one opened inside another times out. '
+      this.findings.push({
+        severity: 'warning',
+        code: 'async-context-missing',
+        subject: 'Transaction',
+        message: 'This runtime has no async context: transactions run one at a time, and one opened inside another times out. '
           + 'On a Worker, add "nodejs_compat" to compatibility_flags.',
-      );
+      });
     }
   }
 
@@ -99,6 +102,6 @@ export class Frames {
   }
 
   private refuse({ key, filePath }: FrameAsked, code: string, message: string): void {
-    this.refused.push({ severity: 'blocking', filePath, subject: key, code, message });
+    this.findings.push({ severity: 'blocking', filePath, subject: key, code, message });
   }
 }

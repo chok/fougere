@@ -29,7 +29,7 @@ export class Format<T = unknown> {
     readonly id?: string,
   ) {}
 
-  /** `Format.tokens(['now', 'optional'])` → `Instance does not match any of ["now","optional"].` */
+  /** `Format.tokens(['now', 'optional'])` → `Unknown value. It takes "now", "optional".` */
   static tokens<const Words extends readonly string[]>(words: Words): Format<Words[number]> {
     return new Format({ enum: [...words] });
   }

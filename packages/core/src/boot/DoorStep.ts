@@ -1,8 +1,8 @@
+import type { Findings } from '../Findings.js';
 import type { Container } from '@fougere/container';
 import type { Frond } from '../descriptor/Frond.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
-import type { Diagnostic } from '../diagnostic.js';
 import type { DoorAround } from '../entry/door.js';
 import { Protocols } from '../extension/Protocol.js';
 import type { Plugged } from '../wire/Plugged.js';
@@ -62,9 +62,9 @@ export class DoorStep extends StepPort {
   }
 
   /** What stands at this door for a frond, once its links are chained. */
-  linksOf(frond: Frond, scope: Container, plugged: readonly Plugged[], refused: Diagnostic[]): StandingAtDoor[] {
+  linksOf(frond: Frond, scope: Container, plugged: readonly Plugged[], findings: Findings): StandingAtDoor[] {
     return this.standing(frond, plugged).map(({ key, at }) => {
-      if (at) this.refuseUnknownOperations(frond, plugged, key, refused);
+      if (at) this.refuseUnknownOperations(frond, plugged, key, findings);
 
       return { door: this.door, ...(at && { at }), around: this.around(scope, key) };
     });
@@ -81,14 +81,14 @@ export class DoorStep extends StepPort {
   }
 
   /** A link of one handler names its methods after the operations it stands around. */
-  private refuseUnknownOperations(frond: Frond, plugged: readonly Plugged[], key: string, refused: Diagnostic[]): void {
+  private refuseUnknownOperations(frond: Frond, plugged: readonly Plugged[], key: string, findings: Findings): void {
     const links = plugged.find((one) => one.frond === frond.name && one.point === key)?.answers ?? [];
     const handler = key.slice(key.indexOf('<') + 1, -1);
     const operations = frond.handlers.filter((one) => one.name === handler).flatMap((one) => [...one.operations.keys()]);
 
     for (const provider of frond.providers.filter((one) => links.includes(nameOf(one)))) {
       for (const method of this.methodsOf(provider).filter((name) => !operations.includes(name))) {
-        refused.push({
+        findings.push({
           severity: 'blocking',
           code: 'door-link-unknown-op',
           frond: frond.name,

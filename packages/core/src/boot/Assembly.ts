@@ -1,3 +1,4 @@
+import type { Findings } from '../Findings.js';
 import type { Container } from '@fougere/container';
 import type { Plugged } from '../wire/Plugged.js';
 import type { StateShape } from '../wire/StateShape.js';
@@ -7,7 +8,6 @@ import type { Emissions } from '../module/fact/Emissions.js';
 import type { EffectiveOperationModel } from '../operation/EffectiveOperationModel.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
-import type { Diagnostic } from '../diagnostic.js';
 import type { DoorAround } from '../entry/door.js';
 import type { RowHosts } from '../module/relation/RowHosts.js';
 import type { Relations } from '../module/relation/Relations.js';
@@ -32,8 +32,8 @@ export interface Assembly {
   remotes: Remotes | undefined;
   /** Every `ports:` key some frond actually settled — what is left is a typo. */
   boundPorts: Set<string>;
-  /** Where a check writes what does not hold — collected across fronds, refused together. */
-  refused: Diagnostic[];
+  /** Where a check writes what it finds — collected across fronds, said together. */
+  findings: Findings;
   /** The references this process reads itself, judged once every frond installed. */
   relationChecks: RelationCheck[];
   /** Which rows name which, and who holds each reference. */

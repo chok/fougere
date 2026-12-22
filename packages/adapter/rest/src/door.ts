@@ -1,5 +1,5 @@
 import { statusOf } from '@fougere/http';
-import { FougereError, toPublicError, type Door, NotFoundError } from '@fougere/core';
+import { FougereError, type Door, NotFoundError } from '@fougere/core';
 import type { HttpCarrier, ResponseResult } from '@fougere/http';
 import type { RestInvocation } from './RestInvocation.js';
 import type { RouteDefinition } from './routes/RouteDefinition.js';
@@ -100,5 +100,5 @@ function notFound(route: RouteDefinition): FougereError {
 }
 
 function refused(failure: FougereError): ResponseResult {
-  return { status: statusOf(failure), data: toPublicError(failure) };
+  return { status: statusOf(failure), data: failure.toJSON() };
 }

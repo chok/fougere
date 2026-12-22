@@ -79,9 +79,11 @@ export class DoorExecution<Received, Decoded, Answer> {
     const refusal = failure instanceof FougereError
       ? failure
       : new FougereError((failure as Error)?.message ?? String(failure), { cause: failure });
-    if (this.door.trusted || refusal instanceof PublicError) return refusal;
+    if (this.door.trusted) return refusal;
 
-    return errorFrom(toPublicError(refusal));
+    const said = toPublicError(refusal);
+
+    return refusal instanceof PublicError ? refusal : errorFrom(said);
   }
 
   private publish(stage: 'received' | 'decoded' | 'encoded'): void {

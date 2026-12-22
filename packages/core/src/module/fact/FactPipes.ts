@@ -1,8 +1,8 @@
+import type { Findings } from '../../Findings.js';
 import { Key } from '../../wire/Key.js';
 import { lowerFirst } from '@fougere/schema';
 import type { Frond } from '../../descriptor/Frond.js';
 import type { Fronds } from '../../descriptor/Fronds.js';
-import type { Diagnostic } from '../../diagnostic.js';
 import { addressOf } from '../../wire/Facade.js';
 import type { Listener } from './Listener.js';
 
@@ -13,7 +13,7 @@ export class FactPipes {
   /** The handlers `pipes:` lists, by fact. */
   private readonly orders: ReadonlyMap<string, readonly string[]>;
 
-  constructor(fronds: Fronds, private readonly fileOf: (facade: string) => string, private readonly refused: Diagnostic[]) {
+  constructor(fronds: Fronds, private readonly fileOf: (facade: string) => string, private readonly findings: Findings) {
     this.orders = new Map(fronds.flatMap((frond) => Object.entries(frond.pipes ?? {}).map(([fact, order]) => {
       if (!frond.entity(lowerFirst(fact))) this.refuseNotOwned(frond, fact);
 
@@ -51,7 +51,7 @@ export class FactPipes {
   }
 
   private refuseNotOwned({ name, source }: Frond, fact: string): void {
-    this.refused.push({
+    this.findings.push({
       severity: 'blocking',
       code: 'pipes-not-owned',
       filePath: source.path,
@@ -63,7 +63,7 @@ export class FactPipes {
   }
 
   private refuseUnordered(fact: string, pipes: readonly Listener[]): void {
-    this.refused.push({
+    this.findings.push({
       severity: 'blocking',
       code: 'pipes-unordered',
       filePath: this.fileOf(pipes[0]!.facade),
@@ -77,7 +77,7 @@ export class FactPipes {
   private refuseUnlisted(fact: string, unlisted: readonly Listener[], order: readonly string[]): void {
     const isOne = unlisted.length === 1;
 
-    this.refused.push({
+    this.findings.push({
       severity: 'blocking',
       code: 'pipes-unlisted',
       filePath: this.fileOf(unlisted[0]!.facade),

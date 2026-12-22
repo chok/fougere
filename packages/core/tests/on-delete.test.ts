@@ -88,7 +88,7 @@ const booting = async ({ sources = {}, enforces = false, fronds = oneFrond(), ar
     app, of,
     users: of('user'), posts: of('post'), comments: of('comment'),
     refused: lines.filter((line) => line.includes('on-delete') || line.includes('set null')),
-    warned: lines.filter((line) => line.includes('[relations]')),
+    warned: lines.filter((line) => /\[(delete-not-resumed|reference-not-locked)\]/.test(line)),
     dispose: () => app.dispose(),
   };
 };
@@ -426,7 +426,7 @@ describe('the rows live in another process', () => {
       users: people.storageFor('user') as Storage,
       posts: blog.storageFor('post') as Storage,
       comments: blog.storageFor('comment') as Storage,
-      warned: lines.filter((line) => line.includes('[relations]')),
+      warned: lines.filter((line) => /\[(delete-not-resumed|reference-not-locked)\]/.test(line)),
       dispose: async () => { await people.dispose(); await blog.dispose(); },
     };
   };

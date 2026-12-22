@@ -1,7 +1,6 @@
 /** @fougere/observability — one span per operation, and the trace that survives a wire. */
-import { outcomeOf, type Outcome } from './Outcome.js';
 import { traceContext } from './traceContext.js';
-import { CARRIES_LINE, type AppMiddleware } from '@fougere/core';
+import { CARRIES_LINE, outcomeOf, type AppMiddleware, type Outcome } from '@fougere/core';
 import { parseTraceparent, traceparentOf, randomHex, type SpanContext } from './traceparent.js';
 
 interface Running extends SpanContext {
@@ -231,7 +230,7 @@ export async function statementsUnder(tracer: Tracing): Promise<() => void> {
   }
 }
 
-export type { Outcome } from './Outcome.js';
+export type { Outcome } from '@fougere/core';
 export { otlp } from './otlp/OtlpExporter.js';
 export { metrics } from './metrics/Metrics.js';
 export type { Metrics } from './metrics/Metrics.js';

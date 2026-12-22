@@ -30,7 +30,7 @@ describe('JsonSchemaValidator', () => {
   it('names the path all the way down to the value that failed', () => {
     expect(validator.refusalOf({ columnType: { pg: 3 } }, ['body'])).toEqual({
       path: ['body', 'columnType', 'pg'],
-      message: 'Instance type "number" is invalid. Expected "string".',
+      message: 'Expected string, got number.',
     });
   });
 

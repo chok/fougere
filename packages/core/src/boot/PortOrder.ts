@@ -1,13 +1,13 @@
+import type { Findings } from '../Findings.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import { PortChain } from '../descriptor/PortChain.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
-import type { Diagnostic } from '../diagnostic.js';
 
 /** The order `ports:` gives a chain, and what is refused when it gives none and one is needed. */
 export class PortOrder {
   constructor(
     private readonly declared: Readonly<Record<string, string | readonly string[]>>,
-    private readonly refused: Diagnostic[],
+    private readonly findings: Findings,
   ) {}
 
   chainOf(port: string, candidates: readonly ProviderEntry[]): PortChain {
@@ -52,6 +52,6 @@ export class PortOrder {
   }
 
   private refuse(code: string, filePath: string, subject: string, message: string): void {
-    this.refused.push({ severity: 'blocking', code, filePath, subject, message });
+    this.findings.push({ severity: 'blocking', code, filePath, subject, message });
   }
 }

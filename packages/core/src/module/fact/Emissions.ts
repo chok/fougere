@@ -1,10 +1,10 @@
+import type { Findings } from '../../Findings.js';
 import { Key } from '../../wire/Key.js';
 import { ambient } from '#ambient';
 import type { Container } from '@fougere/container';
 import type { SchemaView } from '@fougere/schema';
 import type { Logger } from '../../builtin/Logger.js';
 import type { Fronds } from '../../descriptor/Fronds.js';
-import type { Diagnostic } from '../../diagnostic.js';
 import { addressOf } from '../../wire/Facade.js';
 import type { OperationsMap } from '../../wire/OperationsMap.js';
 import { Announcement, type FacadeCalls } from './Announcement.js';
@@ -22,7 +22,7 @@ interface EmissionsOptions {
   /** Every entity, by name: a fact is filled and judged by its own. */
   shapes: ReadonlyMap<string, SchemaView>;
   log: Logger;
-  refused: Diagnostic[];
+  findings: Findings;
   carrier?: Carrier;
   remote?: RemoteListeners;
 }
@@ -39,12 +39,12 @@ export class Emissions {
   private calls: FacadeCalls = () => undefined;
 
   constructor(private readonly options: EmissionsOptions) {
-    const { fronds, log, refused, remote } = options;
+    const { fronds, log, findings, remote } = options;
 
     this.files = new Map(fronds.flatMap((frond) =>
       frond.handlers.map((handler) => [Key.facade(addressOf(handler.name)), handler.filePath] as const)));
     this.listeners = new FactListeners(log, remote);
-    this.pipes = new FactPipes(fronds, (facade) => this.files.get(facade) ?? '', refused);
+    this.pipes = new FactPipes(fronds, (facade) => this.files.get(facade) ?? '', findings);
   }
 
   /** Notes which facts the operations of a facade take, read off their bindings. */
@@ -69,7 +69,7 @@ export class Emissions {
 
   /** Registers what each `Emit<T>` and each `Emit<T, A>` is handed, once every frond has noted what it takes. */
   register(calls: FacadeCalls): void {
-    const { fronds, container, log } = this.options;
+    const { fronds, container } = this.options;
     const announced = fronds.flatMap((frond) => frond.announcedFacts());
 
     this.calls = calls;
@@ -80,8 +80,13 @@ export class Emissions {
     this.registerAwaited();
 
     if (ambient.degraded && this.listeners.facts().length > 0) {
-      log.warn('This runtime has no async context, so a fact that triggers itself in a loop is not detected. '
-        + 'On a Worker, add "nodejs_compat" to compatibility_flags.');
+      this.options.findings.push({
+        severity: 'warning',
+        code: 'async-context-missing',
+        subject: 'Fact',
+        message: 'This runtime has no async context, so a fact that triggers itself in a loop is not detected. '
+          + 'On a Worker, add "nodejs_compat" to compatibility_flags.',
+      });
     }
   }
 
@@ -143,11 +148,11 @@ export class Emissions {
   }
 
   private refuseAwaitedByCarrier(fact: string): void {
-    const { fronds, refused } = this.options;
+    const { fronds, findings } = this.options;
     const announcing = fronds.flatMap((frond) => frond.handlers)
       .find((handler) => handler.deps.some((key) => new Key(key).awaitedFact() === fact));
 
-    refused.push({
+    findings.push({
       severity: 'blocking',
       code: 'emit-await-with-carrier',
       filePath: announcing?.filePath ?? '',

@@ -25,9 +25,9 @@ export class FrondPorts {
   private hostChains: readonly PortChain[] = [];
 
   constructor(private readonly installed: InstalledFrond, private readonly parent: FrondPorts | undefined) {
-    const { frond, assembly: { options, refused } } = installed;
+    const { frond, assembly: { options, findings } } = installed;
 
-    this.order = new PortOrder({ ...options.ports, ...frond.ports }, refused);
+    this.order = new PortOrder({ ...options.ports, ...frond.ports }, findings);
   }
 
   register(): void {
@@ -91,7 +91,7 @@ export class FrondPorts {
   private asksFor(port: string, provider: ProviderEntry): boolean {
     if (provider.deps.includes(port)) return true;
 
-    this.installed.assembly.refused.push({
+    this.installed.assembly.findings.push({
       severity: 'blocking',
       code: 'seam-not-wrapped',
       filePath: provider.filePath,
@@ -190,11 +190,11 @@ export class FrondPorts {
   }
 
   private refuseUnreached({ port, providers }: PortChain): void {
-    const { frond, assembly: { refused } } = this.installed;
+    const { frond, assembly: { findings } } = this.installed;
     const link = providers.at(-1)!;
     const handler = new Key(port).handler();
 
-    refused.push({
+    findings.push({
       severity: 'blocking',
       code: 'link-unreached',
       frond: frond.name,

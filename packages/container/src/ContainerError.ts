@@ -1,7 +1,8 @@
-export class ContainerError extends Error {
-  constructor(message: string) {
-    super(message);
+import { FougereError } from '@fougere/error';
 
-    this.name = 'ContainerError';
-  }
+/** A dependency that cannot be built, or is registered twice. */
+export class ContainerError extends FougereError {
+  static override readonly errorName: string = 'ContainerError';
+
+  override readonly code = 'container-refused';
 }

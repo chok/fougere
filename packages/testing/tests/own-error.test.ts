@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import '@fougere/adapter-graphql';
-import { AppCard, ConflictError, createApp, createLocalRunner, createPeerRunner, FougereError, frond, type App } from '@fougere/core';
+import { AppCard, ConflictError, createApp, createLocalRunner, createPeerRunner, FougereError, frond, ServiceUnavailableError, type App } from '@fougere/core';
 import { openApiOf } from '@fougere/adapter-rest';
 import { observability, type FinishedSpan } from '@fougere/observability';
 import { answered } from './web.js';
@@ -20,6 +20,10 @@ class ShowHandler {
     throw new SoldOutError('No seat left for this show.', { details: { waitingList: 12 } });
   }
 
+  async light(): Promise<string> {
+    throw new ServiceUnavailableError('The lighting desk does not answer.');
+  }
+
   async open(): Promise<string> {
     throw new SeatFileMissingError('/etc/seats.json does not exist.');
   }
@@ -28,7 +32,7 @@ class ShowHandler {
 const shows = () => frond('hall', {
   handlers: [{
     ctor: ShowHandler,
-    operations: { book: { params: {}, output: 'string', errors: [{ code: 'SOLD_OUT', family: 'CONFLICT' }] }, open: { params: {}, output: 'string' } },
+    operations: { book: { params: {}, output: 'string', errors: [{ code: 'SOLD_OUT', family: 'CONFLICT' }] }, open: { params: {}, output: 'string' }, light: { params: {}, output: 'string' } },
   }],
 } as never);
 
@@ -111,6 +115,21 @@ it('says nothing to a caller of an error meant for the developer', async () => {
 
   expect(answer).toMatchObject({ status: 500, body: { code: 'INTERNAL_ERROR', message: 'Internal error' } });
   expect(JSON.stringify(answer)).not.toContain('seats.json');
+  expect(logged).toHaveBeenCalledOnce();
   expect(logged.mock.calls.flat().join(' ')).toContain('/etc/seats.json does not exist.');
+  vi.restoreAllMocks();
+});
+
+it.each([
+  ['book', 0, 'a refusal is an answer'],
+  ['light', 1, 'an outage is for somebody to look at'],
+])('leaves %s with %i line(s) in the log: %s', async (operation, lines) => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { app } = await boot();
+  await using _ = app;
+  const answer = await answered(app, 'POST', `/api/hall/shows/${operation}`);
+
+  expect(JSON.stringify(answer)).not.toContain('Internal error');
+  expect(logged).toHaveBeenCalledTimes(lines);
   vi.restoreAllMocks();
 });

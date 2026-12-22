@@ -1,4 +1,4 @@
-import type { Outcome } from '../Outcome.js';
+import type { Outcome } from '@fougere/core';
 
 export interface Bucketed {
   frond: string | undefined;

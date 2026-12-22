@@ -36,7 +36,7 @@ describe('a refusal inside a nested object', () => {
     const refusal = refusalOf({ id: '1', addr: { street: 'rue Vaugirard', zip: 'nope' } });
 
     expect(refusal.path).toEqual(['addr', 'zip']);
-    expect(refusal.message).toMatch(/Expected "number"/);
+    expect(refusal.message).toMatch(/Expected number/);
   });
 
   it('stops at the field when the field itself is refused', () => {

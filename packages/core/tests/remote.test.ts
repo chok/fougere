@@ -247,7 +247,7 @@ describe('remote façade (repli)', () => {
     // `card.fronds is not iterable` was what this produced: a TypeError naming neither
     // the remote nor its address, on the one path where the value came from another process.
     await expect(createAppRunner(app)({ address: 'post', op: 'list' }, Invocation.empty))
-      .rejects.toThrow(/Remote 'catalog' \(http:\/\/catalog.test\).*fronds\.'blog': Instance does not have required property "facades"\. Check/s);
+      .rejects.toThrow(/Remote 'catalog' \(http:\/\/catalog.test\).*fronds\.'blog': "facades" is missing\. Check/s);
   });
 
 

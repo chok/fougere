@@ -27,8 +27,8 @@ describe('an object written in place', () => {
     ['a property left out', { ...sent, email: undefined }, 'email: Required'],
     ['one the type does not have', { ...sent, zip: 1 }, 'zip: Unknown field'],
     ['the rule of the field it borrows', { ...sent, email: 'ada' }, /email: String does not match/],
-    ['a word out of the union', { ...sent, role: 'admin' }, /role: Instance does not match any of/],
-    ['null where the type says ?', { ...sent, seats: null }, /seats: Instance type "null"/],
+    ['a word out of the union', { ...sent, role: 'admin' }, /role: Unknown value/],
+    ['null where the type says ?', { ...sent, seats: null }, /seats: Expected number, got null/],
     ['an object inside it', { ...sent, teams: [{ size: 2 }] }, /teams\.0/],
   ])('refuses %s', async (_what, input, message) => {
     await expect(call('send', input)).rejects.toThrow(message);

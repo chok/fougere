@@ -53,7 +53,7 @@ describe('what every word admits', () => {
 
   it('refuses an option a word does not know, under its own name', () => {
     // @ts-expect-error `minn` is not a key of `text`
-    expect(() => text({ minn: 1 })).toThrow(/text\(\)\.minn: Instance does not match any of/);
+    expect(() => text({ minn: 1 })).toThrow(/text\(\)\.minn: Unknown key/);
     // @ts-expect-error a boundary is a rule, written `writeOnly(text())`
     expect(() => text({ boundary: 'writeOnly' })).toThrow(/text\(\)\.boundary/);
     // @ts-expect-error `minimum` is the keyword, `min` the option

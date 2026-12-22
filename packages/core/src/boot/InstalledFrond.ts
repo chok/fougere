@@ -48,7 +48,7 @@ export class InstalledFrond {
     this.log = log.child(frond.name);
     this.scope.registerValue('Logger', container.resolve<Logger>('Logger').child(frond.name));
     this.ownLoggers = new OwnLoggers(this.scope, frond.portCandidates((name) => name === 'Logger').has('Logger'));
-    this.owners = new AggregateOwners(frond, assembly.refused);
+    this.owners = new AggregateOwners(frond, assembly.findings);
     this.storages = new FrondStorages(this, this.owners);
     this.ports = new FrondPorts(this, this.parent?.ports);
     this.facades = new FrondFacades(this);
@@ -88,13 +88,13 @@ export class InstalledFrond {
   }
 
   private refuseMisdeclared(): void {
-    const { entityByName, refused } = this.assembly;
+    const { entityByName, findings } = this.assembly;
     const isValue = (entity: string) => this.isValue(entity);
 
     this.owners.refuseSharedNames();
-    refuseArityDrift(this.frond, refused);
+    refuseArityDrift(this.frond, findings);
     this.owners.refuseStorageReached((entity) => entityByName.has(entity) && !isValue(entity));
-    refuseValuesAsRows(this.frond, isValue, new Set(entityByName.keys()), refused);
+    refuseValuesAsRows(this.frond, isValue, new Set(entityByName.keys()), findings);
   }
 
   /** What core answers under the keys a link stands in front of: `Dispatcher`, and each door's port. */
@@ -114,7 +114,7 @@ export class InstalledFrond {
       return;
     }
 
-    this.assembly.refused.push({
+    this.assembly.findings.push({
       severity: 'blocking',
       code: 'port-key-taken',
       frond: this.frond.name,
@@ -168,11 +168,11 @@ export class InstalledFrond {
 
   /** What stands around the calls and the requests of this frond, its parent's first. */
   private registerMiddlewares(): void {
-    const { dispatch, plugged, refused, doorMiddlewaresAt } = this.assembly;
+    const { dispatch, plugged, findings, doorMiddlewaresAt } = this.assembly;
     const addresses = new Set(this.frond.handlers.map((handler) => handler.address));
     const calls = CallStep.DISPATCHER.standing(this.frond, plugged)
       .map(({ key, at }) => ({ at, around: CallStep.DISPATCHER.middleware(this.scope, key) }));
-    const doors = DoorStep.all().flatMap((step) => step.linksOf(this.frond, this.scope, plugged, refused));
+    const doors = DoorStep.all().flatMap((step) => step.linksOf(this.frond, this.scope, plugged, findings));
     const inheritedDoors = this.parent?.doorMiddlewares ?? [];
 
     this.middlewares = [...this.parent?.middlewares ?? [], ...calls.filter((call) => !call.at).map((call) => call.around)];

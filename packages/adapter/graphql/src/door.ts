@@ -1,5 +1,5 @@
 import { statusOf } from '@fougere/http';
-import { toPublicError, type Door, BadRequestError, MethodNotAllowedError } from '@fougere/core';
+import { type Door, BadRequestError, MethodNotAllowedError } from '@fougere/core';
 import type { HttpCarrier, ResponseResult } from '@fougere/http';
 import { getOperationAST, graphql, parse, type ExecutionResult, type GraphQLSchema } from 'graphql';
 import { publicResult } from './publicResult.js';
@@ -53,7 +53,7 @@ export function graphqlDoor(schema: GraphQLSchema): Door<GraphQLReceived, GraphQ
         };
       }
       const status = statusOf(outcome.refused);
-      const body = toPublicError(outcome.refused);
+      const body = outcome.refused.toJSON();
 
       const refused: ResponseResult = { status, data: { errors: [{ message: body.message, extensions: { code: body.code } }] } };
 

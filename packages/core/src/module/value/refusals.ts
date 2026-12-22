@@ -1,3 +1,4 @@
+import type { Findings } from '../../Findings.js';
 import { Key } from '../../wire/Key.js';
 import { lowerFirst, upperFirst } from '@fougere/schema';
 import type { Frond } from '../../descriptor/Frond.js';
@@ -14,21 +15,21 @@ export function refuseValuesAsRows(
   frond: Frond,
   valued: (entity: string) => boolean,
   entities: ReadonlySet<string>,
-  refused: Diagnostic[],
+  findings: Findings,
 ): void {
   const provided = new Set(frond.providers.map((provider) => provider.ctor.name));
 
-  for (const presenter of frond.presenters) if (valued(presenter.entityName)) refused.push(asRows(frond, presenter, presenter.entityName, presenter.ctor.name));
-  for (const collector of frond.collectors) if (valued(collector.typeName)) refused.push(asRows(frond, collector, collector.typeName, collector.ctor.name));
+  for (const presenter of frond.presenters) if (valued(presenter.entityName)) findings.push(asRows(frond, presenter, presenter.entityName, presenter.ctor.name));
+  for (const collector of frond.collectors) if (valued(collector.typeName)) findings.push(asRows(frond, collector, collector.typeName, collector.ctor.name));
 
   for (const decl of frond.classes) {
     for (const dep of decl.deps) {
       const entity = [...entities].find((name) => dep === Key.repository(name) || dep === Key.storage(name));
-      if (entity && valued(entity)) refused.push(asRows(frond, decl, entity, dep));
+      if (entity && valued(entity)) findings.push(asRows(frond, decl, entity, dep));
 
       const asked = lowerFirst(dep);
       if (dep === upperFirst(asked) && entities.has(asked) && !valued(asked) && !provided.has(dep)) {
-        refused.push({
+        findings.push({
           severity: 'blocking',
           code: 'rows-as-value',
           filePath: decl.filePath,

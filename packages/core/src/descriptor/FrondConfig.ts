@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { getModuleLoader } from '../loader.js';
+import { ProjectFile } from '../ProjectFile.js';
 import type { NameOf } from '../NameOf.js';
 import { existsSync } from 'node:fs';
 import type { OperationOverride } from './OperationOverride.js';
@@ -38,7 +38,7 @@ const FROND_CONFIG_FILES = ['frond.config.ts', 'frond.config.js', 'frond.config.
 export async function loadFrondConfig(frondPath: string): Promise<FrondConfig | undefined> {
   const path = frondConfigFileIn(frondPath);
   if (!path) return undefined;
-  const mod = await getModuleLoader()(path);
+  const mod = await new ProjectFile(path).load();
 
   return (mod.default ?? mod) as FrondConfig;
 }

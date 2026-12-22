@@ -1,9 +1,9 @@
+import type { Findings } from '../Findings.js';
 import { Key } from '../wire/Key.js';
 import { lowerFirst, upperFirst } from '@fougere/schema';
 import type { Frond } from '../descriptor/Frond.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { Subject } from '../descriptor/Subject.js';
-import type { Diagnostic } from '../diagnostic.js';
 import { entitiesKeptBy } from '../prefab/Repository.js';
 
 type Declared = Pick<Subject, 'ctor' | 'deps' | 'filePath' | 'extends'>;
@@ -12,7 +12,7 @@ type Declared = Pick<Subject, 'ctor' | 'deps' | 'filePath' | 'extends'>;
 export class AggregateOwners {
   private readonly byEntity = new Map<string, string>();
 
-  constructor(private readonly frond: Pick<Frond, 'name' | 'providers' | 'classes'>, private readonly refused: Diagnostic[]) {
+  constructor(private readonly frond: Pick<Frond, 'name' | 'providers' | 'classes'>, private readonly findings: Findings) {
     const contested = new Set<string>();
     for (const { provider, entity } of this.ownedByAggregates()) {
       const first = this.byEntity.get(entity);
@@ -88,6 +88,6 @@ export class AggregateOwners {
   }
 
   private refuse(code: string, filePath: string, subject: string, message: string): void {
-    this.refused.push({ severity: 'blocking', code, filePath, frond: this.frond.name, subject, message });
+    this.findings.push({ severity: 'blocking', code, filePath, frond: this.frond.name, subject, message });
   }
 }

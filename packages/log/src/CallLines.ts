@@ -1,4 +1,4 @@
-import { CARRIES_LINE, type AppMiddleware, type Logger } from '@fougere/core';
+import { CARRIES_LINE, outcomeOf, type AppMiddleware, type Logger } from '@fougere/core';
 
 /** Two lines a call, that it began and what it cost, under the frond that answers. */
 export function callLines(logger: Logger): AppMiddleware {
@@ -18,7 +18,9 @@ export function callLines(logger: Logger): AppMiddleware {
 
       return result;
     } catch (error) {
-      log.error(`${call} ${cost()}${from}`, error);
+      const ended = outcomeOf(error);
+      if (ended.outcome === 'refused') log.info(`${call} refused ${ended.error}: ${(error as Error).message} ${cost()}${from}`);
+      else log.error(`${call} ${cost()}${from}`, error);
       throw error;
     }
   };

@@ -69,8 +69,8 @@ describe('a boot that ignores the clause', () => {
     await expect(createApp({ fronds: root, createContainer })).rejects.toThrow(/Report asks for Reads/);
 
     const said = warn.mock.calls.map((c) => c.join(' ')).join('\n');
-    expect(said).toMatch(/\[reads\] Order, Line/);
-    expect(said).toMatch(/nothing here can read across sources/);
+    expect(said).toMatch(/\[reads-without-reader\] reads: Order, Line/);
+    expect(said).toMatch(/Nothing here can read across sources/);
     warn.mockRestore();
   });
 });

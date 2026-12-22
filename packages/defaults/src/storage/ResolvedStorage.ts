@@ -1,4 +1,4 @@
-import { type App, ConfigEntry, FougereValue, FOUGERE_VALUE, Logger, Sources, sourceViewOf, type Source, type SourceConfig, type SourceRouting, type SourceView, type ValueSources } from '@fougere/core';
+import { type App, ConfigEntry, Findings, FougereValue, FOUGERE_VALUE, Logger, Sources, sourceViewOf, type Source, type SourceConfig, type SourceRouting, type SourceView, type ValueSources } from '@fougere/core';
 import { lowerFirst } from '@fougere/core/contract';
 import { existsSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
@@ -68,11 +68,15 @@ function defaultOf(sources: Record<string, SourceEntities>): [string, Source] | 
   if (unlisted.length === 1) return [unlisted[0]![0], unlisted[0]![1].source];
   if (Object.values(sources).some((placement) => placement.rows !== undefined)) return undefined;
 
-  new Logger('storage').warn(
-    Object.keys(sources).length === 0
+  const findings = new Findings(new Logger('storage'));
+  findings.push({
+    severity: 'warning',
+    code: 'rows-in-memory',
+    message: Object.keys(sources).length === 0
       ? 'No sources: rows are kept in memory and lost on exit.'
       : 'No source holds rows: they are kept in memory and lost on exit.',
-  );
+  });
+  findings.settle();
 
   return ['memory', createMemorySource()];
 }

@@ -1,3 +1,4 @@
+import { Findings } from '../Findings.js';
 import { Key } from '../wire/Key.js';
 import { createContainer, type Container } from '@fougere/container';
 import { Registry } from '@fougere/registry';
@@ -54,7 +55,7 @@ export class AppBoot {
 
   private readonly log: Logger;
 
-  private readonly refused: Diagnostic[] = [];
+  private readonly findings: Findings;
 
   /** Set once the app exists: before that, no extension rose and none has to come down. */
   private app: App | undefined;
@@ -66,6 +67,7 @@ export class AppBoot {
     this.container = (options.createContainer ?? createContainer)();
     this.lifecycle = new AppLifecycle().add(checking(options.pending), valuing(options.values), seeding(), ...(options.extensions ?? []));
     this.log = new Logger('boot:app', { lineBuffer: this.lineBuffer });
+    this.findings = new Findings(this.log);
   }
 
   async run(): Promise<App> {
@@ -83,7 +85,7 @@ export class AppBoot {
 
   /** Everything the fronds are installed into. */
   private async assemble(): Promise<Assembly> {
-    const { options, container, log, refused } = this;
+    const { options, container, log, findings } = this;
     container.registerValue('Logger', new Logger('app', { lineBuffer: this.lineBuffer, during: operation.current }));
     log.debug('builtins registered (Logger)');
 
@@ -91,8 +93,8 @@ export class AppBoot {
     const { fronds, operationModel } = new FrondReader(options, log, States.frondsOf(state)).read();
     this.lifecycle.add(...fronds.flatMap((frond) => (frond.extensions ?? []).map(({ name, extension }) => ({ name, ...extension }))));
     const remotes = await Remotes.open(fronds, options);
-    refused.push(...new KeyOwners(fronds).refusals());
-    this.refuseWhatDoesNotHold();
+    findings.push(...new KeyOwners(fronds).refusals());
+    this.findings.settle();
 
     const entityByName = this.tables(fronds);
     const frondOf = new Map(fronds.flatMap((frond) => frond.entities.map((entity) => [entity.name, frond.name] as const)));
@@ -104,15 +106,15 @@ export class AppBoot {
       fronds, container, options, remotes, entityByName, frondOf, storageOf, lockIn: (source) => marks.in(source),
     });
     const emissions = new Emissions({
-      fronds, container, shapes: entityByName, log: new Logger('boot:app'), refused, carrier: options.onEmit, remote: remotes?.router,
+      fronds, container, shapes: entityByName, log: new Logger('boot:app'), findings, carrier: options.onEmit, remote: remotes?.router,
     });
 
     return {
-      container, options, log, refused, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch, emissions, rowHosts,
+      container, options, log, findings, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch, emissions, rowHosts,
       hiding: this.hidingEntity(entityByName),
       relations: new Relations(rowHosts),
       relationChecks: [],
-      keeping: await StateKeeping.open(state, storageOf, log),
+      keeping: await StateKeeping.open(state, storageOf, findings),
       state: this.lifecycle.state(),
       installed: new Map(),
       plugged: [],
@@ -127,13 +129,12 @@ export class AppBoot {
     remotes?.serve(container, dispatch, state);
     for (const frond of fronds) await this.installFrond(frond, assembly);
 
-    relations.warn(relationChecks, this.log);
-    this.refused.push(...relations.unpaired(fronds.flatMap((frond) => frond.entities)));
-    this.refuseWhatDoesNotHold();
-    this.warnUnboundPorts(assembly);
+    this.findings.push(...relations.unguarded(relationChecks), ...relations.unpaired(fronds.flatMap((frond) => frond.entities)));
+    this.findings.settle();
+    this.findings.push(...this.unboundPorts(assembly));
 
     emissions.register((facade) => membership.facadeFor(addressOf(facade)));
-    this.refuseWhatDoesNotHold();
+    this.findings.settle();
     this.markLineCarriers(emissions);
   }
 
@@ -142,7 +143,7 @@ export class AppBoot {
     try {
       await (frond.isRemote() ? new RemoteFrond(frond, assembly) : new InstalledFrond(frond, assembly)).install();
     } catch (failure) {
-      if (!this.refused.some((one) => one.severity === 'blocking')) throw failure;
+      if (!this.findings.isBlocking()) throw failure;
     }
   }
 
@@ -249,7 +250,7 @@ export class AppBoot {
   /** Each entity's table, every view of it together. */
   private tables(fronds: Fronds): Map<string, SchemaView> {
     const { tables, contradictions } = tablesOf(fronds);
-    this.refused.push(...contradictions.map((contradiction) => this.contradicted(contradiction)));
+    this.findings.push(...contradictions.map((contradiction) => this.contradicted(contradiction)));
     if (!tables.has(LOG_LINE)) tables.set(LOG_LINE, LogLine);
 
     return tables;
@@ -272,14 +273,14 @@ export class AppBoot {
     };
   }
 
-  private warnUnboundPorts({ boundPorts }: Assembly): void {
-    const unbound = Object.keys(this.options.ports ?? {}).filter((port) => !boundPorts.has(port));
-    if (unbound.length === 0) return;
-
-    this.log.warn(
-      `[ports] ${unbound.join(', ')}: in fougere.config.ts, but no class extends ${unbound.length === 1 ? 'it' : 'them'}. `
-      + 'Check the spelling, or remove the entry.',
-    );
+  private unboundPorts({ boundPorts }: Assembly): Diagnostic[] {
+    return Object.keys(this.options.ports ?? {}).filter((port) => !boundPorts.has(port)).map((port) => ({
+      severity: 'warning',
+      code: 'port-unbound',
+      subject: `ports.${port}`,
+      filePath: 'fougere.config.ts',
+      message: `It is in fougere.config.ts, but no class extends ${port}. Check the spelling, or remove the entry.`,
+    }));
   }
 
   /** What carries a log line writes none, or carrying one would announce the next. */
@@ -301,10 +302,6 @@ export class AppBoot {
     const emit = this.container.resolve<Emit<LogLine>>(Key.emit(LogLine.name));
 
     return this.lineBuffer.to(({ at, ...line }) => void emit({ ...line, at: new Date(at) }));
-  }
-
-  private refuseWhatDoesNotHold(): void {
-    BootError.refuse(this.refused);
   }
 
   /** A frond may be called `constructor`: a table without a prototype answers for its own names alone. */

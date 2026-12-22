@@ -155,6 +155,7 @@ export type { ScanResult } from './scan.js';
 export type { Diagnostic } from './diagnostic.js';
 export type { Reason } from './Reason.js';
 export { BootError } from './BootError.js';
+export { Findings } from './Findings.js';
 export { ConfigEntry } from './ConfigEntry.js';
 export { default as FougereValue, FOUGERE_VALUE } from './module/value/FougereValue.js';
 export type { ValueSources } from './module/value/ValueSources.js';

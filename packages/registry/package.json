@@ -1,7 +1,7 @@
 {
   "name": "@fougere/registry",
   "version": "0.32.1",
-  "description": "Fougere's registry: one answer per name, refused when a second one arrives, and a reload that says it replaces. Zero dependencies.",
+  "description": "Fougere's registry: one answer per name, refused when a second one arrives, and a reload that says it replaces. No dependency outside Fougere.",
   "keywords": [
     "fougere",
     "typescript",
@@ -34,6 +34,9 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "@fougere/error": "workspace:*"
   },
   "devDependencies": {
     "vitest": "^4.1.0"

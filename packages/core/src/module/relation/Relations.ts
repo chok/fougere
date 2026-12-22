@@ -1,5 +1,4 @@
 import { lowerFirst, Role, Shapes, type SchemaView } from '@fougere/schema';
-import type { Logger } from '../../builtin/Logger.js';
 import type { EntityEntry } from '../../descriptor/EntityEntry.js';
 import type { Diagnostic } from '../../diagnostic.js';
 import type { TargetLock } from '../../extension/TargetLock.js';
@@ -114,23 +113,27 @@ export class Relations implements Releasing {
       })));
   }
 
-  /** What no single frond can see about a `ref()`, so it is said once every frond is installed. */
-  warn(checks: readonly RelationCheck[], log: Logger): void {
+  /** What no single frond can see about a `ref()`, so it is asked once every frond is installed. */
+  unguarded(checks: readonly RelationCheck[]): Diagnostic[] {
     const unfinishable = this.unfinishable();
-    if (unfinishable.length > 0) {
-      log.warn(
-        `[relations] ${unfinishable.join(', ')}: a delete interrupted by a restart will not be finished. `
-        + 'Install @fougere/workflow to resume it.',
-      );
-    }
+    const unarbitrated = checks.filter((check) => check.inAnotherSource && !check.isLocked)
+      .map(({ field, target }) => `${field} → ${target}`);
 
-    const unarbitrated = checks.filter((check) => check.inAnotherSource && !check.isLocked);
-    if (unarbitrated.length > 0) {
-      log.warn(
-        `[relations] ${unarbitrated.map(({ field, target }) => `${field} → ${target}`).join(', ')}: the target's rows are in another source, and nothing there `
-        + 'makes a write and a delete wait for each other, so a row may point to one that was deleted.',
-      );
-    }
+    return [
+      ...(unfinishable.length === 0 ? [] : [{
+        severity: 'warning' as const,
+        code: 'delete-not-resumed',
+        subject: unfinishable.join(', '),
+        message: 'A delete interrupted by a restart will not be finished. Install @fougere/workflow to resume it.',
+      }]),
+      ...(unarbitrated.length === 0 ? [] : [{
+        severity: 'warning' as const,
+        code: 'reference-not-locked',
+        subject: unarbitrated.join(', '),
+        message: "The target's rows are in another source, and nothing there makes a write and a delete wait for each other, "
+          + 'so a row may point to one that was deleted.',
+      }]),
+    ];
   }
 
   private checkOf(name: string, field: string, target: string): RelationCheck {

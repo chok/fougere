@@ -1,4 +1,4 @@
-import { BootError, Logger, WITHOUT_GLOBAL_INSTALL, applyConfig, createApp, loadedFronds, Topology, type App, type CreateAppOptions, type Extension, type FougereConfig, type Transport } from '@fougere/core';
+import { BootError, Findings, Logger, WITHOUT_GLOBAL_INSTALL, applyConfig, createApp, loadedFronds, Topology, type App, type CreateAppOptions, type Extension, type FougereConfig, type Transport } from '@fougere/core';
 import { layerOf, type ResolvedStorage } from './storage/ResolvedStorage.js';
 import { getModuleLoader, loadConfig, MODULES, configModules, refuseUnknownApps, appOptionsFileIn, appOptionsIn, type ModuleLoader } from '@fougere/core/node';
 import { join, resolve, sep } from 'node:path';
@@ -133,8 +133,9 @@ async function written(root: string, conventions: FougereConfig['conventions']):
     });
   }
   const { file, diagnostics } = await compiler.writeAppOptions(root, conventions);
-  for (const d of diagnostics.filter((one) => one.severity === 'blocking')) log.error(`[${d.code}] ${d.message}`, d.cause);
-  for (const d of diagnostics) if (d.severity === 'warning') log.warn(`[${d.code}] ${d.message}`);
+  const findings = new Findings(log);
+  findings.push(...diagnostics);
+  findings.settle();
 
   return file;
 }

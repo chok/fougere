@@ -1,4 +1,5 @@
-import { FougereError, OutageError, PublicError } from '@fougere/core';
+import { FougereError } from './FougereError.js';
+import { OutageError, PublicError } from './PublicError.js';
 
 /** How a step ended: a refusal its caller may read is an answer, and only an `error` is worth waking somebody for. */
 export type Outcome = 'ok' | 'refused' | 'error';

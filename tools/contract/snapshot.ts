@@ -76,7 +76,7 @@ function surfacesOf(app: Loose): (string | undefined)[] {
 function refusalOf(error: unknown): unknown {
   if (error instanceof AggregateError) return error.errors.map(refusalOf);
   const { code, message, reasons } = error as { code?: string; message?: string; reasons?: unknown };
-  if (reasons) return reasons;
+  if (Array.isArray(reasons)) return reasons.map((reason) => ({ ...reason, cause: undefined }));
 
   return { code, message: message ?? String(error) };
 }

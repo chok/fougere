@@ -32,7 +32,7 @@ const stating = (tenancy: unknown) => () => new Field({ shape, tenancy } as neve
 describe('an axis registered from outside', () => {
   it('has no legal key until it registers, and the refusal names the ones that are', () => {
     expect(stating({ scope: 'tenant' })).toThrow(
-      'tenancy: Instance does not match any of ["shape","role","lifecycle","boundary"].',
+      'tenancy: Unknown key. It takes "shape", "role", "lifecycle", "boundary".',
     );
 
     Axes.register('tenancy', Tenancy);
@@ -42,10 +42,10 @@ describe('an axis registered from outside', () => {
 
   it('is judged by the format it brought', () => {
     expect(stating({ scope: 'both' })).toThrow(
-      `Field 'owner': tenancy.scope: Instance does not match any of ["tenant","global"].`,
+      `Field 'owner': tenancy.scope: Unknown value. It takes "tenant", "global".`,
     );
     expect(stating({ scope: 'tenant', nawak: 1 })).toThrow(
-      `Field 'owner': tenancy.nawak: Instance does not match any of ["scope"].`,
+      `Field 'owner': tenancy.nawak: Unknown key. It takes "scope".`,
     );
   });
 

@@ -1,0 +1,31 @@
+import { BootError } from './BootError.js';
+import type { Logger } from './builtin/Logger.js';
+import type { Diagnostic } from './diagnostic.js';
+
+/** What a boot has found so far: its warnings are said once, and it stops on the rest, all at once. */
+export class Findings {
+  private readonly found: Diagnostic[] = [];
+
+  private readonly said = new Set<Diagnostic>();
+
+  constructor(private readonly log: Logger) {}
+
+  push(...diagnostics: readonly Diagnostic[]): void {
+    this.found.push(...diagnostics);
+  }
+
+  isBlocking(): boolean {
+    return this.found.some((one) => one.severity === 'blocking');
+  }
+
+  /** To call where what follows needs everything so far to hold. */
+  settle(): void {
+    for (const one of this.found) if (one.severity === 'warning' && !this.said.has(one)) this.warn(one);
+    BootError.refuse(this.found);
+  }
+
+  private warn(one: Diagnostic): void {
+    this.said.add(one);
+    this.log.warn(`[${one.code}] ${one.subject ? `${one.subject}: ` : ''}${one.message}`, ...(one.cause === undefined ? [] : [one.cause]));
+  }
+}

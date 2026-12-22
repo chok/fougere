@@ -39,14 +39,18 @@ export class FrondStorages {
 
   /** The reader across sources, for a frond that lists `reads:`. */
   async registerReads(): Promise<void> {
-    const { frond, scope, log, assembly: { entityByName, options: { sourcesFactory } } } = this.installed;
+    const { frond, scope, log, assembly: { entityByName, findings, options: { sourcesFactory } } } = this.installed;
     if (!frond.reads?.length) return;
 
     if (!sourcesFactory) {
-      log.warn(
-        `[reads] ${frond.reads.join(', ')}: in frond.config.ts, but nothing here can read across sources, `
-        + 'so a handler asking for Reads fails at its first call. Install @fougere/adapter-duckdb, or remove reads:.',
-      );
+      findings.push({
+        severity: 'warning',
+        code: 'reads-without-reader',
+        frond: frond.name,
+        subject: `reads: ${frond.reads.join(', ')}`,
+        message: 'Nothing here can read across sources, so a handler asking for Reads fails at its first call. '
+          + 'Install @fougere/adapter-duckdb, or remove reads: from frond.config.ts.',
+      });
 
       return;
     }
@@ -54,7 +58,13 @@ export class FrondStorages {
     const named = frond.reads.map((name) => entityByName.get(lowerFirst(name))).filter((entity) => entity !== undefined);
     const missing = frond.reads.filter((name) => !entityByName.has(lowerFirst(name)));
     if (missing.length > 0) {
-      log.warn(`[reads] ${missing.join(', ')}: in frond.config.ts, but no such entity exists in this app. Check the spelling.`);
+      findings.push({
+        severity: 'warning',
+        code: 'reads-unknown',
+        frond: frond.name,
+        subject: `reads: ${missing.join(', ')}`,
+        message: 'It is in frond.config.ts, but no such entity exists in this app. Check the spelling.',
+      });
     }
 
     scope.registerValue('Reads', await sourcesFactory(named, frond.name));
@@ -112,7 +122,7 @@ export class FrondStorages {
   /** One frame per `Transaction<[…]>` a class of the frond asks for. */
   registerFrames(): void {
     const { frond, scope, log, assembly } = this.installed;
-    const { fronds, entityByName, frondOf, installed, options, refused } = assembly;
+    const { fronds, entityByName, frondOf, installed, options, findings } = assembly;
     const asked = frond.classes.flatMap(({ deps, filePath }) => deps.map((key) => ({ key, filePath })));
 
     const world: FrameWorld = {
@@ -126,7 +136,7 @@ export class FrondStorages {
       log,
     };
 
-    new Frames(world, scope, refused).register(asked);
+    new Frames(world, scope, findings).register(asked);
   }
 
   /** What an engine hands out, behind the frond's links and the guards every write goes through. */
@@ -141,12 +151,12 @@ export class FrondStorages {
   }
 
   private registerEntity(entity: EntityEntry): void {
-    const { frond, scope, log, assembly: { refused, relationChecks, relations } } = this.installed;
+    const { frond, scope, log, assembly: { findings, relationChecks, relations } } = this.installed;
     const { name, entityClass } = entity;
     const handler = frond.handlers.find((one) => one.address === name && !one.surface);
     const realization = this.realizationOf(entity, handler && this.viewOf(entity, handler));
 
-    refused.push(...Relations.unwritableNulls(entity));
+    findings.push(...Relations.unwritableNulls(entity));
     relationChecks.push(...relations.checksOf(name, entityClass));
 
     const rows = this.rowsOf(this.rowsIn(entity), realization);
@@ -206,10 +216,10 @@ export class FrondStorages {
 
   /** Whether a source holds the entity; refused when `sources:` leaves it out of every list. */
   private isPlaced(entity: EntityEntry): boolean {
-    const { frond, assembly: { options, refused } } = this.installed;
+    const { frond, assembly: { options, findings } } = this.installed;
     if (!options.sourceOf || options.sourceOf(entity.name) !== undefined) return true;
 
-    refused.push({
+    findings.push({
       severity: 'blocking',
       code: 'source-missing',
       frond: frond.name,
@@ -223,18 +233,24 @@ export class FrondStorages {
   }
 
   private warnUnenforced(entities: readonly EntityEntry[]): void {
-    const { log, assembly: { options } } = this.installed;
+    const { frond, assembly: { findings, options } } = this.installed;
     const unenforced = entities
       .map(({ name, entityClass }) => ({ name, entityClass, source: options.sourceOf?.(name) ?? 'default' }))
       .filter(({ entityClass, source }) => declares(entityClass, 'unique') && options.enforces?.(source, 'unique') === false)
       .map(({ name, source }) => `${name} in '${source}'`);
     if (unenforced.length === 0) return;
 
-    log.warn(`${unenforced.join(', ')}: unique, but this source does not enforce it, so two writes at the same moment can both pass.`);
+    findings.push({
+      severity: 'warning',
+      code: 'unique-not-enforced',
+      frond: frond.name,
+      subject: unenforced.join(', '),
+      message: 'It is unique, but this source does not enforce it, so two writes at the same moment can both pass.',
+    });
   }
 
   private refuseSecondRepository(key: string, repositories: readonly ProviderEntry[]): void {
-    this.installed.assembly.refused.push({
+    this.installed.assembly.findings.push({
       severity: 'blocking',
       code: 'repository-twice',
       frond: this.installed.frond.name,

@@ -19,7 +19,7 @@ import holder from './fixtures-holder/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
 import { entity, primary } from '@fougere/schema';
 import { createContainer, type Container } from '@fougere/container';
-import { createApp, createLocalRunner, frond, Repository, type FrondDescriptor } from '../src/index.js';
+import { createApp, createLocalRunner, Findings, frond, Logger, Repository, type FrondDescriptor } from '../src/index.js';
 import { op } from './contract.js';
 import Account from './fixtures-aggregate-trap/fronds/bank/entities/Account.js';
 import Ledger from './fixtures-aggregate-trap/fronds/bank/entities/Ledger.js';
@@ -73,7 +73,7 @@ describe('the arity is the declaration', () => {
     class One extends Repository<Account> {}
     class Two extends Repository<Account, Ledger> {}
     const owners = (ctor: typeof One | typeof Two, deps: string[]) => {
-      const aggregates = new AggregateOwners({ name: 'bank', providers: [{ ctor, deps, filePath: 'Bank.ts' }], classes: [] } as never, []);
+      const aggregates = new AggregateOwners({ name: 'bank', providers: [{ ctor, deps, filePath: 'Bank.ts' }], classes: [] } as never, new Findings(new Logger('test')));
 
       return [aggregates.of('account'), aggregates.of('ledger')];
     };

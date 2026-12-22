@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createContainer } from '@fougere/container';
-import { createApp, createLocalRunner, frond, Invocation } from '@fougere/core';
+import { ConflictError, createApp, createLocalRunner, frond, Invocation } from '@fougere/core';
 import { file, log } from '../src/index.js';
 
 const here = import.meta.dirname;
@@ -75,6 +75,26 @@ describe('a call writes two lines', () => {
     await expect(createLocalRunner(app)({ address: 'refusing', op: 'run' }, Invocation.empty)).rejects.toThrow();
 
     expect(errors.some((line) => line.includes('[app:ops]') && line.includes('RefusingHandler.run'))).toBe(true);
+  });
+
+  it('says a refusal in one line, at the level of an answer', async () => {
+    class SeatHandler {
+      async book(): Promise<string> {
+        throw new ConflictError('No seat left.');
+      }
+    }
+    const lines = printed();
+    const errors = printed('error');
+    await using app = await createApp({
+      fronds: [frond('hall', { handlers: [{ ctor: SeatHandler, operations: { book: { params: {}, output: 'string' } } }] } as never)],
+      createContainer,
+      extensions: [log()],
+    });
+
+    await expect(createLocalRunner(app)({ address: 'seat', op: 'book' }, Invocation.empty)).rejects.toThrow();
+
+    expect(errors).toEqual([]);
+    expect(lines.some((line) => /SeatHandler\.book refused CONFLICT: No seat left\. \(\d+\.\dms\)/.test(line))).toBe(true);
   });
 
   it('writes no call line when only the file is carried', async () => {

@@ -1,4 +1,5 @@
 /** What Fougere does with a filesystem, minus the scan — that is `@fougere/compiler`. */
+export { ProjectFile } from './ProjectFile.js';
 export { setModuleLoader, getModuleLoader, type ModuleLoader } from './loader.js';
 export { BUILD_DIRECTORY, configFileIn, appOptionsFileIn, loadConfig, loadNearestConfig, configFileNear, projectRootOf } from './config/FougereConfig.js';
 export { configModules } from './project/ConfigModules.js';

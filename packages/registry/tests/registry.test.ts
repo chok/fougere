@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cpSync, mkdtempSync } from 'node:fs';
+import { cpSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Registry, RegistryError } from '../src/index.js';
@@ -79,6 +79,8 @@ describe('two installed copies', () => {
   it('says a name is registered in the other copy, and where each is installed', async () => {
     const elsewhere = join(mkdtempSync(join(tmpdir(), 'app-')), 'node_modules', '@fougere', 'registry');
     cpSync(join(import.meta.dirname, '..', 'src'), join(elsewhere, 'src'), { recursive: true });
+    cpSync(join(import.meta.dirname, '..', '..', 'error', 'src'), join(elsewhere, '..', 'error'), { recursive: true });
+    writeFileSync(join(elsewhere, '..', 'error', 'package.json'), JSON.stringify({ name: '@fougere/error', type: 'module', exports: './index.ts' }));
     const copy = await import(join(elsewhere, 'src', 'index.ts')) as typeof import('../src/index.js');
     new copy.Registry<string>('protocol').register('rest', 'rest');
     const point = new Registry<string>('protocol', 'import the adapter that provides it');

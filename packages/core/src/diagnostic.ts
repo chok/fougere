@@ -4,5 +4,4 @@ import type { Reason } from './Reason.js';
 export interface Diagnostic extends Reason {
   /** `blocking` means the app serves less than its source declares. */
   severity: 'blocking' | 'warning';
-  filePath: string;
 }

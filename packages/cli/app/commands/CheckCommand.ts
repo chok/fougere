@@ -41,10 +41,10 @@ export default class CheckCommand {
 
 function render(f: Diagnostic): string {
   const mark = f.severity === 'blocking' ? pc.red('✗') : pc.yellow('⚠');
-  const where = relative(process.cwd(), f.filePath) || f.filePath;
+  const where = f.filePath && (relative(process.cwd(), f.filePath) || f.filePath);
   const what = f.subject ? ` ${f.subject}` : '';
 
-  return `  ${mark} ${pc.bold(`[${f.code}]`)}${what}\n${wrap(f.message, 76, '    ')}\n    ${pc.dim(where)}`;
+  return `  ${mark} ${pc.bold(`[${f.code}]`)}${what}\n${wrap(f.message, 76, '    ')}${where ? `\n    ${pc.dim(where)}` : ''}`;
 }
 
 function wrap(text: string, width: number, indent: string): string {

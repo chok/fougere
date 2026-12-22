@@ -4,7 +4,7 @@ import type { LogLevel } from '../builtin/LogLevel.js';
 import type { ConventionsInput } from './ConventionsInput.js';
 import type { SourceConfig } from '../extension/SourceConfig.js';
 import type { PortChoice } from '../extension/PortChoice.js';
-import { getModuleLoader } from '../loader.js';
+import { ProjectFile } from '../ProjectFile.js';
 import type { ProtocolConfig } from '../extension/Protocol.js';
 import type { FrondEntries } from './FrondEntries.js';
 import type { NameOf } from '../NameOf.js';
@@ -86,7 +86,7 @@ async function loadConfigFrom(dir: string, fresh?: boolean): Promise<FougereConf
   const path = configFileIn(dir);
   if (!path) return {};
 
-  const mod = await getModuleLoader()(path, fresh ? { fresh } : undefined);
+  const mod = await new ProjectFile(path).load(fresh ? { fresh } : undefined);
 
   return ((mod as { default?: FougereConfig }).default ?? mod) as FougereConfig;
 }

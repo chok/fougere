@@ -1,7 +1,8 @@
-export class RegistryError extends Error {
-  constructor(message: string) {
-    super(message);
+import { FougereError } from '@fougere/error';
 
-    this.name = 'RegistryError';
-  }
+/** A name a registry does not answer, or answers twice. */
+export class RegistryError extends FougereError {
+  static override readonly errorName: string = 'RegistryError';
+
+  override readonly code = 'registry-refused';
 }

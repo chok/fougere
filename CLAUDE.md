@@ -75,8 +75,8 @@ packages/
   schema/              @fougere/schema        entity(), field vocabulary, 4 axes, validation
   error/               @fougere/error         FougereError, PublicError, a class per family — under everything,
                                                 zero deps
-  registry/            @fougere/registry      one answer per name — under schema, zero deps
-  container/           @fougere/container     type-based DI, zero deps
+  registry/            @fougere/registry      one answer per name — under schema, on `error` alone
+  container/           @fougere/container     type-based DI, on `error` alone
   graph/               @fougere/graph         a labelled directed multigraph and its four questions —
                                                 order, cycles, components, reach. Zero deps
   compiler/            @fougere/compiler      the scan: source → descriptors. The one package that
@@ -123,7 +123,7 @@ packages/
     src/identity/        who calls: the envelope a process signs, its keys, the verified call
     src/*.ts             the four entry points, what every family reads (`Reason`, `diagnostic`, `BootError`,
                          `ConfigEntry`,
-                         `Ctor`…)
+                         `Findings`, `ProjectFile`, `Ctor`…)
   http/                @fougere/http          the words every HTTP door speaks — HttpMethod, ResponseResult,
                                                 HttpCarrier. No router: an app mounts on an engine with `answer`
   observability/       @fougere/observability optional: a span per op, the four signals, OTLP. Core holds none of it
@@ -594,18 +594,21 @@ through the checker (`errorIn`, `compiler/src/scan/refusals.ts`), so the card ca
 does not cross a process and the family does: `errorFrom` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. Every
 door asks `toPublicError` (`core/src/wire/`), and the HTTP status is `@fougere/http`'s (`statusOf`), a
 `Record<Family, number>`, so a family with no status does not compile. A trace counts a refusal as `refused` and
-an outage or an accident as `error` (`outcomeOf`, `observability/src/Outcome.ts`). Pinned by `error/tests/error.test.ts`
+an outage or an accident as `error`, and a log line follows it: a refusal is an `info` without a stack
+(`outcomeOf`, `error/src/Outcome.ts`). Pinned by `error/tests/error.test.ts`
 and `testing/tests/own-error.test.ts`.
 
 **A boot refuses with every reason it holds, and one class says them** — `BootError` (`core/src/`), whose `reasons`
 are data (`Reason`: a code, a subject, a sentence, a place), never a text to read back; a `Diagnostic` is a reason and
 its severity. A check pushes what it finds and the boot stops where what follows needs it to hold
-(`BootError.refuse`), so what is wrong further down comes at the next start. There is no subclass: nobody catches
+(`Findings.settle`), so what is wrong further down comes at the next start; its warnings are said there too, once,
+each under its code, by the one path there is. There is no subclass: nobody catches
 one refusal of a boot apart from another. What a config names or says is found and judged by its `ConfigEntry`
 (`new ConfigEntry('sources.main')`), for the registries that each did it in their own words. It extends
 `FougereError` and not `PublicError`, so a visitor reads `The app refused to start.`, and it carries no stack, since a
 reason already says where. The codes page of the site is read off the reasons and the `refuse(…)` that raise
-them (`site/apps/web/modules/reference.ts`). Pinned by `core/tests/boot-error.test.ts`.
+them (`site/apps/web/modules/reference.ts`). A file of the project is imported by `ProjectFile`, which names the line that
+failed. Pinned by `core/tests/boot-error.test.ts`, `findings.test.ts` and `compiler/tests/file-not-loaded.test.ts`.
 
 **A page IMPORTS its facade, and the module is written by the scan** — `@fronds/facade`, one
 `const` per address carrying the handler that answers there as a TYPE. Compiled, the whole of

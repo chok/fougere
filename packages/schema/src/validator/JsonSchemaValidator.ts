@@ -24,7 +24,7 @@ export class JsonSchemaValidator {
     return validator;
   }
 
-  /** `refusalOf({ update: 'maybe' }, ['lifecycle'])` → `lifecycle.update: Instance does not match any of ["now","forbidden"].` */
+  /** `refusalOf({ update: 'maybe' }, ['lifecycle'])` → `lifecycle.update: Unknown value. It takes "now", "forbidden".` */
   refusalOf(value: unknown, path: readonly string[]): ValidationError | undefined {
     this.first ??= new Validator(this.schema, '2020-12', true);
 
@@ -89,8 +89,20 @@ function byKey(units: readonly OutputUnit[]): Map<string, OutputUnit[]> {
 
 const at = (path: readonly string[], unit: OutputUnit): ValidationError => ({
   path: [...path, ...locationOf(unit.instanceLocation)],
-  message: unit.error,
+  message: saidOf(unit),
 });
+
+/** The refusal in the words of who wrote the value, for the four the engine words as a schema reads. */
+function saidOf({ keyword, keywordLocation, error }: OutputUnit): string {
+  const [, values = ''] = error.match(/(?:any of \[|Expected |property )(.*?)\]?\.$/) ?? [];
+  const listed = values.replaceAll('","', '", "');
+
+  if (keyword === 'enum') return `${keywordLocation.includes('/propertyNames') ? 'Unknown key' : 'Unknown value'}. It takes ${listed}.`;
+  if (keyword === 'type') return `Expected ${listed.replaceAll('"', '')}, got ${error.match(/type "(\w+)"/)?.[1]}.`;
+  if (keyword === 'required') return `${listed} is missing.`;
+
+  return error;
+}
 
 const under = (path: readonly string[], refusal: ValidationError): ValidationError => ({
   path: [...path, ...refusal.path],

@@ -1,12 +1,12 @@
-import type { Diagnostic } from '../diagnostic.js';
+import type { Findings } from '../Findings.js';
 import type { Frond } from '../descriptor/Frond.js';
 
 /** Refuses a constructor that takes more arguments than its `deps`. */
-export function refuseArityDrift(frond: Frond, refused: Diagnostic[]): void {
+export function refuseArityDrift(frond: Frond, findings: Findings): void {
   for (const { ctor, deps, filePath } of frond.classes) {
     if (ctor.length <= deps.length) continue;
 
-    refused.push({
+    findings.push({
       severity: 'blocking',
       code: 'constructor-arity',
       filePath,

@@ -35,17 +35,17 @@ describe('the field facade', () => {
   it('validates every axis against its own vocabulary, and names the one that failed', () => {
     const shape = { type: 'string' } as const;
     const refused: readonly (readonly [object, string])[] = [
-      [{ shape, lifecycle: 'nawak' }, 'lifecycle: Instance type "string" is invalid. Expected "object".'],
-      [{ shape, lifecycle: { create: 'nawak' } }, 'lifecycle.create: Instance does not match any of ["now","optional"].'],
-      [{ shape, lifecycle: { update: 'nawak' } }, 'lifecycle.update: Instance does not match any of ["now","forbidden"].'],
-      [{ shape, lifecycle: { create: { nawak: 1 } } }, 'lifecycle.create.nawak: Instance does not match any of ["value","generate"].'],
-      [{ shape, lifecycle: { craete: 'now' } }, 'lifecycle.craete: Instance does not match any of ["create","update"].'],
-      [{ shape, role: 'nawak' }, 'role: Instance type "string" is invalid. Expected "object".'],
-      [{ shape, role: { relation: { kind: 'nawak', to: () => ({}) } } }, 'role.relation.kind: Instance does not match any of ["one","many"].'],
-      [{ shape, role: { relation: { kind: 'one' } } }, 'role.relation: Instance does not have required property "to".'],
+      [{ shape, lifecycle: 'nawak' }, 'lifecycle: Expected object, got string.'],
+      [{ shape, lifecycle: { create: 'nawak' } }, 'lifecycle.create: Unknown value. It takes "now", "optional".'],
+      [{ shape, lifecycle: { update: 'nawak' } }, 'lifecycle.update: Unknown value. It takes "now", "forbidden".'],
+      [{ shape, lifecycle: { create: { nawak: 1 } } }, 'lifecycle.create.nawak: Unknown key. It takes "value", "generate".'],
+      [{ shape, lifecycle: { craete: 'now' } }, 'lifecycle.craete: Unknown key. It takes "create", "update".'],
+      [{ shape, role: 'nawak' }, 'role: Expected object, got string.'],
+      [{ shape, role: { relation: { kind: 'nawak', to: () => ({}) } } }, 'role.relation.kind: Unknown value. It takes "one", "many".'],
+      [{ shape, role: { relation: { kind: 'one' } } }, 'role.relation: "to" is missing'],
       [{ shape, role: { relation: { kind: 'one', to: 'Post' } } }, 'role.relation.to: Expected a function returning the target entity'],
-      [{ shape, role: { unique: 'yes' } }, 'role.unique: Instance type "string" is invalid. Expected "boolean".'],
-      [{ shape, boundary: { in: { nawak: 'x' } } }, 'boundary.in.nawak: Instance does not match any of ["decode"].'],
+      [{ shape, role: { unique: 'yes' } }, 'role.unique: Expected boolean, got string.'],
+      [{ shape, boundary: { in: { nawak: 'x' } } }, 'boundary.in.nawak: Unknown key. It takes "decode".'],
     ];
     for (const [init, message] of refused) {
       expect(() => new Field(init as never)).toThrow(message);
@@ -60,14 +60,14 @@ describe('the field facade', () => {
    */
   it('judges the shape itself, down to the shape inside one', () => {
     const refused: readonly (readonly [object, string])[] = [
-      [{ shape: 'nawak' }, 'shape: Instance type "string" is invalid. Expected "object".'],
+      [{ shape: 'nawak' }, 'shape: Expected object, got string.'],
       [{ shape: { minLength: 1 } }, 'shape: A field states the type of its shape'],
-      [{ shape: { type: 'nawak' } }, 'shape.type: Instance does not match any of ["string","number","integer","boolean","array","object"].'],
-      [{ shape: { type: 'string', minLenght: 1 } }, 'shape.minLenght: Instance does not match any of ["$anchor",'],
-      [{ shape: { type: 'string', minLength: 'trois' } }, 'shape.minLength: Instance type "string" is invalid. Expected "integer".'],
-      [{ shape: { type: 'string', description: 42 } }, 'shape.description: Instance type "number" is invalid. Expected "string".'],
-      [{ shape: { type: 'string', enum: 'draft' } }, 'shape.enum: Instance type "string" is invalid. Expected "array".'],
-      [{ shape: { type: 'array', items: { type: 'string', minLenght: 1 } } }, 'shape.items.minLenght: Instance does not match any of ["$anchor",'],
+      [{ shape: { type: 'nawak' } }, 'shape.type: Unknown value. It takes "string", "number", "integer", "boolean", "array", "object".'],
+      [{ shape: { type: 'string', minLenght: 1 } }, 'shape.minLenght: Unknown key. It takes "$anchor",'],
+      [{ shape: { type: 'string', minLength: 'trois' } }, 'shape.minLength: Expected integer, got string.'],
+      [{ shape: { type: 'string', description: 42 } }, 'shape.description: Expected string, got number.'],
+      [{ shape: { type: 'string', enum: 'draft' } }, 'shape.enum: Expected array, got string.'],
+      [{ shape: { type: 'array', items: { type: 'string', minLenght: 1 } } }, 'shape.items.minLenght: Unknown key. It takes "$anchor",'],
     ];
     for (const [init, message] of refused) {
       expect(() => new Field(init as never)).toThrow(message);
@@ -88,10 +88,10 @@ describe('the field facade', () => {
     for (const shape of admitted) expect(() => new Field({ shape } as never)).not.toThrow();
 
     const refused: readonly (readonly [object, string])[] = [
-      [{ type: 'string', $dynamicRef: '#x' }, 'shape.$dynamicRef: Instance does not match any of'],
-      [{ $schema: 'http://json-schema.org/draft-07/schema#', type: 'string' }, 'shape.$schema: Instance does not match any of ["https://json-schema.org/draft/2020-12/schema"]'],
-      [{ type: 'string', default: 'x' }, 'shape.default: Instance does not match any of'],
-      [{ type: 'string', readOnly: true }, 'shape.readOnly: Instance does not match any of'],
+      [{ type: 'string', $dynamicRef: '#x' }, 'shape.$dynamicRef: Unknown key'],
+      [{ $schema: 'http://json-schema.org/draft-07/schema#', type: 'string' }, 'shape.$schema: Unknown value. It takes "https://json-schema.org/draft/2020-12/schema"'],
+      [{ type: 'string', default: 'x' }, 'shape.default: Unknown key'],
+      [{ type: 'string', readOnly: true }, 'shape.readOnly: Unknown key'],
     ];
     for (const [shape, message] of refused) expect(() => new Field({ shape } as never)).toThrow(message);
   });
@@ -106,7 +106,7 @@ describe('the field facade', () => {
   it('refuses a generator that is not a name, and takes a name it does not answer yet', () => {
     const shape = { type: 'string' } as const;
     const refused: readonly (readonly [unknown, string])[] = [
-      [3, 'lifecycle.create.generate: Instance type "number" is invalid. Expected "string".'],
+      [3, 'lifecycle.create.generate: Expected string, got number.'],
       [undefined, 'lifecycle.create: Instance does not have at least 1 properties.'],
       [() => 'x', 'lifecycle.create.generate: Expected a JSON value — got function'],
     ];
@@ -173,7 +173,7 @@ describe('the field facade', () => {
 
   it('refuses a key no axis states, naming the ones that are legal', () => {
     expect(() => new Field({ shape: { type: 'string' }, nawak: 42 } as never)).toThrow(
-      'nawak: Instance does not match any of ["shape","role","lifecycle","boundary"].',
+      'nawak: Unknown key. It takes "shape", "role", "lifecycle", "boundary".',
     );
   });
 
@@ -182,7 +182,7 @@ describe('the field facade', () => {
     // setter: the field would lose `with` and gain whatever the sender put there.
     const hostile = JSON.parse('{"shape":{"type":"string"},"__proto__":{"polluted":true}}');
 
-    expect(() => new Field(hostile)).toThrow('__proto__: Instance does not match any of');
+    expect(() => new Field(hostile)).toThrow('__proto__: Unknown key');
     expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
   });
 

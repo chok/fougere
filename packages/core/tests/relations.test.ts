@@ -72,7 +72,7 @@ const booting = async ({ sources = {}, enforces = true, fronds = oneFrond(), rem
     app,
     posts: app.storageFor('post') as Storage,
     authors: app.storageFor('author') as Storage,
-    warned: lines.filter((line) => line.includes('[relations]')),
+    warned: lines.filter((line) => /\[(delete-not-resumed|reference-not-locked)\]/.test(line)),
     dispose: () => app.dispose(),
   };
 };

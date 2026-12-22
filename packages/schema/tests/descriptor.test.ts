@@ -348,12 +348,12 @@ group('a card is admitted before it becomes a validator', () => {
 
   it('refuses a relation whose kind is not one of the two', () => {
     const bad = { ...card(), properties: { a: { type: 'string' as const, 'x-fougere': { role: { relation: { to: 'post', kind: 'plusieurs' } } } } } };
-    expect(() => Card.fromDescriptor(bad as never).toSchema()).toThrow(`Field 'a': role.relation.kind: Instance does not match any of ["one","many"].`);
+    expect(() => Card.fromDescriptor(bad as never).toSchema()).toThrow(`Field 'a': role.relation.kind: Unknown value. It takes "one", "many".`);
   });
 
   it('refuses an onDelete outside the closed list', () => {
     const bad = { ...card(), properties: { a: { type: 'string' as const, 'x-fougere': { role: { relation: { to: 'post', kind: 'one', onDelete: 'boom' } } } } } };
-    expect(() => Card.fromDescriptor(bad as never).toSchema()).toThrow(`Field 'a': role.relation.onDelete: Instance does not match any of ["cascade","restrict","set null"].`);
+    expect(() => Card.fromDescriptor(bad as never).toSchema()).toThrow(`Field 'a': role.relation.onDelete: Unknown value. It takes "cascade", "restrict", "set null".`);
   });
 
   it.each([

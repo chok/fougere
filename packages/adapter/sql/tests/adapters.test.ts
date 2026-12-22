@@ -44,25 +44,25 @@ describe('what the format refuses', () => {
 
   it('a key this adapter does not read', () => {
     expect(stating({ sql: { body: { columnTpye: { pg: 'tsvector' } } } })).toThrow(
-      'Draft.adapters.sql.body.columnTpye\n    Instance does not match any of ["columnType"].',
+      'Draft.adapters.sql.body.columnTpye\n    Unknown key. It takes "columnType".',
     );
   });
 
   it('a columnType that is not keyed by engine', () => {
     expect(stating({ sql: { body: { columnType: 'tsvector' } } })).toThrow(
-      'Draft.adapters.sql.body.columnType\n    Instance type "string" is invalid. Expected "object".',
+      'Draft.adapters.sql.body.columnType\n    Expected object, got string.',
     );
   });
 
   it('an engine no dialect answers to', () => {
     expect(stating({ sql: { body: { columnType: { postgre: 'tsvector' } } } })).toThrow(
-      'Draft.adapters.sql.body.columnType.postgre\n    Instance does not match any of ["sqlite","pg","mysql","mssql"].',
+      'Draft.adapters.sql.body.columnType.postgre\n    Unknown key. It takes "sqlite", "pg", "mysql", "mssql".',
     );
   });
 
   it('a column type that is not a string', () => {
     expect(stating({ sql: { body: { columnType: { pg: 3 } } } })).toThrow(
-      'Draft.adapters.sql.body.columnType.pg\n    Instance type "number" is invalid. Expected "string".',
+      'Draft.adapters.sql.body.columnType.pg\n    Expected string, got number.',
     );
   });
 
