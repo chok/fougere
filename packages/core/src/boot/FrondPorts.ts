@@ -47,10 +47,18 @@ export class FrondPorts {
 
   /** The realization of a host port behind this frond's links, themselves behind its parent's. */
   inFrontOf<T extends object>(port: string, realization: T, resolve: (dependency: string) => unknown): T {
-    const links = this.hostChains.filter((chain) => chain.port === port).flatMap((chain) => chain.links);
-    const own = links.reduceRight((inner, link) => new PortLink(link, port).over(inner, resolve), realization);
+    const own = this.ownLinks(port).reduceRight((inner, link) => new PortLink(link, port).over(inner, resolve), realization);
 
     return this.parent?.inFrontOf(port, own, resolve) ?? own;
+  }
+
+  /** What stands in front of a host port here, its parent's links first. */
+  linksOf(port: string): readonly ProviderEntry[] {
+    return [...this.parent?.linksOf(port) ?? [], ...this.ownLinks(port)];
+  }
+
+  private ownLinks(port: string): readonly ProviderEntry[] {
+    return this.hostChains.filter((chain) => chain.port === port).flatMap((chain) => chain.links);
   }
 
   /** Each class under its own name; those in front of a host port are built with the realization. */

@@ -22,6 +22,8 @@ export interface Facade {
   presentation?: Presentation;
   /** The middlewares that apply to this address, read at call time and never at boot. */
   middlewares: () => AppMiddleware[];
+  /** An entity of this app that keeps a field from its callers, absent when none does. */
+  hiding?: string;
   /** What a call's `state` may hold in this process. */
   state: StateShape;
   /** Runs the handler as the operation a line written inside it names. */

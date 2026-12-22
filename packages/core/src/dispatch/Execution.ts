@@ -64,6 +64,7 @@ export class Execution {
 
   private async invoke(args: readonly unknown[]): Promise<unknown> {
     const answer = await this.operation.call(args);
+    this.operation.unstated?.judge(answer);
 
     return this.operation.contract.cardinality === 'page' && Array.isArray(answer) ? Page.of(answer) : answer;
   }

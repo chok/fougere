@@ -46,6 +46,8 @@ export interface Assembly {
   fronds: Fronds;
   entityByName: Map<string, SchemaView>;
   frondOf: Map<string, string>;
+  /** An entity that keeps a field from its callers, absent when none does. */
+  hiding: string | undefined;
   /** The fronds this process has finished installing, by name — a child reads its parent's. */
   installed: Map<string, InstalledFrond>;
   /** What stands around the requests of each address, at the door that answers for it. */

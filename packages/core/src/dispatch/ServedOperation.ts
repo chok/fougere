@@ -6,6 +6,7 @@ import type { ArgumentResolver } from './ArgumentResolver.js';
 import type { Facade } from './Facade.js';
 import { InputView } from './InputView.js';
 import { OutputView } from './OutputView.js';
+import { UnstatedAnswer } from './UnstatedAnswer.js';
 
 type Instance = Record<string, (...args: unknown[]) => unknown>;
 
@@ -14,6 +15,9 @@ export class ServedOperation {
   readonly input: InputView;
 
   readonly output: OutputView;
+
+  /** Judges what it answers when nothing states it. */
+  readonly unstated: UnstatedAnswer | undefined;
 
   private instance: Instance | undefined;
 
@@ -26,6 +30,7 @@ export class ServedOperation {
   ) {
     this.input = new InputView(contract.input);
     this.output = new OutputView(contract.output?.getFields?.() ?? {}, contract.outputClosed);
+    this.unstated = this.unstatedAnswer();
   }
 
   get address(): string {
@@ -41,6 +46,14 @@ export class ServedOperation {
     const { className, method } = this.contract.implementation;
 
     return `${this.facade.frond}:${className}.${method}`;
+  }
+
+  private unstatedAnswer(): UnstatedAnswer | undefined {
+    const { hiding } = this.facade;
+    const { signature, handler } = this.contract;
+    if (!hiding || !signature || signature.returnType) return undefined;
+
+    return new UnstatedAnswer(`${handler.className}.${this.name}`, this.output.fields, hiding);
   }
 
   contextOf(invocation: InvocationContext): OperationContext {

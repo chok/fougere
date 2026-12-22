@@ -29,18 +29,12 @@ the page of what it is about, and a missing feature is not a problem.
 - **A session row is never swept** — `@fougere/state-session` deletes a row once its names are all
   forgotten, and keeps every other one: a caller who never comes back leaves its row behind. Nothing
   expires it yet, which is why `session: {}` admits no `maxAge`. Stated 2026-10-20.
-- **An op of a `fronds.ts` written by hand that states no `output` is masked by its handler's entity at the top
-  only** — the boot has no type to read, so `{ user }` answered under no `output` lets a `writeOnly` field out.
-  The scan reads the type; by hand, state `output`. Measured 2026-12-14.
 - **GraphQL answers nothing on an app, or a surface, that serves commands alone** — the specification wants one query
   field, so every request hears `Type Query must define one or more fields.` (`schemaOf`, `adapter/graphql/src/app.ts`).
   The other way round, reads alone, is served. Stated 2026-12-15.
 - **A process listens on the port of its `url`** — `ServeCommand.portOf`. The `url` is where the others
   REACH it, which behind a proxy, in a container or through `binding://` is not where it listens; `--port`
   is the way out today. Stated 2026-11-25.
-- **`client({ … })` skips the links in front of `Storage`** — `EntityQuery` (`core/src/boot/EntityQuery.ts`)
-  asks the realization itself, so a tenant filter written as a `Storage` link does not apply to a query.
-  A `many()` field is typed as a column and has none. Stated 2026-12-07.
 - **`flushMs: 0` is the only legal form on a Worker, and nothing says so.** `Beat.every`
   (`observability/src/Beat.ts`) defaults to 1000 ms, so an app built at module scope builds
   its exporter — and its `setInterval` — there. Cloudflare REFUSES that deployment:

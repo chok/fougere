@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bool, created, entity, number, primary, ref, text } from '@fougere/schema';
 import { createContainer } from '@fougere/container';
-import { createApp, frond, migrating, Repository, type App, type FrondDescriptor, type SourceConfig } from '@fougere/core';
+import { createApp, frond, migrating, Repository, Storage, type App, type FrondDescriptor, type SourceConfig } from '@fougere/core';
 import { into } from '@fougere/adapter-sql';
 import { resolveStorage } from '../src/storage/ResolvedStorage.js';
 
@@ -148,3 +148,43 @@ export function refusedByTheCompiler(posts: PostRepository): void {
   // @ts-expect-error — PostCard has no `body`.
   void posts.output(PostCard).findById('x').then((card) => card?.body);
 }
+
+describe('a query, behind a class standing in front of `Storage`', () => {
+  class ArticleRepository extends Repository<Post> {
+    titles() { return this.client({ post: Post }).selectFrom('post').select('title').execute(); }
+  }
+  class OnlyPinned extends Storage {}
+  class Audited extends Storage {
+    static asked: string[] = [];
+    constructor(private inner: Storage) { super(inner); }
+    override client(entities?: object) {
+      Audited.asked.push(...Object.keys(entities ?? {}));
+
+      return this.inner.client(entities as never);
+    }
+  }
+  const boot = async (link: typeof OnlyPinned | typeof Audited) => {
+    const storage = resolveStorage({ main: { type: 'sqlite', path: ':memory:' } });
+
+    return createApp({
+      createContainer, storageFactory: storage.storageFactory, sourceOf: storage.sourceOf, onDispose: storage.close,
+      extensions: [migrating(storage.migrate)],
+      fronds: [frond('blog', { entities: [Post, Author], providers: [{ ctor: ArticleRepository, deps: ['Storage<Post>'] }, { ctor: link, deps: ['Storage'] }] })],
+    });
+  };
+  const articles = (app: Awaited<ReturnType<typeof boot>>) =>
+    app.resolve<{ resolve(key: string): ArticleRepository }>('frond:blog').resolve('Repository<Post>');
+
+  it('is refused, naming the class that would not see it', async () => {
+    await using app = await boot(OnlyPinned);
+
+    expect(() => articles(app).titles()).toThrow(/OnlyPinned stands in front of Storage and writes no client\(\)/);
+  });
+
+  it('goes through the class that writes `client`', async () => {
+    await using app = await boot(Audited);
+
+    expect(await articles(app).titles()).toEqual([]);
+    expect(Audited.asked).toEqual(['post']);
+  });
+});

@@ -1,18 +1,46 @@
 import type { SchemaView } from '@fougere/schema';
 import type { QueriedEntities } from '../storage/FougereClient.js';
 import type { QueriedTable } from '../storage/QueriedTable.js';
-import type { Storage } from '../storage/Storage.js';
+import { nameOf } from '../descriptor/FrondDescriptor.js';
+import { Storage } from '../storage/Storage.js';
 import type { InstalledFrond } from './InstalledFrond.js';
 
 /** The `client({ … })` of an entity's rows: the entities are found and checked here, the engine answers the query. */
 export class EntityQuery {
   constructor(private readonly installed: InstalledFrond, private readonly entity: string) {}
 
-  over(rows: Storage, realization: Storage): Storage {
-    const raw = rows.client as (() => unknown) | undefined;
-    const client = (entities?: QueriedEntities): unknown => (entities ? this.query(entities, realization) : raw?.call(rows));
+  /** What an engine hands out, its `client` checking the entities before it queries them. */
+  over(realization: Storage): Storage {
+    const client = (entities?: QueriedEntities): unknown => (entities ? this.query(entities, realization) : realization.client?.());
 
-    return Object.assign(rows, { client });
+    return Object.assign(Object.create(realization) as Storage, { client });
+  }
+
+  /** The rows as a repository holds them: a query goes through the classes in front of `Storage`, or is refused by the one it would skip. */
+  through(rows: Storage): Storage {
+    const client = (entities?: QueriedEntities): unknown => {
+      if (entities) this.refuseSkipped();
+
+      return rows.client?.(entities);
+    };
+
+    return Object.assign(Object.create(rows) as Storage, { client });
+  }
+
+  private refuseSkipped(): void {
+    const skipped = this.installed.ports.linksOf('Storage').find(({ ctor }) => !this.isAnsweringQueries(ctor));
+    if (!skipped) return;
+
+    const name = nameOf(skipped);
+    throw new Error(
+      `client({ … }): ${name} stands in front of Storage and writes no client(), so the query would skip what it does. `
+      + `Write it there: client(entities) { return this.inner.client(entities); } lets a query pass, and is where to filter it.`,
+    );
+  }
+
+  /** Whether a class writes `client` itself: the one it inherits from `Storage` only hands on. */
+  private isAnsweringQueries({ prototype }: { prototype: object }): boolean {
+    return 'client' in prototype && (prototype as Storage).client !== Storage.prototype.client;
   }
 
   private query(entities: QueriedEntities, realization: Storage): unknown {

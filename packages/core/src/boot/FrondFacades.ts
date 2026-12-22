@@ -64,6 +64,7 @@ export class FrondFacades {
       entities: (name) => frond.entity(lowerFirst(name))?.entityClass ?? assembly.entityByName.get(lowerFirst(name)),
       presentation: this.presentations.get(handler.address),
       middlewares: () => assembly.dispatch.middlewaresOf(handler.address),
+      hiding: assembly.hiding,
       state: assembly.state,
       enterOperation: (label, fn) => operation.within(label, fn),
       ownLogger,

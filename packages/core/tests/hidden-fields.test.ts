@@ -69,3 +69,60 @@ describe('a field the server fills, inside another entity', () => {
     expect(await run({ address: 'order', op: 'fix' }, Invocation.from({ params: { id } }))).toMatchObject({ line: { sku: 'a', price: '12' } });
   });
 });
+
+describe('an operation written by hand that states no output', () => {
+  class Tag extends entity({ id: primary(), label: text() }) {}
+  class LeakHandler {
+    who() { return { user: { name: 'Ada', token: 'sk-ada' } }; }
+    row() { return { name: 'Ada', token: 'sk-ada' }; }
+    many() { return [{ name: 'Ada', token: 'sk-ada' }]; }
+    count() { return 3; }
+    nothing() { return undefined; }
+  }
+  const unstated = { params: {} };
+  const ask = async (op: string, entities: (typeof User | typeof Tag)[]) => {
+    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [frond('shop', {
+      entities,
+      handlers: [{ ctor: LeakHandler, operations: { who: unstated, row: unstated, many: unstated, count: unstated, nothing: unstated } }],
+    })] });
+
+    return await createLocalRunner(app)({ address: 'leak', op }, Invocation.empty);
+  };
+
+  it.each(['who', 'row', 'many'])('is refused an object while an entity keeps a field from its callers: %s', async (op) => {
+    await expect(ask(op, [User])).rejects.toThrow(/LeakHandler\.\w+ answered an object, and states no output.*User/s);
+  });
+
+  it('answers a plain value, or nothing', async () => {
+    expect(await ask('count', [User])).toBe(3);
+    expect(await ask('nothing', [User])).toBeNull();
+  });
+
+  it('is judged by the output `frond.config.ts` states instead', async () => {
+    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [frond('shop', {
+      entities: [User],
+      handlers: [{ ctor: LeakHandler, operations: { who: unstated } }],
+      operationsOverrides: { 'leak.who': { output: entity({ user: json(User) }) } },
+    })] });
+
+    expect(await createLocalRunner(app)({ address: 'leak', op: 'who' }, Invocation.empty)).toEqual({ user: { name: 'Ada' } });
+  });
+
+  it('answers what it likes where no entity has anything to keep', async () => {
+    expect(await ask('row', [Tag])).toEqual({ name: 'Ada', token: 'sk-ada' });
+  });
+
+  it('answers the rows of its own entity, masked, and nothing beside them', async () => {
+    class UserHandler {
+      first() { return { id: '1', name: 'Ada', token: 'sk-ada' }; }
+      withFriend() { return { id: '1', name: 'Ada', friend: { name: 'Bob', token: 'sk-bob' } }; }
+    }
+    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [frond('shop', {
+      entities: [User], handlers: [{ ctor: UserHandler, operations: { first: unstated, withFriend: unstated } }],
+    })] });
+    const run = createLocalRunner(app);
+
+    expect(await run({ address: 'user', op: 'first' }, Invocation.empty)).toEqual({ id: '1', name: 'Ada' });
+    await expect(run({ address: 'user', op: 'withFriend' }, Invocation.empty)).rejects.toThrow(/UserHandler\.withFriend answered an object in `friend`/);
+  });
+});

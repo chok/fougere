@@ -66,10 +66,17 @@ export class HandlerContracts {
   private overridden(known: OperationContract | undefined, { input, output, binding, description }: OperationOverrideEntry): OperationContract {
     return {
       ...(input === undefined ? known : this.withBody(known ?? {}, input)),
-      ...(output !== undefined && { output }),
+      ...(output !== undefined && { output, ...this.answering(known, output) }),
       ...(binding !== undefined && { binding: this.mergedBinding(known?.binding, binding) }),
       ...(description !== undefined && { description }),
     };
+  }
+
+  /** A signature that says nothing of its answer says it once the config does. */
+  private answering(known: OperationContract | undefined, { name }: SchemaView): Pick<OperationContract, 'signature'> {
+    if (!known?.signature || known.signature.returnType) return {};
+
+    return { signature: { ...known.signature, returnType: { raw: name, name } } };
   }
 
   /** The body `frond.config.ts` states, given to the parameter it names — the only one nothing fills, or the one of its type. */

@@ -1,6 +1,6 @@
 import { createContainer, type Container } from '@fougere/container';
 import { Registry } from '@fougere/registry';
-import type { SchemaView } from '@fougere/schema';
+import { Boundary, type SchemaView } from '@fougere/schema';
 import { LineBuffer } from '../builtin/LineBuffer.js';
 import { Logger } from '../builtin/Logger.js';
 import LogLine, { CARRIES_LINE, LOG_LINE } from '../builtin/LogLine.js';
@@ -107,6 +107,7 @@ export class AppBoot {
 
     return {
       container, options, log, refused, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch, emissions, rowHosts,
+      hiding: this.hidingEntity(entityByName),
       relations: new Relations(rowHosts),
       relationChecks: [],
       keeping: await StateKeeping.open(state, storageOf, log),
@@ -250,6 +251,12 @@ export class AppBoot {
     if (!tables.has(LOG_LINE)) tables.set(LOG_LINE, LogLine);
 
     return tables;
+  }
+
+  private hidingEntity(schemas: ReadonlyMap<string, SchemaView>): string | undefined {
+    const isHiding = (schema: SchemaView) => Object.values(schema.getFields()).some((field) => Boundary.of(field).writeOnly());
+
+    return [...schemas.values()].find(isHiding)?.name;
   }
 
   private contradicted({ entity, field, fronds: [one, other], filePath }: Contradiction): Diagnostic {

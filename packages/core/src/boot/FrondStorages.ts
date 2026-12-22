@@ -133,12 +133,13 @@ export class FrondStorages {
 
   /** What an engine hands out, behind the frond's links and the guards every write goes through. */
   rowsOf(entity: Rows, realization: Storage, { scope = this.installed.scope, report, inUnitOfWork = false }: RowsOptions = {}): Storage {
-    const linked = this.installed.ports.inFrontOf('Storage', realization, (dependency) => scope.resolve(dependency));
+    const query = new EntityQuery(this.installed, entity.name);
+    const linked = this.installed.ports.inFrontOf('Storage', query.over(realization), (dependency) => scope.resolve(dependency));
     const related = this.relationGuardOf(entity, inUnitOfWork).guard(linked);
     const judged = new StorageGuard(entity.schema.getFields(), entity.name, report).guard(related);
     const guarded = inUnitOfWork ? judged : new FrameGuard(entity.name).guard(judged);
 
-    return new EntityQuery(this.installed, entity.name).over(guarded, realization);
+    return query.through(guarded);
   }
 
   private registerEntity(entity: EntityEntry): void {
