@@ -1,4 +1,4 @@
-import { Page } from '../wire/Page.js';
+import { SeedRows } from './SeedRows.js';
 import { Graph } from '@fougere/graph';
 import { relationGraph } from '../module/relation/relationGraph.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
@@ -47,6 +47,7 @@ export async function runSeeds(
   seeds: SeedEntry[],
   report: (message: string) => void = () => {},
 ): Promise<void> {
+  const schemas = Fronds.list(app.fronds).schemas();
   for (const seed of seeds) {
     const storage = app.storageFor(seed.entityName);
     if (!storage) {
@@ -54,26 +55,18 @@ export async function runSeeds(
       continue;
     }
 
-    const existing = Page.of(await storage.list()).items;
-    if (existing.length > 0) {
-      report(`  ${seed.entityName}: skipped (${existing.length} exist)`);
+    const rows = new SeedRows(seed.entityName, storage, schemas.get(seed.entityName));
+    const existing = await rows.existing();
+    if (existing > 0) {
+      report(`  ${seed.entityName}: skipped (${existing} exist)`);
       continue;
     }
 
     const resolve = <T>(name: string) => app.resolve<T>(name + 'Handler');
     const data = typeof seed.data === 'function' ? await (seed.data as SeedFactory)(resolve) : seed.data;
 
-    for (const item of data) {
-      try {
-        await storage.create(item);
-      } catch (cause) {
-        throw new Error(
-          `Seed '${seed.entityName}' failed on ${JSON.stringify(item)}: ${(cause as Error)?.message ?? cause}`,
-          { cause },
-        );
-      }
-    }
-    report(`  ${seed.entityName}: ${data.length} records`);
+    const planted = await rows.plant(data);
+    report(`  ${seed.entityName}: ${planted ? `${data.length} records` : 'skipped (another process planted it)'}`);
   }
 }
 

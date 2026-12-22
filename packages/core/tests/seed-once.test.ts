@@ -37,4 +37,42 @@ describe('a seed', () => {
     expect((await app.storageFor('note')!.list()).length).toBe(1);
     expect(said.join('\n')).toMatch(/note: skipped \(1 exist\)/);
   });
+
+  it.each([
+    ['ids of its own', { generate: 'uuidv7' as const }],
+    ['cuid2 ids', { generate: 'cuid2' as const }],
+  ])('is planted once by two processes that both found nothing, with %s', async (_, key) => {
+    class Leaf extends entity({ id: primary(key), title: text() }) {}
+    const rows = mapStore();
+    const seeds = [{ entityName: 'leaf', data: [{ title: 'first' }, { title: 'second' }], filePath: 'Leaf.seed.ts' }];
+    let waiting = 0;
+    let open = () => {};
+    const bothRead = new Promise<void>((resolve) => { open = resolve; });
+    /** Holds each process after its first read, so both have seen an empty table. */
+    const reading: Store = { ...rows, all: async () => {
+      const read = await rows.all();
+      if (read.length === 0 && ++waiting === 2) open();
+      if (read.length === 0) await bothRead;
+
+      return read;
+    } };
+    const boot = () => createApp({
+      fronds: [frond('notes', { entities: [Leaf] })], createContainer, storageFactory: storageOver(() => reading),
+    });
+    await using one = await boot();
+    await using other = await boot();
+
+    await Promise.all([one, other].map((app) => runSeeds(app, seeds)));
+
+    expect((await one.storageFor('leaf')!.list()).map((row) => row.title)).toEqual(['first', 'second']);
+  });
+
+  it('still refuses rows that contradict each other', async () => {
+    await using app = await createApp({
+      fronds: [frond('notes', { entities: [Note] })], createContainer, storageFactory: storageOver(() => mapStore()),
+    });
+    const seeds = [{ entityName: 'note', data: [{ id: 'a', title: 'x' }, { id: 'a', title: 'y' }], filePath: 'Note.seed.ts' }];
+
+    await expect(runSeeds(app, seeds)).rejects.toThrow(/Seed 'note' failed/);
+  });
 });

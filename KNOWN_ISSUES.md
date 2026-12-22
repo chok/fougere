@@ -23,11 +23,6 @@ the page of what it is about, and a missing feature is not a problem.
   (`observability/src/Beat.ts`) defaults to 1000 ms, so an app built at module scope builds
   its exporter — and its `setInterval` — there. Cloudflare REFUSES that deployment:
   "Disallowed operation called within global scope", error 10021, measured 2026-08-23.
-- **Replicas booting together plant the same seeds** — `runSeeds` (`core/src/boot/seed.ts`) asks
-  `list()` and inserts when it is empty, with no lock, and every process runs `seeding()` in its own
-  ascent. Measured 2026-09-17, 4 Bun replicas on one Postgres 17: 10 or 15 rows instead of 5 in 3
-  runs of 8; with `unique()` no duplicate, but a replica REFUSES its boot
-  (`Seed 'note' failed … A row with these values already exists`).
 
 ## Between processes
 
