@@ -13,6 +13,8 @@ export interface ResolvedStorage {
   factoryIn?: (source: string) => Source['storageFactory'] | undefined;
   /** The engine a source runs on. */
   dbOf?: (source: string) => unknown;
+  /** The SQL dialect that engine speaks. */
+  dialectOf?: (source: string) => string | undefined;
   /** Every source that has an engine, the default one first. */
   sources?: () => string[];
   /** Whether that source hands out a transaction — the dual of running one in it. */
@@ -196,6 +198,7 @@ export function storageFrom(sources: Record<string, SourceEntities>): ResolvedSt
     storageFactory: (entity: any, name: string) => engineFor(name).storageFactory(entity, name),
     sourceOf,
     factoryIn: (source) => engineOf(source)?.storageFactory,
+    dialectOf: (source) => (engineOf(source) as { dialect?: string } | undefined)?.dialect,
     dbOf: (source) => (engineOf(source) as { db?: unknown } | undefined)?.db,
     sources: named,
     transacts: (source) => engineOf(source)?.transacted !== undefined,

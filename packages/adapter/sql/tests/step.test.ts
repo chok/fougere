@@ -11,7 +11,7 @@ import { Kysely, SqliteDialect, sql } from 'kysely';
 import { Bundle, entity, primary, text, number, optional, type Fields, type SetDiffOptions } from '@fougere/schema';
 import { applyStep, collapseChain, planStep, stepSQL } from '../src/step/Plan.js';
 import { desiredTables } from '../src/diff/Change.js';
-import { actualState, type SchemaState } from '../src/diff/SchemaState.js';
+import { actualTypes, type ColumnTypes } from '../src/diff/ColumnTypes.js';
 import { createTableSQL } from '../src/ddl/SqlSink.js';
 import { sourceViewOf } from '@fougere/core';
 
@@ -169,7 +169,7 @@ describe('replaying a step changes nothing', () => {
 
     // Same step, second run. Idempotence by OBSERVATION: the plan reads the live columns
     // rather than a ledger of what it believes it did.
-    const again = planStep(step, tables, { actual: await actualState(db) });
+    const again = planStep(step, tables, { actual: await actualTypes(db) });
     expect(again.changes).toEqual([]);
     expect(await applyStep(again, db)).toEqual([]);
 
@@ -184,7 +184,7 @@ describe('replaying a step changes nothing', () => {
     // Rename by hand, leave the drop undone — the state a run interrupted halfway leaves.
     await sql.raw('alter table "posts" rename column "body" to "content"').execute(db);
 
-    expect(planStep(step, desiredTables(appOf(current)), { actual: await actualState(db) }).changes)
+    expect(planStep(step, desiredTables(appOf(current)), { actual: await actualTypes(db) }).changes)
       .toEqual([{ kind: 'dropColumn', table: 'posts', column: 'title' }]);
   });
 });
@@ -214,14 +214,14 @@ describe('a chain composes before it is planned', () => {
   it('proposes nothing once the database ends on that name', () => {
     const steps = collapseChain(chain(['body', 'content'], ['content', 'richText']));
     const current = { id: primary(), title: text(), richText: text() };
-    const actual: SchemaState = new Map([['posts', new Set(['id', 'title', 'rich_text'])]]);
+    const actual: ColumnTypes = new Map([['posts', new Map([['id', 'text'], ['title', 'text'], ['rich_text', 'text']])]]);
 
     expect(planStep(steps, desiredTables(appOf(current)), { actual }).changes).toEqual([]);
   });
 
   it('cancels a rename that comes back to the name it left', () => {
     const steps = collapseChain(chain(['body', 'content'], ['content', 'body']));
-    const actual: SchemaState = new Map([['posts', new Set(['id', 'title', 'body'])]]);
+    const actual: ColumnTypes = new Map([['posts', new Map([['id', 'text'], ['title', 'text'], ['body', 'text']])]]);
 
     expect(planStep(steps, desiredTables(appOf(V1)), { actual }).changes).toEqual([]);
   });

@@ -11,6 +11,13 @@ type Ui = ReturnType<typeof createUi>;
 export default class MigrateCommand {
   constructor(private app: App, private ui: Ui) {}
 
+  private static said(change: MigrationPlan['changes'][number]): string {
+    if (change.kind === 'renameColumn') return `${pc.bold(change.from)} → ${pc.bold(change.to)}`;
+    if (change.kind === 'widenColumn') return `${pc.bold(change.column)} takes any number`;
+
+    return `drop ${pc.bold(change.column)}`;
+  }
+
   async run(raw: Record<string, unknown>) {
     const result = await ask<MigrationPlan>(this.app, 'migrate', raw);
 
@@ -25,13 +32,7 @@ export default class MigrateCommand {
       return;
     }
 
-    for (const change of result.changes) {
-      this.ui.step(
-        change.kind === 'renameColumn'
-          ? `${change.table}: ${pc.bold(change.from)} → ${pc.bold(change.to)}`
-          : `${change.table}: drop ${pc.bold(change.column)}`,
-      );
-    }
+    for (const change of result.changes) this.ui.step(`${change.table}: ${MigrateCommand.said(change)}`);
     for (const line of result.added) this.ui.step(`create ${line.replace(/ — no (table|column)$/, '')}`);
     for (const warning of result.warnings) this.ui.warn(warning);
 

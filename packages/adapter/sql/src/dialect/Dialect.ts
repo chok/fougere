@@ -1,3 +1,4 @@
+import { sql, type Expression } from 'kysely';
 import type { ColumnDef } from '../table/ColumnDef.js';
 import type { DialectName } from './DialectName.js';
 
@@ -15,6 +16,12 @@ export interface Dialect {
   isUniqueViolation(error: unknown): boolean;
   /** How a transaction holds a row: `for update` on the read, or `touch`, an update writing the key onto itself. */
   rowLock: 'for update' | 'touch';
+  /** How it reads a page: `limit … offset`, or `offset … fetch`, which needs an order. */
+  paging: 'limit' | 'fetch';
+  /** Whether `CREATE INDEX IF NOT EXISTS` works; otherwise the live indexes are read first. */
+  skipsExistingIndex: boolean;
+  /** The length of a text in characters — what `maxLength` counts. */
+  textLength(column: Expression<unknown>): Expression<number>;
   /** Did the engine give up on this transaction for another one — a deadlock, a lock it waited too long for? */
   isContention(error: unknown): boolean;
 }
@@ -38,6 +45,9 @@ export const sqliteDialect: Dialect = {
   isUniqueViolation: (error) => /UNIQUE constraint failed/i.test(messageOf(error)),
   upsert: 'on conflict',
   rowLock: 'touch',
+  paging: 'limit',
+  skipsExistingIndex: true,
+  textLength: (column) => sql<number>`length(${column})`,
   isContention: (error) => /SQLITE_BUSY|database is locked/i.test(messageOf(error)),
   maxBindings: 30000,
   name: 'sqlite',
@@ -59,6 +69,9 @@ export const pgDialect: Dialect = {
   isUniqueViolation: (error) => /23505/.test(messageOf(error)),
   upsert: 'on conflict',
   rowLock: 'for update',
+  paging: 'limit',
+  skipsExistingIndex: true,
+  textLength: (column) => sql<number>`length(${column})`,
   isContention: (error) => /\b40P01\b|\b40001\b/.test(messageOf(error)),
   maxBindings: 60000,
   name: 'pg',
@@ -87,6 +100,9 @@ export const mysqlDialect: Dialect = {
   isUniqueViolation: (error) => /ER_DUP_ENTRY|Duplicate entry/i.test(messageOf(error)),
   upsert: 'on duplicate key',
   rowLock: 'for update',
+  paging: 'limit',
+  skipsExistingIndex: false,
+  textLength: (column) => sql<number>`char_length(${column})`,
   isContention: (error) => /ER_LOCK_DEADLOCK|ER_LOCK_WAIT_TIMEOUT/.test(messageOf(error)),
   maxBindings: 60000,
   name: 'mysql',
@@ -109,9 +125,12 @@ export const mysqlDialect: Dialect = {
 };
 
 export const mssqlDialect: Dialect = {
-  isUniqueViolation: (error) => /\b(2627|2601)\b|Violation of UNIQUE KEY/i.test(messageOf(error)),
+  isUniqueViolation: (error) => /\b(2627|2601)\b|Violation of UNIQUE KEY|Cannot insert duplicate key/i.test(messageOf(error)),
   upsert: false,
   rowLock: 'touch',
+  paging: 'fetch',
+  skipsExistingIndex: false,
+  textLength: (column) => sql<number>`datalength(${column}) / 2`,
   isContention: (error) => /\b1205\b|deadlocked/i.test(messageOf(error)),
   maxBindings: 2000,
   name: 'mssql',

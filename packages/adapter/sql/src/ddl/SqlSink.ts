@@ -9,6 +9,7 @@ import {
   type ColumnDefinitionBuilder,
 } from 'kysely';
 import type { SourceView } from '@fougere/core';
+import type { IndexDef } from '../table/IndexDef.js';
 import type { ColumnDef } from '../table/ColumnDef.js';
 import { isKeyed, toTableName, toTables, type TableDef } from '../table/TableDef.js';
 import { deferredColumnsByTable, orderTables } from '../order/TableOrder.js';
@@ -71,38 +72,33 @@ export function createTableSQL(
   }
 
   for (const column of table.columns) {
-    const check = checkFor(column);
+    const check = checkFor(column, dialect);
     if (check) builder = builder.addCheckConstraint(`${table.name}_${column.name}_check`, check);
   }
 
   return builder.compile().sql;
 }
 
-/** `CREATE INDEX` for one column that asked for one. */
-export function indexSQL(table: TableDef, column: ColumnDef, dialectName: DialectName): string {
-  return indexOver(table, [column.name], dialectName, column.unique === true);
-}
+/** Every index one table asks for — a `unique()` field is one, and nothing else holds it. */
+export function indexesOf(table: TableDef): IndexDef[] {
+  const over = (columns: readonly string[], unique: boolean): IndexDef => ({ name: `${table.name}_${columns.join('_')}_idx`, columns, unique });
 
-/** Every index one table asks for, one statement each. */
-export function createIndexSQL(table: TableDef, dialectName: DialectName): string[] {
   return [
-    ...table.columns.filter((column) => column.index).map((column) => indexSQL(table, column, dialectName)),
-    ...table.indexGroups.map((group) => indexOver(table, group, dialectName)),
+    ...table.columns.filter((column) => column.index || column.unique).map((column) => over([column.name], column.unique === true)),
+    ...table.indexGroups.map((group) => over(group, false)),
   ];
 }
 
-function indexOver(
-  table: TableDef,
-  columns: readonly string[],
-  dialectName: DialectName,
-  unique = false,
-): string {
-  let builder = compiler(dialectName)
-    .schema.createIndex(`${table.name}_${columns.join('_')}_idx`)
-    .on(table.name)
-    .columns([...columns]);
-  if (unique) builder = builder.unique();
-  if (dialectName !== 'mssql') builder = builder.ifNotExists();
+/** `CREATE INDEX` for every index one table asks for, one statement each. */
+export function createIndexSQL(table: TableDef, dialectName: DialectName): string[] {
+  return indexesOf(table).map((index) => indexSQL(table, index, dialectName));
+}
+
+/** `CREATE INDEX` for one of them. */
+export function indexSQL(table: TableDef, index: IndexDef, dialectName: DialectName): string {
+  let builder = compiler(dialectName).schema.createIndex(index.name).on(table.name).columns([...index.columns]);
+  if (index.unique) builder = builder.unique();
+  if (resolveDialect(dialectName).skipsExistingIndex) builder = builder.ifNotExists();
 
   return builder.compile().sql;
 }
@@ -173,7 +169,6 @@ function stated(
   if (column.primary && !composite) built = built.primaryKey();
   if (!column.nullable) built = built.notNull();
   if (column.default !== undefined) built = built.defaultTo(column.default);
-  if (column.unique) built = built.unique();
 
   return column.references && !skip?.has(column.name) ? referencing(built, column.references) : built;
 }

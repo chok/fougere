@@ -276,17 +276,25 @@ export class SqlStorage {
     }
 
     const limit = options?.limit;
-    if (limit !== undefined) query = query.limit(limit + 1);
-
     const offset = options?.page !== undefined && limit !== undefined
       ? (options.page - 1) * limit
       : options?.offset;
-    if (offset !== undefined && offset > 0) {
-      if (limit === undefined) query = query.limit(UNBOUNDED);
-      query = query.offset(offset);
-    }
 
-    return query;
+    return this.sliced(query, limit === undefined ? undefined : limit + 1, offset ?? 0);
+  }
+
+  private sliced<Q>(query: Q, count: number | undefined, offset = 0): Q {
+    if (count === undefined && offset === 0) return query;
+    let sliced = query as any;
+    if (this.dialect.paging === 'fetch') {
+      if (sliced.toOperationNode().orderBy === undefined) sliced = sliced.orderBy(sql`(select null)`);
+      sliced = sliced.offset(offset);
+
+      return count === undefined ? sliced : sliced.fetch(count);
+    }
+    sliced = sliced.limit(count ?? UNBOUNDED);
+
+    return offset === 0 ? sliced : sliced.offset(offset);
   }
 
   private paged(rows: Record<string, unknown>[], options?: ListOptions): ListResult<Record<string, unknown>> {
@@ -433,9 +441,7 @@ export class SqlStorage {
   }
 
   async findBy(criteria: Record<string, unknown>, options?: SelectOption): Promise<Record<string, unknown> | undefined> {
-    const row = await this.whereAll(this.db.selectFrom(this.table.name).selectAll() as any, criteria)
-      .limit(1)
-      .executeTakeFirst();
+    const row = await this.sliced(this.whereAll(this.db.selectFrom(this.table.name).selectAll() as any, criteria), 1).executeTakeFirst();
 
     return this.answered(row, options);
   }

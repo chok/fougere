@@ -308,17 +308,18 @@ describe('unique and index reach the DDL', () => {
 
   const table = toTable('accounts', Account);
 
-  it('emits the constraint inline, on every dialect', () => {
+  it('holds a unique by one index and nothing else, on every dialect', () => {
     for (const dialect of ['sqlite', 'pg', 'mysql', 'mssql'] as const) {
-      const sql = createTableSQL(table, dialect);
-      expect(sql).toMatch(/"?`?email`?"?[^,]*unique/i);
-      expect(sql).not.toMatch(/"?`?bio`?"?[^,]*unique/i);
+      expect(createTableSQL(table, dialect)).not.toMatch(/unique/i);
+      expect(createIndexSQL(table, dialect).filter((statement) => /unique/i.test(statement)))
+        .toEqual([expect.stringMatching(/create unique index .*accounts_email_idx.*email/i)]);
     }
   });
 
   it('emits the index as its own statement, never inside CREATE TABLE', () => {
     expect(createTableSQL(table, 'sqlite')).not.toMatch(/create index/i);
     expect(createIndexSQL(table, 'sqlite')).toEqual([
+      expect.stringMatching(/create unique index if not exists "accounts_email_idx" on "accounts" \("email"\)/i),
       expect.stringMatching(/create index if not exists "accounts_city_idx" on "accounts" \("city"\)/i),
     ]);
   });

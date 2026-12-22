@@ -76,7 +76,7 @@ function movedIn(
   const wasType = typesOf(before);
   const isType = typesOf(after);
   if (!dequal(wasType, isType)) changes.push({ kind: 'retyped', field: now, from: wasType, to: isType });
-  else if (!dequal(boundsOf(before), boundsOf(after))) {
+  if (!dequal(boundsOf(before), boundsOf(after))) {
     changes.push({ kind: 'reshaped', field: now, from: before, to: after });
   }
 

@@ -2,8 +2,9 @@ import { sql, type Kysely } from 'kysely';
 import type { Change as ShapeChange, SetDiff } from '@fougere/schema';
 import { dequal } from 'dequal';
 import { compiler } from '../ddl/SqlSink.js';
+import { columnTypeFor, resolveDialect } from '../dialect/Dialect.js';
 import type { DialectName } from '../dialect/DialectName.js';
-import { toSnakeCase, toTableName, type TableDef } from '../table/TableDef.js';
+import { isKeyed, toSnakeCase, toTableName, type TableDef } from '../table/TableDef.js';
 import type { StepChange } from './StepChange.js';
 import type { Refusal } from './Refusal.js';
 import type { PlanOptions } from './PlanOptions.js';
@@ -79,11 +80,12 @@ export function planStep(step: SetDiff, tables: TableDef[], options: PlanOptions
       continue;
     }
 
+    const renames = answer.changes.filter((change) => change.kind === 'renamed');
     for (const change of answer.changes) {
-      const decided = realise(entity, table, change, byName.get(table)!);
+      const decided = realise(entity, table, change, byName.get(table)!, renames, options.dialect);
       if ('reason' in decided) refusals.push(decided);
       else if (decided.kept) kept.push(decided.kept);
-      else if (decided.change && !(actual && done(decided.change, actual.get(table)))) changes.push(decided.change);
+      else if (decided.change && !(actual && done(decided.change, actual.get(table))) && isStatement(decided.change, options.dialect)) changes.push(decided.change);
     }
   }
 
@@ -95,6 +97,8 @@ function realise(
   table: string,
   change: ShapeChange,
   target: TableDef,
+  renames: readonly Extract<ShapeChange, { kind: 'renamed' }>[],
+  dialect?: DialectName,
 ): { change?: StepChange; kept?: Plan['kept'][number] } | Refusal {
   switch (change.kind) {
     case 'renamed':
@@ -126,12 +130,24 @@ function realise(
         reason: `became required — rows written before it may hold nothing. Declare a default, or keep it optional`,
       };
 
-    case 'retyped':
+    case 'retyped': {
+      const rename = renames.find(({ from, to }) => from === change.field || to === change.field);
+      const definition = target.columns.find((column) => column.field === (rename?.to ?? change.field));
+      if (definition && isWidening(change)) {
+        if (dialect === 'mssql' && isHeld(target, definition)) {
+          return { entity, field: change.field, reason: `SQL Server alters no column a default, a CHECK or an index reads — drop it, widen the column, put it back` };
+        }
+        const before = rename ? toSnakeCase(rename.from) : definition.name;
+
+        return { change: { kind: 'widenColumn', table, column: definition.name, before, definition } };
+      }
+
       return {
         entity,
         field: change.field,
         reason: `type moved ${change.from.join('|')} → ${change.to.join('|')} — no conversion is derivable, write the migration`,
       };
+    }
 
     case 'reshaped':
       return {
@@ -178,8 +194,25 @@ function literalOf(rules: { create?: unknown } | undefined): unknown {
 
 const show = (value: unknown): string => (value === undefined ? 'none' : JSON.stringify(value));
 
-function done(change: StepChange, columns: Set<string> | undefined): boolean {
+/** Every value the column holds is still one, null included. */
+function isWidening({ from, to }: Extract<ShapeChange, { kind: 'retyped' }>): boolean {
+  return from.includes('integer') && dequal([...to].sort(), from.map((type) => (type === 'integer' ? 'number' : type)).sort());
+}
+
+function isHeld(table: TableDef, column: TableDef['columns'][number]): boolean {
+  return column.default !== undefined || column.bounds !== undefined || isKeyed(table, column);
+}
+
+/** SQLite keeps a value under its own type, so an `integer` column already takes 1.5. */
+function isStatement(change: StepChange, dialect: DialectName = 'sqlite'): boolean {
+  return change.kind !== 'widenColumn' || dialect !== 'sqlite';
+}
+
+const INTEGER = /^(int|int4|integer)$/i;
+
+function done(change: StepChange, columns: ReadonlyMap<string, string> | undefined): boolean {
   if (!columns) return true;
+  if (change.kind === 'widenColumn') return !INTEGER.test(columns.get(change.column) ?? columns.get(change.before) ?? '');
 
   return change.kind === 'renameColumn' ? !columns.has(change.from) : !columns.has(change.column);
 }
@@ -187,10 +220,27 @@ function done(change: StepChange, columns: Set<string> | undefined): boolean {
 /** One statement per change — the same rule `migrate` follows: no driver here batches. */
 export function stepSQL(change: StepChange, dialectName: DialectName = 'sqlite'): string {
   const alter = compiler(dialectName).schema.alterTable(change.table);
+  if (change.kind === 'dropColumn') return alter.dropColumn(change.column).compile().sql;
+  if (change.kind === 'widenColumn') return widenSQL(change, dialectName);
+  if (dialectName === 'mssql') return `exec sp_rename '${change.table}.${change.from}', '${change.to}', 'COLUMN'`;
 
-  return change.kind === 'renameColumn'
-    ? alter.renameColumn(change.from, change.to).compile().sql
-    : alter.dropColumn(change.column).compile().sql;
+  return alter.renameColumn(change.from, change.to).compile().sql;
+}
+
+/** MySQL and SQL Server take the whole column again; what is not restated is lost. */
+function widenSQL({ table, column, definition }: Extract<StepChange, { kind: 'widenColumn' }>, dialectName: DialectName): string {
+  const type = columnTypeFor(resolveDialect(dialectName), definition, false);
+  const alter = compiler(dialectName).schema.alterTable(table);
+  if (dialectName === 'mssql') {
+    return `alter table "${table}" alter column "${column}" ${type}${definition.nullable ? '' : ' not null'}`;
+  }
+  if (dialectName === 'pg') return alter.alterColumn(column, (altered) => altered.setDataType(sql.raw(type))).compile().sql;
+
+  return alter.modifyColumn(column, sql.raw(type), (built) => {
+    const filled = definition.default === undefined ? built : built.defaultTo(definition.default);
+
+    return definition.nullable ? filled : filled.notNull();
+  }).compile().sql;
 }
 
 /** Runs a step, or refuses it whole when the plan holds a refusal. */

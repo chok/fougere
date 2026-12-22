@@ -1,13 +1,15 @@
 import { sql, type Kysely } from 'kysely';
 import type { GenerateOptions } from '../ddl/GenerateOptions.js';
-import { addForeignKeyConstraintSQL, compiler, createTableSQL, indexSQL, referencing } from '../ddl/SqlSink.js';
+import { addForeignKeyConstraintSQL, compiler, createTableSQL, indexesOf, indexSQL, referencing } from '../ddl/SqlSink.js';
 import { checkFor } from '../check.js';
 import { columnTypeFor, resolveDialect } from '../dialect/Dialect.js';
 import type { DialectName } from '../dialect/DialectName.js';
 import type { SourceView } from '@fougere/core';
+import type { IndexDef } from '../table/IndexDef.js';
 import type { ColumnDef } from '../table/ColumnDef.js';
 import { isKeyed, toTableName, toTables, type TableDef } from '../table/TableDef.js';
 import { deferredColumnsByTable, orderTables } from '../order/TableOrder.js';
+import { actualIndexes } from './ActualIndexes.js';
 import { actualTypes, type ColumnTypes } from './ColumnTypes.js';
 import { actualState, namesOf, type SchemaState } from './SchemaState.js';
 
@@ -20,7 +22,7 @@ export type Change =
   | { kind: 'createTable'; table: TableDef; deferredColumns?: string[] }
   | { kind: 'addColumn'; table: TableDef; column: ColumnDef }
   | { kind: 'addConstraint'; table: TableDef; column: ColumnDef }
-  | { kind: 'createIndex'; table: TableDef; column: ColumnDef };
+  | { kind: 'createIndex'; table: TableDef; index: IndexDef };
 
 /** Compare the two states. Pure — the only place that decides what is missing. */
 export function delta(desired: TableDef[], actual: SchemaState): Change[] {
@@ -36,9 +38,7 @@ export function delta(desired: TableDef[], actual: SchemaState): Change[] {
     }
   }
   for (const table of desired) {
-    for (const column of table.columns) {
-      if (column.index || (column.unique && !column.primary)) changes.push({ kind: 'createIndex', table, column });
-    }
+    for (const index of indexesOf(table)) changes.push({ kind: 'createIndex', table, index });
   }
 
   return changes;
@@ -77,7 +77,7 @@ export function changeSQL(change: Change, dialectName: DialectName): string {
     return addForeignKeyConstraintSQL(change.table, change.column, dialectName);
   }
   if (change.kind === 'createIndex') {
-    return indexSQL(change.table, change.column, dialectName);
+    return indexSQL(change.table, change.index, dialectName);
   }
   const { table, column } = change;
   const type = columnTypeFor(dialect, column, isKeyed(table, column));
@@ -89,7 +89,7 @@ export function changeSQL(change: Change, dialectName: DialectName): string {
       if (column.default !== undefined) built = built.defaultTo(column.default);
       if (!column.nullable) built = built.notNull();
       if (column.references) built = referencing(built, column.references);
-      const check = checkFor(column);
+      const check = checkFor(column, dialect);
       if (check) built = built.check(check);
 
       return built;
@@ -104,7 +104,12 @@ export async function planMigration(
   options?: GenerateOptions,
 ): Promise<{ changes: Change[]; statements: string[] }> {
   const dialect = options?.dialect ?? 'sqlite';
-  const changes = orderChanges(delta(desiredTables(view, options), await actualState(db)), dialect);
+  const desired = desiredTables(view, options);
+  const live = await actualState(db);
+  const indexes = desired.some((table) => live.has(table.name)) ? await actualIndexes(db, dialect) : new Set<string>();
+  const missing = delta(desired, live)
+    .filter((change) => change.kind !== 'createIndex' || !indexes.has(change.index.name));
+  const changes = orderChanges(missing, dialect);
 
   return { changes, statements: changes.map((change) => changeSQL(change, dialect)) };
 }

@@ -1,6 +1,6 @@
 import { loadConfig } from '@fougere/core/node';
 import { resolveConventions, sourceViewOf, type App } from '@fougere/core';
-import type { Plan, StepChange } from '@fougere/adapter-sql';
+import type { Dialect, Plan, StepChange } from '@fougere/adapter-sql';
 import { Bundle, Card, lowerFirst, type Change, type SchemaView, type SetDiff } from '@fougere/schema';
 import ProjectScan from '../services/ProjectScan.js';
 import { chainOf, lastVersionOf, shapesOf } from '../versions.js';
@@ -47,7 +47,7 @@ export default class MigrateHandler {
       return { chain, changes: [], added: [], warnings: [], ran: [], checked: [], refusals: [] };
     }
 
-    const { actualState, desiredTables, planStep, collapseChain, applyStep, undeclaredColumns } = await import('@fougere/adapter-sql');
+    const { actualTypes, namesOf, desiredTables, planStep, collapseChain, applyStep, undeclaredColumns } = await import('@fougere/adapter-sql');
 
     const app = await bootApp(scan.root, { extensions: [{ name: 'schema' }, { name: 'seeds' }] });
     try {
@@ -59,22 +59,23 @@ export default class MigrateHandler {
       const changes: StepChange[] = [];
       const refusals: Plan['refusals'] = [];
       const warnings: string[] = [];
-      const plans: { plan: Plan; db: Parameters<typeof actualState>[0] }[] = [];
+      const plans: { plan: Plan; db: Parameters<typeof actualTypes>[0]; dialect: Dialect['name'] }[] = [];
       const checked: MigrationPlan['checked'] = [];
       for (const source of engines) {
-        const db = storage.dbOf!(source) as Parameters<typeof actualState>[0];
+        const db = storage.dbOf!(source) as Parameters<typeof actualTypes>[0];
+        const dialect = storage.dialectOf!(source) as Dialect['name'];
 
-        const actual = await actualState(db);
-        const plan = planStep(onSource(composed, source, sourceOf), tables, { actual });
+        const actual = await actualTypes(db);
+        const plan = planStep(onSource(composed, source, sourceOf), tables, { actual, dialect });
         changes.push(...plan.changes);
         refusals.push(...plan.refusals);
-        plans.push({ plan, db });
+        plans.push({ plan, db, dialect });
         for (const { table, column } of plan.kept) warnings.push(`${table}.${column} is kept — another frond still declares it`);
 
         const planned = new Set(plan.changes.map((change) => `${change.table}.${change.kind === 'renameColumn' ? change.from : change.column}`));
         const mine = tables.filter((table) => actual.has(table.name));
         checked.push({ source, tables: mine.map((table) => table.name) });
-        for (const { table, columns, added } of undeclaredColumns(mine, actual)) {
+        for (const { table, columns, added } of undeclaredColumns(mine, namesOf(actual))) {
           const left = columns.filter((column) => !planned.has(`${table}.${column}`));
           if (left.length === 0) continue;
           warnings.push(
@@ -90,7 +91,7 @@ export default class MigrateHandler {
       if (!input.apply || refusals.length > 0) return { chain, changes, added, refusals, warnings, ran: [], checked };
 
       const ran: string[] = [];
-      for (const { plan, db } of plans) ran.push(...(await applyStep(plan, db)));
+      for (const { plan, db, dialect } of plans) ran.push(...(await applyStep(plan, db, dialect)));
       const drift = await storage.migrate?.(app);
       if (drift) warnings.push(drift);
 

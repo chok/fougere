@@ -5,8 +5,6 @@ the page of what it is about, and a missing feature is not a problem.
 
 ## To fix
 
-- **`list({ limit })` is refused on SQL Server** — `SqlStorage` calls `.limit()`, and the engine answers
-  `Incorrect syntax near '@1'`. Measured 2026-11-09 on SQL Server 2022.
 - **`@fougere/vite` and `@fougere/next` do not read `conventions:`** — `fougere()` calls `frondAliases`
   and `entityNamesIn` with the defaults, and `nextConfigOf` calls `resolveConventions()` with nothing, so
   a page resolves `@fronds/<name>` under `fronds/` whatever the config says. `@fougere/nuxt` reads it.
@@ -30,16 +28,6 @@ the page of what it is about, and a missing feature is not a problem.
   ascent. Measured 2026-09-17, 4 Bun replicas on one Postgres 17: 10 or 15 rows instead of 5 in 3
   runs of 8; with `unique()` no duplicate, but a replica REFUSES its boot
   (`Seed 'note' failed … A row with these values already exists`).
-- **A field whose type changes cannot be migrated, even when no row is at risk** — `Plan.ts`
-  (`adapter/sql/src/step/`), the `retyped` case, refuses with `no conversion is derivable, write
-  the migration`, and there is nowhere to write it: the ALTER is run by hand against the engine.
-  Two cases share the refusal. A WIDENING (`integer` → `number`) leaves every stored row valid,
-  so it is derivable and is still refused. A change of NATURE
-  (`text` → `number`) is a decision about rows already stored — what `'abc'` becomes — and
-  belongs to whoever owns the data, beside the frozen version that needs it. Stated 2026-10-04.
-- **`unique()` builds two unique indexes on a fresh table** — `createTableSQL` writes the column
-  constraint (`<table>_<column>_key`) and `delta` adds `<table>_<column>_idx` through `indexSQL`
-  for the same column, so every write on it is checked twice. Measured on Postgres 17, 2026-09-17.
 
 ## Between processes
 
@@ -83,6 +71,9 @@ the page of what it is about, and a missing feature is not a problem.
 
 ## Rows
 
+- **A field that changes nature has nowhere to be converted** — `Plan.ts` (`adapter/sql/src/step/`), the `retyped`
+  case. What `'abc'` becomes under `text` → `number` belongs to whoever owns the rows, and a frozen version has no
+  place to say it: the ALTER is run by hand against the engine. `integer` → `number` is widened. Stated 2026-10-04.
 - **A `ref()` added to a table that already exists gets no foreign key, and the boot believes
   it has one.** The additive pass has no `addForeignKey` (`diff/Change.ts`), and `Relations.checksOf` reads
   what the source PROMISES, not what the live table holds, so it reads nothing either. Measured

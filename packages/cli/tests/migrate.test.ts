@@ -141,6 +141,19 @@ export default class Post extends entity({ id: primary(), content: text() }, { p
     expect(await rows()).toEqual([{ id: 'p1', content: 'hello' }]);
   });
 
+  it('lets a whole number become any number', async () => {
+    const post = (views: string) => `import { entity, number, primary } from '@fougere/schema';
+export default class Post extends entity({ id: primary(), views: ${views} }) {}
+`;
+    await entityNow(post('number({ integer: true })'));
+    await freeze('v1');
+    await shared(true);
+    await entityNow(post('number()'));
+    await freeze('v2');
+
+    expect((await shared(true)).refusals).toEqual([]);
+  });
+
   it('keeps a removed field the frozen step lists as kept, and the rows keep it', async () => {
     await tableOfYesterday();
     await frozenYesterday();
