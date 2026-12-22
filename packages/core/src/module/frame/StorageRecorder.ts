@@ -1,22 +1,12 @@
 import { FieldSet, type SchemaView } from '@fougere/schema';
 import { dequal } from 'dequal';
 import { declares } from '../../extension/Source.js';
-import { isChange, type Change } from '../../storage/Change.js';
+import { isChange } from '../../storage/Change.js';
+import type { Storage } from '../../storage/Storage.js';
+import { StorageWrite } from '../../storage/StorageWrite.js';
 import type { UndoJournal } from './UndoJournal.js';
 
 type Row = Record<string, unknown>;
-
-interface Undoable {
-  create(input: Row, ...rest: unknown[]): Promise<Row>;
-  createAll?(inputs: readonly Row[], ...rest: unknown[]): Promise<Row[]>;
-  update(id: string, patch: Row | Change<Row>, ...rest: unknown[]): Promise<Row>;
-  updateByKeys?(ids: readonly string[], change: Change<Row>, ...rest: unknown[]): Promise<Map<string, Row>>;
-  delete(id: string): Promise<boolean>;
-  findById(id: string, ...rest: unknown[]): Promise<Row | undefined>;
-  findByKeys(ids: readonly string[], ...rest: unknown[]): Promise<Map<string, Row>>;
-  upsert?(input: Row, ...rest: unknown[]): Promise<Row>;
-  upsertAll?(inputs: readonly Row[], ...rest: unknown[]): Promise<number>;
-}
 
 /** Notes how to take back each write an entity's storage lands, for a source with no transaction. */
 export class StorageRecorder {
@@ -27,10 +17,10 @@ export class StorageRecorder {
   ) {}
 
   record<T extends object>(storage: T): T {
-    const base = storage as unknown as Undoable;
-    if (typeof base.create !== 'function' || typeof base.update !== 'function') return storage;
+    if (!StorageWrite.isWritable(storage)) return storage;
+    const base = storage as unknown as Storage;
 
-    const recorded = Object.create(storage) as T & Undoable;
+    const recorded = Object.create(storage) as T & Storage;
     const key = this.requirePrimary();
     this.recordCreate(base, recorded, key);
     this.recordUpdate(base, recorded);
@@ -50,7 +40,7 @@ export class StorageRecorder {
     );
   }
 
-  private recordCreate(base: Undoable, recorded: Undoable, key: string): void {
+  private recordCreate(base: Storage, recorded: Storage, key: string): void {
     const created = (self: unknown, row: Row) => {
       const id = String(row[key]);
       this.journal.record(`create ${this.entity}#${id}`, () => base.delete.call(self, id));
@@ -63,17 +53,15 @@ export class StorageRecorder {
       return row;
     };
 
-    const { createAll } = base;
-    if (typeof createAll !== 'function') return;
     recorded.createAll = async function (...args) {
-      const rows = await createAll.apply(this, args);
+      const rows = await base.createAll.apply(this, args);
       for (const row of rows) created(this, row);
 
       return rows;
     };
   }
 
-  private recordUpdate(base: Undoable, recorded: Undoable): void {
+  private recordUpdate(base: Storage, recorded: Storage): void {
     const recorder = this;
 
     recorded.update = async function (...args) {
@@ -89,15 +77,13 @@ export class StorageRecorder {
     };
   }
 
-  private recordUpdateByKeys(base: Undoable, recorded: Undoable, key: string): void {
+  private recordUpdateByKeys(base: Storage, recorded: Storage, key: string): void {
     const recorder = this;
-    const { updateByKeys } = base;
-    if (typeof updateByKeys !== 'function') return;
 
     recorded.updateByKeys = async function (ids, change, ...rest) {
       const patches = new Map<string, Row>();
       const before = await base.findByKeys.call(this, ids);
-      const rows = await updateByKeys.call(this, ids, async (current) => {
+      const rows = await base.updateByKeys.call(this, ids, async (current) => {
         const patch = await change(current);
         patches.set(String(current[key]), patch);
 
@@ -113,7 +99,7 @@ export class StorageRecorder {
   }
 
   /** Puts back the fields an update touched, unless someone else moved them since. */
-  private recordUpdated(base: Undoable, self: unknown, id: string, before: Row, touched: readonly string[], written: Row): void {
+  private recordUpdated(base: Storage, self: unknown, id: string, before: Row, touched: readonly string[], written: Row): void {
     this.journal.record(`update ${this.entity}#${id} (${touched.join(', ')})`, async () => {
       const current = await base.findById.call(self, id);
       if (!current) throw new Error(`${this.entity}#${id} is gone`);
@@ -129,7 +115,7 @@ export class StorageRecorder {
     });
   }
 
-  private recordDelete(base: Undoable, recorded: Undoable): void {
+  private recordDelete(base: Storage, recorded: Storage): void {
     const recorder = this;
 
     recorded.delete = async function (id) {
@@ -141,25 +127,19 @@ export class StorageRecorder {
     };
   }
 
-  private recordUpserts(base: Undoable, recorded: Undoable, key: string): void {
+  private recordUpserts(base: Storage, recorded: Storage, key: string): void {
     const recorder = this;
-    const { upsert, upsertAll } = base;
 
-    if (typeof upsert === 'function') {
-      recorded.upsert = async function (input, ...rest) {
-        return recorder.upserting(base, this, [input], key, 'upsert', () => upsert.call(this, input, ...rest));
-      };
-    }
-
-    if (typeof upsertAll === 'function') {
-      recorded.upsertAll = async function (inputs, ...rest) {
-        return recorder.upserting(base, this, inputs, key, 'upsertAll', () => upsertAll.call(this, inputs, ...rest));
-      };
-    }
+    recorded.upsert = async function (input, ...rest) {
+      return recorder.upserting(base, this, [input], key, 'upsert', () => base.upsert.call(this, input, ...rest));
+    };
+    recorded.upsertAll = async function (inputs, ...rest) {
+      return recorder.upserting(base, this, inputs, key, 'upsertAll', () => base.upsertAll.call(this, inputs, ...rest));
+    };
   }
 
   private async upserting<R>(
-    base: Undoable,
+    base: Storage,
     self: unknown,
     rows: readonly Row[],
     key: string,

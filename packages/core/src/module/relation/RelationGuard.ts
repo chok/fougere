@@ -1,23 +1,12 @@
 import { ErrorCode } from '../../wire/ErrorCode.js';
 import { FougereError } from '../../wire/FougereError.js';
 import type { RelationCheck } from './RelationCheck.js';
-import { isChange, type Change } from '../../storage/Change.js';
+import { StorageWrite } from '../../storage/StorageWrite.js';
 import { Release, type Releasing } from './Release.js';
 import { targetOf } from './targetOf.js';
 
-/** The gestures a relation reads before they land. */
-export interface Writer {
-  create(...args: [Record<string, unknown>, ...unknown[]]): Promise<unknown>;
-  createAll?(...args: [readonly Record<string, unknown>[], ...unknown[]]): Promise<unknown>;
-  update(...args: [unknown, Record<string, unknown> | Change<Record<string, unknown>>, ...unknown[]]): Promise<unknown>;
-  updateByKeys?(...args: [readonly string[], Change<Record<string, unknown>>, ...unknown[]]): Promise<unknown>;
-  upsert?(...args: [Record<string, unknown>, ...unknown[]]): Promise<unknown>;
-  upsertAll?(...args: [readonly Record<string, unknown>[], ...unknown[]]): Promise<unknown>;
-  delete?(id: string): Promise<boolean>;
-}
-
 /** Runs a write while none of the targets it names can leave, handed the entity's rows bound to it. */
-export type Holding = <R>(targets: readonly string[], write: (rows: Writer) => Promise<R>) => Promise<R>;
+export type Holding = <R>(targets: readonly string[], write: (rows: object) => Promise<R>) => Promise<R>;
 
 /** What a `ref()` asks of a storage: its targets read before a write lands, and what names a row released before the row goes. */
 export class RelationGuard {
@@ -29,108 +18,30 @@ export class RelationGuard {
   ) {}
 
   guard<T extends object>(storage: T): T {
-    const writer = storage as unknown as Writer;
     if (this.relations.length === 0 && !this.releasing) return storage;
-    if (typeof writer.create !== 'function' || typeof writer.update !== 'function') return storage;
+    if (!StorageWrite.isWritable(storage)) return storage;
 
-    const guarded = Object.create(storage) as T & Writer;
-    this.guardDelete(guarded, writer);
-    if (this.relations.length > 0) this.guardWrites(guarded, writer);
-
-    return guarded;
+    return StorageWrite.around(storage, (write) => (write.gesture === 'delete' ? this.release(write) : this.landing(write)));
   }
 
-  private guardDelete(guarded: Writer, writer: Writer): void {
-    const remove = writer.delete;
-    if (typeof remove !== 'function' || !this.releasing) return;
+  private async release(write: StorageWrite): Promise<unknown> {
+    const id = write.args[0] as string;
+    if (!this.releasing || Release.isRunning(this.entity, id)) return write.land();
 
-    const checking = this;
-    guarded.delete = async function (id) {
-      if (Release.isRunning(checking.entity, id)) return remove.call(this, id);
-      let gone = false;
-      await new Release(checking.releasing!, checking.entity, id).run(async () => {
-        gone = await remove.call(this, id);
-      });
+    let gone: unknown = false;
+    await new Release(this.releasing, this.entity, id).run(async () => { gone = await write.land(); });
 
-      return gone;
-    };
+    return gone;
   }
 
-  private guardWrites(guarded: Writer, writer: Writer): void {
-    const checking = this;
+  private async landing(write: StorageWrite): Promise<unknown> {
+    if (write.isComputed) return write.checkingComputed((row) => this.refuseMissing([row], write.gesture)).land();
 
-    guarded.create = async function (...args) {
-      return checking.landing([args[0]], 'create', () => writer.create.apply(this, args), (rows) => rows.create(...args));
-    };
+    const targets = this.lockedTargetsOf(write.rows);
+    if (this.holding && targets.length > 0) return this.holding(targets, (rows) => write.land(rows));
+    await this.refuseMissing(write.rows, write.gesture);
 
-    guarded.update = async function (...args) {
-      const input = args[1];
-      if (isChange(input)) {
-        args[1] = async (current) => {
-          const patch = await input(current);
-          await checking.refuseMissing([patch], 'update');
-
-          return patch;
-        };
-
-        return writer.update.apply(this, args);
-      }
-
-      return checking.landing([input], 'update', () => writer.update.apply(this, args), (rows) => rows.update(...args));
-    };
-
-    const createAll = writer.createAll;
-    if (typeof createAll === 'function') {
-      guarded.createAll = async function (...args) {
-        return checking.landing(args[0], 'createAll', () => createAll.apply(this, args), (rows) => rows.createAll!(...args));
-      };
-    }
-
-    const updateByKeys = writer.updateByKeys;
-    if (typeof updateByKeys === 'function') {
-      guarded.updateByKeys = async function (...args) {
-        const change = args[1];
-        args[1] = async (current) => {
-          const patch = await change(current);
-          await checking.refuseMissing([patch], 'updateByKeys');
-
-          return patch;
-        };
-
-        return updateByKeys.apply(this, args);
-      };
-    }
-
-    const upsert = writer.upsert;
-    if (typeof upsert === 'function') {
-      guarded.upsert = async function (...args) {
-        return checking.landing([args[0]], 'upsert', () => upsert.apply(this, args), (rows) => rows.upsert!(...args));
-      };
-    }
-
-    const upsertAll = writer.upsertAll;
-    if (typeof upsertAll === 'function') {
-      guarded.upsertAll = async function (...args) {
-        return checking.landing(args[0], 'upsertAll', () => upsertAll.apply(this, args), (rows) => rows.upsertAll!(...args));
-      };
-    }
-  }
-
-  private async landing<R>(
-    rows: readonly Record<string, unknown>[],
-    operation: string,
-    write: () => Promise<R>,
-    again: (rows: Writer) => Promise<R>,
-  ): Promise<R> {
-    const targets = this.lockedTargetsOf(rows);
-    const holding = this.holding;
-    if (!holding || targets.length === 0) {
-      await this.refuseMissing(rows, operation);
-
-      return write();
-    }
-
-    return holding(targets, again);
+    return write.land();
   }
 
   private lockedTargetsOf(rows: readonly Record<string, unknown>[]): string[] {

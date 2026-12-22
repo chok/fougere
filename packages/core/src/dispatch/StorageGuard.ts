@@ -1,20 +1,12 @@
 import { dotted, FieldSet, FieldValueValidator, InputRefusal, InputValidator, type Fields, type Verdict } from '@fougere/schema';
 import { COMPARISONS, comparisonOf, unknownIn } from '../storage/Comparison.js';
 import { assertListOptions } from '../storage/Storage.js';
-import { isChange, type Change } from '../storage/Change.js';
+import { StorageWrite } from '../storage/StorageWrite.js';
 import { ErrorCode } from '../wire/ErrorCode.js';
 import { FougereError } from '../wire/FougereError.js';
 import type { GuardReport } from './GuardReport.js';
 
-interface Writer {
-  create(...args: [Record<string, unknown>, ...unknown[]]): Promise<unknown>;
-  createAll?(...args: [readonly Record<string, unknown>[], ...unknown[]]): Promise<unknown>;
-  update(...args: [unknown, Record<string, unknown> | Change<Record<string, unknown>>, ...unknown[]]): Promise<unknown>;
-  updateByKeys?(...args: [readonly string[], Change<Record<string, unknown>>, ...unknown[]]): Promise<unknown>;
-  upsert?(...args: [Record<string, unknown>, ...unknown[]]): Promise<unknown>;
-  upsertAll?(...args: [readonly Record<string, unknown>[], ...unknown[]]): Promise<unknown>;
-  list?(...args: unknown[]): unknown;
-}
+type Listing = { list?(...args: unknown[]): unknown };
 
 /** Judges storage writes and list options without narrowing the storage interface. */
 export class StorageGuard {
@@ -27,75 +19,17 @@ export class StorageGuard {
   ) {}
 
   guard<T extends object>(storage: T): T {
-    const writer = storage as unknown as Writer;
-    if (typeof writer.create !== 'function' || typeof writer.update !== 'function') return storage;
+    if (!StorageWrite.isWritable(storage)) return storage;
 
-    const guarded = Object.create(storage) as T & Writer;
-
-    this.guardWrites(guarded, writer);
-    this.guardList(guarded, writer);
+    const guarded = StorageWrite.around(storage, (write) =>
+      write.reading((row, index) => this.validated(row, write.gesture, index)).land());
+    this.guardList(guarded, storage);
 
     return guarded;
   }
 
-  private guardWrites(guarded: Writer, writer: Writer): void {
-    const validation = this;
-
-    guarded.create = async function (...args) {
-      args[0] = validation.validated(args[0], 'create');
-
-      return writer.create.apply(this, args);
-    };
-
-    guarded.update = async function (...args) {
-      const input = args[1];
-      args[1] = isChange(input)
-        ? async (current) => validation.validated(await input(current), 'update')
-        : validation.validated(input, 'update');
-
-      return writer.update.apply(this, args);
-    };
-
-    const createAll = writer.createAll;
-    if (typeof createAll === 'function') {
-      guarded.createAll = async function (...args) {
-        args[0] = args[0].map((row, index) => validation.validated(row, 'createAll', index));
-
-        return createAll.apply(this, args);
-      };
-    }
-
-    const updateByKeys = writer.updateByKeys;
-    if (typeof updateByKeys === 'function') {
-      guarded.updateByKeys = async function (...args) {
-        const change = args[1];
-        args[1] = async (current) => validation.validated(await change(current), 'updateByKeys');
-
-        return updateByKeys.apply(this, args);
-      };
-    }
-
-    const upsert = writer.upsert;
-    if (typeof upsert === 'function') {
-      guarded.upsert = async function (...args) {
-        args[0] = validation.validated(args[0], 'upsert');
-
-        return upsert.apply(this, args);
-      };
-    }
-
-    const upsertAll = writer.upsertAll;
-    if (typeof upsertAll === 'function') {
-      guarded.upsertAll = async function (...args) {
-        args[0] = args[0].map((row, index) => validation.validated(row, 'upsertAll', index));
-
-        return upsertAll.apply(this, args);
-      };
-    }
-  }
-
-  private guardList(guarded: Writer, writer: Writer): void {
-    const list = writer.list;
+  private guardList(guarded: Listing, storage: Listing): void {
+    const { list } = storage;
     if (typeof list !== 'function') return;
 
     const validation = this;
