@@ -1,10 +1,4 @@
 {
-  "extends": "../../../tsconfig.base.json",
-  "compilerOptions": {
-    "outDir": "dist",
-    "rootDir": "src",
-    "jsx": "preserve"
-  },
-  "include": ["src/module.ts"],
-  "exclude": ["src/runtime"]
+  "extends": ["./.nuxt/tsconfig.json", "../../../tsconfig.strict.json"],
+  "include": ["./.nuxt/nuxt.d.ts", "src", "tests"]
 }

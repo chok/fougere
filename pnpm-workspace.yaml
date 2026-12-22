@@ -36,6 +36,12 @@ overrides:
   '@tiptap/core': ^3.30.5
   'svgo@>=4.0.0 <4.1.0': ^4.1.0
 
+# The builder asks for TypeScript 5.9 and writes the same files under 6.
+peerDependencyRules:
+  allowedVersions:
+    '@nuxt/module-builder>typescript': '6'
+    'unbuild>typescript': '6'
+
 # pnpm 11 fails an install rather than warning about a build script it was not
 # told to run, and it renamed the allowlist: onlyBuiltDependencies (a list) is
 # now allowBuilds (a map). Every entry builds something real — native bindings,

@@ -18,12 +18,12 @@
     "directory": "packages/app/nuxt"
   },
   "type": "module",
-  "main": "dist/module.js",
-  "types": "dist/module.d.ts",
+  "main": "./dist/module.mjs",
+  "types": "./dist/types.d.mts",
   "exports": {
     ".": {
-      "types": "./dist/module.d.ts",
-      "import": "./dist/module.js"
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
     }
   },
   "files": [
@@ -32,9 +32,9 @@
     "template"
   ],
   "scripts": {
-    "build": "rm -rf dist && tsc && tsc -p tsconfig.runtime.json",
+    "build": "nuxt-module-build prepare && nuxt-module-build build --sourcemap",
     "test": "vitest run --passWithNoTests",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.runtime.json --noEmit",
+    "typecheck": "nuxt-module-build prepare && tsc --noEmit",
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
@@ -46,10 +46,12 @@
   "devDependencies": {
     "@fougere/compiler": "workspace:*",
     "@fougere/core": "workspace:*",
+    "@nuxt/module-builder": "^1.0.4",
     "@nuxt/schema": "^4.6.0",
     "h3": "^1.15.11",
     "nitropack": "^2.13.2",
     "nuxt": "^4.6.0",
+    "typescript": "^6.0.3",
     "vitest": "^4.1.0",
     "vue": "^3.5.40"
   },

@@ -95,7 +95,7 @@ describe('generateBootPlugin — sources pass through', () => {
       { sources: { main: { type: 'sqlite', path: '.data/site.db' } } } as unknown as FougereConfig,
       [],
       '@fougere/nuxt/fougereApp',
-      [],
+      undefined,
       undefined,
       '/w',
     );
@@ -110,7 +110,7 @@ describe('generateBootPlugin — sources pass through', () => {
       { sources: { main: { type: 'sqlite', path: '.data/site.db' } } } as unknown as FougereConfig,
       [],
       '@fougere/nuxt/fougereApp',
-      [],
+      undefined,
       undefined,
       '/w',
       undefined,

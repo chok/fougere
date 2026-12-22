@@ -1444,6 +1444,12 @@ X), `useFormFor` (contract, not rendering; local validator = remote validator), 
 - **TS 7 (native tsc) at the root** ; `packages/core` compiles and scans with
   `@typescript/typescript6` — measured ~25 % faster than 5.9 on the scan's program, same
   answer. `unstable/` is not a destination yet, and neither is oxc while the scan reads types.
+- **`packages/app/nuxt` is built by `@nuxt/module-builder`**, on a TypeScript 6 of its own, like the
+  scan: the builder writes declarations through a compiler API TypeScript 7 does not offer yet. It asks for
+  5.9, and its output is the same under 6. `nuxt-module-build prepare`
+  writes `.nuxt/`, whose types are the real `#imports`. Its `tsconfig.json` extends `tsconfig.strict.json`
+  and never `tsconfig.base.json`: an `outDir` there makes the builder write EMPTY declarations, in
+  silence. Pinned by `app/nuxt/tests/published.test.ts`.
 - **`.vue` files are not type-checked** — `typecheck` reads the project's root tsconfig, which covers
   the fronds and the config and stops at the SFC.
   `vue-tsc` needs `typescript/lib/tsc`, a path the native tsc no longer exports. Rejected
