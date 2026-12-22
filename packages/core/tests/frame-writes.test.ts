@@ -3,8 +3,9 @@ import { Key } from '../src/wire/Key.js';
 import { describe, expect, it } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, ref, text } from '@fougere/schema';
-import { createApp, createLocalRunner, frond, Invocation, Repository, type Transaction } from '../src/index.js';
-import { memory } from './memory.js';
+import { createApp, createLocalRunner, Findings, frond, Invocation, Logger, Repository, type Transaction } from '../src/index.js';
+import { Frames, type FrameWorld } from '../src/module/frame/Frames.js';
+import { sharedMemory } from './memory.js';
 
 class User extends entity({ id: primary(), name: text() }) {}
 class Post extends entity({ id: primary(), title: text() }) {}
@@ -28,7 +29,7 @@ const boot = async (members: string[], step: Step) => {
       });
     }
   }
-  const app = await createApp({ createContainer, storageFactory: memory, fronds: [
+  const app = await createApp({ createContainer, storageFactory: sharedMemory(), fronds: [
     frond('blog', {
       entities: [User, Post, Note],
       providers: [{ ctor: Writer, deps: ['Repository<Post>'] }],
@@ -67,8 +68,26 @@ describe('a write inside a frame', () => {
     await app.dispose();
   });
 
+  it('lands on its own once run() returned, like a write of any repository', async () => {
+    let kept: { create(row: object): Promise<unknown> } | undefined;
+    const { app, run } = await boot(['Post'], async ([posts]) => { kept ??= posts; });
+    await run().catch(() => {});
+    await kept!.create({ title: 'on its own' });
+
+    expect(await count(app, 'post')).toBe(2);
+    await app.dispose();
+  });
+
+  it('is refused at boot where no async context tells which transaction it belongs to', () => {
+    const findings = new Findings(new Logger('test'));
+    const world = { hasAsyncContext: false, findings, options: { storageFactory: sharedMemory() } } as unknown as FrameWorld;
+    new Frames(world, createContainer()).register([{ key: Key.transaction(['Post']), filePath: 'PublishHandler.ts' }]);
+
+    expect(() => findings.settle()).toThrow(/transaction-without-async-context[\s\S]*nodejs_compat/);
+  });
+
   it('is refused at boot when the frame lists a class', async () => {
-    await expect(createApp({ createContainer, storageFactory: memory, fronds: [frond('blog', {
+    await expect(createApp({ createContainer, storageFactory: sharedMemory(), fronds: [frond('blog', {
       entities: [Post],
       providers: [{ ctor: Writer, deps: ['Repository<Post>'] }],
       handlers: [{ ctor: OtherHandler, deps: ['Transaction<[Post], [Writer]>'], operations: { ping: { params: {} } } }],

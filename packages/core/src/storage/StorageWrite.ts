@@ -71,9 +71,8 @@ export class StorageWrite {
     });
   }
 
-  /** Lands where it was going, or on these rows instead. */
-  land(rows: object = this.gestures): Promise<unknown> {
-    return (rows as Record<string, Gesture>)[this.gesture]!(...this.args);
+  land(): Promise<unknown> {
+    return this.gestures[this.gesture]!(...this.args);
   }
 
   private get stated(): Stated {

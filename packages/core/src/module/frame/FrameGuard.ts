@@ -1,9 +1,9 @@
 import { upperFirst } from '@fougere/schema';
+import { binding, refuseInTransaction } from '../../slots.js';
 import { StorageWrite } from '../../storage/StorageWrite.js';
-import { refuseInFrame } from '../../slots.js';
 
 /**
- * An entity's rows, refusing to write while a `Transaction` runs: what it writes then lands outside what it can take back.
+ * An entity's rows, refusing while a `Transaction` runs to write by any other way than what `run()` hands: who takes part is read where it is called.
  *
  * Documented: [write several rows as one](https://fougere.dev/docs/data/transaction).
  */
@@ -12,10 +12,12 @@ export class FrameGuard {
 
   guard<T extends object>(storage: T): T {
     return StorageWrite.around(storage, async (write) => {
-      refuseInFrame(
-        `${this.entity}.${write.gesture}() does not go through what run() hands`,
-        `Write with what run() hands, listing ${upperFirst(this.entity)} if it is not there, or do it after run() returns.`,
-      );
+      if (!binding.isHanded(this.entity)) {
+        refuseInTransaction(
+          `${this.entity}.${write.gesture}() does not go through what run() hands`,
+          `Write with what run() hands, listing ${upperFirst(this.entity)} if it is not there, or do it after run() returns.`,
+        );
+      }
 
       return write.land();
     });

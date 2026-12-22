@@ -7,7 +7,7 @@ import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, frond, Logger, type AppMiddleware } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { ambient } from '../src/boot/ambient.js';
-import { ambient as degraded } from '../src/boot/ambient.queue.js';
+import { ambient as degraded } from '../src/boot/ambient.none.js';
 import { op } from './contract.js';
 
 class Pricing {

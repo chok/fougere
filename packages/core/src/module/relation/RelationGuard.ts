@@ -1,11 +1,12 @@
 import { ValidationFailedError } from '@fougere/error';
 import type { RelationCheck } from './RelationCheck.js';
+import { binding } from '../../slots.js';
 import { StorageWrite } from '../../storage/StorageWrite.js';
 import { Release, type Releasing } from './Release.js';
 import { targetOf } from './targetOf.js';
 
-/** Runs a write while none of the targets it names can leave, handed the entity's rows bound to it. */
-export type Holding = <R>(targets: readonly string[], write: (rows: object) => Promise<R>) => Promise<R>;
+/** Runs a write while none of the targets it names can leave, the rows it reaches bound to that lock. */
+export type Holding = <R>(targets: readonly string[], write: () => Promise<R>) => Promise<R>;
 
 /** What a `ref()` asks of a storage: its targets read before a write lands, and what names a row released before the row goes. */
 export class RelationGuard {
@@ -36,11 +37,15 @@ export class RelationGuard {
   private async landing(write: StorageWrite): Promise<unknown> {
     if (write.isComputed) return write.checkingComputed((row) => this.refuseMissing([row], write.gesture)).land();
 
-    const targets = this.lockedTargetsOf(write.rows);
-    if (this.holding && targets.length > 0) return this.holding(targets, (rows) => write.land(rows));
-    await this.refuseMissing(write.rows, write.gesture);
+    const land = async () => {
+      await this.refuseMissing(write.rows, write.gesture);
 
-    return write.land();
+      return write.land();
+    };
+    const targets = this.lockedTargetsOf(write.rows);
+    if (!this.holding || targets.length === 0 || binding.current()) return land();
+
+    return this.holding(targets, land);
   }
 
   private lockedTargetsOf(rows: readonly Record<string, unknown>[]): string[] {

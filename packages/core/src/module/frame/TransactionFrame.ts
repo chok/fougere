@@ -1,14 +1,21 @@
-import { ambient } from '#ambient';
 import type { SchemaView } from '@fougere/schema';
-import { frame } from '../../slots.js';
+import type { Logger } from '../../builtin/Logger.js';
+import type { SourceRouting } from '../../extension/SourceRouting.js';
+import { binding, type BoundRows } from '../../slots.js';
 import type { Storage } from '../../storage/Storage.js';
 import type { StorageFactory } from '../../storage/StorageFactory.js';
-import { FrameRows } from './FrameRows.js';
-import type { FrameMember, FrameWorld } from './FrameWorld.js';
+import { StorageWrite } from '../../storage/StorageWrite.js';
 import { StorageRecorder } from './StorageRecorder.js';
 import { UndoJournal } from './UndoJournal.js';
 
 type Work<R> = (entities: never) => Promise<R>;
+
+/** An entity a `Transaction` lists, and its rows as its own frond hands them out. */
+export interface FrameMember {
+  name: string;
+  frond: string;
+  rows(): Storage;
+}
 
 /** What a class asking for `Transaction<[Account, Ledger]>` is handed: writes that stand or fall as one. */
 export class TransactionFrame {
@@ -17,20 +24,28 @@ export class TransactionFrame {
   /** The one source that can run it in a transaction; without one, each write is taken back by hand. */
   private readonly transacting: string | undefined;
 
+  private readonly lists: ReadonlySet<string>;
+
+  private handed: readonly Storage[] | undefined;
+
   constructor(
     private readonly key: string,
     private readonly members: readonly FrameMember[],
-    private readonly world: FrameWorld,
+    private readonly options: SourceRouting & { storageFactory?: StorageFactory },
+    private readonly log: Logger,
   ) {
-    this.sources = new Set(members.map((member) => this.sourceOf(member)));
+    this.lists = new Set(members.map(({ name }) => name));
+    this.sources = new Set(members.map(({ name }) => this.sourceOf(name)));
     this.transacting = this.transactingSource();
   }
 
-  run<R>(work: Work<R>): Promise<R> {
-    const { transacting } = this;
+  async run<R>(work: Work<R>): Promise<R> {
+    const outer = binding.current()?.transaction;
+    if (outer) {
+      throw new Error(`${this.key} is opened inside ${outer.key}, which would hang. Use one Transaction that lists every entity of both.`);
+    }
 
-    return ambient.enterFrame(this.key, () =>
-      (transacting === undefined ? this.compensate(work) : this.transact(transacting, work)));
+    return this.transacting === undefined ? this.compensate(work) : this.transact(this.transacting, work);
   }
 
   /** What the boot says of it. */
@@ -38,49 +53,48 @@ export class TransactionFrame {
     if (this.transacting !== undefined) return `${this.key} — transaction, source '${this.transacting}'`;
 
     const why = this.sources.size > 1
-      ? this.members.map((member) => `${member.name} in '${this.sourceOf(member)}'`).join(', ')
+      ? this.members.map(({ name }) => `${name} in '${this.sourceOf(name)}'`).join(', ')
       : 'this storage hands out no transaction';
 
     return `${this.key} — compensated: ${why} — no isolation`;
   }
 
+  /** Every entity of the source is read inside it, listed or not: the source may have no other connection to read from. */
   private transact<R>(source: string, work: Work<R>): Promise<R> {
-    return this.world.sources.transacted!(source, (factory) => this.within(factory, this.world.rowsOf, work));
+    return this.options.transacted!(source, (factory) => this.within(
+      (entity, schema) => (this.sourceOf(entity) === source ? factory(schema, entity) : undefined),
+      work,
+    ));
   }
 
   private async compensate<R>(work: Work<R>): Promise<R> {
     const journal = new UndoJournal();
-    const recorded = (member: FrameMember, realization: Storage) =>
-      this.world.rowsOf(member, new StorageRecorder(member.name, member.schema, journal).record(realization));
+    const recorded = (entity: string, schema: SchemaView) => (this.lists.has(entity)
+      ? new StorageRecorder(entity, schema, journal).record(this.options.storageFactory!(schema, entity))
+      : undefined);
 
     try {
-      return await this.within(this.world.storageFactory!, recorded, work);
+      return await this.within(recorded, work);
     } catch (cause) {
-      return journal.undo(cause, this.world.log);
+      return journal.undo(cause, this.log);
     }
   }
 
-  private within<R>(factory: StorageFactory, rowsOf: FrameWorld['rowsOf'], work: Work<R>): Promise<R> {
-    const rows = new FrameRows(this.key, this.members, this.tables(), (member) => rowsOf(member, factory(member.schema, member.name)));
+  private within<R>(rowsOf: BoundRows['rowsOf'], work: Work<R>): Promise<R> {
+    const { key, lists } = this;
+    this.handed ??= this.members.map((member) => StorageWrite.around(member.rows(), (write) => binding.handing(() => write.land())));
 
-    return frame.within(rows, () => work(rows.handed() as never));
+    return binding.within({ rowsOf, transaction: { key, lists } }, () => work(this.handed as never));
   }
 
-  /** Each member with its whole table, which a deletion reads. */
-  private tables(): Map<string, FrameMember> {
-    const tableOf = ({ name, schema }: FrameMember): SchemaView => this.world.entityByName.get(name) ?? schema;
-
-    return new Map(this.members.map((member) => [member.name, { ...member, schema: tableOf(member) }]));
-  }
-
-  private sourceOf({ name }: FrameMember): string {
-    return this.world.sources.sourceOf?.(name) ?? 'default';
+  private sourceOf(entity: string): string {
+    return this.options.sourceOf?.(entity) ?? 'default';
   }
 
   private transactingSource(): string | undefined {
     const [source, ...others] = this.sources;
-    if (!this.world.sources.transacted || source === undefined || others.length > 0) return undefined;
+    if (!this.options.transacted || source === undefined || others.length > 0) return undefined;
 
-    return this.world.sources.transacts?.(source) ?? true ? source : undefined;
+    return this.options.transacts?.(source) ?? true ? source : undefined;
   }
 }

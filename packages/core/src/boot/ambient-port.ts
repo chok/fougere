@@ -13,10 +13,4 @@ export interface Ambient {
 
   /** The slot named `name` — the same one each time it is asked for, so two callers share it. */
   slot<T>(name: string): Slot<T>;
-
-  /** Run `fn` as the frame `key`. */
-  enterFrame<R>(key: string, fn: () => Promise<R>): Promise<R>;
-
-  /** Settles before `fact` is dispatched, refusing inside a frame that can still roll back. */
-  beforeAnnounce(fact: string): Promise<void>;
 }

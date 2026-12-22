@@ -483,7 +483,7 @@ const cases = {
     assert.deepEqual(uid(w.rows('orders')), []);
   },
   async migration_only_own(w) {
-    refused(await w.migrate({ side: 'orders', onlyOwn: true }), /no source holds User/);
+    refused(await w.migrate({ side: 'orders', onlyOwn: true }), /No source holds User/);
   },
   async journal_recovery(w) {
     await seedChain(w);

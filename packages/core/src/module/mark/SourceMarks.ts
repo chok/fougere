@@ -1,3 +1,4 @@
+import { ambient } from '../../slots.js';
 import type { SourceRouting } from '../../extension/SourceRouting.js';
 import type { TargetLock } from '../../extension/TargetLock.js';
 import type { StorageFactory } from '../../storage/StorageFactory.js';
@@ -26,7 +27,7 @@ export class SourceMarks {
 
   private open(source: string, factory: StorageFactory): TargetLock {
     const { transacted, transacts } = this.sources;
-    if (!transacted || !transacts?.(source)) return new ProcessMarks(factory);
+    if (ambient.degraded || !transacted || !transacts?.(source)) return new ProcessMarks(factory);
 
     return new TransactionMarks((work) => transacted(source, work), factory);
   }

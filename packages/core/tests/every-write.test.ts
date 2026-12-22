@@ -7,7 +7,7 @@ import { entity, primary, ref, text } from '@fougere/schema';
 import { StorageGuard } from '../src/dispatch/StorageGuard.js';
 import { FrameGuard } from '../src/module/frame/FrameGuard.js';
 import { RelationGuard } from '../src/module/relation/RelationGuard.js';
-import { frame } from '../src/slots.js';
+import { binding } from '../src/slots.js';
 import { Storage } from '../src/storage/Storage.js';
 
 class Author extends entity({ id: primary() }) {}
@@ -82,7 +82,7 @@ describe('every write of a storage', () => {
 
   it.each(gestures)('%s is refused inside a transaction it does not go through', async (gesture) => {
     const { landed, storage } = rows();
-    const inside = frame.within({ key: 'Transaction<[Other]>', rowsOf: () => undefined }, async () => {
+    const inside = binding.within({ rowsOf: () => undefined, transaction: { key: 'Transaction<[Other]>', lists: new Set(['other']) } }, async () => {
       for (const args of CALLS[gesture]!(valid)) {
         await expect((async () => guards.transaction(storage)[gesture]!(...args))()).rejects.toThrow(`post.${gesture}() does not go through`);
       }

@@ -1,11 +1,14 @@
+import type { SourceRouting } from '../../extension/SourceRouting.js';
+import type { StorageFactory } from '../../storage/StorageFactory.js';
 import type { Findings } from '../../Findings.js';
+import type { Fronds } from '../../descriptor/Fronds.js';
+import type { Logger } from '../../builtin/Logger.js';
+import type { Storage } from '../../storage/Storage.js';
 import { Key } from '../../wire/Key.js';
-import { ambient } from '#ambient';
 import type { Container } from '@fougere/container';
-import { lowerFirst } from '@fougere/schema';
+import { lowerFirst, type SchemaView } from '@fougere/schema';
 import type { Frond } from '../../descriptor/Frond.js';
-import type { FrameMember, FrameWorld } from './FrameWorld.js';
-import { TransactionFrame } from './TransactionFrame.js';
+import { TransactionFrame, type FrameMember } from './TransactionFrame.js';
 
 /** A `Transaction<[…]>` a constructor asks for, and the file asking. */
 interface FrameAsked {
@@ -13,28 +16,32 @@ interface FrameAsked {
   filePath: string;
 }
 
+/** The frond whose classes ask, and where it is installed. */
+export interface FrameWorld {
+  opener: Frond;
+  fronds: Fronds;
+  entityByName: ReadonlyMap<string, SchemaView>;
+  frondOf: ReadonlyMap<string, string>;
+  options: SourceRouting & { storageFactory?: StorageFactory };
+  findings: Findings;
+  /** Whether what runs now can be told, which a write needs to find its transaction. */
+  hasAsyncContext: boolean;
+  /** An entity's rows as the frond named hands them out. */
+  rowsOf(frond: string, entity: string, schema: SchemaView): Storage;
+  log: Logger;
+}
+
 /** The frames the classes of a frond ask for, one per list of entities. */
 export class Frames {
   constructor(
     private readonly world: FrameWorld,
     private readonly scope: Container,
-    private readonly findings: Findings,
   ) {}
 
   register(asked: readonly FrameAsked[]): void {
     const keys = asked.map(({ key }) => key);
     const frames = asked.filter(({ key }, at) => keys.indexOf(key) === at && new Key(key).transacted());
     for (const one of frames) this.registerFrame(one);
-
-    if (frames.length > 0 && ambient.degraded) {
-      this.findings.push({
-        severity: 'warning',
-        code: 'async-context-missing',
-        subject: 'Transaction',
-        message: 'This runtime has no async context: transactions run one at a time, and one opened inside another times out. '
-          + 'On a Worker, add "nodejs_compat" to compatibility_flags.',
-      });
-    }
   }
 
   private registerFrame(asked: FrameAsked): void {
@@ -46,13 +53,21 @@ export class Frames {
 
     for (const member of members) if (this.world.fronds.isRemote(member.frond)) this.refuseRemote(asked, member);
 
-    const frame = new TransactionFrame(asked.key, members, this.world);
+    const frame = new TransactionFrame(asked.key, members, this.world.options, this.world.log);
     this.world.log.info(frame.describe());
     this.scope.registerValue(asked.key, frame);
   }
 
   private isPossible(asked: FrameAsked, names: readonly string[]): boolean {
-    if (!this.world.storageFactory) {
+    if (!this.world.hasAsyncContext) {
+      this.refuse(asked, 'transaction-without-async-context',
+        'This runtime has no async context, so a write cannot tell which Transaction it belongs to. '
+        + 'On a Worker, add "nodejs_compat" to compatibility_flags.');
+
+      return false;
+    }
+
+    if (!this.world.options.storageFactory) {
       this.refuse(asked, 'transaction-needs-storage', `Transaction<[${names.join(', ')}]> needs a storage, and this app has none.`);
 
       return false;
@@ -81,13 +96,17 @@ export class Frames {
 
     const table = entityByName.get(name);
 
-    return table && { name, schema: table, frond: frondOf.get(name) ?? opener.name };
+    return table && this.member(frondOf.get(name) ?? opener.name, name, table);
   }
 
   private viewIn(frond: Frond, name: string): FrameMember | undefined {
     const entity = frond.entity(name);
 
-    return entity && { name, schema: entity.entityClass, frond: frond.name };
+    return entity && this.member(frond.name, name, entity.entityClass);
+  }
+
+  private member(frond: string, name: string, schema: SchemaView): FrameMember {
+    return { name, frond, rows: () => this.world.rowsOf(frond, name, schema) };
   }
 
   private refuseUnknown(asked: FrameAsked, name: string): undefined {
@@ -102,6 +121,6 @@ export class Frames {
   }
 
   private refuse({ key, filePath }: FrameAsked, code: string, message: string): void {
-    this.findings.push({ severity: 'blocking', filePath, subject: key, code, message });
+    this.world.findings.push({ severity: 'blocking', filePath, subject: key, code, message });
   }
 }

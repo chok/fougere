@@ -1,6 +1,6 @@
 import type { Findings } from '../../Findings.js';
 import { Key } from '../../wire/Key.js';
-import { ambient } from '#ambient';
+import { ambient, refuseInTransaction } from '../../slots.js';
 import type { Container } from '@fougere/container';
 import type { SchemaView } from '@fougere/schema';
 import type { Logger } from '../../builtin/Logger.js';
@@ -129,7 +129,7 @@ export class Emissions {
   }
 
   private async start(fact: string, raw: unknown, needsAll: boolean): Promise<Announcement> {
-    await ambient.beforeAnnounce(fact);
+    refuseInTransaction(`${fact} is announced`, 'Announce it after run() returns.');
 
     const announcement = new Announcement(fact, this.calls, this.options.log);
     const stamped = announcement.stamp(raw, this.options.shapes.get(fact));

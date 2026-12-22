@@ -2,7 +2,7 @@ import { lowerFirst, Role, Shapes, type SchemaView } from '@fougere/schema';
 import type { EntityEntry } from '../../descriptor/EntityEntry.js';
 import type { Diagnostic } from '../../diagnostic.js';
 import type { TargetLock } from '../../extension/TargetLock.js';
-import { frame } from '../../slots.js';
+import { binding } from '../../slots.js';
 import type { Journal } from '../../wire/Journal.js';
 import type { Dependent } from './Dependent.js';
 import type { Peer } from './Peer.js';
@@ -64,7 +64,7 @@ export class Relations implements Releasing {
   }
 
   rowsOf(entity: string, field?: string): Rows | undefined {
-    return frame.current()?.rowsOf(entity) ?? this.rowHosts.storageOf(entity, field);
+    return this.rowHosts.storageOf(entity, field);
   }
 
   schemaOf(entity: string): SchemaView | undefined {
@@ -85,7 +85,7 @@ export class Relations implements Releasing {
     keys: readonly unknown[],
     read: (rows: Rows) => Promise<R>,
   ): Promise<{ answer: R; leaving: readonly string[] }> {
-    const lock = this.lockBetween(namer, target);
+    const lock = binding.current() ? undefined : this.lockBetween(namer, target);
     if (!lock) return { answer: await read(this.rowHosts.storageOf(namer, field) as unknown as Rows), leaving: [] };
 
     const leaving = keys.map((key) => targetOf(target, key));

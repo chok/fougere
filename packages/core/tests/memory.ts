@@ -15,3 +15,15 @@ export function mapStore(): Store {
 
 /** Rows in a Map, one per entity — for a test about something other than where rows live. */
 export const memory: StorageFactory = storageOver(mapStore);
+
+/** The same, where an entity asked for twice is the same rows — what every source does, and what a `Transaction` needs. */
+export function sharedMemory(): StorageFactory {
+  const stores = new Map<string, Store>();
+
+  return storageOver((_entity, name) => {
+    const store = stores.get(name) ?? mapStore();
+    stores.set(name, store);
+
+    return store;
+  });
+}

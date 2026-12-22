@@ -3,7 +3,7 @@ import { Call } from '../wire/Call.js';
 import { behaviourIn } from '../wire/behaviourIn.js';
 
 import { RouteAddress } from '../wire/RouteAddress.js';
-import { refuseInFrame } from '../slots.js';
+import { refuseInTransaction } from '../slots.js';
 import type { DispatchPort } from '../dispatch/DispatchPort.js';
 import type { Received } from '../dispatch/Received.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
@@ -59,7 +59,7 @@ export function callOperations(
 
 function sending(dispatcher: DispatchPort, address: string, surface?: string, received?: Received) {
   return async (name: string, invocation?: Partial<InvocationContext>): Promise<unknown> => {
-    refuseInFrame(`${address}.${name} is called`);
+    refuseInTransaction(`${address}.${name} is called`);
     const answer = await dispatcher.dispatch(new Call(
       new RouteAddress({
         address,

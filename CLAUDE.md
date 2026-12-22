@@ -1172,7 +1172,7 @@ own contract. A GraphQL TYPE is built from a schema an op returns, once per enti
 name answers the same slot each time it is asked. The realization is picked at RUN time, by
 what the runtime hands over (`nodeBuiltin`, `core/src/nodeBuiltin.ts`), and never by a build
 condition: `#ambient` takes `AsyncLocalStorage` where `process.getBuiltinModule` answers it — Node,
-Bun, a Worker with `nodejs_compat` — and the queue elsewhere, a browser included; `#crypto` takes
+Bun, a Worker with `nodejs_compat` — and nothing elsewhere, a browser included; `#crypto` takes
 `node:crypto` the same way and WebCrypto elsewhere, since Node signs faster through its own
 (~46 µs against ~64 for a sign and a verify, measured 2026-11-30). A `workerd` condition used to
 choose, so a browser build fell to the Node files. Without the flag a slot holds no value and `degraded` says so, naming
@@ -1180,10 +1180,14 @@ choose, so a browser build fell to the Node files. Without the flag a slot holds
 what the warnings used to advise.
 Core still holds no span: it carries values whose type it never sees. Observability used to keep a
 second `#trace-context` of its own, so the runtime was asked twice and a span could not see the
-request it ran within. The `Transaction` frame is a slot too (`frame`, `slots.ts`): inside `run()` only what the frame
-can take back runs, so every other storage refuses to write (`FrameGuard`, `module/frame/`), a facade
-refuses to call, and a release reaches a listed entity through the frame's rows. With no async context it becomes a
-lock and refuses nothing it cannot see. Pinned by `defaults/tests/transaction.test.ts` and `core/tests/frame-writes.test.ts`.
+request it ran within. What rows are bound to is a slot too (`binding`, `slots.ts`), a `Transaction` or the lock of a target: there is ONE
+storage chain per entity, and its rows are reached where the code runs NOW (`CurrentRows`, `storage/`), where a second
+chain used to be rebuilt over every transaction. A read by any repository goes through the transaction, listed or
+not — SQLite has one connection, which the transaction holds, and such a read waited for it forever. A write goes
+through what `run()` hands and nothing else (`FrameGuard`, `module/frame/`), so who takes part is read where it is
+called; a facade refuses to call and a fact to be announced. With no async context a write cannot tell which
+transaction it belongs to, and the boot refuses the app that asks for one. Pinned by
+`defaults/tests/transaction.test.ts`, `transaction-reads.test.ts` and `core/tests/frame-writes.test.ts`.
 
 **Every way in runs ONE cycle, and core names no door** — `Door` (`core/src/entry/door.ts`), run by `DoorExecution`: a
 package brings `decode`, `run` and `encode` in its own terms, and `app.answer(door, received)` runs

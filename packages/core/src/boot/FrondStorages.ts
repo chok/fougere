@@ -11,10 +11,11 @@ import { StorageGuard } from '../dispatch/StorageGuard.js';
 import { declares } from '../extension/Source.js';
 import { FrameGuard } from '../module/frame/FrameGuard.js';
 import { Frames } from '../module/frame/Frames.js';
-import type { FrameWorld } from '../module/frame/FrameWorld.js';
 import { RelationGuard, type Holding } from '../module/relation/RelationGuard.js';
 import { Relations } from '../module/relation/Relations.js';
 import { entitiesKeptBy } from '../prefab/Repository.js';
+import { ambient, binding } from '../slots.js';
+import { CurrentRows } from '../storage/CurrentRows.js';
 import type { Storage } from '../storage/Storage.js';
 import type { AggregateOwners } from './AggregateOwners.js';
 import { EntityQuery } from './EntityQuery.js';
@@ -26,14 +27,13 @@ interface RowsOptions {
   /** Where the links in front of `Storage` find their dependencies — the frond's scope when nothing says so. */
   scope?: Container;
   report?: GuardReport;
-  inUnitOfWork?: boolean;
+  /** What a handler reads the entity through, when it is not whole. */
+  view?: SchemaView;
 }
 
 /** The rows of a frond's entities, as its classes reach them: linked, then guarded. */
 export class FrondStorages {
   private readonly relationGuards = new Map<SchemaView, RelationGuard>();
-
-  private readonly relationGuardsInUnitOfWork = new Map<SchemaView, RelationGuard>();
 
   constructor(private readonly installed: InstalledFrond, private readonly owners: AggregateOwners) {}
 
@@ -95,7 +95,7 @@ export class FrondStorages {
       ...(view ? { view: view.getFields() } : {}),
       outOfView: (message) => this.installed.log.warn(message),
     };
-    const rows = this.rowsOf(this.rowsIn(entity), this.realizationOf(entity, view), { scope, report });
+    const rows = this.rowsOf(this.rowsIn(entity), { scope, report, view });
 
     scope.registerValue(Key.storage(entity.name), rows);
     scope.registerValue(Key.repository(entity.name), rows);
@@ -122,44 +122,34 @@ export class FrondStorages {
   /** One frame per `Transaction<[…]>` a class of the frond asks for. */
   registerFrames(): void {
     const { frond, scope, log, assembly } = this.installed;
-    const { fronds, entityByName, frondOf, installed, options, findings } = assembly;
     const asked = frond.classes.flatMap(({ deps, filePath }) => deps.map((key) => ({ key, filePath })));
 
-    const world: FrameWorld = {
-      opener: frond,
-      fronds,
-      entityByName,
-      frondOf,
-      storageFactory: options.storageFactory,
-      sources: options,
-      rowsOf: (member, realization) => installed.get(member.frond)!.storages.rowsOf(member, realization, { inUnitOfWork: true }),
-      log,
-    };
+    const rowsOf = (owner: string, name: string, schema: SchemaView) => assembly.installed.get(owner)!.storages.rowsOf({ name, schema });
 
-    new Frames(world, scope, findings).register(asked);
+    new Frames({ ...assembly, opener: frond, hasAsyncContext: !ambient.degraded, rowsOf, log }, scope).register(asked);
   }
 
-  /** What an engine hands out, behind the frond's links and the guards every write goes through. */
-  rowsOf(entity: Rows, realization: Storage, { scope = this.installed.scope, report, inUnitOfWork = false }: RowsOptions = {}): Storage {
+  /** An entity's rows where they are reached now, behind the frond's links and the guards every write goes through. */
+  rowsOf(entity: Rows, { scope = this.installed.scope, report, view }: RowsOptions = {}): Storage {
+    const source = this.installed.assembly.options.storageFactory!(entity.schema, entity.name);
+    const realization = new CurrentRows(entity.name, entity.schema, source).reached(view);
     const query = new EntityQuery(this.installed, entity.name);
     const linked = this.installed.ports.inFrontOf('Storage', query.over(realization), (dependency) => scope.resolve(dependency));
-    const related = this.relationGuardOf(entity, inUnitOfWork).guard(linked);
+    const related = this.relationGuardOf(entity).guard(linked);
     const judged = new StorageGuard(entity.schema.getFields(), entity.name, report).guard(related);
-    const guarded = inUnitOfWork ? judged : new FrameGuard(entity.name).guard(judged);
 
-    return query.through(guarded);
+    return query.through(new FrameGuard(entity.name).guard(judged));
   }
 
   private registerEntity(entity: EntityEntry): void {
     const { frond, scope, log, assembly: { findings, relationChecks, relations } } = this.installed;
     const { name, entityClass } = entity;
     const handler = frond.handlers.find((one) => one.address === name && !one.surface);
-    const realization = this.realizationOf(entity, handler && this.viewOf(entity, handler));
 
     findings.push(...Relations.unwritableNulls(entity));
     relationChecks.push(...relations.checksOf(name, entityClass));
 
-    const rows = this.rowsOf(this.rowsIn(entity), realization);
+    const rows = this.rowsOf(this.rowsIn(entity), { view: handler && this.viewOf(entity, handler) });
     scope.registerValue(Key.storage(name), rows);
 
     const owner = this.owners.of(name);
@@ -171,12 +161,6 @@ export class FrondStorages {
     return { name, schema: entityClass };
   }
 
-  private realizationOf({ name, entityClass }: EntityEntry, view: SchemaView | undefined): Storage {
-    const storage = this.installed.assembly.options.storageFactory!(entityClass, name);
-
-    return view ? storage.output(view) : storage;
-  }
-
   /** The view a handler reads an entity through, `undefined` when it reads it whole. */
   private viewOf(entity: EntityEntry, handler: HandlerEntry): SchemaView | undefined {
     const view = handler.outputOverride ?? this.installed.frond.entityKeptBy(handler);
@@ -184,22 +168,21 @@ export class FrondStorages {
     return view === entity.entityClass ? undefined : view;
   }
 
-  private relationGuardOf(entity: Rows, inUnitOfWork: boolean): RelationGuard {
-    const guards = inUnitOfWork ? this.relationGuardsInUnitOfWork : this.relationGuards;
-    const known = guards.get(entity.schema);
+  private relationGuardOf(entity: Rows): RelationGuard {
+    const known = this.relationGuards.get(entity.schema);
     if (known) return known;
 
     const { relations } = this.installed.assembly;
     const checks = relations.checksOf(entity.name, entity.schema);
-    const guard = new RelationGuard(entity.name, checks, relations, inUnitOfWork ? undefined : this.holdingOf(entity));
-    guards.set(entity.schema, guard);
+    const guard = new RelationGuard(entity.name, checks, relations, this.holdingOf(entity));
+    this.relationGuards.set(entity.schema, guard);
 
     return guard;
   }
 
-  /** Where the entity's source can lock the targets it names: the write runs under the lock, through the same chain rebuilt on its rows. */
+  /** Where the entity's source can lock the targets it names: the write runs under the lock, on rows bound to it. */
   private holdingOf(entity: Rows): Holding | undefined {
-    const { rowHosts, frondOf, installed } = this.installed.assembly;
+    const { rowHosts } = this.installed.assembly;
     const source = rowHosts.sourceOf(entity.name);
     const lock = source === undefined ? undefined : rowHosts.lockIn(source);
     if (!lock) return undefined;
@@ -208,9 +191,8 @@ export class FrondStorages {
       if (leaving.length > 0) {
         throw new ValidationFailedError(`${entity.name} names rows being deleted: ${leaving.join(', ')}`, { details: leaving });
       }
-      const { storages } = installed.get(frondOf.get(entity.name)!)!;
 
-      return write(storages.rowsOf(entity, factory(entity.schema, entity.name), { inUnitOfWork: true }) as never);
+      return binding.within({ rowsOf: (name, schema) => (rowHosts.sourceOf(name) === source ? factory(schema, name) : undefined) }, write);
     });
   }
 
