@@ -31,7 +31,7 @@ export class Remotes {
     if (remoteTransport) return new Remotes(fronds, remotes, transportsOf(remotes, (url) => remoteTransport(url)));
 
     const identity = await identityFromEnv();
-    const open = (url: string, label: string) => Transports.open(url, identity, `processes:, the url of '${label}'`);
+    const open = (url: string, label: string) => Transports.open(url, identity, `processes: the url of '${label}'`);
 
     return new Remotes(fronds, remotes, transportsOf(remotes, open));
   }

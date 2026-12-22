@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { SchemaError } from '@fougere/schema';
+import { ConfigEntry } from '../ConfigEntry.js';
 import { projectRootOf, type FougereConfig } from '../config/FougereConfig.js';
 
 /** Where a project keeps its apps, one directory each. */
@@ -39,6 +39,6 @@ export function refuseUnknownApps(config: Pick<FougereConfig, 'apps'>, root: str
   const unknown = Object.keys(config.apps ?? {}).filter((name) => !held.includes(name));
   if (unknown.length === 0) return;
 
-  throw new SchemaError(`fougere.config.ts: apps.${unknown[0]} names no directory under ${APPS}/. `
+  new ConfigEntry(`apps.${unknown[0]}`).refuse('app-unknown', `apps.${unknown[0]} names no directory under ${APPS}/. `
     + `The project has ${held.map((name) => `'${name}'`).join(', ') || 'none'}.`);
 }

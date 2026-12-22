@@ -1,4 +1,4 @@
-import { SchemaError } from '@fougere/schema';
+import { ConfigEntry } from '../ConfigEntry.js';
 import type { Extension } from '../boot/Extension.js';
 import type { NameOf } from '../NameOf.js';
 
@@ -81,10 +81,10 @@ export class Topology {
 
     const names = Object.keys(processes);
     if (names.length === 0) {
-      throw new SchemaError(`fougere.config.ts states no processes:, so this project runs as one process — start it without naming '${name}'.`);
+      new ConfigEntry('processes').refuse('process-unknown', `It states no processes:, so this project runs as one process — start it without naming '${name}'.`);
     }
 
-    throw new SchemaError(`fougere.config.ts states no process '${name}' under processes:. It states ${names.join(', ')}.`);
+    return new ConfigEntry('processes').refuse('process-unknown', `It states no process '${name}'. It states ${names.join(', ')}.`);
   }
 
   private refuseFrondTwice(): void {
@@ -93,7 +93,7 @@ export class Topology {
       for (const frond of entry.fronds) {
         const first = runBy.get(frond);
         if (first !== undefined) {
-          throw new SchemaError(`fougere.config.ts: processes.${name} runs '${frond}', which processes.${first} runs too. A frond runs in one process.`);
+          new ConfigEntry(`processes.${name}`).refuse('frond-runs-twice', `It runs '${frond}', which processes.${first} runs too. A frond runs in one process.`);
         }
         runBy.set(frond, name);
       }

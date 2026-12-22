@@ -5,7 +5,7 @@
 import '@fougere/adapter-sql';
 import { describe, it, expect, vi } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { BootRefusal, frond } from '@fougere/core';
+import { BootError, frond } from '@fougere/core';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,12 +22,12 @@ describe('the schema on a web host', () => {
   it('refuses a database behind the entities, naming the table', async () => {
     configureFougere({ fronds, config });
 
-    await expect(useFougereApp()).rejects.toThrow(/missing 1 change\(s\) from the entities:\n {2}notes — no table/);
+    await expect(useFougereApp()).rejects.toThrow(/missing 1 change\(s\) from the entities:\n +notes — no table/);
   });
 
   it('answers a call with the refusal, under the id it was asked with', async () => {
     configureFougere({ fronds, config });
-    expect(await useFougereApp().catch((failure: unknown) => failure)).toBeInstanceOf(BootRefusal);
+    expect(await useFougereApp().catch((failure: unknown) => failure)).toBeInstanceOf(BootError);
     const call = () => new Request('http://localhost/_fougere/call', {
       method: 'POST',
       body: JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'note.list', params: {} }),

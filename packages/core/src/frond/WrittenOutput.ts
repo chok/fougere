@@ -1,3 +1,4 @@
+import { BootError } from '../BootError.js';
 import type { SchemaView } from '@fougere/schema';
 import { Markers } from '../extension/Markers.js';
 import { isTypeNode, type DeclaredOutput } from '../wire/DeclaredType.js';
@@ -45,7 +46,13 @@ export class WrittenOutput {
 
   private answerOfMarker({ of, args }: { of: string; args: readonly SchemaView[] }): Pick<OperationContract, 'output' | 'cardinality'> {
     const { answer } = Markers.resolve(of);
-    if (!answer) throw new Error(`${of} is no answer: an operation takes it, and answers a schema, [schema] or Page(schema).`);
+    if (!answer) {
+      throw new BootError({
+        code: 'output-not-an-answer',
+        subject: of,
+        message: `${of} is no answer: an operation takes it, and answers a schema, [schema] or Page(schema).`,
+      });
+    }
     const { schema, cardinality } = answer(...args);
 
     return { ...(schema ? { output: schema } : {}), cardinality };

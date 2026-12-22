@@ -436,8 +436,13 @@
     }
   },
   "blog": {
-    "refused": {
-      "message": "processes: has this process run 'blog', which the project has no frond for. It has 'cart', 'shop'."
-    }
+    "refused": [
+      {
+        "code": "process-frond-unknown",
+        "filePath": "fougere.config.ts",
+        "message": "This process runs 'blog', which the project has no frond for. It has 'cart', 'shop'.",
+        "subject": "processes"
+      }
+    ]
   }
 }

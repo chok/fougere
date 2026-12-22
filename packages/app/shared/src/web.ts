@@ -1,5 +1,5 @@
 /** The app's answer for a host that routes by file — it boots the app, and hands each request to `answer`. */
-import { answerAt, BootRefusal, Protocols, type App, ServiceUnavailableError } from '@fougere/core';
+import { answerAt, BootError, Protocols, type App, ServiceUnavailableError } from '@fougere/core';
 import { pageDoor } from '@fougere/transport-http/receive';
 import { answer, CALL_PATH, type AnswerOptions } from './answer.js';
 import { useFougereApp } from './boot.js';
@@ -7,15 +7,15 @@ import { useFougereApp } from './boot.js';
 /** The app's answer for a host that routes by file: boots at the first request, and a request no door answers is a 404. */
 export async function fougere(request: Request, options: AnswerOptions = {}): Promise<Response> {
   const app = await useFougereApp().catch((failure: unknown) => {
-    if (failure instanceof BootRefusal) return failure;
+    if (failure instanceof BootError) return failure;
     throw failure;
   });
-  if (app instanceof BootRefusal) return refused(app, request);
+  if (app instanceof BootError) return refused(app, request);
 
   return (await answer(app, request, options)) ?? notFound(app, request);
 }
 
-async function refused(refusal: BootRefusal, request: Request): Promise<Response> {
+async function refused(refusal: BootError, request: Request): Promise<Response> {
   console.error(refusal.message);
   const message = process.env.NODE_ENV === 'production' ? 'The app refused to start.' : refusal.message;
   if (!new URL(request.url).pathname.startsWith(CALL_PATH)) return Response.json({ message }, { status: 503 });

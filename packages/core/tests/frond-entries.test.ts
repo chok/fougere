@@ -29,7 +29,7 @@ describe('keyedFrondEntries', () => {
     const entries = { blog: 'http://localhost:4100' } as unknown as FrondEntries;
 
     expect(() => keyedFrondEntries(entries))
-      .toThrow("the entry 'blog' is a string. Where a frond answers is written under processes:.");
+      .toThrow("The entry 'blog' is a string. Where a frond answers is written under processes:.");
   });
 
   it('refuses a string under a module key too, naming options', () => {
@@ -64,6 +64,6 @@ describe('loadedFronds', () => {
 
   it('refuses a name the project has no frond for, naming the ones it has', () => {
     expect(() => loadedFronds(project, ['blgo'], entries))
-      .toThrow("processes: has this process run 'blgo', which the project has no frond for. It has 'shop', 'cart', 'blog'.");
+      .toThrow("This process runs 'blgo', which the project has no frond for. It has 'shop', 'cart', 'blog'.");
   });
 });

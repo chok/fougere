@@ -1,4 +1,5 @@
 import { statesModule, statesPackage, type FrondAttributes, type FrondEntry, type FrondEntries } from './FrondEntries.js';
+import { ConfigEntry } from '../ConfigEntry.js';
 import { isFrondDescriptor, type FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 
 /** One entry of the config, read whole. */
@@ -20,7 +21,7 @@ function attributesOf(entry: FrondEntry, key: string): FrondAttributes {
     const written = statesModule(key)
       ? `Write '${key}': { options: '${entry}' }.`
       : `Where a frond answers is written under processes:.`;
-    throw new Error(`fougere.config.ts: the entry '${key}' is a string. ${written}`);
+    new ConfigEntry(`fronds.${key}`).refuse('frond-entry-string', `The entry '${key}' is a string. ${written}`);
   }
 
   return isFrondDescriptor(entry) ? {} : entry;
@@ -40,7 +41,7 @@ export function loadedFronds<Frond extends { name: string }>(
   const names = fronds.map((frond) => frond.name);
   const missing = only.filter((name) => !names.includes(name));
   if (missing.length > 0) {
-    throw new Error(`processes: has this process run ${missing.map((name) => `'${name}'`).join(', ')}, `
+    new ConfigEntry('processes').refuse('process-frond-unknown', `This process runs ${missing.map((name) => `'${name}'`).join(', ')}, `
       + `which the project has no frond for. It has ${names.map((name) => `'${name}'`).join(', ') || 'none'}.`);
   }
   const extended = keyedFrondEntries(entries)
@@ -61,7 +62,7 @@ export function keyedFrondEntries(fronds: FrondEntries | undefined): KeyedFrondE
     const above = attributes.extends;
     if (!statesModule(key) && attributes.options !== undefined) {
       const module = above !== undefined && statesModule(above) ? `'${above}'` : 'the module it names';
-      throw new Error(`fougere.config.ts: the entry '${key}' carries options, which a module takes, not a frond. `
+      new ConfigEntry(`fronds.${key}`).refuse('frond-options-misplaced', `The entry '${key}' carries options, which a module takes, not a frond. `
         + `Write them on ${module}: '${above ?? '<module>'}': { options: '${attributes.options}' }.`);
     }
     const carries = statesModule(key) ? attributes.options : undefined;
@@ -103,7 +104,7 @@ export function namedModules(fronds: FrondEntries | undefined): NamedModule[] {
   for (const entry of entries) {
     if (entry.extends === undefined || !statesModule(entry.extends)) continue;
     if (!statesPackage(entry.extends)) {
-      throw new Error(`fougere.config.ts: the entry '${entry.key}' extends '${entry.extends}', a file. `
+      new ConfigEntry(`fronds.${entry.key}`).refuse('frond-extends-file', `The entry '${entry.key}' extends '${entry.extends}', a file. `
         + 'extends names a frond of the project or an installed package.');
     }
     if (!named.has(entry.extends)) named.set(entry.extends, { key: entry.extends, path: entry.key });

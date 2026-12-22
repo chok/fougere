@@ -1,3 +1,4 @@
+import { BootError } from '../BootError.js';
 import type { SchemaView } from '@fougere/schema';
 import type { BindingPlan } from '../wire/binding.js';
 import type { OperationContract } from '../wire/OperationContract.js';
@@ -60,7 +61,13 @@ export class WrittenOperation {
     if (this.operation.input) return this.operation.input;
 
     const [body, ...others] = this.bodies().values();
-    if (others.length > 0) throw new Error(`${this.name} takes ${others.length + 1} request bodies, and a request has one.`);
+    if (others.length > 0) {
+      throw new BootError({
+        code: 'operation-bodies-several',
+        subject: this.name,
+        message: `${this.name} takes ${others.length + 1} request bodies, and a request has one.`,
+      });
+    }
 
     return body;
   }

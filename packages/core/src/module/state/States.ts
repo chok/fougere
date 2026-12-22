@@ -1,5 +1,5 @@
 import { Registry } from '@fougere/registry';
-import { JsonSchemaValidator, SchemaError, dotted, type JsonSchema } from '@fougere/schema';
+import { ConfigEntry } from '../../ConfigEntry.js';
 import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
 import type { StateKeeper } from './StateKeeper.js';
 
@@ -20,15 +20,15 @@ class StateRegistry extends Registry<StateKeeper> {
   /** Every name `state:` declares — one way to keep each, registered, and told what its format admits. */
   declared(state: Record<string, object> = {}): DeclaredState[] {
     return Object.entries(state).map(([name, entry]) => {
+      const written = new ConfigEntry(`state.${name}`);
       const types = Object.keys(entry);
       if (types.length !== 1) {
-        throw new SchemaError(`state.${name} names ${types.length} ways to keep it — name one: ${this.names.join(', ') || 'none, import @fougere/state-cookie'}.`);
+        written.refuse('state-keeper-not-one', `It names ${types.length} ways to keep it — name one: ${this.names.join(', ') || 'none, import @fougere/state-cookie'}.`);
       }
       const [type] = types as [string];
-      const keeper = this.resolve(type, `state.${name}`);
+      const keeper = written.named(this, type);
       const options = (entry as Record<string, unknown>)[type];
-      const refusal = JsonSchemaValidator.of(keeper.format.schema as JsonSchema).refusalOf(options, ['state', name, type]);
-      if (refusal) throw new SchemaError(`${dotted(refusal.path)}: ${refusal.message}`);
+      new ConfigEntry(`state.${name}.${type}`).judge(options, keeper.format);
 
       return { name, type, options, keeper };
     });

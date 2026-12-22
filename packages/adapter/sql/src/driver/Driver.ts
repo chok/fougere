@@ -1,3 +1,4 @@
+import { BootError } from '@fougere/core';
 import type { createRequire } from 'node:module';
 import type { join } from 'node:path';
 import { builtin } from './Builtin.js';
@@ -36,20 +37,24 @@ export function modulesOf(engine: Engine, from = process.cwd()): any[] {
   const packages = PACKAGES[engine];
   const missing = packages.filter((name) => !resolves(require, name));
   if (missing.length) {
-    throw new Error(
-      `The ${engine} database needs ${quoted(missing)}, which is not installed in ${from}.\n`
-      + `Install it: pnpm add ${missing.join(' ')}`,
-    );
+    throw new BootError({
+      code: 'driver-missing',
+      subject: engine,
+      message: `The ${engine} database needs ${quoted(missing)}, which is not installed in ${from}.\n`
+        + `Install it: pnpm add ${missing.join(' ')}`,
+    });
   }
 
   return packages.map((name) => {
     try {
       return require(name);
     } catch (error) {
-      throw new Error(
-        `The ${engine} database needs '${name}', which is installed in ${from} but fails to load: ${messageOf(error)}`,
-        { cause: error },
-      );
+      throw new BootError({
+        code: 'driver-broken',
+        subject: engine,
+        message: `The ${engine} database needs '${name}', which is installed in ${from} but fails to load: ${messageOf(error)}`,
+        cause: error,
+      });
     }
   });
 }

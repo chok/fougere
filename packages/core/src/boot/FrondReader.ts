@@ -3,7 +3,8 @@ import type { Logger } from '../builtin/Logger.js';
 import { directoryOf, resolveConventions, type Conventions } from '../config/Conventions.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { Fronds } from '../descriptor/Fronds.js';
-import { refusalOf, type Diagnostic } from '../diagnostic.js';
+import { BootError } from '../BootError.js';
+import type { Diagnostic } from '../diagnostic.js';
 import { EffectiveOperationModel } from '../operation/EffectiveOperationModel.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 import { FrondTree } from './FrondTree.js';
@@ -40,7 +41,7 @@ export class FrondReader {
       protocols: new ServedProtocols(protocols).judge(fronds),
     });
     this.log.info(`read ${fronds.length} frond(s) in ${(performance.now() - start).toFixed(0)}ms`);
-    this.refuse(operationModel.resolutionDiagnostics, 'unresolved operation contract(s)');
+    BootError.refuse(operationModel.resolutionDiagnostics);
 
     return { fronds, operationModel };
   }
@@ -50,11 +51,12 @@ export class FrondReader {
     const { fronds, extensions = [] } = this.options;
     const brought = [...extensions.flatMap((extension) => extension?.fronds ?? []), ...this.keeperFronds];
     if (!fronds && brought.length === 0) {
-      throw new Error(
-        'createApp needs `fronds:`, the list of fronds this app runs. Pass one:\n'
-        + '    createApp({ fronds: [blog] })\n'
-        + '    createApp({ ...(await appOptionsOf(root)) })',
-      );
+      throw new BootError({
+        code: 'fronds-missing',
+        message: 'createApp needs `fronds:`, the list of fronds this app runs. Pass one:\n'
+          + 'createApp({ fronds: [blog] })\n'
+          + 'createApp({ ...(await appOptionsOf(root)) })',
+      });
     }
 
     return Fronds.copy([...(fronds ?? []), ...brought.map((frond) => ({ ...frond, fromExtension: true as const }))]);
@@ -68,7 +70,7 @@ export class FrondReader {
       conventions: this.conventions,
       isValue: (entity) => values?.sourceOf(entity) !== undefined,
     });
-    this.refuse(tree.refusals, 'thing(s) the frond tree does not allow');
+    BootError.refuse(tree.refusals);
 
     return tree.apply();
   }
@@ -79,7 +81,7 @@ export class FrondReader {
 
   private registerVocabulary(fronds: Fronds): void {
     for (const term of this.options.vocabulary ?? []) term.register();
-    this.refuse(this.missingTerms(fronds), 'term(s) nothing in this process answers');
+    BootError.refuse(this.missingTerms(fronds));
   }
 
   /** The terms an entity names that nothing in this process answers. */
@@ -94,10 +96,5 @@ export class FrondReader {
         message: `${entityClass.name}.${term.field} uses the ${term.kind} '${term.name}', which is not defined. `
           + `Export it from ${directoryOf(frond.name, 'vocabulary', this.conventions)}.`,
       }))));
-  }
-
-  private refuse(diagnostics: readonly Diagnostic[], what: string): void {
-    const refusal = refusalOf(diagnostics, what);
-    if (refusal) throw refusal;
   }
 }

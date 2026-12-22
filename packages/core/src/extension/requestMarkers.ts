@@ -1,3 +1,4 @@
+import { BootError } from '../BootError.js';
 import { FieldSet, type SchemaView } from '@fougere/schema';
 import { anchorOf } from '../wire/anchorOf.js';
 import type { Marker } from '../wire/Marker.js';
@@ -12,7 +13,13 @@ export const primary: Marker = {
   request(entity) {
     const rows = anchorOf(entity!);
     const named = FieldSet.of(rows.getFields()).primary;
-    if (named === undefined) throw new Error(`${rows.name} has no primary field, so Primary(${entity!.name}) designates nothing.`);
+    if (named === undefined) {
+      throw new BootError({
+        code: 'primary-missing',
+        subject: rows.name,
+        message: `${rows.name} has no primary field, so Primary(${entity!.name}) designates nothing.`,
+      });
+    }
 
     return { field: [rows, named], designates: true };
   },

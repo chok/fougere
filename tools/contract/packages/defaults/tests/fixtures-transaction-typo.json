@@ -1,7 +1,13 @@
 {
   "(app)": {
-    "refused": {
-      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [transaction-entity-unknown] Transaction<[Account, Ledgre]>\n    Transaction<[…Ledgre…]>: there is no entity named Ledgre. It lists the entities its run() writes.\n    fronds/banking/handlers/TypoHandler.ts"
-    }
+    "refused": [
+      {
+        "code": "transaction-entity-unknown",
+        "filePath": "fronds/banking/handlers/TypoHandler.ts",
+        "message": "Transaction<[…Ledgre…]>: there is no entity named Ledgre. It lists the entities its run() writes.",
+        "severity": "blocking",
+        "subject": "Transaction<[Account, Ledgre]>"
+      }
+    ]
   }
 }

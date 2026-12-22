@@ -172,7 +172,7 @@ describe('what the steps say beside "try it"', () => {
     cpSync(join(STEPS, '2-a-source'), copy, { recursive: true });
 
     try {
-      await expect(bootApp(copy)).rejects.toThrow(/the database is missing 1 change\(s\) from the entities:[\s\S]*posts — no table/);
+      await expect(bootApp(copy)).rejects.toThrow(/The database is missing 1 change\(s\) from the entities:[\s\S]*posts — no table/);
     } finally {
       rmSync(copy, { recursive: true, force: true });
     }

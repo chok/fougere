@@ -1,3 +1,4 @@
+import { BootError } from '../BootError.js';
 import { ValidationFailedError } from '@fougere/error';
 import { Schema, dotted, optional, type Field, type Fields, type SchemaConstructor, type SchemaView } from '@fougere/schema';
 
@@ -26,9 +27,11 @@ export class StateShape {
       for (const [member, field] of Object.entries(state ?? {})) {
         const owner = owners.get(member);
         if (owner) {
-          throw new Error(
-            `[state] Two extensions declare '${member}': '${owner}' and '${name}'. Keep one of them out of \`extensions:\`.`,
-          );
+          throw new BootError({
+            code: 'state-declared-twice',
+            subject: `state.${member}`,
+            message: `Two extensions declare '${member}': '${owner}' and '${name}'. Keep one of them out of \`extensions:\`.`,
+          });
         }
         owners.set(member, name);
         fields[member] = optional(field);

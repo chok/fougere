@@ -53,7 +53,7 @@ describe('the DDL of one source', () => {
     expect(() => toTables(
       { ...sourceViewOf(app.fronds.filter((f) => f.name !== 'catalog')), inOtherSources: [] },
       (name) => `${name}s`,
-    )).toThrow(/ref\(Book\): no source holds Book/);
+    )).toThrow(/ref\(Book\)\n +No source holds Book/);
   });
 
   it('keeps every constraint when nothing is declared elsewhere', () => {
@@ -108,14 +108,14 @@ describe('resolveStorage with a second source', () => {
     expect(() => resolveStorage({
       main: { type: 'sqlite', path: ':memory:' },
       legacy: { type: 'pg', rows: ['Book'] } as never,
-    })).toThrow(/sources\.legacy.*url/);
+    })).toThrow(/sources\.legacy.*url/s);
   });
 
   it('refuses a type nothing answers, listing what does', () => {
     expect(() => resolveStorage({
       main: { type: 'sqlite', path: ':memory:' },
       archive: { type: 'redis', rows: ['Book'] } as never,
-    })).toThrow(/sources\.archive\.type: Unknown source type 'redis'.*sqlite/s);
+    })).toThrow(/sources\.archive\.type\n +Unknown source type 'redis'.*sqlite/s);
   });
 
   it('opens one file when one source is declared', () => {

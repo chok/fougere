@@ -1,3 +1,4 @@
+import { BootError } from '../BootError.js';
 import { FieldSet, lowerFirst, Shapes, type Field, type SchemaView, type Shape, type TypeNode } from '@fougere/schema';
 import { Markers } from '../extension/Markers.js';
 import type { BindingSource } from '../wire/binding.js';
@@ -96,7 +97,13 @@ export class WrittenType {
   private static ofField([entity, name]: readonly [SchemaView, string], designates?: true): WrittenType {
     const fields = entity.getFields();
     const shape = fields[name]?.shape;
-    if (!fields[name]) throw new Error(`${entity.name} has no field '${name}', so [${entity.name}, '${name}'] names nothing.`);
+    if (!fields[name]) {
+      throw new BootError({
+        code: 'field-unknown',
+        subject: `${entity.name}.${name}`,
+        message: `${entity.name} has no field '${name}', so [${entity.name}, '${name}'] names nothing.`,
+      });
+    }
 
     const isDesignating = designates || FieldSet.of(fields).primary === name;
 

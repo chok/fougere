@@ -1,7 +1,14 @@
 {
   "(app)": {
-    "refused": {
-      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [provider-name-taken] Rates\n    Two classes are named Rates, here and in fronds/billing/services/Rates.ts. Rename one.\n    fronds/billing/services/ReducedRates.ts"
-    }
+    "refused": [
+      {
+        "code": "provider-name-taken",
+        "filePath": "fronds/billing/services/ReducedRates.ts",
+        "frond": "billing",
+        "message": "Two classes are named Rates, here and in fronds/billing/services/Rates.ts. Rename one.",
+        "severity": "blocking",
+        "subject": "Rates"
+      }
+    ]
   }
 }

@@ -1,4 +1,5 @@
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import { ConfigEntry } from '../ConfigEntry.js';
 import { isExtension } from '../descriptor/ExtensionEntry.js';
 import { statesPackage, type FrondEntries } from '../config/FrondEntries.js';
 import { keyedFrondEntries, namedModules, type NamedModule } from '../config/KeyedFrondEntry.js';
@@ -18,8 +19,8 @@ async function importedFor(module: NamedModule, loader: ModuleLoader): Promise<R
   } catch (cause) {
     if (!UNREACHABLE.has((cause as { code?: string })?.code ?? '')) throw cause;
     const named = module.path === module.key ? `'${module.key}'` : `'${module.path}' extends '${module.key}'`;
-    throw new Error(`fougere.config.ts: the entry ${named}, which this project cannot import. `
-      + 'Install the package that provides it, or check the spelling.', { cause });
+    throw new ConfigEntry(`fronds.${module.path}`).refuse('module-not-found', `The entry ${named}, which this project cannot import. `
+      + 'Install the package that provides it, or check the spelling.', cause);
   }
 }
 
@@ -33,8 +34,9 @@ export async function configModules(
   for (const entry of keyedFrondEntries(entries)) {
     if (!entry.descriptor) continue;
     if (entry.descriptor.name !== entry.key) {
-      throw new Error(
-        `fougere.config.ts: the entry '${entry.path}' holds the frond '${entry.descriptor.name}'. Rename the entry '${entry.descriptor.name}'.`,
+      new ConfigEntry(`fronds.${entry.path}`).refuse(
+        'frond-entry-misnamed',
+        `The entry '${entry.path}' holds the frond '${entry.descriptor.name}'. Rename the entry '${entry.descriptor.name}'.`,
       );
     }
     fronds.push(entry.descriptor);
@@ -45,8 +47,9 @@ export async function configModules(
     const name = exportedBy(module.key);
     const factory = imported[name] ?? imported.default;
     if (typeof factory !== 'function') {
-      throw new Error(
-        `fougere.config.ts: '${module.key}' has no export named ${name} and no default export. `
+      return new ConfigEntry(`fronds.${module.path}`).refuse(
+        'module-without-frond',
+        `'${module.key}' has no export named ${name} and no default export. `
         + `It should export one: export const ${name} = …`,
       );
     }
@@ -54,8 +57,9 @@ export async function configModules(
     const exported = (factory as (argument?: unknown) => unknown)(module.value);
     if (isExtension(exported)) {
       const argument = module.value === undefined ? '' : `'${module.value}'`;
-      throw new Error(
-        `fougere.config.ts: '${module.key}' is an extension, which a process carries, not a frond. `
+      new ConfigEntry(`fronds.${module.path}`).refuse(
+        'extension-under-fronds',
+        `'${module.key}' is an extension, which a process carries, not a frond. `
         + `Move it to platform: — import { ${name} } from '${module.key}', then platform: [${name}(${argument})].`,
       );
     }

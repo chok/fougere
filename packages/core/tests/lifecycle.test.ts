@@ -9,7 +9,7 @@
 import fronds from './fixtures-ports/fronds.js';
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { AppLifecycle, BootRefusal, checking, createApp, frond, migrating } from '../src/index.js';
+import { AppLifecycle, BootError, checking, createApp, frond, migrating } from '../src/index.js';
 import type { Extension } from '../src/index.js';
 
 
@@ -230,8 +230,8 @@ describe('the conventional ascent', () => {
       pending: async () => ['products — no table', 'orders.total — no column'],
     });
 
-    await expect(booting).rejects.toThrow(/missing 2 change\(s\) from the entities:\n  products — no table\n  orders\.total — no column\n[\s\S]*fougere migrate --apply/);
-    await expect(booting).rejects.toBeInstanceOf(BootRefusal);
+    await expect(booting).rejects.toThrow(/missing 2 change\(s\) from the entities:\n +products — no table\n +orders\.total — no column\n[\s\S]*fougere migrate --apply/);
+    await expect(booting).rejects.toBeInstanceOf(BootError);
   });
 
   it('lets a failure that is not a refusal through as itself', async () => {
@@ -242,7 +242,7 @@ describe('the conventional ascent', () => {
     });
 
     await expect(booting).rejects.toThrow(TypeError);
-    await expect(booting).rejects.not.toBeInstanceOf(BootRefusal);
+    await expect(booting).rejects.not.toBeInstanceOf(BootError);
   });
 
   it('writes the schema only when a process states it, replacing the check by name', async () => {

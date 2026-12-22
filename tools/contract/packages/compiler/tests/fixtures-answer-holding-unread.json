@@ -1,7 +1,13 @@
 {
   "(app)": {
-    "refused": {
-      "message": "Fougere boot refused: 1 operation contract(s) the scan could not decide:\n  [answer-unmasked] UserHandler.findEither\n    UserHandler.findEither answers { user: User } | { users: User[] }, which holds User, and Fougere cannot tell where: a field User keeps from its callers would go out. Answer a plain object type, or declare it in frond.config.ts: operations: { 'user.findEither': { output } }.\n    <repo>/packages/compiler/tests/fixtures-answer-holding-unread/fronds/team/handlers/UserHandler.ts"
-    }
+    "refused": [
+      {
+        "code": "answer-unmasked",
+        "filePath": "<repo>/packages/compiler/tests/fixtures-answer-holding-unread/fronds/team/handlers/UserHandler.ts",
+        "message": "UserHandler.findEither answers { user: User } | { users: User[] }, which holds User, and Fougere cannot tell where: a field User keeps from its callers would go out. Answer a plain object type, or declare it in frond.config.ts: operations: { 'user.findEither': { output } }.",
+        "severity": "blocking",
+        "subject": "UserHandler.findEither"
+      }
+    ]
   }
 }

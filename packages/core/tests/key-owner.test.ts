@@ -31,7 +31,7 @@ describe('a provider named like a key core answers', () => {
       ],
       createContainer,
       storageFactory,
-    })).rejects.toThrow(/2 declaration\(s\)[\s\S]*port-key-taken[\s\S]*port-key-taken/);
+    })).rejects.toMatchObject({ reasons: [{ code: 'port-key-taken', frond: 'blog' }, { code: 'port-key-taken', frond: 'shop' }] });
   });
 
   it('boots once it is named for what it is', async () => {

@@ -1,7 +1,13 @@
 {
   "(app)": {
-    "refused": {
-      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [transaction-entity-unknown] Transaction<[Item, LineRepository]>\n    Transaction<[…LineRepository…]>: there is no entity named LineRepository. It lists the entities its run() writes.\n    fronds/shop/handlers/OrderHandler.ts"
-    }
+    "refused": [
+      {
+        "code": "transaction-entity-unknown",
+        "filePath": "fronds/shop/handlers/OrderHandler.ts",
+        "message": "Transaction<[…LineRepository…]>: there is no entity named LineRepository. It lists the entities its run() writes.",
+        "severity": "blocking",
+        "subject": "Transaction<[Item, LineRepository]>"
+      }
+    ]
   }
 }

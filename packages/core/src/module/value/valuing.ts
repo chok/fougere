@@ -1,7 +1,8 @@
 import { Key } from '../../wire/Key.js';
 import { applyCreate, InputValidator, dotted, upperFirst } from '@fougere/schema';
 import type { Container } from '@fougere/container';
-import { BootRefusal } from '../../BootRefusal.js';
+import { BootError } from '../../BootError.js';
+import type { Reason } from '../../Reason.js';
 import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
 import type { ValueSources } from './ValueSources.js';
 import type { Env } from './Env.js';
@@ -22,7 +23,7 @@ export function valuing(values?: ValueSources): Valuing {
   return {
     name: 'values',
     up: async (app) => {
-      const refusals: string[] = [];
+      const reasons: Reason[] = [];
       for (const frond of app.fronds) {
         const scopeKey = `frond:${frond.name}`;
         if (!app.container.has(scopeKey)) continue;
@@ -35,18 +36,19 @@ export function valuing(values?: ValueSources): Valuing {
           const read = env ? await env.read() as Record<string, unknown> | undefined : await values.read(name, entityClass);
           const judged = InputValidator.of(fields).validate(read ?? {});
           if (!judged.success) {
-            refusals.push(...judged.errors.map((error) =>
-              `${name}.${dotted(error.path)}: ${error.message} — ${values.where(name, entityClass, error.path[0] as string | undefined)}`));
+            reasons.push(...judged.errors.map((error) => ({
+              code: 'value-invalid',
+              subject: `${name}.${dotted(error.path)}`,
+              frond: frond.name,
+              message: error.message,
+              filePath: values.where(name, entityClass, error.path[0] as string | undefined),
+            })));
             continue;
           }
           scope.registerValue(upperFirst(name), applyCreate(fields, judged.data));
         }
       }
-      if (refusals.length === 0) return;
-
-      throw new BootRefusal(
-        `Fougere boot refused: ${refusals.length} value(s) do not hold:\n${refusals.map((line) => `  ${line}`).join('\n')}`,
-      );
+      if (reasons.length > 0) throw new BootError(reasons);
     },
   };
 }

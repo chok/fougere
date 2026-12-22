@@ -43,7 +43,7 @@ describe('an app', () => {
 describe('apps: in the config', () => {
   it('refuses an entry naming no directory under apps/, naming the ones there are', () => {
     expect(() => refuseUnknownApps({ apps: { wbe: {} } }, project('web', 'ops')))
-      .toThrow("fougere.config.ts: apps.wbe names no directory under apps/. The project has 'ops', 'web'.");
+      .toThrow("apps.wbe names no directory under apps/. The project has 'ops', 'web'.");
   });
 
   it('accepts an entry for each app the project holds', () => {

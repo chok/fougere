@@ -16,7 +16,7 @@ describe('a config with no processes:', () => {
 
   it('refuses a process named, since it states none', () => {
     expect(() => Topology.of({}).placement('blog'))
-      .toThrow("fougere.config.ts states no processes:, so this project runs as one process — start it without naming 'blog'.");
+      .toThrow("It states no processes:, so this project runs as one process — start it without naming 'blog'.");
   });
 });
 
@@ -38,12 +38,12 @@ describe('a config that places fronds in other processes', () => {
   });
 
   it('refuses a process it does not state, naming the ones it does', () => {
-    expect(() => topology.placement('search')).toThrow("fougere.config.ts states no process 'search' under processes:. It states blog, mail.");
+    expect(() => topology.placement('search')).toThrow("It states no process 'search'. It states blog, mail.");
   });
 
   it('refuses a frond run by two processes', () => {
     expect(() => Topology.of({ processes: { a: { url: 'http://a', fronds: ['blog'] }, b: { url: 'http://b', fronds: ['blog'] } } }))
-      .toThrow("fougere.config.ts: processes.b runs 'blog', which processes.a runs too. A frond runs in one process.");
+      .toThrow("It runs 'blog', which processes.a runs too. A frond runs in one process.");
   });
 });
 

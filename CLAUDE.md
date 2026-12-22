@@ -121,7 +121,8 @@ packages/
     src/config/          `fougere.config.ts`: its shape, `fronds:`, `conventions:`, `server:`
     src/project/         what a project is read from: `fronds.ts`, the aliases, the module keys
     src/identity/        who calls: the envelope a process signs, its keys, the verified call
-    src/*.ts             the four entry points, what every family reads (`diagnostic`, `BootRefusal`,
+    src/*.ts             the four entry points, what every family reads (`Reason`, `diagnostic`, `BootError`,
+                         `ConfigEntry`,
                          `Ctor`…)
   http/                @fougere/http          the words every HTTP door speaks — HttpMethod, ResponseResult,
                                                 HttpCarrier. No router: an app mounts on an engine with `answer`
@@ -595,6 +596,16 @@ door asks `toPublicError` (`core/src/wire/`), and the HTTP status is `@fougere/h
 `Record<Family, number>`, so a family with no status does not compile. A trace counts a refusal as `refused` and
 an outage or an accident as `error` (`outcomeOf`, `observability/src/Outcome.ts`). Pinned by `error/tests/error.test.ts`
 and `testing/tests/own-error.test.ts`.
+
+**A boot refuses with every reason it holds, and one class says them** — `BootError` (`core/src/`), whose `reasons`
+are data (`Reason`: a code, a subject, a sentence, a place), never a text to read back; a `Diagnostic` is a reason and
+its severity. A check pushes what it finds and the boot stops where what follows needs it to hold
+(`BootError.refuse`), so what is wrong further down comes at the next start. There is no subclass: nobody catches
+one refusal of a boot apart from another. What a config names or says is found and judged by its `ConfigEntry`
+(`new ConfigEntry('sources.main')`), for the registries that each did it in their own words. It extends
+`FougereError` and not `PublicError`, so a visitor reads `The app refused to start.`, and it carries no stack, since a
+reason already says where. The codes page of the site is read off the reasons and the `refuse(…)` that raise
+them (`site/apps/web/modules/reference.ts`). Pinned by `core/tests/boot-error.test.ts`.
 
 **A page IMPORTS its facade, and the module is written by the scan** — `@fronds/facade`, one
 `const` per address carrying the handler that answers there as a TYPE. Compiled, the whole of

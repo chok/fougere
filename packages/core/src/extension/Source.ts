@@ -1,5 +1,6 @@
 import { Registry } from '@fougere/registry';
-import { JsonSchemaValidator, Role, SchemaError, dotted, type Format, type JsonSchema, type SchemaView } from '@fougere/schema';
+import { Role, type Format, type SchemaView } from '@fougere/schema';
+import { ConfigEntry } from '../ConfigEntry.js';
 import type { StorageFactory } from '../storage/StorageFactory.js';
 import type { Constraint } from './Constraint.js';
 import type { SourceView } from './SourceView.js';
@@ -53,12 +54,12 @@ class SourceRegistry extends Registry<SourceType> {
 
   /** The place an entry stands for, once its type's format has judged it. */
   open(entry: { type?: string }, path: string): Source {
+    const written = new ConfigEntry(path);
     if (entry.type === undefined) {
-      throw new SchemaError(`${path} has no \`type\`. This process answers ${this.names.join(', ') || 'none — import an adapter'}.`);
+      return written.refuse('source-type-missing', `It has no \`type\`. This process answers ${this.names.join(', ') || 'none — import an adapter'}.`);
     }
-    const type = this.resolve(entry.type, `${path}.type`);
-    const refusal = JsonSchemaValidator.of(type.format.schema as JsonSchema).refusalOf(entry, [path]);
-    if (refusal) throw new SchemaError(`${dotted(refusal.path)}: ${refusal.message}`);
+    const type = new ConfigEntry(`${path}.type`).named(this, entry.type);
+    written.judge(entry, type.format);
 
     return type.open(entry);
   }

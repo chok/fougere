@@ -1,4 +1,4 @@
-import { type App, FougereValue, FOUGERE_VALUE, Logger, Sources, sourceViewOf, type Source, type SourceConfig, type SourceRouting, type SourceView, type ValueSources } from '@fougere/core';
+import { type App, ConfigEntry, FougereValue, FOUGERE_VALUE, Logger, Sources, sourceViewOf, type Source, type SourceConfig, type SourceRouting, type SourceView, type ValueSources } from '@fougere/core';
 import { lowerFirst } from '@fougere/core/contract';
 import { existsSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
@@ -59,8 +59,9 @@ function anchored(entry: Record<string, unknown>, root?: string): Record<string,
 function defaultOf(sources: Record<string, SourceEntities>): [string, Source] | undefined {
   const unlisted = Object.entries(sources).filter(([, placement]) => placement.rows === undefined && !placement.readOnly);
   if (unlisted.length > 1) {
-    throw new Error(
-      `sources: ${unlisted.map(([name]) => `'${name}'`).join(' and ')} list no rows, so Fougere cannot tell which one `
+    new ConfigEntry('sources').refuse(
+      'source-default-ambiguous',
+      `${unlisted.map(([name]) => `'${name}'`).join(' and ')} list no rows, so Fougere cannot tell which one `
       + 'holds the rest. Give all but one of them a rows: list.',
     );
   }
@@ -82,8 +83,9 @@ function refuseRowsAndValues(sources: Record<string, SourceEntities>): void {
     for (const entity of placement.rows ?? []) {
       const held = valuesIn.get(lowerFirst(entity));
       if (held) {
-        throw new Error(
-          `sources: '${entity}' is listed in the rows: of '${name}' and the values: of '${held}'. `
+        new ConfigEntry(`sources.${name}`).refuse(
+          'entity-rows-and-value',
+          `'${entity}' is listed in the rows: of '${name}' and the values: of '${held}'. `
           + 'An entity is rows or one value, not both — keep it in one list.',
         );
       }
@@ -98,7 +100,7 @@ function valuesHomeOf(sources: Record<string, SourceEntities>): Map<string, stri
       const key = lowerFirst(entity);
       const claimed = home.get(key);
       if (claimed) {
-        throw new Error(`sources: '${entity}' is listed in the values: of both '${claimed}' and '${name}'. Keep it in one.`);
+        new ConfigEntry(`sources.${name}`).refuse('entity-in-two-sources', `'${entity}' is listed in the values: of both '${claimed}' and '${name}'. Keep it in one.`);
       }
       home.set(key, name);
     }
@@ -146,8 +148,9 @@ function placementsOf(sources: Record<string, SourceEntities>, fallback: string 
       const key = lowerFirst(entity);
       const claimed = home.get(key);
       if (claimed) {
-        throw new Error(
-          `sources: '${entity}' is listed in both '${claimed}' and '${name}'. Keep it in one.`,
+        new ConfigEntry(`sources.${name}`).refuse(
+          'entity-in-two-sources',
+          `'${entity}' is listed in both '${claimed}' and '${name}'. Keep it in one.`,
         );
       }
       home.set(key, name);
@@ -170,7 +173,7 @@ export function storageFrom(sources: Record<string, SourceEntities>): ResolvedSt
   const engineFor = (entityName: string): Source => {
     const source = home.get(lowerFirst(entityName));
     const engine = (source && engines.get(source)) || base;
-    if (!engine) throw new Error(`sources: no source holds '${entityName}'. Add it to the rows: of one.`);
+    if (!engine) return new ConfigEntry('sources').refuse('source-missing', `No source holds '${entityName}'. Add it to the rows: of one.`);
 
     return engine;
   };

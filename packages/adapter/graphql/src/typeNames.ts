@@ -1,3 +1,4 @@
+import { BootError } from '@fougere/core';
 import { upperFirst } from '@fougere/schema';
 
 /**
@@ -27,7 +28,7 @@ export function claimTypeName(builder: object, name: string, origin: string): vo
   claimed.set(builder, names);
   const first = names.get(name);
   if (first !== undefined && first !== origin) {
-    throw new Error(`Two GraphQL types would be named \`${name}\`: ${first} and ${origin}. Rename one of them.`);
+    throw new BootError({ code: 'graphql-type-taken', subject: name, message: `Two GraphQL types would be named \`${name}\`: ${first} and ${origin}. Rename one of them.` });
   }
   names.set(name, origin);
 }

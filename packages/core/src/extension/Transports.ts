@@ -1,5 +1,5 @@
 import { Registry } from '@fougere/registry';
-import { SchemaError } from '@fougere/schema';
+import { ConfigEntry } from '../ConfigEntry.js';
 import type { CallIdentity } from '../identity/CallIdentity.js';
 import type { Transport } from '../wire/Transport.js';
 
@@ -19,7 +19,7 @@ class TransportRegistry extends Registry<TransportType> {
     const url = urlOf(address, path);
     const scheme = url.protocol.slice(0, -1);
 
-    return this.resolve(scheme, path).open(url, identity);
+    return new ConfigEntry(path).named(this, scheme).open(url, identity);
   }
 }
 
@@ -27,7 +27,7 @@ function urlOf(address: string, path: string): URL {
   try {
     return new URL(address);
   } catch {
-    throw new SchemaError(`${path}: '${address}' is not an address — write it with its scheme, as in 'http://127.0.0.1:4100'.`);
+    return new ConfigEntry(path).refuse('address-invalid', `'${address}' is not an address — write it with its scheme, as in 'http://127.0.0.1:4100'.`);
   }
 }
 

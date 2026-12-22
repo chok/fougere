@@ -51,6 +51,6 @@ describe('a surface asked over GraphQL', () => {
     const dedicated = { ...crud(PostStatusHandler, PostStatus), surface: 'admin' };
 
     await expect(boot([Post, PostStatus], [crud(PostHandler, Post), dedicated], { admin: ['post'] }))
-      .rejects.toThrow(/protocols\.graphql: surface 'admin': Two GraphQL types would be named `BlogPostStatus`/);
+      .rejects.toThrow(/Surface 'admin': Two GraphQL types would be named `BlogPostStatus`/);
   });
 });

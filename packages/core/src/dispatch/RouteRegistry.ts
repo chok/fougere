@@ -1,3 +1,4 @@
+import { BootError } from '../BootError.js';
 import { RouteAddress } from '../wire/RouteAddress.js';
 import type { Route } from './Route.js';
 import type { RouteResolver } from './RouteResolver.js';
@@ -15,9 +16,11 @@ export class RouteRegistry {
     const key = route.address.key();
     const existing = this.byAddress.get(key);
     if (existing) {
-      throw new Error(
-        `Route collision at '${route.address}': ${existing.kind} and ${route.kind}`,
-      );
+      throw new BootError({
+        code: 'address-taken',
+        subject: route.address.toString(),
+        message: `Route collision at '${route.address}': ${existing.kind} and ${route.kind}`,
+      });
     }
     this.byAddress.set(key, route);
   }

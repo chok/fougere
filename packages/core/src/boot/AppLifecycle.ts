@@ -1,7 +1,7 @@
 import type { App } from './App.js';
 import type { Extension } from './Extension.js';
 import { StateShape } from '../wire/StateShape.js';
-import { BootRefusal } from '../BootRefusal.js';
+import { BootError } from '../BootError.js';
 import { WITHOUT_GLOBAL_INSTALL } from '../command.js';
 
 /** Runs application extensions up in order and down in reverse order. */
@@ -69,13 +69,14 @@ export function checking(pending?: (app: App) => Promise<readonly string[]>): Ex
       const behind = await pending(app);
       if (behind.length === 0) return;
 
-      throw new BootRefusal(
-        `Fougere boot refused: the database is missing ${behind.length} change(s) from the entities:\n`
-        + behind.map((line) => `  ${line}`).join('\n')
-        + '\n  On your machine: fougere migrate --latest --apply'
-        + '\n  On a shared database: fougere freeze, then fougere migrate --apply'
-        + `\n  ${WITHOUT_GLOBAL_INSTALL}`,
-      );
+      throw new BootError({
+        code: 'schema-behind',
+        message: `The database is missing ${behind.length} change(s) from the entities:\n`
+          + behind.map((line) => `  ${line}`).join('\n')
+          + '\nOn your machine: fougere migrate --latest --apply'
+          + '\nOn a shared database: fougere freeze, then fougere migrate --apply'
+          + `\n${WITHOUT_GLOBAL_INSTALL}`,
+      });
     },
   };
 }

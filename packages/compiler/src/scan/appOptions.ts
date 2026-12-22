@@ -1,7 +1,7 @@
 /** The scan, written as the STATEMENT an author would have written. */
 import type { ScanResult } from '@fougere/core';
 import { lowerFirst, type SchemaView, type TypeNode } from '@fougere/schema';
-import { nameOf, refusalOf, type Dependency, type Extended, type FrondDescriptor, type PresenterEntry } from '@fougere/core/descriptor';
+import { BootError, nameOf, type Dependency, type Extended, type FrondDescriptor, type PresenterEntry } from '@fougere/core/descriptor';
 import { frondConfigFileIn } from '@fougere/core/node';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -239,8 +239,7 @@ const UNDECIDED = new Set(['input-contract-ambiguous', 'output-contract-ambiguou
 
 /** The scan as the `fronds.ts` an author would write: one `frond()` call per frond. */
 export function emitAppOptions(scan: ScanResult, options: { outFile?: string } = {}): string {
-  const undecided = refusalOf(scan.diagnostics.filter((one) => UNDECIDED.has(one.code)), 'operation contract(s) the scan could not decide');
-  if (undecided) throw undecided;
+  BootError.refuse(scan.diagnostics.filter((one) => UNDECIDED.has(one.code)));
   const imports = new Imports(scan.root, options.outFile);
   const terms = (scan.vocabulary ?? []).flatMap(({ filePath, name }) => {
     const frond = scan.fronds.find((one) => filePath.startsWith(`${one.source.path}/`));

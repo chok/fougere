@@ -1,3 +1,4 @@
+import { BootError } from '../BootError.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import module from 'node:module';
@@ -103,6 +104,9 @@ export function registerFrondAliases(aliases: Record<string, string>): void {
       },
     });
   } else {
-    throw new Error('This runtime offers no resolve hook, so `@fronds/<name>` cannot be resolved in what `fougere build` wrote. Node 22.15 or Bun.');
+    throw new BootError({
+      code: 'runtime-without-resolve-hook',
+      message: 'This runtime offers no resolve hook, so `@fronds/<name>` cannot be resolved in what `fougere build` wrote. Node 22.15 or Bun.',
+    });
   }
 }

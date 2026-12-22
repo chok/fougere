@@ -91,7 +91,7 @@ describe('a package named only by extends', () => {
 
   it('refuses a package this project cannot import, naming the entry that extends it', async () => {
     await expect(configModules({ mine: { extends: '@acme/absent' } }))
-      .rejects.toThrow("the entry 'mine' extends '@acme/absent', which this project cannot import");
+      .rejects.toThrow("The entry 'mine' extends '@acme/absent', which this project cannot import");
   });
 
   it('refuses a file named by extends', async () => {

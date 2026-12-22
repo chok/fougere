@@ -1,6 +1,6 @@
 /** The process environment — `ENTITY_FIELD`, read as the shape says, and never written. */
 import { FieldSet, Format, Shapes, type Accepted, type Fields, type SchemaView } from '@fougere/schema';
-import { Sources, storageOver, type Source, type Store, type Values } from '@fougere/core';
+import { BootError, Sources, storageOver, type Source, type Store, type Values } from '@fougere/core';
 
 type Variables = Readonly<Record<string, string | undefined>>;
 
@@ -73,10 +73,12 @@ export class Env {
     for (const [field, suffix] of suffixes) {
       const longer = suffixes.find(([other, otherSuffix]) => other !== field && otherSuffix.endsWith(`_${suffix}`));
       if (longer) {
-        throw new Error(
-          `source 'env': ${name}.${longer[0]} ends like ${name}.${field} (${longer[1]}, ${suffix}), so a variable naming `
-          + `a row could be read as either. Rename one of them.`,
-        );
+        throw new BootError({
+          code: 'variable-ambiguous',
+          subject: `${name}.${longer[0]}`,
+          message: `source 'env': ${name}.${longer[0]} ends like ${name}.${field} (${longer[1]}, ${suffix}), so a variable naming `
+            + `a row could be read as either. Rename one of them.`,
+        });
       }
     }
 

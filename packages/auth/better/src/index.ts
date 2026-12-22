@@ -1,6 +1,6 @@
 import { betterAuth as betterAuthLib } from 'better-auth';
 import { createId } from '@paralleldrive/cuid2';
-import { AUTH, frond, type App, type AuthRuntime, type FrondDescriptor, type Storage } from '@fougere/core';
+import { AUTH, BootError, frond, type App, type AuthRuntime, type FrondDescriptor, type Storage } from '@fougere/core';
 import { json, lowerFirst, type Entity, type Schema, type SchemaView } from '@fougere/schema';
 import { AuthUser } from './entity/AuthUser.js';
 import { AuthVerification } from './entity/AuthVerification.js';
@@ -72,7 +72,7 @@ function storagesOf(app: App, models: Record<string, SchemaView>): StorageMap {
   return new Map(Object.entries(models).map(([model, schema]) => {
     const entity = lowerFirst(schema.name);
     const storage: Storage | undefined = app.storageFor(entity);
-    if (!storage) throw new Error(`[auth] better-auth writes ${model} into ${entity}, and no frond in this process has that entity.`);
+    if (!storage) throw new BootError({ code: 'auth-entity-missing', subject: entity, message: `better-auth writes ${model} into ${entity}, and no frond in this process has that entity.` });
 
     return [model, storage];
   }));

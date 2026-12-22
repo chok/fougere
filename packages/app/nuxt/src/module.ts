@@ -11,7 +11,7 @@ import {
   useLogger,
 } from '@nuxt/kit';
 import type { Nuxt } from '@nuxt/schema';
-import { Fronds, Protocols, Topology, WITHOUT_GLOBAL_INSTALL, orderSeeds, type ScanResult, frondPackage, resolveConventions, namedModules, type Conventions, type FougereConfig, type SeedEntry } from '@fougere/core';
+import { BootError, Fronds, Protocols, Topology, WITHOUT_GLOBAL_INSTALL, orderSeeds, type ScanResult, frondPackage, resolveConventions, namedModules, type Conventions, type FougereConfig, type SeedEntry } from '@fougere/core';
 import { emitFacade, emitNames, frondAliases, frondNamesOf, NAMES, REMOTES, appOptionsFileIn, appOptionsIn, setModuleLoader, loadNearestConfig, configFileNear, projectRootOf, appNameOf, refuseUnknownApps } from '@fougere/core/node';
 import { declaresStorage } from '@fougere/defaults';
 import { createJiti } from 'jiti';
@@ -215,7 +215,12 @@ export function configIn(options: FougereModuleOptions): Partial<FougereConfig> 
   const given = Object.entries(options).filter(([key, value]) => key !== 'root' && value !== undefined);
   const code = given.find(([, value]) => holdsCode(value))?.[0];
   if (code !== undefined) {
-    throw new Error(`fougere.${code} in nuxt.config holds code, which the server bundle cannot carry: write it in fougere.config.ts.`);
+    throw new BootError({
+      code: 'nuxt-option-holds-code',
+      subject: `fougere.${code}`,
+      message: `fougere.${code} in nuxt.config holds code, which the server bundle cannot carry: write it in fougere.config.ts.`,
+      filePath: 'nuxt.config.ts',
+    });
   }
 
   return Object.fromEntries(given) as Partial<FougereConfig>;
@@ -228,7 +233,10 @@ async function statedIn(root: string, frondsFile: string): Promise<ScanResult> {
 async function scanned(root: string, conventions: Conventions): Promise<{ scan: ScanResult; statement: string }> {
   const compiler = await import('@fougere/compiler').catch((error: NodeJS.ErrnoException) => {
     if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
-    throw new Error(`${root} has no fronds.ts and @fougere/compiler is not installed. Run \`fougere build\`, or install @fougere/compiler. ${WITHOUT_GLOBAL_INSTALL}`);
+    throw new BootError({
+      code: 'compiler-missing',
+      message: `${root} has no fronds.ts and @fougere/compiler is not installed. Run \`fougere build\`, or install @fougere/compiler. ${WITHOUT_GLOBAL_INSTALL}`,
+    });
   });
   const scan = await compiler.scanProject(root, undefined, conventions);
 

@@ -1,7 +1,13 @@
 {
   "(app)": {
-    "refused": {
-      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [port-wrapped-twice] Dispatcher\n    Audit and Timing both wrap Dispatcher. Give the order in fougere.config.ts, outermost first: ports: { Dispatcher: ['Audit', 'Timing'] }.\n    fronds/unordered/services/Audit.ts"
-    }
+    "refused": [
+      {
+        "code": "port-wrapped-twice",
+        "filePath": "fronds/unordered/services/Audit.ts",
+        "message": "Audit and Timing both wrap Dispatcher. Give the order in fougere.config.ts, outermost first: ports: { Dispatcher: ['Audit', 'Timing'] }.",
+        "severity": "blocking",
+        "subject": "Dispatcher"
+      }
+    ]
   }
 }

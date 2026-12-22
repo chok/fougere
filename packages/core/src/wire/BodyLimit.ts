@@ -1,3 +1,5 @@
+import { BootError } from '../BootError.js';
+
 let limit = 2 * 1024 * 1024;
 
 /** The room a hop keeps for what it adds around a call — trace, identity, state — which never counts against the caller. */
@@ -10,7 +12,7 @@ export function maxBodyBytes(): number {
 /** Set by `applyConfig` from `maxBodyBytes:`. */
 export function setMaxBodyBytes(bytes: number): void {
   if (!Number.isInteger(bytes) || bytes <= 0) {
-    throw new Error(`maxBodyBytes must be a positive whole number of bytes, got ${String(bytes)}.`);
+    throw new BootError({ code: 'config-invalid', subject: 'maxBodyBytes', message: `maxBodyBytes must be a positive whole number of bytes, got ${String(bytes)}.` });
   }
   limit = bytes;
 }

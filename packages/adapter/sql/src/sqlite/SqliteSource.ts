@@ -9,7 +9,7 @@ import { migrating, sqlEnforces, sqlSink, type SqlSource } from '../source/SqlSo
 import { messageOf, modulesOf } from '../driver/Driver.js';
 import { pendingOf } from '../diff/Change.js';
 import { toTableName } from '../table/TableDef.js';
-import type { SourceView } from '@fougere/core';
+import { BootError, type SourceView } from '@fougere/core';
 import type { SqliteSourceOptions } from './SqliteSourceOptions.js';
 
 export interface SqliteSource extends SqlSource {
@@ -51,7 +51,7 @@ function open(path: string): BetterSqlite.Database {
   try {
     return new Database(path);
   } catch (error) {
-    throw new Error(unopened(error, path), { cause: error });
+    throw new BootError({ code: 'database-not-opened', subject: 'sqlite', message: unopened(error, path), filePath: path, cause: error });
   }
 }
 

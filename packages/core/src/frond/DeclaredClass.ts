@@ -1,3 +1,4 @@
+import { BootError } from '../BootError.js';
 import type { SchemaView } from '@fougere/schema';
 import type { AbstractCtor, Ctor } from '../Ctor.js';
 import type { Subject } from '../descriptor/Subject.js';
@@ -36,7 +37,11 @@ export class DeclaredClass<D extends Declared | DeclaredHandler | DeclaredSubjec
     if (subject) return subject;
     const { name } = this.ctor;
 
-    throw new Error(`${name} extends ${base}, and TypeScript erases for what: { ctor: ${name}, extends: [${base}, …] }.`);
+    throw new BootError({
+      code: 'extends-unstated',
+      subject: name,
+      message: `${name} extends ${base}, and TypeScript erases for what: { ctor: ${name}, extends: [${base}, …] }.`,
+    });
   }
 
   /** The view its base serves, which is then what it answers. */
@@ -51,9 +56,11 @@ export class DeclaredClass<D extends Declared | DeclaredHandler | DeclaredSubjec
     const storages = isRepository(this.ctor) ? storagesAskedBy([...deps]) : [];
     if (storages.length < 2) return;
 
-    throw new Error(
-      `${name} extends Repository and asks for ${storages.length} storages, so it must say which entities are its own: `
+    throw new BootError({
+      code: 'repository-entities-unstated',
+      subject: name,
+      message: `${name} extends Repository and asks for ${storages.length} storages, so it must say which entities are its own: `
         + `{ ctor: ${name}, extends: [Repository, ${storages.join(', ')}], … }.`,
-    );
+    });
   }
 }

@@ -1,4 +1,4 @@
-import type { OperationContract } from '@fougere/core/descriptor';
+import { BootError, type OperationContract } from '@fougere/core/descriptor';
 import { isTypeNode, type DeclaredOperation, type DeclaredParam, type DeclaredParams, type DeclaredType } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView } from '@fougere/schema';
 import type { Aliases } from './Aliases.js';
@@ -41,10 +41,11 @@ export function schemaRef(
   const from = source ? imports.classNamed(source) : undefined;
   if (from) return `${imports.aliasOf(from)}.partial()`;
 
-  throw new Error(
-    `fronds.ts cannot be written: ${declaredIn} uses an unnamed schema. Give it a class name, `
-    + 'or use Partial<X>.',
-  );
+  throw new BootError({
+    code: 'schema-unnamed',
+    message: 'fronds.ts cannot be written: an unnamed schema is used here. Give it a class name, or use Partial<X>.',
+    filePath: declaredIn,
+  });
 }
 
 function derivationOf(schema: SchemaView, imports: Aliases): string | undefined {

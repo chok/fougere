@@ -1,5 +1,5 @@
 import { Format, upperFirst, type Accepted } from '@fougere/schema';
-import { Protocols, listens, type EffectiveOperation } from '@fougere/core';
+import { BootError, Protocols, listens, type EffectiveOperation } from '@fougere/core';
 import { rootFieldOf } from './rootFields.js';
 import { schemaOf, surfacesOf } from './app.js';
 import { answer, GRAPHQL_PATH } from './answer.js';
@@ -33,9 +33,11 @@ Protocols.register('graphql', {
 
       return [];
     } catch (refusal) {
-      const said = refusal instanceof Error ? refusal.message : String(refusal);
+      const reasons = refusal instanceof BootError
+        ? refusal.reasons
+        : [{ code: 'graphql-schema-refused', subject: 'protocols.graphql', message: refusal instanceof Error ? refusal.message : String(refusal), cause: refusal }];
 
-      return [surface === undefined ? said : `surface '${surface}': ${said}`];
+      return surface === undefined ? reasons : reasons.map((reason) => ({ ...reason, message: `Surface '${surface}': ${reason.message}` }));
     }
   }),
   mountedAt: () => GRAPHQL_PATH,

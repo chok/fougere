@@ -32,4 +32,4 @@ export { keyOf, parsed, type Dependency } from '../wire/Dependency.js';
 export { entitiesKeptBy, isRepository } from '../prefab/Repository.js';
 
 export { PortCandidates } from './PortCandidates.js';
-export { refusalOf } from '../diagnostic.js';
+export { BootError } from '../BootError.js';

@@ -1,8 +1,13 @@
 {
   "(app)": {
-    "refused": {
-      "message": "processes:, the url of 'catalog': Unknown transport 'memory'. Known: http, https, binding. To add one, import the package that provides it."
-    }
+    "refused": [
+      {
+        "code": "config-name-unknown",
+        "filePath": "fougere.config.ts",
+        "message": "Unknown transport 'memory'. Known: http, https, binding. To add one, import the package that provides it.",
+        "subject": "processes: the url of 'catalog'"
+      }
+    ]
   },
   "catalog": {
     "extensionPoints": [

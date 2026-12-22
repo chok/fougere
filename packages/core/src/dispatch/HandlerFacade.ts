@@ -1,3 +1,4 @@
+import { BootError } from '../BootError.js';
 import type { Container } from '@fougere/container';
 import { upperFirst } from '@fougere/schema';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
@@ -89,9 +90,12 @@ export class HandlerFacade {
   private refuseStorageless(handler: HandlerEntry): void {
     if (!isRepository(handler.ctor) || storagesAskedBy(handler.deps).length > 0) return;
 
-    throw new Error(
-      `${handler.ctor.name} extends Repository, and its constructor asks for no storage: TypeScript erases its type argument. `
-      + `A frond written by hand states it — { ctor: ${handler.ctor.name}, deps: ['Storage<${upperFirst(handler.address)}>'] }.`,
-    );
+    throw new BootError({
+      code: 'repository-without-storage',
+      subject: handler.ctor.name,
+      message: `${handler.ctor.name} extends Repository, and its constructor asks for no storage: TypeScript erases its type argument. `
+        + `A frond written by hand states it — { ctor: ${handler.ctor.name}, deps: ['Storage<${upperFirst(handler.address)}>'] }.`,
+      filePath: handler.filePath,
+    });
   }
 }

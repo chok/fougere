@@ -60,14 +60,21 @@ async function read(repository: string, ts: TS) {
       const property = (name: string) => node.properties.find((one) => ts.isPropertyAssignment(one) && one.name.getText(source) === name) as import('@typescript/typescript6').default.PropertyAssignment | undefined;
       const code = property('code');
       const severity = property('severity');
-      if (code && severity && ts.isStringLiteral(code.initializer) && /^[a-z]+(-[a-z]+)+$/.test(code.initializer.text)) {
+      const isReason = severity !== undefined || node.properties.some((one) => one.name?.getText(source) === 'message');
+      if (code && isReason && ts.isStringLiteral(code.initializer) && /^[a-z]+(-[a-z]+)+$/.test(code.initializer.text)) {
         const message = property('message');
         diagnostics.push({
           code: code.initializer.text,
-          severity: ts.isStringLiteral(severity.initializer) ? severity.initializer.text : 'blocking',
+          severity: severity && ts.isStringLiteral(severity.initializer) ? severity.initializer.text : 'blocking',
           message: message ? oneLine(textOf(message.initializer)) : '',
           file,
         });
+      }
+    }
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'refuse') {
+      const [code, message] = node.arguments;
+      if (code && message && ts.isStringLiteral(code)) {
+        diagnostics.push({ code: code.text, severity: 'blocking', message: oneLine(textOf(message)), file });
       }
     }
     ts.forEachChild(node, (child) => findDiagnostics(child, source, file));

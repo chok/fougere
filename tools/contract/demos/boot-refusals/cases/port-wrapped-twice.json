@@ -1,7 +1,13 @@
 {
   "(app)": {
-    "refused": {
-      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [port-wrapped-twice] Payment\n    AuditingPayment and LoggingPayment both wrap Payment. Give the order in fougere.config.ts, outermost first: ports: { Payment: ['AuditingPayment', 'LoggingPayment', 'StripePayment'] }.\n    fronds/shop/services/AuditingPayment.ts"
-    }
+    "refused": [
+      {
+        "code": "port-wrapped-twice",
+        "filePath": "fronds/shop/services/AuditingPayment.ts",
+        "message": "AuditingPayment and LoggingPayment both wrap Payment. Give the order in fougere.config.ts, outermost first: ports: { Payment: ['AuditingPayment', 'LoggingPayment', 'StripePayment'] }.",
+        "severity": "blocking",
+        "subject": "Payment"
+      }
+    ]
   }
 }

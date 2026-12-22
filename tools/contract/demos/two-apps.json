@@ -1,12 +1,20 @@
 {
   "(app)": {
-    "refused": {
-      "message": "The sqlite database needs 'better-sqlite3', which is not installed in <repo>/demos/two-apps.\nInstall it: pnpm add better-sqlite3"
-    }
+    "refused": [
+      {
+        "code": "driver-missing",
+        "message": "The sqlite database needs 'better-sqlite3', which is not installed in <repo>/demos/two-apps.\nInstall it: pnpm add better-sqlite3",
+        "subject": "sqlite"
+      }
+    ]
   },
   "clock": {
-    "refused": {
-      "message": "The sqlite database needs 'better-sqlite3', which is not installed in <repo>/demos/two-apps.\nInstall it: pnpm add better-sqlite3"
-    }
+    "refused": [
+      {
+        "code": "driver-missing",
+        "message": "The sqlite database needs 'better-sqlite3', which is not installed in <repo>/demos/two-apps.\nInstall it: pnpm add better-sqlite3",
+        "subject": "sqlite"
+      }
+    ]
   }
 }

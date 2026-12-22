@@ -62,12 +62,16 @@ describe('a value held by a source', () => {
   it('refuses the boot when it does not hold, naming each field and where to change it', async () => {
     const refusal = booting(valuesOf({ meili: { url: 'not a url' } }));
 
-    await expect(refusal).rejects.toThrow(/meili\.url: .* — sources\.env, MEILI_URL/);
-    await expect(refusal).rejects.toThrow(/meili\.key: Required — sources\.env, MEILI_KEY/);
+    await expect(refusal).rejects.toMatchObject({
+      reasons: [
+        { code: 'value-invalid', subject: 'meili.url', filePath: 'sources.env, MEILI_URL' },
+        { code: 'value-invalid', subject: 'meili.key', message: 'Required', filePath: 'sources.env, MEILI_KEY' },
+      ],
+    });
   });
 
   it('refuses a source holding nothing for it, the way it refuses a field missing', async () => {
-    await expect(booting(valuesOf({ meili: undefined as never }))).rejects.toThrow(/meili\.url: Required/);
+    await expect(booting(valuesOf({ meili: undefined as never }))).rejects.toThrow(/meili\.url\n +Required/);
   });
 
   it('lives in the frond a family inherits from, which may not hold rows', async () => {

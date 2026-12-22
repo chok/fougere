@@ -687,8 +687,13 @@
     }
   },
   "ledger": {
-    "refused": {
-      "message": "processes: has this process run 'ledger', which the project has no frond for. It has 'cart', 'catalog', 'pricing'."
-    }
+    "refused": [
+      {
+        "code": "process-frond-unknown",
+        "filePath": "fougere.config.ts",
+        "message": "This process runs 'ledger', which the project has no frond for. It has 'cart', 'catalog', 'pricing'.",
+        "subject": "processes"
+      }
+    ]
   }
 }

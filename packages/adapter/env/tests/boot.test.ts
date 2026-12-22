@@ -32,6 +32,8 @@ describe('a value from the environment', () => {
   it('refuses the boot naming the variable that is missing', async () => {
     process.env.MEILI_URL = 'https://meili.test';
 
-    await expect(booting()).rejects.toThrow(/meili\.key: Required — sources\.env, MEILI_KEY/);
+    await expect(booting()).rejects.toMatchObject({
+      reasons: [{ code: 'value-invalid', subject: 'meili.key', message: 'Required', filePath: 'sources.env, MEILI_KEY' }],
+    });
   });
 });

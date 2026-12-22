@@ -1,3 +1,4 @@
+import { BootError } from '@fougere/core';
 import { pluralOf } from '@fougere/schema';
 import type { OperationMeta } from './OperationMeta.js';
 
@@ -15,11 +16,11 @@ export function claimRootField(builder: object, fieldName: string, origin: strin
         + `tell them apart — rename one of the methods.`
       : `Rename one of the methods, or name the field in the frond.config.ts of whichever `
         + `should yield:\n  operations: { ${opName}: { graphql: '…' } }`;
-    throw new Error(
-      `Two operations have the same GraphQL field \`${fieldName}\`:\n`
-      + `  ${first}\n  ${origin}\n`
-      + `${remedy}`,
-    );
+    throw new BootError({
+      code: 'graphql-field-taken',
+      subject: fieldName,
+      message: `Two operations have the same GraphQL field \`${fieldName}\`:\n  ${first}\n  ${origin}\n${remedy}`,
+    });
   }
   perField.set(fieldName, origin);
 }

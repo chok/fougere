@@ -1,3 +1,4 @@
+import { BootError } from '../BootError.js';
 import type { LogLevel } from './LogLevel.js';
 
 /** The level under which this process writes no line, one for every logger in it. */
@@ -12,7 +13,7 @@ export class LogThreshold {
 
   static set level(level: LogLevel) {
     if (!LogThreshold.LEVELS.includes(level)) {
-      throw new Error(`Unknown log level: '${level}'. One of ${LogThreshold.LEVELS.join(', ')}.`);
+      throw new BootError({ code: 'config-invalid', subject: 'logLevel', message: `Unknown log level: '${level}'. One of ${LogThreshold.LEVELS.join(', ')}.` });
     }
     LogThreshold.current = level;
   }

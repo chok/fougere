@@ -1,3 +1,4 @@
+import { BootError } from '../BootError.js';
 import { ForbiddenError } from '@fougere/error';
 import type { Logger } from '../builtin/Logger.js';
 import type { Fronds } from '../descriptor/Fronds.js';
@@ -61,9 +62,11 @@ export class AppDispatch {
   /** Serves an `rpc` operation to the other processes alone. */
   serveRpc(operation: string, answer: RpcAnswer): void {
     if (this.routes.find(this.rpc(operation))) {
-      throw new Error(
-        `[claim] The rpc operation '${operation}' is already served. If two extensions serve it, keep one of them out of \`extensions:\`.`,
-      );
+      throw new BootError({
+        code: 'rpc-operation-taken',
+        subject: `rpc.${operation}`,
+        message: `The rpc operation '${operation}' is already served. If two extensions serve it, keep one of them out of \`extensions:\`.`,
+      });
     }
 
     this.serveSystem(operation, (call) => {

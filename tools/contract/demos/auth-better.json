@@ -1,7 +1,11 @@
 {
   "(app)": {
-    "refused": {
-      "message": "[auth] better-auth writes user into user, and no frond in this process has that entity."
-    }
+    "refused": [
+      {
+        "code": "auth-entity-missing",
+        "message": "better-auth writes user into user, and no frond in this process has that entity.",
+        "subject": "user"
+      }
+    ]
   }
 }

@@ -9,7 +9,8 @@ import { resolveConventions } from '../config/Conventions.js';
 import type { Frond } from '../descriptor/Frond.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import { tablesOf, type Contradiction } from '../descriptor/tables.js';
-import { refusalOf, type Diagnostic } from '../diagnostic.js';
+import { BootError } from '../BootError.js';
+import type { Diagnostic } from '../diagnostic.js';
 import { answerAt, type DoorCycle } from '../entry/door.js';
 import { Emissions } from '../module/fact/Emissions.js';
 import { SourceMarks } from '../module/mark/SourceMarks.js';
@@ -155,8 +156,8 @@ export class AppBoot {
 
     await this.lifecycle.up(app);
     const checks = new ScopeChecks(container, fronds, remotes, resolveConventions(options.conventions));
-    this.refuse(checks.unanswered());
-    this.refuse(checks.cycles());
+    BootError.refuse(checks.unanswered());
+    BootError.refuse(checks.cycles());
     new ServedProtocols(options.protocols).build(app);
     this.stopAnnouncing = this.announceLines(emissions);
   }
@@ -303,12 +304,7 @@ export class AppBoot {
   }
 
   private refuseWhatDoesNotHold(): void {
-    this.refuse(this.refused);
-  }
-
-  private refuse(diagnostics: readonly Diagnostic[]): void {
-    const refusal = refusalOf(diagnostics, 'declaration(s) that do not hold');
-    if (refusal) throw refusal;
+    BootError.refuse(this.refused);
   }
 
   /** A frond may be called `constructor`: a table without a prototype answers for its own names alone. */

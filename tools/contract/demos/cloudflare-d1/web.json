@@ -158,8 +158,13 @@
     }
   },
   "catalog": {
-    "refused": {
-      "message": "processes: has this process run 'catalog', which the project has no frond for. It has none."
-    }
+    "refused": [
+      {
+        "code": "process-frond-unknown",
+        "filePath": "fougere.config.ts",
+        "message": "This process runs 'catalog', which the project has no frond for. It has none.",
+        "subject": "processes"
+      }
+    ]
   }
 }

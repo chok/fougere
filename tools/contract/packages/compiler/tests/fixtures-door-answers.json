@@ -1,7 +1,14 @@
 {
   "(app)": {
-    "refused": {
-      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [link-unreached] NoteGate\n    NoteGate stands in front of Line<NoteHandler>, and nothing in the frond 'desk' answers Line<NoteHandler>.\n    fronds/desk/services/NoteGate.ts"
-    }
+    "refused": [
+      {
+        "code": "link-unreached",
+        "filePath": "fronds/desk/services/NoteGate.ts",
+        "frond": "desk",
+        "message": "NoteGate stands in front of Line<NoteHandler>, and nothing in the frond 'desk' answers Line<NoteHandler>.",
+        "severity": "blocking",
+        "subject": "NoteGate"
+      }
+    ]
   }
 }

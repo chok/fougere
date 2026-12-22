@@ -1,4 +1,4 @@
-import { Lifecycle, Role, UUID_GENERATORS, SchemaError, Shapes, dotted, lowerFirst, pluralOf, type Field, type SchemaView } from '@fougere/schema';
+import { Lifecycle, Role, UUID_GENERATORS, Shapes, dotted, lowerFirst, pluralOf, type Field, type SchemaView } from '@fougere/schema';
 import { boundsOf } from '../check.js';
 import type { SqlField } from '../fields/SqlField.js';
 import { sqlEntries } from '../fields/SqlFields.js';
@@ -7,7 +7,7 @@ import type { ColumnReference } from './ColumnReference.js';
 import type { RelationResolve } from './RelationResolve.js';
 import type { HostedNames } from './HostedNames.js';
 import type { EntityEntry } from './EntityEntry.js';
-import type { SourceView } from '@fougere/core';
+import { BootError, type SourceView } from '@fougere/core';
 
 export interface TableDef {
   name: string;
@@ -52,10 +52,12 @@ function referenceFor(
     const key = lowerFirst(target.name ?? '');
     if (hosted.elsewhere.has(key)) return undefined;
     if (!hosted.here.has(key)) {
-      throw new Error(
-        `ref(${target.name ?? '?'}): no source holds ${target.name ?? 'this entity'}. `
-        + 'Check that the entity exists and that `sources:` spells its name the same way.',
-      );
+      throw new BootError({
+        code: 'reference-without-source',
+        subject: `ref(${target.name ?? '?'})`,
+        message: `No source holds ${target.name ?? 'this entity'}. `
+          + 'Check that the entity exists and that `sources:` spells its name the same way.',
+      });
     }
   }
   const table = mapped ?? resolve(lowerFirst(target.name ?? ''));
@@ -116,7 +118,7 @@ export function toTable(tableName: string, schema: SchemaView, relations?: Relat
   const refusal = configuration === undefined
     ? undefined
     : sqlEntries.refusalOf(configuration, [`${schema.name}.adapters.sql`]);
-  if (refusal) throw new SchemaError(`${dotted(refusal.path)}: ${refusal.message}`);
+  if (refusal) throw new BootError({ code: 'entity-adapter-invalid', subject: dotted(refusal.path), message: refusal.message });
   const columns: ColumnDef[] = [];
   for (const [fieldName, field] of Object.entries(fields)) {
     if (!isStored(field)) continue;

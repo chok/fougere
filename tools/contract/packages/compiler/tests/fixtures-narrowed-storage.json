@@ -1,7 +1,14 @@
 {
   "(app)": {
-    "refused": {
-      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [dependency-unregistered] CardRepository\n    CardRepository asks for RankedStorage<Card>, and nothing in the frond 'search' provides it. Check the spelling of the type it asks for.\n    fronds/search/services/CardRepository.ts"
-    }
+    "refused": [
+      {
+        "code": "dependency-unregistered",
+        "filePath": "fronds/search/services/CardRepository.ts",
+        "frond": "search",
+        "message": "CardRepository asks for RankedStorage<Card>, and nothing in the frond 'search' provides it. Check the spelling of the type it asks for.",
+        "severity": "blocking",
+        "subject": "CardRepository"
+      }
+    ]
   }
 }

@@ -1,7 +1,14 @@
 {
   "(app)": {
-    "refused": {
-      "message": "Fougere boot refused: 1 declaration(s) that do not hold:\n  [storage-outside-repository] ItemHandler(Storage<Item>)\n    ItemHandler asks for Storage<Item>. Ask for the repository instead: constructor(private item: Repository<Item>) {}.\n    fronds/shop/handlers/ItemHandler.ts"
-    }
+    "refused": [
+      {
+        "code": "storage-outside-repository",
+        "filePath": "fronds/shop/handlers/ItemHandler.ts",
+        "frond": "shop",
+        "message": "ItemHandler asks for Storage<Item>. Ask for the repository instead: constructor(private item: Repository<Item>) {}.",
+        "severity": "blocking",
+        "subject": "ItemHandler(Storage<Item>)"
+      }
+    ]
   }
 }
