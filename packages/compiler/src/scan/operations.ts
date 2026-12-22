@@ -2,7 +2,7 @@
 import { Markers, RouteAddress, type ErrorCode } from '@fougere/core';
 import { addressOf, type OperationsMap } from '@fougere/core/descriptor';
 import { ANONYMOUS_SCHEMA_NAME } from '@fougere/schema';
-import { bodiesOf, contractOf, isTypeNode, type DeclaredOperation, type DeclaredOutput, type DeclaredParam } from '@fougere/core/node';
+import { WrittenOperation, isTypeNode, type DeclaredOperation, type DeclaredOutput, type DeclaredParam } from '@fougere/core/node';
 import type ts from '@typescript/typescript6';
 import { record } from './run.js';
 import { docSentenceOf } from './docSentence.js';
@@ -49,7 +49,7 @@ export async function readOperations(
     refuseUnions(method, operation, reader, { filePath, subject: `${handlerName}.${method.name}`, stated });
     if (!stated) await refuseHidden(method, operation, checker, reader, { filePath, subject: `${handlerName}.${method.name}` });
     const settled = { ...operation, params: settledBody(operation.params, `${handlerName}.${method.name}`, { filePath, collected, stated }), ...(errors?.length ? { errors } : {}) };
-    const contract = contractOf(method.name, settled, collected);
+    const contract = new WrittenOperation(method.name, settled, collected).contract();
     written.set(contract, settled);
     operations.set(method.name, contract);
   }
@@ -205,7 +205,7 @@ function settledBody(
   subject: string,
   { filePath, collected, stated }: { filePath: string; collected: ReadonlySet<string>; stated: boolean },
 ): DeclaredOperation['params'] {
-  const bodies = bodiesOf(params, collected);
+  const bodies = new WrittenOperation(subject, { params }, collected).bodies();
   if (bodies.size < 2) return params;
   if (!stated) {
     const [handler, method] = subject.split('.') as [string, string];

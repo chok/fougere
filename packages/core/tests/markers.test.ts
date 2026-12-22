@@ -8,8 +8,10 @@ import { Create, entity, primary, Primary, text, Update, type TypeNode } from '@
 import {
   createApp, createAppRunner, Fact, frond, InvocationContext, Invocation, ListOptions, Markers, Page, Pipe, State, type DeclaredOperation,
 } from '../src/index.js';
-import { contractOf } from '../src/frond/DeclaredOperation.js';
+import { WrittenOperation } from '../src/frond/WrittenOperation.js';
 import { memory } from './memory.js';
+
+const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
 
 class Post extends entity({ id: primary(), title: text({ min: 1 }) }) {}
 class PostCard extends Post.pick('id', 'title') {}

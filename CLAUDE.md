@@ -335,7 +335,7 @@ writes those same values: **the compiler copies a type and never says what it me
 leaves out; it names no type but TypeScript's own (`Promise`, `Array`, `Partial`, `Pick`, `Omit`). A type no value
 stands for is kept as text — an object type of a parameter apart, which it reads as a schema with no name (`ShapeReader`)
 and writes as its card, `Card.fromDescriptor({ … }).toSchema()`, since nothing else of it is left once compiled, so `input: { email: string }` is
-judged like an entity (`compiler/tests/object-in-place.test.ts`) — `{ raw: '…' }`, which the boot's refusal quotes. `bindingOf` (`core/src/frond/DeclaredOperation.ts`)
+judged like an entity (`compiler/tests/object-in-place.test.ts`) — `{ raw: '…' }`, which the boot's refusal quotes. `WrittenOperation.binding` (`core/src/frond/`)
 reads where each parameter gets its value with the type in hand, and nothing recognizes it by name after. What a
 constructor asks for (`Repository`, `Emit`, `Facade`) is not a marker yet. Pinned by `core/tests/markers.test.ts`,
 and by `pnpm contract:prove`.
@@ -1294,7 +1294,7 @@ server, and every other host has middlewares of its own. Who is signed in is not
 entity's primary (`id: Primary<Post>`, or `Post['id']`) DESIGNATES a row and comes before the op —
 `/posts/:id/publish`; another required primitive comes after it, an optional one is left to the
 query string. The scan copies `[Post, 'id']` or `Primary(Post)` out of the syntax, and core
-reads that it designates (`fieldRef`, `core/src/frond/DeclaredOperation.ts`; the `Primary` marker). A plain `id: string` designates nothing, in any handler: the rule that read the
+reads that it designates (`WrittenType.ofField`, `core/src/frond/`; the `Primary` marker). A plain `id: string` designates nothing, in any handler: the rule that read the
 primary's NAME in the handler named after its entity (`ownPrimary`) went with `Primary`, which says it
 without naming the field. A `frond()` written by hand still states `[Post, 'id']`. A `ById`
 in a name used to decide, so `publish` and `publishById` answered different paths for
@@ -1340,7 +1340,7 @@ reads the installed package's types, `@extends {Crud<Note>}` in JavaScript inclu
 (`compiler/tests/crud-contract.test.ts`). Config also creates an op the scan did not find. `description` is the
 method's own doc sentence, read from the AST (`docSentenceOf`, `compiler/src/scan/docSentence.ts`).
 A `fronds.ts` written by hand states a method's contract as a `DeclaredOperation`
-(`core/src/frond/DeclaredOperation.ts`) — `{ params: { id: [Post, 'id'] }, output: Post }`, read by `frond()`
+(`core/src/frond/DeclaredOperation.ts`, read by `WrittenOperation`) — `{ params: { id: [Post, 'id'] }, output: Post }`, read by `frond()`
 into the signature the boot binds from. Nothing is guessed: what the file does not list is not served,
 because the boot cannot tell a method left out from one TypeScript kept `private`. `fougere check` reads
 the sources and names it (`operation-unstated`, `handler-unstated`). Pinned by

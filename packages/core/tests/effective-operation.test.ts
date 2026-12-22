@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contractOf } from '../src/frond/DeclaredOperation.js';
+import { WrittenOperation } from '../src/frond/WrittenOperation.js';
 import { createContainer } from '@fougere/container';
 import { Format, entity, primary, text } from '@fougere/schema';
 import {
@@ -14,6 +14,8 @@ import { EFFECTIVE_OPERATION_SEMANTICS } from '../src/operation/EffectiveOperati
 import { identityCardOf } from '../src/boot/card.js';
 import fixture from './fixtures-collector-input/fronds.js';
 import overrideFixture from './fixtures-operation-override/fronds.js';
+
+const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
 
 for (const name of ['rest', 'graphql']) Protocols.register(name, { format: Format.of(`protocol/${name}`).closed() });
 

@@ -3,9 +3,11 @@ import { graphql } from 'graphql/index.js';
 import SchemaBuilder from '@pothos/core';
 import { entity, primary, text } from '@fougere/schema';
 import { ListOptions, ListResult, type InvocationContext } from '@fougere/core';
-import { contractOf } from '@fougere/core/node';
+import { WrittenOperation } from '@fougere/core/node';
 import { registerOperations } from '../src/OperationsConfig.js';
 import { registerType } from '../src/registerTypes.js';
+
+const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
 
 describe('a list op that declares ListOptions', () => {
   function schemaFor(list: (invocation: InvocationContext) => unknown) {

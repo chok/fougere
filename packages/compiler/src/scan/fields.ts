@@ -1,6 +1,6 @@
 /** The computed fields of a presenter, each a method handed the page and answering one value per row. */
 import type { PresenterFieldMeta } from '@fougere/core/descriptor';
-import { contractOf, type DeclaredParam } from '@fougere/core/node';
+import { WrittenOperation, type DeclaredParam } from '@fougere/core/node';
 import type ts from '@typescript/typescript6';
 import { checkedSourceOf, findDefaultClass, getTS, loadTS, projectOf } from './TypeProgram.js';
 import { TypeReader, UNBOUND } from './TypeReader.js';
@@ -27,7 +27,7 @@ export async function readFields(filePath: string): Promise<ComputedField[]> {
     const output = await reader.answer(each, UNBOUND);
     const params = await Promise.all(method.parameters.map(async (param) => [param.name.getText(), await reader.param(param, UNBOUND)] as const));
     const [rows, ...others] = params;
-    const answered = contractOf(name, { params: {}, output }).signature!.returnType;
+    const answered = new WrittenOperation(name, { params: {}, output }).contract().signature!.returnType;
 
     return {
       rows: rows && { name: rows[0], type: rows[1], raw: method.parameters[0]!.type?.getText() ?? 'unknown' },

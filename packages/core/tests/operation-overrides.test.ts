@@ -2,10 +2,12 @@
  * `operations:` names an op the way every other place does — `post.tally`. A bare `tally` used to
  * reach every handler of the frond that had one.
  */
-import { contractOf } from '../src/frond/DeclaredOperation.js';
+import { WrittenOperation } from '../src/frond/WrittenOperation.js';
 import { describe, expect, it } from 'vitest';
 import { Format } from '@fougere/schema';
 import { Protocols, Verbs, resolveEffectiveOperations, type FrondDescriptor, type HandlerEntry } from '../src/index.js';
+
+const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
 
 Protocols.register('rest', { format: Format.of('protocol/rest').closed() });
 

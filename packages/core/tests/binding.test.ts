@@ -1,12 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import type { BindingPlan } from '../src/wire/binding.js';
-import { bindingOf } from '../src/frond/DeclaredOperation.js';
+import { WrittenOperation } from '../src/frond/WrittenOperation.js';
+import type { DeclaredOperation } from '../src/frond/DeclaredOperation.js';
 import { InvocationContext, ListOptions, type DeclaredParams } from '../src/index.js';
 import { ArgumentResolver } from '../src/dispatch/ArgumentResolver.js';
 import { createContainer } from '@fougere/container';
 import { collectorKeyOf } from '../src/prefab/collector.js';
 import type { CollectorResolver } from '../src/module/collector/CollectorResolver.js';
 import { Create, entity, primary, text } from '@fougere/schema';
+
+const bindingOf = (params: DeclaredOperation['params'], collected?: ReadonlySet<string>) => new WrittenOperation('op', { params }, collected).binding();
 
 function ctx(overrides: Partial<InvocationContext> = {}): InvocationContext {
   return { params: {}, query: {}, input: undefined, state: {}, ...overrides };

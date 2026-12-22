@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { entity, number, oneOf, primary, text } from '@fougere/schema';
-import { bindingOf } from '../src/frond/DeclaredOperation.js';
+import { WrittenOperation } from '../src/frond/WrittenOperation.js';
+import type { DeclaredOperation } from '../src/frond/DeclaredOperation.js';
 import type { BindingPlan } from '../src/wire/binding.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { createContainer } from '@fougere/container';
 import { ArgumentResolver } from '../src/dispatch/ArgumentResolver.js';
 import { collectorKeyOf } from '../src/prefab/collector.js';
+
+const bindingOf = (params: DeclaredOperation['params'], collected?: ReadonlySet<string>) => new WrittenOperation('op', { params }, collected).binding();
 
 describe('ArgumentResolver', () => {
   it('resolves the plan in declaration order', async () => {

@@ -6,7 +6,9 @@
 import type { OperationContract } from '../src/wire/OperationContract.js';
 import type { BindingPlan } from '../src/wire/binding.js';
 import type { DeclaredParams } from '../src/wire/DeclaredType.js';
-import { contractOf } from '../src/frond/DeclaredOperation.js';
+import { WrittenOperation } from '../src/frond/WrittenOperation.js';
+
+const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
 
 type Argument = BindingPlan[number];
 

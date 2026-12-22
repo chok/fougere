@@ -2,8 +2,10 @@ import { describe, it, expect, vi } from 'vitest';
 import SchemaBuilder from '@pothos/core';
 import { entity, primary, text, number, created, ref, many, Primary, Update, type Entity } from '@fougere/schema';
 import { ListOptions, ListResult, Protocols, type EffectiveOperation } from '@fougere/core';
-import { contractOf, type DeclaredOperation } from '@fougere/core/node';
+import { WrittenOperation, type DeclaredOperation } from '@fougere/core/node';
 import { registerAll } from '../src/index.js';
+
+const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
 
 // ─── Fixtures ──────────────────────────────────
 

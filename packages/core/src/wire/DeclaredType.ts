@@ -29,3 +29,11 @@ export type DeclaredOutput = Exclude<DeclaredParam, readonly [SchemaView, string
 
 /** The parameters of a method, by name, in the order it takes them. */
 export type DeclaredParams = Record<string, DeclaredParam>;
+
+/** Whether a value is a type core has a marker for, as `Create(Post)` writes it. */
+export function isTypeNode(value: unknown): value is TypeNode {
+  if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return false;
+  const { of, args } = value as Partial<TypeNode>;
+
+  return typeof of === 'string' && Array.isArray(args);
+}
