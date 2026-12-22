@@ -259,6 +259,32 @@ describe('a logger link that implements the logger', () => {
   });
 });
 
+describe('the children of a wrapped logger', () => {
+  type Lines = { info(message: string): void; child(name: string): Lines };
+
+  const printed = async (root: FrondDescriptor[], write: (logger: Lines) => void): Promise<string[]> => {
+    await using app = await createApp({ fronds: root, createContainer });
+    const lines: string[] = [];
+    const info = vi.spyOn(console, 'info').mockImplementation((...args) => { lines.push(args.join(' ')); });
+    write(app.resolve<Container>('frond:ops').resolve<Lines>('Logger'));
+    info.mockRestore();
+
+    return lines;
+  };
+
+  it.each([['extends it', wrappedLogger], ['implements it', masked]])('stand behind the wrapper too, when it %s', async (_form, root) => {
+    const lines = await printed(root, (logger) => {
+      logger.child('job').info('ran with token=abc');
+      logger.child('job').child('step').info('ran with token=def');
+    });
+
+    expect(lines).toEqual([
+      expect.stringMatching(/\[app:ops:job\].* ran with token=\*\*\*$/),
+      expect.stringMatching(/\[app:ops:job:step\].* ran with token=\*\*\*$/),
+    ]);
+  });
+});
+
 describe('a link in front of what nothing answers', () => {
   class Loud { constructor(readonly inner: unknown) {} }
   const behind = (port: string) => createApp({

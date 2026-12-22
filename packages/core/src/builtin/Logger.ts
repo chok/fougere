@@ -55,11 +55,13 @@ export class Logger {
   error(msg: string, ...args: unknown[]) { this.log('error', msg, args); }
 
   private log(level: LogRecord['level'], message: string, args: unknown[]): void {
-    if (!LogThreshold.admits(level)) return;
+    const isPrinted = LogThreshold.admits(level);
+    if (!isPrinted && !this.lineBuffer?.isOpen()) return;
 
     const during = this.during?.();
     const record: LogRecord = { level, name: this.name, message, args, at: Date.now(), ...(during ? { during } : {}) };
     this.lineBuffer?.push({ ...record, args: args.map((arg) => this.asObject(arg)) });
+    if (!isPrinted) return;
 
     const { method, text } = new LineFormat(this.color).format(record);
     console[method](...text);

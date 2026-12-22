@@ -53,16 +53,17 @@ describe('the logger has a facade', () => {
     expect(seen[0]!.at).toBeGreaterThan(0);
   });
 
-  it('respects the level — a filtered line is never forwarded either', () => {
+  it('forwards a line the level keeps off the console', () => {
     const { log, seen } = watched('app');
     setLogLevel('warn');
-    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const quiet = vi.spyOn(console, 'info').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     log.info('quiet');
     log.warn('loud');
 
-    expect(seen.map((r) => r.level)).toEqual(['warn']);
+    expect(seen.map((r) => r.level)).toEqual(['info', 'warn']);
+    expect(quiet).not.toHaveBeenCalled();
   });
 
   it('keeps writing to the console — forwarding is an addition', () => {

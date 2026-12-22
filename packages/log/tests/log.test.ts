@@ -106,6 +106,22 @@ describe('a line the frond announces', () => {
     vi.restoreAllMocks();
   });
 
+  it('receives what the level keeps off the terminal', async () => {
+    const printed = vi.spyOn(console, 'info').mockImplementation(() => {});
+    setLogLevel('warn');
+    try {
+      await using built = await app(file);
+      built.container.resolve<Logger>('Logger').info('a line to audit');
+      await settle(() => said(file).includes('a line to audit'));
+
+      expect(said(file)).toContain('a line to audit');
+      expect(printed).not.toHaveBeenCalled();
+    } finally {
+      setLogLevel('info');
+      vi.restoreAllMocks();
+    }
+  });
+
   it('hands over the lines the boot wrote before any destination existed', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     await using built = await app(file);

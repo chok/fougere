@@ -7,25 +7,11 @@ the page of what it is about, and a missing feature is not a problem.
 
 - **`list({ limit })` is refused on SQL Server** — `SqlStorage` calls `.limit()`, and the engine answers
   `Incorrect syntax near '@1'`. Measured 2026-11-09 on SQL Server 2022.
-- **A `Logger` wrapper's `child()` skips the wrapper** — `builtin/Logger.ts`. Both forms lose nothing
-  else: `extends Logger` with `super(inner)` writes with the real logger's line, carry and operation,
-  and `implements Partial<Logger>` with `inner` has what it leaves out forwarded as it is built
-  (`PortLink`, `boot/PortLink.ts`; both pinned by `core/tests/ports.test.ts`). `child()` hands back a bare
-  child of the real logger, so `masked.child('x').info('token=abc')` is not masked. A single
-  `write(line)` every level and every child funnels through is what would make nothing bypass the
-  wrapper. Measured 2026-10-01, narrowed 2026-10-27.
 - **`@fougere/vite` and `@fougere/next` do not read `conventions:`** — `fougere()` calls `frondAliases`
   and `entityNamesIn` with the defaults, and `nextConfigOf` calls `resolveConventions()` with nothing, so
   a page resolves `@fronds/<name>` under `fronds/` whatever the config says. `@fougere/nuxt` reads it.
   Neither host loads the config: Next's `withFougere` answers synchronously. Stated 2026-11-06, read and
   not run. `demos/conventions` covers the scan, the boot and the CLI.
-- **The level decides what is COLLECTED, not only what is printed** — `Logger.log`
-  (`builtin/Logger.ts`) returns on the threshold BEFORE `carry.push`, so a line under it reaches no
-  destination either. The CLI sets `FOUGERE_LOG_LEVEL=warn` (`cli/src/main.ts`) to keep its output
-  readable, and `applyConfig` lets the environment win over `logLevel:`: under `fougere call`, an
-  audit destination loses every `info` a service writes. What a destination receives then depends
-  on the command that started the process. Measured 2026-10-01. The fix is one line: push to the
-  carry first and test the threshold only before `console[method]`.
 - **A session row is never swept** — `@fougere/state-session` deletes a row once its names are all
   forgotten, and keeps every other one: a caller who never comes back leaves its row behind. Nothing
   expires it yet, which is why `session: {}` admits no `maxAge`. Stated 2026-10-20.

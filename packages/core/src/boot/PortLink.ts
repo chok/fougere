@@ -1,4 +1,5 @@
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
+import { WrappedLogger } from '../builtin/WrappedLogger.js';
 import { isFacadeKey } from '../wire/Facade.js';
 import { DoorStep } from './DoorStep.js';
 
@@ -13,13 +14,17 @@ export class PortLink {
   /** The class to build, forwarding to the one behind it. */
   get ctor(): ProviderEntry['ctor'] {
     const step = DoorStep.covering(this.port);
-    if (!this.isForwarding() && !step) return this.provider.ctor;
+    const wrapsLogger = this.port === 'Logger' && this.provider.deps.includes('Logger');
+    if (!this.isForwarding() && !step && !wrapsLogger) return this.provider.ctor;
 
     const link = this;
     const Written = this.provider.ctor as unknown as Built;
     const Forwarding = class extends Written {
       constructor(...args: unknown[]) {
         super(...args);
+        if (wrapsLogger && !Object.hasOwn(Written.prototype as object, 'child')) {
+          new WrappedLogger(this, args, link.provider.deps.indexOf('Logger')).keepChildren(Forwarding);
+        }
         if (link.isForwarding()) {
           const inner = args[link.provider.deps.indexOf(link.port)];
           if (isFacadeKey(link.port)) return link.forwardingAtCall(this, inner as Members);

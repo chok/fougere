@@ -4,11 +4,18 @@ import type { LogRecord } from './LogRecord.js';
 export class LineBuffer {
   private lines: LogRecord[] = [];
   private take?: (line: LogRecord) => void;
+  private isDropped = false;
 
   static readonly MAX = 500;
 
+  /** Whether a line still has somewhere to go. */
+  isOpen(): boolean {
+    return !this.isDropped;
+  }
+
   /** Take it now, or keep it for whoever arrives. */
   push(record: LogRecord): void {
+    if (this.isDropped) return;
     if (this.take) {
       try {
         this.take(record);
@@ -28,8 +35,9 @@ export class LineBuffer {
     return () => { this.take = undefined; };
   }
 
-  /** Forgets what is still held, without printing it. */
+  /** Forgets what is held and holds nothing more: nobody is coming. */
   drop(): void {
+    this.isDropped = true;
     this.lines.length = 0;
   }
 }
