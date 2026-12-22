@@ -3,11 +3,10 @@ import type { Graph } from '@fougere/graph';
 import type { SchemaView } from '@fougere/schema';
 import type { Fronds } from '../../descriptor/Fronds.js';
 import type { Constraint } from '../../extension/Constraint.js';
+import type { TargetLock } from '../../extension/TargetLock.js';
 import type { Storage } from '../../storage/Storage.js';
-import type { StorageFactory } from '../../storage/StorageFactory.js';
 import { JOURNAL, type Journal } from '../../wire/Journal.js';
 import type { Transport } from '../../wire/Transport.js';
-import { marksInProcess, marksInTransactions, type Marks } from './Marks.js';
 import type { Peer } from './Peer.js';
 import { relationGraph } from './relationGraph.js';
 import { RemotePeer } from './RemotePeer.js';
@@ -20,9 +19,6 @@ export interface HostedRows {
   options: {
     remotes?: Record<string, string>;
     sourceOf?: (entityName: string) => string | undefined;
-    factoryIn?: (source: string) => StorageFactory | undefined;
-    transacts?: (source: string) => boolean;
-    transacted?: <R>(source: string, fn: (factory: StorageFactory) => Promise<R>) => Promise<R>;
     enforces?: (source: string, constraint: Constraint) => boolean;
   };
   /** The other processes, absent when every frond runs here. */
@@ -30,12 +26,12 @@ export interface HostedRows {
   entityByName: ReadonlyMap<string, SchemaView>;
   frondOf: ReadonlyMap<string, string>;
   storageOf: (entity: string) => Storage | undefined;
+  /** What keeps the targets of each source, by its name. */
+  lockIn: (source: string) => TargetLock | undefined;
 }
 
 /** Where the rows of this app are hosted, read off its fronds and its sources. */
 export class AppRowHosts implements RowHosts {
-  private readonly marks = new Map<string, Marks>();
-
   /** The entities a release is written down in, whose own release writes nothing. */
   private readonly carryingRelease: ReadonlySet<string>;
 
@@ -56,14 +52,8 @@ export class AppRowHosts implements RowHosts {
     return sourceOf ? sourceOf(entity) : 'default';
   }
 
-  marksIn(source: string): Marks | undefined {
-    const factory = this.app.options.factoryIn?.(source);
-    if (!factory) return undefined;
-
-    const marks = this.marks.get(source) ?? this.openMarks(source, factory);
-    this.marks.set(source, marks);
-
-    return marks;
+  lockIn(source: string): TargetLock | undefined {
+    return this.app.lockIn(source);
   }
 
   enforces(source: string, constraint: Constraint): boolean {
@@ -108,13 +98,5 @@ export class AppRowHosts implements RowHosts {
     }
 
     return undefined;
-  }
-
-  private openMarks(source: string, factory: StorageFactory): Marks {
-    const { transacted, transacts } = this.app.options;
-
-    return transacted && transacts?.(source)
-      ? marksInTransactions((fn) => transacted(source, fn), factory)
-      : marksInProcess(factory);
   }
 }

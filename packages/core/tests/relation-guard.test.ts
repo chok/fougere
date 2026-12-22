@@ -22,7 +22,7 @@ const authors = (held: string[]): RelationCheck & { missing: ReturnType<typeof v
   field: 'authorId',
   target: 'author',
   inAnotherSource: false,
-  marked: false,
+  isLocked: false,
   missing: vi.fn(async (keys: readonly unknown[]) => keys.filter((key) => !held.includes(String(key)))),
 });
 
@@ -77,7 +77,7 @@ describe('RelationGuard', () => {
     const releasing: Releasing = {
       dependentsOf: () => [],
       namersOf: () => [],
-      marking: async (_namer, _target, _keys, _marked, read) => read(undefined as never),
+      whileLeaving: async (_namer, _target, _keys, read) => ({ answer: await read(undefined as never), leaving: [] }),
       forget: async () => undefined,
       rowsOf: () => undefined,
       schemaOf: () => undefined,

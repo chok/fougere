@@ -10,8 +10,8 @@ export interface RelationCheck {
   target: string;
   /** True when the target's rows are in another source than the namer's. */
   inAnotherSource: boolean;
-  /** True when the namer's source keeps a mark for the target, which a release then waits on. */
-  marked: boolean;
+  /** True when the write and the release of the target can wait for each other. */
+  isLocked: boolean;
   /** Which of these keys no row answers. */
   missing(keys: readonly unknown[]): Promise<readonly unknown[]>;
 }

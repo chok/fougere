@@ -21,3 +21,5 @@ What `@fougere/core` hands to a package that extends it is a class where it was 
 | `readWithin(body, max, declared)`, `bodyTextOf(request, max)` | `new BodyReader(max).text(body, declared)`, `.textOf(request)` |
 | `jsonBodyOf(request)` | `new BodyReader(maxBodyBytes()).jsonOf(request)` |
 | `formatted(record, color)`, `envLevel()` | `new LineFormat(color).format(record)`, `LogThreshold.stated()` |
+
+Between two processes, `rpc.refuses` answers `leaving` where it answered `marked`, and `rpc.forget` takes `targets`: deploy every process of an app together. `hasForeignKey` and `markOf` are no longer exported.

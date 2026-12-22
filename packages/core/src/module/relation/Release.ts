@@ -4,7 +4,7 @@ import type { Journal } from '../../wire/Journal.js';
 import { ErrorCode } from '../../wire/ErrorCode.js';
 import { FougereError } from '../../wire/FougereError.js';
 import { ambient } from '../../slots.js';
-import { markOf } from './FougereTarget.js';
+import { targetOf } from './targetOf.js';
 
 /** The gestures a release reaches a dependent's rows through. */
 export interface Rows {
@@ -15,10 +15,10 @@ export interface Rows {
 
 /** What a release asks across, of one process holding rows this one names. */
 export interface ReleasePeer {
-  /** Refuse as a release would, marking what it asked — answered with the marks it set. */
+  /** Refuse as a release would, answered with the targets that are leaving from then on. */
   refuses(entity: string, key: unknown, visited: readonly string[]): Promise<readonly string[]>;
   release(entity: string, key: unknown, visited: readonly string[]): Promise<void>;
-  forget(marks: readonly string[]): Promise<void>;
+  forget(targets: readonly string[]): Promise<void>;
 }
 
 /** What the guard hands a release: who depends on an entity, and how to reach their rows. */
@@ -29,10 +29,15 @@ export interface Releasing {
   schemaOf(entity: string): SchemaView | undefined;
   journal(entity: string): Journal | undefined;
   peers(): readonly ReleasePeer[];
-  /** Read `namer`'s rows naming these keys of `target`, marking those keys `gone` in the same unit of work where its source keeps marks. */
-  marking<R>(namer: string, target: string, keys: readonly unknown[], marked: string[], read: (rows: Rows) => Promise<R>): Promise<R>;
-  /** Take these marks out of every source of this process that keeps them. */
-  forget(marks: readonly string[]): Promise<void>;
+  /** Reads `namer`'s rows naming these keys of `target`, which no write may name from then on where something can arbitrate; answers those. */
+  whileLeaving<R>(
+    namer: string,
+    target: string,
+    keys: readonly unknown[],
+    read: (rows: Rows) => Promise<R>,
+  ): Promise<{ answer: R; leaving: readonly string[] }>;
+  /** The release of these targets is over, in every source of this process that kept them. */
+  forget(targets: readonly string[]): Promise<void>;
 }
 
 /**
@@ -49,8 +54,8 @@ export class Release {
   /** True when this process is asked again for a release it already takes part in: it walks its own rows and asks nobody. */
   private readonly isAskedAgain: boolean;
 
-  /** What keeps a write from naming a row on its way out. */
-  private readonly marks: string[] = [];
+  /** The rows no write may name from now on. */
+  private readonly leaving: string[] = [];
 
   private seen = new Set<string>();
 
@@ -60,14 +65,14 @@ export class Release {
     private readonly key: unknown,
     visited: readonly string[] = [],
   ) {
-    const mark = markOf(entity, key);
-    this.isAskedAgain = visited.includes(mark);
-    this.trail = this.isAskedAgain ? visited : [...visited, mark];
+    const target = targetOf(entity, key);
+    this.isAskedAgain = visited.includes(target);
+    this.trail = this.isAskedAgain ? visited : [...visited, target];
   }
 
   /** True when a release of this row is already under way in this async context, which deletes it itself. */
   static isRunning(entity: string, key: unknown): boolean {
-    return Release.running.current()?.has(markOf(entity, key)) ?? false;
+    return Release.running.current()?.has(targetOf(entity, key)) ?? false;
   }
 
   /** Releases what names the row, then runs `deleteRow`, which takes out the row itself. */
@@ -79,7 +84,7 @@ export class Release {
       await this.releaseNamers();
     } catch (stopped) {
       if (this.isDecided(stopped)) {
-        await this.forgetMarks();
+        await this.forgetLeaving();
         await journal?.close(this.entity, String(this.key));
       } else await journal?.leave(this.entity, String(this.key));
       throw stopped;
@@ -92,11 +97,11 @@ export class Release {
       throw stopped;
     }
 
-    await this.forgetMarks();
+    await this.forgetLeaving();
     await journal?.close(this.entity, String(this.key));
   }
 
-  /** Asks the whole tree and every peer what would refuse it while nothing moves; answers the marks it set. */
+  /** Asks the whole tree and every peer what would refuse it while nothing moves; answers the rows leaving from then on. */
   async refuse(): Promise<readonly string[]> {
     this.seen = new Set(this.trail);
 
@@ -104,11 +109,11 @@ export class Release {
       if (!this.isAskedAgain) await this.refusePeers(this.entity, this.key);
       await this.refuseBelow(this.entity, [this.key]);
     } catch (refusal) {
-      await this.forgetMarks();
+      await this.forgetLeaving();
       throw refusal;
     }
 
-    return this.marks;
+    return this.leaving;
   }
 
   private async releaseNamers(): Promise<void> {
@@ -125,13 +130,14 @@ export class Release {
         continue;
       }
 
-      const naming = await this.relations.marking(dependent.entity, entity, keys, this.marks, async (rows) => {
+      const { answer: naming, leaving } = await this.relations.whileLeaving(dependent.entity, entity, keys, async (rows) => {
         if (dependent.onDelete === 'set null') return [];
         const found = await this.rowsNaming(rows, dependent, keys);
         if (dependent.onDelete === 'restrict') this.refuseNamed(dependent, found);
 
         return found;
       });
+      this.leaving.push(...leaving);
       if (dependent.onDelete !== 'cascade') continue;
 
       const below = this.unseenKeys(dependent.entity, naming);
@@ -176,18 +182,18 @@ export class Release {
   }
 
   private async refusePeers(entity: string, key: unknown): Promise<void> {
-    for (const peer of this.relations.peers()) this.marks.push(...await peer.refuses(entity, key, this.trail));
+    for (const peer of this.relations.peers()) this.leaving.push(...await peer.refuses(entity, key, this.trail));
   }
 
   private async releasePeers(entity: string, key: unknown): Promise<void> {
     for (const peer of this.relations.peers()) await peer.release(entity, key, this.trail);
   }
 
-  private async forgetMarks(): Promise<void> {
-    if (this.marks.length === 0) return;
+  private async forgetLeaving(): Promise<void> {
+    if (this.leaving.length === 0) return;
 
-    await this.relations.forget(this.marks);
-    for (const peer of this.relations.peers()) await peer.forget(this.marks);
+    await this.relations.forget(this.leaving);
+    for (const peer of this.relations.peers()) await peer.forget(this.leaving);
   }
 
   private async openJournal(): Promise<Journal | undefined> {
@@ -222,16 +228,16 @@ export class Release {
     const primary = this.primaryOf(entity);
 
     return rows.map((row) => row[primary]).filter((key) => {
-      const mark = markOf(entity, key);
-      const isNew = !this.seen.has(mark);
-      this.seen.add(mark);
+      const target = targetOf(entity, key);
+      const isNew = !this.seen.has(target);
+      this.seen.add(target);
 
       return isNew;
     });
   }
 
   private outsideTrail(entity: string, keys: readonly unknown[]): unknown[] {
-    return keys.filter((key) => !this.trail.includes(markOf(entity, key)));
+    return keys.filter((key) => !this.trail.includes(targetOf(entity, key)));
   }
 
   private primaryOf(entity: string): string {

@@ -3,7 +3,7 @@ import { FougereError } from '../../wire/FougereError.js';
 import type { RelationCheck } from './RelationCheck.js';
 import { isChange, type Change } from '../../storage/Change.js';
 import { Release, type Releasing } from './Release.js';
-import { markOf } from './FougereTarget.js';
+import { targetOf } from './targetOf.js';
 
 /** The gestures a relation reads before they land. */
 export interface Writer {
@@ -16,8 +16,8 @@ export interface Writer {
   delete?(id: string): Promise<boolean>;
 }
 
-/** A unit of work holding these marks, handed the entity's rows bound to it. */
-export type Holding = <R>(marks: readonly string[], write: (rows: Writer) => Promise<R>) => Promise<R>;
+/** Runs a write while none of the targets it names can leave, handed the entity's rows bound to it. */
+export type Holding = <R>(targets: readonly string[], write: (rows: Writer) => Promise<R>) => Promise<R>;
 
 /** What a `ref()` asks of a storage: its targets read before a write lands, and what names a row released before the row goes. */
 export class RelationGuard {
@@ -68,7 +68,7 @@ export class RelationGuard {
       if (isChange(input)) {
         args[1] = async (current) => {
           const patch = await input(current);
-          await checking.targetsOf([patch], 'update');
+          await checking.refuseMissing([patch], 'update');
 
           return patch;
         };
@@ -92,7 +92,7 @@ export class RelationGuard {
         const change = args[1];
         args[1] = async (current) => {
           const patch = await change(current);
-          await checking.targetsOf([patch], 'updateByKeys');
+          await checking.refuseMissing([patch], 'updateByKeys');
 
           return patch;
         };
@@ -122,27 +122,27 @@ export class RelationGuard {
     write: () => Promise<R>,
     again: (rows: Writer) => Promise<R>,
   ): Promise<R> {
-    const marks = this.marksOf(rows);
+    const targets = this.lockedTargetsOf(rows);
     const holding = this.holding;
-    if (!holding || marks.length === 0) {
-      await this.targetsOf(rows, operation);
+    if (!holding || targets.length === 0) {
+      await this.refuseMissing(rows, operation);
 
       return write();
     }
 
-    return holding(marks, again);
+    return holding(targets, again);
   }
 
-  private marksOf(rows: readonly Record<string, unknown>[]): string[] {
-    const marks = this.relations.filter((relation) => relation.marked).flatMap((relation) => rows
+  private lockedTargetsOf(rows: readonly Record<string, unknown>[]): string[] {
+    const targets = this.relations.filter((relation) => relation.isLocked).flatMap((relation) => rows
       .map((row) => row[relation.field])
       .filter((key) => key !== undefined && key !== null)
-      .map((key) => markOf(relation.target, key)));
+      .map((key) => targetOf(relation.target, key)));
 
-    return [...new Set(marks)];
+    return [...new Set(targets)];
   }
 
-  private async targetsOf(rows: readonly Record<string, unknown>[], operation: string): Promise<void> {
+  private async refuseMissing(rows: readonly Record<string, unknown>[], operation: string): Promise<void> {
     if (this.relations.length === 0) return;
 
     const refused = await Promise.all(this.relations.map(async (relation) => {

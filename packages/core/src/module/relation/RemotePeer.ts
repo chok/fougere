@@ -22,13 +22,13 @@ export class RemotePeer implements Peer {
   }
 
   async refuses(entity: string, key: unknown, visited: readonly string[]): Promise<readonly string[]> {
-    const { marked } = await this.ask<{ marked: readonly string[] }>('refuses', { entity, key, visited });
+    const { leaving } = await this.ask<{ leaving: readonly string[] }>('refuses', { entity, key, visited });
 
-    return marked;
+    return leaving;
   }
 
-  async forget(marks: readonly string[]): Promise<void> {
-    await this.ask('forget', { marks });
+  async forget(targets: readonly string[]): Promise<void> {
+    await this.ask('forget', { targets });
   }
 
   private async ask<R>(op: string, params: Record<string, unknown>): Promise<R> {

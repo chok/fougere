@@ -11,6 +11,7 @@ import { tablesOf, type Contradiction } from '../descriptor/tables.js';
 import { refusalOf, type Diagnostic } from '../diagnostic.js';
 import { answerAt, type DoorCycle } from '../entry/door.js';
 import { Emissions } from '../module/fact/Emissions.js';
+import { SourceMarks } from '../module/mark/SourceMarks.js';
 import { AppRowHosts } from '../module/relation/AppRowHosts.js';
 import { RelationReadings } from '../module/relation/RelationReadings.js';
 import { Relations } from '../module/relation/Relations.js';
@@ -96,8 +97,13 @@ export class AppBoot {
     const dispatch = new AppDispatch(log, fronds, () => rowHosts.openJournal());
     const membership = new Membership({ container, fronds, remotes, dispatch, log });
     const storageOf = (entity: string) => membership.storageFor(entity);
-    const rowHosts: AppRowHosts = new AppRowHosts({ fronds, container, options, remotes, entityByName, frondOf, storageOf });
-    const emissions = new Emissions(fronds, entityByName, container, new Logger('boot:app'), refused, options.onEmit, remotes?.router);
+    const marks = new SourceMarks(options);
+    const rowHosts: AppRowHosts = new AppRowHosts({
+      fronds, container, options, remotes, entityByName, frondOf, storageOf, lockIn: (source) => marks.in(source),
+    });
+    const emissions = new Emissions({
+      fronds, container, shapes: entityByName, log: new Logger('boot:app'), refused, carrier: options.onEmit, remote: remotes?.router,
+    });
 
     return {
       container, options, log, refused, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch, emissions, rowHosts,

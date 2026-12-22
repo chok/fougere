@@ -12,7 +12,7 @@ export class Neighbours {
   static readonly holdingNoRows: Readonly<Record<string, unknown>> = {
     holds: { missing: [] },
     dependents: [],
-    refuses: { marked: [] },
+    refuses: { leaving: [] },
     forget: { forgotten: true },
     release: { released: true },
   };

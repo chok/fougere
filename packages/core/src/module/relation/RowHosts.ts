@@ -1,7 +1,7 @@
 import type { Graph } from '@fougere/graph';
 import type { SchemaView } from '@fougere/schema';
 import type { Constraint } from '../../extension/Constraint.js';
-import type { Marks } from './Marks.js';
+import type { TargetLock } from '../../extension/TargetLock.js';
 import type { Peer } from './Peer.js';
 import type { Journal } from '../../wire/Journal.js';
 import type { Storage } from '../../storage/Storage.js';
@@ -16,8 +16,8 @@ export interface RowHosts {
   hostedHere(entity: string): boolean;
   /** The source `sources:` puts an entity's rows in — whichever process serves its frond. */
   sourceOf(entity: string): string | undefined;
-  /** How a source keeps its marks, absent where this process cannot reach its rows by its name. */
-  marksIn(source: string): Marks | undefined;
+  /** What makes a write and a release wait for each other in a source, absent where this process cannot reach its rows by its name. */
+  lockIn(source: string): TargetLock | undefined;
   enforces(source: string, constraint: Constraint): boolean;
   /** Resolved through the frond that owns the entity, since a scope sees its parent and not its siblings. */
   storageOf(entity: string): Storage | undefined;

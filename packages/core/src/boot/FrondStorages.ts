@@ -188,19 +188,19 @@ export class FrondStorages {
     return guard;
   }
 
-  /** Where the entity's source holds marks: the write runs in its unit of work, through the same chain rebuilt on it. */
+  /** Where the entity's source can lock the targets it names: the write runs under the lock, through the same chain rebuilt on its rows. */
   private holdingOf(entity: Rows): Holding | undefined {
     const { rowHosts, frondOf, installed } = this.installed.assembly;
     const source = rowHosts.sourceOf(entity.name);
-    const kept = source === undefined ? undefined : rowHosts.marksIn(source);
-    if (!kept) return undefined;
+    const lock = source === undefined ? undefined : rowHosts.lockIn(source);
+    if (!lock) return undefined;
 
-    return (marks, write) => kept.holding(marks, async (factory, gone) => {
-      if (gone.length > 0) {
+    return (targets, write) => lock.whileNamed(targets, async (factory, leaving) => {
+      if (leaving.length > 0) {
         throw new FougereError({
           code: ErrorCode.VALIDATION_FAILED,
-          message: `${entity.name} names rows being deleted: ${gone.join(', ')}`,
-          details: gone,
+          message: `${entity.name} names rows being deleted: ${leaving.join(', ')}`,
+          details: leaving,
         });
       }
       const { storages } = installed.get(frondOf.get(entity.name)!)!;

@@ -2,16 +2,15 @@ import { lowerFirst, Role, Shapes, type SchemaView } from '@fougere/schema';
 import type { Logger } from '../../builtin/Logger.js';
 import type { EntityEntry } from '../../descriptor/EntityEntry.js';
 import type { Diagnostic } from '../../diagnostic.js';
+import type { TargetLock } from '../../extension/TargetLock.js';
 import { frame } from '../../slots.js';
 import type { Journal } from '../../wire/Journal.js';
 import type { Dependent } from './Dependent.js';
-import { markOf } from './FougereTarget.js';
-import type { Marks } from './Marks.js';
 import type { Peer } from './Peer.js';
 import type { RelationCheck } from './RelationCheck.js';
 import type { Releasing, Rows } from './Release.js';
 import type { RowHosts } from './RowHosts.js';
-import { hasForeignKey } from './sourceViewOf.js';
+import { targetOf } from './targetOf.js';
 
 interface Reference {
   entity: string;
@@ -81,19 +80,23 @@ export class Relations implements Releasing {
     return this.rowHosts.journal(entity);
   }
 
-  async marking<R>(namer: string, target: string, keys: readonly unknown[], marked: string[], read: (rows: Rows) => Promise<R>): Promise<R> {
-    const kept = this.marksBetween(namer, target);
-    if (!kept) return read(this.rowHosts.storageOf(namer) as unknown as Rows);
+  async whileLeaving<R>(
+    namer: string,
+    target: string,
+    keys: readonly unknown[],
+    read: (rows: Rows) => Promise<R>,
+  ): Promise<{ answer: R; leaving: readonly string[] }> {
+    const lock = this.lockBetween(namer, target);
+    if (!lock) return { answer: await read(this.rowHosts.storageOf(namer) as unknown as Rows), leaving: [] };
 
-    const marks = keys.map((key) => markOf(target, key));
-    const answer = await kept.marking(marks, (factory) => read(factory(this.schemaOf(namer)!, namer) as unknown as Rows));
-    marked.push(...marks);
+    const leaving = keys.map((key) => targetOf(target, key));
+    const answer = await lock.whileLeaving(leaving, (factory) => read(factory(this.schemaOf(namer)!, namer) as unknown as Rows));
 
-    return answer;
+    return { answer, leaving };
   }
 
-  async forget(marks: readonly string[]): Promise<void> {
-    for (const source of this.sourcesKeepingMarks()) await this.rowHosts.marksIn(source)?.forget(marks);
+  async forget(targets: readonly string[]): Promise<void> {
+    for (const lock of this.locks()) await lock.forget(targets);
   }
 
   /** Every `many()` of these entities whose target declares no `ref()` back. */
@@ -121,11 +124,11 @@ export class Relations implements Releasing {
       );
     }
 
-    const unarbitrated = checks.filter((check) => check.inAnotherSource && !check.marked);
+    const unarbitrated = checks.filter((check) => check.inAnotherSource && !check.isLocked);
     if (unarbitrated.length > 0) {
       log.warn(
-        `[relations] ${unarbitrated.map(({ field, target }) => `${field} → ${target}`).join(', ')}: the target's rows are in another source `
-        + 'and this one holds no marks, so a row may point to one that was deleted.',
+        `[relations] ${unarbitrated.map(({ field, target }) => `${field} → ${target}`).join(', ')}: the target's rows are in another source, and nothing there `
+        + 'makes a write and a delete wait for each other, so a row may point to one that was deleted.',
       );
     }
   }
@@ -135,7 +138,7 @@ export class Relations implements Releasing {
       field,
       target,
       inAnotherSource: this.rowHosts.sourceOf(name) !== this.rowHosts.sourceOf(target),
-      marked: this.marksBetween(name, target) !== undefined,
+      isLocked: this.lockBetween(name, target) !== undefined,
       missing: (keys) => this.missing(target, keys),
     };
   }
@@ -151,11 +154,18 @@ export class Relations implements Releasing {
 
   /** Whether a foreign key holds the pair, and every pair below it: an engine's cascade never passes through the guard. */
   private isKeyed(namer: string, target: string, seen = new Set<string>()): boolean {
-    const isHeld = hasForeignKey(namer, target, (entity) => this.rowHosts.sourceOf(entity), (source) => this.rowHosts.enforces(source, 'relation'));
+    const isHeld = this.hasForeignKey(namer, target);
     if (!isHeld || seen.has(namer)) return isHeld;
     seen.add(namer);
 
     return this.referencesTo(namer).every(({ entity }) => this.isKeyed(entity, namer, seen));
+  }
+
+  /** Whether one source holds both rows and keeps the relation between them. */
+  private hasForeignKey(namer: string, target: string): boolean {
+    const source = this.rowHosts.sourceOf(namer);
+
+    return source !== undefined && source === this.rowHosts.sourceOf(target) && this.rowHosts.enforces(source, 'relation');
   }
 
   private isPaired(name: string, target: string): boolean {
@@ -177,20 +187,22 @@ export class Relations implements Releasing {
     return { entity, field, onDelete: role.onDelete ?? 'restrict' };
   }
 
-  private marksBetween(namer: string, target: string): Marks | undefined {
+  /** What arbitrates the two when they live in different sources, absent when nothing does. */
+  private lockBetween(namer: string, target: string): TargetLock | undefined {
     const source = this.rowHosts.sourceOf(namer);
 
-    return source !== undefined && source !== this.rowHosts.sourceOf(target) ? this.rowHosts.marksIn(source) : undefined;
+    return source !== undefined && source !== this.rowHosts.sourceOf(target) ? this.rowHosts.lockIn(source) : undefined;
   }
 
-  private sourcesKeepingMarks(): string[] {
+  /** The locks of the sources whose rows name some of another. */
+  private locks(): TargetLock[] {
     const sources = [...this.rowHosts.entities()]
       .filter(([name]) => this.rowHosts.hostedHere(name))
       .map(([name, schema]) => ({ schema, source: this.rowHosts.sourceOf(name) }))
-      .filter(({ schema, source }) => source !== undefined && this.rowHosts.marksIn(source) && this.namesElsewhere(schema, source))
+      .filter(({ schema, source }) => source !== undefined && this.namesElsewhere(schema, source))
       .map(({ source }) => source!);
 
-    return [...new Set(sources)];
+    return [...new Set(sources)].map((source) => this.rowHosts.lockIn(source)).filter((lock) => lock !== undefined);
   }
 
   private namesElsewhere(schema: SchemaView, source: string | undefined): boolean {

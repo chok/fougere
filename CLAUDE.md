@@ -442,7 +442,7 @@ imports the config file and hands its `fronds` over as written, since JSON drops
 Pinned by `core/tests/stated-modules.test.ts` and `auth/better/tests/state.test.ts`.
 
 **What carries a line writes none** — `CARRIES_LINE` (`core/src/builtin/LogLine.ts`), a
-set the BOOT fills from `Emissions.doorsFor('logLine')`, read by `@fougere/log`'s `callLines`,
+set the BOOT fills from `Emissions.facadesFor('logLine')`, read by `@fougere/log`'s `callLines`,
 by `observability`'s `trace()` and by `calls`' ring. Keeping a line is a DISPATCH, so logging
 it announces a line inside the announcement of one: `Emission cycle: logLine → logLine`.
 Measured four ways on 2026-09-10 — the process hung, the call ring filled with its own
@@ -1010,8 +1010,7 @@ entities a source that states nothing costs, rather than refusing them. Pinned b
 **A `ref()` is held by a key, read by the guard, or named at boot** — `module/relation/Relations.ts`,
 `checksOf`. `relation` is the second member of `Constraint`, and the PAIR decides, never the
 engine: SQL keeps a foreign key over rows it can see, so a key holds only when `sources:` puts both
-in the SAME source and that source keeps relations (`hasForeignKey`, `core/src/module/relation/sourceViewOf.ts`, read
-by the migration's view too). Where a frond answers has no part in it. Anything else becomes a
+in the SAME source and that source keeps relations (`Relations.hasForeignKey`). Where a frond answers has no part in it. Anything else becomes a
 `RelationCheck` that `RelationGuard` (`module/relation/`) reads before a write, under the `StorageGuard`
 that parsed it — one read per relation and per page —
 and a target nothing in this process answers is named once, after every frond installed. Not a
@@ -1028,10 +1027,11 @@ collector where nothing consumes it, a frame whose member answers elsewhere).
 
 **Across two sources, a write and the delete of its target wait for each other on a mark** — a row of
 `FougereTarget` in the source that names the target, added to its view by `sourceViewOf`. A write locks
-it across its question to the owner and its write (`Marks.holding`, reached from `RelationGuard.landing`);
-a release sets it `gone` while it reads what names the target (`Marks.marking`), and takes it out once
+it across its question to the owner and its write (`TargetLock.whileNamed`, reached from `RelationGuard.landing`);
+a release sets it `gone` while it reads what names the target (`TargetLock.whileLeaving`), and takes it out once
 it ends (`rpc.forget`), so a recreated key is free. No source writes a line for it:
-`marksInTransactions` is `transacted` and `update(id, change)`, `marksInProcess` a lock here for what has
+`module/mark` answers the `TargetLock` relations ask for and never name: `TransactionMarks` is `transacted`
+and `update(id, change)`, `ProcessMarks` a lock here for what has
 no transaction, and the boot says so. Measured over 300 concurrent rounds on SQLite, Postgres, MySQL,
 SQL Server, memory and files: no orphan. Pinned by `defaults/tests/marks.test.ts` and
 `demos/on-delete/audit` (`race`, `race_delete_first`).
@@ -1368,7 +1368,7 @@ survivors cannot tell them from a complete answer, and its own law then reads si
 consent. Pinned by `tests/emit-await.test.ts` and `demos/ask-quorum`.
 
 **`Pipe<T>` finishes a fact** — the third word of the family, and the declared form of a
-position the core already held: `Emissions.stamped` realizes `created()` before anyone is
+position the core already held: `Announcement.stamp` realizes `created()` before anyone is
 handed anything. What it is NOT for is dropping a field: a fact is a PROJECTION
 (`Post.pick('id', 'title')` — five of them in the tree), so what should not travel is
 simply not declared. A link earns its place on what remains and must be TRANSFORMED — a
@@ -1392,7 +1392,7 @@ logged and the announcer goes on, a link that throws stops the announcement, and
 and `demos/pipe-split`. `Fact` and `Pipe` are both transparent (`= T`), so the scan keeps
 them by NAME in the syntax (`TypeReader`) — the checker keeps nothing of an alias.
 
-**`Emit<T>` / `Fact<T>`** (`core/src/wire/emit.ts`, dispatched by `module/fact/Emissions.ts`) — every
+**`Emit<T>` / `Fact<T>`** (`core/src/wire/emit.ts`, dispatched by `module/fact/`, one `Announcement` per fact) — every
 other call names ONE recipient; an emission names a SUBJECT. Accepting a `Fact<T>` IS the
 subscription — no topic, no register call. It is a resolver, not a channel: nothing is
 durable, and a subscriber keeps its validator, its binding and its middlewares. That is
