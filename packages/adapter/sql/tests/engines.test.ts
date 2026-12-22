@@ -61,6 +61,14 @@ describe.each(sources)('%s', (name, source) => {
     await expect(rows.create({ code: 'a', rank: 2, label: 'x' })).rejects.toMatchObject({ code: 'CONFLICT' });
   });
 
+  it('creates every row or none, however many statements it takes', async () => {
+    const rows = await gauges();
+    const page = Array.from({ length: 13_000 }, (_, at) => ({ code: `c${at}`, rank: at, label: 'x' }));
+
+    await expect(rows.createAll([...page, { code: 'c0', rank: 0, label: 'x' }])).rejects.toMatchObject({ code: 'CONFLICT' });
+    expect((await rows.list({ limit: 1, count: true })).total).toBe(0);
+  }, 30_000);
+
   it('counts a text in characters', async () => {
     const rows = await gauges();
 

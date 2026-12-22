@@ -499,11 +499,14 @@ export class SqlStorage {
     return sel ? pick(result, sel) : result;
   }
 
-  /** One INSERT per slice of what a statement may bind, every row answered whole and in the order given. */
+  /** Every row or none, answered whole and in the order given: one INSERT, or several in a transaction. */
   async createAll(inputs: readonly Record<string, unknown>[], options?: SelectOption): Promise<Record<string, unknown>[]> {
     if (inputs.length === 0) return [];
     const data = inputs.map((input) => applyCreate(this.fields, input));
     const perStatement = Math.max(1, Math.floor(this.maxBindings / Math.max(1, this.table.columns.length)));
+    if (inputs.length > perStatement && !this.db.isTransaction) {
+      return this.db.transaction().execute((transaction) => this.within(transaction).createAll(inputs, options));
+    }
     const written = new Map<string, Record<string, unknown>>();
     for (const slice of chunks(data, perStatement)) {
       const insert = this.db.insertInto(this.table.name).values(slice.map((row) => this.toRow(row)));
