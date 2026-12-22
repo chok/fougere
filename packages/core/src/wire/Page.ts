@@ -1,5 +1,4 @@
 import type { SchemaView, TypeNode } from '@fougere/schema';
-import type { Cardinality } from './Cardinality.js';
 
 /** What a paged operation answers: the rows, and what the storage said about the rest. */
 export interface Page<Row> {
@@ -26,12 +25,3 @@ export const Page = Object.assign((row: SchemaView): TypeNode => ({ of: 'Page', 
     };
   },
 });
-
-/** An array of `items` belongs to a page when declared as such or when the row has no `items` field. */
-export function asPage(value: unknown, fields: Record<string, unknown>, cardinality?: Cardinality): Page<unknown> | undefined {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return undefined;
-  if (cardinality !== 'page' && 'items' in fields) return undefined;
-  const page = value as Page<unknown>;
-
-  return Array.isArray(page.items) ? page : undefined;
-}

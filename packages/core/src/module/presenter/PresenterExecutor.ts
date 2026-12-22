@@ -1,8 +1,7 @@
 import { ErrorCode } from '../../wire/ErrorCode.js';
 import { FougereError } from '../../wire/FougereError.js';
-import { preserveArrayProperties } from '../../dispatch/ArrayResult.js';
+import { AnsweredRows } from '../../dispatch/AnsweredRows.js';
 import type { OperationContract } from '../../wire/OperationContract.js';
-import { asPage } from '../../wire/Page.js';
 
 /** Adds a presenter's computed fields to an answer, before its view projects it. */
 export class PresenterExecutor {
@@ -16,10 +15,8 @@ export class PresenterExecutor {
       return result;
     }
 
-    const page = asPage(result, contract?.output?.getFields() ?? {}, contract?.cardinality);
-    if (page) return { ...page, items: await this.present(page.items, args) };
-
-    const rows = Array.isArray(result) ? result : [result];
+    const answered = AnsweredRows.of(result, contract?.output?.getFields() ?? {}, contract?.cardinality);
+    const rows = [...answered.rows];
     const values = new Map<string, unknown[]>();
     for (const name of this.fieldNames) {
       if (rows.every((row) => carries(row, name))) continue;
@@ -36,7 +33,7 @@ export class PresenterExecutor {
       return output;
     });
 
-    return Array.isArray(result) ? preserveArrayProperties(result, enriched) : enriched[0];
+    return answered.with(enriched);
   }
 
   private async computed(name: string, rows: unknown[], args: unknown[]): Promise<unknown[] | undefined> {

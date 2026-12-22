@@ -1,7 +1,6 @@
 import { Visibility, type SchemaView } from '@fougere/schema';
-import { preserveArrayProperties } from './ArrayResult.js';
+import { AnsweredRows } from './AnsweredRows.js';
 import type { Cardinality } from '../wire/Cardinality.js';
-import { asPage } from '../wire/Page.js';
 
 /**
  * What a caller receives, read back into the types its schema promises.
@@ -18,10 +17,7 @@ export function decoded(schema: SchemaView | undefined, answer: unknown, cardina
     ? visibility.decode(one as Record<string, unknown>)
     : one);
 
-  const page = asPage(answer, fields, cardinality);
-  if (page) return { ...page, items: page.items.map(row) };
+  const answered = AnsweredRows.of(answer, fields, cardinality);
 
-  return Array.isArray(answer)
-    ? preserveArrayProperties(answer, answer.map(row))
-    : row(answer);
+  return answered.with(answered.rows.map(row));
 }
