@@ -1,5 +1,6 @@
 import { Registry } from '@fougere/registry';
 import { JsonSchemaValidator, SchemaError, dotted, type JsonSchema } from '@fougere/schema';
+import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
 import type { StateKeeper } from './StateKeeper.js';
 
 /** One name of `state:`, its keeper resolved and what it is told judged. */
@@ -11,6 +12,11 @@ export interface DeclaredState {
 }
 
 class StateRegistry extends Registry<StateKeeper> {
+  /** The fronds the keepers `state:` names keep their rows in — each brought once, however many names share it. */
+  frondsOf(declared: readonly DeclaredState[]): FrondDescriptor[] {
+    return [...new Set(declared.map((one) => one.keeper))].flatMap((keeper) => keeper.fronds ?? []);
+  }
+
   /** Every name `state:` declares — one way to keep each, registered, and told what its format admits. */
   declared(state: Record<string, object> = {}): DeclaredState[] {
     return Object.entries(state).map(([name, entry]) => {

@@ -2,6 +2,7 @@ import type { Container } from '@fougere/container';
 import type { Logger } from '../builtin/Logger.js';
 import { ownLoggers, type OwnLogger } from '../builtin/OwnLoggers.js';
 import type { Frond } from '../descriptor/Frond.js';
+import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { Subject } from '../descriptor/Subject.js';
 import type { DoorAround } from '../entry/door.js';
 import { lifetimeOf } from '../lifetime.js';
@@ -10,11 +11,12 @@ import { refuseValuesAsRows } from '../module/value/refusals.js';
 import { collectedKeyOf } from '../prefab/collector.js';
 import { presenterKeyOf } from '../prefab/presenter.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
+import { subjectKeyOf } from '../wire/SubjectKey.js';
 import { AggregateOwners } from './AggregateOwners.js';
 import { refuseArityDrift } from './arity.js';
 import type { Assembly } from './Assembly.js';
-import { aroundCalls, DISPATCH } from './calls.js';
-import { doorPorts, reserving, standingAtDoors } from './doors.js';
+import { CallStep } from './CallStep.js';
+import { DoorStep } from './DoorStep.js';
 import { FrondFacades } from './FrondFacades.js';
 import { FrondPorts } from './FrondPorts.js';
 import { FrondStorages } from './FrondStorages.js';
@@ -100,8 +102,29 @@ export class InstalledFrond {
 
   /** What core answers under the keys a link stands in front of: `Dispatcher`, and each door's port. */
   private registerSteps(): void {
-    const reserve = reserving(this.frond, this.scope, this.assembly.refused);
-    for (const step of [DISPATCH, ...doorPorts().map((door) => door.step)]) step.register(this.frond, this.scope, reserve);
+    for (const step of [CallStep.DISPATCHER, ...DoorStep.all()]) {
+      this.registerCoreAnswer(step.port, step.rest, step.innermost);
+      for (const handler of this.frond.handlerNames) this.scope.registerValue(subjectKeyOf(step.port, handler), step.rest);
+    }
+  }
+
+  /** Puts what core answers under a key the frond does not choose — or refuses a class of the frond taking it. */
+  private registerCoreAnswer(key: string, answer: unknown, says: string): void {
+    const taking = this.frond.providers.findLast((provider) => nameOf(provider) === key);
+    if (!taking) {
+      this.scope.registerValue(key, answer);
+
+      return;
+    }
+
+    this.assembly.refused.push({
+      severity: 'blocking',
+      code: 'port-key-taken',
+      frond: this.frond.name,
+      subject: key,
+      filePath: taking.filePath,
+      message: `${key} answers ${says} in every frond, so no class of the frond may be called that. Rename the class.`,
+    });
   }
 
   private registerValues(): void {
@@ -150,8 +173,9 @@ export class InstalledFrond {
   private registerMiddlewares(): void {
     const { use, plugged, refused, doorMiddlewaresAt } = this.assembly;
     const addresses = new Set(this.frond.handlers.map((handler) => handler.address));
-    const calls = DISPATCH.standing(this.frond, plugged).map(({ key, at }) => ({ at, around: aroundCalls(this.scope, key) }));
-    const doors = standingAtDoors(this.frond, this.scope, plugged, refused);
+    const calls = CallStep.DISPATCHER.standing(this.frond, plugged)
+      .map(({ key, at }) => ({ at, around: CallStep.DISPATCHER.middleware(this.scope, key) }));
+    const doors = DoorStep.all().flatMap((step) => step.linksOf(this.frond, this.scope, plugged, refused));
     const inheritedDoors = this.parent?.doorMiddlewares ?? [];
 
     this.middlewares = [...this.parent?.middlewares ?? [], ...calls.filter((call) => !call.at).map((call) => call.around)];

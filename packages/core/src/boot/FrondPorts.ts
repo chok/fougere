@@ -5,8 +5,8 @@ import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import { lifetimeOf } from '../lifetime.js';
 import { isEnvKey } from '../module/value/Env.js';
 import { handlerOfFacade, isFacadeKey } from '../wire/Facade.js';
-import { DISPATCH } from './calls.js';
-import { doorStepOf } from './doors.js';
+import { CallStep } from './CallStep.js';
+import { DoorStep } from './DoorStep.js';
 import type { InstalledFrond } from './InstalledFrond.js';
 import { PortLink } from './PortLink.js';
 import { PortOrder } from './PortOrder.js';
@@ -169,7 +169,7 @@ export class FrondPorts {
 
   /** What a chain with no realization of its own reaches last, as `fougere ports` says it. */
   private innermostOf(port: string): string {
-    const step = DISPATCH.covers(port) ? DISPATCH : doorStepOf(port);
+    const step = [CallStep.DISPATCHER, ...DoorStep.all()].find((one) => one.covers(port));
     if (step) return step.innermost;
 
     return isEnvKey(port) ? 'the source' : `the ${port} the frond had`;

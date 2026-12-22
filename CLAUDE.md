@@ -1001,7 +1001,7 @@ adapter implements. Pinned by `defaults/tests/query.test.ts`.
 
 **`enforces?` is not a gesture but a promise** — the constraints a source refuses AT THE ROWS.
 Nothing at the door judges `unique`: the place rows live keeps it or nobody does.
-`declares(schema, 'unique')` is its dual, read by `module/frame/frame.ts` too. SQL states
+`declares(schema, 'unique')` is its dual, read by `StorageRecorder` (`module/frame/`) too. SQL states
 `sqlEnforces`. A source built on `storageOver` keeps `unique` in the frame (`uniqueGroupsOf`,
 `storage/Store.ts`), its writes on one entity taking turns in the process; memory states it, files do
 not, since two processes writing one directory still see the same absence. The boot names the
@@ -1151,11 +1151,11 @@ what the warnings used to advise.
 Core still holds no span: it carries values whose type it never sees. Observability used to keep a
 second `#trace-context` of its own, so the runtime was asked twice and a span could not see the
 request it ran within. The `Together` frame is a slot too (`frame`, `slots.ts`): inside `run()` only what the frame
-can take back runs, so every other storage refuses to write (`outsideFrames`, `module/frame/together.ts`), a facade
+can take back runs, so every other storage refuses to write (`FrameGuard`, `module/frame/`), a facade
 refuses to call, and a release reaches a listed entity through the frame's rows. With no async context it becomes a
 lock and refuses nothing it cannot see. Pinned by `defaults/tests/together.test.ts` and `core/tests/frame-writes.test.ts`.
 
-**Every way in runs ONE cycle, and core names no door** — `Door` (`core/src/entry/door.ts`): a
+**Every way in runs ONE cycle, and core names no door** — `Door` (`core/src/entry/door.ts`), run by `DoorExecution`: a
 package brings `decode`, `run` and `encode` in its own terms, and `app.answer(door, received)` runs
 them. The cycle opens a `DoorRequest` in the async context (the `request` slot), so every call
 the request makes carries it on its `DispatchEvent` — a request is not a call, and a GraphQL
@@ -1182,7 +1182,7 @@ A door has a PORT, and what stands around its REQUESTS is a link in front of it 
 of `Dispatcher` stands around CALLS. The door's package declares the port beside its protocol
 (`Protocols.register('rest', { …, port: 'Rest' })`, `ProtocolType.port`), and core reads the name and
 knows no door: each frond's scope answers `Rest`, and `Rest<PostHandler>` for each handler, with the rest
-of the request (`boot/doors.ts`). `implements Partial<Rest>` stands around every route of its frond;
+of the request (`boot/DoorStep.ts`). `implements Partial<Rest>` stands around every route of its frond;
 `extends Rest<PostHandler>` + `super(inner)` around that handler's alone, its base's `answer` handing a
 request to the method named after its op (`adapter/rest/src/door.ts`) — a method naming no op refuses the
 boot (`door-link-unknown-op`). Two are ordered by `ports: { Rest: [...] }`. A key with a subject is spelled
@@ -1191,7 +1191,7 @@ same on every side — a constructor asking for it, a class extending or impleme
 (`parseImplements`, `extendedBy`, `asksOf`, in `compiler/src/scan/`). A bare key core answers (`Dispatcher`, `Rest`)
 refuses a class of the frond named after it (`port-key-taken`). It runs when a door answers for ONE
 address (`Door.address`, a REST route), so not for a GraphQL document. At a door a refusal IS an answer:
-what a link throws leaves it as the door's answer (`answeringAtDoor`), so a link outside it still
+what a link throws leaves it as the door's answer (`DoorStep.answerRefusals`), so a link outside it still
 decorates it — measured on `testing/tests/rest-middleware.test.ts`, whose outer link put its header on
 a `413` before the move and lost it the day the throw became an exception. What a link of
 `Rest<PostHandler>` may answer in an op's place is `ProviderEntry.answers` (`{ find: [{ status: 301,

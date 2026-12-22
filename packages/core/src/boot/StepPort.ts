@@ -1,5 +1,5 @@
 import type { Container } from '@fougere/container';
-import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import type { Frond } from '../descriptor/Frond.js';
 import type { Plugged } from '../wire/Plugged.js';
 import { subjectKeyOf } from '../wire/SubjectKey.js';
 
@@ -46,16 +46,10 @@ export class StepPort {
     return key === this.port || key.startsWith(`${this.port}<`);
   }
 
-  /** The rest of the step under the bare key, which a class of the frond may not take, and under each handler's. */
-  register(frond: FrondDescriptor, scope: Container, reserve: (key: string, value: unknown, says: string) => void): void {
-    reserve(this.port, this.rest, this.innermost);
-    for (const name of handlerNames(frond)) scope.registerValue(subjectKeyOf(this.port, name), this.rest);
-  }
-
   /** What stands at this step for the frond once its links are chained — the frond's chain first, then each handler's. */
-  standing(frond: FrondDescriptor, plugged: readonly Plugged[]): Standing[] {
+  standing(frond: Frond, plugged: readonly Plugged[]): Standing[] {
     const chained = (key: string) => plugged.some((one) => one.frond === frond.name && one.point === key);
-    const byHandler = [...handlerNames(frond)].flatMap((name) => {
+    const byHandler = frond.handlerNames.flatMap((name) => {
       const key = subjectKeyOf(this.port, name);
 
       return chained(key) ? [{ key, at: new Set(frond.handlers.filter((one) => one.name === name).map((one) => one.address)) }] : [];
@@ -75,8 +69,4 @@ export class StepPort {
   refusedAt(value: object): ((failure: unknown) => unknown) | undefined {
     return this.handed.get(value)?.refused;
   }
-}
-
-function handlerNames(frond: FrondDescriptor): Set<string> {
-  return new Set(frond.handlers.map((handler) => handler.name));
 }

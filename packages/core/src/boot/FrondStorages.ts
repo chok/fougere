@@ -7,7 +7,9 @@ import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { GuardReport } from '../dispatch/GuardReport.js';
 import { StorageGuard } from '../dispatch/StorageGuard.js';
 import { declares } from '../extension/Source.js';
-import { outsideFrames, registerFrames } from '../module/frame/together.js';
+import { FrameGuard } from '../module/frame/FrameGuard.js';
+import { Frames } from '../module/frame/Frames.js';
+import type { FrameWorld } from '../module/frame/FrameWorld.js';
 import { RelationGuard, type Holding } from '../module/relation/RelationGuard.js';
 import { Relations } from '../module/relation/Relations.js';
 import { entitiesKeptBy, repositoryKeyOf } from '../prefab/Repository.js';
@@ -113,19 +115,20 @@ export class FrondStorages {
     const { fronds, entityByName, frondOf, installed, options, refused } = assembly;
     const asked = frond.classes.flatMap(({ deps, filePath }) => deps.map((key) => ({ key, filePath })));
 
-    registerFrames(scope, asked, {
+    const world: FrameWorld = {
       opener: frond,
       fronds,
       entityByName,
       frondOf,
-      hostedHere: (name) => !fronds.isRemote(name),
       storageFactory: options.storageFactory,
       sourceOf: options.sourceOf,
       transacts: options.transacts,
       transacted: options.transacted,
       rowsOf: (member, realization) => installed.get(member.frond)!.storages.rowsOf(member, realization, { inUnitOfWork: true }),
       log,
-    }, refused);
+    };
+
+    new Frames(world, scope, refused).register(asked);
   }
 
   /** What an engine hands out, behind the frond's links and the guards every write goes through. */
@@ -133,7 +136,7 @@ export class FrondStorages {
     const linked = this.installed.ports.inFrontOf('Storage', realization, (dependency) => scope.resolve(dependency));
     const related = this.relationGuardOf(entity, inUnitOfWork).guard(linked);
     const judged = new StorageGuard(entity.schema.getFields(), entity.name, report).guard(related);
-    const guarded = inUnitOfWork ? judged : outsideFrames(judged, entity.name);
+    const guarded = inUnitOfWork ? judged : new FrameGuard(entity.name).guard(judged);
 
     return new EntityQuery(this.installed, entity.name).over(guarded, realization);
   }

@@ -59,6 +59,11 @@ export class Frond {
     return this.entities.find((entity) => entity.name === name);
   }
 
+  /** The name of each handler class, once however many surfaces it serves. */
+  get handlerNames(): string[] {
+    return [...new Set(this.handlers.map((handler) => handler.name))];
+  }
+
   serves(address: string): boolean {
     return this.handlers.some((handler) => handler.address === address);
   }

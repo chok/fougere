@@ -4,7 +4,7 @@ import { createContainer, type Container } from '@fougere/container';
 import { resolveConventions } from '../config/Conventions.js';
 import { unregistered } from './unregistered.js';
 import { answerAt, type DoorAround } from '../entry/door.js';
-import { keeperFronds, keepingOf } from '../module/state/keeping.js';
+import { StateKeeping } from '../module/state/StateKeeping.js';
 import { States } from '../module/state/States.js';
 import { dependencyCycles } from './dependencyCycles.js';
 import type { SchemaView } from '@fougere/schema';
@@ -155,7 +155,7 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
     log.debug('builtins registered (Logger)');
 
     const declaredState = States.declared(options.state);
-    const { fronds, operationModel } = await readFronds(options, log, keeperFronds(declaredState));
+    const { fronds, operationModel } = await readFronds(options, log, States.frondsOf(declaredState));
     appLifecycle.add(...frondExtensions(fronds));
     const transportAt = await transportAtOf(options);
     const remoteRouter = remoteRouterOf(options, transportAt);
@@ -179,7 +179,7 @@ export async function createApp(given: CreateAppOptions): Promise<App> {
     const plugged: Plugged[] = [];
     const boundPorts = new Set<string>();
     const doorMiddlewaresAt = new Map<string, DoorAround[]>();
-    const keeping = await keepingOf(declaredState, storageFor, log);
+    const keeping = await StateKeeping.open(declaredState, storageFor, log);
     const assembly: Assembly = {
       container, routeRegistry, emissions, dispatcher, localDispatcher, effectiveByKey,
       boundPorts, refused, relationChecks, relations, rowHosts: hosting, operationModel, fronds, entityByName, frondOf,

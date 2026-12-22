@@ -1,6 +1,6 @@
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import { isFacadeKey } from '../wire/Facade.js';
-import { answeringAtDoor, doorStepOf } from './doors.js';
+import { DoorStep } from './DoorStep.js';
 
 type Built = new (...args: unknown[]) => object;
 
@@ -12,7 +12,7 @@ export class PortLink {
 
   /** The class to build, forwarding to the one behind it. */
   get ctor(): ProviderEntry['ctor'] {
-    const step = doorStepOf(this.port);
+    const step = DoorStep.covering(this.port);
     if (!this.isForwarding() && !step) return this.provider.ctor;
 
     const link = this;
@@ -25,7 +25,7 @@ export class PortLink {
           if (isFacadeKey(link.port)) return link.forwardingAtCall(this, inner as Members);
           link.forward(this, inner);
         }
-        if (step) answeringAtDoor(this, step);
+        step?.answerRefusals(this);
       }
     };
     Object.defineProperty(Forwarding, 'name', { value: Written.name });

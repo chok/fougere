@@ -71,7 +71,7 @@ describe('a frond the app states', () => {
     const asking = frond('shop', { handlers: [{ ctor: Checkout, deps: ['Payment'] }] });
 
     // Erasure is the whole reason this is stated: nothing at runtime can read the type of
-    // a constructor parameter, and `registerFrames` reads `deps` to know what to build.
+    // a constructor parameter, and `Frames` reads `deps` to know what to build.
     expect(bare.handlers[0]!.deps).toEqual([]);
     expect(asking.handlers[0]!.deps).toEqual(['Payment']);
   });
