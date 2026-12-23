@@ -11,7 +11,7 @@ import { Kysely, SqliteDialect, sql } from 'kysely';
 import { Bundle, entity, primary, text, number, optional, type Fields, type SetDiffOptions } from '@fougere/schema';
 import { Database } from '../src/database/Database.js';
 import { dialects } from '../src/dialect/dialects.js';
-import { LiveSchema } from '../src/live/LiveSchema.js';
+import { DatabaseSchema } from '../src/schema/DatabaseSchema.js';
 import { StepChain } from '../src/migration/StepChain.js';
 import { sourceViewOf } from '@fougere/core';
 
@@ -24,7 +24,7 @@ const appOf = (fields: Fields) => ({ entities: new Map([['post', class extends e
 
 /** A `posts` table holding these columns. */
 const liveOf = (...columns: string[]) =>
-  new LiveSchema(new Map([['posts', new Map(columns.map((name) => [name, { type: 'text', nullable: false }]))]]));
+  new DatabaseSchema(new Map([['posts', new Map(columns.map((name) => [name, { type: 'text', nullable: false }]))]]));
 
 const V1 = { id: primary(), title: text(), body: text() };
 
@@ -90,7 +90,7 @@ describe('a removal is realised, and only from a step', () => {
     await database.apply(plan);
 
     expect(plan.changes).toEqual([]);
-    expect(plan.kept).toEqual([{ table: 'posts', column: 'body' }]);
+    expect(plan.keptColumns).toEqual([{ table: 'posts', column: 'body' }]);
     expect(await db.selectFrom('posts').selectAll().executeTakeFirst()).toEqual({ id: '1', title: 'Hello', body: 'the text' });
   });
 });
@@ -121,7 +121,7 @@ describe('what it will not decide alone', () => {
     const step = between(V1, current);
     const plan = database.plan(step, appOf(current));
 
-    expect(plan).toMatchObject({ changes: [], refusals: [], kept: [] });
+    expect(plan).toMatchObject({ changes: [], refusals: [], keptColumns: [] });
   });
 
   it('refuses a type change rather than inventing a conversion', () => {
@@ -180,7 +180,7 @@ describe('replaying a step changes nothing', () => {
 
     // Same step, second run. Idempotence by OBSERVATION: the plan reads the live columns
     // rather than a ledger of what it believes it did.
-    const again = database.plan(step, view, await database.live());
+    const again = database.plan(step, view, await database.readSchema());
     expect(again.changes).toEqual([]);
     expect(await database.apply(again)).toEqual([]);
 
@@ -195,7 +195,7 @@ describe('replaying a step changes nothing', () => {
     // Rename by hand, leave the drop undone — the state a run interrupted halfway leaves.
     await sql.raw('alter table "posts" rename column "body" to "content"').execute(db);
 
-    expect(database.plan(step, appOf(current), await database.live()).changes)
+    expect(database.plan(step, appOf(current), await database.readSchema()).changes)
       .toEqual([{ kind: 'dropColumn', table: 'posts', column: 'title' }]);
   });
 });
@@ -214,7 +214,7 @@ describe('a chain composes before it is planned', () => {
   };
 
   it('follows a field renamed twice to the name it ends on', () => {
-    const steps = new StepChain(chain(['body', 'content'], ['content', 'richText'])).collapsed();
+    const steps = new StepChain(chain(['body', 'content'], ['content', 'richText'])).collapse();
     const current = { id: primary(), title: text(), richText: text() };
 
     expect(database.plan(steps, appOf(current)).changes).toEqual([
@@ -223,7 +223,7 @@ describe('a chain composes before it is planned', () => {
   });
 
   it('proposes nothing once the database ends on that name', () => {
-    const steps = new StepChain(chain(['body', 'content'], ['content', 'richText'])).collapsed();
+    const steps = new StepChain(chain(['body', 'content'], ['content', 'richText'])).collapse();
     const current = { id: primary(), title: text(), richText: text() };
     const live = liveOf('id', 'title', 'rich_text');
 
@@ -231,7 +231,7 @@ describe('a chain composes before it is planned', () => {
   });
 
   it('cancels a rename that comes back to the name it left', () => {
-    const steps = new StepChain(chain(['body', 'content'], ['content', 'body'])).collapsed();
+    const steps = new StepChain(chain(['body', 'content'], ['content', 'body'])).collapse();
     const live = liveOf('id', 'title', 'body');
 
     expect(database.plan(steps, appOf(V1), live).changes).toEqual([]);
@@ -244,7 +244,7 @@ describe('a chain composes before it is planned', () => {
       { id: primary(), title: text() },
     );
 
-    const plan = database.plan(new StepChain([renaming!, gone]).collapsed(), appOf({ id: primary(), title: text() }));
+    const plan = database.plan(new StepChain([renaming!, gone]).collapse(), appOf({ id: primary(), title: text() }));
     expect(plan.changes).toEqual([{ kind: 'dropColumn', table: 'posts', column: 'body' }]);
   });
 });

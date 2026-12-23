@@ -19,7 +19,7 @@ describe('one table, two views', () => {
       { name: 'shop', entities: [{ name: 'author', entityClass: ShopAuthor }] },
     ];
     await source.database.migrate(sourceViewOf(fronds));
-    const columns = (await source.database.live()).columnsOf('authors').sort();
+    const columns = (await source.database.readSchema()).columnsOf('authors').sort();
     const blog = source.storageFactory(BlogAuthor as never, 'author');
     const shop = source.storageFactory(ShopAuthor as never, 'author');
 

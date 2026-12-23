@@ -6,7 +6,7 @@ import { SqlName } from '../SqlName.js';
 import type { Bounds } from './Bounds.js';
 import { Check } from './Check.js';
 import type { ColumnReference } from './ColumnReference.js';
-import type { Targets } from './Targets.js';
+import type { ReferenceTargets } from './ReferenceTargets.js';
 
 /** One stored field as a column, on no engine in particular. */
 export class Column {
@@ -36,24 +36,24 @@ export class Column {
 
   constructor(
     readonly field: string,
-    declared: Field,
-    targets: Targets,
+    definition: Field,
+    targets: ReferenceTargets,
     /** What the entity states of it for SQL. */
-    readonly stated?: SqlField,
+    readonly configuration?: SqlField,
   ) {
-    const { base, nullable } = Shapes.of(declared.shape);
-    const role = Role.of(declared);
+    const { base, nullable } = Shapes.of(definition.shape);
+    const role = Role.of(definition);
 
     this.name = SqlName.column(field);
-    this.type = Shapes.typeOf(declared.shape);
+    this.type = Shapes.typeOf(definition.shape);
     this.nullable = nullable;
     this.primary = role.isPrimary();
     this.unique = role.isUnique() && !this.primary;
     this.index = role.isIndexed() && !this.primary && !this.unique;
-    this.default = Lifecycle.of(declared).literal?.value;
+    this.default = Lifecycle.of(definition).literal?.value;
     this.bounds = Check.boundsOf(base);
-    this.uuid = targets.holdsUuids(declared);
-    this.references = targets.referenceOf(declared);
+    this.uuid = targets.holdsUuids(definition);
+    this.references = targets.referenceOf(definition);
   }
 
   /** What the engine judges of its values, `undefined` when the shape bounds nothing. */

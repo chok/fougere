@@ -6,11 +6,11 @@ import type { ColumnReference } from './ColumnReference.js';
 type Target = Partial<SchemaView> & { name?: string };
 
 /** What a `ref()` points at among the tables created with its own: a table and a column, or another source. */
-export class Targets {
-  private readonly here: ReadonlySet<string>;
+export class ReferenceTargets {
+  private readonly entitiesHere: ReadonlySet<string>;
 
   /** The entities another source holds; `undefined` when nothing says where the others are. */
-  private readonly elsewhere: ReadonlySet<string> | undefined;
+  private readonly entitiesInOtherSources: ReadonlySet<string> | undefined;
 
   constructor(
     private readonly tableName: (entity: string) => string = SqlName.table,
@@ -19,8 +19,8 @@ export class Targets {
     names: readonly string[] = [],
     inOtherSources?: SourceView['inOtherSources'],
   ) {
-    this.here = new Set(names.map(lowerFirst));
-    this.elsewhere = inOtherSources && new Set(inOtherSources.map(lowerFirst));
+    this.entitiesHere = new Set(names.map(lowerFirst));
+    this.entitiesInOtherSources = inOtherSources && new Set(inOtherSources.map(lowerFirst));
   }
 
   /** The foreign key of a field, `undefined` when it has none here. */
@@ -28,7 +28,7 @@ export class Targets {
     const role = Role.of(field);
     if (!role.isReference()) return undefined;
     const target = role.target as Target;
-    const table = this.tables.get(target as SchemaView) ?? this.tableNamed(target);
+    const table = this.tables.get(target as SchemaView) ?? this.resolveTableName(target);
     if (table === undefined) return undefined;
 
     return { table, column: SqlName.column(this.keyOf(target)?.[0] ?? 'id'), ...(role.onDelete && { onDelete: role.onDelete }) };
@@ -46,10 +46,10 @@ export class Targets {
     return key !== undefined && this.holdsUuids(key);
   }
 
-  private tableNamed({ name = '' }: Target): string | undefined {
+  private resolveTableName({ name = '' }: Target): string | undefined {
     const entity = lowerFirst(name);
-    if (this.elsewhere?.has(entity)) return undefined;
-    if (this.elsewhere && !this.here.has(entity)) {
+    if (this.entitiesInOtherSources?.has(entity)) return undefined;
+    if (this.entitiesInOtherSources && !this.entitiesHere.has(entity)) {
       throw new BootError({
         code: 'reference-without-source',
         subject: `ref(${name || '?'})`,

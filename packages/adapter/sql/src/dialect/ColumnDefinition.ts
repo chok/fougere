@@ -8,11 +8,11 @@ export interface ColumnValues {
   uuid?: boolean;
   bounds?: { maxLength?: number };
   /** The type the entity states for some of the engines. */
-  stated?: { readonly columnType?: Readonly<Partial<Record<DialectName, string>>> };
+  configuration?: { readonly columnType?: Readonly<Partial<Record<DialectName, string>>> };
 }
 
 /** A column as an engine writes it in a statement. */
-export interface WrittenColumn extends ColumnValues {
+export interface ColumnDefinition extends ColumnValues {
   name: string;
   nullable: boolean;
   /** The value the engine writes when a row states none. */

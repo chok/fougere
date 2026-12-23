@@ -240,7 +240,7 @@ could have travelled as. Pinned by `schema/tests/declares.test.ts` and `adapter/
 **`adapters:` is addressed, and the effect is the adapter's to name.**
 `FougereEntityAdapters` (`schema/src/entity/EntityAdapters.ts`) is an EMPTY interface an
 adapter augments from outside, so `schema` learns no engine. `adapter/sql` is its only
-reader (`Column.stated`, `adapter/sql/src/table/`), and `columnType` is indexed BY ENGINE, so an engine
+reader (`Column.configuration`, `adapter/sql/src/table/`), and `columnType` is indexed BY ENGINE, so an engine
 the entity did not name keeps what the shape would give. `EntityAdapterSet`
 (`schema/src/entity/EntityAdapterSet.ts`) owns the two levels an entry is addressed by —
 adapter name, then field name — and always exists, so `getAdapters()` is never `undefined`.
@@ -286,7 +286,7 @@ connection, the `Dialect` and what a table is called, and everything that reads 
 `missing`, `migrate`, `pending`, `drift`, `plan`, `apply`. The three used to travel from function to function with
 SQLite as the default of each, so leaving one out wrote SQLite's SQL to MySQL in silence. `Sqlite`, `Postgres`, `MySql` and
 `SqlServer` (`dialect/`) each state what they do their own way, and nothing else compares a name; a fifth is a class
-and a line of `dialects`. `Additions` is what a database lacks, an empty one included, and `Migration` what a frozen step
+and a line of `dialects`. `MissingSchema` is what a database lacks, an empty one included, and `Migration` what a frozen step
 does to it. `SqlStorage` reads as its gestures: the names and values of a row are `RowMapping`'s, a filter `Criteria`'s,
 a cut `Page`'s, a held row `RowLocks`'. Pinned by `adapter/sql/tests/engines.test.ts` and `change.test.ts` on the four engines,
 when `FOUGERE_TEST_PG`, `FOUGERE_TEST_MYSQL` and `FOUGERE_TEST_MSSQL` name them.

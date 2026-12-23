@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, primary, text, number, ref, unique } from '@fougere/schema';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
-import { LiveSchema } from '../src/live/LiveSchema.js';
+import { DatabaseSchema } from '../src/schema/DatabaseSchema.js';
 
 class Author extends entity({ id: primary(), name: text() }) {}
 class PostV1 extends entity({ id: primary(), body: text() }) {}
@@ -19,7 +19,7 @@ beforeEach(() => { source = createSqliteSource({ path: ':memory:' }); });
 describe('what a boot refuses on', () => {
   it('names a missing table, and writes nothing', async () => {
     expect(await source.pending(appOf(PostV1) as never)).toEqual(['posts — no table']);
-    expect((await source.database.live()).has('posts')).toBe(false);
+    expect((await source.database.readSchema()).has('posts')).toBe(false);
   });
 
   it('names a missing column, and never an index — a name pass cannot see one', async () => {
@@ -47,7 +47,7 @@ describe('an undeclared column', () => {
   it('names a column a table keeps while it gains another — what an undeclared rename looks like', async () => {
     await source.database.migrate(appOf(PostV1) as never);
     const [posts] = source.database.tables(appOf(PostV2) as never).all;
-    const found = (await source.database.live()).undeclaredBy(posts!);
+    const found = (await source.database.readSchema()).undeclaredColumns(posts!);
 
     expect(found).toEqual({ columns: ['body'], added: ['content', 'views', 'slug'] });
   });
@@ -57,6 +57,6 @@ describe('a step against a database the additive pass has not reached', () => {
   it('skips a rename on a table that is not there — it will be created at its final shape', () => {
     const step = { entities: { post: { changes: [{ kind: 'renamed', from: 'body', to: 'content' }], ambiguous: [] } }, entitiesAdded: [], entitiesRemoved: [] };
 
-    expect(source.database.plan(step as never, appOf(PostV2) as never, new LiveSchema()).changes).toEqual([]);
+    expect(source.database.plan(step as never, appOf(PostV2) as never, new DatabaseSchema()).changes).toEqual([]);
   });
 });

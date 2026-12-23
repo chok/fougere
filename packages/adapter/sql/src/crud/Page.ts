@@ -14,35 +14,35 @@ export class Page {
     private readonly rows: RowMapping,
     private readonly key: PrimaryKey,
     private readonly dialect: Dialect,
-    private readonly asked: ListOptions = {},
+    private readonly options: ListOptions = {},
   ) {}
 
   /** The query, sorted and cut. */
   apply(query: any): any {
-    const { after, orderBy, order, limit, page, offset = 0 } = this.asked;
+    const { after, orderBy, order, limit, page, offset = 0 } = this.options;
     const [key] = this.key.columns;
-    let paged = after ? query.where(key, '>', after) : query;
-    if (pagesByKey(this.asked)) paged = paged.orderBy(key, 'asc');
-    if (orderBy) paged = paged.orderBy(this.rows.column(orderBy), order === 'desc' ? 'desc' : 'asc');
-    const skipped = page !== undefined && limit !== undefined ? (page - 1) * limit : offset;
+    let pageQuery = after ? query.where(key, '>', after) : query;
+    if (pagesByKey(this.options)) pageQuery = pageQuery.orderBy(key, 'asc');
+    if (orderBy) pageQuery = pageQuery.orderBy(this.rows.column(orderBy), order === 'desc' ? 'desc' : 'asc');
+    const skippedRows = page !== undefined && limit !== undefined ? (page - 1) * limit : offset;
 
-    return Page.cut(paged, this.dialect, limit === undefined ? undefined : limit + 1, skipped);
+    return Page.limit(pageQuery, this.dialect, limit === undefined ? undefined : limit + 1, skippedRows);
   }
 
   /** The rows read, as a list saying what comes next. */
-  of(read: Record<string, unknown>[]): ListResult<Record<string, unknown>> {
-    const { limit } = this.asked;
+  toList(read: Record<string, unknown>[]): ListResult<Record<string, unknown>> {
+    const { limit } = this.options;
     const hasMore = limit !== undefined && read.length > limit;
     const list: ListResult<Record<string, unknown>> = hasMore ? read.slice(0, limit) : read;
     const last = list.at(-1);
     list.hasMore = hasMore;
-    if (last && pagesByKey(this.asked)) list.endCursor = String(last[this.key.fields[0]!] ?? '');
+    if (last && pagesByKey(this.options)) list.endCursor = String(last[this.key.fields[0]!] ?? '');
 
     return list;
   }
 
   /** `count` rows of a query past the first `offset`, the way the engine says it. */
-  static cut(query: any, { paging }: Dialect, count: number | undefined, offset = 0): any {
+  static limit(query: any, { paging }: Dialect, count: number | undefined, offset = 0): any {
     if (count === undefined && offset === 0) return query;
     if (paging === 'limit') {
       const limited = query.limit(count ?? Page.EVERY_ROW);
@@ -50,8 +50,8 @@ export class Page {
       return offset === 0 ? limited : limited.offset(offset);
     }
     const sorted = query.toOperationNode().orderBy === undefined ? query.orderBy(sql`(select null)`) : query;
-    const skipped = sorted.offset(offset);
+    const skippedRows = sorted.offset(offset);
 
-    return count === undefined ? skipped : skipped.fetch(count);
+    return count === undefined ? skippedRows : skippedRows.fetch(count);
   }
 }

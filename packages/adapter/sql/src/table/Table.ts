@@ -6,7 +6,7 @@ import { sqlEntries } from '../fields/SqlFields.js';
 import { SqlName } from '../SqlName.js';
 import { Column } from './Column.js';
 import type { Index } from './Index.js';
-import { Targets } from './Targets.js';
+import { ReferenceTargets } from './ReferenceTargets.js';
 
 /** One entity as a table, and the SQL each engine makes it with. */
 export class Table {
@@ -21,16 +21,16 @@ export class Table {
   /** Columns reached together. */
   readonly indexGroups: readonly string[][];
 
-  constructor(readonly name: string, schema: SchemaView, targets = new Targets()) {
-    const stated = this.statedBy(schema);
+  constructor(readonly name: string, schema: SchemaView, targets = new ReferenceTargets()) {
+    const configuration = this.configurationOf(schema);
     this.columns = Object.entries(schema.getFields())
       .filter(([, field]) => !Role.of(field).isCollection())
-      .map(([field, declared]) => new Column(field, declared, targets, stated?.[field]));
+      .map(([name, field]) => new Column(name, field, targets, configuration?.[name]));
 
     const primaries = this.columns.filter((column) => column.primary).map((column) => column.name);
     this.compositePrimary = primaries.length > 1 ? primaries : [];
-    this.uniqueGroups = this.stored(schema.getUnique());
-    this.indexGroups = this.stored(schema.getIndex());
+    this.uniqueGroups = this.columnGroups(schema.getUnique());
+    this.indexGroups = this.columnGroups(schema.getIndex());
   }
 
   /** The column of a field. */
@@ -49,27 +49,27 @@ export class Table {
 
   /** Every index it asks for, a `unique()` field having one of its own. */
   indexes(): Index[] {
-    const over = (columns: readonly string[], unique: boolean): Index => ({ name: `${this.name}_${columns.join('_')}_idx`, columns, unique });
+    const indexOn = (columns: readonly string[], unique: boolean): Index => ({ name: `${this.name}_${columns.join('_')}_idx`, columns, unique });
 
     return [
-      ...this.columns.filter((column) => column.index || column.unique).map((column) => over([column.name], column.unique)),
-      ...this.indexGroups.map((group) => over(group, false)),
+      ...this.columns.filter((column) => column.index || column.unique).map((column) => indexOn([column.name], column.unique)),
+      ...this.indexGroups.map((group) => indexOn(group, false)),
     ];
   }
 
-  /** `CREATE TABLE`, leaving out the foreign keys of `later`, whose target comes after it. */
-  createSQL(dialect: Dialect, later: ReadonlySet<string> = new Set()): string {
+  /** `CREATE TABLE`, leaving out the foreign keys of `deferred`, whose target comes after it. */
+  createSQL(dialect: Dialect, deferred: ReadonlySet<string> = new Set()): string {
     const { name, columns, compositePrimary, uniqueGroups } = this;
     let table = dialect.compiler.schema.createTable(name);
     if (dialect.skipsExistingTable) table = table.ifNotExists();
 
     for (const column of columns) {
-      table = table.addColumn(column.name, sql.raw(this.typeOf(column, dialect)) as never, (built) => {
-        const keyed = column.primary && compositePrimary.length === 0 ? built.primaryKey() : built;
-        const required = column.nullable ? keyed : keyed.notNull();
-        const filled = column.default === undefined ? required : required.defaultTo(column.default);
+      table = table.addColumn(column.name, sql.raw(this.typeOf(column, dialect)) as never, (builder) => {
+        const withKey = column.primary && compositePrimary.length === 0 ? builder.primaryKey() : builder;
+        const withNullability = column.nullable ? withKey : withKey.notNull();
+        const withDefault = column.default === undefined ? withNullability : withNullability.defaultTo(column.default);
 
-        return later.has(column.name) ? filled : this.referencing(filled, column);
+        return deferred.has(column.name) ? withDefault : this.withReference(withDefault, column);
       });
     }
     if (compositePrimary.length > 0) table = table.addPrimaryKeyConstraint(`${name}_pk`, compositePrimary as never);
@@ -84,13 +84,13 @@ export class Table {
 
   addColumnSQL(column: Column, dialect: Dialect): string {
     return dialect.compiler.schema.alterTable(this.name)
-      .addColumn(column.name, sql.raw(this.typeOf(column, dialect)) as never, (built) => {
-        const filled = column.default === undefined ? built : built.defaultTo(column.default);
-        const required = column.nullable ? filled : filled.notNull();
-        const referencing = this.referencing(required, column);
+      .addColumn(column.name, sql.raw(this.typeOf(column, dialect)) as never, (builder) => {
+        const withDefault = column.default === undefined ? builder : builder.defaultTo(column.default);
+        const withNullability = column.nullable ? withDefault : withDefault.notNull();
+        const withForeignKey = this.withReference(withNullability, column);
         const check = column.check(dialect);
 
-        return check ? referencing.check(check) : referencing;
+        return check ? withForeignKey.check(check) : withForeignKey;
       })
       .compile().sql;
   }
@@ -112,24 +112,24 @@ export class Table {
     return (onDelete ? constraint.onDelete(onDelete) : constraint).compile().sql;
   }
 
-  private referencing(built: ColumnDefinitionBuilder, { references }: Column): ColumnDefinitionBuilder {
-    if (!references) return built;
-    const pointing = built.references(`${references.table}.${references.column}`);
+  private withReference(builder: ColumnDefinitionBuilder, { references }: Column): ColumnDefinitionBuilder {
+    if (!references) return builder;
+    const reference = builder.references(`${references.table}.${references.column}`);
 
-    return references.onDelete ? pointing.onDelete(references.onDelete) : pointing;
+    return references.onDelete ? reference.onDelete(references.onDelete) : reference;
   }
 
-  private stored(groups: readonly (readonly string[])[]): string[][] {
+  private columnGroups(groups: readonly (readonly string[])[]): string[][] {
     const names = new Set(this.columns.map((column) => column.name));
 
     return groups.map((group) => group.map(SqlName.column)).filter((group) => group.every((column) => names.has(column)));
   }
 
-  private statedBy(schema: SchemaView) {
-    const stated = schema.getAdapters().sql;
-    const refusal = stated && sqlEntries.refusalOf(stated, [`${schema.name}.adapters.sql`]);
+  private configurationOf(schema: SchemaView) {
+    const configuration = schema.getAdapters().sql;
+    const refusal = configuration && sqlEntries.refusalOf(configuration, [`${schema.name}.adapters.sql`]);
     if (refusal) throw new BootError({ code: 'entity-adapter-invalid', subject: dotted(refusal.path), message: refusal.message });
 
-    return stated;
+    return configuration;
   }
 }

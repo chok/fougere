@@ -12,11 +12,11 @@ A database, a table and a migration are objects, and the engine is carried by th
 | before | now |
 | --- | --- |
 | `migrate(view, db, { dialect })`, `autoMigrate(view, sink)` | `source.database.migrate(view)` |
-| `pendingOf`, `drift`, `actualTypes`, `actualState` | `database.pending(view)`, `database.drift(view)`, `database.live()` |
-| `planStep(step, tables, { actual, dialect })`, `applyStep(plan, db, dialect)` | `database.plan(step, view, live)`, `database.apply(migration)` |
-| `collapseChain(steps)` | `new StepChain(steps).collapsed()` |
+| `pendingOf`, `drift`, `actualTypes`, `actualState` | `database.pending(view)`, `database.drift(view)`, `database.readSchema()` |
+| `planStep(step, tables, { actual, dialect })`, `applyStep(plan, db, dialect)` | `database.plan(step, view, schema)`, `database.apply(migration)` |
+| `collapseChain(steps)` | `new StepChain(steps).collapse()` |
 | `toTable(name, entity)`, `createTableSQL(table, 'pg')` | `new Table(name, entity)`, `table.createSQL(dialects.pg)` |
-| `toTables(view, tableName)`, `generateSQL(view, { dialect: 'pg' })` | `Tables.of(view, tableName).all`, `new Additions(Tables.of(view).all, dialects.pg).statements()` |
+| `toTables(view, tableName)`, `generateSQL(view, { dialect: 'pg' })` | `Tables.of(view, tableName).all`, `new MissingSchema(Tables.of(view).all, dialects.pg).statements()` |
 | `toSnakeCase`, `toTableName` | `SqlName.column`, `SqlName.table` |
 | `createStorageFactory(db, options, dialect)` | `source.storageFactory` |
 

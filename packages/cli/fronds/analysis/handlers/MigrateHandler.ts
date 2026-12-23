@@ -54,8 +54,8 @@ export default class MigrateHandler {
     const app = await bootApp(scan.root, { extensions: [{ name: 'schema' }, { name: 'seeds' }] });
     try {
       const view = sourceViewOf(app.fronds);
-      const frozen = new StepChain(perFrond.map((one) => new StepChain(one.map(({ step }) => step)).collapsed())).collapsed();
-      const composed = new StepChain([frozen, declaredStep(app, frozen)]).collapsed();
+      const frozen = new StepChain(perFrond.map((one) => new StepChain(one.map(({ step }) => step)).collapse())).collapse();
+      const composed = new StepChain([frozen, declaredStep(app, frozen)]).collapse();
       const sourceOf = storage.sourceOf ?? (() => engines[0]!);
 
       const changes: StepChange[] = [];
@@ -65,18 +65,18 @@ export default class MigrateHandler {
       const checked: MigrationPlan['checked'] = [];
       for (const source of engines) {
         const database = storage.databaseOf!(source) as Database;
-        const live = await database.live();
-        const plan = database.plan(onSource(composed, source, sourceOf), view, live);
+        const schema = await database.readSchema();
+        const plan = database.plan(onSource(composed, source, sourceOf), view, schema);
         changes.push(...plan.changes);
         refusals.push(...plan.refusals);
         plans.push({ plan, database });
-        for (const { table, column } of plan.kept) warnings.push(`${table}.${column} is kept — another frond still declares it`);
+        for (const { table, column } of plan.keptColumns) warnings.push(`${table}.${column} is kept — another frond still declares it`);
 
         const planned = new Set(plan.changes.map((change) => `${change.table}.${change.kind === 'renameColumn' ? change.from : change.column}`));
-        const mine = database.tables(view).all.filter((table) => live.has(table.name));
+        const mine = database.tables(view).all.filter((table) => schema.has(table.name));
         checked.push({ source, tables: mine.map((table) => table.name) });
         for (const table of mine) {
-          const { columns = [], added = [] } = live.undeclaredBy(table) ?? {};
+          const { columns = [], added = [] } = schema.undeclaredColumns(table) ?? {};
           const left = columns.filter((column) => !planned.has(`${table.name}.${column}`));
           if (left.length === 0) continue;
           warnings.push(

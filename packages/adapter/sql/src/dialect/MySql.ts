@@ -1,6 +1,6 @@
 import { MysqlAdapter, MysqlDialect, MysqlIntrospector, MysqlQueryCompiler, sql, type Expression, type Kysely } from 'kysely';
 import { Server } from './Server.js';
-import type { ColumnValues, WrittenColumn } from './WrittenColumn.js';
+import type { ColumnValues, ColumnDefinition } from './ColumnDefinition.js';
 
 export class MySql extends Server {
   readonly name = 'mysql';
@@ -33,12 +33,12 @@ export class MySql extends Server {
   }
 
   /** It takes the whole column again; what is not restated is lost. */
-  override widenColumn(table: string, column: WrittenColumn): string {
+  override widenColumn(table: string, column: ColumnDefinition): string {
     return this.compiler.schema.alterTable(table)
-      .modifyColumn(column.name, sql.raw(this.columnType(column, false)), (built) => {
-        const filled = column.default === undefined ? built : built.defaultTo(column.default);
+      .modifyColumn(column.name, sql.raw(this.columnType(column, false)), (builder) => {
+        const withDefault = column.default === undefined ? builder : builder.defaultTo(column.default);
 
-        return column.nullable ? filled : filled.notNull();
+        return column.nullable ? withDefault : withDefault.notNull();
       })
       .compile().sql;
   }
@@ -47,7 +47,7 @@ export class MySql extends Server {
     return new MysqlDialect({ pool: mysql.createPool(url) });
   }
 
-  protected typeFor(column: ColumnValues, keyed: boolean): string {
+  protected typeFor(column: ColumnValues, isKey: boolean): string {
     switch (column.type) {
       case 'integer':
         return 'int';
@@ -59,7 +59,7 @@ export class MySql extends Server {
       case 'array':
         return 'json';
       default:
-        return keyed ? `varchar(${this.keyLength(column)})` : 'text';
+        return isKey ? `varchar(${this.keyLength(column)})` : 'text';
     }
   }
 }

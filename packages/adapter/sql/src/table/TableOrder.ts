@@ -6,7 +6,7 @@ export class TableOrder {
   readonly tables: Table[] = [];
 
   /** The foreign keys to add once every table exists: in a cycle, one target comes last. */
-  readonly later: { table: Table; column: Column }[] = [];
+  readonly deferredReferences: { table: Table; column: Column }[] = [];
 
   constructor(tables: readonly Table[]) {
     const names = new Set(tables.map((table) => table.name));
@@ -20,8 +20,8 @@ export class TableOrder {
   }
 
   /** The columns of a table whose foreign key is added later. */
-  laterColumnsOf(table: Table): ReadonlySet<string> {
-    return new Set(this.later.filter((one) => one.table === table).map(({ column }) => column.name));
+  deferredColumnsOf(table: Table): ReadonlySet<string> {
+    return new Set(this.deferredReferences.filter((one) => one.table === table).map(({ column }) => column.name));
   }
 
   private static targetsOf({ name, columns }: Table): string[] {
@@ -37,7 +37,7 @@ export class TableOrder {
   private breakCycle(waiting: Map<Table, Set<string>>): void {
     const [table, targets] = [...waiting][0]!;
     const [target] = targets;
-    this.later.push(...table.columns.filter(({ references }) => references?.table === target).map((column) => ({ table, column })));
+    this.deferredReferences.push(...table.columns.filter(({ references }) => references?.table === target).map((column) => ({ table, column })));
     targets.delete(target!);
   }
 }

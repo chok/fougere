@@ -6,12 +6,12 @@ type Renamed = Extract<Change, { kind: 'renamed' }>;
 export class StepChain {
   constructor(private readonly steps: readonly SetDiff[]) {}
 
-  collapsed(): SetDiff {
+  collapse(): SetDiff {
     const entities: SetDiff['entities'] = {};
     for (const [entity, { changes, ambiguous }] of this.steps.flatMap((step) => Object.entries(step.entities))) {
-      const collapsed = entities[entity] ??= { changes: [], ambiguous: [] };
-      collapsed.ambiguous.push(...ambiguous);
-      for (const change of changes) this.follow(collapsed.changes, change);
+      const entry = entities[entity] ??= { changes: [], ambiguous: [] };
+      entry.ambiguous.push(...ambiguous);
+      for (const change of changes) this.follow(entry.changes, change);
     }
 
     return {
@@ -24,18 +24,18 @@ export class StepChain {
   /** Adds a change to those before it, under the name its field had at the first version. */
   private follow(earlier: Change[], change: Change): void {
     const field = change.kind === 'renamed' ? change.from : change.field;
-    const at = earlier.findIndex((one) => one.kind === 'renamed' && one.to === field);
-    if (at === -1) {
+    const index = earlier.findIndex((one) => one.kind === 'renamed' && one.to === field);
+    if (index === -1) {
       earlier.push(change);
 
       return;
     }
 
-    const first = earlier[at] as Renamed;
+    const rename = earlier[index] as Renamed;
     if (change.kind !== 'renamed') {
-      if (change.kind === 'removed') earlier.splice(at, 1);
-      earlier.push({ ...change, field: first.from });
-    } else if (first.from === change.to) earlier.splice(at, 1);
-    else earlier[at] = { ...first, to: change.to };
+      if (change.kind === 'removed') earlier.splice(index, 1);
+      earlier.push({ ...change, field: rename.from });
+    } else if (rename.from === change.to) earlier.splice(index, 1);
+    else earlier[index] = { ...rename, to: change.to };
   }
 }

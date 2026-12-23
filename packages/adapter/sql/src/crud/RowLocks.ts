@@ -7,18 +7,18 @@ import type { RowMapping } from './RowMapping.js';
 /** Rows held by a transaction until it ends, so nothing writes them between a read and a write. */
 export class RowLocks {
   /** The keys each transaction holds already, which it does not wait for again. */
-  private static readonly held = new WeakMap<object, Set<string>>();
+  private static readonly lockedKeys = new WeakMap<object, Set<string>>();
 
   private readonly turns = new Turns();
 
   constructor(private readonly rows: RowMapping, private readonly key: PrimaryKey, private readonly dialect: Dialect) {}
 
   /** Holds these rows and reads them, by the text of their key. */
-  take(transaction: Kysely<any>, ids: readonly Id[]): Promise<Map<string, Record<string, unknown>>> {
-    return this.inTurn(transaction, ids.map((id) => this.key.textOf(id)), async () => {
+  acquire(transaction: Kysely<any>, ids: readonly Id[]): Promise<Map<string, Record<string, unknown>>> {
+    return this.inTurn(transaction, ids.map((id) => this.key.toText(id)), async () => {
       const read = await this.lock(transaction, ids);
 
-      return new Map(read.map((row) => this.rows.fromRow(row)).map((data) => [this.key.textIn(data), data]));
+      return new Map(read.map((row) => this.rows.fromRow(row)).map((data) => [this.key.textOfRow(data), data]));
     });
   }
 
@@ -35,12 +35,12 @@ export class RowLocks {
 
   /** One caller of this process at a time on a key, since a connection may be shared where the engine would queue them. */
   private inTurn<Result>(transaction: Kysely<any>, keys: readonly string[], lock: () => Promise<Result>): Promise<Result> {
-    const mine = RowLocks.held.get(transaction) ?? new Set<string>();
-    RowLocks.held.set(transaction, mine);
-    const waited = keys.map((key) => `${this.rows.table.name} ${key}`).filter((key) => !mine.has(key));
+    const ownKeys = RowLocks.lockedKeys.get(transaction) ?? new Set<string>();
+    RowLocks.lockedKeys.set(transaction, ownKeys);
+    const keysToLock = keys.map((key) => `${this.rows.table.name} ${key}`).filter((key) => !ownKeys.has(key));
 
-    return this.turns.takeAll(waited, () => lock().finally(() => {
-      for (const key of waited) mine.add(key);
+    return this.turns.takeAll(keysToLock, () => lock().finally(() => {
+      for (const key of keysToLock) ownKeys.add(key);
     }));
   }
 }

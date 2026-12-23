@@ -12,7 +12,7 @@ export class UpdateFromValues {
   constructor(private readonly rows: RowMapping, private readonly key: PrimaryKey) {}
 
   /** Whether every row writes the same columns, and there are several of them. */
-  takes(patches: ReadonlyMap<string, Row>): boolean {
+  supports(patches: ReadonlyMap<string, Row>): boolean {
     const [first, ...others] = [...patches.values()].map((row) => Object.keys(row).sort().join());
 
     return others.length > 0 && first !== '' && others.every((columns) => columns === first);
@@ -27,7 +27,7 @@ export class UpdateFromValues {
     const types = await (this.types ??= this.readTypes(db));
     const cast = (column: string, value: unknown) => sql`${value}::${sql.raw(types.get(column) ?? 'text')}`;
     const values = [...patches].map(([id, row]) =>
-      sql`(${sql.join(names.map((column) => cast(column, column === key ? this.rows.sought(this.key.fields[0]!, id) : row[column])))})`);
+      sql`(${sql.join(names.map((column) => cast(column, column === key ? this.rows.filterValue(this.key.fields[0]!, id) : row[column])))})`);
 
     const { rows } = await sql<Row>`
       update ${sql.table(name)} as "t"

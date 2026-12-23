@@ -10,7 +10,7 @@ import type { StepChange } from './StepChange.js';
 type Of<Kind extends Change['kind']> = Extract<Change, { kind: Kind }>;
 
 /** What becomes of one change: something to run, a column kept, a refusal — or nothing. */
-export type Decision = { change: StepChange } | { kept: string } | { refusal: Refusal } | undefined;
+export type Decision = { change: StepChange } | { keptColumn: string } | { refusal: Refusal } | undefined;
 
 /** The changes of one entity, and what each asks of its table. */
 export class EntityStep {
@@ -27,7 +27,7 @@ export class EntityStep {
 
   private decide(change: Change): Decision {
     switch (change.kind) {
-      case 'renamed': return this.changed({ kind: 'renameColumn', table: this.table.name, from: SqlName.column(change.from), to: SqlName.column(change.to) });
+      case 'renamed': return this.applyChange({ kind: 'renameColumn', table: this.table.name, from: SqlName.column(change.from), to: SqlName.column(change.to) });
       case 'removed': return this.removed(change);
       case 'added': return this.added(change);
       case 'required': return change.to
@@ -42,7 +42,7 @@ export class EntityStep {
   private removed({ field }: Of<'removed'>): Decision {
     const column = SqlName.column(field);
 
-    return this.table.column(field) ? { kept: column } : this.changed({ kind: 'dropColumn', table: this.table.name, column });
+    return this.table.column(field) ? { keptColumn: column } : this.applyChange({ kind: 'dropColumn', table: this.table.name, column });
   }
 
   private added({ field, required }: Of<'added'>): Decision {
@@ -58,11 +58,11 @@ export class EntityStep {
     if (!definition || !this.isWidening(change)) {
       return this.refuse(field, `type moved ${from.join('|')} → ${to.join('|')} — no conversion is derivable, write the migration`);
     }
-    const refusal = this.dialect.whyNotWidened(this.isRead(definition));
+    const refusal = this.dialect.widenRefusal(this.isReferenced(definition));
     if (refusal) return this.refuse(field, refusal);
     const before = rename ? SqlName.column(rename.from) : definition.name;
 
-    return this.changed({ kind: 'widenColumn', table: this.table.name, column: definition.name, before });
+    return this.applyChange({ kind: 'widenColumn', table: this.table.name, column: definition.name, before });
   }
 
   private restated(change: Of<'restated'>): Decision {
@@ -90,7 +90,7 @@ export class EntityStep {
   }
 
   /** Whether a default, a CHECK or an index reads the column. */
-  private isRead(column: Column): boolean {
+  private isReferenced(column: Column): boolean {
     return column.default !== undefined || column.bounds !== undefined || this.table.isKeyed(column);
   }
 
@@ -101,7 +101,7 @@ export class EntityStep {
     return create && typeof create === 'object' && 'value' in create ? JSON.stringify(create.value) : 'none';
   }
 
-  private changed(change: StepChange): Decision {
+  private applyChange(change: StepChange): Decision {
     return { change };
   }
 

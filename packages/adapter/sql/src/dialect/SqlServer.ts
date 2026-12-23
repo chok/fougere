@@ -1,7 +1,7 @@
 import { MssqlAdapter, MssqlIntrospector, MssqlQueryCompiler, sql, type Expression, type Kysely } from 'kysely';
 import { Server } from './Server.js';
 import { SqlServerDriver } from './SqlServerDriver.js';
-import type { ColumnValues, WrittenColumn } from './WrittenColumn.js';
+import type { ColumnValues, ColumnDefinition } from './ColumnDefinition.js';
 
 export class SqlServer extends Server {
   readonly name = 'mssql';
@@ -42,11 +42,11 @@ export class SqlServer extends Server {
     return `exec sp_rename '${table}.${from}', '${to}', 'COLUMN'`;
   }
 
-  override widenColumn(table: string, column: WrittenColumn): string {
+  override widenColumn(table: string, column: ColumnDefinition): string {
     return `alter table "${table}" alter column "${column.name}" ${this.columnType(column, false)}${column.nullable ? '' : ' not null'}`;
   }
 
-  override whyNotWidened(isRead: boolean): string | undefined {
+  override widenRefusal(isRead: boolean): string | undefined {
     return isRead
       ? 'SQL Server alters no column a default, a CHECK or an index reads — drop it, widen the column, put it back'
       : undefined;
@@ -74,7 +74,7 @@ export class SqlServer extends Server {
     });
   }
 
-  protected typeFor(column: ColumnValues, keyed: boolean): string {
+  protected typeFor(column: ColumnValues, isKey: boolean): string {
     switch (column.type) {
       case 'integer':
         return 'int';
@@ -86,7 +86,7 @@ export class SqlServer extends Server {
       case 'array':
         return 'nvarchar(max)';
       default:
-        return keyed ? `nvarchar(${this.keyLength(column)})` : 'nvarchar(max)';
+        return isKey ? `nvarchar(${this.keyLength(column)})` : 'nvarchar(max)';
     }
   }
 }

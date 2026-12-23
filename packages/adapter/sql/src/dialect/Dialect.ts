@@ -1,6 +1,6 @@
 import { DummyDriver, Kysely, sql, type DatabaseIntrospector, type DialectAdapter, type Expression, type QueryCompiler } from 'kysely';
 import type { DialectName } from './DialectName.js';
-import type { ColumnValues, WrittenColumn } from './WrittenColumn.js';
+import type { ColumnValues, ColumnDefinition } from './ColumnDefinition.js';
 
 /** What Kysely needs to write SQL for an engine, one of each by class. */
 export interface KyselyParts {
@@ -53,14 +53,14 @@ export abstract class Dialect {
   /** Whether it reads several rows to write from `values`, each cell cast to its column's type. */
   readonly updatesFromValues: boolean = false;
 
-  private writer: Kysely<any> | undefined;
+  private compilerInstance: Kysely<any> | undefined;
 
   /** The type a column takes from its shape. */
-  protected abstract typeFor(column: ColumnValues, keyed: boolean): string;
+  protected abstract typeFor(column: ColumnValues, isKey: boolean): string;
 
   /** The type a column is emitted with: what the entity stated for this engine, else the shape's. */
-  columnType(column: ColumnValues, keyed: boolean): string {
-    return column.stated?.columnType?.[this.name] ?? this.typeFor(column, keyed);
+  columnType(column: ColumnValues, isKey: boolean): string {
+    return column.configuration?.columnType?.[this.name] ?? this.typeFor(column, isKey);
   }
 
   /** The length of a text in characters — what `maxLength` counts. */
@@ -80,7 +80,7 @@ export abstract class Dialect {
   get compiler(): Kysely<any> {
     const { adapter: Adapter, compiler: Compiler, introspector: Introspector } = this.parts;
 
-    return this.writer ??= new Kysely<any>({
+    return this.compilerInstance ??= new Kysely<any>({
       dialect: {
         createAdapter: () => new Adapter(),
         createDriver: () => new DummyDriver(),
@@ -100,21 +100,21 @@ export abstract class Dialect {
   }
 
   /** Gives a column its declared type, `undefined` where it already takes the wider values. */
-  widenColumn(table: string, column: WrittenColumn): string | undefined {
+  widenColumn(table: string, column: ColumnDefinition): string | undefined {
     return this.compiler.schema.alterTable(table)
       .alterColumn(column.name, (altered) => altered.setDataType(sql.raw(this.columnType(column, false))))
       .compile().sql;
   }
 
   /** Why a column something else reads cannot be widened, `undefined` when it can. */
-  whyNotWidened(_isRead: boolean): string | undefined {
+  widenRefusal(_isRead: boolean): string | undefined {
     return undefined;
   }
 
   protected keyLength(column: ColumnValues): number {
-    const declared = column.bounds?.maxLength;
+    const maxLength = column.bounds?.maxLength;
 
-    return declared !== undefined && declared > 0 && declared <= Dialect.KEY_LENGTH ? declared : Dialect.KEY_LENGTH;
+    return maxLength !== undefined && maxLength > 0 && maxLength <= Dialect.KEY_LENGTH ? maxLength : Dialect.KEY_LENGTH;
   }
 
   /** The messages and codes of an error and of what caused it, on one line. */

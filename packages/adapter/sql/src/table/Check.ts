@@ -16,11 +16,11 @@ export class Check {
   /** What a shape bounds, `undefined` when nothing. */
   static boundsOf(shape: Shape | undefined): Bounds | undefined {
     const { enum: choices, const: only } = shape ?? {};
-    const listed = typeof only === 'string' || typeof only === 'number' ? [only] : choices as Bounds['enum'];
+    const allowedValues = typeof only === 'string' || typeof only === 'number' ? [only] : choices as Bounds['enum'];
     const numbers = Check.NUMBERS.flatMap((key) => (typeof shape?.[key] === 'number' ? [[key, shape[key]] as const] : []));
-    if (!listed?.length && numbers.length === 0) return undefined;
+    if (!allowedValues?.length && numbers.length === 0) return undefined;
 
-    return { ...(listed?.length && { enum: listed }), ...Object.fromEntries(numbers) };
+    return { ...(allowedValues?.length && { enum: allowedValues }), ...Object.fromEntries(numbers) };
   }
 
   expression(): Expression<SqlBool> {
@@ -35,16 +35,16 @@ export class Check {
 
     return [
       ...(bounds.enum ? [sql<SqlBool>`${column} in (${sql.join(bounds.enum.map((value) => sql.lit(value)))})`] : []),
-      ...this.compared(length, '>=', bounds.minLength),
-      ...this.compared(length, '<=', bounds.maxLength),
-      ...this.compared(column, '>=', bounds.minimum),
-      ...this.compared(column, '<=', bounds.maximum),
-      ...this.compared(column, '>', bounds.exclusiveMinimum),
-      ...this.compared(column, '<', bounds.exclusiveMaximum),
+      ...this.compare(length, '>=', bounds.minLength),
+      ...this.compare(length, '<=', bounds.maxLength),
+      ...this.compare(column, '>=', bounds.minimum),
+      ...this.compare(column, '<=', bounds.maximum),
+      ...this.compare(column, '>', bounds.exclusiveMinimum),
+      ...this.compare(column, '<', bounds.exclusiveMaximum),
     ];
   }
 
-  private compared(value: Expression<unknown>, operator: '>=' | '<=' | '>' | '<', bound: number | undefined): Expression<SqlBool>[] {
+  private compare(value: Expression<unknown>, operator: '>=' | '<=' | '>' | '<', bound: number | undefined): Expression<SqlBool>[] {
     return bound === undefined ? [] : [sql<SqlBool>`${value} ${sql.raw(operator)} ${sql.lit(bound)}`];
   }
 }

@@ -10,7 +10,7 @@ export class RowMapping {
   private static readonly UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   /** A UUID no row holds, asked for in place of a text the engine would refuse to compare. */
-  private static readonly NO_ROW = '00000000-0000-0000-0000-000000000000';
+  private static readonly UNUSED_UUID = '00000000-0000-0000-0000-000000000000';
 
   readonly fields: Fields;
 
@@ -45,7 +45,7 @@ export class RowMapping {
 
   toRow(data: Values): Values {
     const row: Values = {};
-    for (const [field, value] of Object.entries(data)) row[this.column(field)] = this.written(field, value);
+    for (const [field, value] of Object.entries(data)) row[this.column(field)] = this.encode(field, value);
 
     return row;
   }
@@ -62,13 +62,13 @@ export class RowMapping {
   }
 
   /** A value as a filter compares it. */
-  sought(field: string, value: unknown): unknown {
-    if (this.uuids.has(field) && !(typeof value === 'string' && RowMapping.UUID.test(value))) return RowMapping.NO_ROW;
+  filterValue(field: string, value: unknown): unknown {
+    if (this.uuids.has(field) && !(typeof value === 'string' && RowMapping.UUID.test(value))) return RowMapping.UNUSED_UUID;
 
-    return this.written(field, value);
+    return this.encode(field, value);
   }
 
-  private written(field: string, value: unknown): unknown {
+  private encode(field: string, value: unknown): unknown {
     return this.codecs.get(field)?.write(value) ?? value;
   }
 

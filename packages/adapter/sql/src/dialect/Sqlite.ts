@@ -1,6 +1,6 @@
 import { SqliteAdapter, SqliteIntrospector, SqliteQueryCompiler } from 'kysely';
 import { Dialect } from './Dialect.js';
-import type { ColumnValues } from './WrittenColumn.js';
+import type { ColumnValues } from './ColumnDefinition.js';
 
 export class Sqlite extends Dialect {
   readonly name = 'sqlite';

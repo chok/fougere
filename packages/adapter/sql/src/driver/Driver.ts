@@ -33,10 +33,10 @@ export class Driver {
   }
 
   private require(): NodeJS.Require {
-    const { createRequire: requireFrom } = builtin<{ createRequire: typeof createRequire }>('node:module', this.engine.name);
-    const { join: joined } = builtin<{ join: typeof join }>('node:path', this.engine.name);
+    const { createRequire: createRequireFrom } = builtin<{ createRequire: typeof createRequire }>('node:module', this.engine.name);
+    const { join: joinPath } = builtin<{ join: typeof join }>('node:path', this.engine.name);
 
-    return requireFrom(joined(this.from, 'package.json'));
+    return createRequireFrom(joinPath(this.from, 'package.json'));
   }
 
   private resolves(require: NodeJS.Require, name: string): boolean {

@@ -9,8 +9,8 @@ import { entity, primary, text, number, optional, ref, unique, type Entity } fro
 import { sql } from 'kysely';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
 import { dialects, type DialectName } from '../src/index.js';
-import { LiveSchema } from '../src/live/LiveSchema.js';
-import { Additions } from '../src/migration/Additions.js';
+import { DatabaseSchema } from '../src/schema/DatabaseSchema.js';
+import { MissingSchema } from '../src/schema/MissingSchema.js';
 import { Tables } from '../src/table/Tables.js';
 import { sourceViewOf, type SourceView } from '@fougere/core';
 
@@ -32,8 +32,8 @@ const appOf = (entityClass: any) => ({ entities: new Map([['post', entityClass]]
 let setup: SqliteSource;
 
 /** What a database holding `live` lacks of these entities. */
-const lacking = (view: SourceView, live = new LiveSchema(), engine: DialectName = 'sqlite') =>
-  new Additions(Tables.of(view).all, dialects[engine], live);
+const lacking = (view: SourceView, live = new DatabaseSchema(), engine: DialectName = 'sqlite') =>
+  new MissingSchema(Tables.of(view).all, dialects[engine], live);
 
 beforeEach(() => {
   setup = createSqliteSource({ path: ':memory:' });
@@ -41,12 +41,12 @@ beforeEach(() => {
 
 describe('the live schema', () => {
   it('is empty on a fresh database', async () => {
-    expect((await setup.database.live()).has('posts')).toBe(false);
+    expect((await setup.database.readSchema()).has('posts')).toBe(false);
   });
 
   it('reports tables and their columns after a migration', async () => {
     await setup.database.migrate(appOf(PostV1));
-    const state = await setup.database.live();
+    const state = await setup.database.readSchema();
     expect(state.has('posts')).toBe(true);
     expect(state.columnsOf('posts').sort()).toEqual(['id', 'title']);
   });
@@ -61,12 +61,12 @@ describe('what is missing', () => {
 
   it('asks for nothing when the database already matches', async () => {
     await setup.database.migrate(appOf(PostV1));
-    expect(lacking(appOf(PostV1), await setup.database.live()).all).toEqual([]);
+    expect(lacking(appOf(PostV1), await setup.database.readSchema()).all).toEqual([]);
   });
 
   it('asks to add the columns an entity gained', async () => {
     await setup.database.migrate(appOf(PostV1));
-    const changes = lacking(appOf(PostV2), await setup.database.live()).all;
+    const changes = lacking(appOf(PostV2), await setup.database.readSchema()).all;
     expect(changes.map((c) => c.kind)).toEqual(['addColumn', 'addColumn']);
     expect(changes.map((c: any) => c.column.name)).toEqual(['views', 'note']);
   });
@@ -74,27 +74,27 @@ describe('what is missing', () => {
   it('never asks to drop a column the entity no longer has', async () => {
     await setup.database.migrate(appOf(PostV2));
     // Going back to V1 — two columns are now extra.
-    expect(lacking(appOf(PostV1), await setup.database.live()).all).toEqual([]);
+    expect(lacking(appOf(PostV1), await setup.database.readSchema()).all).toEqual([]);
   });
 });
 
 describe('the statement of a missing column', () => {
   it('renders ALTER TABLE ADD for a new column', async () => {
     await setup.database.migrate(appOf(PostV1));
-    const [change] = lacking(appOf(PostV2), await setup.database.live()).statements();
+    const [change] = lacking(appOf(PostV2), await setup.database.readSchema()).statements();
     expect(change).toContain('alter table "posts" add column "views"');
   });
 
   it('keeps not null only when a default answers existing rows', async () => {
     await setup.database.migrate(appOf(PostV1));
-    const [views, note] = lacking(appOf(PostV2), await setup.database.live()).statements();
+    const [views, note] = lacking(appOf(PostV2), await setup.database.readSchema()).statements();
     expect(views).toContain('not null');
     expect(note).not.toContain('not null');
   });
 
   it('renders per dialect', async () => {
     await setup.database.migrate(appOf(PostV1));
-    const live = await setup.database.live();
+    const live = await setup.database.readSchema();
     expect(lacking(appOf(PostV2), live, 'mysql').statements()[0]).toContain('`views` int');
     expect(lacking(appOf(PostV2), live, 'pg').statements()[0]).toContain('"views" integer');
   });
@@ -184,7 +184,7 @@ describe('reading what is missing', () => {
     expect(changes).toHaveLength(1);
     expect(statements[0]).toContain('create table');
     // Nothing ran.
-    expect((await setup.database.live()).has('posts')).toBe(false);
+    expect((await setup.database.readSchema()).has('posts')).toBe(false);
   });
 });
 
@@ -267,7 +267,7 @@ describe('a relation cycle does not break the migration', () => {
   it('migrates on real SQLite without error — lazy FK resolution needs no cycle-breaking', async () => {
     const changes = await setup.database.migrate(clubApp);
     expect(changes.map((c) => c.kind)).toEqual(['createTable', 'createTable']);
-    const state = await setup.database.live();
+    const state = await setup.database.readSchema();
     expect(state.has('clubs')).toBe(true);
     expect(state.has('captains')).toBe(true);
   });

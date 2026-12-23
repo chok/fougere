@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Card, entity, primary, text, number, bool, created, oneOf, ref, optional, many, json, type Entity } from '@fougere/schema';
 import { Table, dialects } from '../src/index.js';
 import type { Column } from '../src/table/Column.js';
-import { Targets } from '../src/table/Targets.js';
+import { ReferenceTargets } from '../src/table/ReferenceTargets.js';
 
 // ─── Fixtures ──────────────────────────────────────
 
@@ -101,7 +101,7 @@ describe('isKeyed', () => {
 describe('references', () => {
   it('resolves the target via the identity map when the target is part of the same batch', () => {
     const tableNameOf = new Map<any, string>([[Category, 'categories']]);
-    const table = new Table('products', Product, new Targets((n) => `custom_${n}`, tableNameOf));
+    const table = new Table('products', Product, new ReferenceTargets((n) => `custom_${n}`, tableNameOf));
     expect(column(table, 'categoryId').references).toEqual({ table: 'categories', column: 'id' });
   });
 
@@ -115,14 +115,14 @@ describe('references', () => {
   it('an identity map miss still derives a name, even off a custom resolver', () => {
     // `Category` is a live class, but absent from `tableNameOf` (e.g. it lives in
     // another frond's batch) — the resolver still runs, just on the derived name.
-    const table = new Table('products', Product, new Targets((n) => `zz_${n}`));
+    const table = new Table('products', Product, new ReferenceTargets((n) => `zz_${n}`));
     expect(column(table, 'categoryId').references?.table).toBe('zz_category');
   });
 
   it("resolves the target's real primary key column, not just a guess", () => {
     class Tag extends entity({ slug: primary(), label: text({ min: 1 }) }) {}
     class Post extends entity({ id: primary(), tagSlug: ref(Tag) }) {}
-    const table = new Table('posts', Post, new Targets((n) => `${n}s`, new Map<any, string>([[Tag, 'tags']])));
+    const table = new Table('posts', Post, new ReferenceTargets((n) => `${n}s`, new Map<any, string>([[Tag, 'tags']])));
     expect(column(table, 'tagSlug').references).toEqual({ table: 'tags', column: 'slug' });
   });
 
@@ -146,7 +146,7 @@ describe('references', () => {
       'x-fougere-vendor': 'fougere' as const,
     };
     const Post = Card.fromDescriptor(card as any).toSchema();
-    const table = new Table('posts', Post, new Targets((n) => `${n}s`));
+    const table = new Table('posts', Post, new ReferenceTargets((n) => `${n}s`));
     expect(column(table, 'tagSlug').references).toEqual({ table: 'tags', column: 'id' });
   });
 

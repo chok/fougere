@@ -3,9 +3,9 @@ import type { SchemaView, SetDiff } from '@fougere/schema';
 import { sql, type Kysely } from 'kysely';
 import { SqlStorage } from '../crud/SqlStorage.js';
 import type { Dialect } from '../dialect/Dialect.js';
-import { Drift } from '../live/Drift.js';
-import { LiveSchema } from '../live/LiveSchema.js';
-import { Additions, type Addition } from '../migration/Additions.js';
+import { Drift } from '../schema/Drift.js';
+import { DatabaseSchema } from '../schema/DatabaseSchema.js';
+import { MissingSchema, type Addition } from '../schema/MissingSchema.js';
 import { Migration } from '../migration/Migration.js';
 import { SqlName } from '../SqlName.js';
 import { Tables } from '../table/Tables.js';
@@ -35,42 +35,42 @@ export class Database {
     return storage.within(db);
   }
 
-  live(): Promise<LiveSchema> {
-    return LiveSchema.read(this.db);
+  readSchema(): Promise<DatabaseSchema> {
+    return DatabaseSchema.read(this.db);
   }
 
   /** What it lacks of these entities, read and never written. */
-  async missing(view: SourceView): Promise<Additions> {
+  async missing(view: SourceView): Promise<MissingSchema> {
     const tables = this.tables(view).all;
-    const live = await this.live();
-    const indexes = tables.some((table) => live.has(table.name)) ? await this.dialect.indexesOf(this.db) : undefined;
+    const current = await this.readSchema();
+    const indexes = tables.some((table) => current.has(table.name)) ? await this.dialect.indexesOf(this.db) : undefined;
 
-    return new Additions(tables, this.dialect, live, indexes);
+    return new MissingSchema(tables, this.dialect, current, indexes);
   }
 
   /** Creates what it lacks of these entities, and answers what that was. */
   async migrate(view: SourceView): Promise<readonly Addition[]> {
-    const missing = await this.missing(view);
-    await this.run(missing.statements());
+    const missingSchema = await this.missing(view);
+    await this.run(missingSchema.statements());
 
-    return missing.all;
+    return missingSchema.all;
   }
 
   /** The lines a boot refuses on: a table or a column it lacks, a key held as text where the entity stores a uuid. */
   async pending({ entities }: SourceView): Promise<string[]> {
     const { all } = this.tables({ entities });
-    const live = await this.live();
+    const current = await this.readSchema();
 
-    return [...new Additions(all, this.dialect, live).lines(), ...this.untypedUuids(all, live)];
+    return [...new MissingSchema(all, this.dialect, current).lines(), ...this.untypedUuids(all, current)];
   }
 
   async drift(view: SourceView): Promise<Drift> {
-    return new Drift(this.tables(view).all, await this.live());
+    return new Drift(this.tables(view).all, await this.readSchema());
   }
 
-  /** What a frozen step does here, `live` being what the database holds. */
-  plan(step: SetDiff, view: SourceView, live?: LiveSchema): Migration {
-    return new Migration(step, this.tables(view), this.dialect, { live, tableName: this.tableName });
+  /** What a frozen step does here, `current` being what the database holds. */
+  plan(step: SetDiff, view: SourceView, current?: DatabaseSchema): Migration {
+    return new Migration(step, this.tables(view), this.dialect, { current, tableName: this.tableName });
   }
 
   /** Runs a step whole, or refuses it. */
@@ -85,13 +85,13 @@ export class Database {
     for (const statement of statements) await sql.raw(statement).execute(this.db);
   }
 
-  private untypedUuids(tables: Tables['all'], live: LiveSchema): string[] {
+  private untypedUuids(tables: Tables['all'], current: DatabaseSchema): string[] {
     return tables.flatMap((table) => table.columns.flatMap((column) => {
-      const held = live.column(table.name, column.name)?.type;
-      if (held === undefined || held === 'uuid' || table.typeOf(column, this.dialect) !== 'uuid') return [];
+      const currentType = current.column(table.name, column.name)?.type;
+      if (currentType === undefined || currentType === 'uuid' || table.typeOf(column, this.dialect) !== 'uuid') return [];
 
       return [
-        `${table.name}.${column.name} — ${held}, where the entity stores a uuid: convert the column, `
+        `${table.name}.${column.name} — ${currentType}, where the entity stores a uuid: convert the column, `
         + "or keep the ids it holds with primary({ generate: 'cuid2' })",
       ];
     }));

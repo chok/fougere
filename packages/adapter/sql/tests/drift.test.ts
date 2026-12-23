@@ -29,7 +29,7 @@ describe('une déclaration qui a bougé sans sa table', () => {
     const found = await moved(Was, Now);
 
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ table: 'rows', column: 'label', declared: 'optional', held: 'NOT NULL' });
+    expect(found[0]).toMatchObject({ table: 'rows', column: 'label', declared: 'optional', actual: 'NOT NULL' });
   });
 
   it('nomme un champ devenu requis que la table accepte encore vide', async () => {
@@ -39,7 +39,7 @@ describe('une déclaration qui a bougé sans sa table', () => {
     const found = await moved(Was, Now);
 
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ declared: 'required', held: 'nullable' });
+    expect(found[0]).toMatchObject({ declared: 'required', actual: 'nullable' });
   });
 
   it('se tait quand les deux disent la même chose', async () => {
@@ -52,7 +52,7 @@ describe('une déclaration qui a bougé sans sa table', () => {
     class Was extends entity({ id: primary() }) {}
     class Now extends entity({ id: primary(), label: optional(text()) }) {}
 
-    // Elle n'existe pas encore : c'est l'affaire de `Additions`, pas de celle-ci.
+    // Elle n'existe pas encore : c'est l'affaire de `MissingSchema`, pas de celle-ci.
     expect(await moved(Was, Now)).toEqual([]);
   });
 });

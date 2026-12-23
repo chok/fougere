@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Card, entity, primary, text, number, bool, created, optional, many, ON_DELETE, ref, unique, indexed, type Entity } from '@fougere/schema';
-import { Additions, dialects, Table, Tables, type DialectName } from '../src/index.js';
-import { Targets } from '../src/table/Targets.js';
+import { MissingSchema, dialects, Table, Tables, type DialectName } from '../src/index.js';
+import { ReferenceTargets } from '../src/table/ReferenceTargets.js';
 import { sourceViewOf, type SourceView } from '@fougere/core';
 
 // ─── Fixtures ──────────────────────────────────────
@@ -132,7 +132,7 @@ describe('CREATE TABLE — across dialects', () => {
 });
 
 const statementsOf = (view: SourceView, { dialect = 'sqlite', tableName }: { dialect?: DialectName; tableName?: (name: string) => string } = {}) =>
-  new Additions(Tables.of(view, tableName).all, dialects[dialect]).statements();
+  new MissingSchema(Tables.of(view, tableName).all, dialects[dialect]).statements();
 
 const indexesOf = (table: Table, dialect: DialectName) => table.indexes().map((index) => table.createIndexSQL(index, dialects[dialect]));
 
@@ -166,7 +166,7 @@ describe('every table of a source', () => {
 
 describe('CREATE TABLE — foreign keys', () => {
   it('emits an inline reference for every dialect', () => {
-    const table = new Table('products', Product, new Targets(undefined, new Map([[Category, 'categories']])));
+    const table = new Table('products', Product, new ReferenceTargets(undefined, new Map([[Category, 'categories']])));
     for (const dialect of ['sqlite', 'pg', 'mysql', 'mssql'] as const) {
       const sql = table.createSQL(dialects[dialect]);
       expect(sql).toMatch(/references [`"]categories[`"] \([`"]id[`"]\)/);
@@ -195,7 +195,7 @@ describe('CREATE TABLE — foreign keys', () => {
   });
 
   it('leaves out a foreign key added later: the column without its inline FK', () => {
-    const table = new Table('products', Product, new Targets(undefined, new Map([[Category, 'categories']])));
+    const table = new Table('products', Product, new ReferenceTargets(undefined, new Map([[Category, 'categories']])));
     const sql = table.createSQL(dialects.pg, new Set(['category_id']));
     expect(sql).not.toContain('references');
   });
@@ -203,7 +203,7 @@ describe('CREATE TABLE — foreign keys', () => {
 
 describe('a foreign key added later', () => {
   it('renders ALTER TABLE ADD CONSTRAINT, per dialect', () => {
-    const table = new Table('products', Product, new Targets(undefined, new Map([[Category, 'categories']])));
+    const table = new Table('products', Product, new ReferenceTargets(undefined, new Map([[Category, 'categories']])));
     const column = table.columns.find((c) => c.field === 'categoryId')!;
     expect(table.addReferenceSQL(column, dialects.pg)).toBe(
       'alter table "products" add constraint "products_category_id_fk" foreign key ("category_id") references "categories" ("id")',

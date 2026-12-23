@@ -1,6 +1,6 @@
 import { PostgresAdapter, PostgresDialect, PostgresIntrospector, PostgresQueryCompiler } from 'kysely';
 import { Server } from './Server.js';
-import type { ColumnValues } from './WrittenColumn.js';
+import type { ColumnValues } from './ColumnDefinition.js';
 
 export class Postgres extends Server {
   readonly name = 'pg';

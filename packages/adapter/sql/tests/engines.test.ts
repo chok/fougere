@@ -94,7 +94,7 @@ describe.each(sources)('%s', (name, source) => {
     await source.migrate!(viewOf('weight', was));
     await source.storageFactory(was as never, 'weight').create({ value: 2 });
     const step = Bundle.fromSchemas({ weight: was }).diff(Bundle.fromSchemas({ weight: is }), { renamed: { weight: renamed } });
-    const plan = async () => source.database.plan(step, viewOf('weight', is), await source.database.live());
+    const plan = async () => source.database.plan(step, viewOf('weight', is), await source.database.readSchema());
     const first = await plan();
     if (first.refusals.length > 0) return { refusals: first.refusals };
     await source.database.apply(first);

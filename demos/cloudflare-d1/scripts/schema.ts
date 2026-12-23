@@ -4,7 +4,7 @@
  * D1 has no connection to open and no migration runner Fougere could drive: schema
  * changes go through `wrangler d1 execute`. So this prints what the entities say the
  * tables are, and wrangler puts it there. The derivation is still single-source — the
- * same `Additions` every other engine migrates with.
+ * same `MissingSchema` every other engine migrates with.
  *
  *   pnpm schema && wrangler d1 execute fougere-catalog --local --file .fougere/schema.sql
  *
@@ -16,7 +16,7 @@ import { createApp, sourceViewOf, type Storage } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
 import { createContainer } from '@fougere/container';
-import { Additions, dialects, Tables } from '@fougere/adapter-sql';
+import { MissingSchema, dialects, Tables } from '@fougere/adapter-sql';
 import { createJiti } from 'jiti';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -31,7 +31,7 @@ const app = await createApp({
   storageFactory: () => ({}) as unknown as Storage,
 });
 
-const statements = new Additions(Tables.of(sourceViewOf(app.fronds)).all, dialects.sqlite).statements();
+const statements = new MissingSchema(Tables.of(sourceViewOf(app.fronds)).all, dialects.sqlite).statements();
 const out = new URL('../.fougere/schema.sql', import.meta.url).pathname;
 await mkdir(new URL('../.fougere/', import.meta.url).pathname, { recursive: true });
 await writeFile(out, statements.map((statement) => `${statement};\n`).join(''));
