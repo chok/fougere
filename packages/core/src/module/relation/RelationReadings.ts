@@ -14,7 +14,7 @@ export class RelationReadings {
 
   serve(serveRpc: (operation: string, answer: RpcAnswer) => void): void {
     serveRpc('holds', ({ params }) => this.holds(String(params.entity), (params.keys ?? []) as readonly unknown[]));
-    serveRpc('dependents', ({ params }) => this.relations.dependentsOf(String(params.entity)));
+    serveRpc('dependents', ({ params }) => this.relations.namersOf(String(params.entity)));
     serveRpc('refuses', async (invocation) => ({ leaving: await this.releaseOf(invocation).refuse() }));
     serveRpc('forget', async ({ params }) => {
       await this.relations.forget((params.targets ?? []) as readonly string[]);

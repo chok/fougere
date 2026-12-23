@@ -1088,9 +1088,10 @@ is nothing to undo, only something to finish. Pinned by `core/tests/on-delete.te
 (`discover` in `boot/AppBoot.ts`, the rest in `module/relation/RelationReadings.ts`, asked by a `RemotePeer`). They read the STORAGE and never a facade: a facade answers what its
 handler chose to show, so `PostHandler.list` hiding drafts would hide exactly the row the
 question exists to find. `holds` is the write's question asked across, `release` the delete's;
-`peers()` is built from `fronds:` itself and not from the router, because the router indexes by
-entity read off a card while the question is asked of a PROCESS about rows it may be alone in
-knowing about — a frond behind `fronds:` may have no sources here at all. A `visited` trail
+A deletion asks the processes that may name
+the row and no other (`peersNaming`): read off the code of the fronds an address serves when this project holds it,
+asked once per entity with `dependents` when it does not. It asked them all, so one that was down stopped the
+deletion of a row nothing names (`core/tests/delete-asks-who-names.test.ts`). A `visited` trail
 travels so two processes declaring each other cannot ask each other forever, and being ASKED
 still walks locally: the trail stops a re-ask, never the work. Pinned by
 `defaults/tests/on-delete.test.ts` — three processes, and each carrying only its own frond.

@@ -47,7 +47,7 @@ function worldOf(
     },
     schemaOf: () => undefined,
     journal: () => undefined,
-    peers: () => peers,
+    peersNaming: async () => peers,
     whileLeaving: async (namer, _target, _keys, read) => ({ answer: await read(world.rowsOf(namer.entity)!), leaving: [] }),
     forget: async () => undefined,
   };

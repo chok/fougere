@@ -27,8 +27,8 @@ export interface RowHosts {
   relations(): Graph;
   /** The process that HOLDS an entity's rows, when this one does not. */
   peerOf(entity: string): Peer | undefined;
-  /** One per declared remote, whatever this process knows of what lives there. */
-  peers(): readonly Peer[];
+  /** The other processes holding rows that may name an entity's. */
+  peersNaming(entity: string): Promise<readonly Peer[]>;
   /** The journal a package registered, resolved per call — absent for what CARRIES one. */
   journal(entity: string): Journal | undefined;
 }

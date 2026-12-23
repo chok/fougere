@@ -28,7 +28,8 @@ export interface Releasing {
   rowsOf(entity: string, field?: string): Rows | undefined;
   schemaOf(entity: string): SchemaView | undefined;
   journal(entity: string): Journal | undefined;
-  peers(): readonly ReleasePeer[];
+  /** The other processes holding rows that may name an entity's. */
+  peersNaming(entity: string): Promise<readonly ReleasePeer[]>;
   /** Reads `namer`'s rows naming these keys of `target`, which no write may name from then on where something can arbitrate; answers those. */
   whileLeaving<R>(
     namer: Pick<Dependent, 'entity' | 'field'>,
@@ -57,6 +58,9 @@ export class Release {
   /** The rows no write may name from now on. */
   private readonly leaving: string[] = [];
 
+  /** The processes it asked, which are told once it is over. */
+  private readonly asked = new Set<ReleasePeer>();
+
   private seen = new Set<string>();
 
   constructor(
@@ -77,7 +81,7 @@ export class Release {
 
   /** Releases what names the row, then runs `deleteRow`, which takes out the row itself. */
   async run(deleteRow?: () => Promise<unknown>): Promise<void> {
-    if (!this.isAskedAgain && !this.isOneStatement()) await this.refuse();
+    if (!this.isAskedAgain && !await this.isOneStatement()) await this.refuse();
     const journal = await this.openJournal();
 
     try {
@@ -182,18 +186,21 @@ export class Release {
   }
 
   private async refusePeers(entity: string, key: unknown): Promise<void> {
-    for (const peer of this.relations.peers()) this.leaving.push(...await peer.refuses(entity, key, this.trail));
+    for (const peer of await this.relations.peersNaming(entity)) {
+      this.asked.add(peer);
+      this.leaving.push(...await peer.refuses(entity, key, this.trail));
+    }
   }
 
   private async releasePeers(entity: string, key: unknown): Promise<void> {
-    for (const peer of this.relations.peers()) await peer.release(entity, key, this.trail);
+    for (const peer of await this.relations.peersNaming(entity)) await peer.release(entity, key, this.trail);
   }
 
   private async forgetLeaving(): Promise<void> {
     if (this.leaving.length === 0) return;
 
     await this.relations.forget(this.leaving);
-    for (const peer of this.relations.peers()) await peer.forget(this.leaving);
+    for (const peer of this.asked) await peer.forget(this.leaving);
   }
 
   private async openJournal(): Promise<Journal | undefined> {
@@ -245,8 +252,8 @@ export class Release {
   }
 
   /** Nothing to ask and nobody to ask it to: the row goes in one statement. */
-  private isOneStatement(): boolean {
-    return this.relations.peers().length === 0 && this.relations.dependentsOf(this.entity).length === 0;
+  private async isOneStatement(): Promise<boolean> {
+    return this.relations.dependentsOf(this.entity).length === 0 && (await this.relations.peersNaming(this.entity)).length === 0;
   }
 
   /** A refusal is an answer, and asking again would give the same; anything else is an interruption to resume. */

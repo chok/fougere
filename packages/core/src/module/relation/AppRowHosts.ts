@@ -34,9 +34,15 @@ export class AppRowHosts implements RowHosts {
 
   private graph: Graph | undefined;
 
+  /** The other processes, by the address each answers at. */
+  private readonly peers: ReadonlyMap<string, Peer>;
+
   constructor(private readonly app: HostedRows) {
     const brought = app.fronds.filter((frond) => frond.fromExtension);
     this.carryingRelease = new Set(brought.flatMap((frond) => frond.entities.map((entity) => entity.name)));
+    const { remotes, options } = app;
+    const urls = remotes ? new Set(Object.values(options.remotes ?? {})) : [];
+    this.peers = new Map([...urls].map((url) => [url, new RemotePeer(() => remotes!.transportAt(url))]));
   }
 
   hostedHere(entity: string): boolean {
@@ -69,11 +75,19 @@ export class AppRowHosts implements RowHosts {
     return this.graph ??= relationGraph(this.app.entityByName);
   }
 
-  peers(): readonly Peer[] {
-    const { remotes, options } = this.app;
-    if (!remotes) return [];
+  async peersNaming(entity: string): Promise<readonly Peer[]> {
+    const naming = await Promise.all([...this.peers].map(async ([url, peer]) => (await this.isNamedAt(url, peer, entity) ? peer : undefined)));
 
-    return Object.values(options.remotes ?? {}).map((url) => new RemotePeer(() => remotes.transportAt(url)));
+    return naming.filter((peer) => peer !== undefined);
+  }
+
+  /** Read off the code of the fronds the process serves, and asked of it when one is not in this project. */
+  private isNamedAt(url: string, peer: Peer, entity: string): boolean | Promise<boolean> {
+    const labels = Object.entries(this.app.options.remotes ?? {}).filter(([, at]) => at === url).map(([label]) => label);
+    const fronds = labels.map((label) => this.app.fronds.named(label));
+    if (!fronds.every((frond) => frond !== undefined)) return peer.names(entity);
+
+    return this.relations().incoming(entity).some(({ from }) => fronds.some((frond) => frond.entity(from)));
   }
 
   peerOf(entity: string): Peer | undefined {

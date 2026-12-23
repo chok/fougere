@@ -71,8 +71,8 @@ export class Relations implements Releasing {
     return this.rowHosts.entities().get(entity);
   }
 
-  peers(): readonly Peer[] {
-    return this.rowHosts.peers();
+  peersNaming(entity: string): Promise<readonly Peer[]> {
+    return this.rowHosts.peersNaming(entity);
   }
 
   journal(entity: string): Journal | undefined {
