@@ -1,8 +1,9 @@
 import { Format, upperFirst, type Accepted } from '@fougere/schema';
-import { BootError, Protocols, listens, type EffectiveOperation } from '@fougere/core';
-import { rootFieldOf } from './rootFields.js';
-import { schemaOf, surfacesOf } from './app.js';
-import { answer, GRAPHQL_PATH } from './answer.js';
+import { BootError, listens, Protocols, type EffectiveOperation, type Reason } from '@fougere/core';
+import { answer } from './app.js';
+import { AppSchemas } from './app/AppSchemas.js';
+import { ServedOperation } from './operation/ServedOperation.js';
+import { GRAPHQL_PATH } from './request/GraphQLRequest.js';
 
 const GRAPHQL = Format.of('protocol/graphql').closed();
 
@@ -16,30 +17,42 @@ declare module '@fougere/core' {
   }
 }
 
-function answersAt(operation: EffectiveOperation): string | undefined {
-  if (listens(operation) || !operation.signature) return undefined;
+/** What the boot asks of GraphQL: where an operation answers, and whether every schema of the app can be built. */
+class GraphQLProtocol {
+  static answersAt(operation: EffectiveOperation): string | undefined {
+    if (listens(operation) || !operation.signature) return undefined;
+    const root = operation.kind === 'query' ? 'query' : 'mutation';
 
-  const root = operation.kind === 'query' ? 'query' : 'mutation';
+    return `${root} ${ServedOperation.rootFieldOf(operation.name, upperFirst(operation.handler.address), operation)}`;
+  }
 
-  return `${root} ${rootFieldOf(operation.name, upperFirst(operation.handler.address), operation)}`;
+  static refusals(app: Parameters<typeof AppSchemas.of>[0]): Reason[] {
+    const schemas = AppSchemas.of(app);
+
+    return schemas.surfaces.flatMap((surface) => {
+      try {
+        schemas.at(surface);
+
+        return [];
+      } catch (refusal) {
+        return GraphQLProtocol.reasonsOf(refusal).map((reason) =>
+          (surface === undefined ? reason : { ...reason, message: `Surface '${surface}': ${reason.message}` }));
+      }
+    });
+  }
+
+  private static reasonsOf(refusal: unknown): readonly Reason[] {
+    if (refusal instanceof BootError) return refusal.reasons;
+    const message = refusal instanceof Error ? refusal.message : String(refusal);
+
+    return [{ code: 'graphql-schema-refused', subject: 'protocols.graphql', message, cause: refusal } as Reason];
+  }
 }
 
 Protocols.register('graphql', {
   format: GRAPHQL,
-  answersAt,
-  built: (app) => surfacesOf(app).flatMap((surface) => {
-    try {
-      schemaOf(app, surface);
-
-      return [];
-    } catch (refusal) {
-      const reasons = refusal instanceof BootError
-        ? refusal.reasons
-        : [{ code: 'graphql-schema-refused', subject: 'protocols.graphql', message: refusal instanceof Error ? refusal.message : String(refusal), cause: refusal }];
-
-      return surface === undefined ? reasons : reasons.map((reason) => ({ ...reason, message: `Surface '${surface}': ${reason.message}` }));
-    }
-  }),
+  answersAt: GraphQLProtocol.answersAt,
+  built: GraphQLProtocol.refusals,
   mountedAt: () => GRAPHQL_PATH,
   answer,
 });

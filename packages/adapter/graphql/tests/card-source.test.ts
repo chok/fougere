@@ -12,7 +12,7 @@
 import SchemaBuilder from '@pothos/core';
 import { describe as suite, expect, it } from 'vitest';
 import { Card, entity, primary, ref, many, text, number, type Entity } from '@fougere/schema';
-import { registerAll } from '../src/auto-register.js';
+import { registerAll } from '../src/index.js';
 import { served } from './served.js';
 
 class Author extends entity({

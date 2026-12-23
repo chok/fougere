@@ -3,13 +3,13 @@ import type { PresenterInstance } from './PresenterInstance.js';
 import type { RelationConfig } from './RelationConfig.js';
 
 export interface TypeConfig {
-  /** Nom du type GraphQL */
+  /** The GraphQL type name. */
   name: string;
   /** The schema whose fields become the type — a live class, or a card that travelled. */
   entity: SchemaView;
-  /** Champs à exclure du type GraphQL */
+  /** The fields left out of the type. */
   exclude?: string[];
-  /** Relations à résoudre */
+  /** The relations, resolved by hand. */
   relations?: Record<string, RelationConfig>;
   /** Presenter instance — adds computed fields as resolveFields on this type. */
   presenter?: PresenterInstance;

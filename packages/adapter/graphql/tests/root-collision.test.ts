@@ -1,7 +1,7 @@
 import SchemaBuilder from '@pothos/core';
 import { describe, expect, it } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { registerAll } from '../src/auto-register.js';
+import { registerAll } from '../src/index.js';
 
 /**
  * A GraphQL root is FLAT, and two handlers can name a method the same thing.
@@ -63,18 +63,14 @@ describe('two operations claiming one root field', () => {
     ])).toThrow(/annotation\/NoteHandler\.ofBook[\s\S]*catalog\/ChapterHandler\.ofBook/);
   });
 
-  it('offers the config only when the two are in DIFFERENT fronds', () => {
+  it('names the line that gives one of them its own field', () => {
     expect(() => build([
       { name: 'annotation', handler: 'NoteHandler' },
       { name: 'catalog', handler: 'ChapterHandler' },
-    ])).toThrow(/operations: \{ ofBook: \{ graphql/);
+    ])).toThrow(/operations: \{ 'chapter\.ofBook': \{ graphql/);
   });
 
-  /**
-   * `operations:` is keyed by op name PER FROND, so it cannot tell two handlers of one
-   * frond apart. Proposing it there would send the author to a fix that cannot work.
-   */
-  it('says to rename instead when they share a frond, because config cannot separate them', () => {
+  it('offers it to two handlers of one frond too, the key naming the address', () => {
     const twoInOne = {
       fronds: [{
         name: 'annotation',
@@ -94,7 +90,7 @@ describe('two operations claiming one root field', () => {
     const builder = new SchemaBuilder({});
     builder.queryType({});
     builder.mutationType({});
-    expect(() => registerAll(builder, twoInOne)).toThrow(/same frond[\s\S]*rename one of the methods/);
+    expect(() => registerAll(builder, twoInOne)).toThrow(/operations: \{ 'chapter\.ofBook': \{ graphql/);
   });
 
   it('lets the named field through — the frond that yields says so in its config', () => {

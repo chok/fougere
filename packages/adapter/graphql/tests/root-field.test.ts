@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rootFieldOf } from '../src/rootFields.js';
+import { ServedOperation } from '../src/operation/ServedOperation.js';
 
 describe('the root field of a list', () => {
   it.each([
@@ -9,6 +9,6 @@ describe('the root field of a list', () => {
     ['Person', 'people'],
     ['OrderItem', 'orderItems'],
   ])('%s → %s, the plural a table and a route use', (entity, field) => {
-    expect(rootFieldOf('list', entity, {})).toBe(field);
+    expect(ServedOperation.rootFieldOf('list', entity, {})).toBe(field);
   });
 });

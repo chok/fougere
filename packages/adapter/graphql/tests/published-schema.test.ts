@@ -53,8 +53,8 @@ describe('a relation', () => {
   });
 
   it('finds the children of an entity whose key is not called `id`', async () => {
-    class Tag extends entity({ code: primary(), label: text(), notes: many(() => Note as never) }) {}
-    class Note extends entity({ id: primary(), body: text(), tagId: ref(() => Tag as never) }) {}
+    class Tag extends entity({ code: primary(), label: text(), notes: many((): any => Note) }) {}
+    class Note extends entity({ id: primary(), body: text(), tagId: ref((): any => Tag) }) {}
     class TagHandler extends Crud<Tag> {}
     class NoteHandler extends Crud<Note> {}
     await using app = await boot(frond('blog', { entities: [Tag, Note], handlers: [crud(TagHandler, Tag), crud(NoteHandler, Note)] }));
@@ -76,6 +76,17 @@ describe('a date inside a value', () => {
     expect((await ask(app, '{ read { line { at } lines { at } days } }')).data.read).toEqual({
       line: { at: '1970-01-01T00:00:00.000Z' }, lines: [{ at: '1970-01-01T00:00:00.000Z' }], days: ['1970-01-01T00:00:00.000Z'],
     });
+  });
+});
+
+describe('what a value holds', () => {
+  it('is a list where it is one, and JSON where it has no type of its own', async () => {
+    class Line extends entity({ id: primary(), tags: list(text()), extra: json() }) {}
+    class Cart extends entity({ id: primary(), line: json(Line) }) {}
+    class CartHandler { async read() { return { id: '1', line: { id: 'l', tags: ['a', 'b'], extra: { deep: 1 } } }; } }
+    await using app = await boot(frond('shop', { entities: [Cart], handlers: [{ ctor: CartHandler, operations: { read: { params: {}, output: Cart } } }] as never }));
+
+    expect((await ask(app, '{ read { line { tags extra } } }')).data).toEqual({ read: { line: { tags: ['a', 'b'], extra: '{"deep":1}' } } });
   });
 });
 

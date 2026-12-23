@@ -1236,7 +1236,7 @@ envelope is two doors over one wire (`transport/http/src/server.ts`): `peerDoor`
 `handleRpc` marked `fromAnotherProcess` too, so the receiver skipped judging the state of a caller outside the
 topology. Measured 2026-10-19: the cycle adds 83 ns to a request nobody watches, 217 ns watched.
 Pinned by `transport/http/tests/doors.test.ts`.
-`graphqlDoor` (`adapter/graphql/src/door.ts`) reads the document inside the cycle and runs the
+`GraphQLDoor` (`adapter/graphql/src/request/`) reads the document inside the cycle and runs the
 engine, whose resolvers make one call per root field and per relation — all carrying the one
 request, pinned by `testing/tests/graphql-request.test.ts`. A refusal before the engine (no query, a
 body refused, a mutation over GET) answers a status and an `errors` list; the protocol's `answer` opens the
@@ -1334,8 +1334,8 @@ body INSIDE the cycle from the reader the host hands it — a request with no bo
 on every host, where three read `{}` — and writes the status read off the contract — `201` for a `POST` on the collection answering one row, `204` for nothing or a `DELETE`
 answering `true`, `404` for a missing row — and a page as `{ items, total, hasMore, endCursor }`.
 Pinned by `adapter/rest/tests/door.test.ts`, `testing/tests/rest-status.test.ts` and
-`transport/http/tests/beside.test.ts`. GraphQL is cut the same way: `registerAll`
-(`adapter/graphql/src/auto-register.ts`) leaves out an op whose `placement` is `remote`, so each process
+`transport/http/tests/beside.test.ts`. GraphQL is cut the same way: `AppSchema`
+(`adapter/graphql/src/app/`) leaves out an op whose `placement` is `remote`, so each process
 answers its own `/graphql` — pinned by `testing/tests/doors-remote.test.ts`.
 
 **A host hands a `Request` to ONE function** — `answer(app, request)` (`app/shared/src/answer.ts`,

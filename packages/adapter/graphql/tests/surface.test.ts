@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { graphqlSurfaceOf } from '../src/answer.js';
+import { graphqlSurfaceOf } from '../src/index.js';
 
 describe('the audience a GraphQL path selects', () => {
   it('is the one segment after where GraphQL is mounted, on every host', () => {

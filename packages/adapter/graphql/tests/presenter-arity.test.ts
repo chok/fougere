@@ -1,8 +1,8 @@
 import SchemaBuilder from '@pothos/core';
 import { describe, expect, it } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { registerType } from '../src/registerTypes.js';
-import { registerAll } from '../src/auto-register.js';
+import { registerType } from '../src/pothos-entry.js';
+import { registerAll } from '../src/index.js';
 import { served } from './served.js';
 
 /**

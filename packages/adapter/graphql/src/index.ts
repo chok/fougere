@@ -1,6 +1,6 @@
 /** The GraphQL surface, in two calls. */
 import './GraphQLProtocol.js';
-export { registerAll } from './auto-register.js';
-export { schemaOf, executeOn } from './app.js';
-export { graphqlDoor, type GraphQLDocument, type GraphQLReceived } from './door.js';
-export { GRAPHQL_PATH, graphqlSurfaceOf } from './answer.js';
+export { registerAll, schemaOf, executeOn, graphqlDoor, graphqlSurfaceOf } from './app.js';
+export { type GraphQLReceived } from './request/GraphQLDoor.js';
+export { type GraphQLDocument } from './request/GraphQLRun.js';
+export { GRAPHQL_PATH } from './request/GraphQLRequest.js';

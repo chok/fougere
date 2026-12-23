@@ -5,7 +5,7 @@
 import SchemaBuilder from '@pothos/core';
 import { describe, expect, it } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { registerAll } from '../src/auto-register.js';
+import { registerAll } from '../src/index.js';
 import { served } from './served.js';
 
 class Order extends entity({ id: primary(), label: text() }) {}

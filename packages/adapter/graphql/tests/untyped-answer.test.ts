@@ -1,8 +1,7 @@
 import SchemaBuilder from '@pothos/core';
 import { describe, expect, it } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { registerOperations } from '../src/OperationsConfig.js';
-import { registerType } from '../src/registerTypes.js';
+import { registerOperations, registerType } from '../src/pothos-entry.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
 

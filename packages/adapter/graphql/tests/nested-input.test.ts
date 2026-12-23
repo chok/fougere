@@ -1,7 +1,7 @@
 import SchemaBuilder from '@pothos/core';
 import { describe, expect, it } from 'vitest';
 import { entity, json, list, number, optional, text, writeOnly } from '@fougere/schema';
-import { registerInput, registerType } from '../src/registerTypes.js';
+import { registerInput, registerType } from '../src/pothos-entry.js';
 
 /**
  * Une forme imbriquée EST un type, pas une chaîne.
