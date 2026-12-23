@@ -75,8 +75,8 @@ the page of what it is about, and a missing feature is not a problem.
   cache** — `Cannot access 'CheckInput' before initialization` where Node shows the `SchemaError`.
   Remeasured 2026-10-20: the import itself throws it, not the reading of the module
   this entry used to blame; Bun's native `import()` and jiti with
-  `moduleCache: false` both report the real error. `fougere dev` loads without the cache and `fougere
-  serve` natively, so `check`, `call` and `migrate` under Bun are where it shows. Turning the cache off
+  `moduleCache: false` both report the real error. `fougere serve` loads
+  natively, so `dev`, `check`, `call` and `migrate` under Bun are where it shows. Turning the cache off
   for the scan is not the fix: an entity class is compared by identity across the modules that import it.
 - **`demos/next-blog` does not build for production INSIDE this monorepo** — a `@fougere/*` package here is
   a link to `packages/…`, whose real path holds no `node_modules`, so Next bundles it whatever

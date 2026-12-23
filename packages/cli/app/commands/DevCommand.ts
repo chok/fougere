@@ -11,9 +11,15 @@ export default class DevCommand extends ServeCommand {
   protected override readonly bootLevel = 'warn';
 
   protected override async hosting(root: string, running: string | undefined): Promise<Hosting> {
-    const conventions = await ProjectLoader.install(root, { fresh: true });
+    const conventions = await ProjectLoader.install(root);
     const { bootApp } = await import('@fougere/defaults');
 
-    return { boot: () => bootApp(root, { process: running }), watched: [resolve(root, conventions.fronds), resolve(root, REMOTES)] };
+    const boot = () => {
+      ProjectLoader.forget(root);
+
+      return bootApp(root, { process: running });
+    };
+
+    return { boot, watched: [resolve(root, conventions.fronds), resolve(root, REMOTES)] };
   }
 }
