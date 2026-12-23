@@ -22,7 +22,7 @@ export class HandlerMethod {
   /** Its signature, copied as the values an author writes. */
   async read(): Promise<DeclaredOperation> {
     const { declaration, typeArguments, scanned: { types } } = this;
-    const params = await Promise.all(declaration.parameters.map(async (param) => [param.name.getText(), await types.param(param, typeArguments)] as const));
+    const params = await Promise.all(declaration.parameters.map(async (param, index) => [this.nameOf(param, index), await types.param(param, typeArguments)] as const));
     const output = await types.answer(this.returnTypeNode(), typeArguments);
     const description = this.firstDocSentence();
 
@@ -31,6 +31,14 @@ export class HandlerMethod {
       ...(output === undefined ? {} : { output: this.checkOutput(output) }),
       ...(description ? { description } : {}),
     };
+  }
+
+  /** One taken apart where it is received has no name of its own: `({ title }: { title: string })` is an input. */
+  private nameOf({ name }: ts.ParameterDeclaration, index: number): string {
+    if (ts.isIdentifier(name)) return name.text;
+    const isInputFree = this.declaration.parameters.every((other, at) => (ts.isIdentifier(other.name) ? other.name.text !== 'input' : at >= index));
+
+    return isInputFree ? 'input' : `input${index}`;
   }
 
   /** The answer, saying where it is no data when no schema says what of it goes out. */

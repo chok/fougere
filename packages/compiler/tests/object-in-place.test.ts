@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, Invocation, type App } from '@fougere/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { scanProject, scannedAppOptions } from '../src/index.js';
+import { emitAppOptions, scanProject, scannedAppOptions } from '../src/index.js';
 
 const root = join(import.meta.dirname, 'fixtures-object-in-place');
 
@@ -38,6 +38,14 @@ describe('an object written in place', () => {
     expect(await call('ask', { email: 'ada@example.com' })).toBe('reader');
     await expect(call('ask', {})).rejects.toThrow('email: Required');
   });
+
+  it('reads one taken apart where it is received, and writes a file that compiles', async () => {
+    expect(await call('greet', { email: 'ada@example.com' })).toBe('ada@example.com reader 0');
+    await expect(call('greet', {})).rejects.toThrow('email: Required');
+
+    const written = emitAppOptions(await scanProject(root), { outFile: join(root, '.fougere/fronds.generated.ts') });
+    expect(written).toContain('greet: { params: { input: Card.');
+  }, 30_000);
 
   it('reads an interface, what it extends and its type parameter', async () => {
     const page = { since: '2026-12-13T10:00:00Z', note: 'Draft', rows: [{ title: 'Fern' }], size: { width: 3 } };

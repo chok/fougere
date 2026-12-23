@@ -27,6 +27,8 @@ export default class InviteHandler {
 
   async findAll(role: Role, size?: 1 | 2) { return `${role} ${size ?? 0}`; }
 
+  async greet({ email, role = 'reader' }: Asked, size?: number) { return `${email} ${role} ${size ?? 0}`; }
+
   async plant(input: Tree) { return input.name; }
 
   async notify(input: { done: () => void }) { return typeof input; }
