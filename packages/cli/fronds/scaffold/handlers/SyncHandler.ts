@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { upperFirst, type SchemaDescriptor } from '@fougere/schema';
 import { EntityTypes } from '../../../src/typescript/EntityTypes.js';
 import { FacadeTypes } from '../../../src/typescript/FacadeTypes.js';
-import { IdentityCardReader, identityFromEnv, type IdentityCard, resolveConventions } from '@fougere/core';
+import { IdentityCardReader, identityFromEnv, ServiceUnavailableError, type IdentityCard, resolveConventions } from '@fougere/core';
 import { createHttpTransport } from '@fougere/transport-http/client';
 import { REMOTES, loadConfig, projectRootOf, codesOf, facadeModule, type Served } from '@fougere/core/node';
 
@@ -69,22 +69,25 @@ function identityCardOf(value: unknown): IdentityCard {
 export default class SyncHandler {
   private root = projectRootOf(process.cwd());
 
-  /** Mirror a remote frond's contract into local entities. */
+  /** Copy the contract of a running frond. */
   async execute(input: { frond: string; from: string }): Promise<{ path: string; entities: string[]; removed: string[] }> {
     assertSafeName('frond', input.frond);
     let remoteUrl: URL;
     try {
       remoteUrl = new URL(input.from);
     } catch {
-      throw new Error(`Invalid remote URL '${input.from}'`);
+      throw new Error(`'${input.from}' is not a url. Write http://${input.from}`);
     }
     if (remoteUrl.protocol !== 'http:' && remoteUrl.protocol !== 'https:') {
-      throw new Error(`Remote URL must use http or https, got '${remoteUrl.protocol}'`);
+      throw new Error(`'${input.from}' does not start with http:// or https://.${remoteUrl.host ? '' : ` Write http://${input.from}`}`);
     }
     const baseUrl = remoteUrl.toString().replace(/\/$/, '');
 
     const host = createHttpTransport(baseUrl, await identityFromEnv());
-    const card = identityCardOf(await host({ address: 'rpc', op: 'discover' }, { params: {}, query: {}, input: undefined, state: {} }));
+    const card = identityCardOf(await host({ address: 'rpc', op: 'discover' }, { params: {}, query: {}, input: undefined, state: {} }).catch((refusal: Error) => {
+      if (!(refusal instanceof ServiceUnavailableError)) throw refusal;
+      throw new Error(`Nothing answers at ${baseUrl}. Is the frond running?`);
+    }));
 
     const target = card.fronds.find((f) => f.name === input.frond);
     if (!target) {

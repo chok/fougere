@@ -1,44 +1,26 @@
 import type { Change } from '@fougere/schema';
-import type { App } from '@fougere/core';
-import type { ui as createUi } from '../../src/ui.js';
-import { ask } from '../../src/ask.js';
-import type { FreezeInspection } from '../../fronds/analysis/handlers/FreezeHandler.js';
 import pc from 'picocolors';
-import { machineWanted, printMachine } from '../../src/machine.js';
-
-type Ui = ReturnType<typeof createUi>;
+import type { FreezeInspection } from '../../fronds/analysis/handlers/FreezeHandler.js';
+import type { Typed } from '../../src/command/Command.js';
+import { ReportCommand } from '../../src/command/ReportCommand.js';
 
 /** Cuts a version: inspects, asks what only a human knows, then records. */
-export default class FreezeCommand {
-  constructor(private app: App, private ui: Ui) {}
+export default class FreezeCommand extends ReportCommand<FreezeInspection> {
+  protected readonly address = 'freeze';
 
-  async run(raw: Record<string, unknown>) {
-    if (!raw.version) throw new Error('Usage: fougere freeze <version>');
+  /** With `--json` nobody is asked, so a question left open is a refusal. */
+  protected override isRefusal({ written, entities }: FreezeInspection): boolean {
+    return !written && entities.length > 0 && !process.stdin.isTTY;
+  }
 
-    const freeze = (input: Record<string, unknown>) =>
-      ask<FreezeInspection>(this.app, 'freeze', input);
-
-    const seen = await freeze(raw);
-
-    if (!seen.written && seen.entities.length > 0 && (machineWanted(raw) || !process.stdin.isTTY)) process.exitCode = 1;
-    if (machineWanted(raw)) return printMachine(seen);
-
-    if (seen.entities.length === 0) {
-      this.ui.warn('No entities found. Run this from a Fougere project root.');
-
-      return;
-    }
-
-    if (seen.written) {
-      this.report(seen);
-
-      return;
-    }
-
+  protected async show(seen: FreezeInspection, typed: Typed): Promise<void> {
+    if (seen.entities.length === 0) return this.ui.warn('No entities found. Run this from a Fougere project.');
+    if (seen.written) return this.report(seen);
     if (!process.stdin.isTTY) throw new Error(this.undecided(seen));
 
     const { renamed, dropped } = await this.settle(seen);
-    this.report(await freeze({ ...raw, renamed, dropped: [raw.dropped, ...dropped].filter(Boolean).join(',') || undefined }));
+    const names = [typed.dropped, ...dropped].filter(Boolean).join(',');
+    this.report(await this.ask<FreezeInspection>(this.address, { ...typed, renamed, ...(names ? { dropped: names } : {}) }));
   }
 
   /** What to write when nobody is there to answer. */
@@ -92,7 +74,7 @@ export default class FreezeCommand {
 
     this.ui.success(`${written.version} recorded — ${count} change(s) since ${written.previous}`);
     for (const [entity, answer] of moved) {
-      this.ui.step(`${pc.bold(entity)} — ${answer.changes.map(describeChange).join(', ')}`);
+      this.ui.step(`${pc.bold(entity)} — ${answer.changes.map((change) => this.describe(change)).join(', ')}`);
     }
     for (const [entity, answer] of moved) {
       for (const change of answer.changes) {
@@ -107,11 +89,10 @@ export default class FreezeCommand {
     if (step.entitiesAdded.length > 0) this.ui.step(`new: ${step.entitiesAdded.join(', ')}`);
     if (step.entitiesRemoved.length > 0) this.ui.step(`gone: ${step.entitiesRemoved.join(', ')}`);
   }
-}
+  private describe(change: Change): string {
+    if (change.kind === 'renamed') return `${change.from} → ${change.to}`;
+    if (change.kind === 'restated') return `${change.field}: ${change.axis} moved`;
 
-function describeChange(change: Change): string {
-  if (change.kind === 'renamed') return `${change.from} → ${change.to}`;
-  if (change.kind === 'restated') return `${change.field}: ${change.axis} moved`;
-
-  return `${change.kind} ${change.field}`;
+    return `${change.kind} ${change.field}`;
+  }
 }

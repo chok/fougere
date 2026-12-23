@@ -3,7 +3,7 @@ import { PackageManager } from "../../../src/scaffold/PackageManager.js";
 
 /** `fougere new [name]` — a project, composed on one screen when the flags state nothing, and written from the flags when `--frond`, `--app` or `--blank` say it all. */
 export default class New extends entity({
-  name: text({ description: "Project name — its directory and its package" }),
+  name: optional(text({ description: "Project name — its directory and its package" })),
   force: bool({ description: "Replace an existing directory, without asking", default: false }),
   blank: bool({ description: "No fronds, no apps — the empty workspace, no prompt", default: false }),
   local: bool({ description: "Link @fougere/* to this monorepo (dev — installs offline)", default: false }),

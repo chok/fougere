@@ -94,11 +94,11 @@ describe('freeze', () => {
     });
 
     it('with nobody to answer, exits 1 naming both ways out', async () => {
-      const { code, stdout } = await fougere(root, ['freeze', 'v2']);
+      const { code, stderr } = await fougere(root, ['freeze', 'v2']);
 
       expect(code).toBe(1);
-      expect(stdout).toContain("previous: { mail: 'email' }");
-      expect(stdout).toContain('--dropped post.email');
+      expect(stderr).toContain("previous: { mail: 'email' }");
+      expect(stderr).toContain('--dropped post.email');
     });
   });
 

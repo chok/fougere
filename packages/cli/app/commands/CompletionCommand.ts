@@ -1,22 +1,13 @@
-import type { App } from '@fougere/core';
-import { generateZshCompletion, generateBashCompletion } from '../../src/completion.js';
+import { Command, type Typed } from '../../src/command/Command.js';
+import { ShellCompletion } from '../../src/command/ShellCompletion.js';
 
-export default class CompletionCommand {
-  constructor(private app: App) {}
+/** `fougere completion`: the script of the shell named, or of the one running. */
+export default class CompletionCommand extends Command {
+  async run(typed: Typed): Promise<void> {
+    const shell = String(typed.shell || process.env.SHELL?.split('/').at(-1) || 'zsh');
+    const completion = new ShellCompletion(this.app);
+    if (shell !== 'zsh' && shell !== 'bash') throw new Error(`No completion for '${shell}': zsh or bash.`);
 
-  async run(raw: Record<string, unknown>) {
-    const shell = (raw.shell as string) || detectShell();
-    const script = shell === 'bash'
-      ? generateBashCompletion(this.app)
-      : generateZshCompletion(this.app);
-    console.log(script);
+    this.ui.line(completion[shell]());
   }
-}
-
-function detectShell(): string {
-  const shell = process.env.SHELL ?? '';
-  if (shell.includes('zsh')) return 'zsh';
-  if (shell.includes('bash')) return 'bash';
-
-  return 'zsh';
 }

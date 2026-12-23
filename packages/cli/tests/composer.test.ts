@@ -113,7 +113,7 @@ describe('the writer', () => {
 
       writer.createWorkspace(join(cwd, 'none'), 'none');
       writer.runApps(join(cwd, 'none'), [], new PackageManager('npm'));
-      expect(scripts(join(cwd, 'none'))).not.toHaveProperty('dev');
+      expect(scripts(join(cwd, 'none'))).toMatchObject({ dev: 'fougere dev', build: 'fougere build' });
     } finally {
       rmSync(cwd, { recursive: true, force: true });
     }

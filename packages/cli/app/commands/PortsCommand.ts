@@ -1,40 +1,42 @@
-import type { App, Plugged } from '@fougere/core';
-import type { ui as createUi } from '../../src/ui.js';
-import { ask } from '../../src/ask.js';
+import type { Plugged } from '@fougere/core';
 import pc from 'picocolors';
-import { machineWanted, printMachine } from '../../src/machine.js';
+import type { Typed } from '../../src/command/Command.js';
+import { ReportCommand } from '../../src/command/ReportCommand.js';
 
-type Ui = ReturnType<typeof createUi>;
+/** What answers each port, frond by frond, then what the app is made of; every registry with `--all`. */
+export default class PortsCommand extends ReportCommand<Plugged[]> {
+  private static readonly SHOWN = 8;
 
-const SHOWN = 8;
+  /** The registries an app chooses among; the others are Fougere's own. */
+  private static readonly CHOSEN: ReadonlySet<string> = new Set(['source type', 'protocol', 'transport', 'state', 'extension']);
 
-function answered(one: Plugged): string {
-  if (one.answers.length === 0) return pc.dim('nothing');
-  const ordered = one.by === 'type' || one.point === 'extension';
-  const shown = one.answers.slice(0, SHOWN).join(ordered ? pc.dim(' → ') : ', ');
+  protected readonly address = 'ports';
 
-  return one.answers.length > SHOWN ? `${shown} ${pc.dim(`… ${one.answers.length} in all`)}` : shown;
-}
+  protected show(ports: Plugged[], typed: Typed): void {
+    const byFrond = Map.groupBy(ports.filter(({ frond }) => frond), ({ frond }) => frond!);
+    for (const [frond, own] of byFrond) this.list(own.toSorted((one, other) => this.rankOf(one) - this.rankOf(other)), `Frond ${frond}`);
 
-const rankOf = (one: Plugged): number => (one.point === 'served at' ? 0 : one.point.includes('<') ? 2 : 1);
+    const registries = ports.filter(({ by, frond }) => by === 'name' && !frond);
+    this.list(registries.filter(({ point }) => typed.all === true || PortsCommand.CHOSEN.has(point)), 'By name');
+    if (typed.all !== true) this.ui.aside('\nEvery registry: fougere ports --all');
+  }
 
-/** What answers each port, frond by frond, and each registry by name. */
-export default class PortsCommand {
-  constructor(private app: App, private ui: Ui) {}
+  private list(ports: readonly Plugged[], title: string): void {
+    this.ui.section(ports.map((port) => `  ${port.point}${port.subject ? ` ${pc.dim(port.subject)}` : ''}  ${pc.dim('·')}  ${this.answersOf(port)}`).join('\n'), title);
+  }
 
-  async run(raw: Record<string, unknown>) {
-    const ports = await ask<Plugged[]>(this.app, 'ports', raw);
+  private answersOf({ answers, by, point }: Plugged): string {
+    if (answers.length === 0) return pc.dim('nothing');
+    const isOrdered = by === 'type' || point === 'extension';
+    const shown = answers.slice(0, PortsCommand.SHOWN).join(isOrdered ? pc.dim(' → ') : ', ');
 
-    if (machineWanted(raw)) return printMachine(ports);
+    return answers.length > PortsCommand.SHOWN ? `${shown} ${pc.dim(`… ${answers.length} in all`)}` : shown;
+  }
 
-    const line = (one: Plugged) => `${one.point}${one.subject ? ` ${pc.dim(one.subject)}` : ''}  ${pc.dim('·')}  ${answered(one)}`;
-    const byName = ports.filter((one) => one.by === 'name' && !one.frond);
-    this.ui.note(byName.map(line).join('\n'), 'By name');
+  /** Where a frond answers, then the ports of its own, then those Fougere gives every frond. */
+  private rankOf({ point }: Plugged): number {
+    if (point === 'served at') return 0;
 
-    const fronds = [...new Set(ports.flatMap((one) => (one.frond ? [one.frond] : [])))];
-    for (const frond of fronds) {
-      const answering = ports.filter((one) => one.frond === frond).sort((one, other) => rankOf(one) - rankOf(other));
-      this.ui.note(answering.map(line).join('\n'), `Frond ${frond}`);
-    }
+    return point.includes('<') ? 2 : 1;
   }
 }

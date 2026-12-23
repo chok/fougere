@@ -1,30 +1,39 @@
-import { createAppRunner } from '@fougere/core';
-import { projectRootOf } from '@fougere/core/node';
-import type { App } from '@fougere/core';
-import type { ui as createUi } from '../../src/ui.js';
-import { TypedCall } from '../../src/call/TypedCall.js';
-import { TypedFlags } from '../../src/call/TypedFlags.js';
+import { createAppRunner, FougereError, type App } from '@fougere/core';
+import { Command, type Typed } from '../../src/command/Command.js';
+import { TypedCall } from '../../src/command/TypedCall.js';
+import { TypedFlags } from '../../src/command/TypedFlags.js';
 
-type Ui = ReturnType<typeof createUi>;
+/** Drives one operation on the project's app and prints its answer as JSON, wherever `processes:` places it. */
+export default class CallCommand extends Command {
+  static override readonly readsFlags = true;
 
-/** Drives one operation on the project's app and prints the result, wherever `processes:` places it. */
-export default class CallCommand {
-  constructor(_app: App, private ui: Ui) {}
+  async run(typed: Typed): Promise<void> {
+    await this.withApp(async (app) => {
+      const call = new TypedCall(app, String(typed.operation));
+      const answer = await createAppRunner(app)(call.address, call.invocation(new TypedFlags(process.argv.slice(2))))
+        .catch((refusal: unknown) => { throw this.withUsage(refusal, call); });
+      this.ui.json(answer);
+    });
+  }
 
-  async run(raw: Record<string, unknown>) {
-    const target = raw.operation as string | undefined;
-    if (!target?.includes('.')) {
-      throw new Error('Usage: fougere call <address>.<op> [--field value …] — post.list, post.create --title …');
-    }
+  /** The flags of the operation itself. */
+  override async help(operation: string): Promise<boolean> {
+    await this.withApp(async (app) => this.ui.line(new TypedCall(app, operation).help()));
 
+    return true;
+  }
+
+  private async withApp(use: (app: App) => Promise<void>): Promise<void> {
     const { bootApp } = await import('@fougere/defaults');
-    const app = await bootApp(projectRootOf(process.cwd()), {});
+    const app = await bootApp(this.projectRoot(), {});
     try {
-      const call = new TypedCall(app, target);
-      const result = await createAppRunner(app)(call.address, call.invocation(new TypedFlags(process.argv.slice(2))));
-      this.ui.note(JSON.stringify(result, null, 2), target);
+      await use(app);
     } finally {
       await app.dispose();
     }
+  }
+
+  private withUsage(refusal: unknown, call: TypedCall): unknown {
+    return refusal instanceof FougereError && refusal.code === 'VALIDATION_FAILED' ? new Error(`${refusal.message}\n${call.usage()}`) : refusal;
   }
 }

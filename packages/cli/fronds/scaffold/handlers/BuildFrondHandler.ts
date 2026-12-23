@@ -7,7 +7,7 @@ import { loadConfig, projectRootOf } from '@fougere/core/node';
 export default class BuildFrondHandler {
   private root = projectRootOf(process.cwd());
 
-  /** Build a frond into a standalone deployable package. */
+  /** Compile a frond's entities into a package. */
   async execute(input: { frond: string }): Promise<{ path: string; entities: string[] }> {
     const conventions = resolveConventions((await loadConfig(this.root)).conventions);
     const frondDir = join(this.root, conventions.fronds, input.frond);

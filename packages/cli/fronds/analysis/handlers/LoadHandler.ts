@@ -23,7 +23,7 @@ async function keep(file: string, script: string, force = false): Promise<void> 
 export default class LoadHandler {
   constructor(private projectScan: ProjectScan) {}
 
-  /** Generate a k6 scenario covering every operation the default facade answers. */
+  /** Write a k6 load test of every operation. */
   async execute(input: { root?: string; facade?: string; out?: string; force?: boolean }): Promise<LoadScenario> {
     const { root, fronds, config } = await this.projectScan.at(input.root);
     const facade = input.facade?.trim() || undefined;

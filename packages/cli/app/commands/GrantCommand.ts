@@ -1,32 +1,25 @@
-import { readFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { generateKeyPair, issueGrant, projectRootOf } from '@fougere/core/node';
-import type { App } from '@fougere/core';
-import type { ui as createUi } from '../../src/ui.js';
-import { ROOT_KEY, packed } from './grant-material.js';
+import { resolveConventions, Topology } from '@fougere/core';
+import { loadConfig } from '@fougere/core/node';
+import { Command, type Typed } from '../../src/command/Command.js';
+import { RootKey } from '../../src/RootKey.js';
 
-type Ui = ReturnType<typeof createUi>;
+/** Binds one frond's name to a fresh key signed by the root; the key is printed as lines of an `.env`, never stored. */
+export default class GrantCommand extends Command {
+  async run(typed: Typed): Promise<void> {
+    const frond = String(typed.frond);
+    const { key, grant } = await new RootKey(this.projectRoot()).grant(frond);
 
-/** Binds one frond's name to a fresh key signed by the root; the key is printed, never stored. */
-export default class GrantCommand {
-  constructor(_app: App, private ui: Ui) {}
+    this.ui.line(`FOUGERE_KEY=${key}\nFOUGERE_GRANT=${grant}`);
+    this.ui.aside(`For '${frond}' alone: secret, printed once.`);
+    if (!(await this.fronds()).includes(frond)) this.ui.aside(`This project has no frond '${frond}' — right if its code lives elsewhere.`);
+  }
 
-  async run(raw: Record<string, unknown>) {
-    const frond = raw.frond as string | undefined;
-    if (!frond) throw new Error('Usage: fougere grant <frond>');
+  private async fronds(): Promise<string[]> {
+    const config = await loadConfig(this.projectRoot());
+    const scanned = await readdir(join(this.projectRoot(), resolveConventions(config.conventions).fronds)).catch(() => []);
 
-    const rootPrivateKey = await readFile(join(projectRootOf(process.cwd()), ROOT_KEY), 'utf8').catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== 'ENOENT') throw error;
-      throw new Error(`No ${ROOT_KEY} — run \`fougere keys\` first.`);
-    });
-
-    const { privateKey, publicKey } = generateKeyPair();
-    const grant = issueGrant(rootPrivateKey, frond, publicKey);
-
-    this.ui.success(`granted — '${frond}' will be admitted by any receiver trusting this root`);
-    this.ui.note(
-      `FOUGERE_KEY=${packed(privateKey)}\nFOUGERE_GRANT=${grant}`,
-      `Inject into '${frond}' at launch — secret, shown once`,
-    );
+    return [...scanned, ...Object.keys(config.fronds ?? {}), ...Object.keys(Topology.of(config).addresses())];
   }
 }

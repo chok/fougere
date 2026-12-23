@@ -210,13 +210,13 @@ export default class ProjectWriter {
     return readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
   }
 
-  /** One script per app, and `dev` for the first. */
+  /** One script per app, and `dev` for the first; with no app, `dev` runs the fronds. */
   runApps(wsDir: string, apps: string[], manager: PackageManager = PackageManager.of()): void {
     const path = join(wsDir, 'package.json');
     const pkg = JSON.parse(readFileSync(path, 'utf8')) as { scripts?: Record<string, string> };
     const run = (app: string) => manager.inApp(app, 'dev');
     pkg.scripts = {
-      ...(apps.length ? { dev: run(apps[0]!), build: manager.inEveryApp('build') } : {}),
+      ...(apps.length ? { dev: run(apps[0]!), build: manager.inEveryApp('build') } : { dev: 'fougere dev', build: 'fougere build' }),
       ...Object.fromEntries(apps.map((app) => [`dev:${app}`, run(app)])),
       ...pkg.scripts,
     };

@@ -27,7 +27,7 @@ const DOMAIN_SPLIT_MIN_ENTITIES = 6;
 export default class CheckHandler {
   constructor(private projectScan: ProjectScan) {}
 
-  /** Report what does not hold in a Fougere app, without booting it. */
+  /** Report what does not hold in the project. */
   async execute(input: { root?: string }): Promise<CheckResult> {
     const { fronds, diagnostics, config, root } = await this.projectScan.at(input.root);
     const model = EffectiveOperationModel.of(fronds, {

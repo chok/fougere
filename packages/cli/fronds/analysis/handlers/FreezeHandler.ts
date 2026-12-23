@@ -23,7 +23,7 @@ export interface FreezeInspection {
 export default class FreezeHandler {
   constructor(private projectScan: ProjectScan) {}
 
-  /** Record this version — or report what stops it, having written nothing. */
+  /** Record the entities as a version. */
   async execute({ version, root, dropped, renamed: answers = {} }: { version: Freeze['version']; root?: string; dropped?: string; renamed?: Record<string, Record<string, string>> }): Promise<FreezeInspection> {
     const { fronds: scanned, config } = await this.projectScan.at(root);
     const fronds = FrozenFrond.among(scanned, resolveConventions(config.conventions).dirs.versions);

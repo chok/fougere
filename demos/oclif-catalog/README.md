@@ -27,7 +27,7 @@ FLAGS
 ```
 
 Every word above was read off the entity. `SKU` is positional because it is the first
-required string — the rule `fougere graph <root>` already follows. `--cents` is an integer
+required string — the rule `fougere sync <frond>` already follows. `--cents` is an integer
 because the shape is a number, `(required)` because the `lifecycle` axis says a caller writes
 it, `[default: draft]` because `oneOf` was given one, and the three legal values are listed
 because the shape names them:

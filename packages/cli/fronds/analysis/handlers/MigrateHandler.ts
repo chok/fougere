@@ -28,7 +28,7 @@ export interface MigrationPlan {
 export default class MigrateHandler {
   constructor(private projectScan: ProjectScan) {}
 
-  /** Plan the migration, and run it when `apply` says so. */
+  /** Bring the database up to the entities. */
   async execute(input: Omit<Migrate, 'json'>): Promise<MigrationPlan> {
     const scan = await this.projectScan.at(input.root ?? undefined);
     const fronds = FrozenFrond.among(scan.fronds, resolveConventions(scan.config.conventions).dirs.versions);

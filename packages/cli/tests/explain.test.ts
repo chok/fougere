@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import ExplainHandler from '../fronds/analysis/handlers/ExplainHandler.js';
 import ProjectScan from '../fronds/analysis/services/ProjectScan.js';
 import '@fougere/adapter-rest';
-import { renderExplain, renderExplainJson, renderListing } from '../app/commands/ExplainCommand.js';
+import ExplainCommand from '../app/commands/ExplainCommand.js';
+import { Ui } from '../src/terminal/Ui.js';
 
 const fixture = join(import.meta.dirname, 'fixtures-explain');
 const explain = () => new ExplainHandler(new ProjectScan());
@@ -25,12 +26,12 @@ describe('explain', () => {
       placement: 'local',
       remote: null,
     });
-    expect(renderExplain(result)).toContain('PostHandler.publish');
+    expect(ExplainCommand.describe(result)).toContain('PostHandler.publish');
   });
 
   it('emits stable, parsable JSON with the agent-facing keys', async () => {
     const result = await explain().execute({ operation: 'Post.publish', root: fixture });
-    const parsed = JSON.parse(renderExplainJson(result));
+    const parsed = JSON.parse(Ui.jsonOf(result));
 
     expect(parsed).toMatchObject({
       operation: 'Post.publish',
@@ -66,14 +67,18 @@ describe('explain', () => {
       kind: 'command',
       answers: { rest: 'POST /api/blog/posts/publish' },
     });
-    expect(renderListing(listing)).toMatch(/post\.publish\s+command\s+POST \/api\/blog\/posts\/publish/);
+    expect(ExplainCommand.describeListing(listing)).toMatch(/post\.publish\s+command\s+POST \/api\/blog\/posts\/publish/);
   });
 
   it('refuses an unknown operation with deterministic available names', async () => {
     await expect(explain().execute({ operation: 'Post.missing', root: fixture }))
       .rejects.toThrow(
-        "Unknown operation 'Post.missing'. Available operations: blog/default/Post.publish.",
+        "Unknown operation 'Post.missing'. `fougere explain` lists them.",
       );
+  });
+
+  it('names the one a typing mistake was meant to be', async () => {
+    await expect(explain().execute({ operation: 'post.publsh', root: fixture })).rejects.toThrow("Did you mean 'post.publish'?");
   });
 
   it('shows the input and collector bindings from the resolved plan', async () => {

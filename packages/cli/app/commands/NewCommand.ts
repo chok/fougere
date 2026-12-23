@@ -7,17 +7,13 @@ import { OFFERED } from '../../src/composer/Offered.js';
 import { PackageManager } from '../../src/scaffold/PackageManager.js';
 import { writtenFor } from '../../src/scaffold/WrittenFor.js';
 import { type Catalog, type Plan, commandOf, planOf, refusalsOf } from '../../src/composer/Plan.js';
-import type { ui as createUi } from '../../src/ui.js';
-import type { App } from '@fougere/core';
-
-type Ui = ReturnType<typeof createUi>;
+import { Command, type Typed } from '../../src/command/Command.js';
 
 
 /** A plan, from the flags or the composer, then one write. */
-export default class NewCommand {
-  constructor(_app: App, private ui: Ui) {}
-
-  async run(raw: Record<string, unknown>) {
+export default class NewCommand extends Command {
+  async run(raw: Typed) {
+    this.ui.intro();
     const writer = new ProjectWriter();
     const cwd = process.cwd();
     const found = raw.local ? new PackageManager('pnpm') : await writtenFor(raw.packageManager as string | undefined, cwd);
@@ -64,9 +60,9 @@ export default class NewCommand {
     const installed = guided && await this.ui.confirm({ message: `Install the dependencies now? (${manager.install()})`, initialValue: true })
       && spawnSync(manager.name, ['install'], { cwd: dir, stdio: 'inherit' }).status === 0;
 
-    const started = plan.apps.length > 1 ? plan.apps.map(({ name }) => manager.script(`dev:${name}`)) : plan.apps.map(() => manager.script('dev'));
-    const next = [`cd ${plan.name}`, ...(installed ? [] : [manager.install()]), ...started];
-    this.ui.note(next.join('\n'), 'Next');
+    const started = plan.apps.length > 1 ? plan.apps.map(({ name }) => manager.script(`dev:${name}`)) : [manager.script('dev')];
+    const next = [`cd ${plan.name}`, ...(installed ? [] : [manager.install()]), ...started, ...(plan.fronds.length > 0 ? [manager.bin('fougere explain')] : [])];
+    this.ui.section(next.map((line) => `  ${line}`).join('\n'), 'Next');
     if (guided) this.ui.info(`The same project, with no prompt:\n${commandOf(plan, manager)}`);
     this.ui.outro('Ready.');
   }

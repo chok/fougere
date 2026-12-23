@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import GraphHandler from '../fronds/analysis/handlers/GraphHandler.js';
 import ProjectScan from '../fronds/analysis/services/ProjectScan.js';
-import { machineText } from '../src/machine.js';
+import { Ui } from '../src/terminal/Ui.js';
 
 const fixture = join(import.meta.dirname, 'fixtures-graph');
 const graph = () => new GraphHandler(new ProjectScan());
@@ -27,13 +27,13 @@ describe('the frond altitude', () => {
   it('keeps host and port, never the rest of the address', async () => {
     const result = await graph().execute({ root: fixture });
 
-    expect(machineText(result.declared)).not.toContain('hidden');
+    expect(Ui.jsonOf(result.declared)).not.toContain('hidden');
   }, 30_000);
 });
 
 describe('what a pipe reads', () => {
   it('carries both altitudes through JSON, the entity graph included', async () => {
-    const parsed = JSON.parse(machineText(await graph().execute({ root: fixture })));
+    const parsed = JSON.parse(Ui.jsonOf(await graph().execute({ root: fixture })));
 
     expect(parsed.declared.edges).toEqual([{ from: 'commande', to: 'stock' }]);
     // `nodes` is a Map, which serializes to `{}` unless the facade converts it.

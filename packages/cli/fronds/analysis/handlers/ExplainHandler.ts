@@ -15,6 +15,7 @@ import {
   Topology,
 } from '@fougere/core';
 import { relative } from 'node:path';
+import { ClosestName } from '../../../src/command/ClosestName.js';
 import ProjectScan from '../services/ProjectScan.js';
 import { ANONYMOUS_SCHEMA_NAME, type SchemaView } from '@fougere/schema';
 
@@ -134,7 +135,7 @@ export default class ExplainHandler {
     };
   }
 
-  /** Print the contract one operation will be served under. */
+  /** List what the project serves, or show how one operation is served. */
   async execute(input: { operation?: string; root?: string; json?: boolean }): Promise<ExplainResult> {
     const requested = input.operation?.trim();
     if (!requested) throw new Error('Usage: fougere explain <Operation> [--json] [--root <directory>]');
@@ -149,12 +150,9 @@ export default class ExplainHandler {
         && diagnostic.subject!.toLowerCase().includes(selector.address.toLowerCase()));
       if (failed) throw new Error(`[${failed.code}] ${failed.message}`);
 
-      const available = model.operations.map((operation) => operation.id).sort();
+      const available = model.operations.map(({ handler, name }) => `${handler.address}.${name}`);
       throw new Error(
-        `Unknown operation '${requested}'. `
-        + (available.length > 0
-          ? `Available operations: ${available.join(', ')}.`
-          : 'This project exposes no resolved operation.'),
+        `Unknown operation '${requested}'.${new ClosestName(available).question(requested) || ' `fougere explain` lists them.'}`,
       );
     }
 

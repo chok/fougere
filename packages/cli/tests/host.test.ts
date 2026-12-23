@@ -68,9 +68,9 @@ it('leaves an index.ts it did not write', async () => {
   const index = join(project, 'fronds/blog/index.ts');
   await writeFile(index, 'export const mine = 1;\n');
 
-  const { code, stdout } = await fougere(project, ['build-frond', 'blog']);
+  const { code, stderr } = await fougere(project, ['build-frond', 'blog']);
 
   expect(code).toBe(1);
-  expect(stdout).toContain('fronds/blog/index.ts is yours');
+  expect(stderr).toContain('fronds/blog/index.ts is yours');
   expect(await readFile(index, 'utf8')).toBe('export const mine = 1;\n');
 });

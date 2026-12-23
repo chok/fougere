@@ -16,7 +16,7 @@ export interface GraphResult {
 export default class GraphHandler {
   constructor(private projectScan: ProjectScan) {}
 
-  /** Report how a workspace's fronds and entities reference each other. */
+  /** Show how the fronds and the entities reach each other. */
   async execute(input: { root?: string; minEntities?: number }): Promise<GraphResult> {
     const { fronds, config } = await this.projectScan.at(input.root);
     const graph = new EntityGraph(fronds);

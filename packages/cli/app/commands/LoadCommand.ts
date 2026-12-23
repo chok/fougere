@@ -1,36 +1,15 @@
-import type { App } from '@fougere/core';
 import type { LoadScenario } from '../../fronds/analysis/handlers/LoadHandler.js';
-import type { ui as createUi } from '../../src/ui.js';
-import { ask } from '../../src/ask.js';
-import pc from 'picocolors';
-import { machineWanted, printMachine } from '../../src/machine.js';
-
-type Ui = ReturnType<typeof createUi>;
+import { ReportCommand } from '../../src/command/ReportCommand.js';
 
 /** Writes the load scenario the project describes; the weights, stages and thresholds are yours. */
-export default class LoadCommand {
-  constructor(private app: App, private ui: Ui) {}
+export default class LoadCommand extends ReportCommand<LoadScenario> {
+  protected readonly address = 'load';
 
-  async run(raw: Record<string, unknown>) {
-    const result = await ask<LoadScenario>(this.app, 'load', raw);
+  protected show({ operations, file, script, facade }: LoadScenario): void {
+    if (operations.length === 0) return this.ui.warn('No operation to put under load.');
+    if (!file) return this.ui.line(script.trimEnd());
 
-    if (machineWanted(raw)) return printMachine(result);
-
-    if (result.operations.length === 0) {
-      this.ui.warn('No operation to put under load.');
-
-      return;
-    }
-
-    if (!result.file) {
-      process.stdout.write(result.script);
-
-      return;
-    }
-
-    this.ui.step(`${pc.bold(String(result.operations.length))} operation(s) against ${pc.dim(result.facade)}`);
-    this.ui.note(result.operations.map((one) => `  ${one}`).join('\n'), 'Under load');
-    this.ui.info(`${pc.dim('Written to')} ${result.file}  ${pc.dim('— edit the weights, the stages and the thresholds.')}`);
-    this.ui.info(`${pc.dim('Then:')} k6 run ${result.file}`);
+    this.ui.success(`${operations.length} operation(s) against ${facade}: ${operations.join(', ')}`);
+    this.ui.info(`${file} — edit its weights, stages and thresholds, then: k6 run ${file}`);
   }
 }

@@ -1,60 +1,49 @@
 import type { CheckResult } from '../../fronds/analysis/handlers/CheckHandler.js';
-import type { Diagnostic, App } from '@fougere/core';
-import type { ui as createUi } from '../../src/ui.js';
-import { ask } from '../../src/ask.js';
+import type { Diagnostic } from '@fougere/core';
+import { ReportCommand } from '../../src/command/ReportCommand.js';
 import pc from 'picocolors';
 import { relative } from 'node:path';
-import { machineWanted, printMachine } from '../../src/machine.js';
 
-type Ui = ReturnType<typeof createUi>;
+/** `fougere check`: what does not hold, and an exit code a CI reads. */
+export default class CheckCommand extends ReportCommand<CheckResult> {
+  private static readonly WIDTH = 76;
 
-export default class CheckCommand {
-  constructor(private app: App, private ui: Ui) {}
+  protected readonly address = 'check';
 
-  async run(raw: Record<string, unknown>) {
-    const result = await ask<CheckResult>(this.app, 'check', raw);
+  protected override isRefusal({ findings }: CheckResult): boolean {
+    return findings.some(({ severity }) => severity === 'blocking');
+  }
 
-    const blocking = result.findings.filter((f) => f.severity === 'blocking').length;
-    if (blocking > 0) process.exitCode = 1;
+  protected show({ fronds, handlers, findings }: CheckResult): void {
+    if (fronds === 0) return this.ui.warn('No fronds found. Run this from a Fougere project.');
 
-    if (machineWanted(raw)) return printMachine(result);
+    this.ui.step(`${fronds} frond(s), ${handlers} handler(s)`);
+    if (findings.length === 0) return this.ui.success('Nothing to report.');
 
-    if (result.fronds === 0) {
-      this.ui.warn('No fronds found. Run this from a Fougere project root.');
+    const blocking = findings.filter(({ severity }) => severity === 'blocking').length;
+    this.ui.section(findings.map((finding) => this.describe(finding)).join('\n\n'), 'Findings');
+    this.ui.line(`\n${blocking} blocking, ${findings.length - blocking} warning(s)`);
+  }
 
-      return;
+  private describe({ severity, code, subject, message, filePath }: Diagnostic): string {
+    const mark = severity === 'blocking' ? pc.red('✗') : pc.yellow('⚠');
+    const place = filePath && (relative(process.cwd(), filePath) || filePath);
+
+    return [
+      `  ${mark} ${pc.bold(`[${code}]`)}${subject ? ` ${subject}` : ''}`,
+      ...this.wrap(message).map((line) => `    ${line}`),
+      ...(place ? [`    ${pc.dim(place)}`] : []),
+    ].join('\n');
+  }
+
+  private wrap(text: string): string[] {
+    const lines = [''];
+    for (const word of text.split(' ')) {
+      const line = `${lines.at(-1)} ${word}`.trimStart();
+      if (line.length > CheckCommand.WIDTH && lines.at(-1)) lines.push(word);
+      else lines[lines.length - 1] = line;
     }
 
-    this.ui.step(`${pc.bold(String(result.fronds))} frond(s), ${pc.bold(String(result.handlers))} handler(s)`);
-
-    if (result.findings.length === 0) {
-      this.ui.success('Nothing to report.');
-
-      return;
-    }
-
-    this.ui.note(result.findings.map(render).join('\n\n'), 'Findings');
-
-    this.ui.info(`${blocking} blocking, ${result.findings.length - blocking} warning(s)`);
+    return lines;
   }
-}
-
-function render(f: Diagnostic): string {
-  const mark = f.severity === 'blocking' ? pc.red('✗') : pc.yellow('⚠');
-  const where = f.filePath && (relative(process.cwd(), f.filePath) || f.filePath);
-  const what = f.subject ? ` ${f.subject}` : '';
-
-  return `  ${mark} ${pc.bold(`[${f.code}]`)}${what}\n${wrap(f.message, 76, '    ')}${where ? `\n    ${pc.dim(where)}` : ''}`;
-}
-
-function wrap(text: string, width: number, indent: string): string {
-  const lines: string[] = [];
-  let line = '';
-  for (const word of text.split(' ')) {
-    if (line && line.length + 1 + word.length > width) { lines.push(line); line = word; }
-    else line = line ? `${line} ${word}` : word;
-  }
-  if (line) lines.push(line);
-
-  return lines.map((l) => indent + l).join('\n');
 }

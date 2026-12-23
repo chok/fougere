@@ -41,6 +41,6 @@ describe('the flags of a command', () => {
   }, 30_000);
 
   it('refuses one the command does not have', async () => {
-    await expect(fougere('check', '--json', '--zut', '1')).rejects.toMatchObject({ stderr: expect.stringContaining('zut: Unknown field') });
+    await expect(fougere('check', '--json', '--zut', '1')).rejects.toMatchObject({ stderr: expect.stringContaining('fougere check has no --zut.') });
   }, 30_000);
 });

@@ -30,7 +30,7 @@ export interface CallsView {
 export default class DevtoolsHandler {
   constructor(private projectScan: ProjectScan) {}
 
-  /** Read what the running apps have dispatched since a cursor per address. */
+  /** Follow the calls of the running apps. */
   async execute(input: { url?: string; root?: string; since?: Record<string, number> }): Promise<CallsView> {
     const asked = input.url ? [{ url: trimmed(input.url) }] : await this.addresses(input.root);
     const since = input.since ?? {};

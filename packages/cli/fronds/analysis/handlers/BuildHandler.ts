@@ -35,7 +35,7 @@ export interface BuildReport {
 export default class BuildHandler {
   constructor(private projectScan: ProjectScan) {}
 
-  /** Write down what a scan found, so a deployment reads no disk. */
+  /** Compile the project, for `fougere serve` to start. */
   async execute(input: Omit<Build, 'json'>): Promise<BuildReport> {
     const scan = await this.projectScan.at(input.root ?? undefined);
     const out = resolve(scan.root, input.out || DEFAULT_OUT);

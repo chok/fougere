@@ -1,78 +1,71 @@
-import type { App, CallRecord } from '@fougere/core';
-import type { CallsView } from '../../fronds/analysis/handlers/DevtoolsHandler.js';
-import type { ui as createUi } from '../../src/ui.js';
-import { ask } from '../../src/ask.js';
-import { machineWanted, printMachine } from '../../src/machine.js';
+import type { CallRecord } from '@fougere/core';
 import pc from 'picocolors';
-
-type Ui = ReturnType<typeof createUi>;
-
-const EVERY_MS = 500;
-
-const ROUTE = { local: pc.green, remote: pc.cyan, system: pc.magenta } as const;
+import type { CallsView } from '../../fronds/analysis/handlers/DevtoolsHandler.js';
+import { Command, type Typed } from '../../src/command/Command.js';
 
 /** `fougere devtools`: the call log of every running app of this project, followed. */
-export default class DevtoolsCommand {
-  constructor(private app: App, private ui: Ui) {}
+export default class DevtoolsCommand extends Command {
+  private static readonly EVERY_MS = 500;
 
-  async run(raw: Record<string, unknown>) {
-    const since: Record<string, number> = {};
+  private static readonly ROUTE = { local: pc.green, remote: pc.cyan, system: pc.magenta } as const;
 
-    if (machineWanted(raw)) return printMachine(await this.view(raw, since));
+  /** Where the next reading of each address starts. */
+  private readonly cursors: Record<string, number> = {};
 
-    const first = await this.view(raw, since);
+  /** The calls each address lost before this read them. */
+  private readonly dropped: Record<string, number> = {};
+
+  async run(typed: Typed): Promise<void> {
+    const first = await this.view(typed);
+    if (typed.json === true) return this.ui.json(first);
+
     this.announce(first);
-
-    const told: Record<string, number> = {};
-    for (let view = first; ; view = await this.view(raw, since)) {
-      for (const source of view.sources) {
-        since[source.url] = source.cursor;
-
-        if (source.dropped > (told[source.url] ?? 0)) {
-          this.ui.warn(`${source.url} missed ${source.dropped - (told[source.url] ?? 0)} call(s): its buffer is too small for this traffic`);
-          told[source.url] = source.dropped;
-        }
-      }
-
-      for (const call of view.calls) process.stdout.write(render(call, view.sources.length > 1) + '\n');
-      await new Promise((wake) => setTimeout(wake, EVERY_MS));
+    for (let view = first; ; view = await this.view(typed)) {
+      this.follow(view);
+      await new Promise((wake) => setTimeout(wake, DevtoolsCommand.EVERY_MS));
     }
+  }
+
+  private view(typed: Typed): Promise<CallsView> {
+    return this.ask<CallsView>('devtools', { ...typed, since: this.cursors });
   }
 
   private announce(view: CallsView): void {
-    for (const source of view.sources) {
-      const name = source.fronds ? `${pc.bold(source.fronds.join(', '))} ${pc.dim(source.url)}` : pc.bold(source.url);
-      if (source.refusal) this.ui.warn(`${name} — ${source.refusal}`);
+    for (const { url, fronds, refusal } of view.sources) {
+      const name = fronds ? `${pc.bold(fronds.join(', '))} ${pc.dim(url)}` : pc.bold(url);
+      if (refusal) this.ui.warn(`${name} — ${refusal}`);
       else this.ui.step(`following ${name}`);
     }
-    this.ui.info(pc.dim('ctrl-c to stop'));
+    this.ui.aside('Ctrl-C to stop.');
   }
 
-  private view(raw: Record<string, unknown>, since: Record<string, number>): Promise<CallsView> {
-    return ask<CallsView>(this.app, 'devtools', { ...raw, since });
+  private follow({ sources, calls }: CallsView): void {
+    for (const { url, cursor, dropped } of sources) {
+      const lost = dropped - (this.dropped[url] ?? 0);
+      if (lost > 0) this.ui.warn(`${url} missed ${lost} call(s): its buffer is too small for this traffic`);
+      this.cursors[url] = cursor;
+      this.dropped[url] = Math.max(dropped, this.dropped[url] ?? 0);
+    }
+    for (const call of calls) this.ui.line(this.describe(call, sources.length > 1));
   }
-}
 
-function render(call: CallRecord & { source: string }, many: boolean): string {
-  const at = many ? pc.dim(pad(new URL(call.source).port || call.source, 5)) : '';
-  const frond = pc.dim(pad(call.frond ?? '—', 9));
-  const address = pc.bold(pad(`${call.address}.${call.operation}${call.surface ? `/${call.surface}` : ''}`, 22));
-  const route = call.route
-    ? (ROUTE[call.route] ?? pc.dim)(pad(call.route, 9))
-    : pc.red(pad('unrouted', 9));
-  const took = pc.dim(lead(call.ms === undefined ? '' : `${call.ms}ms`, 7));
-  const verdict = call.status === 'failed'
-    ? pc.red(call.refusal?.code ?? 'failed')
-    : call.status === 'ok' ? pc.dim('ok') : pc.yellow('running');
+  private describe(call: CallRecord & { source: string }, isOneOfSeveral: boolean): string {
+    const { source, frond = '—', address, operation, surface, route, ms, trace } = call;
 
-  return [at, frond, address, route, took, verdict, call.trace ? pc.dim(call.trace.slice(3, 11)) : '']
-    .filter(Boolean).join(' ');
-}
+    return [
+      isOneOfSeveral ? pc.dim((new URL(source).port || source).padEnd(5)) : '',
+      pc.dim(frond.padEnd(9)),
+      pc.bold(`${address}.${operation}${surface ? `/${surface}` : ''}`.padEnd(22)),
+      route ? (DevtoolsCommand.ROUTE[route] ?? pc.dim)(route.padEnd(9)) : pc.red('unrouted'.padEnd(9)),
+      pc.dim((ms === undefined ? '' : `${ms}ms`).padStart(7)),
+      this.statusOf(call),
+      trace ? pc.dim(trace.slice(3, 11)) : '',
+    ].filter(Boolean).join(' ');
+  }
 
-function pad(value: string, width: number): string {
-  return value.length >= width ? value : value + ' '.repeat(width - value.length);
-}
+  private statusOf({ status, refusal }: CallRecord): string {
+    if (status === 'failed') return pc.red(refusal?.code ?? 'failed');
 
-function lead(value: string, width: number): string {
-  return value.length >= width ? value : ' '.repeat(width - value.length) + value;
+    return status === 'ok' ? pc.dim('ok') : pc.yellow('running');
+  }
 }

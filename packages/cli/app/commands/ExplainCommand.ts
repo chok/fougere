@@ -1,134 +1,89 @@
-import type { App } from '@fougere/core';
-import type { ui as createUi } from '../../src/ui.js';
-import { ask } from '../../src/ask.js';
-import type {
-  ExplainResult,
-  ExplainListing,
-  ExplainedBinding,
-} from '../../fronds/analysis/handlers/ExplainHandler.js';
 import pc from 'picocolors';
-import { machineText, printMachine } from '../../src/machine.js';
+import type { ExplainedBinding, ExplainListing, ExplainResult } from '../../fronds/analysis/handlers/ExplainHandler.js';
+import { Command, type Typed } from '../../src/command/Command.js';
 
-type Ui = ReturnType<typeof createUi>;
+/** `fougere explain`: what the project serves, or how one operation is served. */
+export default class ExplainCommand extends Command {
+  async run(typed: Typed): Promise<void> {
+    if (typed.names || !typed.operation) return this.list(typed);
 
-export default class ExplainCommand {
-  constructor(private app: App, private ui: Ui) {}
+    const result = await this.ask<ExplainResult>('explain', typed);
+    if (typed.json === true) return this.ui.json(result);
 
-  async run(raw: Record<string, unknown>) {
-    const names = raw.names as 'operations' | 'fronds' | undefined;
-    const operation = (raw.operation as string | undefined)?.trim();
-
-    if (names || !operation) return this.listing(raw, names);
-
-    const result = await ask<ExplainResult>(this.app, 'explain', raw);
-
-    if (raw.json === true) return printMachine(result);
-
-    this.ui.note(renderExplain(result), result.operation);
+    this.ui.section(ExplainCommand.describe(result), result.operation);
   }
 
-  private async listing(raw: Record<string, unknown>, names?: 'operations' | 'fronds') {
-    const listing = await ask<ExplainListing>(this.app, 'explain', raw, 'list');
+  /** One operation, a line for each thing there is to say of it. */
+  static describe(result: ExplainResult): string {
+    const { handler, output, exposure, reach, parameters, collectors } = result;
+    const facts: [string, string | null][] = [
+      ['Handler', `${handler.class}.${handler.method}`],
+      ['Address', `${handler.address}.${handler.method}`],
+      ['Kind', result.kind],
+      ['Input', result.input],
+      ['Output', output && `${output.type}${output.cardinality ? ` (${output.cardinality})` : ''}`],
+      ['Purpose', result.description],
+      ['Surfaces', exposure.surfaces.join(', ')],
+      ['Adapters', exposure.adapters.join(', ')],
+      ['Placement', `${result.frond} / ${result.placement}${result.remote ? ` (${result.remote})` : ''}`],
+      ['Reach', reach.fronds.length === 0 ? null : ExplainCommand.describeReach(reach)],
+      ['Source', handler.file],
+    ];
 
-    if (names) {
-      const values = names === 'fronds'
-        ? listing.fronds.map((frond) => frond.name)
-        : [...new Set(listing.operations.map((operation) => operation.address))];
-      if (values.length > 0) process.stdout.write(values.join('\n') + '\n');
+    return [
+      ...facts.flatMap(([label, fact]) => (fact ? [`  ${pc.dim(`${label}:`.padEnd(10))} ${fact}`] : [])),
+      ...ExplainCommand.listUnder('Parameters', parameters.map(({ name, optional, type, binding }) =>
+        `${name}${optional ? '?' : ''}: ${type ?? 'unknown'} ${pc.dim('→')} ${ExplainCommand.describeBinding(binding)}`)),
+      ...ExplainCommand.listUnder('Collectors', collectors.map(({ typeName, class: collector }) => `${typeName} ${pc.dim('→')} ${collector}`)),
+    ].join('\n');
+  }
+
+  /** Every operation, frond by frond, its columns aligned over the whole project. */
+  static describeListing({ fronds, operations, protocols }: ExplainListing): string {
+    const rows = operations.map(({ address, kind, answers }) => [address, kind, ...protocols.map((protocol) => answers[protocol] ?? '—')]);
+    const widthOf = (column: number): number => Math.max(...rows.map((row) => row[column]!.length));
+    const lines = rows.map((row) => `  ${row.map((cell, column) => cell.padEnd(widthOf(column))).join('  ').trimEnd()}`);
+
+    return fronds.map(({ name, remote }) => [
+      `${pc.bold(name)} ${pc.dim('→')} ${remote ? `remote ${pc.dim(remote)}` : 'local'}`,
+      ...lines.filter((_, index) => operations[index]!.frond === name),
+    ].join('\n')).join('\n\n');
+  }
+
+  private async list(typed: Typed): Promise<void> {
+    const listing = await this.ask<ExplainListing>('explain', typed, 'list');
+    if (typed.names) {
+      const names = typed.names === 'fronds' ? listing.fronds.map(({ name }) => name) : listing.operations.map(({ address }) => address);
+      if (names.length > 0) this.ui.line([...new Set(names)].join('\n'));
 
       return;
     }
+    if (typed.json === true) return this.ui.json(listing);
 
-    if (raw.json === true) return printMachine(listing);
-
-    this.ui.note(renderListing(listing), 'what this project serves');
-  }
-}
-
-/** Kept as the name `tests/explain.test.ts` pins the key order through. */
-export function renderExplainJson(result: ExplainResult): string {
-  return machineText(result);
-}
-
-export function renderExplain(result: ExplainResult): string {
-  const lines = [
-    `${pc.dim('Handler:')}   ${result.handler.class}.${result.handler.method}`,
-    `${pc.dim('Address:')}   ${result.handler.address}.${result.operation.split('.').at(-1)}`,
-    `${pc.dim('Kind:')}      ${result.kind}`,
-    `${pc.dim('Input:')}     ${result.input ?? '—'}`,
-    `${pc.dim('Output:')}    ${result.output ? `${result.output.type}${result.output.cardinality ? ` (${result.output.cardinality})` : ''}` : '—'}`,
-  ];
-
-  if (result.description) lines.push(`${pc.dim('Purpose:')}   ${result.description}`);
-
-  lines.push('', pc.bold('Parameters'));
-  if (result.parameters.length === 0) lines.push('  —');
-  for (const parameter of result.parameters) {
-    const optional = parameter.optional ? '?' : '';
-    lines.push(`  ${parameter.name}${optional}: ${parameter.type ?? 'unknown'} ${pc.dim('→')} ${bindingName(parameter.binding)}`);
+    this.ui.section(ExplainCommand.describeListing(listing), 'What this project serves');
   }
 
-  lines.push('', pc.bold('Collectors'));
-  if (result.collectors.length === 0) lines.push('  —');
-  for (const collector of result.collectors) {
-    lines.push(`  ${collector.typeName} ${pc.dim('→')} ${collector.class}`);
+  private static listUnder(title: string, lines: readonly string[]): string[] {
+    return lines.length === 0 ? [] : ['', `  ${pc.bold(title)}`, ...lines.map((line) => `    ${line}`)];
   }
 
-  lines.push(
-    '',
-    `${pc.dim('Surfaces:')}  ${result.exposure.surfaces.join(', ') || '—'}`,
-    `${pc.dim('Adapters:')}  ${result.exposure.adapters.join(', ') || '—'}`,
-    `${pc.dim('Placement:')} ${result.frond} / ${result.placement}${result.remote ? ` (${result.remote})` : ''}`,
-    `${pc.dim('Reach:')}     ${renderReach(result.reach)}`,
-  );
+  private static describeReach({ fronds, hops }: ExplainResult['reach']): string {
+    const names = fronds.map(({ frond, placement }) => (placement === 'remote' ? pc.yellow(frond) : pc.cyan(frond)));
 
-  if (result.handler.file) lines.push(`${pc.dim('Source:')}    ${result.handler.file}`);
+    return `${names.join(', ')} ${pc.dim(`— ${hops} hop(s)`)}`;
+  }
 
-  return lines.join('\n');
-}
+  private static describeBinding(binding: ExplainedBinding | null): string {
+    if (!binding) return 'unbound';
+    switch (binding.kind) {
+      case 'collector': return `collector:${binding.typeName}`;
+      case 'fact': return `fact:${binding.factName}`;
+      case 'param': {
+        const type = binding.shape?.type;
 
-function renderReach(reach: ExplainResult['reach']): string {
-  if (reach.fronds.length === 0) return pc.dim('nothing outside its own frond');
-
-  const named = reach.fronds
-    .map((one) => (one.placement === 'remote' ? pc.yellow(one.frond) : pc.cyan(one.frond)))
-    .join(', ');
-
-  return `${named} ${pc.dim(`— ${reach.hops} hop(s)`)}`;
-}
-
-export function renderListing(listing: ExplainListing): string {
-  if (listing.fronds.length === 0) return '—';
-
-  const rows = listing.operations.map((operation) => [
-    operation.address,
-    operation.kind,
-    ...listing.protocols.map((protocol) => operation.answers[protocol] ?? '—'),
-  ]);
-  const widths = rows.reduce(
-    (widest, row) => row.map((cell, column) => Math.max(cell.length, widest[column] ?? 0)),
-    [] as number[],
-  );
-  const aligned = (row: string[]) => row.map((cell, column) => cell.padEnd(widths[column]!)).join('  ').trimEnd();
-
-  return listing.fronds.flatMap((frond) => {
-    const where = frond.remote ? `remote ${pc.dim(frond.remote)}` : 'local';
-    const own = listing.operations.flatMap((operation, index) => (operation.frond === frond.name ? [rows[index]!] : []));
-
-    return [
-      `${pc.bold(frond.name)} ${pc.dim('→')} ${where}`,
-      ...(own.length === 0 ? ['  —'] : own.map((row) => `  ${aligned(row)}`)),
-      '',
-    ];
-  }).join('\n').trimEnd();
-}
-
-function bindingName(binding: ExplainedBinding | null): string {
-  if (!binding) return 'unbound';
-  switch (binding.kind) {
-    case 'collector': return `collector:${binding.typeName}`;
-    case 'fact': return `fact:${binding.factName}`;
-    case 'param': return `param:${binding.name}${typeof binding.shape?.type === 'string' && binding.shape.type !== 'string' ? ` (${binding.shape.type})` : ''}`;
-    default: return binding.kind;
+        return `param:${binding.name}${typeof type === 'string' && type !== 'string' ? ` (${type})` : ''}`;
+      }
+      default: return binding.kind;
+    }
   }
 }

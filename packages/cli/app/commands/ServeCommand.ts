@@ -1,18 +1,11 @@
-import { createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type App, type Transport } from '@fougere/core';
-import { answer as webAnswer } from '@fougere/app/answer';
-import { ALIASES, BUILD_DIRECTORY, loadConfig, projectRootOf, registerFrondAliases, appOptionsFileIn } from '@fougere/core/node';
-import { readFileSync, watch } from 'node:fs';
+import { existsSync, readFileSync, watch } from 'node:fs';
 import { join, resolve } from 'node:path';
-
+import { createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type App } from '@fougere/core';
+import { answer as webAnswer } from '@fougere/app/answer';
+import { ALIASES, appOptionsFileIn, BUILD_DIRECTORY, loadConfig, registerFrondAliases } from '@fougere/core/node';
 import { Registry } from '@fougere/registry';
-import { LOOPBACK_HOSTS, serve, type ReceiveOptions, type RunningReceiver } from '@fougere/transport-http';
-import type { ui as createUi } from '../../src/ui.js';
-
-type Ui = ReturnType<typeof createUi>;
-
-const DRAIN_MS = 5_000;
-
-const SETTLE_MS = 60;
+import { LOOPBACK_HOSTS, serve, type RunningReceiver } from '@fougere/transport-http';
+import { Command, type Typed } from '../../src/command/Command.js';
 
 /** What a host boots, and the directories whose change boots it again — none for what a build wrote. */
 export interface Hosting {
@@ -21,14 +14,18 @@ export interface Hosting {
 }
 
 /** A process of the topology — the app when none is named — served over HTTP from what `fougere build` wrote. */
-export default class ServeCommand {
-  static DEFAULT_PORT = 4100;
-  /** Starts what `fougere build` wrote, so the runner installs no loader for the project's TypeScript. */
-  static built = true;
-  /** The command a usage line names. */
-  protected verb = 'serve';
+export default class ServeCommand extends Command {
+  static readonly DEFAULT_PORT = 4100;
 
-  constructor(_app: App, private ui: Ui) {}
+  static override readonly built: boolean = true;
+
+  private static readonly DRAIN_MS = 5_000;
+
+  /** How long the files are left to settle before one change boots again. */
+  private static readonly SETTLE_MS = 60;
+
+  /** What a boot writes at least. */
+  protected readonly bootLevel: 'info' | 'warn' = 'info';
 
   /**
    * Where it listens: the port of a `url` on this machine, else the one the platform gives in `PORT`.
@@ -41,90 +38,28 @@ export default class ServeCommand {
     return given ? Number(given) : ServeCommand.DEFAULT_PORT;
   }
 
-  async run(raw: Record<string, unknown>) {
-    const running = raw.process as string | undefined;
-    const root = projectRootOf(process.cwd());
-    const placement = Topology.of(await loadConfig(root)).placement(running);
+  async run(typed: Typed): Promise<void> {
+    const running = typed.process as string | undefined;
+    const root = this.projectRoot();
+    const { url } = Topology.of(await loadConfig(root)).placement(running);
     const hosting = await this.hosting(root, running);
+    const host = (typed.host as string | undefined) ?? LOOPBACK_HOSTS[0]!;
+    const port = typed.port == null ? ServeCommand.portOf(url) : Number(typed.port);
 
-    setLogLevel(LogThreshold.fromEnvironment() ?? 'info');
-    let hosted = await hosting.boot();
-    let current: Transport = createLocalRunner(hosted);
-
-    const port = raw.port != null ? Number(raw.port) : ServeCommand.portOf(placement.url);
-    const { verify, requireIdentity } = await identityFromEnv();
-    const beside = (request: Request) => webAnswer(hosted, request);
-    const answer: ReceiveOptions['answer'] = (door, received) => hosted.answer(door, received);
-    const { use } = (await loadConfig(root)).server ?? {};
-    const host = (raw.host as string | undefined) ?? LOOPBACK_HOSTS[0]!;
-    let receiver: RunningReceiver;
-    try {
-      receiver = await serve((call, inv) => current(call, inv), { port, host, hosts: [host], verify, requireIdentity, beside, answer, use });
-    } catch (refusal) {
-      await hosted.dispose();
-      throw refusal;
-    }
-    this.stopOnSignal(receiver, () => hosted);
-    const origin = `http://${host.includes(':') ? `[${host}]` : host}:${receiver.port}`;
-    this.ui.step(`${running === undefined ? 'app' : `process ${running}`} served — POST ${origin}/_fougere/call`);
-    for (const [name, options] of Object.entries(hosted.protocols)) {
-      const mountedAt = Protocols.resolve(name).mountedAt?.(options);
-      if (mountedAt !== undefined) this.ui.info(`${name} under ${origin}${mountedAt}`);
-    }
-    this.ui.info(requireIdentity ? 'signed calls only (FOUGERE_ROOT_KEY is set)' : 'unsigned calls accepted — no FOUGERE_ROOT_KEY');
-
-    if (hosting.watched.length === 0) {
-      this.ui.info('Ctrl-C to stop.');
-
-      return;
-    }
-
-    const reload = async (): Promise<void> => {
-      const started = Date.now();
-      let next: App;
-      let replaced = 0;
-      try {
-        next = await Registry.reloading(() => hosting.boot(), () => { replaced += 1; });
-      } catch (error) {
-        this.ui.error(`reload refused — ${(error as Error).message}`);
-
-        return;
-      }
-      const previous = hosted;
-      hosted = next;
-      current = createLocalRunner(next);
-      this.ui.step(`reloaded in ${Date.now() - started} ms${replaced ? ` — ${replaced} answer(s) re-registered` : ''}`);
-      await previous.drain(DRAIN_MS).catch((e) => this.ui.info(`drain: ${(e as Error).message}`));
-      await previous.dispose();
-    };
-
-    let settling: NodeJS.Timeout | undefined;
-    let watched = 0;
-
-    for (const path of hosting.watched) {
-      try {
-        watch(path, { recursive: true }, () => {
-          clearTimeout(settling);
-          settling = setTimeout(() => { void reload(); }, SETTLE_MS);
-        });
-        watched++;
-      } catch {
-      }
-    }
-
-    this.ui.info(`watching ${watched} path(s) — Ctrl-C to stop.`);
-  }
-
-  /** The first signal lets the running calls finish, a second one stops at once. */
-  private stopOnSignal(receiver: RunningReceiver, hosted: () => App): void {
-    const stop = async (): Promise<void> => {
-      const app = hosted();
-      await app.drain(DRAIN_MS).then(() => receiver.close(), (late: Error) => this.ui.warn(late.message));
+    let app = await this.boot(hosting);
+    const receiver = await this.listen(() => app, root, host, port).catch(async (refusal: NodeJS.ErrnoException) => {
       await app.dispose();
-      process.exit(0);
-    };
+      throw refusal.code === 'EADDRINUSE' ? new Error(`Port ${port} is taken. Use --port for another one.`) : refusal;
+    });
 
-    for (const signal of ['SIGTERM', 'SIGINT'] as const) process.once(signal, () => { void stop(); });
+    this.announce(app, running ?? 'app', `http://${host.includes(':') ? `[${host}]` : host}:${receiver.port}`);
+    this.stopOnSignal(receiver, () => app);
+    this.watch(hosting, () => this.reload(hosting, async (next) => {
+      const previous = app;
+      app = next;
+      await previous.drain(ServeCommand.DRAIN_MS).catch((late: Error) => this.ui.warn(late.message));
+      await previous.dispose();
+    }));
   }
 
   /** The project `fougere build` wrote, booted by Node: `@fronds/<name>` resolves through the table it left. */
@@ -133,10 +68,81 @@ export default class ServeCommand {
     if (!appOptionsFileIn(built)) {
       throw new Error(`Nothing built in ${BUILD_DIRECTORY}/. Run \`fougere build\` first — or \`fougere dev${running === undefined ? '' : ` ${running}`}\` to run the sources.`);
     }
-    const table = JSON.parse(readFileSync(join(built, ALIASES), 'utf8')) as Record<string, string>;
-    registerFrondAliases(Object.fromEntries(Object.entries(table).map(([alias, dir]) => [alias, join(built, dir)])));
+    const directories = JSON.parse(readFileSync(join(built, ALIASES), 'utf8')) as Record<string, string>;
+    registerFrondAliases(Object.fromEntries(Object.entries(directories).map(([alias, directory]) => [alias, join(built, directory)])));
     const { bootApp } = await import('@fougere/defaults');
 
     return { boot: () => bootApp(root, { process: running, built }), watched: [] };
+  }
+
+  /** The lines of the calls it serves are read at `info`, whatever its boot writes. */
+  private async boot(hosting: Hosting): Promise<App> {
+    const stated = LogThreshold.fromEnvironment();
+    setLogLevel(stated ?? this.bootLevel);
+    try {
+      return await hosting.boot();
+    } finally {
+      setLogLevel(stated ?? 'info');
+    }
+  }
+
+  /** `app` is read at each request, since a change replaces it. */
+  private async listen(app: () => App, root: string, host: string, port: number): Promise<RunningReceiver> {
+    const { verify, requireIdentity } = await identityFromEnv();
+    const { use } = (await loadConfig(root)).server ?? {};
+
+    return serve((call, invocation) => createLocalRunner(app())(call, invocation), {
+      port,
+      host,
+      hosts: [host],
+      verify,
+      requireIdentity,
+      beside: (request) => webAnswer(app(), request),
+      answer: (door, received) => app().answer(door, received),
+      use,
+    });
+  }
+
+  private announce(app: App, name: string, origin: string): void {
+    this.ui.success(`${name} — ${origin}`);
+    for (const [protocol, options] of Object.entries(app.protocols)) {
+      const mountedAt = Protocols.resolve(protocol).mountedAt?.(options);
+      if (mountedAt !== undefined) this.ui.step(`${protocol} — ${origin}${mountedAt}`);
+    }
+    this.ui.aside(process.env.FOUGERE_ROOT_KEY ? 'Signed calls only.' : 'Unsigned calls accepted: no FOUGERE_ROOT_KEY.');
+    this.ui.aside('Ctrl-C to stop.');
+  }
+
+  /** The first signal lets the running calls finish, a second one stops at once. */
+  private stopOnSignal(receiver: RunningReceiver, app: () => App): void {
+    const stop = async (): Promise<void> => {
+      const last = app();
+      await last.drain(ServeCommand.DRAIN_MS).then(() => receiver.close(), (late: Error) => this.ui.warn(late.message));
+      await last.dispose();
+      process.exit(0);
+    };
+
+    for (const signal of ['SIGTERM', 'SIGINT'] as const) process.once(signal, () => { void stop(); });
+  }
+
+  private async reload(hosting: Hosting, replace: (next: App) => Promise<void>): Promise<void> {
+    const start = performance.now();
+    try {
+      const next = await Registry.reloading(() => this.boot(hosting), () => {});
+      this.ui.step(`reloaded in ${(performance.now() - start).toFixed(0)} ms`);
+      await replace(next);
+    } catch (refusal) {
+      this.ui.error(`reload refused — ${(refusal as Error).message}`);
+    }
+  }
+
+  private watch({ watched }: Hosting, onChange: () => Promise<void>): void {
+    let settling: NodeJS.Timeout | undefined;
+    for (const path of watched.filter((directory) => existsSync(directory))) {
+      watch(path, { recursive: true }, () => {
+        clearTimeout(settling);
+        settling = setTimeout(() => { void onChange(); }, ServeCommand.SETTLE_MS);
+      });
+    }
   }
 }

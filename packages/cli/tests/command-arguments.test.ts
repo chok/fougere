@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
-  entity, primary, text, number, bool, date, oneOf, optional, ref, many, created, Shapes, type Fields,
+  entity, primary, text, number, bool, date, oneOf, optional, ref, many, created,
 } from '@fougere/schema';
-import { entityToArgs } from '../src/bridge.js';
+import { CommandArguments } from '../src/command/CommandArguments.js';
 
 class Other extends entity({ id: primary() }) {}
 
@@ -29,24 +29,24 @@ class Wide extends entity({
   posts: many(() => Other),
 }) {}
 
-const args = entityToArgs(Wide.getFields());
+const args = new CommandArguments(Wide.getFields()).definitions;
 
 class Identified extends entity({ id: primary() }) {}
 
-describe('entityToArgs', () => {
+describe('the arguments of a command', () => {
   /**
    * An operation whose whole input is `Post.pick('id')` asks the caller to NAME a row. The axes
    * answer who may WRITE a field, and a primary is the server's — so they left this contract
    * with no argument at all, and the call answered `Unexpected argument`.
    */
   it('takes the primary when the contract admits nothing else', () => {
-    const args = entityToArgs(Identified.getFields());
+    const args = new CommandArguments(Identified.getFields()).definitions;
 
     expect(args.id).toMatchObject({ type: 'positional', required: true });
   });
 
   it('leaves the primary to the server when anything else is writable', () => {
-    expect(Object.keys(entityToArgs(Wide.getFields()))).not.toContain('id');
+    expect(Object.keys(new CommandArguments(Wide.getFields()).definitions)).not.toContain('id');
   });
 
   it('states every arg with its type, and nothing the axes exclude', () => {
@@ -83,7 +83,7 @@ describe('entityToArgs', () => {
   });
 
   it('gives by position what frond.config.ts lists, an optional one included', () => {
-    const stated = entityToArgs(Wide.getFields(), ['note']);
+    const stated = new CommandArguments(Wide.getFields(), ['note']).definitions;
 
     expect(stated.note).toMatchObject({ type: 'positional', required: false });
     expect(stated.title?.type).toBe('string');
@@ -92,18 +92,14 @@ describe('entityToArgs', () => {
 
 describe('a flag is text, and the shape says what it stands for', () => {
   class Turn extends entity({ id: primary(), angle: oneOf(0, 90, 180, 270), count: number({ integer: true }) }) {}
-  const args = entityToArgs(Turn.getFields());
+  const args = new CommandArguments(Turn.getFields()).definitions;
 
   it('lists a set of numbers, the way it lists a set of strings', () => {
     expect(args.angle).toMatchObject({ type: 'enum', options: ['0', '90', '180', '270'] });
   });
 
   it('hands the judge a number where the shape declares one', () => {
-    const fields: Fields = Turn.getFields();
-    const parsed = { angle: '90', count: '3' };
-    const input = Object.fromEntries(
-      Object.entries(parsed).map(([key, value]) => [key, Shapes.fromText(fields[key]?.shape, value)]),
-    );
+    const input = new CommandArguments(Turn.getFields()).read({ angle: '90', count: '3' });
 
     expect(Turn.validate(input).success).toBe(true);
   });
