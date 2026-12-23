@@ -131,7 +131,7 @@ export class Relations implements Releasing {
         code: 'reference-not-locked',
         subject: unarbitrated.join(', '),
         message: "The target's rows are in another source, and nothing there makes a write and a delete wait for each other, "
-          + 'so a row may point to one that was deleted.',
+          + 'so a row may point to one that was deleted at the same moment. Add lock() of @fougere/lock to platform: to rule it out.',
       }]),
     ];
   }

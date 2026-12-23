@@ -9,6 +9,7 @@ import type { Answering } from '../entry/door.js';
 import type { DispatchObserver } from '../dispatch/DispatchObserver.js';
 import type { DispatchPort } from '../dispatch/DispatchPort.js';
 import type { Storage } from '../storage/Storage.js';
+import type { TargetLocks } from '../extension/TargetLock.js';
 import type { ProtocolConfig } from '../extension/Protocol.js';
 
 /** The App object returned by createApp(). */
@@ -51,6 +52,8 @@ export interface App extends DispatchPort {
   inFlight(): number;
   /** The same disposal, spelled so the language does it: `await using app = await createApp(…)`. */
   [Symbol.asyncDispose](): Promise<void>;
+  /** What arbitrates a `ref()` across two sources, absent when no extension brings it. */
+  targetLocks?: TargetLocks;
   /** The extensions this app took on, in the order it will release them. */
   extensions(): string[];
   /** Declare one `rpc` op — what the app says about ITSELF, beside the card. */

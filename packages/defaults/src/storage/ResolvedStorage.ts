@@ -183,8 +183,8 @@ export function storageFrom(sources: Record<string, SourceEntities>): ResolvedSt
   };
   const named = (): string[] => [...(DEFAULT ? [DEFAULT] : []), ...engines.keys()];
   const valuesHome = valuesHomeOf(sources);
-  const viewOf = (app: Pick<App, 'fronds'>, source: string): SourceView => {
-    const view = sourceViewOf(app.fronds, (name) => sourceOf(name) === source && !valuesHome.has(lowerFirst(name)));
+  const viewOf = (app: Pick<App, 'fronds' | 'targetLocks'>, source: string): SourceView => {
+    const view = sourceViewOf(app.fronds, (name) => sourceOf(name) === source && !valuesHome.has(lowerFirst(name)), app.targetLocks);
     const engine = engineOf(source);
     if (!engine || engine.value || ![...valuesHome.values()].includes(source)) return view;
 

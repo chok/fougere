@@ -1,4 +1,5 @@
 import type { App } from './App.js';
+import type { TargetLocks } from '../extension/TargetLock.js';
 import type { Extension } from './Extension.js';
 import { StateShape } from '../wire/StateShape.js';
 import { BootError } from '../BootError.js';
@@ -26,6 +27,11 @@ export class AppLifecycle {
   /** Read off the members that stay, so an extension replaced by name declares nothing. */
   state(): StateShape {
     return StateShape.of(this.members);
+  }
+
+  /** What the last of them that brings some arbitrates with. */
+  targetLocks(): TargetLocks | undefined {
+    return this.members.findLast((extension) => extension.targetLocks)?.targetLocks;
   }
 
   async up(app: App): Promise<void> {

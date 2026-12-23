@@ -3,6 +3,7 @@ import { entity, optional, primary, ref, text } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { layerOf, storageFrom } from '@fougere/defaults';
 import { crud, Crud, createApp, createLocalRunner, frond, Invocation, migrating, RPC_ADDRESS } from '@fougere/core';
+import { lock } from '@fougere/lock';
 import { workflow } from '@fougere/workflow';
 import { createHttpTransport, serve } from '../../../packages/transport/http/dist/index.js';
 import { fileURLToPath } from 'node:url';
@@ -171,7 +172,7 @@ async function boot(remotes) {
     remotes,
     remoteTransport: transport,
     storageFactory: observing(layer.storageFactory),
-    extensions: [
+    extensions: [lock(), 
       ...(journal ? [workflow({ sweepMs: 0 })] : []),
       ...(settings.migrate ? [migrating(storage.migrate)] : []),
     ],

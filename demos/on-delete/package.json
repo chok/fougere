@@ -8,12 +8,13 @@
     "typecheck": "tsc -p . --noEmit"
   },
   "dependencies": {
-    "@fougere/log": "workspace:*",
     "@fougere/adapter-sql": "workspace:*",
     "@fougere/compiler": "workspace:*",
     "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/defaults": "workspace:*",
+    "@fougere/lock": "workspace:*",
+    "@fougere/log": "workspace:*",
     "@fougere/schema": "workspace:*",
     "@fougere/workflow": "workspace:*",
     "better-sqlite3": "^13.0.3"

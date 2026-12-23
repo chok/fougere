@@ -5,10 +5,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { entity, primary, ref, text } from '@fougere/schema';
-import { crud, Crud, createApp, frond, type App } from '@fougere/core';
+import { crud, Crud, createApp, frond, type App, type Extension } from '@fougere/core';
 import { createMemorySource } from '@fougere/adapter-memory';
 import { createSqliteSource } from '@fougere/adapter-sql';
-import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
+import { lock } from '../src/index.js';
+import { layerOf, storageFrom } from '@fougere/defaults';
 
 class User extends entity({ id: primary(text()) }) {}
 class Order extends entity({ id: primary(text()), approverId: ref(User) }) {}
@@ -17,7 +18,7 @@ class OrderHandler extends Crud<Order> {}
 
 interface World { app: App; people: ReturnType<typeof createSqliteSource>; shop: ReturnType<typeof createSqliteSource> }
 
-async function booting(): Promise<World> {
+async function booting(extensions: Extension[] = [lock()]): Promise<World> {
   const people = createSqliteSource({ path: ':memory:' });
   const shop = createSqliteSource({ path: ':memory:' });
   const storage = storageFrom({ main: { source: people }, shop: { source: shop, rows: ['Order'] } });
@@ -29,7 +30,7 @@ async function booting(): Promise<World> {
       frond('people', { entities: [User], handlers: [crud(UserHandler, User)] }),
       frond('shop', { entities: [Order], handlers: [crud(OrderHandler, Order)] }),
     ],
-    extensions: [{ name: 'schema' }],
+    extensions: [{ name: 'schema' }, ...extensions],
   });
   for (const spy of spies) spy.mockRestore();
   await storage.migrate!(app);
@@ -47,6 +48,17 @@ describe('a reference across two sources', () => {
 
     expect(tables(world.shop)).toContain('fougere_targets');
     expect(tables(world.people)).not.toContain('fougere_targets');
+    await world.app.dispose();
+  });
+
+  it('keeps none and checks the reference all the same when nobody asked for it', async () => {
+    const world = await booting([]);
+
+    expect(tables(world.shop)).not.toContain('fougere_targets');
+    await expect(world.app.storageFor('order')!.create({ id: 'o', approverId: 'nobody' })).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    await world.app.storageFor('user')!.create({ id: 'u' });
+    await world.app.storageFor('order')!.create({ id: 'o', approverId: 'u' });
+    await expect(world.app.storageFor('user')!.delete('u')).rejects.toMatchObject({ code: 'CONFLICT' });
     await world.app.dispose();
   });
 
@@ -95,6 +107,7 @@ describe('two sources with no transaction', () => {
         frond('people', { entities: [User], handlers: [crud(UserHandler, User)] }),
         frond('shop', { entities: [Order], handlers: [crud(OrderHandler, Order)] }),
       ],
+      extensions: [lock()],
     });
     for (const spy of spies) spy.mockRestore();
     const users = app.storageFor('user')!;

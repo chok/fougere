@@ -1,4 +1,6 @@
+import type { EntityEntry } from '../descriptor/EntityEntry.js';
 import type { StorageFactory } from '../storage/StorageFactory.js';
+import type { SourceRouting } from './SourceRouting.js';
 
 /**
  * What makes a write naming a row and the release of that row wait for each other, when no engine sees both.
@@ -11,4 +13,15 @@ export interface TargetLock {
   whileLeaving<R>(targets: readonly string[], read: (rows: StorageFactory) => Promise<R>): Promise<R>;
   /** The release of these targets is over: a row may take their key again. */
   forget(targets: readonly string[]): Promise<void>;
+}
+
+/**
+ * What an extension brings to arbitrate a `ref()` across two sources.
+ * Ex: `lock()` of `@fougere/lock`.
+ */
+export interface TargetLocks {
+  /** What it writes down, a table of every source whose rows name some of another. */
+  table: Pick<EntityEntry, 'name' | 'entityClass'>;
+  /** The lock of each source of an app, `undefined` where this process cannot reach it by its name. */
+  open(sources: SourceRouting): { in(source: string): TargetLock | undefined };
 }

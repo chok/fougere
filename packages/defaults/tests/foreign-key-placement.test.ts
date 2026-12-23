@@ -56,7 +56,7 @@ describe('a frond another process serves', () => {
   it('is asked across when `sources:` puts its rows in none of this process\'s sources', async () => {
     const { app, pending, sql, asked } = await booting(['Order']);
 
-    expect([...pending].sort()).toEqual(['main: fougere_targets — no table', 'main: orders — no table']);
+    expect([...pending].sort()).toEqual(['main: orders — no table']);
     expect(sql).not.toMatch(/references/i);
     await expect(app.storageFor('order')!.create({ id: 'o', buyerId: 'absent' })).rejects.toThrow();
     expect(asked.length).toBeGreaterThan(0);

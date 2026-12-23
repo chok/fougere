@@ -14,10 +14,11 @@ export interface ExtensionEntry {
   filePath: string;
 }
 
-/** Recognized by its FORM: a value stating `up`, `down`, or the `state` members it declares. */
+/** Recognized by its FORM: a value stating `up`, `down`, the `state` members it declares, or the locks it brings. */
 export function isExtension(value: unknown): value is ExtensionEntry['extension'] {
-  const shape = value as { up?: unknown; down?: unknown; state?: unknown } | null;
+  const shape = value as { up?: unknown; down?: unknown; state?: unknown; targetLocks?: unknown } | null;
 
   return typeof shape?.up === 'function' || typeof shape?.down === 'function'
-    || (typeof shape?.state === 'object' && shape.state !== null);
+    || (typeof shape?.state === 'object' && shape.state !== null)
+    || shape?.targetLocks !== undefined;
 }

@@ -1,6 +1,4 @@
-import { NotFoundError } from '@fougere/error';
-import type { TargetLock } from '../../extension/TargetLock.js';
-import type { StorageFactory } from '../../storage/StorageFactory.js';
+import { NotFoundError, type TargetLock, type StorageFactory } from '@fougere/core';
 import { MarkRows, type MarkState } from './MarkRows.js';
 
 /** Runs work in one transaction of the source, handed its rows bound to it. */
@@ -12,7 +10,7 @@ class MarkForgotten extends Error {}
 /**
  * The marks of a source with transactions: the engine makes one wait for the other, on the row of the mark, across processes.
  *
- * Documented: [entities](https://fougere.dev/docs/concepts/entity).
+ * Documented: [several databases](https://fougere.dev/docs/data/several-databases).
  */
 export class TransactionMarks implements TargetLock {
   private static readonly MAX_PLACINGS = 3;

@@ -1,5 +1,6 @@
 import type { App } from './App.js';
 import type { Field } from '@fougere/schema';
+import type { TargetLocks } from '../extension/TargetLock.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 
 /**
@@ -16,6 +17,8 @@ export interface Extension {
    * Ex: `{ user: json(User) }`.
    */
   state?: Readonly<Record<string, Field>>;
+  /** What makes a write naming a row and the deletion of that row wait for each other across two sources. */
+  targetLocks?: TargetLocks;
   up?(app: App): void | Promise<void>;
   down?(app: App): void | Promise<void>;
 }

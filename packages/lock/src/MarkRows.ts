@@ -1,4 +1,4 @@
-import type { StorageFactory } from '../../storage/StorageFactory.js';
+import type { StorageFactory } from '@fougere/core';
 import FougereTarget, { FOUGERE_TARGET } from './FougereTarget.js';
 
 export type MarkState = 'live' | 'gone';

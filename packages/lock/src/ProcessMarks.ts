@@ -1,12 +1,11 @@
-import type { TargetLock } from '../../extension/TargetLock.js';
-import type { StorageFactory } from '../../storage/StorageFactory.js';
+import type { TargetLock, StorageFactory } from '@fougere/core';
 import { MarkRows } from './MarkRows.js';
 import { SharedLocks } from './SharedLocks.js';
 
 /**
  * The marks of a source with no transaction: this process makes one wait for the other, and sees no other process.
  *
- * Documented: [entities](https://fougere.dev/docs/concepts/entity).
+ * Documented: [several databases](https://fougere.dev/docs/data/several-databases).
  */
 export class ProcessMarks implements TargetLock {
   private readonly locks = new SharedLocks();

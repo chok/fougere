@@ -1,7 +1,4 @@
-import { ambient } from '../../slots.js';
-import type { SourceRouting } from '../../extension/SourceRouting.js';
-import type { TargetLock } from '../../extension/TargetLock.js';
-import type { StorageFactory } from '../../storage/StorageFactory.js';
+import { ambient, type SourceRouting, type TargetLock, type StorageFactory } from '@fougere/core';
 import { ProcessMarks } from './ProcessMarks.js';
 import { TransactionMarks } from './TransactionMarks.js';
 

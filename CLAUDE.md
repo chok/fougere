@@ -134,6 +134,8 @@ packages/
   testing/             @fougere/testing       cases derived from an entity, doubles derived from a port
   calls/               @fougere/calls         optional: a bounded ring of what this process dispatched, served as rpc.calls
   log/                 @fougere/log           optional: lines to a FILE, one JSON object each — the console is Logger's
+  lock/                @fougere/lock          optional: a write naming a row and its deletion wait for each other, across two
+                                                sources
   workflow/            @fougere/workflow      optional: a run says a release began, and a sweep finishes it
   decorators/          @fougere/decorators    `@expose` — publishable, and imported by nobody in this repo
 
@@ -1058,16 +1060,17 @@ listener once — over the same matrix, two of whose placements keep their rows 
 `unique` is named at boot rather than kept — plus the two refusals no placement may soften (a
 collector where nothing consumes it, a frame whose member answers elsewhere).
 
-**Across two sources, a write and the delete of its target wait for each other on a mark** — a row of
-`FougereTarget` in the source that names the target, added to its view by `sourceViewOf`. A write locks
-it across its question to the owner and its write (`TargetLock.whileNamed`, reached from `RelationGuard.landing`);
-a release sets it `gone` while it reads what names the target (`TargetLock.whileLeaving`), and takes it out once
-it ends (`rpc.forget`), so a recreated key is free. No source writes a line for it:
-`module/mark` answers the `TargetLock` relations ask for and never name: `TransactionMarks` is `transacted`
-and `update(id, change)`, `ProcessMarks` a lock here for what has
-no transaction, and the boot says so. Measured over 300 concurrent rounds on SQLite, Postgres, MySQL,
-SQL Server, memory and files: no orphan. Pinned by `defaults/tests/marks.test.ts` and
-`demos/on-delete/audit` (`race`, `race_delete_first`).
+**Across two sources, a write and the delete of its target may cross, and `@fougere/lock` is what rules it out** — an
+extension answering `Extension.targetLocks` (`core/src/extension/TargetLock.ts`), which core reads for two things: the
+table the source naming the other keeps (`sourceViewOf`), and the lock of a source (`Relations.lockBetween`). With
+nobody answering, a reference is still checked before the write and a deletion still refused; the boot names what is
+left (`reference-not-locked`). It was in core, so every app with two sources took its table and paid 102 µs a write
+instead of 39 (SQLite, measured 2026-12-23) for a race a repair by hand settles. A write locks the mark of its target
+across its question to the owner and its write (`whileNamed`, reached from `RelationGuard.landing`), a release sets it
+`gone` while it reads what names the target (`whileLeaving`), and takes it out once it ends (`rpc.forget`).
+`TransactionMarks` is `transacted` and `update(id, change)`, `ProcessMarks` a lock here for what has no transaction.
+Measured over 300 concurrent rounds on SQLite, Postgres, MySQL, SQL Server, memory and files: no orphan. Pinned by
+`lock/tests/lock.test.ts` and `demos/on-delete/audit` (`race`, `race_delete_first`).
 
 **A deletion is the dual of a write, and the ORDER is the guarantee** — `module/relation/Release.ts`,
 one object per deletion. `ref(User, { onDelete })` states `restrict` (the default, since a key with nothing
