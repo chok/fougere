@@ -9,6 +9,7 @@ import type { OperationsMap } from '../wire/OperationsMap.js';
 import { ArgumentResolver } from './ArgumentResolver.js';
 import { Execution } from './Execution.js';
 import type { Facade } from './Facade.js';
+import { LinkedCall } from './LinkedCall.js';
 import { ServedOperation } from './ServedOperation.js';
 
 /** The operations one handler serves at its address. */
@@ -49,7 +50,8 @@ export class HandlerFacade {
       );
     }
 
-    return Execution.receive(operation, sent).run();
+    return LinkedCall.receive(operation.reached, sent, this.facade.state)
+      .run(this.facade.middlewares(), (invocation) => new Execution(operation, invocation).run());
   }
 
   /** The key the class running an operation answers under, registered when it is not the handler itself. */

@@ -1,14 +1,9 @@
-import { FougereError } from '@fougere/error';
 import { decoded } from '../dispatch/decoded.js';
-import { dynamicOperations } from '../entry/facade.js';
-import { runMiddlewares, type AppMiddleware } from '../wire/AppMiddleware.js';
-import { Invocation } from '../wire/Invocation.js';
+import { LinkedCall } from '../dispatch/LinkedCall.js';
+import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
-import type { OperationContext } from '../wire/OperationContext.js';
 import type { StateShape } from '../wire/StateShape.js';
 import type { RemoteRouter } from './RemoteRouter.js';
-
-type Operations = Record<string, (invocation?: InvocationContext) => Promise<unknown>>;
 
 /** The facade of an address another process serves; a caller cannot tell it from a local one. */
 export class RemoteFacade {
@@ -19,42 +14,16 @@ export class RemoteFacade {
     private readonly state: StateShape,
   ) {}
 
-  operations(): Operations {
-    return dynamicOperations((operation) => (received?: InvocationContext) => this.call(operation, received)) as Operations;
-  }
-
-  private async call(op: string, received: InvocationContext = Invocation.empty): Promise<unknown> {
+  /** One call of an operation, answered by the process that serves it. */
+  async execute(operation: string, sent?: Partial<InvocationContext>): Promise<unknown> {
     const { address } = this;
     const { frond, transport, outputs, kinds } = await this.router.route(address);
-    const state = received.fromAnotherProcess ? { ...received.state } : this.state.judge(received.state, address, op);
-    const entered = { ...state };
-    const context: OperationContext = {
-      address,
-      frond,
-      operation: op,
-      kind: kinds.get(op) ?? 'command',
-      args: [],
-      state,
-      invocation: { ...received, state },
-      toAnotherProcess: true,
-    };
+    const reached = { address, frond, operation, kind: kinds.get(operation) ?? 'command', toAnotherProcess: true } as const;
 
-    const send = async () => transport(
-      { frond, address, op },
-      { ...context.invocation!, state: this.state.judge(context.state, address, op, entered) },
-    );
-    const answer = await this.addressing(op, () => runMiddlewares(this.middlewares(), context, () => this.addressing(op, send)));
-    const contract = outputs.get(op);
+    const answer = await LinkedCall.receive(reached, sent, this.state)
+      .run(this.middlewares(), (invocation) => transport({ frond, address, op: operation }, invocation));
+    const contract = outputs.get(operation);
 
     return decoded(contract?.output, answer, contract?.cardinality);
-  }
-
-  /** A refusal names the operation it came from, before a middleware reads it as after. */
-  private async addressing(op: string, step: () => Promise<unknown>): Promise<unknown> {
-    try {
-      return await step();
-    } catch (error) {
-      throw error instanceof FougereError ? error.at(this.address, op) : error;
-    }
   }
 }

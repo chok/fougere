@@ -414,8 +414,10 @@ reach neither. `@fougere/calls` brings `KeepHandler`, `@fougere/observability`
 **A call's `state` is declared by the extensions, and judged where it ENTERED** —
 `Extension.state`, `{ user: json(User) }`, gathered by `AppLifecycle.state()` into a `StateShape`
 (`core/src/wire/StateShape.ts`) once the fronds are read, so a frond's own `extensions/` declares
-too, and an extension replaced by name declares nothing. Both facades judge it — the local one
-(`dispatch/Execution.ts`) and the one that sends a call away (`boot/RemoteFacade.ts`) — unless the
+too, and an extension replaced by name declares nothing. One object takes a call through the classes in front of its
+address and judges it, `LinkedCall` (`dispatch/`), whether this process answers it (`Execution`) or sends it away
+(`boot/RemoteFacade.ts`): two copies of it had drifted, and a middleware rewriting `context.invocation` was heard
+across a process and ignored in this one (`core/tests/linked-call.test.ts`). It judges unless the
 invocation is `fromAnotherProcess`, which only the transport receiver writes and a caller may not send
 (`transport/http/src/server.ts`, `SENT`). After the middlewares, what they WROTE is judged, since
 that is where it entered. A receiver declares nothing: the envelope proves which process wrote the

@@ -1,6 +1,5 @@
 import type { Container } from '@fougere/container';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
-import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { OperationContext } from '../wire/OperationContext.js';
 import type { ArgumentResolver } from './ArgumentResolver.js';
 import type { Facade } from './Facade.js';
@@ -15,6 +14,9 @@ export class ServedOperation {
   readonly input: InputView;
 
   readonly output: OutputView;
+
+  /** What a call says of it to the middlewares. */
+  readonly reached: Omit<OperationContext, 'args' | 'state' | 'invocation'>;
 
   /** Judges what it answers when nothing states it. */
   readonly unstated: UnstatedAnswer | undefined;
@@ -31,14 +33,13 @@ export class ServedOperation {
     this.input = new InputView(contract.input);
     this.output = new OutputView(contract.output?.getFields?.() ?? {}, contract.outputClosed);
     this.unstated = this.unstatedAnswer();
-  }
-
-  get address(): string {
-    return this.contract.handler.address;
-  }
-
-  get name(): string {
-    return this.contract.name;
+    this.reached = {
+      address: contract.handler.address,
+      frond: facade.frond,
+      handler: contract.implementation.className,
+      operation: contract.name,
+      kind: contract.kind,
+    };
   }
 
   /** The name a log line written during the call carries. */
@@ -53,20 +54,7 @@ export class ServedOperation {
     const { signature, handler } = this.contract;
     if (!hiding || !signature || signature.returnType) return undefined;
 
-    return new UnstatedAnswer(`${handler.className}.${this.name}`, this.output.fields, hiding);
-  }
-
-  contextOf(invocation: InvocationContext): OperationContext {
-    return {
-      address: this.address,
-      frond: this.facade.frond,
-      handler: this.contract.implementation.className,
-      operation: this.name,
-      kind: this.contract.kind,
-      args: [],
-      state: invocation.state,
-      invocation,
-    };
+    return new UnstatedAnswer(`${handler.className}.${this.contract.name}`, this.output.fields, hiding);
   }
 
   /** Runs the handler's method. */

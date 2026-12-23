@@ -1,65 +1,37 @@
-import { FougereError } from '@fougere/error';
-import { runMiddlewares } from '../wire/AppMiddleware.js';
-import { Invocation } from '../wire/Invocation.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
-import type { OperationContext } from '../wire/OperationContext.js';
 import { Page } from '../wire/Page.js';
 import type { ServedOperation } from './ServedOperation.js';
 
-/** One call of an operation, from what its caller sent to what it reads back. */
+/** One call of an operation in the process that answers it, from the invocation it is handed to what its caller reads back. */
 export class Execution {
-  private readonly context: OperationContext;
+  constructor(private readonly operation: ServedOperation, private readonly invocation: InvocationContext) {}
 
-  private readonly enteredState: Record<string, unknown>;
-
-  private constructor(private readonly operation: ServedOperation, private invocation: InvocationContext) {
-    this.context = operation.contextOf(invocation);
-    this.enteredState = { ...invocation.state };
-  }
-
-  /** Takes the call in; the process that sent it has already judged its state. */
-  static receive(operation: ServedOperation, sent?: Partial<InvocationContext>): Execution {
-    const received = Invocation.from(sent);
-    const state = received.fromAnotherProcess
-      ? { ...received.state }
-      : operation.facade.state.judge(received.state, operation.address, operation.name);
-
-    return new Execution(operation, received.withState(state));
-  }
-
-  /** Runs the middlewares, and the call inside them. */
+  /** Runs the call as the operation a log line written inside it names. */
   run(): Promise<unknown> {
     const { facade, label } = this.operation;
-    const answer = () => this.addressing(() => facade.enterOperation(label, () => this.answer()));
 
-    return this.addressing(() => runMiddlewares(facade.middlewares(), this.context, answer));
+    return facade.enterOperation(label, () => this.answer());
   }
 
   private async answer(): Promise<unknown> {
-    this.validate();
-    const args = await this.bind();
+    const invocation = this.validate();
+    const args = await this.bind(invocation);
     const answer = await this.invoke(args);
-    const completed = await this.complete(answer);
+    const completed = await this.complete(answer, invocation);
 
     return this.respond(completed);
   }
 
-  /** Validates the state the middlewares wrote, then the input. */
-  private validate(): void {
-    const { facade, address, name, input } = this.operation;
-    const state = facade.state.judge(this.context.state, address, name, this.enteredState);
-    const invocation = { ...this.invocation, state };
-
-    this.invocation = this.isWrittenByCode() ? invocation : input.judge(invocation);
-    this.context.invocation = this.invocation;
+  private validate(): InvocationContext {
+    return this.isWrittenByCode() ? this.invocation : this.operation.input.judge(this.invocation);
   }
 
   /** Finds the value of each argument of the handler: in the request, or through a port such as `Collect<User>`. */
-  private bind(): Promise<unknown[]> | unknown[] {
+  private bind(invocation: InvocationContext): Promise<unknown[]> | unknown[] {
     const { args, contract } = this.operation;
-    if (this.isWrittenByCode()) return args.given(contract.binding, contract.input, this.invocation);
+    if (this.isWrittenByCode()) return args.given(contract.binding, contract.input, invocation);
 
-    return args.resolve(contract.binding, this.invocation, contract.output);
+    return args.resolve(contract.binding, invocation, contract.output);
   }
 
   private async invoke(args: readonly unknown[]): Promise<unknown> {
@@ -70,11 +42,11 @@ export class Execution {
   }
 
   /** Adds what the handler left out, such as the fields of a `Present<Post>`; code calling a facade does not ask for them. */
-  private complete(answer: unknown): unknown {
+  private complete(answer: unknown, invocation: InvocationContext): unknown {
     const { facade: { presentation }, args, contract, output } = this.operation;
     if (!presentation || output.closed || this.isWrittenByCode()) return answer;
 
-    return presentation.present(answer, this.invocation, args, contract);
+    return presentation.present(answer, invocation, args, contract);
   }
 
   /** The answer as its caller reads it: only the fields it may see, each in the form it leaves in. */
@@ -85,14 +57,5 @@ export class Execution {
   /** Code calling a facade hands the handler's own arguments; a request hands its parts. */
   private isWrittenByCode(): boolean {
     return this.invocation.args !== undefined;
-  }
-
-  /** A refusal names the operation it came from, before a middleware reads it as after. */
-  private async addressing(step: () => Promise<unknown>): Promise<unknown> {
-    try {
-      return await step();
-    } catch (error) {
-      throw error instanceof FougereError ? error.at(this.operation.address, this.operation.name) : error;
-    }
   }
 }

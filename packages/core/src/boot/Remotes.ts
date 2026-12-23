@@ -1,7 +1,7 @@
 import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import type { Fronds } from '../descriptor/Fronds.js';
-import { remoteRoutes } from '../dispatch/remoteRoutes.js';
+import { OperationRoute } from '../dispatch/OperationRoute.js';
 import { facadeOperations } from '../entry/facade.js';
 import { Transports, transportsOf } from '../extension/Transports.js';
 import { identityFromEnv } from '../identity/CallIdentity.js';
@@ -38,11 +38,12 @@ export class Remotes {
 
   /** Answers, from the process that serves it, each facade and each call no frond here does. */
   serve(container: Container, dispatch: AppDispatch, state: StateShape): void {
-    const facadeAt = (address: string) =>
-      new RemoteFacade(address, this.router, () => dispatch.middlewaresOf(address), state).operations();
+    const facadeAt = (address: string) => new RemoteFacade(address, this.router, () => dispatch.middlewaresOf(address), state);
 
     container.setFallback((key) => (this.servesFacade(key) ? facadeOperations(dispatch.dispatcher, addressOf(key)) : undefined));
-    dispatch.routes.addResolver(remoteRoutes(facadeAt));
+    dispatch.routes.addResolver((at) => (at.surface === undefined
+      ? new OperationRoute('remote', at, (call) => facadeAt(at.address).execute(at.operation, call.invocation))
+      : undefined));
   }
 
   servesFacade(key: string): boolean {
