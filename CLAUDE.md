@@ -240,7 +240,7 @@ could have travelled as. Pinned by `schema/tests/declares.test.ts` and `adapter/
 **`adapters:` is addressed, and the effect is the adapter's to name.**
 `FougereEntityAdapters` (`schema/src/entity/EntityAdapters.ts`) is an EMPTY interface an
 adapter augments from outside, so `schema` learns no engine. `adapter/sql` is its only
-reader (`adapter/sql/src/fields.ts`), and `columnType` is indexed BY ENGINE, so an engine
+reader (`Column.stated`, `adapter/sql/src/table/`), and `columnType` is indexed BY ENGINE, so an engine
 the entity did not name keeps what the shape would give. `EntityAdapterSet`
 (`schema/src/entity/EntityAdapterSet.ts`) owns the two levels an entry is addressed by —
 adapter name, then field name — and always exists, so `getAdapters()` is never `undefined`.
@@ -275,11 +275,21 @@ key set to `undefined` is read as absent. A card is judged at the same door: `re
 rebuilds, and `new Field(…, key)` refuses. Pinned by `schema/tests/field-door.test.ts` and
 `descriptor.test.ts`.
 
-`adapter/sql` states its entry the same way (`fields/SqlFields.ts`), from `ENGINES` — the list
-`Engine` is read off too, so a fifth dialect is one line. It is validated where the adapter READS
-(`adapter/sql/src/table.ts`, `toTable`), not at `entity()`, because `entity()` runs at its own
+`adapter/sql` states its entry the same way (`fields/SqlFields.ts`), from `DIALECTS` — the list
+`DialectName` is read off too. It is validated where the adapter READS
+(`Table`, `adapter/sql/src/table/`), not at `entity()`, because `entity()` runs at its own
 module's evaluation. A name this process never loaded is SKIPPED: only the project can tell it
 from a typo, which is what `fougere check` reports as `unknown-adapter`.
+
+**A database carries its engine, and an engine is a class** — `Database` (`adapter/sql/src/database/`) holds the
+connection, the `Dialect` and what a table is called, and everything that reads or writes a schema is asked of it:
+`missing`, `migrate`, `pending`, `drift`, `plan`, `apply`. The three used to travel from function to function with
+SQLite as the default of each, so leaving one out wrote SQLite's SQL to MySQL in silence. `Sqlite`, `Postgres`, `MySql` and
+`SqlServer` (`dialect/`) each state what they do their own way, and nothing else compares a name; a fifth is a class
+and a line of `dialects`. `Additions` is what a database lacks, an empty one included, and `Migration` what a frozen step
+does to it. `SqlStorage` reads as its gestures: the names and values of a row are `RowMapping`'s, a filter `Criteria`'s,
+a cut `Page`'s, a held row `RowLocks`'. Pinned by `adapter/sql/tests/engines.test.ts` and `change.test.ts` on the four engines,
+when `FOUGERE_TEST_PG`, `FOUGERE_TEST_MYSQL` and `FOUGERE_TEST_MSSQL` name them.
 
 **An axis is REGISTERED, and the document is what it holds** — `Axes`
 (`schema/src/axis/Axes.ts`), a `Registry<Axis>` carrying the three, and

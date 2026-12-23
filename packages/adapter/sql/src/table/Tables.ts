@@ -1,8 +1,5 @@
 import type { SourceView } from '@fougere/core';
 import { lowerFirst, type SchemaView } from '@fougere/schema';
-import type { Dialect } from '../dialect/Dialect.js';
-import { LiveSchema } from '../live/LiveSchema.js';
-import { Additions } from '../migration/Additions.js';
 import { SqlName } from '../SqlName.js';
 import { Table } from './Table.js';
 import { Targets } from './Targets.js';
@@ -32,10 +29,5 @@ export class Tables {
 
   named(name: string): Table | undefined {
     return this.byName.get(name);
-  }
-
-  /** The statements making all of it on an empty database. */
-  createSQL(dialect: Dialect): string[] {
-    return new Additions(this.all, new LiveSchema(), dialect).statements();
   }
 }

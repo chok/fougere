@@ -26,11 +26,11 @@ the page of what it is about, and a missing feature is not a problem.
 
 ## Rows
 
-- **A field that changes nature has nowhere to be converted** — `Plan.ts` (`adapter/sql/src/step/`), the `retyped`
-  case. What `'abc'` becomes under `text` → `number` belongs to whoever owns the rows, and a frozen version has no
+- **A field that changes nature has nowhere to be converted** — `EntityStep.retyped`
+  (`adapter/sql/src/migration/`). What `'abc'` becomes under `text` → `number` belongs to whoever owns the rows, and a frozen version has no
   place to say it: the ALTER is run by hand against the engine. `integer` → `number` is widened. Stated 2026-10-04.
 - **A `ref()` added to a table that already exists gets no foreign key, and the boot believes
-  it has one.** The additive pass has no `addForeignKey` (`diff/Change.ts`), and `Relations.checksOf` reads
+  it has one.** The additive pass (`Additions`, `adapter/sql/src/migration/`) adds none, and `Relations.checksOf` reads
   what the source PROMISES, not what the live table holds, so it reads nothing either. Measured
   2026-09-14 on `site/.data/site.db`: the same dangling insert passes there and is refused on a
   fresh database. `onDelete` widens it rather than adding a second hole: `Relations.isKeyed` answers from
@@ -48,14 +48,10 @@ the page of what it is about, and a missing feature is not a problem.
   inherits from has none of its own and reaches the union, every field optional. Stated 2026-12-14.
 - **A caller replacing a `json(Line)` field loses what the server wrote in it** — a `readOnly` field inside is
   refused, and a patch replaces the value whole. Stated 2026-12-14.
-- **`update(id, change)` cannot run on D1** — `SqlStorage.changed` (`adapter/sql/src/crud/SqlStorage.ts`)
+- **`update(id, change)` cannot run on D1** — `SqlStorage.changeHeld` (`adapter/sql/src/crud/SqlStorage.ts`)
   opens a transaction when none is open, and `kysely-d1` refuses every one: `Transactions are not
   supported yet.`, read in its source 2026-11-02. A value computed from the row there needs a single
   conditional statement, which no gesture names yet.
-- **The row lock of `update(id, change)` is not measured on SQL Server** — `mssqlDialect.rowLock` is
-  `touch`, the same update-onto-itself SQLite runs, and `1205` is read as contention. Postgres and
-  SQLite are pinned by `adapter/sql/tests/change.test.ts` (Postgres when `FOUGERE_TEST_PG` is set),
-  MySQL and SQL Server by nothing. Stated 2026-11-02.
 
 ## Tools
 

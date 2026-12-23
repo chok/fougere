@@ -1,8 +1,13 @@
 import { BootError } from '@fougere/core';
 import type { createRequire } from 'node:module';
 import type { join } from 'node:path';
-import type { Dialect } from '../dialect/Dialect.js';
 import { builtin } from './Builtin.js';
+
+interface Engine {
+  name: string;
+  /** The packages it opens with, in the order it takes them. */
+  packages: readonly string[];
+}
 
 /**
  * The packages an engine opens with, found from the app that installed them.
@@ -10,11 +15,11 @@ import { builtin } from './Builtin.js';
  * Documented: [sources](https://fougere.dev/docs/data/storage).
  */
 export class Driver {
-  constructor(private readonly dialect: Dialect, private readonly from = process.cwd()) {}
+  constructor(private readonly engine: Engine, private readonly from = process.cwd()) {}
 
   /** Each package, loaded, in the order the engine names them. */
   modules(): any[] {
-    const { packages } = this.dialect;
+    const { packages } = this.engine;
     const require = this.require();
     const missing = packages.filter((name) => !this.resolves(require, name));
     if (missing.length > 0) this.refuseMissing(missing);
@@ -28,8 +33,8 @@ export class Driver {
   }
 
   private require(): NodeJS.Require {
-    const { createRequire: requireFrom } = builtin<{ createRequire: typeof createRequire }>('node:module', this.dialect.name);
-    const { join: joined } = builtin<{ join: typeof join }>('node:path', this.dialect.name);
+    const { createRequire: requireFrom } = builtin<{ createRequire: typeof createRequire }>('node:module', this.engine.name);
+    const { join: joined } = builtin<{ join: typeof join }>('node:path', this.engine.name);
 
     return requireFrom(joined(this.from, 'package.json'));
   }
@@ -45,25 +50,25 @@ export class Driver {
   }
 
   private load(require: NodeJS.Require, name: string): unknown {
-    const { dialect, from } = this;
+    const { engine, from } = this;
     try {
       return require(name);
     } catch (error) {
       throw new BootError({
         code: 'driver-broken',
-        subject: dialect.name,
-        message: `The ${dialect.name} database needs '${name}', which is installed in ${from} but fails to load: ${Driver.messageOf(error)}`,
+        subject: engine.name,
+        message: `The ${engine.name} database needs '${name}', which is installed in ${from} but fails to load: ${Driver.messageOf(error)}`,
         cause: error,
       });
     }
   }
 
   private refuseMissing(missing: readonly string[]): never {
-    const { dialect, from } = this;
+    const { engine, from } = this;
     throw new BootError({
       code: 'driver-missing',
-      subject: dialect.name,
-      message: `The ${dialect.name} database needs ${missing.map((name) => `'${name}'`).join(' and ')}, which is not installed in ${from}.\n`
+      subject: engine.name,
+      message: `The ${engine.name} database needs ${missing.map((name) => `'${name}'`).join(' and ')}, which is not installed in ${from}.\n`
         + `Install it: pnpm add ${missing.join(' ')}`,
     });
   }

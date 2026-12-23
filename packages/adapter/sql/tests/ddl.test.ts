@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Card, entity, primary, text, number, bool, created, optional, many, ON_DELETE, ref, unique, indexed, type Entity } from '@fougere/schema';
-import { dialects, Table, Tables, type DialectName } from '../src/index.js';
+import { Additions, dialects, Table, Tables, type DialectName } from '../src/index.js';
 import { Targets } from '../src/table/Targets.js';
 import { sourceViewOf, type SourceView } from '@fougere/core';
 
@@ -132,7 +132,7 @@ describe('CREATE TABLE — across dialects', () => {
 });
 
 const statementsOf = (view: SourceView, { dialect = 'sqlite', tableName }: { dialect?: DialectName; tableName?: (name: string) => string } = {}) =>
-  Tables.of(view, tableName).createSQL(dialects[dialect]);
+  new Additions(Tables.of(view, tableName).all, dialects[dialect]).statements();
 
 const indexesOf = (table: Table, dialect: DialectName) => table.indexes().map((index) => table.createIndexSQL(index, dialects[dialect]));
 

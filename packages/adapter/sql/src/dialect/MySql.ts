@@ -1,7 +1,6 @@
 import { MysqlAdapter, MysqlDialect, MysqlIntrospector, MysqlQueryCompiler, sql, type Expression, type Kysely } from 'kysely';
-import type { Column } from '../table/Column.js';
-import type { ColumnValues } from './Dialect.js';
 import { Server } from './Server.js';
+import type { ColumnValues, WrittenColumn } from './WrittenColumn.js';
 
 export class MySql extends Server {
   readonly name = 'mysql';
@@ -34,7 +33,7 @@ export class MySql extends Server {
   }
 
   /** It takes the whole column again; what is not restated is lost. */
-  override widenColumn(table: string, column: Column): string {
+  override widenColumn(table: string, column: WrittenColumn): string {
     return this.compiler.schema.alterTable(table)
       .modifyColumn(column.name, sql.raw(this.columnType(column, false)), (built) => {
         const filled = column.default === undefined ? built : built.defaultTo(column.default);

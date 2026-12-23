@@ -1,7 +1,7 @@
-import { MssqlAdapter, MssqlDialect, MssqlIntrospector, MssqlQueryCompiler, sql, type Expression, type Kysely } from 'kysely';
-import type { Column } from '../table/Column.js';
-import type { ColumnValues } from './Dialect.js';
+import { MssqlAdapter, MssqlIntrospector, MssqlQueryCompiler, sql, type Expression, type Kysely } from 'kysely';
 import { Server } from './Server.js';
+import { SqlServerDriver } from './SqlServerDriver.js';
+import type { ColumnValues, WrittenColumn } from './WrittenColumn.js';
 
 export class SqlServer extends Server {
   readonly name = 'mssql';
@@ -42,7 +42,7 @@ export class SqlServer extends Server {
     return `exec sp_rename '${table}.${from}', '${to}', 'COLUMN'`;
   }
 
-  override widenColumn(table: string, column: Column): string {
+  override widenColumn(table: string, column: WrittenColumn): string {
     return `alter table "${table}" alter column "${column.name}" ${this.columnType(column, false)}${column.nullable ? '' : ' not null'}`;
   }
 
@@ -67,8 +67,8 @@ export class SqlServer extends Server {
     };
   }
 
-  protected connect(url: string, [tedious, tarn]: any[]): MssqlDialect {
-    return new MssqlDialect({
+  protected connect(url: string, [tedious, tarn]: any[]): SqlServerDriver {
+    return new SqlServerDriver({
       tarn: { ...tarn, options: { min: 0, max: 10 } },
       tedious: { ...tedious, connectionFactory: () => new tedious.Connection(SqlServer.connectionOf(url)) },
     });

@@ -126,6 +126,7 @@ export { default as LogLine, CARRIES_LINE, LOG_LINE } from './builtin/LogLine.js
 export { applyConfig } from './boot/apply.js';
 export { ListOptions } from './storage/ListOptions.js';
 export { ListResult } from './storage/ListResult.js';
+export type { SelectOption } from './storage/SelectOption.js';
 export type { StorageFactory } from './storage/StorageFactory.js';
 export type { Transaction } from './storage/Transaction.js';
 export { isChange } from './storage/Change.js';

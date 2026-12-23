@@ -16,6 +16,7 @@ export type { SqlFields } from './fields/SqlFields.js';
 export { SqlStorage } from './crud/SqlStorage.js';
 export { Database } from './database/Database.js';
 export type { LiveSchema } from './live/LiveSchema.js';
+export { Additions, type Addition } from './migration/Additions.js';
 export { StepChain } from './migration/StepChain.js';
 export type { Migration } from './migration/Migration.js';
 export type { StepChange } from './migration/StepChange.js';

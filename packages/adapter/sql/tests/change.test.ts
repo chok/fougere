@@ -1,7 +1,8 @@
 /**
  * Twenty buyers, ten units: a row computed from the one it replaces is read and written with no
- * other write in between, so exactly ten sales land. Postgres runs when `FOUGERE_TEST_PG` names a
- * database the test may empty, with the driver installed in `FOUGERE_TEST_PG_APP`.
+ * other write in between, so exactly ten sales land. A server runs when `FOUGERE_TEST_PG`,
+ * `FOUGERE_TEST_MYSQL` or `FOUGERE_TEST_MSSQL` names a database the test may empty, with the drivers installed in
+ * `FOUGERE_TEST_PG_APP`.
  */
 import { describe, it, expect, afterAll } from 'vitest';
 import { entity, number, primary, text } from '@fougere/schema';
@@ -20,8 +21,10 @@ const sources: [string, () => Promise<SqlSource>][] = [
   ['sqlite', async () => createSqliteSource({ path: ':memory:' })],
 ];
 
-const postgres = process.env.FOUGERE_TEST_PG;
-if (postgres) sources.push(['pg', async () => createKyselySource(dialects.pg.open(postgres, process.env.FOUGERE_TEST_PG_APP), 'pg')]);
+const servers = { pg: process.env.FOUGERE_TEST_PG, mysql: process.env.FOUGERE_TEST_MYSQL, mssql: process.env.FOUGERE_TEST_MSSQL };
+for (const [name, url] of Object.entries(servers) as [keyof typeof servers, string | undefined][]) {
+  if (url) sources.push([name, async () => createKyselySource(dialects[name].open(url, process.env.FOUGERE_TEST_PG_APP), name)]);
+}
 
 const opened: SqlSource[] = [];
 

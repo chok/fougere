@@ -1,5 +1,5 @@
 import type { Dialect } from '../dialect/Dialect.js';
-import type { LiveSchema } from '../live/LiveSchema.js';
+import { LiveSchema } from '../live/LiveSchema.js';
 import type { Column } from '../table/Column.js';
 import type { Index } from '../table/Index.js';
 import type { Table } from '../table/Table.js';
@@ -18,8 +18,9 @@ export class Additions {
 
   constructor(
     private readonly tables: readonly Table[],
-    private readonly live: LiveSchema,
     private readonly dialect: Dialect,
+    /** What it holds already, nothing for a new one. */
+    private readonly live = new LiveSchema(),
     /** The indexes already there, on an engine that cannot skip one. */
     private readonly indexes: ReadonlySet<string> = new Set(),
   ) {

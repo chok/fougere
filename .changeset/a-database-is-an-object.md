@@ -16,7 +16,7 @@ A database, a table and a migration are objects, and the engine is carried by th
 | `planStep(step, tables, { actual, dialect })`, `applyStep(plan, db, dialect)` | `database.plan(step, view, live)`, `database.apply(migration)` |
 | `collapseChain(steps)` | `new StepChain(steps).collapsed()` |
 | `toTable(name, entity)`, `createTableSQL(table, 'pg')` | `new Table(name, entity)`, `table.createSQL(dialects.pg)` |
-| `toTables(view, tableName)`, `generateSQL(view, { dialect: 'pg' })` | `Tables.of(view, tableName).all`, `Tables.of(view).createSQL(dialects.pg)` |
+| `toTables(view, tableName)`, `generateSQL(view, { dialect: 'pg' })` | `Tables.of(view, tableName).all`, `new Additions(Tables.of(view).all, dialects.pg).statements()` |
 | `toSnakeCase`, `toTableName` | `SqlName.column`, `SqlName.table` |
 | `createStorageFactory(db, options, dialect)` | `source.storageFactory` |
 

@@ -8,7 +8,7 @@ import { describe, it, expect, afterAll } from 'vitest';
 import { sql } from 'kysely';
 import { entity, primary, ref, text } from '@fougere/schema';
 import { sourceViewOf } from '@fougere/core';
-import { Tables, SqlName, createKyselySource } from '../src/index.js';
+import { Additions, Tables, SqlName, createKyselySource } from '../src/index.js';
 import { dialects } from '../src/dialect/dialects.js';
 
 class Ticket extends entity({ id: primary(), title: text() }) {}
@@ -23,7 +23,7 @@ const view = sourceViewOf([{ entities: [
 
 describe('the column a generated key gets', () => {
   it('is uuid on Postgres for a UUID generator and for a ref to one, text otherwise', () => {
-    const statements = Tables.of(view).createSQL(dialects.pg).join('\n');
+    const statements = new Additions(Tables.of(view).all, dialects.pg).statements().join('\n');
 
     expect(statements).toMatch(/"tickets" \("id" uuid not null primary key/);
     expect(statements).toMatch(/"replies" \("id" text not null primary key/);
@@ -32,7 +32,7 @@ describe('the column a generated key gets', () => {
   });
 
   it('stays text where the engine has no uuid type', () => {
-    expect(Tables.of(view).createSQL(dialects.sqlite).join('\n')).not.toContain(' uuid ');
+    expect(new Additions(Tables.of(view).all, dialects.sqlite).statements().join('\n')).not.toContain(' uuid ');
   });
 });
 

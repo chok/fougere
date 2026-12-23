@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entity, number, primary, ref, text, type SchemaView } from '@fougere/schema';
+import { entity, number, optional, primary, ref, text, type SchemaView } from '@fougere/schema';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 
 /**
@@ -52,6 +52,18 @@ describe('lecture filtrée', () => {
     const rows = await (lines as never as { findAllBy(c: object): Promise<unknown[]> })
       .findAllBy({ order_id: 'inexistant' });
     expect(rows).toHaveLength(0);
+  });
+
+  it('lit une valeur répétée comme une seule, sans ramener les lignes vides', async () => {
+    class Tag extends entity({ id: primary(), label: optional(text()) }) {}
+    const { database, storageFactory } = createSqliteSource({ path: ':memory:' });
+    await database.migrate({ entities: new Map([['tag', Tag]]) });
+    const tags = storageFactory(Tag, 'tag');
+    await tags.create({ label: 'a' });
+    await tags.create({});
+
+    expect((await tags.findAllBy({ label: ['a', 'a'] })).map((tag) => tag.label)).toEqual(['a']);
+    expect((await tags.list({ where: { label: { notIn: ['b', 'b'] } } })).length).toBe(2);
   });
 
   it('list() filtre sur `where`, et seulement là', async () => {

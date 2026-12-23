@@ -1,9 +1,6 @@
 import { DummyDriver, Kysely, sql, type DatabaseIntrospector, type DialectAdapter, type Expression, type QueryCompiler } from 'kysely';
-import type { Column } from '../table/Column.js';
 import type { DialectName } from './DialectName.js';
-
-/** What a column says of the values it holds. */
-export type ColumnValues = Pick<Column, 'type' | 'uuid' | 'bounds' | 'stated'>;
+import type { ColumnValues, WrittenColumn } from './WrittenColumn.js';
 
 /** What Kysely needs to write SQL for an engine, one of each by class. */
 export interface KyselyParts {
@@ -103,7 +100,7 @@ export abstract class Dialect {
   }
 
   /** Gives a column its declared type, `undefined` where it already takes the wider values. */
-  widenColumn(table: string, column: Column): string | undefined {
+  widenColumn(table: string, column: WrittenColumn): string | undefined {
     return this.compiler.schema.alterTable(table)
       .alterColumn(column.name, (altered) => altered.setDataType(sql.raw(this.columnType(column, false))))
       .compile().sql;

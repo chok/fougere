@@ -45,7 +45,7 @@ export class Database {
     const live = await this.live();
     const indexes = tables.some((table) => live.has(table.name)) ? await this.dialect.indexesOf(this.db) : undefined;
 
-    return new Additions(tables, live, this.dialect, indexes);
+    return new Additions(tables, this.dialect, live, indexes);
   }
 
   /** Creates what it lacks of these entities, and answers what that was. */
@@ -61,7 +61,7 @@ export class Database {
     const { all } = this.tables({ entities });
     const live = await this.live();
 
-    return [...new Additions(all, live, this.dialect).lines(), ...this.untypedUuids(all, live)];
+    return [...new Additions(all, this.dialect, live).lines(), ...this.untypedUuids(all, live)];
   }
 
   async drift(view: SourceView): Promise<Drift> {
