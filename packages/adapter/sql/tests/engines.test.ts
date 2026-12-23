@@ -6,7 +6,7 @@
  */
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
-import { Bundle, entity, indexed, number, primary, text, unique, type Entity, type Fields } from '@fougere/schema';
+import { Bundle, entity, indexed, list, number, primary, text, unique, type Entity, type Fields } from '@fougere/schema';
 import { createKyselySource, createSqliteSource, type SqlSource } from '../src/index.js';
 import { dialects } from '../src/dialect/dialects.js';
 
@@ -31,11 +31,18 @@ class Gauge extends entity({
   label: text({ min: 1, max: 4 }),
 }, { index: [['label', 'rank']] }) {}
 
+/** Its lists open on a value, which every engine writes as the JSON it is. */
+class Shelf extends entity({
+  id: primary(),
+  name: text(),
+  tags: list(text(), { default: ['new', "l'été"] }),
+}) {}
+
 const viewOf = (name: string, type: unknown) => ({ entities: new Map([[name, type]]) }) as never;
 
 describe.each(sources)('%s', (name, source) => {
   beforeEach(async () => {
-    for (const table of ['gauges', 'weights']) await sql`drop table if exists ${sql.table(table)}`.execute(source.db);
+    for (const table of ['gauges', 'weights', 'shelves', 'shelfs']) await sql`drop table if exists ${sql.table(table)}`.execute(source.db);
   });
 
   const gauges = async () => {
@@ -50,6 +57,14 @@ describe.each(sources)('%s', (name, source) => {
     expect(changes.flatMap((change) => (change.kind === 'createIndex' ? [change.index.name] : [])).sort())
       .toEqual(['gauges_code_idx', 'gauges_label_rank_idx', 'gauges_rank_idx']);
     await expect(source.migrate!(viewOf('gauge', Gauge))).resolves.toBeUndefined();
+  });
+
+  it('creates a table whose list has a default, and gives it to a row that states none', async () => {
+    await source.migrate!(viewOf('shelf', Shelf));
+    const shelves = source.storageFactory(Shelf as never, 'shelf');
+    const { id: key } = await shelves.create({ name: 'top' }) as { id: string };
+
+    expect(await shelves.findById(key)).toMatchObject({ tags: ['new', "l'été"] });
   });
 
   it('refuses a second row under one unique value', async () => {

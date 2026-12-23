@@ -99,6 +99,11 @@ export abstract class Dialect {
     return this.compiler.schema.alterTable(table).renameColumn(from, to).compile().sql;
   }
 
+  /** What a statement writes after `DEFAULT`. */
+  defaultOf(column: ColumnDefinition): unknown {
+    return column.default;
+  }
+
   /** Gives a column its declared type, `undefined` where it already takes the wider values. */
   widenColumn(table: string, column: ColumnDefinition): string | undefined {
     return this.compiler.schema.alterTable(table)

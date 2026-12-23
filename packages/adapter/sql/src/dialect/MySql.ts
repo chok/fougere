@@ -36,7 +36,7 @@ export class MySql extends Server {
   override widenColumn(table: string, column: ColumnDefinition): string {
     return this.compiler.schema.alterTable(table)
       .modifyColumn(column.name, sql.raw(this.columnType(column, false)), (builder) => {
-        const withDefault = column.default === undefined ? builder : builder.defaultTo(column.default);
+        const withDefault = column.default === undefined ? builder : builder.defaultTo(this.defaultOf(column));
 
         return column.nullable ? withDefault : withDefault.notNull();
       })
@@ -45,6 +45,11 @@ export class MySql extends Server {
 
   protected connect(url: string, [mysql]: any[]): MysqlDialect {
     return new MysqlDialect({ pool: mysql.createPool(url) });
+  }
+
+  /** A JSON column takes no literal, only an expression. */
+  override defaultOf(column: ColumnDefinition): unknown {
+    return column.type === 'object' || column.type === 'array' ? sql`(${sql.lit(column.default)})` : column.default;
   }
 
   protected typeFor(column: ColumnValues, isKey: boolean): string {

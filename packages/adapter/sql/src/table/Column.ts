@@ -50,7 +50,8 @@ export class Column {
     this.primary = role.isPrimary();
     this.unique = role.isUnique() && !this.primary;
     this.index = role.isIndexed() && !this.primary && !this.unique;
-    this.default = Lifecycle.of(definition).literal?.value;
+    const value = Lifecycle.of(definition).literal?.value;
+    this.default = typeof value === 'object' && value !== null && !(value instanceof Date) ? JSON.stringify(value) : value;
     this.bounds = Check.boundsOf(base);
     this.uuid = targets.holdsUuids(definition);
     this.references = targets.referenceOf(definition);
