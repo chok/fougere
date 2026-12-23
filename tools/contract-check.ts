@@ -2,9 +2,9 @@
  * What the core understands of every project the repository ships, compared with what it understood when the file
  * under `tools/contract/` was written: `pnpm contract:check` reports each project that moved, `--write` writes them.
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
 
 const repository = path.resolve(import.meta.dirname, '..');
@@ -20,19 +20,21 @@ const projects = projectsOf().filter((project) => named.length === 0 || named.so
 const moved: string[] = [];
 const failed: [string, string][] = [];
 
-for (const project of projects) {
+const waiting = [...projects];
+await Promise.all(Array.from({ length: Math.max(1, Math.floor(availableParallelism() / 2)) }, async () => {
+  for (let project = waiting.shift(); project !== undefined; project = waiting.shift()) await check(project);
+}));
+
+async function check(project: string): Promise<void> {
   const file = path.join(written, `${project}.json`);
   const answered = path.join(scratch, `${project.replaceAll('/', '__')}.json`);
-  const run = spawnSync(process.execPath, [snapshot, '.', answered], {
-    cwd: path.join(repository, project),
-    encoding: 'utf8',
-    env: { ...process.env, FOUGERE_LOG_LEVEL: 'error' },
-  });
+  const run = await answer(project, answered);
 
-  if (run.status !== 0 || !existsSync(answered)) {
+  if (run.failed || !existsSync(answered)) {
     console.log(`${project.padEnd(56)} FAIL`);
-    failed.push([project, `${run.stdout}\n${run.stderr}`.trim().split('\n').slice(-6).join('\n    ')]);
-    continue;
+    failed.push([project, run.output.trim().split('\n').slice(-6).join('\n    ')]);
+
+    return;
   }
 
   const now = readFileSync(answered, 'utf8');
@@ -47,6 +49,17 @@ for (const project of projects) {
     console.log(`${project.padEnd(56)} MOVED  diff ${path.relative(repository, file)} ${answered}`);
     moved.push(project);
   }
+}
+
+/** What the core says of a project, in a process of its own. */
+function answer(project: string, answered: string): Promise<{ failed: boolean; output: string }> {
+  return new Promise((resolve) => {
+    execFile(process.execPath, [snapshot, '.', answered], {
+      cwd: path.join(repository, project),
+      env: { ...process.env, FOUGERE_LOG_LEVEL: 'error' },
+      maxBuffer: 64 * 1024 * 1024,
+    }, (error, stdout, stderr) => resolve({ failed: error !== null, output: `${stdout}\n${stderr}` }));
+  });
 }
 
 for (const [project, output] of failed) console.log(`\n${project}\n    ${output}`);

@@ -12,14 +12,14 @@ import { parseRefusals } from '../src/scan/handler-parser.js';
 import { scanProject } from '../src/scan/scanner.js';
 
 const handler = join(import.meta.dirname, 'fixtures-refusals/fronds/shop/handlers/OrderHandler.ts');
-const walked = () => parseRefusals(handler, (name) => name.startsWith('OrderHandler.'));
+const walked = () => parseRefusals(handler);
 
 describe('the walk', () => {
   it('crosses the helpers a body only calls', async () => {
     const found = await walked();
 
     // `ship` throws CONFLICT itself; the other two live two calls away.
-    expect(found.get('OrderHandler.ship')).toEqual(['CONFLICT', 'GONE', 'PRECONDITION_FAILED']);
+    expect(found.get('ship')).toEqual(['CONFLICT', 'GONE', 'PRECONDITION_FAILED']);
   }, 30_000);
 
   /**
@@ -33,7 +33,7 @@ describe('the walk', () => {
   it('crosses a helper that lives in another module', async () => {
     const found = await walked();
 
-    expect(found.get('OrderHandler.reserve')).toEqual(['UNPROCESSABLE_ENTITY']);
+    expect(found.get('reserve')).toEqual(['UNPROCESSABLE_ENTITY']);
   }, 30_000);
 
   /**
@@ -57,11 +57,21 @@ describe('the walk', () => {
   }, 30_000);
 
   it('says nothing of an operation that reaches no refusal', async () => {
-    expect((await walked()).get('OrderHandler.quote')).toBeUndefined();
+    expect((await walked()).get('quote')).toBeUndefined();
   }, 30_000);
 
   /** `toPublicError` replaces its message, so a caller learns nothing it can act on. */
   it('leaves out the one whose message never travels', async () => {
-    expect((await walked()).get('OrderHandler.audit')).toBeUndefined();
+    expect((await walked()).get('audit')).toBeUndefined();
+  }, 30_000);
+
+  /** The errors are the method's, and two classes may share a name: `PostHandler` in two fronds, or on two surfaces. */
+  it('gives each of two classes of one name its own', async () => {
+    const { fronds } = await scanProject(join(import.meta.dirname, 'fixtures-refusals-same-name'));
+    const errorsIn = (name: string) => fronds.find((frond) => frond.name === name)!.handlers
+      .map(({ surface, operations }) => [surface, operations.get('publish')!.errors]);
+
+    expect(errorsIn('blog')).toEqual([[undefined, ['CONFLICT']], ['public', ['GONE']]]);
+    expect(errorsIn('shop')).toEqual([[undefined, ['NOT_FOUND']]]);
   }, 30_000);
 });

@@ -72,7 +72,7 @@ function compilerProjectOf(filePath: string, projectRoot?: string): { key: strin
   const configPath = typescript.findConfigFile(dirname(absolute), typescript.sys.fileExists);
 
   if (configPath) {
-    const key = `${configPath}:${projectRoot ?? ''}`;
+    const key = configPath;
     const cached = compilerProjects.get(key);
     if (cached) return cached;
 

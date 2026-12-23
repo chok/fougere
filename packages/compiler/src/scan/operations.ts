@@ -1,5 +1,5 @@
 /** The operations of a handler: its public methods, inherited ones included, each copied from its signature. */
-import { Markers, RouteAddress, type DeclaredError } from '@fougere/core';
+import { Markers, RouteAddress } from '@fougere/core';
 import { addressOf, type OperationsMap } from '@fougere/core/descriptor';
 import { ANONYMOUS_SCHEMA_NAME } from '@fougere/schema';
 import { WrittenOperation, isTypeNode, type DeclaredOperation, type DeclaredOutput, type DeclaredParam } from '@fougere/core/node';
@@ -37,12 +37,11 @@ export async function readOperations(
   const { source, checker } = checkedSourceOf(filePath, projectRoot);
   const cls = findDefaultClass(source);
   const reader = new TypeReader(program, checker);
-  const refused = await parseRefusals(filePath, (name) => name.startsWith(`${handlerName}.`), projectRoot)
-    .catch(() => new Map<string, DeclaredError[]>());
+  const refused = await parseRefusals(filePath, projectRoot);
   const operations: OperationsMap = new Map();
 
   for (const method of cls ? methodsOf(cls, reader, checker, (base) => unreadable(filePath, base)) : []) {
-    const errors = refused.get(`${handlerName}.${method.name}`);
+    const errors = refused.get(method.name);
     const stated = explicitInputs.has(new RouteAddress({ address: addressOf(handlerName), operation: method.name }).toString());
     const operation = await read(method, reader, checker);
     sayUnchecked(operation.params, `${handlerName}.${method.name}`, filePath);

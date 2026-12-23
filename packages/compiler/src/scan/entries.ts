@@ -1,5 +1,4 @@
 import { addressOf, keyOf, type Dependency, getPresenterFields, type CollectorEntry, type EntityEntry, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type Extended, viewIn, viewsOf, isExtension, type ExtensionEntry, Key } from '@fougere/core/descriptor';
-import type { DeclaredError } from '@fougere/core';
 import { basename } from 'node:path';
 import { ANONYMOUS_SCHEMA_NAME, type SchemaView, lowerFirst } from '@fougere/schema';
 import { loadModule, loadOnce, record } from './run.js';
@@ -39,7 +38,7 @@ export async function toProvider(filePath: string): Promise<ProviderEntry> {
   }
   const links = ports.filter((port) => deps.includes(port));
   const answers = links.some((link) => link.includes('<')) ? Object.fromEntries(await parseDeclaredAnswers(filePath)) : {};
-  const errors = links.length > 0 ? await errorsOf(filePath, name) : {};
+  const errors = links.length > 0 ? await errorsOf(filePath) : {};
 
   const generics = await parseGenerics(filePath);
 
@@ -164,15 +163,14 @@ export async function toCollectorEntry(filePath: string): Promise<CollectorEntry
   const built = await askedBy(filePath);
   const typeName = lowerFirst(subjectOf(built, filePath).name);
 
-  return { typeName, ctor, ...built, filePath, ...await errorsOf(filePath, ctor.name) };
+  return { typeName, ctor, ...built, filePath, ...await errorsOf(filePath) };
 }
 
 /** What each method of a class refuses, by the method's name. */
-async function errorsOf(filePath: string, className: string): Promise<Pick<CollectorEntry, 'errors'>> {
-  const walked = await parseRefusals(filePath, (name) => name.startsWith(`${className}.`)).catch(() => new Map<string, DeclaredError[]>());
-  const errors = Object.fromEntries([...walked].map(([name, codes]) => [name.slice(className.length + 1), codes] as const).sort());
+async function errorsOf(filePath: string): Promise<Pick<CollectorEntry, 'errors'>> {
+  const refused = await parseRefusals(filePath);
 
-  return walked.size > 0 ? { errors } : {};
+  return refused.size > 0 ? { errors: Object.fromEntries([...refused].sort()) } : {};
 }
 
 interface Asked {

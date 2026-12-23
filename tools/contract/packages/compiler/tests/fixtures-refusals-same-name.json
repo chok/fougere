@@ -1,0 +1,14 @@
+{
+  "(app)": {
+    "refused": [
+      {
+        "code": "frond-key-taken",
+        "filePath": "fronds/shop/handlers/PostHandler.ts",
+        "frond": "shop",
+        "message": "The fronds 'blog' and 'shop' both have a handler answering Facade<PostHandler>, the other in fronds/blog/handlers/public/PostHandler.ts. Rename one, or run one of them in another process (processes:).",
+        "severity": "blocking",
+        "subject": "Facade<PostHandler>"
+      }
+    ]
+  }
+}

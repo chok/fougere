@@ -1,21 +1,16 @@
 /** What a class's body says beside its signatures: what it refuses, and what a door link may answer. */
 import type { DeclaredAnswer } from '@fougere/core/descriptor';
 import type { DeclaredError } from '@fougere/core';
-import { eachOnce } from '@fougere/core';
-import { refusalsIn } from './refusals.js';
+import { Refusals } from './Refusals.js';
 import { loadTS, checkedSourceOf, findDefaultClass, projectOf } from './TypeProgram.js';
 
-/** What each operation of a file's program can refuse. */
-export async function parseRefusals(
-  filePath: string,
-  isOperation: (name: string) => boolean,
-  projectRoot?: string,
-): Promise<Map<string, DeclaredError[]>> {
+/** What each method a file's class writes may refuse, by its name. */
+export async function parseRefusals(filePath: string, projectRoot?: string): Promise<Map<string, DeclaredError[]>> {
   const typescript = await loadTS();
-  const { program } = projectOf(filePath, projectRoot);
-  const { byMethod } = refusalsIn(typescript, program, isOperation);
+  const refusals = Refusals.in(projectOf(filePath, projectRoot).program);
+  const methods = findDefaultClass(checkedSourceOf(filePath, projectRoot).source)?.members.filter(typescript.isMethodDeclaration) ?? [];
 
-  return new Map([...byMethod].map(([method, codes]) => [method, eachOnce(codes)]));
+  return new Map(methods.map((method) => [method.name.getText(), refusals.of(method)] as const).filter(([, errors]) => errors.length > 0));
 }
 
 /** What each method of a door link declares it may answer: every `status` literal, with its `headers` keys. */
