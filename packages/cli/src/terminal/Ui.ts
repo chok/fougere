@@ -36,19 +36,19 @@ export class Ui {
   }
 
   step(text: string): void {
-    this.line(`${pc.green('◇')} ${this.under(text)}`);
+    this.line(`${pc.green('◇')}  ${this.under(text)}`);
   }
 
   success(text: string): void {
-    this.line(`${pc.green('◆')} ${this.under(text)}`);
+    this.line(`${pc.green('◆')}  ${this.under(text)}`);
   }
 
   info(text: string): void {
-    this.line(`${pc.blue('●')} ${this.under(text)}`);
+    this.line(`${pc.blue('●')}  ${this.under(text)}`);
   }
 
   warn(text: string): void {
-    this.line(`${pc.yellow('▲')} ${this.under(text)}`);
+    this.line(`${pc.yellow('▲')}  ${this.under(text)}`);
   }
 
   /** What explains a result, never part of it. */
@@ -57,7 +57,7 @@ export class Ui {
   }
 
   error(text: string): void {
-    process.stderr.write(`${pc.red('■')} ${this.under(text)}\n`);
+    process.stderr.write(`${pc.red('■')}  ${this.under(text)}\n`);
   }
 
   intro(): void {
@@ -94,6 +94,6 @@ export class Ui {
 
   /** The lines after the first, aligned under it. */
   private under(text: string): string {
-    return text.replaceAll('\n', '\n  ');
+    return text.replaceAll('\n', '\n   ');
   }
 }
