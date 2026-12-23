@@ -269,7 +269,7 @@
               "name": "ledger"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "ledger/default/Settlement.settle": {
@@ -415,7 +415,7 @@
               "name": "ledger"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

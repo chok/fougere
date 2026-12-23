@@ -534,7 +534,7 @@
               "name": "team"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "team/default/User.findBoth": {
@@ -1057,7 +1057,7 @@
               "name": "team"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

@@ -1,71 +1,32 @@
 # @fougere/admin
 
-An extensible React Admin renderer derived at runtime from Fougere's identity card.
-It does not generate project files: every load discovers the latest resources, derives
-the admin model, applies additive extensions, and renders it.
+An admin panel from one line of config. The app serves it, and nothing is installed beside it: no React, no bundler.
 
-```tsx
-import { defineAdminExtension } from '@fougere/admin';
-import { FougereAdmin } from '@fougere/admin/react';
-
-const extensions = [
-  defineAdminExtension({
-    resource: 'post',
-    label: 'Articles',
-    facets: {
-      editorial: {
-        title: 'title',
-        state: {
-          field: 'status',
-          draft: ['draft'],
-          published: ['published'],
-        },
-      },
-    },
-  }),
-];
-
-export const BackOffice = () => (
-  <FougereAdmin endpoint="/api/fougere/call" extensions={extensions} />
-);
+```ts
+// fougere.config.ts
+fronds: { admin: { extends: '@fougere/admin' } },
 ```
 
-## Facets
+```ts
+// fronds/admin/services/ShopAdmin.ts
+import { ForbiddenError, type InvocationContext } from '@fougere/core';
+import { Admin } from '@fougere/admin';
 
-Facets expose semantic notions without coupling the renderer to entity names. Fougere
-ships `editorial` and `users`; contributor packages can add values such as `media`,
-`moderation`, or `commerce`. Facet objects merge recursively, while arrays replace.
+export default class ShopAdmin extends Admin {
+  override title = 'Fern & Co';
 
-## Dashboard widgets
-
-The CMS dashboard is composed from stable widget ids. Project code changes only what it
-owns, so new default widgets still appear after package upgrades.
-
-```tsx
-<FougereAdmin
-  dashboardExtensions={[
-    { widget: 'fougere.recent-content', span: 7 },
-    { widget: 'fougere.users', span: 5 },
-    {
-      widget: 'acme.analytics',
-      component: AnalyticsWidget,
-      zone: 'main',
-      span: 12,
-      after: 'fougere.recent-content',
-    },
-  ]}
-/>
+  check({ state }: InvocationContext) {
+    if (state.user?.role !== 'admin') throw new ForbiddenError('Administrators only.');
+  }
+}
 ```
 
-An existing widget can be moved, resized, replaced or hidden. A new id with a component
-contributes a widget. `useFougereDashboard()` exposes discovered resources, loading state,
-base metrics, and navigation to contributed widgets. React Admin's regular `dashboard`
-prop remains the full replacement escape hatch.
+`/admin` lists, searches, filters and edits what the app serves, and runs its other operations as buttons. To draw some
+of it yourself in a React app, `<FougereAdmin>` is the same panel as a component, from `@fougere/admin/react`.
 
-## Rendering escape hatches
+[Documentation](https://fougere.dev/docs/serve/admin)
 
-- `renderers.fields['resource.field']` and `renderers.inputs[...]` replace one field.
-- `resourceComponents.resource` replaces a list, show, edit, create, or icon component.
-- ordinary React Admin props replace the theme, layout, dashboard, auth, and i18n layers.
+---
 
-Unmentioned resources and fields always retain their derived renderer.
+Part of [Fougere](https://github.com/chok/fougere) — one schema, a gradient from
+monolith to distributed, the same user code.

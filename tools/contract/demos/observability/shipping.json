@@ -234,7 +234,7 @@
               "name": "shipping"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "shipping/default/Shipment.quote": {
@@ -366,7 +366,7 @@
               "name": "shipping"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

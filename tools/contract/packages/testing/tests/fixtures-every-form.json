@@ -1009,6 +1009,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1154,6 +1155,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1201,6 +1203,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1247,7 +1250,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "library/default/Author.create": {
@@ -1655,6 +1658,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1800,6 +1804,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1847,6 +1852,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1861,7 +1867,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {
@@ -2074,6 +2080,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "ticket",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -2637,6 +2644,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -2782,6 +2790,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -2829,6 +2838,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -2956,6 +2966,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3190,6 +3201,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3632,6 +3644,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3752,6 +3765,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3962,6 +3976,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -4078,6 +4093,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -4219,6 +4235,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -4886,6 +4903,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -5117,6 +5135,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -5339,6 +5358,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -5791,6 +5811,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -6070,6 +6091,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -6234,6 +6256,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "reader",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -6409,7 +6432,7 @@
               ]
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "desk/default/Ticket.about": {
@@ -9400,6 +9423,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "ticket",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -9929,6 +9953,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -10074,6 +10099,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -10121,6 +10147,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -10248,6 +10275,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -10482,6 +10510,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -10924,6 +10953,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -11044,6 +11074,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -11254,6 +11285,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -11370,6 +11402,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -11511,6 +11544,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -12178,6 +12212,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -12409,6 +12444,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -12631,6 +12667,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -13083,6 +13120,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -13362,6 +13400,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -13481,6 +13520,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "reader",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -13620,7 +13660,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {
@@ -14116,6 +14156,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -14318,6 +14359,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -14381,6 +14423,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -14427,7 +14470,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "library/public/Book.create": {
@@ -14878,6 +14921,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -15080,6 +15124,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -15143,6 +15188,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -15157,7 +15203,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

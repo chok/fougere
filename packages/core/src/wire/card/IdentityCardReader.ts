@@ -9,6 +9,7 @@ const param = Format.of()
   .key('name', Format.text)
   .key('from', Format.text)
   .key('optional', Format.flag)
+  .key('identifies', Format.text)
   .key('schema', Format.anything)
   .needs('name', 'from')
   .closed();

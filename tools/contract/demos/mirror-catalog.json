@@ -386,7 +386,7 @@
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "catalog/default/Catalog.findCheapest": {
@@ -619,7 +619,7 @@
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

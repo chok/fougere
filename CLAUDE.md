@@ -153,7 +153,7 @@ packages/
                                                 the one function a host hands a request
     oclif/             @fougere/oclif         a frond's operations as a terminal — one command per op
     nuxt/ next/ react/ svelte/ vite/          @fougere/nuxt, /next, /react, /svelte, /vite
-    admin/             @fougere/admin         React Admin derived at runtime from the identity card
+    admin/             @fougere/admin         a frond that serves an admin panel at /admin, read off the card, built with the package
 
   state/                                      keep a caller's state between two requests
     cookie/            @fougere/state-cookie      `cookie` in `state:` — read and written by every HTTP door
@@ -744,6 +744,18 @@ word it does not have, prints what was thrown on the error output and exits 1; a
 output and what is said beside it on the other. `call` reads each flag through the contract of the operation (`TypedCall`),
 which also writes its `--help`. What `freeze` records and `migrate` applies is one object, `FrozenVersions`
 (`cli/src/frozen/`). Pinned by `cli/tests/call.test.ts`, `host.test.ts` and `freeze.test.ts`.
+
+**An extension may answer under a path of its own, in every host** — `Mount` (`core/src/`), `Extension.mount`,
+asked by `answer` (`app/shared/src/answer.ts`) once no door took the request; Nuxt and Vite ask it before their own routes
+(`mountedPage`). `@fougere/admin` serves its panel so, `@fougere/auth-better` its sign-in, which only Nuxt mounted before.
+The path of the admin is the name the project gives the frond that extends it: `backoffice: { extends: '@fougere/admin' }`
+is `/backoffice`. The panel is React Admin, built with the package and embedded in its code (`scripts/embed.ts`), so a project installs neither React nor
+a bundler; a class extending `Admin` says who enters, and `check` runs before every call of `/admin/call`, which reads the
+session on every host. What the screens show is `AdminModel` and `AdminResource` (`app/admin/src/resource/`), read off the
+card whole: the row an operation names is `CardParam.identifies`, and a page's card holds the fronds another process runs
+(`AppCard.forPage`). Under `fougere serve` a call that carries a cookie or an origin is a page's (`isPageCall`), unless calls
+are signed. Pinned by `app/admin/tests/`, against a real app, `app/shared/tests/mount.test.ts` and
+`core/tests/page-card.test.ts`.
 
 **`fougere load-test` writes the scenario the app already describes** — `cli/app/commands/LoadTestCommand.ts`
 over `loadScript` (`@fougere/testing`), which was exported, tested, and called by one script by

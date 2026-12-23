@@ -1,4 +1,6 @@
 **/dist/
+# the panel `@fougere/admin` serves, built with the package
+packages/app/admin/panel-dist/
 **/node_modules/
 **/.nuxt/
 **/.next/

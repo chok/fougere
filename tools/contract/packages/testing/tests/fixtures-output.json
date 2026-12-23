@@ -247,7 +247,7 @@
               "name": "till"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "shop/default/Product.create": {
@@ -722,7 +722,7 @@
               "name": "till"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {
@@ -1103,6 +1103,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1449,6 +1450,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1788,6 +1790,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1883,6 +1886,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1897,7 +1901,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "shop/default/Product.create": {
@@ -2487,6 +2491,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -2833,6 +2838,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3172,6 +3178,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3267,6 +3274,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3281,7 +3289,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

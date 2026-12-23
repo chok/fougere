@@ -201,7 +201,7 @@
               "name": "orders"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "orders/default/Order.price": {
@@ -274,7 +274,7 @@
               "name": "orders"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

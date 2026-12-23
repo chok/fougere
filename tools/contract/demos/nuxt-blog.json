@@ -517,7 +517,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "auth/default/Session.get": {
@@ -1833,7 +1833,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {
@@ -1866,7 +1866,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "blog/public/Author.create": {
@@ -2465,7 +2465,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": []
       }
@@ -3200,6 +3200,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3369,6 +3370,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3422,6 +3424,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3584,6 +3587,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "category",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3777,6 +3781,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "category",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3836,6 +3841,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "category",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -4039,6 +4045,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -4153,6 +4160,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -4725,6 +4733,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -4832,6 +4841,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -4849,7 +4859,7 @@
               ]
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "blog/default/Author.create": {
@@ -6368,6 +6378,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -6537,6 +6548,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -6590,6 +6602,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -6752,6 +6765,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "category",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -6945,6 +6959,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "category",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -7004,6 +7019,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "category",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -7207,6 +7223,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -7321,6 +7338,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -7893,6 +7911,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -8000,6 +8019,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -8014,7 +8034,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {
@@ -8237,6 +8257,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -8411,6 +8432,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -8467,6 +8489,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -8626,6 +8649,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -8903,6 +8927,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -8985,6 +9010,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -8999,7 +9025,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "blog/public/Author.create": {
@@ -9680,6 +9706,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -9854,6 +9881,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -9910,6 +9938,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "author",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -10069,6 +10098,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -10346,6 +10376,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -10428,6 +10459,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -10442,7 +10474,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

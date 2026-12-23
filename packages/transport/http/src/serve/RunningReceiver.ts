@@ -1,10 +1,12 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { NodeRequest, sendNodeResponse } from 'srvx/node';
-import { BodyReader, PayloadTooLargeError, type Transport } from '@fougere/core';
+import { BodyReader, Logger, PayloadTooLargeError, type Transport } from '@fougere/core';
 import type { RpcResponse } from '../jsonrpc/RpcResponse.js';
 import { handleRpc } from '../server.js';
 import { maxFrameBytes, CALL_PATH, parseError, tooLarge } from '../policy.js';
 import type { ServeOptions } from './ServeOptions.js';
+
+const log = new Logger('serve');
 
 export interface RunningReceiver {
   port: number;
@@ -57,8 +59,13 @@ function answering(runner: Transport, options: ServeOptions) {
   const besideOf = besides(options);
 
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
-    if (req.method !== 'POST' || req.url !== CALL_PATH) {
-      await sendNodeResponse(res, await besideOf(new NodeRequest({ req, res })));
+    if (req.method !== 'POST' || req.url !== CALL_PATH || isPageCall(req, options)) {
+      const response = await besideOf(new NodeRequest({ req, res })).catch((failure: unknown) => {
+        log.error('a request beside the calls failed', failure);
+
+        return Response.json({ message: 'Internal error' }, { status: 500 });
+      });
+      await sendNodeResponse(res, response);
 
       return;
     }
@@ -82,6 +89,14 @@ function answering(runner: Transport, options: ServeOptions) {
 
     res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(response));
   };
+}
+
+/**
+ * A browser calls for whoever is signed in, whom its cookie names and `beside` reads; a process says who it is itself.
+ * Where calls are signed, one that is not stays refused, whoever sends it.
+ */
+function isPageCall({ headers }: IncomingMessage, { beside, requireIdentity }: ServeOptions): boolean {
+  return beside !== undefined && !requireIdentity && (headers.origin !== undefined || headers.cookie !== undefined);
 }
 
 function listening(server: Server, host: string, options: ServeOptions): Promise<RunningReceiver> {

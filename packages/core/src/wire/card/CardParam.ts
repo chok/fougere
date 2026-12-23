@@ -10,6 +10,8 @@ export interface CardParam {
   /** Where a request carries it: `input` is the body, whose schema is the operation's `input`. */
   from: BindingSource['kind'];
   optional?: true;
+  /** The entity whose row it designates, when it is that row's primary. */
+  identifies?: string;
   /** JSON Schema of the value, when it is one. */
   schema?: FieldDescriptor;
 }

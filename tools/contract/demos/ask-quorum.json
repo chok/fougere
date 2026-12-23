@@ -558,7 +558,7 @@
               "name": "rooms"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "billing/default/Billing.check": {
@@ -840,7 +840,7 @@
               "name": "rooms"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

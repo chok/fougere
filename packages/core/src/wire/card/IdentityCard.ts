@@ -19,4 +19,4 @@ export interface IdentityCard {
 }
 
 /** The card format this version writes and judges whole: a newer minor only adds words, which a reader sets aside. */
-export const CARD_FORMAT = '2.2';
+export const CARD_FORMAT = '2.3';

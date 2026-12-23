@@ -1,4 +1,5 @@
 import { NotFoundError, ServiceUnavailableError } from '@fougere/error';
+import type { IdentityCard } from '../wire/card/IdentityCard.js';
 import type { SchemaView } from '@fougere/schema';
 import type { RemoteListener } from '../wire/RemoteListener.js';
 import type { RemoteListeners } from '../wire/RemoteListeners.js';
@@ -61,6 +62,20 @@ export class RemoteRouter implements RemoteListeners {
     await this.discover();
 
     return { listeners: this.index.listeners.get(fact) ?? [], unreachable: this.unread().flatMap(({ fronds }) => fronds) };
+  }
+
+  /** What each frond placed elsewhere says a page may call; one that does not answer is left out. */
+  async pageCards(surface: string | undefined): Promise<IdentityCard['fronds']> {
+    const router = await this.onSurface(surface).catch(() => undefined);
+    await router?.discover().catch(() => undefined);
+
+    return (router?.processes ?? []).flatMap(({ card, fronds }) => (card?.fronds ?? []).filter(({ name }) => fronds.includes(name)))
+      .map(({ name, entities, facades }) => ({
+        name,
+        entities,
+        facades: facades.map((facade) => ({ ...facade, ops: facade.ops.filter(({ listens }) => listens === undefined) })).filter(({ ops }) => ops.length > 0),
+        facts: [],
+      }));
   }
 
   /** One question at a time to the processes whose card is missing or old, whoever waits for it. */

@@ -305,13 +305,13 @@ describe('generateBootPlugin — a module key', () => {
 describe('generateBootPlugin — the modules it imports at build time', () => {
   it('imports a package a frond extends, though no key of fronds: writes it', () => {
     const out = generateBootPlugin(
-      { fronds: { admin: { extends: '@fougere/admin/frond' } } } as unknown as FougereConfig,
+      { fronds: { admin: { extends: '@fougere/admin' } } } as unknown as FougereConfig,
       [],
       '@fougere/nuxt/fougereApp',
     );
 
-    expect(out).toContain("import * as module_0 from '@fougere/admin/frond';");
-    expect(out).toContain('"@fougere/admin/frond": module_0');
+    expect(out).toContain("import * as module_0 from '@fougere/admin';");
+    expect(out).toContain('"@fougere/admin": module_0');
   });
 });
 

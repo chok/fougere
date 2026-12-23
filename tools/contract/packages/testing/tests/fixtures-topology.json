@@ -450,6 +450,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "article",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -716,6 +717,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "article",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -793,6 +795,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "article",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -807,7 +810,7 @@
               "name": "press"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "billing/default/Order.pay": {
@@ -1352,6 +1355,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "article",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1618,6 +1622,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "article",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1695,6 +1700,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "article",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1709,7 +1715,7 @@
               "name": "press"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {
@@ -1993,7 +1999,7 @@
               "name": "billing"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "billing/default/Order.pay": {
@@ -2071,7 +2077,7 @@
               "name": "billing"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

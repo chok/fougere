@@ -1,4 +1,5 @@
 /** @fougere/nuxt — Nuxt module. */
+import { RegisteringFiles } from './RegisteringFiles.js';
 import {
   defineNuxtModule,
   addServerHandler,
@@ -48,7 +49,8 @@ const module = defineNuxtModule<FougereModuleOptions>({
       nitro.hooks.hook('rollup:before', (_nitro: unknown, rollupConfig: any) => {
         const decided = rollupConfig.treeshake?.moduleSideEffects;
         if (typeof decided !== 'function') return;
-        rollupConfig.treeshake.moduleSideEffects = (id: string, external: boolean) => external || decided(id, external);
+        const registering = new RegisteringFiles();
+        rollupConfig.treeshake.moduleSideEffects = (id: string, external: boolean) => external || decided(id, external) || registering.has(id);
       });
     });
 
@@ -160,6 +162,8 @@ const module = defineNuxtModule<FougereModuleOptions>({
       route: '/auth/**',
       handler: runtimeResolve('server/auth/routes/auth/[...]'),
     });
+
+    if (namedModules(config.fronds).length > 0) addServerHandler({ middleware: true, handler: runtimeResolve('server/mounts') });
 
     const statedPath = frondsFile ?? addTemplate({
       filename: 'fougere-fronds.ts',

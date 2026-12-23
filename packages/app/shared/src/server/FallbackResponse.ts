@@ -38,10 +38,13 @@ export class FallbackResponse {
   }
 
   private mountsOf(app: App): { name: string; path: string }[] {
-    return Object.entries(app.protocols).flatMap(([name, options]) => {
+    const mounts = app.mounts.map((mount) => ({ name: 'a page', path: mount.path(app) }));
+    const protocols = Object.entries(app.protocols).flatMap(([name, options]) => {
       const path = Protocols.resolve(name).mountedAt?.(options);
 
       return path === undefined ? [] : [{ name, path }];
     });
+
+    return [...protocols, ...mounts];
   }
 }

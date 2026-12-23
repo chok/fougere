@@ -1,6 +1,7 @@
 import type { App } from './App.js';
 import type { TargetLocks } from '../extension/TargetLock.js';
 import type { Extension } from './Extension.js';
+import type { Mount } from '../Mount.js';
 import { StateShape } from '../wire/StateShape.js';
 import { BootError } from '../BootError.js';
 import { WITHOUT_GLOBAL_INSTALL } from '../command.js';
@@ -27,6 +28,11 @@ export class AppLifecycle {
   /** Read off the members that stay, so an extension replaced by name declares nothing. */
   state(): StateShape {
     return StateShape.of(this.members);
+  }
+
+  /** What answers under a path of its own, in the order it was declared. */
+  mounts(): Mount[] {
+    return this.members.flatMap((extension) => extension.mount ?? []);
   }
 
   /** What the last of them that brings some arbitrates with. */

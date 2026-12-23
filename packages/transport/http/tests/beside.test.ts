@@ -61,6 +61,42 @@ describe('a receiver with a door beside it', () => {
   });
 });
 
+describe('a call of a page', () => {
+  const beside = async (request: Request) => Response.json({ cookie: request.headers.get('cookie') });
+  const call = async (port: number, headers: Record<string, string>) => (await fetch(`http://127.0.0.1:${port}/_fougere/call`, {
+    method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'post.list', params: {} }),
+  })).json() as Promise<{ cookie?: string; result?: string; error?: { message: string } }>;
+
+  it('goes where its cookie is read, and a call of a process where it is not', async () => {
+    const receiver = await serve(runner, { beside });
+    try {
+      expect(await call(receiver.port, { cookie: 'session=1' })).toEqual({ cookie: 'session=1' });
+      expect(await call(receiver.port, {})).toMatchObject({ result: 'called' });
+    } finally {
+      await receiver.close();
+    }
+  });
+
+  it('is refused like any unsigned one where calls are signed', async () => {
+    const receiver = await serve(runner, { beside, requireIdentity: true, verify: async () => { throw new Error('unsigned'); } });
+    try {
+      expect((await call(receiver.port, { cookie: 'session=1' })).error!.message).toContain('signed calls only');
+    } finally {
+      await receiver.close();
+    }
+  });
+
+  it('that fails beside is a 500, and the process stays up', async () => {
+    const receiver = await serve(runner, { beside: async () => { throw new Error('broken page'); } });
+    try {
+      expect((await fetch(`http://127.0.0.1:${receiver.port}/admin`)).status).toBe(500);
+      expect(await call(receiver.port, {})).toMatchObject({ result: 'called' });
+    } finally {
+      await receiver.close();
+    }
+  });
+});
+
 describe('what stands around beside', () => {
   const stamp = (name: string) => async (_request: Request, next: () => Promise<Response>) => {
     const answered = await next();

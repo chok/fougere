@@ -1,5 +1,6 @@
 import type { Plugged } from '../wire/Plugged.js';
 import type { Container } from '@fougere/container';
+import type { Mount } from '../Mount.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import type { SchemaView } from '@fougere/schema';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
@@ -54,6 +55,8 @@ export interface App extends DispatchPort {
   [Symbol.asyncDispose](): Promise<void>;
   /** What arbitrates a `ref()` across two sources, absent when no extension brings it. */
   targetLocks?: TargetLocks;
+  /** What its extensions answer under a path of their own, beside its protocols. */
+  mounts: readonly Mount[];
   /** The extensions this app took on, in the order it will release them. */
   extensions(): string[];
   /** Declare one `rpc` op — what the app says about ITSELF, beside the card. */

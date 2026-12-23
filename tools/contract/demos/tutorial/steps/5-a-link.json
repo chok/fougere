@@ -356,6 +356,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -476,6 +477,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -694,6 +696,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -759,6 +762,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -773,7 +777,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "blog/default/Post.create": {
@@ -1235,6 +1239,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1355,6 +1360,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1573,6 +1579,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1638,6 +1645,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1652,7 +1660,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

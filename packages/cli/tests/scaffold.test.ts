@@ -154,7 +154,7 @@ describe('the apps a host can scaffold', () => {
   it('offers every host that ships a starter, and only those', async () => {
     const offered = Starters.hosts;
 
-    expect(offered).toEqual(['admin', 'next', 'nuxt', 'oclif', 'react', 'svelte']);
+    expect(offered).toEqual(['next', 'nuxt', 'oclif', 'react', 'svelte']);
   });
 
   /** `@fougere/vite` is what React and Svelte are BUILT with, not an app to scaffold. */
@@ -210,19 +210,6 @@ describe('a project linked to this monorepo', () => {
       expect(workspace).toMatch(/\n {2}vue: link:\/.*\/packages\/app\/nuxt\/node_modules\/vue\n/);
       expect(workspace).toContain('  - apps/*');
       expect(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).workspaces).toEqual(['apps/*']);
-    } finally {
-      rmSync(parent, { recursive: true, force: true });
-    }
-  });
-
-  it('finds react-dom in the monorepo when the linked host does not carry it — the admin', async () => {
-    const parent = mkdtempSync(join(tmpdir(), 'fougere-local-'));
-    const root = join(parent, 'shop');
-
-    try {
-      await writer().write({ name: 'shop', fronds: [], apps: [{ template: 'admin', name: 'back' }] }, root, { local: true });
-
-      expect(readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8')).toMatch(/\n {2}react-dom: link:\//);
     } finally {
       rmSync(parent, { recursive: true, force: true });
     }

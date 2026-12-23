@@ -538,7 +538,7 @@
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "billing/default/Checkout.pay": {
@@ -888,7 +888,7 @@
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

@@ -45,6 +45,10 @@ export function betterAuth(opts: BetterAuthOptions): FrondDescriptor {
     extensions: [{
       name: 'auth',
       state: { user: json(user as typeof Schema), session: json((models.session as typeof Schema).omit('token')) },
+      mount: {
+        path: () => basePath,
+        answer: (app: App, request) => app.container.resolve<AuthRuntime>(AUTH).handler(request),
+      },
       up(app: App) {
         const engine = betterAuthLib({
           database: fougereAdapter(storagesOf(app, models)),

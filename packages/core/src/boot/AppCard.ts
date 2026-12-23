@@ -34,6 +34,15 @@ export class AppCard {
     return new AppCard(app, surface, reader).card();
   }
 
+  /** What a page reads: the fronds of this process, and those `elsewhere` in their place. */
+  static async forPage(app: App, surface: string | undefined, elsewhere: Promise<CardFrond[]> | undefined): Promise<IdentityCard> {
+    const card = AppCard.write(app, surface, 'page');
+    const remote = await elsewhere ?? [];
+    const names = new Set(remote.map(({ name }) => name));
+
+    return { ...card, fronds: [...card.fronds.filter(({ name }) => !names.has(name)), ...remote] };
+  }
+
   private card(): IdentityCard {
     const fronds = this.app.fronds.filter((frond) => !frond.fromExtension);
 
@@ -96,7 +105,7 @@ export class AppCard {
       name,
       from: source.kind,
       ...(optional ? { optional } : {}),
-      ...(source.kind === 'param' ? { schema: (this.fieldShape(source.field) ?? source.shape ?? { type: 'string' }) as FieldDescriptor } : {}),
+      ...(source.kind === 'param' ? { schema: (this.fieldShape(source.field) ?? source.shape ?? { type: 'string' }) as FieldDescriptor, ...(source.identifies && { identifies: lowerFirst(source.identifies) }) } : {}),
     };
   }
 

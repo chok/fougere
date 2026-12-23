@@ -92,7 +92,7 @@ export interface NamedModule {
 
 /**
  * The modules a host imports for the config, each once: every module key, and every package an `extends` names.
- * Ex: `admin: { extends: '@fougere/admin/frond' }` imports '@fougere/admin/frond' with no entry of its own.
+ * Ex: `admin: { extends: '@fougere/admin' }` imports '@fougere/admin' with no entry of its own.
  */
 export function namedModules(fronds: FrondEntries | undefined): NamedModule[] {
   const entries = keyedFrondEntries(fronds);

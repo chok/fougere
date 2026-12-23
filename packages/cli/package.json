@@ -64,7 +64,6 @@
   },
   "devDependencies": {
     "@fougere/adapter-rest": "workspace:*",
-    "@fougere/admin": "workspace:*",
     "@fougere/next": "workspace:*",
     "@fougere/nuxt": "workspace:*",
     "@fougere/oclif": "workspace:*",

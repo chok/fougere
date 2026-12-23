@@ -381,7 +381,7 @@
               "name": "semantics"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "semantics/default/Absence.getBaseline": {
@@ -674,7 +674,7 @@
               "name": "semantics"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

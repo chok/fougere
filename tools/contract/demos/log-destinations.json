@@ -477,6 +477,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -563,6 +564,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -615,6 +617,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -633,7 +636,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "keep/default/Keep.list": {
@@ -1207,6 +1210,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1293,6 +1297,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1345,6 +1350,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1359,7 +1365,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

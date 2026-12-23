@@ -395,6 +395,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -556,6 +557,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -607,6 +609,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -621,7 +624,7 @@
               "name": "shelf"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "shelf/default/Book.create": {
@@ -1027,6 +1030,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1188,6 +1192,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1239,6 +1244,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1253,7 +1259,7 @@
               "name": "shelf"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": []
       }

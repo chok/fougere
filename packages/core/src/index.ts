@@ -3,6 +3,7 @@ export { createApp } from './boot/bootstrap.js';
 export { orderSeeds, runSeeds, seeding } from './boot/seed.js';
 export { AppLifecycle, checking, migrating } from './boot/AppLifecycle.js';
 export type { Extension } from './boot/Extension.js';
+export type { Mount } from './Mount.js';
 export { defineFougere } from './config/define.js';
 export { Protocols, serves, type ProtocolConfig, type ProtocolType } from './extension/Protocol.js';
 export type { FougereProtocols } from './extension/FougereProtocols.js';

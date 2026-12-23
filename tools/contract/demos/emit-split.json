@@ -247,6 +247,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -391,7 +392,7 @@
               "name": "search"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "blog/default/Post.publish": {
@@ -541,6 +542,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -568,7 +570,7 @@
               "name": "search"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

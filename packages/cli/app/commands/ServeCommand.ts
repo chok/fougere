@@ -109,6 +109,7 @@ export default class ServeCommand extends Command {
       const mountedAt = Protocols.resolve(protocol).mountedAt?.(options);
       if (mountedAt !== undefined) this.ui.step(`${protocol} — ${origin}${mountedAt}`);
     }
+    for (const mount of app.mounts) this.ui.step(`${mount.path(app).slice(1)} — ${origin}${mount.path(app)}`);
     this.ui.aside(process.env.FOUGERE_ROOT_KEY ? 'Signed calls only.' : 'Unsigned calls accepted: no FOUGERE_ROOT_KEY.');
     this.ui.aside('Ctrl-C to stop.');
   }

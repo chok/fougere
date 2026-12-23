@@ -1,0 +1,21 @@
+{
+  "name": "@fougere/demo-admin-panel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "fougere dev",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fougere/admin": "workspace:*",
+    "@fougere/app": "workspace:*",
+    "@fougere/compiler": "workspace:*",
+    "@fougere/core": "workspace:*",
+    "@fougere/defaults": "workspace:*",
+    "@fougere/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@fougere/cli": "workspace:*",
+    "typescript": "^7.0.2"
+  }
+}

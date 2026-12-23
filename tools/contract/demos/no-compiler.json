@@ -345,6 +345,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -510,6 +511,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -562,6 +564,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -576,7 +579,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "library/default/Book.create": {
@@ -985,6 +988,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1150,6 +1154,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1202,6 +1207,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "book",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1216,7 +1222,7 @@
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

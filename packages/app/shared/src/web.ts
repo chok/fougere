@@ -1,6 +1,6 @@
 /** The app's answer for a host that routes by file — it boots the app, and hands each request to `answer`. */
 import { BootError } from '@fougere/core';
-import { answer, type AnswerOptions } from './answer.js';
+import { answer, mounted, type AnswerOptions } from './answer.js';
 import { useFougereApp } from './server/boot.js';
 import { FallbackResponse } from './server/FallbackResponse.js';
 
@@ -14,4 +14,11 @@ export async function fougere(request: Request, options: AnswerOptions = {}): Pr
   if (app instanceof BootError) return fallback.refusedBoot(app);
 
   return (await answer(app, request, options)) ?? fallback.notFound(app);
+}
+
+/** What an extension of the app answers under its own path, for a host whose own routes keep the rest. */
+export async function mountedPage(request: Request, options: AnswerOptions = {}): Promise<Response | undefined> {
+  const app = await useFougereApp().catch(() => undefined);
+
+  return app && mounted(app, request, options);
 }

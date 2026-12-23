@@ -395,7 +395,7 @@
               "name": "banking"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "accounting/default/Refresh.importAndFail": {
@@ -785,7 +785,7 @@
               "name": "banking"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

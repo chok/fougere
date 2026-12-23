@@ -145,7 +145,7 @@ jobs:
       fail-fast: false
       matrix:
         manager: [npm, bun, yarn]
-        host: [nuxt, next, react, svelte, admin]
+        host: [nuxt, next, react, svelte]
     name: door ${{ matrix.host }} × ${{ matrix.manager }}
     steps:
       - uses: actions/checkout@v4

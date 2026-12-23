@@ -32,6 +32,7 @@ const bindings: Record<string, unknown> = { findById: byId, update: byId, delete
 function appOf(protocols: Record<string, object> = { rest: {} }, frondProtocols?: Record<string, object>) {
   return {
     protocols,
+    mounts: [],
     fronds: [{
       name: 'blog',
       protocols: frondProtocols,

@@ -869,6 +869,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1435,6 +1436,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1593,6 +1595,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1746,6 +1749,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1856,7 +1860,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "auth/default/Session.get": {
@@ -3057,6 +3061,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3623,6 +3628,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3781,6 +3787,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3934,6 +3941,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "post",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -4044,7 +4052,7 @@
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

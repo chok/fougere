@@ -25,6 +25,7 @@ export type {
 
 export type { SchemaView } from '@fougere/schema';
 export { EntityForm } from './form/EntityForm.js';
+export { FieldLabel } from './form/FieldLabel.js';
 export { EntityTable } from './form/EntityTable.js';
 export { type FormRow, type FormValues, type FormErrors, type FormFieldName } from './form/FormRow.js';
 export { type FormField, type FormReference } from './form/FormField.js';

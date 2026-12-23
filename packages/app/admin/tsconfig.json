@@ -11,5 +11,6 @@
     "module": "ESNext",
     "moduleResolution": "Bundler"
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/panel"]
 }

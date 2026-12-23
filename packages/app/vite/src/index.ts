@@ -44,12 +44,16 @@ export interface FougereViteOptions {
 
 function serveDoors() {
   return (req: IncomingMessage, res: ServerResponse, next: () => void): void => {
-    if (!(req.url ?? '').startsWith('/_fougere/')) return next();
+    const isCall = (req.url ?? '').startsWith('/_fougere/');
+    if (!isCall && (req.url ?? '').startsWith('/@')) return next();
 
     void (async () => {
       try {
         const web = await import('@fougere/app/web');
-        await sendNodeResponse(res, await web.fougere(new NodeRequest({ req, res })));
+        const request = new NodeRequest({ req, res });
+        const response = isCall ? await web.fougere(request) : await web.mountedPage(request);
+        if (!response) return next();
+        await sendNodeResponse(res, response);
       } catch (error) {
         res.statusCode = 500;
         res.setHeader('content-type', 'application/json');

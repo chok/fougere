@@ -17,6 +17,10 @@ export interface FormField<Name extends string = string> {
   labelKey: string;
   /** Fallback label when no i18n message fills the key. */
   label: string;
+  /** The sentence the field declares: `text({ description })`. */
+  description?: string;
+  /** The field holds several values, each one taken as `control` says. */
+  list?: true;
   /** Enum values, when control is 'select'. */
   options?: (string | number)[];
   /** What a `reference` control chooses among. */

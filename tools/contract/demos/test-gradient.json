@@ -568,6 +568,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -842,6 +843,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -921,6 +923,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1101,6 +1104,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1315,6 +1319,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1379,6 +1384,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -1393,7 +1399,7 @@
               "name": "orders"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "catalog/default/Product.create": {
@@ -2362,6 +2368,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -2636,6 +2643,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -2715,6 +2723,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "product",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -2895,6 +2904,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3109,6 +3119,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3173,6 +3184,7 @@
                       "params": [
                         {
                           "from": "param",
+                          "identifies": "order",
                           "name": "id",
                           "schema": {
                             "type": "string"
@@ -3187,7 +3199,7 @@
               "name": "orders"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {

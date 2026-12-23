@@ -137,7 +137,7 @@ export class AppBoot {
   private async raise(app: App, { container, fronds, remotes, dispatch }: Assembly): Promise<void> {
     const { options } = this;
     dispatch.serveSystem('discover', ({ address, invocation }) =>
-      AppCard.write(app, address.surface, invocation.fromAnotherProcess ? 'process' : 'page'));
+      (invocation.fromAnotherProcess ? AppCard.write(app, address.surface) : AppCard.forPage(app, address.surface, remotes?.router.pageCards(address.surface))));
     this.modules.raise(app);
 
     await this.lifecycle.up(app);
@@ -193,6 +193,7 @@ export class AppBoot {
       inFlight: () => dispatch.inFlight.count,
       serveRpc: (name, answer) => dispatch.serveRpc(name, answer),
       targetLocks: lifecycle.targetLocks(),
+      mounts: lifecycle.mounts(),
       extensions: () => lifecycle.names(),
       observe: (observer) => dispatch.lifecycle.add(observer),
       answer: (door, received) => answerAt(door, received, cycle),

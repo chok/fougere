@@ -41,6 +41,8 @@ export class InputField {
       control: this.control,
       required: this.isRequired(),
       ...new FieldLabel(entityKey, this.name),
+      ...(this.field.shape?.description ? { description: this.field.shape.description } : {}),
+      ...(this.shape.base?.type === 'array' ? { list: true as const } : {}),
       ...(options ? { options } : {}),
       ...(reference ? { reference } : {}),
       ...(Object.keys(attributes).length ? { attrs: attributes } : {}),

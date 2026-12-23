@@ -235,7 +235,7 @@
               "name": "ops"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "operations": {
           "ops/default/Health.check": {
@@ -362,7 +362,7 @@
               "name": "ops"
             }
           ],
-          "x-fougere-card": "2.2"
+          "x-fougere-card": "2.3"
         },
         "routes": [
           {
