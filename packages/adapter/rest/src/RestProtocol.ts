@@ -3,6 +3,7 @@ import { HTTP_METHODS } from '@fougere/http';
 import { Protocols, Fronds, RouteAddress, listens, type EffectiveOperation, type FrondDescriptor, type ProtocolConfig } from '@fougere/core';
 import { routeOf } from './routes/RouteDefinition.js';
 import { answer } from './answer.js';
+import { sharedRoutes } from './routes/RouteMatch.js';
 
 /** Where one operation answers, when what its contract derives is not what it should be. */
 const RESPONSE = Format.of()
@@ -49,8 +50,13 @@ declare module '@fougere/core' {
 /** Where REST is mounted when `protocols.rest.prefix` says nothing. */
 export const PREFIX = '/api';
 
+/** A path as it is written in an address, whatever slashes it was stated with. */
+export function pathOf(...parts: string[]): string {
+  return parts.flatMap((part) => part.split('/')).filter(Boolean).map((segment) => `/${segment}`).join('');
+}
+
 export function prefixOf(protocols: ProtocolConfig | undefined): string {
-  return protocols?.rest?.prefix ?? PREFIX;
+  return pathOf(protocols?.rest?.prefix ?? PREFIX);
 }
 
 function misplaced(overrides: Record<string, RestRoute> | undefined, fronds: readonly FrondDescriptor[]): string[] {
@@ -82,6 +88,7 @@ Protocols.register('rest', {
   port: 'Rest',
   refusals: (options: Accepted<typeof REST>, fronds) => misplaced(options.overrides, fronds),
   answersAt,
-  mountedAt: (options: Accepted<typeof REST>) => options.prefix ?? PREFIX,
+  mountedAt: (options: Accepted<typeof REST>) => prefixOf({ rest: options }),
+  built: (app) => sharedRoutes(app),
   answer,
 });

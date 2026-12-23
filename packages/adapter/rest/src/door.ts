@@ -3,7 +3,7 @@ import { FougereError, type Door, NotFoundError } from '@fougere/core';
 import type { HttpCarrier, ResponseResult } from '@fougere/http';
 import type { RestInvocation } from './RestInvocation.js';
 import type { RouteDefinition } from './routes/RouteDefinition.js';
-import type { Fields } from '@fougere/schema';
+import { Shapes, type Fields } from '@fougere/schema';
 
 /** What a host hands the REST door for one matched route — the body still to read, so the door reads it. */
 export interface RestRequest {
@@ -59,16 +59,9 @@ export function restDoor(route: RouteDefinition): Door<RestRequest, RestInvocati
 }
 
 function inputOf(fields: Fields, query: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(fields).flatMap(([key, field]): [string, unknown][] => {
-    if (query[key] === undefined) return [];
-    if (Array.isArray(query[key])) return [[key, query[key]]];
-    const text = String(query[key]);
-    const type = (field.shape as { type?: unknown }).type;
-    if (type === 'number' || type === 'integer') return [[key, text.trim() === '' ? text : Number(text)]];
-    if (type === 'boolean') return [[key, text === 'true' ? true : text === 'false' ? false : text]];
-
-    return [[key, text]];
-  }));
+  return Object.fromEntries(Object.entries(fields)
+    .filter(([key]) => query[key] !== undefined)
+    .map(([key, { shape }]) => [key, Shapes.fromQuery(shape, query[key])]));
 }
 
 function responseOf(route: RouteDefinition, result: unknown): ResponseResult {
@@ -99,6 +92,6 @@ function notFound(route: RouteDefinition): FougereError {
   return new NotFoundError(`No row answers ${route.method} ${route.path}.`);
 }
 
-function refused(failure: FougereError): ResponseResult {
+export function refused(failure: FougereError): ResponseResult {
   return { status: statusOf(failure), data: failure.toJSON() };
 }

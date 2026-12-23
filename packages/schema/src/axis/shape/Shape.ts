@@ -140,6 +140,18 @@ export class Shapes {
     return value;
   }
 
+  /**
+   * What a query string holds under one name, where a list may arrive as a single text.
+   * Ex: `?tag=a` is `['a']` when `tag` is a list.
+   */
+  static fromQuery(shape: Shape | undefined, value: unknown): unknown {
+    const { base } = this.of(shape);
+    const read = this.fromText(shape, value);
+    if (base?.type !== 'array' || read === undefined) return read;
+
+    return (Array.isArray(read) ? read : [read]).map((one) => this.fromText(base.items as Shape | undefined, one));
+  }
+
   private static readonly BOOLEANS: Readonly<Record<string, boolean>> = { true: true, false: false, 1: true, 0: false };
 
   private static json(text: string): unknown {

@@ -3974,7 +3974,7 @@
             "cardinality": "none",
             "creates": false,
             "operation": "form.listSorted",
-            "route": "GET /api/notes/forms/list-sorted/:sort/:only"
+            "route": "GET /api/notes/forms/list-sorted/:sort"
           },
           {
             "cardinality": "none",

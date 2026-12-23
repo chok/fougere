@@ -1,4 +1,4 @@
-import type { App } from '@fougere/core';
+import { BadRequestError, type App, type Reason } from '@fougere/core';
 import { generateRoutes, type RouteDefinition } from './RouteDefinition.js';
 
 /** One row of the canonical table, in the form this facade matches against. */
@@ -44,12 +44,36 @@ function paramsOf(row: Matchable, segments: string[]): Record<string, string> | 
     const pattern = row.segments[i]!;
     if (pattern.startsWith(':')) {
       if (segments[i] === '') return null;
-      params[pattern.slice(1)] = decodeURIComponent(segments[i]!);
+      params[pattern.slice(1)] = decoded(segments[i]!);
     }
     else if (pattern !== segments[i]) return null;
   }
 
   return params;
+}
+
+function decoded(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch (cause) {
+    throw new BadRequestError(`'${segment}' is not a valid part of an address.`, { cause });
+  }
+}
+
+/** The operations that answer one address: the first would, and the others never. */
+export function sharedRoutes(app: App): Reason[] {
+  const byAddress = Map.groupBy(tableOf(app), ({ route }) => `${route.method} ${route.path.replace(/:\w+/g, ':')}`);
+
+  return [...byAddress.values()].filter((rows) => rows.length > 1).map((rows) => {
+    const operations = rows.map(({ route }) => `${route.address}.${route.operationName}`);
+
+    return {
+      code: 'rest-route-taken',
+      subject: `${rows[0]!.route.method} ${rows[0]!.route.path}`,
+      message: `${operations.join(' and ')} answer the same REST address. Give one of them its own in the frond.config.ts of its frond:\n`
+        + `  operations: { '${operations.at(-1)}': { rest: { path: '/…' } } }`,
+    };
+  });
 }
 
 function openness(row: Matchable): number {

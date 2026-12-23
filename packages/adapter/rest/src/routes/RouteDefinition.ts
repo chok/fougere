@@ -1,11 +1,11 @@
 import type { Fields } from '@fougere/schema';
-import { Card, Visibility, pluralOf } from '@fougere/schema';
+import { Card, Shapes, Visibility, pluralOf } from '@fougere/schema';
 import type { HttpMethod } from '@fougere/http';
 import { listens, RouteAddress, wordsOf, type Cardinality, type FougereFrondProtocols, type HandlerEntry as CoreHandlerEntry, type ProtocolConfig } from '@fougere/core';
 import type { BindingPlan } from '@fougere/core/descriptor';
 import type { OperationMeta } from './OperationMeta.js';
 import type { GenerateRoutesOptions } from './GenerateRoutesOptions.js';
-import { prefixOf, type RestRoute } from '../RestProtocol.js';
+import { pathOf, prefixOf, type RestRoute } from '../RestProtocol.js';
 
 export interface RouteDefinition {
   method: HttpMethod;
@@ -75,7 +75,7 @@ interface Change {
   fields: string[];
 }
 
-function changeOf({ binding = [], input }: OperationMeta): Change | undefined {
+export function changeOf({ binding = [], input }: OperationMeta): Change | undefined {
   const designated = new Set(binding.flatMap(({ source }) => (source.kind === 'param' && source.identifies ? [source.identifies] : [])));
   if (designated.size !== 1) return undefined;
   const [entity] = designated;
@@ -111,7 +111,7 @@ function deriveMethod(opName: string, meta: OperationMeta): HttpMethod {
 
 function derivePath(address: string, opName: string, binding: BindingPlan = [], inBody: string[] = []): string {
   const required = binding.flatMap(({ source, optional }) =>
-    source.kind === 'param' && !optional && !inBody.includes(source.name) ? [source] : []);
+    source.kind === 'param' && !optional && !inBody.includes(source.name) && Shapes.of(source.shape).base?.type !== 'array' ? [source] : []);
   const designating = required.filter((param) => param.identifies);
   const following = required.filter((param) => !param.identifies);
   const named = CRUD.has(opName) ? [] : [opName.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase())];
@@ -138,7 +138,7 @@ export function generateRoutes(app: AppLike, options: GenerateRoutesOptions = {}
 function baseOf(protocols: ProtocolConfig | undefined, frond: Pick<FrondLike, 'name' | 'protocols'>): string {
   const segment = frond.protocols?.rest?.path ?? `/${frond.name}`;
 
-  return prefixOf(protocols) + segment;
+  return prefixOf(protocols) + pathOf(segment);
 }
 
 function statedRoute(protocols: ProtocolConfig | undefined, address: string, opName: string, meta: OperationMeta): RestRoute {
@@ -159,7 +159,7 @@ export function routeOf(
 
   return {
     method: stated.method ?? deriveMethod(opName, meta),
-    path: baseOf(protocols, frond) + (stated.path ?? derivePath(address, opName, meta.binding, changeOf(meta)?.fields)),
+    path: baseOf(protocols, frond) + pathOf(stated.path ?? derivePath(address, opName, meta.binding, changeOf(meta)?.fields)),
   };
 }
 

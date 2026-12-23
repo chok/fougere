@@ -1110,7 +1110,7 @@
             "cardinality": "none",
             "creates": false,
             "operation": "post.merge",
-            "route": "POST /api/blog/posts/merge/:id"
+            "route": "POST /api/blog/posts/merge"
           }
         ]
       }

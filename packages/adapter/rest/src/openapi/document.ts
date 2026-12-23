@@ -1,7 +1,7 @@
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView } from '@fougere/schema';
 import { codeOf, criteriaOf, eachOnce, type ErrorCode, errorFrom, familyIn, LIST_OPTION_KEYS, LIST_OPTION_SHAPES, refusalsOf, type TypeRef } from '@fougere/core';
 import { statusOf } from '@fougere/http';
-import { generateRoutes, type AppLike, type RouteDefinition } from '../routes/RouteDefinition.js';
+import { changeOf, generateRoutes, type AppLike, type RouteDefinition } from '../routes/RouteDefinition.js';
 import type { OperationMeta } from '../routes/OperationMeta.js';
 
 type Schema = Record<string, unknown>;
@@ -74,9 +74,9 @@ export function openApiOf(app: AppLike): OpenApiDocument {
 function operationOf(route: RouteDefinition, meta: OperationMeta, frond: string, refOf: (view: SchemaView, usedAs: string) => Schema): Schema {
   const inPath = new Set([...route.path.matchAll(/:(\w+)/g)].map((match) => match[1]!));
   const params = (meta.binding ?? []).flatMap(({ source, optional }) => (source.kind === 'param' ? [{ ...source, optional }] : []));
-  const reads = route.method === 'GET' || route.method === 'DELETE';
+  const inBody = new Set(changeOf(meta)?.fields);
   const parameters = params
-    .filter((param) => inPath.has(param.name) || reads)
+    .filter((param) => !inBody.has(param.name))
     .map((param) => ({
       name: param.name,
       in: inPath.has(param.name) ? 'path' : 'query',
@@ -95,7 +95,7 @@ function operationOf(route: RouteDefinition, meta: OperationMeta, frond: string,
     tags: [frond],
     ...(meta.description && { description: meta.description }),
     ...(parameters.length + queried.length > 0 && { parameters: [...parameters, ...queried] }),
-    ...(route.method === 'GET' ? {} : requestBodyOf(meta, reads ? [] : params.filter((param) => !inPath.has(param.name)), (view) => refOf(view, `${operation}Input`))),
+    ...(route.method === 'GET' ? {} : requestBodyOf(meta, params.filter((param) => inBody.has(param.name)), (view) => refOf(view, `${operation}Input`))),
     responses: responsesOf(route, meta, inPath.size > 0, (view) => refOf(view, `${operation}Output`)),
   };
 }
@@ -147,12 +147,13 @@ function valueOf(written: TypeRef | undefined): Schema {
 
 function responsesOf(route: RouteDefinition, meta: OperationMeta, designates: boolean, refOf: (view: SchemaView) => Schema): Record<string, Schema> {
   const responses: Record<string, Schema> = {};
-  const answers = meta.output && meta.cardinality !== 'none' && route.method !== 'DELETE';
+  const isRemoval = route.method === 'DELETE' && meta.signature?.returnType?.name === 'boolean';
+  const answers = meta.output && meta.cardinality !== 'none' && !isRemoval;
   if (answers) {
     const row = refOf(meta.output!);
     const schema = meta.cardinality === 'page' ? pageOf(row) : meta.cardinality === 'many' ? { type: 'array', items: row } : row;
     responses[String(route.successStatus ?? (route.creates ? 201 : 200))] = { description: 'Answered.', content: { 'application/json': { schema } } };
-  } else if (route.answersNothing || route.method === 'DELETE') {
+  } else if (route.answersNothing || isRemoval) {
     responses[String(route.successStatus ?? 204)] = { description: 'Done, nothing to answer.' };
   } else {
     responses[String(route.successStatus ?? 200)] = { description: 'Answered.', content: { 'application/json': { schema: valueOf(meta.signature?.returnType) } } };

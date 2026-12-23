@@ -1,5 +1,5 @@
 import { FougereError, ValidationFailedError } from '@fougere/error';
-import { InputRefusal, Shapes, type SchemaView, type Shape } from '@fougere/schema';
+import { InputRefusal, Shapes, type SchemaView } from '@fougere/schema';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { BindingPlan } from '../wire/binding.js';
 import type { Container } from '@fougere/container';
@@ -103,12 +103,8 @@ export class ArgumentResolver {
   private static sent(source: ParamSource, ctx: InvocationContext, body?: Record<string, unknown>): unknown {
     const { name, shape } = source;
     const value: unknown = [ctx.params[name], ctx.query[name], body?.[name]].find((one) => one !== undefined);
-    if (Shapes.of(shape).base?.type !== 'array') return Shapes.fromText(shape, value);
 
-    const read = Shapes.fromText(shape, value);
-    const items = shape?.items as Shape | undefined;
-
-    return read === undefined ? undefined : (Array.isArray(read) ? read : [read]).map((one) => Shapes.fromText(items, one));
+    return Shapes.fromQuery(shape, value);
   }
 
   /** Every parameter outside the body, judged at once so a call hears all that is wrong with it. */

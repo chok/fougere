@@ -13645,7 +13645,7 @@
             "cardinality": "none",
             "creates": false,
             "operation": "aside.listSorted",
-            "route": "GET /api/shelf/asides/list-sorted/:sort/:only"
+            "route": "GET /api/shelf/asides/list-sorted/:sort"
           },
           {
             "cardinality": "one",
