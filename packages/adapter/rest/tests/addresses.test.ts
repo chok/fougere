@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { entity, number, optional, primary, Primary, text } from '@fougere/schema';
 import { Crud, createApp, crud, frond, storageOver, type Values } from '@fougere/core';
-import { answer } from '../src/answer.js';
+import { answer } from '../src/app.js';
 import { openApiOf } from '../src/index.js';
 
 const memory = storageOver(() => {

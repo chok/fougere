@@ -5,7 +5,7 @@
  */
 import { afterAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
-import { describedAt, openApiOf } from '@fougere/adapter-rest';
+import { openApiOf, PublishedApi } from '@fougere/adapter-rest';
 import { answered } from './web.js';
 import { createContainer } from '@fougere/container';
 import { createApp, frond } from '@fougere/core';
@@ -102,7 +102,7 @@ describe('an answer no entity describes', () => {
 
 describe('what REST publishes', () => {
   it('publishes nothing unless the config says so', () => {
-    expect(describedAt(app, 'GET', '/api/openapi.json')).toBeUndefined();
+    expect(new PublishedApi(app).at('GET', '/api/openapi.json')).toBeUndefined();
   });
 
   it('serves the document, and a page only when ui names one', async () => {
@@ -110,7 +110,7 @@ describe('what REST publishes', () => {
     const json = await answered(bare, 'GET', '/api/openapi.json');
 
     expect(json).toMatchObject({ status: 200, body: { openapi: '3.1.0' } });
-    expect(describedAt(bare, 'GET', '/api/docs')).toBeUndefined();
+    expect(new PublishedApi(bare).at('GET', '/api/docs')).toBeUndefined();
   });
 
   it('reads the document with Swagger UI by default, every file pinned by its hash', async () => {
@@ -122,7 +122,7 @@ describe('what REST publishes', () => {
   });
 
   it('reads it with Scalar when named, its telemetry off', () => {
-    const page = describedAt(publishing({ ui: 'scalar' }), 'GET', '/api/docs')!;
+    const page = new PublishedApi(publishing({ ui: 'scalar' })).at('GET', '/api/docs')!;
 
     expect(page.data).toContain('telemetry: false');
     expect(page.data).toContain('integrity="sha384-');

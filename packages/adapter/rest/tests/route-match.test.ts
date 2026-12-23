@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { matchRoute, segmentsOf, tableOf, type Matchable } from '../src/routes/RouteMatch.js';
+import { RouteTable, type Matchable } from '../src/index.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
 class Secret extends entity({ id: primary(), token: text() }) {}
@@ -56,8 +56,8 @@ function appOf(options: { exposed?: boolean; overrides?: Record<string, { kind?:
   } as never;
 }
 
-const table = tableOf(appOf());
-const match = (method: string, path: string) => matchRoute(table, method, segmentsOf(`/api/${path}`));
+const table = RouteTable.of(appOf());
+const match = (method: string, path: string) => table.match(method, `/api/${path}`);
 
 describe('the verb decides, not the operation name', () => {
   it('refuses a mutating op reached by GET, and says which verb it wants', () => {
@@ -127,14 +127,14 @@ describe('frond.config.ts still decides an op kind', () => {
     // `bySlug` matches no read prefix, so the convention makes it a POST. Stating the
     // kind is the sanctioned way back to GET — and it goes through `deriveMethod`,
     // never through a second rule written here.
-    const stated = tableOf(appOf({ overrides: { bySlug: { kind: 'query' } } }));
+    const stated = RouteTable.of(appOf({ overrides: { bySlug: { kind: 'query' } } }));
 
-    expect(matchRoute(stated, 'GET', segmentsOf('/api/blog/posts/by-slug')))
+    expect(stated.match('GET', '/api/blog/posts/by-slug'))
       .toMatchObject({ kind: 'match', route: { operationName: 'bySlug' } });
   });
 
   it('leaves an unstated custom op on the safe side of the convention', () => {
-    const t: Matchable[] = table.filter((r) => r.route.operationName === 'bySlug');
+    const t: Matchable[] = table.rows.filter((r) => r.route.operationName === 'bySlug');
     expect(t.map((r) => r.route.method)).toEqual(['POST']);
   });
 });

@@ -1,9 +1,9 @@
-import { Format, type Accepted } from '@fougere/schema';
+import { Fronds, listens, Protocols, RouteAddress, type EffectiveOperation, type FrondDescriptor } from '@fougere/core';
 import { HTTP_METHODS } from '@fougere/http';
-import { Protocols, Fronds, RouteAddress, listens, type EffectiveOperation, type FrondDescriptor, type ProtocolConfig } from '@fougere/core';
-import { routeOf } from './routes/RouteDefinition.js';
-import { answer } from './answer.js';
-import { sharedRoutes } from './routes/RouteMatch.js';
+import { Format, type Accepted } from '@fougere/schema';
+import { answer } from './app.js';
+import { OperationAddress } from './route/OperationAddress.js';
+import { RouteTable } from './route/RouteTable.js';
 
 /** Where one operation answers, when what its contract derives is not what it should be. */
 const RESPONSE = Format.of()
@@ -47,48 +47,41 @@ declare module '@fougere/core' {
   }
 }
 
-/** Where REST is mounted when `protocols.rest.prefix` says nothing. */
-export const PREFIX = '/api';
+type RestOptions = Accepted<typeof REST>;
 
-/** A path as it is written in an address, whatever slashes it was stated with. */
-export function pathOf(...parts: string[]): string {
-  return parts.flatMap((part) => part.split('/')).filter(Boolean).map((segment) => `/${segment}`).join('');
-}
+/** What the boot asks of REST: whether its entry may say what it says, and where each operation answers. */
+class RestProtocol {
+  /** An override of `fougere.config.ts` names an operation of a frond whose files are not here; any other says it in its own. */
+  static refusals({ overrides = {} }: RestOptions, fronds: readonly FrondDescriptor[]): string[] {
+    return Object.entries(overrides).flatMap(([key, route]) => {
+      const operation = RouteAddress.parse(key);
+      if (!operation) return [`overrides: '${key}' names no address. An op is named '<address>.<op>'.`];
 
-export function prefixOf(protocols: ProtocolConfig | undefined): string {
-  return pathOf(protocols?.rest?.prefix ?? PREFIX);
-}
+      const owner = Fronds.list(fronds).find((frond) => frond.serves(operation.address));
+      if (!owner) return [`overrides: '${key}' — no frond serves the address '${operation.address}'.`];
+      if (!owner.isScanned()) return [];
 
-function misplaced(overrides: Record<string, RestRoute> | undefined, fronds: readonly FrondDescriptor[]): string[] {
-  return Object.entries(overrides ?? {}).flatMap(([key, route]) => {
-    const named = RouteAddress.parse(key);
-    if (!named) return [`overrides: '${key}' names no address. An op is named '<address>.<op>'.`];
+      return [
+        `overrides: '${key}' belongs to ${owner.name}, whose frond.config.ts is in this project — state it there:\n`
+          + `  ${owner.source.path}/frond.config.ts → operations: { '${key}': { rest: ${JSON.stringify(route)} } }`,
+      ];
+    });
+  }
 
-    const owner = Fronds.list(fronds).find((frond) => frond.serves(named.address));
-    if (!owner) return [`overrides: '${key}' — no frond serves the address '${named.address}'.`];
-    if (!owner.isScanned()) return [];
+  static answersAt(operation: EffectiveOperation, options: RestOptions, frond: FrondDescriptor): string | undefined {
+    if (listens(operation)) return undefined;
+    const { method, path } = new OperationAddress({ rest: options }, frond, operation.handler.address, operation.name, operation);
 
-    return [
-      `overrides: '${key}' belongs to ${owner.name}, whose frond.config.ts is in this project — state it there:\n`
-        + `  ${owner.source.path}/frond.config.ts → operations: { '${key}': { rest: ${JSON.stringify(route)} } }`,
-    ];
-  });
-}
-
-function answersAt(operation: EffectiveOperation, options: Accepted<typeof REST>, frond: FrondDescriptor): string | undefined {
-  if (listens(operation)) return undefined;
-
-  const { method, path } = routeOf({ rest: options }, frond, operation.handler.address, operation.name, operation);
-
-  return `${method} ${path}`;
+    return `${method} ${path}`;
+  }
 }
 
 Protocols.register('rest', {
   format: REST,
   port: 'Rest',
-  refusals: (options: Accepted<typeof REST>, fronds) => misplaced(options.overrides, fronds),
-  answersAt,
-  mountedAt: (options: Accepted<typeof REST>) => prefixOf({ rest: options }),
-  built: (app) => sharedRoutes(app),
+  refusals: RestProtocol.refusals,
+  built: (app) => RouteTable.of(app).conflicts(),
+  answersAt: RestProtocol.answersAt,
+  mountedAt: (options: RestOptions) => OperationAddress.prefixOf({ rest: options }),
   answer,
 });

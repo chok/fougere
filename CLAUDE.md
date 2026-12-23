@@ -1251,7 +1251,7 @@ of `Dispatcher` stands around CALLS. The door's package declares the port beside
 knows no door: each frond's scope answers `Rest`, and `Rest<PostHandler>` for each handler, with the rest
 of the request (`boot/DoorStep.ts`). `implements Partial<Rest>` stands around every route of its frond;
 `extends Rest<PostHandler>` + `super(inner)` around that handler's alone, its base's `answer` handing a
-request to the method named after its op (`adapter/rest/src/door.ts`) — a method naming no op refuses the
+request to the method named after its op (`adapter/rest/src/request/`) — a method naming no op refuses the
 boot (`door-link-unknown-op`). Two are ordered by `ports: { Rest: [...] }`. A key with a subject is spelled
 as the type, `Rest<PostHandler>`: no class name holds a `<`, so none can take it, and the scan reads it the
 same on every side — a constructor asking for it, a class extending or implementing it
@@ -1289,13 +1289,13 @@ reference kept elsewhere. A name `state:` does not declare, or one the door cann
 door of no real kind.
 
 **What REST serves, it can publish, and only on request** — `openApiOf`
-(`adapter/rest/src/openapi/document.ts`) reads OpenAPI 3.1 off `generateRoutes` and `operationsFor`,
+(`OpenApi`, `adapter/rest/src/openapi/`) reads OpenAPI 3.1 off `generateRoutes` and `operationsFor`,
 never off a declaration of its own: the status `responseOf` answers, the `responses` a link at REST's door declares,
 and `refusalsOf` at the status of its family (`statusOf`, `http/src/`), each status narrowing `Refusal.code` to its own. A schema is the card's
 descriptor — JSON Schema already — named by the entity, and a view cut from it by its use
 (`PostUpdateInput`). `protocols: { rest: { openapi: {} } }` serves it at `{prefix}/openapi.json`, and `ui`
 adds a page at `{prefix}/docs` — `true` for Swagger UI, `'scalar'` for Scalar with its telemetry off —
-each file pinned by version and by SRI hash (`describedAt`, answered by `answer` before a route is
+each file pinned by version and by SRI hash (`PublishedApi`, answered by `answer` before a route is
 matched). Nothing is published without the line, since the
 document names every op and what each refuses at once, and the page is a decision of its own, since it
 runs code from a CDN. The page is the first answer that is not JSON
@@ -1324,12 +1324,12 @@ card and OpenAPI still promise the `401`. An input that arrived `undefined` used
 — `searchByTitle` answered 500, found by the smoke. Pinned by `core/tests/required-parameter.test.ts`
 and `compiler/tests/collector-refuses.test.ts`.
 
-**A process serves the REST door of the fronds it hosts** — `routesOf`
-(`adapter/rest/src/routes/RouteDefinition.ts`) leaves out an op whose `placement` is `remote`, and
+**A process serves the REST door of the fronds it hosts** — `AppRoutes`
+(`adapter/rest/src/route/`) leaves out an op whose `placement` is `remote`, and
 `fougere serve` answers REST beside the call envelope (`ServeOptions.beside`, over `answer` in
 `app/shared/src/answer.ts`). The calling process used to project a remote frond's routes and relay each
 call over JSON-RPC, so a link at REST's door would have run where the frond's code and dependencies were
-not. Every host answers through ONE door, `restDoor` (`adapter/rest/src/door.ts`), which reads the
+not. Every host answers through ONE door, `RestDoor` (`adapter/rest/src/request/`), which reads the
 body INSIDE the cycle from the reader the host hands it — a request with no body reads as `undefined`
 on every host, where three read `{}` — and writes the status read off the contract — `201` for a `POST` on the collection answering one row, `204` for nothing or a `DELETE`
 answering `true`, `404` for a missing row — and a page as `{ items, total, hasMore, endCursor }`.
@@ -1357,8 +1357,8 @@ server, and every other host has middlewares of its own. Who is signed in is not
 `app/shared/tests/serve.test.ts`, `app/shared/tests/express.test.ts` and
 `testing/tests/graphql-get.test.ts`.
 
-**A REST path is read off the signature, never off the op's name** — `derivePath`
-(`adapter/rest/src/routes/RouteDefinition.ts`) over the binding plan. A primitive typed by an
+**A REST path is read off the signature, never off the op's name** — `OperationAddress`
+(`adapter/rest/src/route/`) over the binding plan. A primitive typed by an
 entity's primary (`id: Primary<Post>`, or `Post['id']`) DESIGNATES a row and comes before the op —
 `/posts/:id/publish`; another required primitive comes after it, an optional one is left to the
 query string. The scan copies `[Post, 'id']` or `Primary(Post)` out of the syntax, and core
@@ -1366,10 +1366,11 @@ reads that it designates (`WrittenType.ofField`, `core/src/frond/`; the `Primary
 primary's NAME in the handler named after its entity (`ownPrimary`) went with `Primary`, which says it
 without naming the field. A `frond()` written by hand still states `[Post, 'id']`. A `ById`
 in a name used to decide, so `publish` and `publishById` answered different paths for
-one signature. Pinned by `adapter/rest/tests/routes.test.ts` and `compiler/tests/identifies.test.ts`.
+one signature. A list holds no place in a path and stays in the query. Two operations at one address
+refuse the boot (`rest-route-taken`, `RouteTable`). Pinned by `adapter/rest/tests/routes.test.ts` and `compiler/tests/identifies.test.ts`.
 
-**The METHOD is read off the contract too, and the name only for a removal** — `deriveMethod` and
-`changeOf` (`RouteDefinition.ts`). A query is a `GET`; a name whose first word (`wordsOf`, core's
+**The METHOD is read off the contract too, and the name only for a removal** — `OperationAddress` and
+`RowChange` (`adapter/rest/src/route/`). A query is a `GET`; a name whose first word (`wordsOf`, core's
 reading) is `delete` or `remove` a `DELETE`; an op designating one row and taking a `patch` view
 (`Partial<Post>`, which the scan reads as `Post.partial()`, alias included) or only FIELDS of that
 row (`retitle(id: Post['id'], title: Post['title'])`) a `PATCH`; one taking the entity whole a
