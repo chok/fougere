@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { graphql } from 'graphql/index.js';
+import { graphql } from 'graphql';
 import SchemaBuilder from '@pothos/core';
 import { entity, primary, text } from '@fougere/schema';
 import { ListOptions, ListResult, type InvocationContext } from '@fougere/core';

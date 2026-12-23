@@ -10,6 +10,7 @@ export function fieldToGraphQL(
   nested?: (shape: Shape, suffix: string) => any,
 ): any {
   const { base: shape, nullable } = Shapes.of(field.shape);
+  const encoded = (value: unknown) => (value === null || value === undefined ? value : Boundary.forShape(field.shape).encode(value));
 
   const values = enumFor && enumValuesOf(shape);
   if (values) {
@@ -36,7 +37,7 @@ export function fieldToGraphQL(
 
     case 'object':
       if (nested && declaresProperties(shape)) {
-        return t.field({ type: nested(shape, ''), nullable, resolve: (parent: any) => parent[fieldName] ?? null });
+        return t.field({ type: nested(shape, ''), nullable, resolve: (parent: any) => encoded(parent[fieldName]) ?? null });
       }
 
       return t.string({
@@ -50,7 +51,7 @@ export function fieldToGraphQL(
 
     case 'array': {
       const items = Shapes.of(shape.items).base;
-      const resolve = (parent: any) => parent[fieldName] ?? (nullable ? null : []);
+      const resolve = (parent: any) => encoded(parent[fieldName]) ?? (nullable ? null : []);
       switch (items?.type) {
         case 'integer': return t.intList({ nullable, resolve });
         case 'number': return t.floatList({ nullable, resolve });
@@ -75,9 +76,7 @@ export function fieldToGraphQL(
         return t.string({
           nullable,
           resolve: (parent: any) => {
-            const val = parent[fieldName];
-
-            return val != null ? Boundary.of(field).encode(val) : null;
+            return encoded(parent[fieldName]) ?? null;
           },
         });
       }

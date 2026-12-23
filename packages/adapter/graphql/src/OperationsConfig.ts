@@ -1,6 +1,6 @@
 import { upperFirst, Field, Schema, Visibility } from '@fougere/schema';
 import type SchemaBuilder from '@pothos/core';
-import type { SchemaView } from '@fougere/schema';
+import type { SchemaView, Shape } from '@fougere/schema';
 import { anchorOf, criteriaOf, LIST_OPTION_KEYS, LIST_OPTION_SHAPES, Logger, Page, type InvocationContext } from '@fougere/core';
 import type { Signature } from '@fougere/core/descriptor';
 import type { OperationMeta } from './OperationMeta.js';
@@ -48,10 +48,10 @@ function operationIsQuery(
   return resolved === 'query';
 }
 
-const PRIMITIVES: Record<string, (t: any, required: boolean) => any> = {
-  string: (t, r) => t.arg.string({ required: r }),
-  number: (t, r) => t.arg.int({ required: r }),
-  boolean: (t, r) => t.arg.boolean({ required: r }),
+const PRIMITIVES: Record<string, Shape> = {
+  string: { type: 'string' },
+  number: { type: 'number' },
+  boolean: { type: 'boolean' },
 };
 
 const PAGINATION = 'pagination';
@@ -108,12 +108,12 @@ function argumentsOf(
   const nameBase = `${upperFirst(operationName)}${config.typeName ?? config.name}`;
   let inputType: any;
   if (input && operation.input) {
-    const isMutation = operationName === 'create' || operationName === 'update';
-    const fields = isMutation ? Visibility.of(operation.input.getFields()).input : operation.input.getFields();
+    const isSentByCaller = types.get(input.name)?.sent === true || operationName === 'create' || operationName === 'update';
+    const fields = isSentByCaller ? Visibility.of(operation.input.getFields()).input : operation.input.getFields();
     inputType = registerInput(builder, {
       name: `${nameBase}Input`,
       owner: config.inputOwner?.(operation.input) ?? nameBase,
-      schema: Schema.of({ fields, opts: { patch: operationName === 'update' } }),
+      schema: Schema.of({ fields, opts: { patch: operation.input.getOpts().patch ?? false } }),
     });
   }
 
@@ -122,9 +122,11 @@ function argumentsOf(
   const defineArguments = (field: any): Record<string, any> => {
     const definitions: Record<string, any> = {};
 
-    for (const { name, optional } of parameters) {
+    for (const { name, optional, source } of parameters) {
       const type = types.get(name);
-      if (type) definitions[name] = PRIMITIVES[type.name]!(field, !optional && !type.nullable);
+      const shape = (source as { shape?: Shape }).shape ?? PRIMITIVES[type?.name ?? 'string'] ?? PRIMITIVES.string!;
+      const isOptional = optional || type?.nullable === true;
+      definitions[name] = fieldToInput(argumentFields(field), new Field({ shape }, name), isOptional);
     }
 
     if (input && inputType) {
@@ -180,13 +182,10 @@ function resolveOutputType(
   if (scalar) return { type: rt.array ? [scalar] : scalar, isList: false, nullable };
   if (rt?.name === 'void') return { type: 'Boolean', isList: false, nullable: true };
 
-  if (meta?.cardinality === 'page') {
-    return { type: 'list-wrapper', isList: true, nullable: false };
-  }
-
   const declared = meta?.output && opName && config.viewType
     ? config.viewType(meta.output, opName)
     : undefined;
+  if (meta?.cardinality === 'page') return { type: declared ?? config.type, isList: true, nullable: false };
   if (!declared && (rt || !config.type)) {
     return { type: many ? ['String'] : 'String', isList: false, nullable, serialized: true };
   }
@@ -209,16 +208,21 @@ function serializedAnswer(result: unknown): unknown {
 
 /** Register a handler's GraphQL operations from its signatures. */
 export function registerOperations(builder: InstanceType<typeof SchemaBuilder>, config: OperationsConfig): void {
-  let listWrapperType: any;
-  const listMeta = config.operations.get('list');
-  if (listMeta && config.type && typeof config.facade.list === 'function') {
-    listWrapperType = registerObjectType(builder, `${config.typeName ?? config.name}List`, {
-      items:     { type: [config.type] },
+  const pages = new Map<unknown, any>();
+  const pageOf = (rowType: any, opName: string): any => {
+    const known = pages.get(rowType);
+    if (known) return known;
+    const owner = `${config.typeName ?? config.name}${rowType === config.type ? '' : upperFirst(opName)}`;
+    const type = registerObjectType(builder, `${owner}List`, {
+      items:     { type: [rowType] },
       total:     { type: 'int', nullable: true },
       endCursor: { type: 'string', nullable: true },
       hasMore:   { type: 'boolean', nullable: true },
     });
-  }
+    pages.set(rowType, type);
+
+    return type;
+  };
 
   for (const [opName, meta] of config.operations) {
     if (typeof config.facade[opName] !== 'function') {
@@ -235,8 +239,7 @@ export function registerOperations(builder: InstanceType<typeof SchemaBuilder>, 
     const { defineArguments, buildInvocation } = argumentsOf(sig, meta, builder, opName, config);
 
     const output = resolveOutputType(sig, config, meta, opName);
-    const isListWrapper = output.type === 'list-wrapper';
-    const outputType = isListWrapper ? listWrapperType : output.type;
+    const outputType = output.isList ? pageOf(output.type, opName) : output.type;
 
     const fieldDef = (t: any) => ({
       [fieldName]: t.field({
@@ -250,7 +253,7 @@ export function registerOperations(builder: InstanceType<typeof SchemaBuilder>, 
 
           if (output.serialized) return serializedAnswer(result);
 
-          return isListWrapper ? Page.of(result) : result;
+          return output.isList ? Page.of(result) : result;
         },
       }),
     });

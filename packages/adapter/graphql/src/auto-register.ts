@@ -141,10 +141,6 @@ function targetName(target: unknown): string {
   return String((target as { name?: string } | undefined)?.name ?? '').toLowerCase();
 }
 
-function targetKey(target: unknown): string {
-  return targetName(target);
-}
-
 
 export interface RegisterAllOptions {
   /** Keep only the addresses this answers true for. Default: every address served. */
@@ -314,7 +310,7 @@ export function registerAll(
               return targetFacade.findById!({ params: { id: fk }, query: {}, input: undefined, state: stateIn(ctx) });
             }
 
-            return loadByKey(ctx, directionKey(targetKey(target), targetKeyName), String(fk), (ids) =>
+            return loadByKey(ctx, directionKey(registryKey(targetEntry.name, targetEntry.frond), targetKeyName), String(fk), (ids) =>
               readInSlices(ids, async (slice) => {
                 const result = await targetList.call(targetFacade, {
                   params: {}, query: { where: { [targetKeyName]: slice } }, input: undefined, state: stateIn(ctx),
@@ -346,10 +342,10 @@ export function registerAll(
         relationFields[fieldName] = (t: any) => t.field({
           type: [targetEntry.type],
           resolve: (parent: any, _args: unknown, ctx: unknown) => {
-            const id = parent.id;
+            const id = parent[primaryNameOf(fields)];
             if (id == null) return [];
 
-            return loadByKey(ctx, directionKey(targetKey(target), reverseFkName), String(id), (ids) =>
+            return loadByKey(ctx, directionKey(registryKey(targetEntry.name, targetEntry.frond), reverseFkName), String(id), (ids) =>
               readInSlices(ids, async (slice) => {
                 const result = await targetFacade.list!({
                   params: {}, query: { where: { [reverseFkName]: slice } }, input: undefined, state: stateIn(ctx),

@@ -94,18 +94,18 @@ function readOnlyOps() {
   return new Map<string, any>([
     ['list', {
       kind: 'query',
+      cardinality: 'page',
       signature: {
         name: 'list',
         params: [{ name: 'options', type: { raw: 'ListOptions', name: 'ListOptions' }, optional: true }],
-        returnType: { raw: 'ListResult', name: 'ListResult' },
       },
     }],
     ['findById', {
       kind: 'query',
+      cardinality: 'maybe',
       signature: {
         name: 'findById',
         params: [{ name: 'id', type: { raw: 'string', name: 'string' } }],
-        returnType: { raw: 'any', name: 'any', nullable: true },
       },
     }],
   ]);
