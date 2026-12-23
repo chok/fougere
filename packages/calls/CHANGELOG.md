@@ -1,5 +1,44 @@
 # @fougere/calls
 
+## 0.33.0
+
+### Minor Changes
+
+- d92cc64: A failure has an id, the same in the log of every process it went through and in what the caller received: `#3fa9c1d2` in the logs, `id` on the error a page reads. It is written whole once, where it broke, and in one line without a stack elsewhere, where one bug behind another process used to print four stacks that nothing tied together.
+
+  The id comes back with the error, so nothing is installed for it. `observability()` puts it on the span, as `fougere.failure`, and the panel's calls carry it. A refusal has none.
+
+### Patch Changes
+
+- Updated dependencies [f177e3e]
+- Updated dependencies [de09317]
+- Updated dependencies [d92cc64]
+- Updated dependencies [f25f575]
+- Updated dependencies [4bcb80e]
+- Updated dependencies [65216b3]
+- Updated dependencies [71cba61]
+- Updated dependencies [833e4ca]
+- Updated dependencies [93fe6ba]
+- Updated dependencies [34d9bd6]
+- Updated dependencies [e6e3d65]
+- Updated dependencies [efae65c]
+- Updated dependencies [d9cd601]
+- Updated dependencies [0c633ef]
+- Updated dependencies [fac750a]
+- Updated dependencies [aca6553]
+- Updated dependencies [dd75015]
+- Updated dependencies [310b2a8]
+- Updated dependencies [43499a6]
+- Updated dependencies [6375950]
+- Updated dependencies [b23a505]
+- Updated dependencies [a611dc2]
+- Updated dependencies [d83e11e]
+- Updated dependencies [8631b6b]
+- Updated dependencies [2390750]
+  - @fougere/core@0.33.0
+  - @fougere/adapter-sql@0.33.0
+  - @fougere/schema@0.33.0
+
 ## 0.32.1
 
 ### Patch Changes

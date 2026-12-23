@@ -1,5 +1,42 @@
 # @fougere/workflow
 
+## 0.33.0
+
+### Minor Changes
+
+- f25f575: `servedSurfaces(frond, handler)` and `isScanned(frond)` are gone: a frond of `app.fronds` is a `Frond`, which answers `frond.surfacesOf(handler)` and `frond.isScanned()`. `Fronds.list(descriptors)` makes one from a descriptor. `presentedFields(frond, presenter)` is `new PresentedFields(frond, presenter).names`, and `basesOf(providers, isAnswered)` of `@fougere/core/descriptor` is `new PortCandidates(providers, isAnswered)`. `release(entity, key, releasing, visited, row)` is `new Release(releasing, entity, key, visited).run(row)`, and `releasing(rowHosts)` is no longer exported: ask for `Releasing` in a constructor. In `@fougere/core/node`, `contractOf(name, operation, collected)` is `new WrittenOperation(name, operation, collected).contract()`, and `bodiesOf(params, collected)` its `bodies()`.
+
+### Patch Changes
+
+- Updated dependencies [f177e3e]
+- Updated dependencies [de09317]
+- Updated dependencies [d92cc64]
+- Updated dependencies [f25f575]
+- Updated dependencies [4bcb80e]
+- Updated dependencies [65216b3]
+- Updated dependencies [71cba61]
+- Updated dependencies [833e4ca]
+- Updated dependencies [93fe6ba]
+- Updated dependencies [34d9bd6]
+- Updated dependencies [e6e3d65]
+- Updated dependencies [efae65c]
+- Updated dependencies [d9cd601]
+- Updated dependencies [0c633ef]
+- Updated dependencies [fac750a]
+- Updated dependencies [aca6553]
+- Updated dependencies [dd75015]
+- Updated dependencies [310b2a8]
+- Updated dependencies [43499a6]
+- Updated dependencies [6375950]
+- Updated dependencies [b23a505]
+- Updated dependencies [a611dc2]
+- Updated dependencies [d83e11e]
+- Updated dependencies [8631b6b]
+- Updated dependencies [2390750]
+  - @fougere/core@0.33.0
+  - @fougere/schema@0.33.0
+  - @fougere/container@0.33.0
+
 ## 0.32.1
 
 ### Patch Changes

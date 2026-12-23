@@ -1,5 +1,12 @@
 # fougere-demo-container-basics
 
+## 0.0.5
+
+### Patch Changes
+
+- Updated dependencies [6375950]
+  - @fougere/container@0.33.0
+
 ## 0.0.4
 
 ### Patch Changes

@@ -1,5 +1,76 @@
 # @fougere/runtime
 
+## 0.33.0
+
+### Minor Changes
+
+- f177e3e: An app that does not start always says why the same way: every reason found, each with a code, what it is about and where to look. An entry of `fougere.config.ts`, a missing driver, two GraphQL types of one name or a value nothing sets used to be a sentence of their own over a stack.
+
+  - `BootError` replaces `BootRefusal`. `error.reasons` holds the reasons as data, and `error.message` reads `Fougere cannot start: 2 reasons.` where it read `Fougere boot refused: …`.
+  - `refusalOf(diagnostics, what)` is `BootError.refuse(diagnostics)`.
+  - `ProtocolType.built` answers `Reason[]` where it answered sentences.
+
+- d9cd601: One declaration now migrates and reads the same on the four engines, each run against a real server.
+
+  - **SQL Server**: `list({ limit })` and `findBy` answer, a second `migrate` no longer fails on an index that exists, and a text with a `min` or a `max` creates its table.
+  - **MySQL**: `migrate` failed on any `unique()` or `indexed()` field. A text's `max` counts characters, where it counted bytes.
+  - **`unique()` is held by one index**, `<table>_<column>_idx`, where a fresh table got two. `createTableSQL` alone no longer writes it: `generateSQL` gives both statements. A database that already has the two keeps them; `<table>_<column>_key` can be dropped.
+  - **A group of `index:`** is created by `migrate`, which only created the indexes of single fields.
+  - **`integer` → `number`** is widened by a frozen step instead of refused.
+
+- fac750a: What makes a write naming a row and the deletion of that row wait for each other, when two sources hold them, is a package: `platform: [lock()]` of `@fougere/lock`. Every app with two sources had it, its `fougere_targets` table and its cost.
+
+  Without it a reference across two sources is still checked before the write and a deletion still refused; the boot says that the two at the same instant are not (`reference-not-locked`). An app that had it and keeps it adds the line. One that does not may drop its `fougere_targets` table.
+
+  An extension may bring locks of its own: `Extension.targetLocks`.
+
+- 6375950: What goes wrong is read the same way in the log, in the terminal and at the start of an app.
+
+  - A file of a frond that does not load stops the boot naming the file and the line; it printed the message alone.
+  - `log()` writes a refusal as one `info` line with no stack. An outage a caller may read, a `ServiceUnavailableError`, now leaves a line in the log, and an internal error is written once where REST wrote it twice.
+  - A boot says its warnings through one path, each once and under a code: `[port-unbound]` where it read `[ports]`.
+  - What the scan finds blocking stops the boot, as its page says: a directory it cannot read, a computed field that does not take a page. It was logged as an error and the app served less.
+  - A value that does not hold is refused in plainer words: `Unknown key. It takes "type", "path".`, `Expected number, got string.`, `"url" is missing.` A test or a page that compares those sentences changes with them.
+  - `SchemaError`, `RegistryError` and `ContainerError` extend `FougereError`.
+
+### Patch Changes
+
+- 34d9bd6: Four rules core wrote in several places are written once: which gestures of a `Storage` write (`StorageWrite`), whether an answer is a row, a list or a page, what a source can do (`SourceRouting`), and how a container key is spelled.
+
+  - `Key` replaces the key functions: `transactionKeyOf(…)` is `Key.transaction(…)`, `storageKeyOf(…)` is `Key.storage(…)`, and `new Key('Emit<PostPublished>')` reads one.
+  - `PartialInvocation` is `Partial<InvocationContext>`, and `APPS` is no longer exported.
+
+- Updated dependencies [f177e3e]
+- Updated dependencies [de09317]
+- Updated dependencies [d92cc64]
+- Updated dependencies [f25f575]
+- Updated dependencies [4bcb80e]
+- Updated dependencies [65216b3]
+- Updated dependencies [71cba61]
+- Updated dependencies [833e4ca]
+- Updated dependencies [93fe6ba]
+- Updated dependencies [34d9bd6]
+- Updated dependencies [e6e3d65]
+- Updated dependencies [efae65c]
+- Updated dependencies [21cc1fd]
+- Updated dependencies [0c633ef]
+- Updated dependencies [fac750a]
+- Updated dependencies [aca6553]
+- Updated dependencies [dd75015]
+- Updated dependencies [310b2a8]
+- Updated dependencies [43499a6]
+- Updated dependencies [6375950]
+- Updated dependencies [b23a505]
+- Updated dependencies [a611dc2]
+- Updated dependencies [d83e11e]
+- Updated dependencies [8631b6b]
+- Updated dependencies [2390750]
+  - @fougere/core@0.33.0
+  - @fougere/compiler@0.33.0
+  - @fougere/transport-http@0.33.0
+  - @fougere/container@0.33.0
+  - @fougere/adapter-memory@0.33.0
+
 ## 0.32.1
 
 ### Patch Changes

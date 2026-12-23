@@ -1,5 +1,107 @@
 # @fougere/core
 
+## 0.33.0
+
+### Minor Changes
+
+- f177e3e: An app that does not start always says why the same way: every reason found, each with a code, what it is about and where to look. An entry of `fougere.config.ts`, a missing driver, two GraphQL types of one name or a value nothing sets used to be a sentence of their own over a stack.
+
+  - `BootError` replaces `BootRefusal`. `error.reasons` holds the reasons as data, and `error.message` reads `Fougere cannot start: 2 reasons.` where it read `Fougere boot refused: …`.
+  - `refusalOf(diagnostics, what)` is `BootError.refuse(diagnostics)`.
+  - `ProtocolType.built` answers `Reason[]` where it answered sentences.
+
+- d92cc64: A failure has an id, the same in the log of every process it went through and in what the caller received: `#3fa9c1d2` in the logs, `id` on the error a page reads. It is written whole once, where it broke, and in one line without a stack elsewhere, where one bug behind another process used to print four stacks that nothing tied together.
+
+  The id comes back with the error, so nothing is installed for it. `observability()` puts it on the span, as `fougere.failure`, and the panel's calls carry it. A refusal has none.
+
+- f25f575: `servedSurfaces(frond, handler)` and `isScanned(frond)` are gone: a frond of `app.fronds` is a `Frond`, which answers `frond.surfacesOf(handler)` and `frond.isScanned()`. `Fronds.list(descriptors)` makes one from a descriptor. `presentedFields(frond, presenter)` is `new PresentedFields(frond, presenter).names`, and `basesOf(providers, isAnswered)` of `@fougere/core/descriptor` is `new PortCandidates(providers, isAnswered)`. `release(entity, key, releasing, visited, row)` is `new Release(releasing, entity, key, visited).run(row)`, and `releasing(rowHosts)` is no longer exported: ask for `Releasing` in a constructor. In `@fougere/core/node`, `contractOf(name, operation, collected)` is `new WrittenOperation(name, operation, collected).contract()`, and `bodiesOf(params, collected)` its `bodies()`.
+- 4bcb80e: Replicas booting together plant a seed once. A row with no id gets one from its place in the file (`00000000-0001-7000-8000-…`), the same in every process, and the rows of a seed are written by one `createAll`: a class standing in front of `Storage` that only changes `create` no longer sees them. An entity whose rows name each other is still written row by row.
+- 833e4ca: An error is a class, and what it extends says who may read it. An app names its own by extending a family, with nothing to register: `class SoldOutError extends ConflictError { override readonly code = 'SOLD_OUT'; }` answers 409 on REST, and its code is read by GraphQL, OpenAPI, a page, the traces and another process.
+
+  - Two families are new: `PaymentRequiredError` (402) and `UnavailableForLegalReasonsError` (451).
+  - `new FougereError({ code: 'CONFLICT', message })` is `new ConflictError(message)`: one class per family, `cause`, `details`, `address` and `operation` in the second argument.
+  - `FougereError` itself is now for what a caller may not read: it answers `Internal error`, and the log holds it whole. `PublicError` is the readable one.
+  - `ErrorCode` is a type and no longer an enum: `ErrorCode.CONFLICT` is `'CONFLICT'`.
+  - `toHttpError` is gone: `statusOf` of `@fougere/http` gives the status, `toPublicError` the body.
+  - The metric attribute `fougere.outcome` has a third value, `refused`. A refusal no longer counts as an `error`, so an alert on the error rate stops ringing for a missing article.
+  - The card is format 2.1: a refusal is a code, or `{ code, family }` for one an app wrote.
+  - `fougere sync` escapes the names a remote card gives before writing them into `facade.ts`. Run it again for a frond synced before this version: its `facade.ts` names the enum.
+
+- 34d9bd6: Four rules core wrote in several places are written once: which gestures of a `Storage` write (`StorageWrite`), whether an answer is a row, a list or a page, what a source can do (`SourceRouting`), and how a container key is spelled.
+
+  - `Key` replaces the key functions: `transactionKeyOf(…)` is `Key.transaction(…)`, `storageKeyOf(…)` is `Key.storage(…)`, and `new Key('Emit<PostPublished>')` reads one.
+  - `PartialInvocation` is `Partial<InvocationContext>`, and `APPS` is no longer exported.
+
+- e6e3d65: What `@fougere/core` hands to a package that extends it is a class where it was a function. Nothing an app writes has moved.
+
+  | before                                                              | now                                                                           |
+  | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+  | `resolveEffectiveOperations(fronds, options)`                       | `EffectiveOperationModel.of(fronds, options)`                                 |
+  | `verify(app)`                                                       | `Splittability.of(app).violations()`                                          |
+  | `nested(fronds, entries)`                                           | `FrondTree.nested(fronds, entries)`                                           |
+  | `identityCardOf(app, surface, reader)`                              | `AppCard.write(app, surface, reader)`                                         |
+  | `assertIdentityCard(value, source)`                                 | `IdentityCardReader.read(value, source)`                                      |
+  | `signEnvelope(identity, call)`, `verifyEnvelope(token, root, call)` | `CallEnvelope.sign(identity, call)`, `CallEnvelope.verify(token, root, call)` |
+  | `readWithin(body, max, declared)`, `bodyTextOf(request, max)`       | `new BodyReader(max).text(body, declared)`, `.textOf(request)`                |
+  | `jsonBodyOf(request)`                                               | `new BodyReader(maxBodyBytes()).jsonOf(request)`                              |
+  | `formatted(record, color)`, `envLevel()`                            | `new LineFormat(color).format(record)`, `LogThreshold.stated()`               |
+
+  Between two processes, `rpc.refuses` answers `leaving` where it answered `marked`, and `rpc.forget` takes `targets`: deploy every process of an app together. `hasForeignKey` and `markOf` are no longer exported.
+
+- efae65c: `buildGraph`, `clusterEntities` and `suggestSplit` leave core: only `fougere graph` and `fougere check` asked which domains the entities of a frond fall into. Core exports `relationGraph`, the graph of the `ref()` they are read off.
+- fac750a: What makes a write naming a row and the deletion of that row wait for each other, when two sources hold them, is a package: `platform: [lock()]` of `@fougere/lock`. Every app with two sources had it, its `fougere_targets` table and its cost.
+
+  Without it a reference across two sources is still checked before the write and a deletion still refused; the boot says that the two at the same instant are not (`reference-not-locked`). An app that had it and keeps it adds the line. One that does not may drop its `fougere_targets` table.
+
+  An extension may bring locks of its own: `Extension.targetLocks`.
+
+- aca6553: `logLevel` decides what the console prints, and nothing else: a destination receives every line, `debug` included. `fougere call`, which prints from `warn` up, used to take every `info` away from an audit. A destination that wants less reads `line.level`.
+
+  A class standing in front of `Logger` stands in front of its children too: `child()` handed back a bare logger, so a masked token came out in clear from `logger.child('job')`.
+
+- dd75015: `Pipe<T>` and `pipes:` are gone. A fact is transformed before it is announced, with a service of the frond or a facade of another: `await this.published({ …, author: await this.privacy.hash(author) })`. A handler still taking a `Pipe<T>` is refused at boot.
+- 43499a6: A repository read inside `Transaction.run()` sees the rows as the transaction does, listed or not. On SQLite it waited forever for the one connection the transaction holds.
+
+  A write by any other way than what `run()` hands is still refused. An app asking for a `Transaction` on a runtime with no async context, a Worker without `nodejs_compat` or a browser, is refused at boot: it was warned and its transactions ran one at a time.
+
+  `Ambient` is `degraded` and `slot`: `enterFrame` and `beforeAnnounce` are gone.
+
+- 6375950: What goes wrong is read the same way in the log, in the terminal and at the start of an app.
+
+  - A file of a frond that does not load stops the boot naming the file and the line; it printed the message alone.
+  - `log()` writes a refusal as one `info` line with no stack. An outage a caller may read, a `ServiceUnavailableError`, now leaves a line in the log, and an internal error is written once where REST wrote it twice.
+  - A boot says its warnings through one path, each once and under a code: `[port-unbound]` where it read `[ports]`.
+  - What the scan finds blocking stops the boot, as its page says: a directory it cannot read, a computed field that does not take a page. It was logged as an error and the app served less.
+  - A value that does not hold is refused in plainer words: `Unknown key. It takes "type", "path".`, `Expected number, got string.`, `"url" is missing.` A test or a page that compares those sentences changes with them.
+  - `SchemaError`, `RegistryError` and `ContainerError` extend `FougereError`.
+
+- d83e11e: `Together<[Account, Ledger]>` is `Transaction<[Account, Ledger]>`, `togetherKeyOf` is `Key.transaction`, and the refusals named `together-*` are `transaction-*`. What it does has not moved: a real transaction where one source holds every entity it lists, and otherwise writes taken back by hand, which the boot says line by line.
+- 2390750: Two ways a value left without anyone deciding it are closed.
+
+  - An operation written by hand in `fronds.ts` with no `output`, answering an object, is refused while an entity of the app keeps a `writeOnly` field: nothing said whether that field was in there. State its `output`. A plain value, nothing at all, and the rows of the handler's own entity still go out.
+  - `client({ … })` is refused when a class stands in front of `Storage` and writes no `client()`: a filter per customer was skipped. The class writes `client(entities)`, which is where it filters the query or lets it pass.
+
+### Patch Changes
+
+- de09317: Deleting a row asks the processes whose rows may name it, and no other. Every declared process was asked twice for every deletion, so one that was down refused the deletion of a row nothing in it could name.
+- 65216b3: Deleting a row works when two fronds share the table that names it and only one of them declares the `ref()`: the rows naming it are reached through that frond's view. It used to refuse with `Unknown field` when the other frond was listed first.
+- 71cba61: The boot knows none of the subjects an app stands on by name: relations, transactions, facts, collectors, presenters, values and state are modules it calls at each moment. Nothing changes for an app. A need no module keeps is refused at boot, naming who asks for it.
+- 93fe6ba: Announcing a fact with `Emit<T>` no longer waits for a process that does not answer. Each announcement asked it again whether it listens, and waited up to the transport's timeout, ten seconds by default, before serving even the listeners of its own process. `Emit<T, A>` still waits, since it needs every answer.
+- 0c633ef: `fougere graph` says which facts tie two fronds, and when one goes to another process: `blog  local  → mail (postPublished, to another process)`. Nothing states it: a frond announces with `Emit<T>`, another listens with `Fact<T>`.
+- 310b2a8: What a middleware writes in `context.invocation` reaches the handler wherever it runs. It did when the frond answered in another process, and was ignored when it answered in this one.
+- b23a505: A refusal about where a frond answers names `processes:`, the key that places it, instead of `fronds:`.
+- a611dc2: The `fronds.generated.ts` written from a scan imports `ErrorCode` only when an operation refuses something, so a project with `noUnusedLocals` compiles. A malformed `FOUGERE_GRANT` is named, where it failed on a JSON error.
+- 8631b6b: A Nuxt app whose `tsconfig.json` extends `.nuxt/tsconfig.json` starts after a clone: the module read that file before Nuxt had written it, and stopped on `File './.nuxt/tsconfig.json' not found`.
+- Updated dependencies [d92cc64]
+- Updated dependencies [833e4ca]
+- Updated dependencies [d9cd601]
+- Updated dependencies [6375950]
+  - @fougere/error@0.33.0
+  - @fougere/schema@0.33.0
+  - @fougere/registry@0.33.0
+  - @fougere/container@0.33.0
+  - @fougere/graph@0.33.0
+
 ## 0.32.1
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@fougere/registry",
-  "version": "0.32.1",
+  "version": "0.33.0",
   "description": "Fougere's registry: one answer per name, refused when a second one arrives, and a reload that says it replaces. No dependency outside Fougere.",
   "keywords": [
     "fougere",

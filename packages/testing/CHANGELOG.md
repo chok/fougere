@@ -1,5 +1,77 @@
 # @fougere/testing
 
+## 0.33.0
+
+### Patch Changes
+
+- 45e296a: Under `testApp()`, every answer is judged by the fields its operation declares, and one that breaks a bound fails the call: `[output] 'product.find' answers what Product forbids: price: -20 is less than 0.` A test that passed on such an answer now fails.
+- 833e4ca: An error is a class, and what it extends says who may read it. An app names its own by extending a family, with nothing to register: `class SoldOutError extends ConflictError { override readonly code = 'SOLD_OUT'; }` answers 409 on REST, and its code is read by GraphQL, OpenAPI, a page, the traces and another process.
+
+  - Two families are new: `PaymentRequiredError` (402) and `UnavailableForLegalReasonsError` (451).
+  - `new FougereError({ code: 'CONFLICT', message })` is `new ConflictError(message)`: one class per family, `cause`, `details`, `address` and `operation` in the second argument.
+  - `FougereError` itself is now for what a caller may not read: it answers `Internal error`, and the log holds it whole. `PublicError` is the readable one.
+  - `ErrorCode` is a type and no longer an enum: `ErrorCode.CONFLICT` is `'CONFLICT'`.
+  - `toHttpError` is gone: `statusOf` of `@fougere/http` gives the status, `toPublicError` the body.
+  - The metric attribute `fougere.outcome` has a third value, `refused`. A refusal no longer counts as an `error`, so an alert on the error rate stops ringing for a missing article.
+  - The card is format 2.1: a refusal is a code, or `{ code, family }` for one an app wrote.
+  - `fougere sync` escapes the names a remote card gives before writing them into `facade.ts`. Run it again for a frond synced before this version: its `facade.ts` names the enum.
+
+- e6e3d65: What `@fougere/core` hands to a package that extends it is a class where it was a function. Nothing an app writes has moved.
+
+  | before                                                              | now                                                                           |
+  | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+  | `resolveEffectiveOperations(fronds, options)`                       | `EffectiveOperationModel.of(fronds, options)`                                 |
+  | `verify(app)`                                                       | `Splittability.of(app).violations()`                                          |
+  | `nested(fronds, entries)`                                           | `FrondTree.nested(fronds, entries)`                                           |
+  | `identityCardOf(app, surface, reader)`                              | `AppCard.write(app, surface, reader)`                                         |
+  | `assertIdentityCard(value, source)`                                 | `IdentityCardReader.read(value, source)`                                      |
+  | `signEnvelope(identity, call)`, `verifyEnvelope(token, root, call)` | `CallEnvelope.sign(identity, call)`, `CallEnvelope.verify(token, root, call)` |
+  | `readWithin(body, max, declared)`, `bodyTextOf(request, max)`       | `new BodyReader(max).text(body, declared)`, `.textOf(request)`                |
+  | `jsonBodyOf(request)`                                               | `new BodyReader(maxBodyBytes()).jsonOf(request)`                              |
+  | `formatted(record, color)`, `envLevel()`                            | `new LineFormat(color).format(record)`, `LogThreshold.stated()`               |
+
+  Between two processes, `rpc.refuses` answers `leaving` where it answered `marked`, and `rpc.forget` takes `targets`: deploy every process of an app together. `hasForeignKey` and `markOf` are no longer exported.
+
+- Updated dependencies [f177e3e]
+- Updated dependencies [de09317]
+- Updated dependencies [d92cc64]
+- Updated dependencies [f25f575]
+- Updated dependencies [4bcb80e]
+- Updated dependencies [65216b3]
+- Updated dependencies [71cba61]
+- Updated dependencies [570e38f]
+- Updated dependencies [833e4ca]
+- Updated dependencies [93fe6ba]
+- Updated dependencies [34d9bd6]
+- Updated dependencies [e6e3d65]
+- Updated dependencies [efae65c]
+- Updated dependencies [d9cd601]
+- Updated dependencies [21cc1fd]
+- Updated dependencies [0c633ef]
+- Updated dependencies [fac750a]
+- Updated dependencies [aca6553]
+- Updated dependencies [dd75015]
+- Updated dependencies [310b2a8]
+- Updated dependencies [43499a6]
+- Updated dependencies [6375950]
+- Updated dependencies [b23a505]
+- Updated dependencies [a611dc2]
+- Updated dependencies [d83e11e]
+- Updated dependencies [8631b6b]
+- Updated dependencies [2390750]
+  - @fougere/core@0.33.0
+  - @fougere/defaults@0.33.0
+  - @fougere/compiler@0.33.0
+  - @fougere/adapter-sql@0.33.0
+  - @fougere/adapter-graphql@0.33.0
+  - @fougere/app@0.33.0
+  - @fougere/observability@0.33.0
+  - @fougere/adapter-rest@0.33.0
+  - @fougere/transport-http@0.33.0
+  - @fougere/schema@0.33.0
+  - @fougere/container@0.33.0
+  - @fougere/adapter-memory@0.33.0
+
 ## 0.32.1
 
 ### Patch Changes

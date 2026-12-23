@@ -1,5 +1,57 @@
 # @fougere/transport-http
 
+## 0.33.0
+
+### Patch Changes
+
+- e6e3d65: What `@fougere/core` hands to a package that extends it is a class where it was a function. Nothing an app writes has moved.
+
+  | before                                                              | now                                                                           |
+  | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+  | `resolveEffectiveOperations(fronds, options)`                       | `EffectiveOperationModel.of(fronds, options)`                                 |
+  | `verify(app)`                                                       | `Splittability.of(app).violations()`                                          |
+  | `nested(fronds, entries)`                                           | `FrondTree.nested(fronds, entries)`                                           |
+  | `identityCardOf(app, surface, reader)`                              | `AppCard.write(app, surface, reader)`                                         |
+  | `assertIdentityCard(value, source)`                                 | `IdentityCardReader.read(value, source)`                                      |
+  | `signEnvelope(identity, call)`, `verifyEnvelope(token, root, call)` | `CallEnvelope.sign(identity, call)`, `CallEnvelope.verify(token, root, call)` |
+  | `readWithin(body, max, declared)`, `bodyTextOf(request, max)`       | `new BodyReader(max).text(body, declared)`, `.textOf(request)`                |
+  | `jsonBodyOf(request)`                                               | `new BodyReader(maxBodyBytes()).jsonOf(request)`                              |
+  | `formatted(record, color)`, `envLevel()`                            | `new LineFormat(color).format(record)`, `LogThreshold.stated()`               |
+
+  Between two processes, `rpc.refuses` answers `leaving` where it answered `marked`, and `rpc.forget` takes `targets`: deploy every process of an app together. `hasForeignKey` and `markOf` are no longer exported.
+
+- 21cc1fd: - **A session expires.** After 30 days without a visit, or after `session: { maxAge }` seconds; the rows go as new sessions open. `stateSession` gains an `expiresAt` column: run `fougere migrate --apply`. A row written before and never visited again keeps no date, and is yours to delete.
+  - **`fougere serve blog` listens on the port of its `url` only when that `url` is on this machine.** Behind a proxy it listens on `PORT`, else 4100. An `https://` url used to mean port 443.
+  - **`fougere serve --host 0.0.0.0`** listens beyond this machine, which a container of its own needs. It refuses to start without `FOUGERE_ROOT_KEY`: any caller would be trusted.
+  - **GraphQL answers an app that serves commands alone**, with one query field named `_empty`.
+  - **Observability loads on a Cloudflare Worker with no `flushMs: 0`**: the timer the runtime refuses at load is set at the first line sent.
+  - **`@fougere/vite` and `@fougere/next` read `conventions:`.** `withFougere(config)` now answers a promise, which Next awaits.
+- Updated dependencies [f177e3e]
+- Updated dependencies [de09317]
+- Updated dependencies [d92cc64]
+- Updated dependencies [f25f575]
+- Updated dependencies [4bcb80e]
+- Updated dependencies [65216b3]
+- Updated dependencies [71cba61]
+- Updated dependencies [833e4ca]
+- Updated dependencies [93fe6ba]
+- Updated dependencies [34d9bd6]
+- Updated dependencies [e6e3d65]
+- Updated dependencies [efae65c]
+- Updated dependencies [0c633ef]
+- Updated dependencies [fac750a]
+- Updated dependencies [aca6553]
+- Updated dependencies [dd75015]
+- Updated dependencies [310b2a8]
+- Updated dependencies [43499a6]
+- Updated dependencies [6375950]
+- Updated dependencies [b23a505]
+- Updated dependencies [a611dc2]
+- Updated dependencies [d83e11e]
+- Updated dependencies [8631b6b]
+- Updated dependencies [2390750]
+  - @fougere/core@0.33.0
+
 ## 0.32.1
 
 ### Patch Changes

@@ -1,5 +1,49 @@
 # @fougere/nuxt
 
+## 0.33.0
+
+### Minor Changes
+
+- f177e3e: An app that does not start always says why the same way: every reason found, each with a code, what it is about and where to look. An entry of `fougere.config.ts`, a missing driver, two GraphQL types of one name or a value nothing sets used to be a sentence of their own over a stack.
+
+  - `BootError` replaces `BootRefusal`. `error.reasons` holds the reasons as data, and `error.message` reads `Fougere cannot start: 2 reasons.` where it read `Fougere boot refused: …`.
+  - `refusalOf(diagnostics, what)` is `BootError.refuse(diagnostics)`.
+  - `ProtocolType.built` answers `Reason[]` where it answered sentences.
+
+### Patch Changes
+
+- 22194bf: Built by `@nuxt/module-builder`, like any Nuxt module: `dist/module.mjs`, its types under `dist/types.d.mts`, and a `module.json` Nuxt reads. Nothing changes in `nuxt.config`.
+- Updated dependencies [f177e3e]
+- Updated dependencies [de09317]
+- Updated dependencies [d92cc64]
+- Updated dependencies [f25f575]
+- Updated dependencies [4bcb80e]
+- Updated dependencies [65216b3]
+- Updated dependencies [71cba61]
+- Updated dependencies [833e4ca]
+- Updated dependencies [93fe6ba]
+- Updated dependencies [34d9bd6]
+- Updated dependencies [e6e3d65]
+- Updated dependencies [efae65c]
+- Updated dependencies [d9cd601]
+- Updated dependencies [21cc1fd]
+- Updated dependencies [0c633ef]
+- Updated dependencies [fac750a]
+- Updated dependencies [aca6553]
+- Updated dependencies [dd75015]
+- Updated dependencies [310b2a8]
+- Updated dependencies [43499a6]
+- Updated dependencies [6375950]
+- Updated dependencies [b23a505]
+- Updated dependencies [a611dc2]
+- Updated dependencies [d83e11e]
+- Updated dependencies [8631b6b]
+- Updated dependencies [2390750]
+  - @fougere/core@0.33.0
+  - @fougere/defaults@0.33.0
+  - @fougere/compiler@0.33.0
+  - @fougere/app@0.33.0
+
 ## 0.32.1
 
 ### Patch Changes

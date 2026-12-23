@@ -1,5 +1,34 @@
 # @fougere/schema
 
+## 0.33.0
+
+### Minor Changes
+
+- 6375950: What goes wrong is read the same way in the log, in the terminal and at the start of an app.
+
+  - A file of a frond that does not load stops the boot naming the file and the line; it printed the message alone.
+  - `log()` writes a refusal as one `info` line with no stack. An outage a caller may read, a `ServiceUnavailableError`, now leaves a line in the log, and an internal error is written once where REST wrote it twice.
+  - A boot says its warnings through one path, each once and under a code: `[port-unbound]` where it read `[ports]`.
+  - What the scan finds blocking stops the boot, as its page says: a directory it cannot read, a computed field that does not take a page. It was logged as an error and the app served less.
+  - A value that does not hold is refused in plainer words: `Unknown key. It takes "type", "path".`, `Expected number, got string.`, `"url" is missing.` A test or a page that compares those sentences changes with them.
+  - `SchemaError`, `RegistryError` and `ContainerError` extend `FougereError`.
+
+### Patch Changes
+
+- d9cd601: One declaration now migrates and reads the same on the four engines, each run against a real server.
+
+  - **SQL Server**: `list({ limit })` and `findBy` answer, a second `migrate` no longer fails on an index that exists, and a text with a `min` or a `max` creates its table.
+  - **MySQL**: `migrate` failed on any `unique()` or `indexed()` field. A text's `max` counts characters, where it counted bytes.
+  - **`unique()` is held by one index**, `<table>_<column>_idx`, where a fresh table got two. `createTableSQL` alone no longer writes it: `generateSQL` gives both statements. A database that already has the two keeps them; `<table>_<column>_key` can be dropped.
+  - **A group of `index:`** is created by `migrate`, which only created the indexes of single fields.
+  - **`integer` → `number`** is widened by a frozen step instead of refused.
+
+- Updated dependencies [d92cc64]
+- Updated dependencies [833e4ca]
+- Updated dependencies [6375950]
+  - @fougere/error@0.33.0
+  - @fougere/registry@0.33.0
+
 ## 0.32.1
 
 ### Patch Changes
