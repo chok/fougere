@@ -278,7 +278,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "audit/default/Audit.record": {
@@ -416,7 +416,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {

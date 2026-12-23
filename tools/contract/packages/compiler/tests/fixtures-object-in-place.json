@@ -505,7 +505,7 @@
               "name": "team"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "team/default/Invite.ask": {
@@ -1115,7 +1115,7 @@
               "name": "team"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {

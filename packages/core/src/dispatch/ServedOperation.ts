@@ -1,8 +1,10 @@
+import { Logger } from '../builtin/Logger.js';
 import type { Container } from '@fougere/container';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
 import type { OperationContext } from '../wire/OperationContext.js';
 import type { ArgumentResolver } from './ArgumentResolver.js';
 import type { Facade } from './Facade.js';
+import { FactView } from './FactView.js';
 import { InputView } from './InputView.js';
 import { OutputView } from './OutputView.js';
 import { UnstatedAnswer } from './UnstatedAnswer.js';
@@ -30,7 +32,7 @@ export class ServedOperation {
     private readonly scope: Container,
     private readonly implementationKey: string,
   ) {
-    this.input = new InputView(contract.input);
+    this.input = this.inputView();
     this.output = new OutputView(contract.output?.getFields?.() ?? {}, contract.outputClosed);
     this.unstated = this.unstatedAnswer();
     this.reached = {
@@ -47,6 +49,16 @@ export class ServedOperation {
     const { className, method } = this.contract.implementation;
 
     return `${this.facade.frond}:${className}.${method}`;
+  }
+
+  /** A listener reads a fact its sender may have changed since. */
+  private inputView(): InputView {
+    const { input, binding, handler, name } = this.contract;
+    const heard = binding.map(({ source }) => (source.kind === 'fact' ? source.factName : undefined)).find((fact) => fact !== undefined);
+
+    return heard && input
+      ? new FactView(input, `${heard} → ${handler.address}.${name}`, new Logger(this.facade.frond))
+      : new InputView(input);
   }
 
   private unstatedAnswer(): UnstatedAnswer | undefined {

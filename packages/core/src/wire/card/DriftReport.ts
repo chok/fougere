@@ -14,8 +14,15 @@ export class DriftReport {
       ...shapes.flatMap(({ facade, op, changes }) => changes.map((change) => `${frond}.${facade}.${op} — ${this.describe(change)}`)),
       ...facts.flatMap(({ fact, changes }) => (changes === 'gone'
         ? [`${fact} — you subscribe to it, it is no longer announced`]
-        : changes.map((change) => `${fact} — ${this.describe(change)} → re-sync and deploy the readers, THEN the sender`))),
+        : changes.map((change) => `${fact} — ${this.describe(change)} → ${this.orderFor(change)}`))),
     ];
+  }
+
+  /** A reader leaves out a field it does not know, and refuses any other change. */
+  private orderFor(change: Change): string {
+    return change.kind === 'added'
+      ? 'the readers leave it out until they re-sync'
+      : 're-sync and deploy the readers, THEN the sender';
   }
 
   private describe(change: Change): string {

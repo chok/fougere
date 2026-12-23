@@ -77,6 +77,13 @@ export class Frond {
     return this.entity(lowerFirst(kept))?.entityClass;
   }
 
+  /** The named surfaces it answers on. */
+  surfaceNames(): string[] {
+    const names = this.handlers.flatMap((handler) => this.surfacesOf(handler)).filter((surface) => surface !== undefined);
+
+    return [...new Set(names)].sort();
+  }
+
   /** The surfaces a handler answers on; `undefined` is the default surface. */
   surfacesOf(handler: HandlerEntry): (string | undefined)[] {
     if (handler.surface) return [handler.surface];

@@ -8,10 +8,11 @@
  * were `toEqual([])`, from a fixture that had one frond and could not produce one.
  */
 import { scannedAppOptions } from '@fougere/compiler';
-import { describe, it, expect } from 'vitest';
+import { entity, primary, text } from '@fougere/schema';
+import { describe, it, expect, vi } from 'vitest';
 import { join } from 'node:path';
-import { createPeerRunner, createApp, createLocalRunner } from '@fougere/core';
-import type { App, InvocationContext, TopologyReport } from '@fougere/core';
+import { createPeerRunner, createApp, createLocalRunner, Fact, frond } from '@fougere/core';
+import type { App, Emit, InvocationContext, TopologyReport } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { tracing, metrics, type Metrics, type SpanSink } from '../src/index.js';
 import { serveTopology } from '../src/metrics/Metrics.js';
@@ -46,6 +47,42 @@ describe('the edge that is counted', () => {
       { from: 'shop', to: 'catalog', count: 1, errors: 0 },
     ]);
   }, 30_000);
+});
+
+describe('a fact handed to a process whose code was never read', () => {
+  it('is an edge like a call', async () => {
+    class PostPublished extends entity({ id: primary(), title: text() }) {}
+    class PostHandler {
+      constructor(private published: Emit<PostPublished>) {}
+
+      async publish(): Promise<string> {
+        await this.published({ title: 'Pnin' });
+
+        return 'published';
+      }
+    }
+    class MailHandler {
+      async send(_post: PostPublished): Promise<void> {}
+    }
+    await using mail = await createApp({
+      createContainer,
+      fronds: [frond('mail', { entities: [PostPublished], handlers: [{ ctor: MailHandler, operations: { send: { params: { post: Fact(PostPublished) } } } }] } as never)],
+    });
+    await using app = await createApp({
+      createContainer,
+      fronds: [frond('blog', {
+        entities: [PostPublished],
+        handlers: [{ ctor: PostHandler, deps: ['Emit<PostPublished>'], operations: { publish: { params: {}, output: 'string' } } }],
+      } as never)],
+      remotes: { mail: 'mem://mail' },
+      remoteTransport: () => createPeerRunner(mail),
+    });
+    const measured = metrics(app);
+    app.use(tracing([measured.sink]).middleware);
+    await createLocalRunner(app)({ address: 'post', op: 'publish' }, empty);
+
+    await vi.waitFor(() => { expect(measured.snapshot().edges).toEqual([{ from: 'blog', to: 'mail', count: 1, errors: 0 }]); });
+  });
 });
 
 describe('the edge that is declared', () => {

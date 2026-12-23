@@ -343,7 +343,7 @@
               "name": "listes"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "listes/default/List.list": {
@@ -486,7 +486,7 @@
               "name": "listes"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {

@@ -75,7 +75,7 @@ describe('a card says what a surface answers', () => {
     expect(AppCard.write(app)).toEqual(before);
   });
 
-  it('leaves a handler with no entity on the named surface of its host', async () => {
+  it('answers a named surface another process serves, and leaves it off the card of this one', async () => {
     class HealthHandler {
       async check(): Promise<string> {
         return 'up';
@@ -96,9 +96,10 @@ describe('a card says what a surface answers', () => {
     const check = { address: 'health', op: 'check' };
 
     await expect(createAppRunner(host, 'public')(check, Invocation.empty)).resolves.toBe('up');
-    await expect(createAppRunner(app, 'public')(check, Invocation.empty)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    expect(app.facadeFor('health', 'public')).toBeUndefined();
-    expect(app.operationsFor('health', 'public')).toBeUndefined();
+    await expect(createAppRunner(app, 'public')(check, Invocation.empty)).resolves.toBe('up');
+    await expect(createAppRunner(app, 'admin')(check, Invocation.empty)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(app.facadeFor('health', 'admin')).toBeUndefined();
+    expect(app.operationsFor('health', 'public')!.get('check')!.placement).toBe('remote');
     expect(AppCard.write(app, 'public').fronds.flatMap((one) => one.facades)).toEqual([]);
   });
 

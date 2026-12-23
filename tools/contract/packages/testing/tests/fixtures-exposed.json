@@ -518,7 +518,7 @@
               "name": "vault"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "vault/default/Secret.create": {
@@ -1111,7 +1111,7 @@
               "name": "vault"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": []
       }

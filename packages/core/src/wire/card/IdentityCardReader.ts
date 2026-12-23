@@ -35,6 +35,7 @@ const frond = Format.of()
   .key('entities', Format.listOf(entity))
   .key('facades', Format.listOf(facade))
   .key('facts', Format.listOf(fact))
+  .key('surfaces', Format.listOf(Format.text))
   .needs('name', 'entities', 'facades')
   .closed();
 
@@ -80,7 +81,7 @@ export class IdentityCardReader {
     return {
       ...this.keep(written, ['x-fougere-card', 'fronds']),
       fronds: this.each(written.fronds, (one) => ({
-        ...this.keep(one, ['name', 'entities', 'facades', 'facts']),
+        ...this.keep(one, ['name', 'entities', 'facades', 'facts', 'surfaces']),
         facades: this.each(one.facades, (served) => ({
           ...this.keep(served, ['name', 'ops']),
           ops: this.each(served.ops, (written) => this.knownWordsOf(written)),

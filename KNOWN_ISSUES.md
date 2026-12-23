@@ -5,9 +5,6 @@ the page of what it is about, and a missing feature is not a problem.
 
 ## Between processes
 
-- **A remote's listeners are read once.** `RemoteRouter.listenersOf` indexes the cards at
-  the first `discover`, like the routes, so a subscriber added to a running remote is not seen
-  until the announcer restarts. Stated 2026-10-02, the day cards began to carry `listens`.
 - **A listener in an app is unreachable from a frond another process serves** — an app has no `url`.
   The announcer calls a listener, and nothing calls a Nuxt app: `blog` behind `fougere serve`
   and `search` hosted by Nuxt reach each other in no direction. Measured 2026-10-01 on a
@@ -18,16 +15,6 @@ the page of what it is about, and a missing feature is not a problem.
   reach it and goes on, `Emit<T, A>` refuses the announcement (`FactListeners`,
   `module/fact/`). Once reached, a remote that stops is a subscriber that fails — `ERR …
   unreachable`, the announcement goes on. Nothing is queued in either case: that is a carrier's.
-- **The declared topology and an op's `reach` count the listeners read from CODE, never those
-  read off a card** — `declaredTopologyOf` (`module/topology/declared.ts`) and `OperationResolution.reach`. A served frond
-  reaching `mail` through its card draws no edge to it.
-- **A fact received with a field its reader does not declare is refused** — `deliver`
-  (`Emissions.deliver`) hands it to the local dispatch, whose validator refuses unknown keys
-  (`InputValidator.unknownIn`): strict like an input, where a fact read off a wire would rather
-  be tolerant. Hence the order `DriftReport` asks for — readers first, then the sender — even
-  for a field ADDED. Measured 2026-10-08 on `demos/emit-multirepo/search`: `postPublished` with
-  one key more → `extra: Unknown field`, 1 of 1 listener refused. Met on a Debezium envelope,
-  whose top-level keys vary with the Debezium version.
 - **Two processes on SQLite whose rows name each other can wait on each other until the call times out**
   — each holds its one connection across its call to the other, which needs that connection to answer.
   Reasoned from `TransactionMarks`, not measured. Stated 2026-11-09.
@@ -36,8 +23,6 @@ the page of what it is about, and a missing feature is not a problem.
   its rows live (`app.storageFor`, absent elsewhere), so a referrer whose target is seeded by
   another process may be planted first, and the guard then refuses it. Stated 2026-09-23, not
   measured: nothing in the tree seeds across processes yet.
-- **A named surface serves nothing when the frond is remote** — `boot/Membership.ts`,
-  `facadeFor` resolves a surface key in the local container only. True of all three doors.
 
 ## Rows
 

@@ -309,47 +309,20 @@ describe('a fact stamped at the announcement', () => {
 describe('a sender whose copy has moved ahead', () => {
   beforeEach(() => { (globalThis as any).__heard = []; });
 
-  it('is refused, and the refusal names the field', async () => {
+  it('is heard without the field this copy does not declare, and a log names it and the remedy', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
-
-    const refused = await app.deliver('postPublished', {
-      id: '77',
-      title: 'a post',
-      at: new Date().toISOString(),
-      author: 'a field this subscriber has never heard of',
-    }).catch((cause: AggregateError) => cause);
-
-    expect(heard()).not.toContain('search:77');
-    const shape = (refused as AggregateError).errors
-      .find((e: { address?: string }) => e.address === 'index') as { details?: unknown[] };
-    expect(shape.details).toEqual([{ path: ['author'], message: 'Unknown field' }]);
-  });
-
-  /**
-   * The log IS the evidence, so it is pinned like any other contract.
-   *
-   * A facade hands its 400 back to a caller who can act on it. A fact is dispatched and not
-   * delivered, so nothing travels back and this line is all anyone gets — a bare error
-   * dump would leave the most likely cause (a copy older than the sender's) unsaid.
-   */
-  it('says so in a log that names the field and the remedy', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
-    const written: string[] = [];
-    const spy = vi.spyOn(console, 'error').mockImplementation((...args) => {
-      written.push(args.map(String).join(' '));
-    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     try {
       await app.deliver('postPublished', {
-        id: '80', title: 'a post', at: new Date().toISOString(), author: 'unknown here',
+        id: '77', title: 'a post', at: new Date().toISOString(), author: 'a field this subscriber has never heard of',
       }).catch(() => {});
-    } finally {
-      spy.mockRestore();
-    }
 
-    const line = written.find((entry) => entry.includes('postPublished → index.reindex'));
-    expect(line).toMatch(/author: Unknown field/);
-    expect(line).toMatch(/fougere sync/);
+      expect(heard()).toContain('search:77');
+      expect(warn.mock.calls.flat().join('\n')).toMatch(/postPublished → index\.reindex — left out 'author'.*fougere sync/);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('leaves the ANNOUNCEMENT untouched — a refusal reaches a log, never back up', async () => {

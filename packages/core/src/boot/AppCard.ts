@@ -46,8 +46,11 @@ export class AppCard {
       .flatMap(({ operations }) => operations.flatMap(({ input, output }) => [input, output]))
       .map((view) => this.entityNames.get(view)));
 
+    const surfaces = this.surface === undefined && this.reader === 'process' && !frond.isRemote() ? frond.surfaceNames() : [];
+
     return {
       name: frond.name,
+      ...(surfaces.length > 0 && { surfaces }),
       entities: frond.entities
         .filter((entity) => reached.has(entity.name))
         .map(({ name, entityClass }) => ({ name, schema: Card.fromSchema(entityClass, name).descriptor })),

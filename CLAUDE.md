@@ -1431,10 +1431,10 @@ operation costs **813 ns**, its span through a plain list of takers **53 ns**, a
 **2408 ns** — three times the thing observed, once per operation. A fact is worth a dispatch
 when it crosses a boundary, not when it stays in one process. A ring is
 refused, a diamond is legal. Announcing returns once every subscriber has been HANDED the
-fact; `app.deliver` waits for them all and REJECTS with an `AggregateError`. A fact is
-validated strictly. A listener whose code this process never READ is found on its card:
+fact; `app.deliver` waits for them all and REJECTS with an `AggregateError`. A field its
+listener does not declare is left out and said once (`FactView`, `dispatch/`), the rest refused like any input. A listener whose code this process never READ is found on its card:
 `CardOp.listens`, indexed by `RemoteRouter.listenersOf` and called through
-the same remote facade, so `fougere serve blog` reaches `mail` and an `Emit<T, A>` gets its
+the same remote facade; a card older than 30 s is read again (`RemoteProcess`, `boot/`), so `fougere serve blog` reaches `mail` and an `Emit<T, A>` gets its
 answers back. It used to reach nobody in silence: the served process scanned `only:` its
 frond, and `topology: false` — an option now gone — dropped every address besides. Pinned by
 `tests/emit.test.ts` and `tests/emit-await.test.ts`.
@@ -1525,6 +1525,10 @@ A choice and what it costs, so nobody repairs it. One that a user meets is in th
 - **`reach` counts a façade crossing, never a fact, and stops at the first neighbour.** `hops` is a
   width. Counting facts would move a sampling rate and a load threshold, which are the operator's;
   a depth composed card by card would guess what a trace already measures.
+- **The declared topology draws no edge to a frond whose code this process never loaded** — `fougere graph` reads the
+  whole project, and the counted edges name such a frond at its first call or fact.
+- **A surface crosses in the address, `public:post`**, so a receiver that does not know the word refuses instead of
+  answering the default operations. Only a call from another process may write one.
 - **Migrating takes the whole project.** A process carrying one frond can check a table whose key
   names an entity it never saw, and cannot write it: `fougere migrate` boots every frond.
 - **`onQuery` is a list of the MODULE** (`adapter/sql/src/query/QuerySink.ts`): the Kysely is built

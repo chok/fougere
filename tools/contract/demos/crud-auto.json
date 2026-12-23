@@ -1813,7 +1813,7 @@
               "name": "tasks"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "blog/default/Author.create": {
@@ -4400,7 +4400,7 @@
               "name": "tasks"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {

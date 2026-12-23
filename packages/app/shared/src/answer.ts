@@ -41,10 +41,11 @@ async function call(app: App, request: Request, state: Record<string, unknown>):
   }
 
   const response = new Headers();
-  const door = pageDoor(createAppRunner(app, surfaceOf(new URL(request.url).pathname)), {
+  const surface = surfaceOf(new URL(request.url).pathname);
+  const door = pageDoor(createAppRunner(app, surface), {
     state,
     carrier: { request: request.headers, response },
-    listens: (address, op) => app.listens(address, op),
+    listens: (address, op) => app.listens(address, op, surface),
   });
 
   return Response.json(await app.answer(door, body), { headers: response });

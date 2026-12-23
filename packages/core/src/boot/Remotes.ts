@@ -6,6 +6,7 @@ import { facadeOperations } from '../entry/facade.js';
 import { Transports, transportsOf } from '../extension/Transports.js';
 import { identityFromEnv } from '../identity/CallIdentity.js';
 import { addressOf } from '../wire/Facade.js';
+import type { RouteAddress } from '../wire/RouteAddress.js';
 import type { StateShape } from '../wire/StateShape.js';
 import type { Transport } from '../wire/Transport.js';
 import type { AppDispatch } from './AppDispatch.js';
@@ -38,11 +39,12 @@ export class Remotes {
 
   /** Answers, from the process that serves it, each facade and each call no frond here does. */
   serve(container: Container, dispatch: AppDispatch, state: StateShape): void {
-    const facadeAt = (address: string) => new RemoteFacade(address, this.router, () => dispatch.middlewaresOf(address), state);
+    const facadeAt = ({ address, surface }: RouteAddress) =>
+      new RemoteFacade(address, this.router, () => dispatch.middlewaresOf(address), state, surface);
 
     container.setFallback((key) => (this.servesFacade(key) ? facadeOperations(dispatch.dispatcher, addressOf(key)) : undefined));
-    dispatch.routes.addResolver((at) => (at.surface === undefined
-      ? new OperationRoute('remote', at, (call) => facadeAt(at.address).execute(at.operation, call.invocation))
+    dispatch.routes.addResolver((at) => (at.surface === undefined || this.servesFacade(Key.facade(at.address))
+      ? new OperationRoute('remote', at, (call) => facadeAt(at).execute(at.operation, call.invocation))
       : undefined));
   }
 

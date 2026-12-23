@@ -522,7 +522,7 @@
               "name": "sensors"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "sensors/default/Reading.create": {
@@ -1050,7 +1050,7 @@
               "name": "sensors"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {

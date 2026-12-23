@@ -59,22 +59,11 @@ function saying(): { lines: string[]; stop: () => void } {
 }
 
 describe('a named surface across a process', () => {
-  it('serves nothing, and says so once instead of registering nothing in silence', async () => {
-    const { lines, stop } = saying();
-    const host = await bootHost();
-    const consumer = await bootConsumer(host);
+  it('refuses the one no process states', async () => {
+    await using host = await bootHost();
+    await using consumer = await bootConsumer(host);
 
-    // A facade registers in a loop over entities, so it asks twice as readily as once.
-    expect(consumer.facadeFor('product', 'admin')).toBeUndefined();
-    expect(consumer.facadeFor('product', 'admin')).toBeUndefined();
-
-    stop();
-    const said = lines.filter((line) => line.includes("'admin'"));
-    expect(said).toHaveLength(1);
-    expect(said[0]).toMatch(/The surface '\w+' of product is not served/);
-
-    await consumer.dispose();
-    await host.dispose();
+    await expect(consumer.facadeFor('product', 'admin')!.list!()).rejects.toThrow(/answers on the surface 'admin'/);
   });
 
   it('says nothing when no remote is declared — the surface is simply absent', async () => {

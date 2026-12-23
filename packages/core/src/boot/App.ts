@@ -35,7 +35,7 @@ export interface App extends DispatchPort {
   /** The facts this app has a listener for — what a carrier must subscribe to on its behalf. */
   listensTo(): string[];
   /** Whether an announcement calls this op. */
-  listens(address: string, op: string): Promise<boolean>;
+  listens(address: string, op: string, surface?: string): Promise<boolean>;
   /** Hand a fact that came from OUTSIDE to the listeners in this process — and stop there. */
   deliver(fact: string, payload: unknown): Promise<void>;
   /** The storage an entity is backed by, through its owning frond's scope. */

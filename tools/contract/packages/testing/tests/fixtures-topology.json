@@ -807,7 +807,7 @@
               "name": "press"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "billing/default/Order.pay": {
@@ -1709,7 +1709,7 @@
               "name": "press"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {
@@ -1993,7 +1993,7 @@
               "name": "billing"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "billing/default/Order.pay": {
@@ -2071,7 +2071,7 @@
               "name": "billing"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {

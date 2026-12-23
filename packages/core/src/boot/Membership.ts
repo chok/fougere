@@ -8,7 +8,6 @@ import type { AppDispatch } from './AppDispatch.js';
 import type { Remotes } from './Remotes.js';
 import type { Dispatcher } from '../dispatch/Dispatcher.js';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
-import type { Logger } from '../builtin/Logger.js';
 import { addressOf } from '../wire/Facade.js';
 import { JOURNAL, type Journal } from '../wire/Journal.js';
 import { callOperations } from '../entry/facade.js';
@@ -26,19 +25,19 @@ export interface Serving {
   fronds: Fronds;
   remotes: Remotes | undefined;
   dispatch: AppDispatch;
-  log: Logger;
 }
 
 /** What an app answers about what it serves; `facadeFor` is the rule. */
 export class Membership {
-  private readonly saidAbsent = new Set<string>();
-
   private readonly servedHere: Fronds;
+
+  private readonly servedElsewhere: Fronds;
 
   private readonly operations = new Map<string, Map<string, EffectiveOperation>>();
 
   constructor(private readonly serving: Serving) {
     this.servedHere = serving.fronds.servedHere();
+    this.servedElsewhere = serving.fronds.servedElsewhere();
   }
 
   /** Notes what a facade serves, under its key. */
@@ -77,11 +76,7 @@ export class Membership {
 
     const own = this.facadeAt(Key.facade(address, surface), false) && this.callsAt(address, surface, localDispatcher);
     const surfaces = this.servedHere.surfacesOf(address);
-    if (surfaces.length === 0) {
-      this.sayNoSurfaceAcross(address, surface);
-
-      return own;
-    }
+    if (surfaces.length === 0) return own || this.facadeElsewhere(address, surface);
 
     if (!surfaces.includes(surface)) return undefined;
     if (this.answersOwn(address, surface)) return own;
@@ -96,11 +91,22 @@ export class Membership {
 
     const own = this.operations.get(Key.facade(address, surface));
     const surfaces = this.servedHere.surfacesOf(address);
-    if (surfaces.length === 0) return own;
+    if (surfaces.length === 0) {
+      return own ?? (this.servedElsewhere.surfacesOf(address).includes(surface) ? this.operations.get(Key.facade(address)) : undefined);
+    }
 
     if (!surfaces.includes(surface)) return undefined;
 
     return this.answersOwn(address, surface) ? own : this.operations.get(Key.facade(address));
+  }
+
+  /** A surface in another process: refused here when the code of its frond says it opens none by that name. */
+  private facadeElsewhere(address: string, surface: string): Record<string, Function> | undefined {
+    if (!this.serving.remotes) return undefined;
+    const stated = this.servedElsewhere.surfacesOf(address);
+    if (stated.length > 0 && !stated.includes(surface)) return undefined;
+
+    return this.callsAt(address, surface, this.serving.dispatch.dispatcher);
   }
 
   private answersOwn(address: string, surface: string): boolean {
@@ -158,14 +164,5 @@ export class Membership {
 
       return decoded(contract?.output, answer, contract?.cardinality);
     });
-  }
-
-  private sayNoSurfaceAcross(entity: string, surface: string): void {
-    if (!this.serving.remotes || this.saidAbsent.has(`${surface}:${entity}`)) return;
-    this.saidAbsent.add(`${surface}:${entity}`);
-    this.serving.log.warn(
-      `The surface '${surface}' of ${entity} is not served: its frond runs in another process. `
-      + 'The default operations answer instead.',
-    );
   }
 }

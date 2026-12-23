@@ -293,7 +293,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "cart/default/Cart.checkout": {
@@ -459,7 +459,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {
@@ -799,7 +799,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "catalog/default/Product.list": {
@@ -983,7 +983,7 @@
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {

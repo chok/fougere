@@ -1546,7 +1546,7 @@
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "notes/default/Form.changes": {
@@ -3853,7 +3853,7 @@
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {

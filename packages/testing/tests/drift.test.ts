@@ -40,11 +40,11 @@ describe('a card against the one it was copied from', () => {
     expect(drift.shapes.flatMap((one) => one.changes.map((change) => change.kind))).toContain('reshaped');
   });
 
-  it('names the required field added to a fact, and the order it imposes', async () => {
+  it('names the required field added to a fact, which its readers leave out', async () => {
     const drift = driftOf(await cardOf('fixtures-drift-old'), await cardOf('fixtures-drift-new'), 'blog');
 
     expect(drift.facts.map((one) => one.fact)).toContain('postPublished');
-    expect(explain(drift).join('\n')).toMatch(/re-sync and deploy the readers, THEN the sender/);
+    expect(explain(drift).join('\n')).toMatch(/the readers leave it out until they re-sync/);
   });
 
   it('reads as lines a deploy can act on', async () => {

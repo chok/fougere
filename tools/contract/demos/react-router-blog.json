@@ -1074,7 +1074,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "blog/default/Post.create": {
@@ -2351,7 +2351,7 @@
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {

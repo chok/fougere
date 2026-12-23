@@ -1192,7 +1192,7 @@
               "name": "orders"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "catalog/default/Product.findById": {
@@ -2768,7 +2768,7 @@
               "name": "orders"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {

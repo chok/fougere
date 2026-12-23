@@ -93,7 +93,7 @@ export class AppBoot {
     const entityByName = this.tables(fronds);
     const frondOf = new Map(fronds.flatMap((frond) => frond.entities.map((entity) => [entity.name, frond.name] as const)));
     const dispatch = new AppDispatch(log, fronds, () => membership.journal());
-    const membership: Membership = new Membership({ container, fronds, remotes, dispatch, log });
+    const membership: Membership = new Membership({ container, fronds, remotes, dispatch });
 
     const assembly: Assembly = {
       container, options, log, findings, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch,
@@ -174,10 +174,10 @@ export class AppBoot {
       storageFor: <T>(entity: string) => membership.storageFor(entity) as Storage<T> | undefined,
       presenterFor: (entity) => membership.presenterFor(entity),
       listensTo: () => [],
-      listens: async (address, op) => {
-        const read = membership.operationsFor(address)?.get(op);
+      listens: async (address, op, surface) => {
+        const read = membership.operationsFor(address, surface)?.get(op);
         if (read) return listens(read);
-        const route = await remotes?.router.route(address).catch(() => undefined);
+        const route = await remotes?.router.onSurface(surface).then((router) => router.route(address)).catch(() => undefined);
 
         return route?.listening.has(op) ?? false;
       },

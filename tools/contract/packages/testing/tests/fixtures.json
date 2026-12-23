@@ -1536,7 +1536,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "operations": {
           "billing/default/Order.pay": {
@@ -3669,7 +3669,7 @@
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.1"
+          "x-fougere-card": "2.2"
         },
         "routes": [
           {

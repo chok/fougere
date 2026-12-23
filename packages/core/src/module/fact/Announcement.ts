@@ -83,7 +83,7 @@ export class Announcement {
     if (!errors?.length) return undefined;
 
     return `refused the shape — ${errors.map(({ path, message }) => `${dotted(path)}: ${message}`).join(', ')}.`
-      + ` If '${this.fact}' gained a field, this copy is older than the sender's: re-run \`fougere sync\`. ${WITHOUT_GLOBAL_INSTALL}`;
+      + ` If '${this.fact}' changed, this copy may be older than the sender's: re-run \`fougere sync\`. ${WITHOUT_GLOBAL_INSTALL}`;
   }
 
   private refuseLoop(chain: readonly string[]): never {
