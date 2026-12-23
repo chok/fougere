@@ -1,137 +1,63 @@
-import { Validator, type OutputUnit } from '@cfworker/json-schema';
+import { Validator } from '@cfworker/json-schema';
 import type { JsonSchema } from '../lib/JsonSchema.js';
-import { isObject } from '../lib/utils.js';
 import type { ValidationError } from '../lib/ValidationError.js';
-import { locationOf } from '../lib/ValidationResult.js';
+import { EngineRefusal } from './EngineRefusal.js';
+import { JsonValue } from './JsonValue.js';
 
 /** The one door onto the JSON Schema engine. */
 export class JsonSchemaValidator {
-  private static readonly held = new WeakMap<JsonSchema, JsonSchemaValidator>();
+  private static readonly bySchema = new WeakMap<JsonSchema, JsonSchemaValidator>();
 
-  private first?: Validator;
-  private every?: Validator;
+  /** Stops at the first refusal, where the other one reads the value to its end. */
+  private firstEngine?: Validator;
+
+  private fullEngine?: Validator;
 
   private constructor(private readonly schema: JsonSchema) {}
 
   static of(schema: JsonSchema): JsonSchemaValidator {
-    let validator = this.held.get(schema);
-
-    if (!validator) {
-      validator = new JsonSchemaValidator(schema);
-      this.held.set(schema, validator);
-    }
+    const validator = this.bySchema.get(schema) ?? new JsonSchemaValidator(schema);
+    this.bySchema.set(schema, validator);
 
     return validator;
   }
 
   /** `refusalOf({ update: 'maybe' }, ['lifecycle'])` → `lifecycle.update: Unknown value. It takes "now", "forbidden".` */
   refusalOf(value: unknown, path: readonly string[]): ValidationError | undefined {
-    this.first ??= new Validator(this.schema, '2020-12', true);
+    this.firstEngine ??= new Validator(this.schema, '2020-12', true);
+    const refusals = this.judge(this.firstEngine, value, path);
+    if (!Array.isArray(refusals)) return refusals;
+    if (refusals.length === 0) return undefined;
+    const reasons = refusals.filter((refusal) => refusal.isReason);
 
-    const refused = refusedBy(this.first, value);
-
-    if (!Array.isArray(refused)) return under(path, refused);
-    if (!refused.length) return undefined;
-
-    const reasons = named(refused);
-
-    return at(path, reasons.length ? deepestOf(reasons) : refused[0]!);
+    return (reasons.length > 0 ? EngineRefusal.deepest(reasons) : refusals[0]!).under(path);
   }
 
   /** Every refusal, one per key. */
   refusalsOf(value: unknown, path: readonly string[]): ValidationError[] {
-    this.every ??= new Validator(this.schema, '2020-12', false);
+    this.fullEngine ??= new Validator(this.schema, '2020-12', false);
+    const refusals = this.judge(this.fullEngine, value, path);
+    if (!Array.isArray(refusals)) return [refusals];
+    if (refusals.length === 0) return [];
+    const byKey = Map.groupBy(refusals.filter((refusal) => refusal.isReason), (refusal) => refusal.key);
+    if (byKey.size > 1) byKey.delete('');
 
-    const refused = refusedBy(this.every, value);
-
-    if (!Array.isArray(refused)) return [under(path, refused)];
-    if (!refused.length) return [];
-
-    const faults = [...byKey(named(refused)).values()];
-
-    return faults.length ? faults.map((units) => at(path, deepestOf(units))) : [at(path, refused[0]!)];
-  }
-}
-
-function refusedBy(engine: Validator, value: unknown): OutputUnit[] | ValidationError {
-  const json = stated(value);
-
-  try {
-    const verdict = engine.validate(json);
-
-    return verdict.valid ? [] : verdict.errors;
-  } catch {
-    const where = unreadableIn(json) ?? { path: [], value: json };
-
-    return { path: where.path, message: `Expected a JSON value — got ${typeof where.value}` };
-  }
-}
-
-const named = (units: readonly OutputUnit[]): OutputUnit[] =>
-  units.filter((unit) => unit.keyword !== 'false');
-
-function deepestOf(units: readonly OutputUnit[]): OutputUnit {
-  return units.reduce((held, unit) => (depthOf(held) > depthOf(unit) ? held : unit));
-}
-
-function byKey(units: readonly OutputUnit[]): Map<string, OutputUnit[]> {
-  const held = new Map<string, OutputUnit[]>();
-
-  for (const unit of units) {
-    const key = locationOf(unit.instanceLocation)[0] ?? '';
-    held.set(key, [...(held.get(key) ?? []), unit]);
+    return byKey.size > 0
+      ? [...byKey.values()].map((reasons) => EngineRefusal.deepest(reasons).under(path))
+      : [refusals[0]!.under(path)];
   }
 
-  if (held.size > 1) held.delete('');
+  /** What the engine refuses, or the one refusal of a value it cannot read. */
+  private judge(engine: Validator, value: unknown, path: readonly string[]): EngineRefusal[] | ValidationError {
+    const json = new JsonValue(value);
+    try {
+      const { valid, errors } = engine.validate(json.value);
 
-  return held;
-}
+      return valid ? [] : errors.map((unit) => new EngineRefusal(unit));
+    } catch {
+      const behaviour = json.behaviour();
 
-const at = (path: readonly string[], unit: OutputUnit): ValidationError => ({
-  path: [...path, ...locationOf(unit.instanceLocation)],
-  message: saidOf(unit),
-});
-
-/** The refusal in the words of who wrote the value, for the four the engine words as a schema reads. */
-function saidOf({ keyword, keywordLocation, error }: OutputUnit): string {
-  const [, values = ''] = error.match(/(?:any of \[|Expected |property )(.*?)\]?\.$/) ?? [];
-  const listed = values.replaceAll('","', '", "');
-
-  if (keyword === 'enum') return `${keywordLocation.includes('/propertyNames') ? 'Unknown key' : 'Unknown value'}. It takes ${listed}.`;
-  if (keyword === 'type') return `Expected ${listed.replaceAll('"', '')}, got ${error.match(/type "(\w+)"/)?.[1]}.`;
-  if (keyword === 'required') return `${listed} is missing.`;
-
-  return error;
-}
-
-const under = (path: readonly string[], refusal: ValidationError): ValidationError => ({
-  path: [...path, ...refusal.path],
-  message: refusal.message,
-});
-
-const depthOf = (unit: OutputUnit): number => locationOf(unit.instanceLocation).length;
-
-function stated(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(stated);
-
-  if (!isObject(value)) return value;
-
-  const present = Object.entries(value).filter(([, member]) => member !== undefined);
-
-  return Object.fromEntries(present.map(([key, member]) => [key, stated(member)]));
-}
-
-function unreadableIn(
-  value: unknown,
-  path: readonly string[] = [],
-): { path: readonly string[]; value: unknown } | undefined {
-  if (['function', 'symbol', 'bigint'].includes(typeof value)) return { path, value };
-
-  if (Array.isArray(value)) {
-    return value.flatMap((member, index) => unreadableIn(member, [...path, String(index)]) ?? [])[0];
+      return { path: [...path, ...behaviour.path], message: `Expected a JSON value — got ${typeof behaviour.value}` };
+    }
   }
-
-  if (!isObject(value)) return undefined;
-
-  return Object.entries(value).flatMap(([key, member]) => unreadableIn(member, [...path, key]) ?? [])[0];
 }

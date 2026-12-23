@@ -20,13 +20,13 @@ export class SchemaDerivation {
     );
   }
 
-  rename(transform: (key: string) => string | undefined): SchemaDerivation {
+  rename(newName: (key: string) => string | undefined): SchemaDerivation {
     return new SchemaDerivation(
       this.source,
       Object.fromEntries(
-        Object.entries(this.nameOf).map(([origin, here]) => [
-          origin,
-          here === undefined ? undefined : transform(here),
+        Object.entries(this.nameOf).map(([sourceName, name]) => [
+          sourceName,
+          name === undefined ? undefined : newName(name),
         ]),
       ),
     );

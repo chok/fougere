@@ -3,9 +3,9 @@ import type { Entity } from '../../entity/Entity.js';
 import { Boundary } from '../../axis/boundary/Boundary.js';
 import { InputValidator } from '../../validator/InputValidator.js';
 import { SchemaError } from '../../SchemaError.js';
-import { admits, judgeOptions } from '../../field/Word.js';
+import { WordOptions } from '../../field/WordOptions.js';
 
-const ADMITS = admits('json', {});
+const OPTIONS = new WordOptions('json');
 
 
 export function json<T = unknown, O extends Shared<T> = never>(opts?: O): Field<T, Defaulted<O>>;
@@ -20,7 +20,7 @@ export function json(
   opts?: Shared<unknown>,
 ): Field<unknown> {
   const [schema, shared] = typeof of === 'function' ? [of, opts] : [undefined, of];
-  judgeOptions('json', ADMITS, shared);
+  OPTIONS.check(shared);
 
   if (schema && typeof schema.getFields !== 'function')
     throw new SchemaError(

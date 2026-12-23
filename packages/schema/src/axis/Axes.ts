@@ -8,21 +8,21 @@ import { Lifecycle } from './lifecycle/Lifecycle.js';
 import { Role } from './role/Role.js';
 
 class AxisRegistry extends Registry<Axis> {
-  private composed?: JsonSchema;
+  private cachedFormat?: JsonSchema;
 
   override register(name: string, axis: Axis): Axis {
-    this.composed = undefined;
+    this.cachedFormat = undefined;
 
     return super.register(name, axis);
   }
 
   /** The document a field declaration is judged against, rebuilt the next time one arrives. */
   get fieldFormat(): JsonSchema {
-    this.composed ??= this.entries
-      .reduce((held, [name, axis]) => held.cites(name, axis.format), Format.of('field').cites('shape', SHAPE_FORMAT))
+    this.cachedFormat ??= this.entries
+      .reduce((format, [name, axis]) => format.cites(name, axis.format), Format.of('field').cites('shape', SHAPE_FORMAT))
       .closed().schema as JsonSchema;
 
-    return this.composed;
+    return this.cachedFormat;
   }
 }
 

@@ -37,31 +37,31 @@ export class Visibility {
 
   /** The dual of `encode`, for a row a caller receives. */
   decode(record: Record<string, unknown>): Record<string, unknown> {
-    const out: Record<string, unknown> = { ...record };
+    const row: Record<string, unknown> = { ...record };
     for (const [key, field] of Object.entries(this.fields)) {
       const value = record[key];
       if (!(key in record) || value === null || value === undefined) continue;
       const verdict = Boundary.of(field).decode(value);
-      if ('value' in verdict) out[key] = verdict.value;
+      if ('value' in verdict) row[key] = verdict.value;
     }
 
-    return out;
+    return row;
   }
 
   encode(record: Record<string, unknown>): Record<string, unknown> {
-    const out: Record<string, unknown> = { ...record };
+    const row: Record<string, unknown> = { ...record };
     for (const [key, field] of Object.entries(this.fields)) {
       if (!(key in record)) continue;
       const boundary = Boundary.of(field);
       if (boundary.writeOnly()) {
-        delete out[key];
+        delete row[key];
         continue;
       }
       const value = record[key];
       if (value === null || value === undefined) continue;
-      out[key] = boundary.encode(value);
+      row[key] = boundary.encode(value);
     }
 
-    return out;
+    return row;
   }
 }

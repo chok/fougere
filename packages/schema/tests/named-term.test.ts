@@ -14,7 +14,7 @@ describe('NamedTerm.in', () => {
   });
 
   it('says which of them the process answers', () => {
-    expect(NamedTerm.in(Card).map((term) => term.answered())).toEqual([true, true, false]);
+    expect(NamedTerm.in(Card).map((term) => term.isRegistered())).toEqual([true, true, false]);
   });
 });
 
@@ -22,7 +22,7 @@ describe('NamedTerm.in, on a boundary', () => {
   it('reads the alias a field names, then the codecs its rules name once it is answered', async () => {
     const { Field, Boundaries } = await import('../src/index.js');
     class Price extends entity({ id: primary(), cents: new Field<number>({ shape: { type: 'number' }, boundary: 'priceCents' }) }) {}
-    const named = () => NamedTerm.in(Price).filter((term) => term.field === 'cents').map((term) => [term.kind, term.name, term.answered()]);
+    const named = () => NamedTerm.in(Price).filter((term) => term.field === 'cents').map((term) => [term.kind, term.name, term.isRegistered()]);
 
     expect(named()).toEqual([['boundary', 'priceCents', false]]);
 

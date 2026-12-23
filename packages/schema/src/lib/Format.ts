@@ -1,12 +1,12 @@
 import type { JsonSchema } from './JsonSchema.js';
 import { SchemaError } from '../SchemaError.js';
 
-type Stated = JsonSchema | boolean;
+type JsonFormat = JsonSchema | boolean;
 
-const HERE = 'https://fougere.dev/schema/';
+const BASE_URL = 'https://fougere.dev/schema/';
 
 const absolute = (id?: string): string | undefined =>
-  id === undefined || id.includes('://') ? id : `${HERE}${id}`;
+  id === undefined || id.includes('://') ? id : `${BASE_URL}${id}`;
 
 /** The values a format lets in, as a type — `Accepted<typeof Lifecycle.format>`. */
 export type Accepted<F> = F extends Format<infer T> ? T : never;
@@ -25,7 +25,7 @@ export class Format<T = unknown> {
   declare readonly _admits?: T;
 
   protected constructor(
-    private readonly stated: Stated,
+    private readonly json: JsonFormat,
     readonly id?: string,
   ) {}
 
@@ -95,9 +95,9 @@ export class Format<T = unknown> {
 
   /** What `of` does for an object, for a format that is not one — `either`, a list of words. */
   static named<Value>(id: string, format: Format<Value>): Format<Value> {
-    const named = absolute(id) as string;
+    const absoluteId = absolute(id) as string;
 
-    return new Format({ $id: named, ...(format.schema as JsonSchema) }, named);
+    return new Format({ $id: absoluteId, ...(format.schema as JsonSchema) }, absoluteId);
   }
 
   /** The type JSON Schema cannot carry: a generator's name, a thunk to an entity. */
@@ -105,15 +105,15 @@ export class Format<T = unknown> {
     return this as unknown as Format<Value>;
   }
 
-  get schema(): Stated {
-    return this.stated;
+  get schema(): JsonFormat {
+    return this.json;
   }
 }
 
 export class ObjectFormat<T extends object> extends Format<T> {
-  private readonly keys = new Map<string, Stated>();
-  private readonly cited = new Map<string, JsonSchema>();
-  private readonly needed: string[] = [];
+  private readonly keys = new Map<string, JsonFormat>();
+  private readonly citedFormats = new Map<string, JsonSchema>();
+  private readonly requiredKeys: string[] = [];
 
   constructor(id?: string) {
     super(true, id);
@@ -139,7 +139,7 @@ export class ObjectFormat<T extends object> extends Format<T> {
       );
     }
     this.keys.set(name, { $ref: format.id });
-    this.cited.set(name, format.schema as JsonSchema);
+    this.citedFormats.set(name, format.schema as JsonSchema);
 
     return this as ObjectFormat<T & { [K in Name]?: Value }>;
   }
@@ -147,7 +147,7 @@ export class ObjectFormat<T extends object> extends Format<T> {
   needs<Name extends keyof T & string>(
     ...names: Name[]
   ): ObjectFormat<Omit<T, Name> & Required<Pick<T, Name>>> {
-    this.needed.push(...names);
+    this.requiredKeys.push(...names);
 
     return this as unknown as ObjectFormat<Omit<T, Name> & Required<Pick<T, Name>>>;
   }
@@ -160,8 +160,8 @@ export class ObjectFormat<T extends object> extends Format<T> {
         type: 'object',
         properties: Object.fromEntries(this.keys),
         propertyNames: { enum: [...this.keys.keys()] },
-        ...(this.needed.length ? { required: [...this.needed] } : {}),
-        ...(this.cited.size ? { $defs: Object.fromEntries(this.cited) } : {}),
+        ...(this.requiredKeys.length ? { required: [...this.requiredKeys] } : {}),
+        ...(this.citedFormats.size ? { $defs: Object.fromEntries(this.citedFormats) } : {}),
       },
       this.id,
     );

@@ -79,8 +79,8 @@ export class Schema {
         row[key] = value;
         continue;
       }
-      const decoded = Boundary.of(field).decode(value);
-      row[key] = 'message' in decoded ? value : decoded.value;
+      const result = Boundary.of(field).decode(value);
+      row[key] = 'message' in result ? value : result.value;
     }
 
     return row;
@@ -119,19 +119,19 @@ export class Schema {
   }
 
   static declares(declarations: EntityDeclarations<Fields>) {
-    return Schema.subclass(this.definition.declaring(declarations));
+    return Schema.subclass(this.definition.declare(declarations));
   }
 
   static anchor() {
-    return Schema.subclass(this.definition.anchoring());
+    return Schema.subclass(this.definition.anchor());
   }
 
   static partial() {
-    return Schema.subclass(this.definition.patched(this));
+    return Schema.subclass(this.definition.partial(this));
   }
 
   static extend(extra: Fields) {
-    return Schema.subclass(this.definition.extended(extra, this));
+    return Schema.subclass(this.definition.extend(extra, this));
   }
 
   static named(name: string) {
@@ -149,7 +149,7 @@ export class Schema {
   }
 
   static compose<T extends SchemaView[]>(...sources: T): SchemaConstructor<Merged<T>> {
-    return Schema.subclass(SchemaDefinition.merged(sources));
+    return Schema.subclass(SchemaDefinition.merge(sources));
   }
 
   static of<TFields extends Fields>(declaration: SchemaDeclaration<TFields>): SchemaConstructor<TFields> {

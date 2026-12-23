@@ -13,9 +13,9 @@ export function applyCreate(
   for (const [name, field] of Object.entries(fields) as [string, Field][]) {
     if (values[name] !== undefined) continue;
 
-    const born = Lifecycle.of(field).bornWith(instant);
+    const initial = Lifecycle.of(field).initialValue(instant);
 
-    if (born) values[name] = born.value;
+    if (initial) values[name] = initial.value;
   }
 
   return values;

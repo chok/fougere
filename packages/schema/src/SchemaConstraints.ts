@@ -1,4 +1,3 @@
-import type { FieldName } from './field/FieldName.js';
 import type { Fields } from './field/Fields.js';
 import type { FieldGroups } from './field/FieldGroups.js';
 import type { EntityDeclarations } from './entity/EntityDeclarations.js';
@@ -23,36 +22,25 @@ export class SchemaConstraints<TFields extends Fields = Fields> {
   static of<TFields extends Fields>(
     groups: Pick<EntityDeclarations<TFields>, ConstraintKind>,
   ): SchemaConstraints<TFields> {
-    return new SchemaConstraints(deduped(groups.unique), deduped(groups.index));
+    return new SchemaConstraints(
+      SchemaConstraints.withoutDuplicates(groups.unique),
+      SchemaConstraints.withoutDuplicates(groups.index),
+    );
   }
 
   /** One member gone and the group is gone: it named a pair that no longer exists. */
-  renamed(transform: (key: string) => string | undefined): SchemaConstraints {
+  rename(newName: (field: string) => string | undefined): SchemaConstraints {
     return SchemaConstraints.of({
-      unique: survivors(this.unique, transform),
-      index: survivors(this.index, transform),
+      unique: SchemaConstraints.renameGroups(this.unique, newName),
+      index: SchemaConstraints.renameGroups(this.index, newName),
     });
   }
-}
 
-const deduped = <TFields extends Fields>(
-  groups: FieldGroups<TFields> = [],
-): FieldGroups<TFields> => {
-  const seen = new Map<string, readonly FieldName<TFields>[]>();
-  for (const group of groups) seen.set(JSON.stringify(group), group);
-
-  return [...seen.values()];
-};
-
-const survivors = (
-  groups: FieldGroups<Fields>,
-  transform: (key: string) => string | undefined,
-): string[][] => {
-  const kept: string[][] = [];
-  for (const group of groups) {
-    const renamed = group.map(transform);
-    if (renamed.every((key): key is string => key !== undefined)) kept.push(renamed);
+  private static withoutDuplicates<TFields extends Fields>(groups: FieldGroups<TFields> = []): FieldGroups<TFields> {
+    return [...new Map(groups.map((group) => [JSON.stringify(group), group])).values()];
   }
 
-  return kept;
-};
+  private static renameGroups(groups: FieldGroups<Fields>, newName: (field: string) => string | undefined): string[][] {
+    return groups.map((group) => group.map(newName)).filter((group): group is string[] => group.every((field) => field !== undefined));
+  }
+}

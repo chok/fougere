@@ -12,9 +12,9 @@ export function vocabulary(
   states: (field: Field) => Partial<Field>,
 ): FieldWord {
   return (field) => {
-    const declared = field instanceof Field ? field : new Field(field);
+    const known = field instanceof Field ? field : new Field(field);
 
-    return declared.with(merge(word, declared, states(declared)));
+    return known.with(merge(word, known, states(known)));
   };
 }
 
@@ -27,20 +27,20 @@ function merge(word: string, field: Field, changes: Partial<FieldDeclaration>): 
   for (const name of Axes.names as (keyof FieldDeclaration)[]) {
     const members = changes[name];
     if (members === undefined) continue;
-    const already = field.axis(name);
-    if (typeof members !== 'object' || members === null || typeof already !== 'object' || already === null) {
+    const current = field.axis(name);
+    if (typeof members !== 'object' || members === null || typeof current !== 'object' || current === null) {
       merged[name] = members;
       continue;
     }
     for (const [member, value] of Object.entries(members)) {
-      const previous = (already as Record<string, unknown>)[member];
+      const previous = (current as Record<string, unknown>)[member];
       if (previous === undefined || dequal(previous, value)) continue;
       throw new SchemaError(
         `vocabulary: \`${word}\` states ${name}.${member} = ${JSON.stringify(value)}, but the ` +
           `field already states ${JSON.stringify(previous)}. Apply one or the other, not both.`,
       );
     }
-    merged[name] = { ...already, ...members };
+    merged[name] = { ...current, ...members };
   }
 
   return merged as Partial<Field>;

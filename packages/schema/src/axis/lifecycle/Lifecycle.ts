@@ -40,7 +40,7 @@ export class Lifecycle {
     return this.rules.update;
   }
 
-  bornWith(instant: number): { value: unknown } | undefined {
+  initialValue(instant: number): { value: unknown } | undefined {
     const rule = this.create;
 
     if (rule === 'now') return { value: new Date(instant) };

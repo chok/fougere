@@ -8,10 +8,10 @@ import { SchemaError } from '../../SchemaError.js';
 import { Format, type Accepted } from '../../lib/Format.js';
 import { isObject } from '../../lib/utils.js';
 
-const closedOr = <Verb extends 'decode' | 'encode'>(verb: Verb) =>
+const closedOrCodec = <Verb extends 'decode' | 'encode'>(verb: Verb) =>
   Format.either(Format.tokens(['closed']), Format.of().key(verb, Format.text).needs(verb).closed());
 
-const RULES = Format.of().key('in', closedOr('decode')).key('out', closedOr('encode')).closed();
+const RULES = Format.of().key('in', closedOrCodec('decode')).key('out', closedOrCodec('encode')).closed();
 
 const BOUNDARY = Format.named(
   'axis/boundary',
@@ -73,7 +73,7 @@ export class Boundary {
       encode:
         rules.out === 'closed'
           ? identityEncoder
-          : Boundary.closing(
+          : Boundary.withoutClosedKeys(
               field.shape,
               typeof declared.rules.out === 'object'
                 ? Boundaries.encoders.resolve(declared.rules.out.encode)
@@ -82,44 +82,44 @@ export class Boundary {
     });
   }
 
-  private static closing(shape: Shape | undefined, encode: Encoder): Encoder {
-    const close = Boundary.closedKeysOf(shape);
+  private static withoutClosedKeys(shape: Shape | undefined, encode: Encoder): Encoder {
+    const filter = Boundary.keyFilterFor(shape);
 
-    return close === identityEncoder ? encode : (value) => close(encode(value));
+    return filter === identityEncoder ? encode : (value) => filter(encode(value));
   }
 
-  private static closedKeysOf(shape: Shape | undefined): Encoder {
+  private static keyFilterFor(shape: Shape | undefined): Encoder {
     const base = Shapes.of(shape).base;
-    if (base?.type === 'array' && base.items) return Boundary.closingEach(Boundary.closedKeysOf(base.items));
+    if (base?.type === 'array' && base.items) return Boundary.forEachItem(Boundary.keyFilterFor(base.items));
     if (base?.type !== 'object' || !base.properties) return identityEncoder;
 
     const properties = Object.entries(base.properties as Record<string, Shape & { writeOnly?: boolean }>);
-    const closed = properties.filter(([, property]) => property.writeOnly).map(([key]) => key);
-    const nested = properties
+    const writeOnlyKeys = properties.filter(([, property]) => property.writeOnly).map(([key]) => key);
+    const filters = properties
       .filter(([, property]) => !property.writeOnly)
-      .map(([key, property]) => [key, Boundary.closedKeysOf(property)] as const)
-      .filter(([, close]) => close !== identityEncoder);
-    const declared = base.additionalProperties === false ? new Set(Object.keys(base.properties)) : undefined;
-    if (closed.length === 0 && nested.length === 0 && !declared) return identityEncoder;
+      .map(([key, property]) => [key, Boundary.keyFilterFor(property)] as const)
+      .filter(([, filter]) => filter !== identityEncoder);
+    const knownKeys = base.additionalProperties === false ? new Set(Object.keys(base.properties)) : undefined;
+    if (writeOnlyKeys.length === 0 && filters.length === 0 && !knownKeys) return identityEncoder;
 
     return (value) => {
       if (!isObject(value)) return value;
       const row: Record<string, unknown> = { ...value };
-      for (const key of Object.keys(row)) if (declared && !declared.has(key)) delete row[key];
-      for (const key of closed) delete row[key];
-      for (const [key, close] of nested) {
-        if (row[key] !== null && row[key] !== undefined) row[key] = close(row[key]);
+      for (const key of Object.keys(row)) if (knownKeys && !knownKeys.has(key)) delete row[key];
+      for (const key of writeOnlyKeys) delete row[key];
+      for (const [key, filter] of filters) {
+        if (row[key] !== null && row[key] !== undefined) row[key] = filter(row[key]);
       }
 
       return row;
     };
   }
 
-  private static closingEach(close: Encoder): Encoder {
-    if (close === identityEncoder) return identityEncoder;
+  private static forEachItem(filter: Encoder): Encoder {
+    if (filter === identityEncoder) return identityEncoder;
 
     return (value) =>
-      Array.isArray(value) ? value.map((element) => (element === null || element === undefined ? element : close(element))) : value;
+      Array.isArray(value) ? value.map((element) => (element === null || element === undefined ? element : filter(element))) : value;
   }
 
   /**
@@ -197,8 +197,8 @@ export class Boundary {
     return new Boundary({}, { decode, encode });
   }
 
-  /** The dual of `declared`: what `readOnly()` writes back on the field, not a judge. */
-  declaring(overrides: BoundaryRules): BoundaryRules {
+  /** What `readOnly()` writes back on the field: these rules over its own. */
+  override(overrides: BoundaryRules): BoundaryRules {
     const rules: BoundaryRules = { in: overrides.in ?? this.rules.in, out: overrides.out ?? this.rules.out };
 
     return Object.fromEntries(Object.entries(rules).filter(([, half]) => half !== undefined));

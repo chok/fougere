@@ -1383,7 +1383,7 @@ and `core/tests/argument-resolver.test.ts`.
 
 **What an entity keeps stays kept wherever it is** — the type of an ANSWER is read like that of an input
 (`TypeReader.answer`), so `Promise<{ user: User }>` is a schema with no name, closed on the fields its
-type says, and `Boundary.closedKeysOf` takes a `writeOnly` field out at any depth. An answer the scan cannot read
+type says, and `Boundary.keyFilterFor` takes a `writeOnly` field out at any depth. An answer the scan cannot read
 holding an entity with a field to keep refuses (`answer-unmasked`, `MethodReturnType.entitiesWithHiddenFields`) rather than let it out. The
 dual on the way in: `json(Line)` carries `readOnly` in its shape, refused from a caller by path
 (`InputValidator`), and a caller may not filter or sort on a field it does not see (`ListQuery.refuseHidden`), since

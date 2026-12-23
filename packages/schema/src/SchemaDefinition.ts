@@ -23,7 +23,7 @@ export interface SchemaDeclaration<TFields extends Fields> {
   constraints?: SchemaConstraints;
 }
 
-type Renaming = ReadonlyMap<string, string>;
+type NameMap = ReadonlyMap<string, string>;
 
 /** Everything a schema is, apart from being a class. */
 export class SchemaDefinition {
@@ -45,17 +45,17 @@ export class SchemaDefinition {
     this.constraints = state.constraints;
   }
 
-  private static derived(state: Omit<SchemaState, 'previous' | 'anchored'>): SchemaDefinition {
+  private static cutFrom(state: Omit<SchemaState, 'previous' | 'anchored'>): SchemaDefinition {
     return new SchemaDefinition({ ...state, previous: undefined, anchored: false });
   }
 
-  private restated(state: Partial<SchemaState>): SchemaDefinition {
+  private with(state: Partial<SchemaState>): SchemaDefinition {
     return new SchemaDefinition({ ...this, ...state });
   }
 
   /** Built complete or not at all — no static assigned on the side. */
   static of(declaration: SchemaDeclaration<Fields>): SchemaDefinition {
-    return SchemaDefinition.derived({
+    return SchemaDefinition.cutFrom({
       fields: declaration.fields,
       adapterSet: EntityAdapterSet.none,
       opts: declaration.opts ?? {},
@@ -64,94 +64,94 @@ export class SchemaDefinition {
     });
   }
 
-  declaring(declarations: EntityDeclarations<Fields>): SchemaDefinition {
+  declare(declarations: EntityDeclarations<Fields>): SchemaDefinition {
     const adapterSet = EntityAdapterSet.of(declarations.adapters);
     this.assertKnown('declares', [
       ...adapterSet.fieldNames,
       ...Object.keys(declarations.previous ?? {}),
     ]);
-    const declared = FieldSet.declaring(this.fields, declarations);
+    const split = FieldSet.split(this.fields, declarations);
 
-    return this.restated({
-      fields: declared.fields,
-      adapterSet: EntityAdapterSet.merged([this.adapterSet, adapterSet]),
+    return this.with({
+      fields: split.fields,
+      adapterSet: EntityAdapterSet.merge([this.adapterSet, adapterSet]),
       previous: declarations.previous ?? this.previous,
       constraints:
         declarations.unique === undefined && declarations.index === undefined
           ? this.constraints
-          : SchemaConstraints.of(declared),
+          : SchemaConstraints.of(split),
     });
   }
 
-  anchoring(): SchemaDefinition {
-    return this.restated({ anchored: true });
+  anchor(): SchemaDefinition {
+    return this.with({ anchored: true });
   }
 
   pick(keys: readonly string[], root: SchemaView): SchemaDefinition {
     this.assertKnown('pick', keys);
 
-    return this.renaming(new Map(keys.map((key) => [key, key])), root);
+    return this.select(new Map(keys.map((key) => [key, key])), root);
   }
 
   omit(keys: readonly string[], root: SchemaView): SchemaDefinition {
     this.assertKnown('omit', keys);
-    const kept = Object.keys(this.fields).filter((key) => !keys.includes(key));
+    const remaining = Object.keys(this.fields).filter((key) => !keys.includes(key));
 
-    return this.renaming(new Map(kept.map((key) => [key, key])), root);
+    return this.select(new Map(remaining.map((key) => [key, key])), root);
   }
 
   rename(mapping: Record<string, string>, root: SchemaView): SchemaDefinition {
     this.assertKnown('rename', Object.keys(mapping));
-    const here = Object.keys(this.fields).map((key) => [key, Object.hasOwn(mapping, key) ? mapping[key]! : key] as const);
+    const names = Object.keys(this.fields).map((key) => [key, Object.hasOwn(mapping, key) ? mapping[key]! : key] as const);
 
-    return this.renaming(new Map(here), root);
+    return this.select(new Map(names), root);
   }
 
-  private renaming(kept: Renaming, root: SchemaView): SchemaDefinition {
+  private select(names: NameMap, root: SchemaView): SchemaDefinition {
     const fields: Fields = {};
-    for (const [from, to] of kept) {
-      if (Object.hasOwn(fields, to)) this.refuseSameName(to, kept);
+    for (const [from, to] of names) {
+      if (Object.hasOwn(fields, to)) this.refuseSameName(to, names);
       fields[to] = this.fields[from]!;
     }
-    const nameOf = (key: string) => kept.get(key);
+    const newName = (key: string) => names.get(key);
 
-    return SchemaDefinition.derived({
+    return SchemaDefinition.cutFrom({
       fields,
-      adapterSet: this.adapterSet.rename(nameOf),
+      adapterSet: this.adapterSet.rename(newName),
       opts: this.opts,
-      derivation: this.origin(root).rename(nameOf),
-      constraints: this.constraints.renamed(nameOf),
+      derivation: this.derivationFrom(root).rename(newName),
+      constraints: this.constraints.rename(newName),
     });
   }
 
-  private refuseSameName(name: string, names: Renaming): never {
+  private refuseSameName(name: string, names: NameMap): never {
     const fields = [...names].filter(([, to]) => to === name).map(([from]) => `\`${from}\``);
     throw new SchemaError(`rename(): ${fields.join(' and ')} would both be called \`${name}\`. Give one of them another name.`);
   }
 
-  patched(root: SchemaView): SchemaDefinition {
-    return SchemaDefinition.derived({
+  partial(root: SchemaView): SchemaDefinition {
+    return SchemaDefinition.cutFrom({
       fields: { ...this.fields },
       adapterSet: this.adapterSet,
       opts: { ...this.opts, patch: true },
-      derivation: this.origin(root),
+      derivation: this.derivationFrom(root),
       constraints: this.constraints,
     });
   }
 
   /** An added field does not pretend to come from the root, which never declared it. */
-  extended(extra: Fields, root: SchemaView): SchemaDefinition {
-    return SchemaDefinition.derived({
+  extend(extra: Fields, root: SchemaView): SchemaDefinition {
+    return SchemaDefinition.cutFrom({
       fields: { ...this.fields, ...extra },
       adapterSet: this.adapterSet,
       opts: this.opts,
-      derivation: this.origin(root),
+      derivation: this.derivationFrom(root),
       constraints: this.constraints,
     });
   }
 
   /** Several schemas fold into one, which has no single origin to point at. */
-  static merged(views: readonly SchemaView[]): SchemaDefinition {
+  static merge(views: readonly SchemaView[]): SchemaDefinition {
     const fields: Fields = {};
     let opts: ValidateOptions = {};
     const groups: Record<ConstraintKind, (readonly string[])[]> = { unique: [], index: [] };
@@ -162,9 +162,9 @@ export class SchemaDefinition {
       groups.index.push(...view.getIndex());
     }
 
-    return SchemaDefinition.derived({
+    return SchemaDefinition.cutFrom({
       fields,
-      adapterSet: EntityAdapterSet.merged(
+      adapterSet: EntityAdapterSet.merge(
         views.map((view) => EntityAdapterSet.of(view.getAdapters())),
       ),
       opts,
@@ -174,16 +174,16 @@ export class SchemaDefinition {
   }
 
   private assertKnown(operation: string, keys: readonly string[]): void {
-    const strangers = keys.filter((key) => !Object.hasOwn(this.fields, key));
-    if (strangers.length === 0) return;
+    const unknown = keys.filter((key) => !Object.hasOwn(this.fields, key));
+    if (unknown.length === 0) return;
 
     throw new SchemaError(
-      `${operation}(): unknown field ${strangers.map((s) => `\`${s}\``).join(', ')}. ` +
+      `${operation}(): unknown field ${unknown.map((s) => `\`${s}\``).join(', ')}. ` +
         `This schema carries ${Object.keys(this.fields).join(', ')}.`,
     );
   }
 
-  private origin(root: SchemaView): SchemaDerivation {
+  private derivationFrom(root: SchemaView): SchemaDerivation {
     if (!this.anchored && this.derivation) return this.derivation;
 
     return SchemaDerivation.first(root, this.fields);

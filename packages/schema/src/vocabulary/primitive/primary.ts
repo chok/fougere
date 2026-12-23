@@ -1,10 +1,11 @@
 import { Field, type Described } from '../../field/Field.js';
 import { Generators, type GeneratorRef } from '../../axis/lifecycle/Generators.js';
 import { Format } from '../../lib/Format.js';
-import { DESCRIBED, admits, judgeOptions, type OptionsIn } from '../../field/Word.js';
+import type { OptionsIn } from '../../field/Word.js';
+import { WordOptions } from '../../field/WordOptions.js';
 
 const KEYS = { generate: Format.anything.as<GeneratorRef | [name: string, fn: () => string]>() };
-const ADMITS = admits('primary', KEYS, DESCRIBED);
+const OPTIONS = new WordOptions('primary', KEYS, WordOptions.DESCRIPTION);
 
 type PrimaryOptions = OptionsIn<typeof KEYS> & Described;
 
@@ -25,7 +26,7 @@ export function primary(fieldOrOptions?: Field | PrimaryOptions): Field {
   }
 
   const opts: PrimaryOptions = fieldOrOptions ?? {};
-  judgeOptions('primary', ADMITS, fieldOrOptions);
+  OPTIONS.check(fieldOrOptions);
 
   let generate: GeneratorRef;
   if (Array.isArray(opts.generate)) {

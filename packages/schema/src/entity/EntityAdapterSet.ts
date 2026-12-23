@@ -33,7 +33,7 @@ export class EntityAdapterSet {
   }
 
   /** Folds several into one, a later field entry replacing the earlier. */
-  static merged(adapterSets: readonly EntityAdapterSet[]): EntityAdapterSet {
+  static merge(adapterSets: readonly EntityAdapterSet[]): EntityAdapterSet {
     const configurations: AdapterConfigurations = {};
 
     for (const adapterSet of adapterSets)
@@ -56,20 +56,20 @@ export class EntityAdapterSet {
 
   /** Follows a derivation — `pick`, `omit` and `rename` are one gesture. */
   rename(transform: (key: string) => string | undefined): EntityAdapterSet {
-    const renamed: AdapterConfigurations = {};
+    const adapters: AdapterConfigurations = {};
 
     for (const [adapter, configuration] of this.entries) {
-      const mapped: AdapterConfiguration = {};
+      const fields: AdapterConfiguration = {};
 
       for (const [key, entry] of Object.entries(configuration)) {
         const newName = transform(key);
 
-        if (newName !== undefined) mapped[newName] = entry;
+        if (newName !== undefined) fields[newName] = entry;
       }
 
-      if (Object.keys(mapped).length) renamed[adapter] = mapped;
+      if (Object.keys(fields).length) adapters[adapter] = fields;
     }
 
-    return new EntityAdapterSet(renamed);
+    return new EntityAdapterSet(adapters);
   }
 }

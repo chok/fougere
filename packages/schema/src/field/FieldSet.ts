@@ -14,12 +14,12 @@ export class FieldSet<TFields extends Fields = Fields> {
   }
 
   /** Splits the declared groups: a group of one goes on its field, several stay on the schema. */
-  static declaring<TFields extends Fields>(
-    declared: TFields,
+  static split<TFields extends Fields>(
+    declaration: TFields,
     groups: Partial<Record<ConstraintKind, FieldGroups<TFields>>> = {},
   ): { fields: TFields } & Record<ConstraintKind, FieldGroups<TFields>> {
     const fields: Fields = {};
-    for (const [key, field] of Object.entries(declared))
+    for (const [key, field] of Object.entries(declaration))
       fields[key] = new Field(field, key);
 
     const composite: Record<ConstraintKind, FieldName<TFields>[][]> = { unique: [], index: [] };
@@ -35,8 +35,8 @@ export class FieldSet<TFields extends Fields = Fields> {
 
         if (group.length === 1) {
           const key = group[0]!;
-          const alone = fields[key]!;
-          fields[key] = alone.with({ role: { ...alone.role, [kind]: true } });
+          const single = fields[key]!;
+          fields[key] = single.with({ role: { ...single.role, [kind]: true } });
           continue;
         }
         composite[kind].push([...group]);

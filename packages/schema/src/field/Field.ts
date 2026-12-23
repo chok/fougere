@@ -21,13 +21,6 @@ export interface FieldDeclaration extends FougereFieldAxes {
   shape: Shape;
 }
 
-const refuseLooseOptions = (opts: unknown): void => {
-  if (!isObject(opts))
-    throw new SchemaError('Options must go in an object, like { max: 200 }', { received: opts });
-};
-
-const registered = (): (keyof FieldDeclaration)[] => Axes.names as (keyof FieldDeclaration)[];
-
 /** A field: its shape, and one member per registered axis. */
 export interface Field<T = unknown, Marks extends string = never> extends FougereFieldAxes {
   readonly _type?: T;
@@ -52,7 +45,7 @@ export class Field<T = unknown, Marks extends string = never> {
 
     this.shape = init.shape;
 
-    for (const name of registered()) {
+    for (const name of Field.axisNames) {
       Object.defineProperty(this, name, {
         value: init[name], writable: true, enumerable: true, configurable: true,
       });
@@ -60,12 +53,16 @@ export class Field<T = unknown, Marks extends string = never> {
 
     const create = this.lifecycle?.create;
     if (typeof create === 'object' && create !== null && 'value' in create) {
-      const checked = FieldValueValidator.of(this).validate(create.value);
-      if ('message' in checked)
+      const defaultVerdict = FieldValueValidator.of(this).validate(create.value);
+      if ('message' in defaultVerdict)
         throw new SchemaError(
-          `${key ? `Field '${key}': ` : ''}the default ${JSON.stringify(create.value)} is not valid: ${checked.message}.`,
+          `${key ? `Field '${key}': ` : ''}the default ${JSON.stringify(create.value)} is not valid: ${defaultVerdict.message}.`,
         );
     }
+  }
+
+  private static get axisNames(): (keyof FieldDeclaration)[] {
+    return Axes.names as (keyof FieldDeclaration)[];
   }
 
   static is(value: unknown): value is Field {
@@ -80,15 +77,15 @@ export class Field<T = unknown, Marks extends string = never> {
   /** Every axis it declares, and nothing for the ones it says nothing on. */
   get axes(): Record<string, unknown> {
     return Object.fromEntries(
-      registered()
+      Field.axisNames
         .map((name) => [name, this.axis(name)])
-        .filter(([, declared]) => declared !== undefined),
+        .filter(([, value]) => value !== undefined),
     );
   }
 
   /** Whether it states anything at all beside its shape. */
   hasAxes(): boolean {
-    return registered().some((name) => this.axis(name) !== undefined);
+    return Field.axisNames.some((name) => this.axis(name) !== undefined);
   }
 
   with<U = T, Added extends string = never>(overrides: Partial<FieldDeclaration>): Field<U, Marks | Added> {
@@ -99,7 +96,7 @@ export class Field<T = unknown, Marks extends string = never> {
   setShared<O extends Shared<T> = never>(opts?: O): Field<T, Marks | Defaulted<O>> {
     if (opts === undefined) return this;
 
-    refuseLooseOptions(opts);
+    if (!isObject(opts)) throw new SchemaError('Options must go in an object, like { max: 200 }', { received: opts });
 
     const overrides: Partial<FieldDeclaration> = {
       ...(opts.description !== undefined

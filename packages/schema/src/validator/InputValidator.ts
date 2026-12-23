@@ -63,8 +63,8 @@ export class InputValidator {
     if (value === undefined) return this.whenAbsent(field);
 
     if (!this.options.byServer && Boundary.of(field).readOnly()) return { message: InputRefusal.readOnly };
-    const nested = this.options.byServer ? undefined : readOnlyIn(field.shape, value);
-    if (nested) return { message: InputRefusal.readOnly, path: nested };
+    const path = this.options.byServer ? undefined : this.readOnlyPath(field.shape, value);
+    if (path) return { message: InputRefusal.readOnly, path };
     if (Role.of(field).isCollection()) return { message: InputRefusal.readOnly };
     if (this.options.patch && !this.options.byServer && Lifecycle.of(field).immutable())
       return { message: InputRefusal.immutable };
@@ -77,24 +77,30 @@ export class InputValidator {
 
     return this.requires(field) ? { message: InputRefusal.required } : undefined;
   }
-}
 
-/** Where a value states what an entity inside it keeps for the server, `['line', 'price']` of `json(Line)`. */
-function readOnlyIn(shape: Shape | undefined, value: unknown): string[] | undefined {
-  const base = Shapes.of(shape).base;
-  if (base?.type === 'array' && Array.isArray(value)) return firstIn(value.entries(), () => base.items as Shape | undefined);
-  if (base?.type !== 'object' || !base.properties || !isObject(value)) return undefined;
-  const properties = base.properties as Record<string, Shape & { readOnly?: boolean }>;
-  const stated = Object.entries(value).filter(([key, held]) => held !== undefined && Object.hasOwn(properties, key));
+  /** Where a value states what an entity inside it keeps for the server, `['line', 'price']` of `json(Line)`. */
+  private readOnlyPath(shape: Shape | undefined, value: unknown): string[] | undefined {
+    const base = Shapes.of(shape).base;
+    if (base?.type === 'array' && Array.isArray(value)) {
+      return this.firstReadOnly(value.entries(), () => base.items as Shape | undefined);
+    }
+    if (base?.type !== 'object' || !base.properties || !isObject(value)) return undefined;
+    const properties = base.properties as Record<string, Shape & { readOnly?: boolean }>;
+    const members = Object.entries(value).filter(([key, member]) => member !== undefined && Object.hasOwn(properties, key));
+    const readOnly = members.find(([key]) => properties[key]!.readOnly);
 
-  return stated.filter(([key]) => properties[key]!.readOnly).map(([key]) => [key])[0] ?? firstIn(stated, (key) => properties[key]);
-}
-
-function firstIn<Key extends string | number>(held: Iterable<readonly [Key, unknown]>, shapeOf: (key: Key) => Shape | undefined): string[] | undefined {
-  for (const [key, value] of held) {
-    const nested = readOnlyIn(shapeOf(key), value);
-    if (nested) return [String(key), ...nested];
+    return readOnly ? [readOnly[0]] : this.firstReadOnly(members, (key) => properties[key]);
   }
 
-  return undefined;
+  private firstReadOnly<Key extends string | number>(
+    members: Iterable<readonly [Key, unknown]>,
+    shapeOf: (key: Key) => Shape | undefined,
+  ): string[] | undefined {
+    for (const [key, value] of members) {
+      const path = this.readOnlyPath(shapeOf(key), value);
+      if (path) return [String(key), ...path];
+    }
+
+    return undefined;
+  }
 }

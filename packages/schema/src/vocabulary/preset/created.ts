@@ -1,11 +1,11 @@
 import { Field, type Described } from '../../field/Field.js';
 import { date } from '../primitive/date.js';
-import { DESCRIBED, admits, judgeOptions } from '../../field/Word.js';
+import { WordOptions } from '../../field/WordOptions.js';
 
-const ADMITS = admits('created', {}, DESCRIBED);
+const OPTIONS = new WordOptions('created', {}, WordOptions.DESCRIPTION);
 
 export function created(opts?: Described): Field<Date, 'filled' | 'immutable'> {
-  judgeOptions('created', ADMITS, opts);
+  OPTIONS.check(opts);
 
   return date(opts).with({
     lifecycle: { create: 'now', update: 'forbidden' },

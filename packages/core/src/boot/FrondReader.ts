@@ -86,7 +86,7 @@ export class FrondReader {
   /** The terms an entity names that nothing in this process answers. */
   private missingTerms(fronds: Fronds): Diagnostic[] {
     return fronds.flatMap((frond) => frond.entities.flatMap(({ entityClass, filePath }) =>
-      NamedTerm.in(entityClass).filter((term) => !term.answered()).map((term) => ({
+      NamedTerm.in(entityClass).filter((term) => !term.isRegistered()).map((term) => ({
         severity: 'blocking' as const,
         code: 'term-missing',
         frond: frond.name,

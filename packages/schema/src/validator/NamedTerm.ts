@@ -56,7 +56,7 @@ export class NamedTerm {
   }
 
   /** Whether this process answers it — a format natively or by `StringFormats`, the rest by its registry. */
-  answered(): boolean {
+  isRegistered(): boolean {
     return this.kind === 'format'
       ? FieldValueValidator.answers(this.name)
       : REGISTRIES[this.kind].find(this.name) !== undefined;
