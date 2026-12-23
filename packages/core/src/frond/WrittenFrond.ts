@@ -37,7 +37,7 @@ export class WrittenFrond {
       name: this.name,
       source: { path: '', package: `${declared.scope ?? DEFAULT_CONVENTIONS.scope}/${this.name}` },
       ...config.members(),
-      ...this.stated('operationsOverrides', 'protocols', 'ports', 'surfaces'),
+      ...this.declaredMembers('operationsOverrides', 'protocols', 'ports', 'surfaces'),
       entities,
       handlers,
       presenters: this.presenters(),
@@ -81,9 +81,9 @@ export class WrittenFrond {
 
   private operations({ written: { operations = {} } }: DeclaredClass<DeclaredHandler>): Map<string, OperationContract> {
     const collected = new Set((this.declared.collectors ?? []).map((declared) => this.collectedBy(new DeclaredClass(declared))));
-    const stated: [string, OperationContract | DeclaredOperation][] = operations instanceof Map ? [...operations] : Object.entries(operations);
+    const entries: [string, OperationContract | DeclaredOperation][] = operations instanceof Map ? [...operations] : Object.entries(operations);
 
-    return new Map(stated.map(([name, operation]) =>
+    return new Map(entries.map(([name, operation]) =>
       [name, 'params' in operation ? new WrittenOperation(name, operation, collected).contract() : operation as OperationContract] as const));
   }
 
@@ -152,7 +152,7 @@ export class WrittenFrond {
   }
 
   /** The members a descriptor takes as they are written, absent when they are not. */
-  private stated<K extends keyof FrondDeclaration & keyof FrondDescriptor>(...members: K[]): Pick<FrondDescriptor, K> {
+  private declaredMembers<K extends keyof FrondDeclaration & keyof FrondDescriptor>(...members: K[]): Pick<FrondDescriptor, K> {
     return Object.fromEntries(members
       .filter((member) => this.declared[member])
       .map((member) => [member, this.declared[member]])) as unknown as Pick<FrondDescriptor, K>;

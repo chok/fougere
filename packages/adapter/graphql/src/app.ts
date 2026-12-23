@@ -22,8 +22,8 @@ const schemas = new WeakMap<object, Map<string | undefined, GraphQLSchema>>();
 
 /** The surfaces the fronds this process serves declare, the default one first as `undefined`. */
 export function surfacesOf(app: AppLike): (string | undefined)[] {
-  const servedHere = Fronds.list(app.fronds as never, app.remotes).servedHere();
-  const declared = servedHere.flatMap((frond) => frond.handlers.flatMap((handler) => frond.surfacesOf(handler)));
+  const localFronds = Fronds.list(app.fronds as never, app.remotes).local();
+  const declared = localFronds.flatMap((frond) => frond.handlers.flatMap((handler) => frond.surfacesOf(handler)));
 
   return [...new Set([undefined, ...declared])];
 }

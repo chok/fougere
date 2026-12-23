@@ -10,7 +10,7 @@ import type { Listener } from './Listener.js';
 /** The operations of a facade, by its key. */
 export type FacadeCalls = (facade: string) => Record<string, Function> | undefined;
 
-interface Handed {
+interface Delivery {
   listener: Listener;
   answer: Promise<unknown>;
 }
@@ -20,7 +20,7 @@ export class Announcement {
   /** The facts being handed over around this one: what makes a loop visible. */
   private static readonly chain = ambient.slot<readonly string[]>('chain');
 
-  private handed: readonly Handed[] = [];
+  private deliveries: readonly Delivery[] = [];
 
   constructor(private readonly fact: string, private readonly calls: FacadeCalls, private readonly log: Logger) {}
 
@@ -32,12 +32,12 @@ export class Announcement {
   }
 
   /** Hands the fact to every listener at once, waiting for none. */
-  hand(payload: unknown, listeners: readonly Listener[]): void {
+  deliver(payload: unknown, listeners: readonly Listener[]): void {
     const chain = Announcement.chain.current() ?? [];
     if (chain.includes(this.fact)) this.refuseLoop(chain);
     if (listeners.length === 0) this.log.debug(`${this.fact} — nobody listens`);
 
-    this.handed = listeners.map((listener) => ({
+    this.deliveries = listeners.map((listener) => ({
       listener,
       answer: Announcement.chain.within([...chain, this.fact], async () => this.call(listener, payload)),
     }));
@@ -45,19 +45,19 @@ export class Announcement {
 
   /** Lets each finish on its own, a refusal said and going no further. */
   letFinish(): void {
-    for (const { listener, answer } of this.handed) void answer.catch((cause: unknown) => this.sayRefused(listener, cause));
+    for (const { listener, answer } of this.deliveries) void answer.catch((cause: unknown) => this.logRefusal(listener, cause));
   }
 
   /** Waits for all of them and answers what they answered, or throws every refusal at once, `says` telling what that means. */
   async answers(says: (refused: string, total: number) => string): Promise<unknown[]> {
-    const settled = await Promise.allSettled(this.handed.map(({ answer }) => answer));
+    const settled = await Promise.allSettled(this.deliveries.map(({ answer }) => answer));
     const refusals = settled.flatMap((result, at) =>
-      (result.status === 'rejected' ? [{ listener: this.handed[at]!.listener, cause: result.reason as unknown }] : []));
-    for (const { listener, cause } of refusals) this.sayRefused(listener, cause);
+      (result.status === 'rejected' ? [{ listener: this.deliveries[at]!.listener, cause: result.reason as unknown }] : []));
+    for (const { listener, cause } of refusals) this.logRefusal(listener, cause);
 
     if (refusals.length > 0) {
       const names = refusals.map(({ listener }) => listener).join(', ');
-      throw new AggregateError(refusals.map(({ cause }) => cause), `${this.fact} — ${refusals.length} of ${says(names, this.handed.length)}`);
+      throw new AggregateError(refusals.map(({ cause }) => cause), `${this.fact} — ${refusals.length} of ${says(names, this.deliveries.length)}`);
     }
 
     return settled.flatMap((result) => (result.status === 'fulfilled' && result.value != null ? [result.value as unknown] : []));
@@ -70,7 +70,7 @@ export class Announcement {
     return await calls[op]!({ ...Invocation.empty, input: payload });
   }
 
-  private sayRefused(listener: Listener, cause: unknown): void {
+  private logRefusal(listener: Listener, cause: unknown): void {
     const line = `${this.fact} → ${listener}`;
     const shape = this.refusedShape(cause);
     if (shape) this.log.error(line, shape);

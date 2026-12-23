@@ -11,20 +11,20 @@ interface Declaring {
 
 /** Read from the config and the scan, never from a call, so nothing has to answer for it. */
 export function declaredTopologyOf({ fronds, remotes }: Declaring): DeclaredTopology {
-  const stated = Fronds.list(fronds, remotes).stated();
+  const declaredFronds = Fronds.list(fronds, remotes).withoutExtensions();
 
-  return { fronds: placements(stated, remotes), edges: crossings(stated) };
+  return { fronds: placements(declaredFronds, remotes), edges: crossings(declaredFronds) };
 }
 
 function placements(fronds: Fronds, remotes: Readonly<Record<string, string>>): DeclaredFrond[] {
-  const here = fronds
+  const localFronds = fronds
     .filter((frond) => frond.handlers.length > 0 && !frond.isRemote())
     .map((frond) => ({ frond: frond.name, placement: 'local' as const }));
 
   const remote = Object.entries(remotes)
     .map(([frond, address]) => ({ frond, placement: 'remote' as const, at: hostOf(address) }));
 
-  return [...here, ...remote];
+  return [...localFronds, ...remote];
 }
 
 function crossings(fronds: Fronds): DeclaredEdge[] {

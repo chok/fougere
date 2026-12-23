@@ -46,14 +46,14 @@ export class IdentityCardReader {
   private static readonly judge = JsonSchemaValidator.of(card.schema as JsonSchema);
 
   private constructor(
-    private readonly answered: unknown,
+    private readonly answer: unknown,
     /** Who answered it, as a refusal names them. */
     private readonly source: string,
   ) {}
 
   /** Ex: an op with no `kind`, or `kind: 'banane'` in a `1.0` card, is refused. */
-  static read(answered: unknown, source: string): IdentityCard {
-    return new IdentityCardReader(answered, source).card();
+  static read(answer: unknown, source: string): IdentityCard {
+    return new IdentityCardReader(answer, source).card();
   }
 
   private card(): IdentityCard {
@@ -61,7 +61,7 @@ export class IdentityCardReader {
     const [readsMajor, readsMinor] = CARD_FORMAT.split('.').map(Number);
     if (major !== readsMajor) this.refuse(`it is written in card format ${major}, and this version reads format ${readsMajor}`);
 
-    const read = minor > readsMinor! ? this.withKnownWordsOnly() : this.answered;
+    const read = minor > readsMinor! ? this.withKnownWordsOnly() : this.answer;
     const refusal = IdentityCardReader.judge.refusalOf(read, []);
     if (refusal) this.refuse(`${this.namedPath(read, refusal.path)}: ${refusal.message.replace(/\.$/, '')}`);
 
@@ -69,14 +69,14 @@ export class IdentityCardReader {
   }
 
   private format(): [number, number] {
-    const stated = (this.answered as IdentityCard | undefined)?.['x-fougere-card'];
-    const [major, minor] = (typeof stated === 'string' ? stated : CARD_FORMAT).split('.').map(Number);
+    const format = (this.answer as IdentityCard | undefined)?.['x-fougere-card'];
+    const [major, minor] = (typeof format === 'string' ? format : CARD_FORMAT).split('.').map(Number);
 
     return [major ?? NaN, minor ?? 0];
   }
 
   private withKnownWordsOnly(): unknown {
-    const written = this.answered as IdentityCard;
+    const written = this.answer as IdentityCard;
 
     return {
       ...this.keep(written, ['x-fougere-card', 'fronds']),
@@ -111,10 +111,10 @@ export class IdentityCardReader {
 
   /** A path naming what it goes through, where the card gives a position. */
   private namedPath(read: unknown, path: readonly string[]): string {
-    let walked: unknown = read;
+    let value: unknown = read;
     const named = path.map((segment) => {
-      walked = (walked as Record<string, unknown> | undefined)?.[segment];
-      const name = (walked as { name?: unknown } | undefined)?.name;
+      value = (value as Record<string, unknown> | undefined)?.[segment];
+      const name = (value as { name?: unknown } | undefined)?.name;
 
       return /^\d+$/.test(segment) && typeof name === 'string' ? `'${name}'` : segment;
     });

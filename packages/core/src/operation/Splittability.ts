@@ -75,10 +75,10 @@ export class Splittability {
     const overrides = OperationOverrides.of(frond);
 
     return frond.handlers.flatMap((handler) => [...handler.operations].flatMap(([operation, { signature }]) => {
-      const stated = overrides.get(handler.address, operation)?.binding?.map((entry) => entry.name) ?? [];
+      const boundNames = overrides.get(handler.address, operation)?.binding?.map((entry) => entry.name) ?? [];
 
       return (signature?.params ?? [])
-        .filter((param) => !stated.includes(param.name) && !collectors.has(lowerFirst(param.type.name)))
+        .filter((param) => !boundNames.includes(param.name) && !collectors.has(lowerFirst(param.type.name)))
         .filter((param) => this.collectorIn.has(lowerFirst(param.type.name)))
         .map((param) => this.collectorAcross(frond, handler, operation, param));
     }));

@@ -2,7 +2,7 @@ import { errorFrom, FougereError, outcomeOf } from '@fougere/error';
 import { DoorEvent } from '../dispatch/DoorEvent.js';
 import { DoorRequest } from '../wire/DoorRequest.js';
 import { toPublicError } from '../wire/toPublicError.js';
-import type { Door, DoorCycle, Kept } from './door.js';
+import type { Door, DoorCycle, DoorState } from './door.js';
 
 /** One request at a door, from what arrived to what the door answers; the calls it makes run inside it. */
 export class DoorExecution<Received, Decoded, Answer> {
@@ -13,7 +13,7 @@ export class DoorExecution<Received, Decoded, Answer> {
   /** What the door writes its caller's state in, `undefined` when it carries none. */
   private readonly carrier: unknown;
 
-  private readonly kept: Kept | undefined;
+  private readonly state: DoorState | undefined;
 
   constructor(
     private readonly door: Door<Received, Decoded, Answer>,
@@ -23,13 +23,13 @@ export class DoorExecution<Received, Decoded, Answer> {
     this.request = DoorRequest.open(door.name);
     this.isObserved = cycle.lifecycle.observed();
     this.carrier = cycle.keeping && door.carries ? door.carrier?.(received) : undefined;
-    this.kept = cycle.keeping?.keptBy(this.request, this.carrier, door.carries);
+    this.state = cycle.keeping?.stateOf(this.request, this.carrier, door.carries);
   }
 
   run(): Promise<Answer> {
     return this.cycle.enterRequest(this.request, async () => {
       this.publish('received');
-      await this.kept?.read();
+      await this.state?.read();
       const answer = await this.throughLinks();
       this.publish('encoded');
 
@@ -52,10 +52,10 @@ export class DoorExecution<Received, Decoded, Answer> {
   private async answer(): Promise<Answer> {
     const decoded = await this.door.decode(this.received);
     this.publish('decoded');
-    const answered = await this.door.run(decoded);
-    await this.kept?.write();
+    const result = await this.door.run(decoded);
+    await this.state?.write();
 
-    return this.door.encode({ answered }, this.received, this.carrier);
+    return this.door.encode({ answered: result }, this.received, this.carrier);
   }
 
   /** At a door a refusal is an answer, so the links outside it still see one. */

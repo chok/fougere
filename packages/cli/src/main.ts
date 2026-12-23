@@ -16,7 +16,7 @@ const terminal = ui();
 container.registerValue('ui', terminal);
 container.registerValue('cwd', process.cwd());
 
-setLogLevel(LogThreshold.stated() ?? 'warn');
+setLogLevel(LogThreshold.fromEnvironment() ?? 'warn');
 
 const app = await createApp({ fronds, vocabulary: statement.vocabulary, createContainer: () => container });
 

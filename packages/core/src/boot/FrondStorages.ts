@@ -69,13 +69,13 @@ export class FrondStorages {
     if (!options.storageFactory) return;
 
     const stored = frond.entities.filter((entity) => !modules.holds(entity.name));
-    const placed = stored.filter((entity) => this.isPlaced(entity));
-    for (const entity of placed) this.registerEntity(entity);
+    const entitiesHere = stored.filter((entity) => this.isPlaced(entity));
+    for (const entity of entitiesHere) this.registerEntity(entity);
 
     if (frond.entities.length > 0) {
       log.debug(`${frond.entities.length} entity storage(s): ${frond.entities.map((entity) => entity.name).join(', ')}`);
     }
-    this.warnUnenforced(placed);
+    this.warnUnenforced(entitiesHere);
   }
 
   /** The storage of an entity on a surface, narrowed to what its handler shows there. */
@@ -116,8 +116,8 @@ export class FrondStorages {
     const source = this.installed.assembly.options.storageFactory!(entity.schema, entity.name);
     const realization = new CurrentRows(entity.name, entity.schema, source).reached(view);
     const query = new EntityQuery(this.installed, entity.name);
-    const linked = this.installed.ports.inFrontOf('Storage', query.over(realization), (dependency) => scope.resolve(dependency));
-    const guarded = this.installed.assembly.modules.rows({ ...entity, report }, linked);
+    const storage = this.installed.ports.inFrontOf('Storage', query.over(realization), (dependency) => scope.resolve(dependency));
+    const guarded = this.installed.assembly.modules.rows({ ...entity, report }, storage);
 
     return query.through(new StorageGuard(entity.schema.getFields(), entity.name, report).guard(guarded));
   }
@@ -141,7 +141,7 @@ export class FrondStorages {
 
   /** The view a handler reads an entity through, `undefined` when it reads it whole. */
   private viewOf(entity: EntityEntry, handler: HandlerEntry): SchemaView | undefined {
-    const view = handler.outputOverride ?? this.installed.frond.entityKeptBy(handler);
+    const view = handler.outputOverride ?? this.installed.frond.entityOf(handler);
 
     return view === entity.entityClass ? undefined : view;
   }

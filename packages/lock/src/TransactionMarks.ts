@@ -21,11 +21,11 @@ export class TransactionMarks implements TargetLock {
     this.marks = new MarkRows(factory);
   }
 
-  whileNamed<R>(targets: readonly string[], write: (rows: StorageFactory, leaving: readonly string[]) => Promise<R>): Promise<R> {
+  whileReferencing<R>(targets: readonly string[], write: (rows: StorageFactory, leaving: readonly string[]) => Promise<R>): Promise<R> {
     return this.locking(targets, (state) => state, write);
   }
 
-  whileLeaving<R>(targets: readonly string[], read: (rows: StorageFactory) => Promise<R>): Promise<R> {
+  whileDeleting<R>(targets: readonly string[], read: (rows: StorageFactory) => Promise<R>): Promise<R> {
     return this.locking(targets, () => 'gone', (rows) => read(rows));
   }
 

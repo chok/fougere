@@ -79,7 +79,7 @@ export class Relations implements Releasing {
     return this.rowHosts.journal(entity);
   }
 
-  async whileLeaving<R>(
+  async whileDeleting<R>(
     { entity: namer, field }: Pick<Dependent, 'entity' | 'field'>,
     target: string,
     keys: readonly unknown[],
@@ -89,7 +89,7 @@ export class Relations implements Releasing {
     if (!lock) return { answer: await read(this.rowHosts.storageOf(namer, field) as unknown as Rows), leaving: [] };
 
     const leaving = keys.map((key) => targetOf(target, key));
-    const answer = await lock.whileLeaving(leaving, (factory) => read(factory(this.schemaOf(namer)!, namer) as unknown as Rows));
+    const answer = await lock.whileDeleting(leaving, (factory) => read(factory(this.schemaOf(namer)!, namer) as unknown as Rows));
 
     return { answer, leaving };
   }
@@ -99,7 +99,7 @@ export class Relations implements Releasing {
   }
 
   /** Every `many()` of these entities whose target declares no `ref()` back. */
-  unpaired(entities: readonly EntityEntry[]): Diagnostic[] {
+  referencesWithoutPeer(entities: readonly EntityEntry[]): Diagnostic[] {
     return entities.flatMap(({ name, entityClass, filePath }) => Object.entries(entityClass.getFields())
       .map(([field, declared]) => ({ field, role: Role.of(declared) }))
       .filter(({ role }) => role.isCollection() && role.target?.name && !this.isPaired(name, role.target.name))
@@ -114,9 +114,9 @@ export class Relations implements Releasing {
   }
 
   /** What no single frond can see about a `ref()`, so it is asked once every frond is installed. */
-  unguarded(checks: readonly RelationCheck[]): Diagnostic[] {
+  uncheckedReferences(checks: readonly RelationCheck[]): Diagnostic[] {
     const unfinishable = this.unfinishable();
-    const unarbitrated = checks.filter((check) => check.inAnotherSource && !check.isLocked)
+    const unlockedChecks = checks.filter((check) => check.inAnotherSource && !check.isLocked)
       .map(({ field, target }) => `${field} → ${target}`);
 
     return [
@@ -126,10 +126,10 @@ export class Relations implements Releasing {
         subject: unfinishable.join(', '),
         message: 'A delete interrupted by a restart will not be finished. Install @fougere/workflow to resume it.',
       }]),
-      ...(unarbitrated.length === 0 ? [] : [{
+      ...(unlockedChecks.length === 0 ? [] : [{
         severity: 'warning' as const,
         code: 'reference-not-locked',
-        subject: unarbitrated.join(', '),
+        subject: unlockedChecks.join(', '),
         message: "The target's rows are in another source, and nothing there makes a write and a delete wait for each other, "
           + 'so a row may point to one that was deleted at the same moment. Add lock() of @fougere/lock to platform: to rule it out.',
       }]),
@@ -202,13 +202,13 @@ export class Relations implements Releasing {
     const sources = [...this.rowHosts.entities()]
       .filter(([name]) => this.rowHosts.hostedHere(name))
       .map(([name, schema]) => ({ schema, source: this.rowHosts.sourceOf(name) }))
-      .filter(({ schema, source }) => source !== undefined && this.namesElsewhere(schema, source))
+      .filter(({ schema, source }) => source !== undefined && this.referencesOtherSource(schema, source))
       .map(({ source }) => source!);
 
     return [...new Set(sources)].map((source) => this.rowHosts.lockIn(source)).filter((lock) => lock !== undefined);
   }
 
-  private namesElsewhere(schema: SchemaView, source: string | undefined): boolean {
+  private referencesOtherSource(schema: SchemaView, source: string | undefined): boolean {
     return Object.values(schema.getFields())
       .map((field) => Role.of(field))
       .some((role) => role.isReference() && this.rowHosts.sourceOf(lowerFirst(role.target?.name ?? '')) !== source);

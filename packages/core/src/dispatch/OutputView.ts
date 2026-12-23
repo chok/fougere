@@ -1,5 +1,5 @@
 import { Visibility, type Fields } from '@fougere/schema';
-import { AnsweredRows } from './AnsweredRows.js';
+import { ResultRows } from './ResultRows.js';
 import type { Cardinality } from '../wire/Cardinality.js';
 
 /** What one operation result may show. One of the two exits a validator watches. */
@@ -12,8 +12,8 @@ export class OutputView {
   encode(result: unknown, cardinality?: Cardinality): unknown {
     if (result === null || result === undefined) return result;
 
-    const answered = AnsweredRows.of(result, this.fields, cardinality);
-    if (!answered.isAlone) return answered.with(answered.rows.map((row) => this.encode(row)));
+    const rows = ResultRows.of(result, this.fields, cardinality);
+    if (!rows.isAlone) return rows.with(rows.rows.map((row) => this.encode(row)));
 
     if (typeof result !== 'object') return result;
 

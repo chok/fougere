@@ -56,7 +56,7 @@ export default class ServeCommand {
     const hosting = await this.hosting(root, running);
     if (!hosting) return;
 
-    setLogLevel(LogThreshold.stated() ?? 'info');
+    setLogLevel(LogThreshold.fromEnvironment() ?? 'info');
     let hosted = await hosting.boot();
     let current: Transport = createLocalRunner(hosted);
 

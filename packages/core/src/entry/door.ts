@@ -43,14 +43,14 @@ export interface DoorAround {
 }
 
 /** What a caller keeps, for one request: read as it arrives, written before it is answered. */
-export interface Kept {
+export interface DoorState {
   read(): Promise<void>;
   write(): Promise<void>;
 }
 
 /** What reads and writes what callers keep, `carrier` being where a door carries it. */
 export interface DoorKeeping {
-  keptBy(request: DoorRequest, carrier: unknown, carriedOver: string | undefined): Kept;
+  stateOf(request: DoorRequest, carrier: unknown, carriedOver: string | undefined): DoorState;
 }
 
 /** What the cycle needs of the app: where a request is entered, who watches it, who stands around it. */

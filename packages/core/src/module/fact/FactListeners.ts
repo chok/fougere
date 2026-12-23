@@ -11,7 +11,7 @@ export class FactListeners {
   constructor(private readonly log: Logger, private readonly remote?: RemoteListeners) {}
 
   add(fact: string, listener: Listener): void {
-    this.byFact.set(fact, [...this.here(fact), listener]);
+    this.byFact.set(fact, [...this.local(fact), listener]);
   }
 
   facts(): string[] {
@@ -19,12 +19,12 @@ export class FactListeners {
   }
 
   /** Those this process knows by their code. */
-  here(fact: string): readonly Listener[] {
+  local(fact: string): readonly Listener[] {
     return this.byFact.get(fact) ?? [];
   }
 
   /** Those of the other processes, `needsAll` refusing when one could not be asked. A log line never crosses: delivering it is a call, and a call writes lines. */
-  async elsewhere(fact: string, needsAll: boolean): Promise<Listener[]> {
+  async remoteListeners(fact: string, needsAll: boolean): Promise<Listener[]> {
     if (!this.remote || fact === LOG_LINE) return [];
 
     const { listeners, unreachable } = await this.remote.listenersOf(fact);
@@ -32,7 +32,7 @@ export class FactListeners {
 
     return listeners
       .map(({ address, op }) => new Listener(Key.facade(address), op))
-      .filter((listener) => !this.here(fact).some((one) => one.isSame(listener)));
+      .filter((listener) => !this.local(fact).some((one) => one.isSame(listener)));
   }
 
   private sayUnreachable(fact: string, processes: readonly string[], needsAll: boolean): void {

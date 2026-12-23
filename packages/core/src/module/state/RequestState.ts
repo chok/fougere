@@ -4,7 +4,7 @@ import type { StateKeeping } from './StateKeeping.js';
 import type { DeclaredState } from './States.js';
 
 /** What the caller of one request keeps between two of them: read as it arrives, written before it is answered. */
-export class KeptState {
+export class RequestState {
   private readonly namesByKeeper: ReadonlyMap<StateKeeper, DeclaredState[]>;
 
   constructor(
@@ -13,8 +13,8 @@ export class KeptState {
     private readonly carrier: unknown,
     carriedOver: string | undefined,
   ) {
-    const carried = carrier === undefined ? [] : keeping.declared.filter(({ keeper }) => keeper.over === carriedOver);
-    this.namesByKeeper = Map.groupBy(carried, ({ keeper }) => keeper);
+    const declaredNames = carrier === undefined ? [] : keeping.declared.filter(({ keeper }) => keeper.over === carriedOver);
+    this.namesByKeeper = Map.groupBy(declaredNames, ({ keeper }) => keeper);
   }
 
   async read(): Promise<void> {

@@ -70,7 +70,7 @@ export class Frond {
   }
 
   /** The one entity a class extending `Repository` keeps the rows of — `undefined` for an aggregate or any other class. */
-  entityKeptBy(entry: Parameters<typeof entitiesKeptBy>[0]): SchemaView | undefined {
+  entityOf(entry: Parameters<typeof entitiesKeptBy>[0]): SchemaView | undefined {
     const [kept, ...more] = entitiesKeptBy(entry);
     if (!kept || more.length > 0) return undefined;
 
@@ -104,11 +104,11 @@ export class Frond {
   }
 
   /** What could answer each port here, `isAnswered` telling which class names are keys. */
-  portCandidates(isAnswered: (name: string) => boolean): PortCandidates {
+  portCandidates(isRegistered: (name: string) => boolean): PortCandidates {
     const collectors = this.collectors.map((collector) => this.realizing(collector, 'Collect', collector.typeName));
     const presenters = this.presenters.map((presenter) => this.realizing(presenter, 'Present', presenter.entityName));
 
-    return new PortCandidates([...this.providers, ...collectors, ...presenters], isAnswered);
+    return new PortCandidates([...this.providers, ...collectors, ...presenters], isRegistered);
   }
 
   /** The other fronds these dependencies call through a facade. */

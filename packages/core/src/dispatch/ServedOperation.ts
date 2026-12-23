@@ -7,7 +7,7 @@ import type { Facade } from './Facade.js';
 import { FactView } from './FactView.js';
 import { InputView } from './InputView.js';
 import { OutputView } from './OutputView.js';
-import { UnstatedAnswer } from './UnstatedAnswer.js';
+import { UndeclaredAnswer } from './UndeclaredAnswer.js';
 
 type Instance = Record<string, (...args: unknown[]) => unknown>;
 
@@ -21,7 +21,7 @@ export class ServedOperation {
   readonly reached: Omit<OperationContext, 'args' | 'state' | 'invocation'>;
 
   /** Judges what it answers when nothing states it. */
-  readonly unstated: UnstatedAnswer | undefined;
+  readonly undeclaredAnswer: UndeclaredAnswer | undefined;
 
   private instance: Instance | undefined;
 
@@ -34,7 +34,7 @@ export class ServedOperation {
   ) {
     this.input = this.inputView();
     this.output = new OutputView(contract.output?.getFields?.() ?? {}, contract.outputClosed);
-    this.unstated = this.unstatedAnswer();
+    this.undeclaredAnswer = this.createUndeclaredAnswer();
     this.reached = {
       address: contract.handler.address,
       frond: facade.frond,
@@ -61,12 +61,12 @@ export class ServedOperation {
       : new InputView(input);
   }
 
-  private unstatedAnswer(): UnstatedAnswer | undefined {
+  private createUndeclaredAnswer(): UndeclaredAnswer | undefined {
     const { hiding } = this.facade;
     const { signature, handler } = this.contract;
     if (!hiding || !signature || signature.returnType) return undefined;
 
-    return new UnstatedAnswer(`${handler.className}.${this.contract.name}`, this.output.fields, hiding);
+    return new UndeclaredAnswer(`${handler.className}.${this.contract.name}`, this.output.fields, hiding);
   }
 
   /** Runs the handler's method. */

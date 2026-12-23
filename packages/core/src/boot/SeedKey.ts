@@ -18,12 +18,12 @@ export class SeedKey {
   /** The row with its key; a generator of the project's own keeps writing its own. */
   on(row: Record<string, unknown>, place: number): Record<string, unknown> {
     if (this.name === undefined || row[this.name] !== undefined) return row;
-    const key = this.at(place);
+    const key = this.charAt(place);
 
     return key === undefined ? row : { ...row, [this.name]: key };
   }
 
-  private at(place: number): string | undefined {
+  private charAt(place: number): string | undefined {
     if (this.generator === undefined) return undefined;
     if (UUID_GENERATORS.has(this.generator)) return this.uuid(place);
 

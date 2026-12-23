@@ -164,7 +164,7 @@ describe('a process started at a level', () => {
 /**
  * A level nobody knows.
  *
- * `applyConfig` read `FOUGERE_LOG_LEVEL` through a cast while `LogThreshold.stated` — one module
+ * `applyConfig` read `FOUGERE_LOG_LEVEL` through a cast while `LogThreshold.fromEnvironment` — one module
  * away — already validated it. So `verbose` reached `setLogLevel`, the threshold became
  * `undefined`, and every comparison against it was `NaN`: nothing filtered, and
  * `logLevel()` answered its own fallback rather than what was in force.

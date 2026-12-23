@@ -30,7 +30,7 @@ export class FrondReader {
 
   read(): FrondsRead {
     const start = performance.now();
-    const fronds = this.specialize(this.nest(this.stated()));
+    const fronds = this.specialize(this.nest(this.declaredFronds()));
     this.registerVocabulary(fronds);
 
     const { remotes, protocols } = this.options;
@@ -46,10 +46,10 @@ export class FrondReader {
   }
 
   /** The fronds this app lists, then those its extensions and its modules bring. */
-  private stated(): Fronds {
+  private declaredFronds(): Fronds {
     const { fronds, extensions = [] } = this.options;
-    const brought = [...extensions.flatMap((extension) => extension?.fronds ?? []), ...this.modules.fronds()];
-    if (!fronds && brought.length === 0) {
+    const extensionFronds = [...extensions.flatMap((extension) => extension?.fronds ?? []), ...this.modules.fronds()];
+    if (!fronds && extensionFronds.length === 0) {
       throw new BootError({
         code: 'fronds-missing',
         message: 'createApp needs `fronds:`, the list of fronds this app runs. Pass one:\n'
@@ -58,7 +58,7 @@ export class FrondReader {
       });
     }
 
-    return Fronds.copy([...(fronds ?? []), ...brought.map((frond) => ({ ...frond, fromExtension: true as const }))]);
+    return Fronds.copy([...(fronds ?? []), ...extensionFronds.map((frond) => ({ ...frond, fromExtension: true as const }))]);
   }
 
   private nest(fronds: Fronds): Fronds {

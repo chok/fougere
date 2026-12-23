@@ -1093,8 +1093,8 @@ table the source naming the other keeps (`sourceViewOf`), and the lock of a sour
 nobody answering, a reference is still checked before the write and a deletion still refused; the boot names what is
 left (`reference-not-locked`). It was in core, so every app with two sources took its table and paid 102 µs a write
 instead of 39 (SQLite, measured 2026-12-23) for a race a repair by hand settles. A write locks the mark of its target
-across its question to the owner and its write (`whileNamed`, reached from `RelationGuard.landing`), a release sets it
-`gone` while it reads what names the target (`whileLeaving`), and takes it out once it ends (`rpc.forget`).
+across its question to the owner and its write (`whileReferencing`, reached from `RelationGuard.landing`), a release sets it
+`gone` while it reads what names the target (`whileDeleting`), and takes it out once it ends (`rpc.forget`).
 `TransactionMarks` is `transacted` and `update(id, change)`, `ProcessMarks` a lock here for what has no transaction.
 Measured over 300 concurrent rounds on SQLite, Postgres, MySQL, SQL Server, memory and files: no orphan. Pinned by
 `lock/tests/lock.test.ts` and `demos/on-delete/audit` (`race`, `race_delete_first`).

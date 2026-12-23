@@ -20,11 +20,11 @@ export class ScopeChecks {
   ) {}
 
   /** What a constructor asks for that nothing in its frond's scope answers. */
-  unanswered(): Diagnostic[] {
+  missingDependencies(): Diagnostic[] {
     const refused = this.fronds.filter((frond) => !frond.isExtended()).flatMap((frond) => {
       const scope = this.scopeOf(frond);
 
-      return scope ? this.unansweredIn(frond, scope) : [];
+      return scope ? this.missingDependenciesIn(frond, scope) : [];
     });
     const keys = refused.map(({ key }) => key);
 
@@ -46,16 +46,16 @@ export class ScopeChecks {
     return this.container.has(`frond:${name}`) ? this.container.resolve<Container>(`frond:${name}`) : undefined;
   }
 
-  private unansweredIn(frond: Frond, scope: Container): { key: string; diagnostic: Diagnostic }[] {
-    const builtBy = ({ providers, presenters, collectors }: Frond) => [...providers, ...presenters, ...collectors];
-    const classes = [...frond.handlers, ...builtBy(frond), ...(frond.parent ? builtBy(frond.parent) : [])];
+  private missingDependenciesIn(frond: Frond, scope: Container): { key: string; diagnostic: Diagnostic }[] {
+    const classesOf = ({ providers, presenters, collectors }: Frond) => [...providers, ...presenters, ...collectors];
+    const classes = [...frond.handlers, ...classesOf(frond), ...(frond.parent ? classesOf(frond.parent) : [])];
 
     return classes.flatMap((asking) => asking.deps
-      .filter((asked) => !this.isAnswered(asked, scope))
+      .filter((asked) => !this.isRegistered(asked, scope))
       .map((asked) => ({ key: `${asking.ctor.name}→${asked}`, diagnostic: this.refusalOf(asking, asked, frond, scope) })));
   }
 
-  private isAnswered(key: string, scope: Container): boolean {
+  private isRegistered(key: string, scope: Container): boolean {
     return scope.has(key) || FrondPorts.HOST_PORTS.has(key) || this.remotes?.servesFacade(key) === true;
   }
 

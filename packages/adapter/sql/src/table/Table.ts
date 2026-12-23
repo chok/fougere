@@ -25,7 +25,7 @@ export class Table {
     const configuration = this.configurationOf(schema);
     this.columns = Object.entries(schema.getFields())
       .filter(([, field]) => !Role.of(field).isCollection())
-      .map(([name, field]) => new Column(name, field, targets, configuration?.[name]));
+      .map(([fieldName, field]) => new Column(fieldName, field, targets, configuration?.[fieldName]));
 
     const primaries = this.columns.filter((column) => column.primary).map((column) => column.name);
     this.compositePrimary = primaries.length > 1 ? primaries : [];

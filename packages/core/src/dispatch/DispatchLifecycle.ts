@@ -21,8 +21,8 @@ export class DispatchLifecycle {
     this.observers.push(observer);
 
     return () => {
-      const at = this.observers.indexOf(observer);
-      if (at !== -1) this.observers.splice(at, 1);
+      const index = this.observers.indexOf(observer);
+      if (index !== -1) this.observers.splice(index, 1);
     };
   }
 

@@ -29,15 +29,15 @@ export interface Serving {
 
 /** What an app answers about what it serves; `facadeFor` is the rule. */
 export class Membership {
-  private readonly servedHere: Fronds;
+  private readonly localFronds: Fronds;
 
-  private readonly servedElsewhere: Fronds;
+  private readonly remoteFronds: Fronds;
 
   private readonly operations = new Map<string, Map<string, EffectiveOperation>>();
 
   constructor(private readonly serving: Serving) {
-    this.servedHere = serving.fronds.servedHere();
-    this.servedElsewhere = serving.fronds.servedElsewhere();
+    this.localFronds = serving.fronds.local();
+    this.remoteFronds = serving.fronds.remote();
   }
 
   /** Notes what a facade serves, under its key. */
@@ -75,8 +75,8 @@ export class Membership {
     if (!surface) return this.facadeAt(Key.facade(address), true) && this.callsAt(address, undefined, dispatcher);
 
     const own = this.facadeAt(Key.facade(address, surface), false) && this.callsAt(address, surface, localDispatcher);
-    const surfaces = this.servedHere.surfacesOf(address);
-    if (surfaces.length === 0) return own || this.facadeElsewhere(address, surface);
+    const surfaces = this.localFronds.surfacesOf(address);
+    if (surfaces.length === 0) return own || this.remoteFacade(address, surface);
 
     if (!surfaces.includes(surface)) return undefined;
     if (this.answersOwn(address, surface)) return own;
@@ -90,9 +90,9 @@ export class Membership {
     if (!surface) return this.operations.get(Key.facade(address));
 
     const own = this.operations.get(Key.facade(address, surface));
-    const surfaces = this.servedHere.surfacesOf(address);
+    const surfaces = this.localFronds.surfacesOf(address);
     if (surfaces.length === 0) {
-      return own ?? (this.servedElsewhere.surfacesOf(address).includes(surface) ? this.operations.get(Key.facade(address)) : undefined);
+      return own ?? (this.remoteFronds.surfacesOf(address).includes(surface) ? this.operations.get(Key.facade(address)) : undefined);
     }
 
     if (!surfaces.includes(surface)) return undefined;
@@ -101,16 +101,16 @@ export class Membership {
   }
 
   /** A surface in another process: refused here when the code of its frond says it opens none by that name. */
-  private facadeElsewhere(address: string, surface: string): Record<string, Function> | undefined {
+  private remoteFacade(address: string, surface: string): Record<string, Function> | undefined {
     if (!this.serving.remotes) return undefined;
-    const stated = this.servedElsewhere.surfacesOf(address);
-    if (stated.length > 0 && !stated.includes(surface)) return undefined;
+    const surfaces = this.remoteFronds.surfacesOf(address);
+    if (surfaces.length > 0 && !surfaces.includes(surface)) return undefined;
 
     return this.callsAt(address, surface, this.serving.dispatch.dispatcher);
   }
 
   private answersOwn(address: string, surface: string): boolean {
-    return this.servedHere.some((frond) => frond.handlers.some((handler) => handler.address === address && handler.surface === surface));
+    return this.localFronds.some((frond) => frond.handlers.some((handler) => handler.address === address && handler.surface === surface));
   }
 
   /** The storage an entity is backed by, through its owning frond's scope — or the frond whose view holds `field`. */

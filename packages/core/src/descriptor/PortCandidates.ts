@@ -8,7 +8,7 @@ import type { ProviderEntry } from './ProviderEntry.js';
 export class PortCandidates {
   private readonly byPort = new Map<string, ProviderEntry[]>();
 
-  constructor(providers: readonly ProviderEntry[], private readonly isAnswered: (name: string) => boolean) {
+  constructor(providers: readonly ProviderEntry[], private readonly isRegistered: (name: string) => boolean) {
     for (const provider of providers.filter((one) => !one.abstract)) {
       for (const port of this.portsOf(provider)) this.byPort.set(port, [...(this.byPort.get(port) ?? []), provider]);
     }
@@ -37,7 +37,7 @@ export class PortCandidates {
       if (provider.deps.includes(ancestor.name)) return [ancestor.name];
       if (ancestor.name !== ownName) ancestors.push(ancestor.name);
     }
-    const highest = ancestors.findLastIndex(this.isAnswered);
+    const highest = ancestors.findLastIndex(this.isRegistered);
 
     return ancestors.slice(0, highest + 1);
   }

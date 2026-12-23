@@ -2,7 +2,7 @@ import { Key } from '../wire/Key.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import type { Diagnostic } from '../diagnostic.js';
 
-interface Claimed {
+interface OwnedKey {
   key: string;
   frond: string;
   kind: string;
@@ -14,9 +14,9 @@ export class KeyOwners {
   constructor(private readonly fronds: Fronds) {}
 
   refusals(): Diagnostic[] {
-    const owners = new Map<string, Claimed>();
+    const owners = new Map<string, OwnedKey>();
 
-    return this.claimed().flatMap((claimed) => {
+    return this.ownedKeys().flatMap((claimed) => {
       const first = owners.get(claimed.key);
       if (first && first.frond !== claimed.frond) return [this.refusalOf(claimed, first)];
       owners.set(claimed.key, claimed);
@@ -25,14 +25,14 @@ export class KeyOwners {
     });
   }
 
-  private claimed(): Claimed[] {
+  private ownedKeys(): OwnedKey[] {
     return this.fronds.filter((frond) => !frond.isRemote()).flatMap(({ name: frond, handlers, presenters }) => [
       ...handlers.map(({ address, filePath }) => ({ key: Key.facade(address), frond, kind: 'handler', filePath })),
       ...presenters.map(({ entityName, filePath }) => ({ key: Key.present(entityName), frond, kind: 'presenter', filePath })),
     ]);
   }
 
-  private refusalOf({ key, frond, kind, filePath }: Claimed, first: Claimed): Diagnostic {
+  private refusalOf({ key, frond, kind, filePath }: OwnedKey, first: OwnedKey): Diagnostic {
     return {
       severity: 'blocking',
       code: 'frond-key-taken',

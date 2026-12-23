@@ -14,37 +14,37 @@ export class ListQuery {
    * Ex: of `{ posts: Post[] }`, those of `Post`.
    */
   private static seenIn(output: SchemaView): Record<string, Shape> {
-    const kept = anchorOf(output).getFields();
-    const keptSeen = Visibility.of(kept).output;
+    const fields = anchorOf(output).getFields();
+    const visibleFields = Visibility.of(fields).output;
     const seen = Object.fromEntries(Object.entries(Visibility.of(output.getFields()).output)
-      .filter(([name]) => !Object.hasOwn(kept, name) || Object.hasOwn(keptSeen, name))
+      .filter(([name]) => !Object.hasOwn(fields, name) || Object.hasOwn(visibleFields, name))
       .map(([name, field]) => [name, field.shape]));
     if (output.name !== ANONYMOUS_SCHEMA_NAME) return seen;
 
-    return { ...ListQuery.heldIn(seen), ...seen };
+    return { ...ListQuery.nestedShapes(seen), ...seen };
   }
 
   /** The seen fields rows are kept with: a view's own additions and what an answer says beside its rows are not. */
-  static keptIn(output: SchemaView): Record<string, Shape> {
+  static visibleShapesOf(output: SchemaView): Record<string, Shape> {
     const seen = ListQuery.seenIn(output);
     if (output.name === ANONYMOUS_SCHEMA_NAME && !output.derivation) {
-      return ListQuery.heldIn(Object.fromEntries(Object.entries(output.getFields()).map(([name, field]) => [name, field.shape])));
+      return ListQuery.nestedShapes(Object.fromEntries(Object.entries(output.getFields()).map(([name, field]) => [name, field.shape])));
     }
-    const kept = anchorOf(output).getFields();
+    const fields = anchorOf(output).getFields();
 
-    return Object.fromEntries(Object.entries(seen).filter(([name]) => Object.hasOwn(kept, name)));
+    return Object.fromEntries(Object.entries(seen).filter(([name]) => Object.hasOwn(fields, name)));
   }
 
-  private static heldIn(shapes: Record<string, Shape>): Record<string, Shape> {
-    return Object.assign({}, ...Object.values(shapes).map(ListQuery.heldBy)) as Record<string, Shape>;
+  private static nestedShapes(shapes: Record<string, Shape>): Record<string, Shape> {
+    return Object.assign({}, ...Object.values(shapes).map(ListQuery.propertiesOf)) as Record<string, Shape>;
   }
 
-  private static heldBy(shape: Shape): Record<string, Shape> {
+  private static propertiesOf(shape: Shape): Record<string, Shape> {
     const base = Shapes.of(shape).base;
-    if (base?.type === 'array' && base.items) return ListQuery.heldBy(base.items as Shape);
-    const held = Object.entries((base?.properties ?? {}) as Record<string, Shape & { writeOnly?: boolean }>);
+    if (base?.type === 'array' && base.items) return ListQuery.propertiesOf(base.items as Shape);
+    const properties = Object.entries((base?.properties ?? {}) as Record<string, Shape & { writeOnly?: boolean }>);
 
-    return Object.fromEntries(held.filter(([, { writeOnly }]) => !writeOnly));
+    return Object.fromEntries(properties.filter(([, { writeOnly }]) => !writeOnly));
   }
 
   /** Each answer to a question about a hidden field would tell one more letter of it. */
@@ -69,9 +69,9 @@ export class ListQuery {
       if (shape && typeof value === 'string') where[key] = Shapes.fromText(shape, value);
       else options[key] = Shapes.fromText(LIST_OPTION_SHAPES[key], value);
     }
-    const stated = Object.entries((options.where ?? {}) as Record<string, unknown>)
+    const converted = Object.entries((options.where ?? {}) as Record<string, unknown>)
       .map(([name, value]) => [name, typeof value === 'string' ? Shapes.fromText(seen?.[name], value) : value]);
-    const criteria = { ...Object.fromEntries(stated), ...where };
+    const criteria = { ...Object.fromEntries(converted), ...where };
     const asked = Object.keys(criteria).length === 0 ? options : { ...options, where: criteria };
     if (seen) ListQuery.refuseHidden(asked, seen);
 
@@ -86,7 +86,7 @@ const COMPARED = new Set(['string', 'integer', 'number', 'boolean']);
  * Ex: `?status=draft` over REST, `posts(status: draft)` over GraphQL.
  */
 export function criteriaOf(output: SchemaView): Record<string, Shape> {
-  return Object.fromEntries(Object.entries(ListQuery.keptIn(output))
+  return Object.fromEntries(Object.entries(ListQuery.visibleShapesOf(output))
     .filter(([, shape]) => COMPARED.has(String(Shapes.of(shape).base?.type)))
     .map(([name, { readOnly: _written, ...shape }]: [string, Shape & { readOnly?: boolean }]) => [name, shape as Shape]));
 }

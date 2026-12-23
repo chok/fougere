@@ -35,10 +35,10 @@ export function appRunningIn(dir: string): string | undefined {
 
 /** Refuses an entry of `apps:` that names no directory under `apps/`, naming the ones there are. */
 export function refuseUnknownApps(config: Pick<FougereConfig, 'apps'>, root: string): void {
-  const held = appsIn(root);
-  const unknown = Object.keys(config.apps ?? {}).filter((name) => !held.includes(name));
+  const names = appsIn(root);
+  const unknown = Object.keys(config.apps ?? {}).filter((name) => !names.includes(name));
   if (unknown.length === 0) return;
 
   new ConfigEntry(`apps.${unknown[0]}`).refuse('app-unknown', `apps.${unknown[0]} names no directory under ${APPS}/. `
-    + `The project has ${held.map((name) => `'${name}'`).join(', ') || 'none'}.`);
+    + `The project has ${names.map((name) => `'${name}'`).join(', ') || 'none'}.`);
 }

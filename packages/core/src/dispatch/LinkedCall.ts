@@ -31,14 +31,14 @@ export class LinkedCall {
     const { context } = this;
 
     return this.addressing(() => runMiddlewares(middlewares, context, () => this.addressing(async () => {
-      context.invocation = this.linked();
+      context.invocation = this.judgedInvocation();
 
       return answer(context.invocation);
     })));
   }
 
   /** The invocation once the middlewares had it: what they wrote in the state is judged, since that is where it entered. */
-  private linked(): InvocationContext {
+  private judgedInvocation(): InvocationContext {
     const { address, operation, state, invocation } = this.context;
 
     return { ...invocation, state: this.state.judge(state, address, operation, this.enteredState) };

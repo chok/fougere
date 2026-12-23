@@ -1,5 +1,5 @@
 import { FougereError } from '@fougere/error';
-import { AnsweredRows } from '../../dispatch/AnsweredRows.js';
+import { ResultRows } from '../../dispatch/ResultRows.js';
 import type { OperationContract } from '../../wire/OperationContract.js';
 
 /** Adds a presenter's computed fields to an answer, before its view projects it. */
@@ -14,8 +14,8 @@ export class PresenterExecutor {
       return result;
     }
 
-    const answered = AnsweredRows.of(result, contract?.output?.getFields() ?? {}, contract?.cardinality);
-    const rows = [...answered.rows];
+    const answeredRows = ResultRows.of(result, contract?.output?.getFields() ?? {}, contract?.cardinality);
+    const rows = [...answeredRows.rows];
     const values = new Map<string, unknown[]>();
     for (const name of this.fieldNames) {
       if (rows.every((row) => carries(row, name))) continue;
@@ -27,12 +27,12 @@ export class PresenterExecutor {
       if (item === null || typeof item !== 'object') return item;
 
       const output = { ...(item as Record<string, unknown>) };
-      for (const [name, answered] of values) if (!carries(item, name)) output[name] = answered[index];
+      for (const [name, column] of values) if (!carries(item, name)) output[name] = column[index];
 
       return output;
     });
 
-    return answered.with(enriched);
+    return answeredRows.with(enriched);
   }
 
   private async computed(name: string, rows: unknown[], args: unknown[]): Promise<unknown[] | undefined> {

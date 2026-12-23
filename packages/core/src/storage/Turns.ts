@@ -1,13 +1,13 @@
 /** Writes on one key, one after the other: a row lock for a store that has none. */
 export class Turns {
-  private static held = new WeakMap<object, Turns>();
+  private static byStore = new WeakMap<object, Turns>();
 
   static of(store: object): Turns {
-    const found = Turns.held.get(store);
+    const found = Turns.byStore.get(store);
     if (found) return found;
 
     const turns = new Turns();
-    Turns.held.set(store, turns);
+    Turns.byStore.set(store, turns);
 
     return turns;
   }

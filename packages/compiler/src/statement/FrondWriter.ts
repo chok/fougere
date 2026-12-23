@@ -60,10 +60,10 @@ export class FrondWriter {
   /** A class alone when nothing is to be said of it, else with what it asks for and what the scan read. */
   private classText(entry: ClassSource, value: object | undefined, members: () => Record<string, string | undefined>): string {
     const ctor = this.imports.default(entry.filePath, this.frond, value);
-    const text = this.writerOf(entry);
+    const writer = this.writerOf(entry);
     const parts = Object.entries({
-      deps: entry.asks.length > 0 ? `[${entry.asks.map((one) => text.dependency(one)).join(', ')}]` : undefined,
-      extends: entry.extends && text.base(entry.extends),
+      deps: entry.asks.length > 0 ? `[${entry.asks.map((one) => writer.dependency(one)).join(', ')}]` : undefined,
+      extends: entry.extends && writer.base(entry.extends),
       ...members(),
     }).flatMap(([member, text]) => (text === undefined ? [] : [`${member}: ${text}`]));
 

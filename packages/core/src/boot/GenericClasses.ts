@@ -24,25 +24,25 @@ export class GenericClasses {
     const asked = new Map([...handlers, ...presenters, ...collectors, ...written]
       .flatMap(({ asks }) => asks)
       .map((dependency) => [keyOf(dependency), dependency] as const));
-    const built = this.buildAsked(asked);
+    const built = this.buildProviders(asked);
     const bare = providers.filter((provider) => provider.generics && asked.has(nameOf(provider)));
 
     return { ...this.frond, providers: [...written, ...bare, ...built] };
   }
 
   /** A generic may ask for another one, so `asked` grows while it is read. */
-  private buildAsked(asked: Map<string, Dependency>): ProviderEntry[] {
-    const built: ProviderEntry[] = [];
+  private buildProviders(asked: Map<string, Dependency>): ProviderEntry[] {
+    const providers: ProviderEntry[] = [];
     for (const [key, dependency] of asked) {
       const generic = typeof dependency === 'string' ? undefined : this.byName.get(dependency[0]);
       if (!generic || typeof dependency === 'string') continue;
 
       const provider = this.build(generic, key, dependency);
-      built.push(provider);
+      providers.push(provider);
       for (const one of provider.asks) if (!asked.has(keyOf(one))) asked.set(keyOf(one), one);
     }
 
-    return built;
+    return providers;
   }
 
   private build({ generics = [], ...provider }: ProviderEntry, name: string, [, ...types]: Exclude<Dependency, string>): ProviderEntry {

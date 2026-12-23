@@ -179,24 +179,24 @@ export class OperationResolution {
   private isBound(parameters: readonly EffectiveParameter[]): boolean {
     const isAmbiguous = this.context.diagnostics.some(({ code, subject }) =>
       code === 'input-contract-ambiguous' && subject === this.subject);
-    const uncollected = parameters.filter(({ binding: { source } }) => source.kind === 'collector' && !this.context.collectors.has(source.typeName));
+    const missingCollectors = parameters.filter(({ binding: { source } }) => source.kind === 'collector' && !this.context.collectors.has(source.typeName));
     const unknown = isAmbiguous ? [] : parameters.filter(({ binding }) => binding.source.kind === 'unknown');
 
     for (const parameter of parameters) {
-      if (uncollected.includes(parameter)) this.refuseUncollected(parameter);
+      if (missingCollectors.includes(parameter)) this.refuseUncollected(parameter);
       if (unknown.includes(parameter)) this.refuseUnknown(parameter);
     }
 
-    return uncollected.length === 0 && unknown.length === 0;
+    return missingCollectors.length === 0 && unknown.length === 0;
   }
 
   private refuseUncollected({ name, type, binding: { source } }: EffectiveParameter): void {
     const { frond, conventions } = this.context;
-    const wanted = type ?? upperFirst(source.kind === 'collector' ? source.typeName : name);
+    const typeName = type ?? upperFirst(source.kind === 'collector' ? source.typeName : name);
 
     this.refuse('collector-unavailable',
-      `${this.subject} takes ${name}: ${wanted}, and no collector in the frond '${frond.name}' provides one. `
-      + `Add a class extending Collect<${wanted}> in ${directoryOf(frond.name, 'services', conventions)}.`,
+      `${this.subject} takes ${name}: ${typeName}, and no collector in the frond '${frond.name}' provides one. `
+      + `Add a class extending Collect<${typeName}> in ${directoryOf(frond.name, 'services', conventions)}.`,
       `${this.subject}(${name})`);
   }
 
@@ -209,9 +209,9 @@ export class OperationResolution {
 
   /** The fact an announcement calls it with. */
   private factTaken(binding: readonly Binding[]): SchemaView | undefined {
-    const taken = binding.map(({ source }) => source).find((source) => source.kind === 'fact');
+    const factSource = binding.map(({ source }) => source).find((source) => source.kind === 'fact');
 
-    return taken && this.context.schemas.get(taken.factName);
+    return factSource && this.context.schemas.get(factSource.factName);
   }
 
   private output(): Output {
@@ -219,7 +219,7 @@ export class OperationResolution {
     const { output } = this.contract;
     if (output) return { schema: output, closed: this.isView(output) || output.name === ANONYMOUS_SCHEMA_NAME };
 
-    const schema = handler.outputOverride ?? frond.entityKeptBy(handler) ?? frond.entity(handler.address)?.entityClass;
+    const schema = handler.outputOverride ?? frond.entityOf(handler) ?? frond.entity(handler.address)?.entityClass;
 
     return { ...(schema ? { schema } : {}), closed: false };
   }
@@ -257,13 +257,13 @@ export class OperationResolution {
 
   /** What it says to each protocol of this process, with the answers its door links declare. */
   private protocols(): FougereOperationProtocols {
-    const stated = { ...this.override } as Record<string, Record<string, unknown> | undefined>;
+    const overrides = { ...this.override } as Record<string, Record<string, unknown> | undefined>;
     for (const { door, answers } of this.linkAnswers()) {
-      const responses = (stated[door]?.responses ?? []) as DeclaredAnswer[];
-      stated[door] = { ...stated[door], responses: [...responses, ...answers] };
+      const responses = (overrides[door]?.responses ?? []) as DeclaredAnswer[];
+      overrides[door] = { ...overrides[door], responses: [...responses, ...answers] };
     }
 
-    return Object.fromEntries(Object.entries(stated).filter(([key]) => Protocols.find(key))) as FougereOperationProtocols;
+    return Object.fromEntries(Object.entries(overrides).filter(([key]) => Protocols.find(key))) as FougereOperationProtocols;
   }
 
   private linkAnswers(): { door: string; answers: DeclaredAnswer[] }[] {

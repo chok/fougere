@@ -38,8 +38,8 @@ export class AppRowHosts implements RowHosts {
   private readonly peers: ReadonlyMap<string, Peer>;
 
   constructor(private readonly app: HostedRows) {
-    const brought = app.fronds.filter((frond) => frond.fromExtension);
-    this.carryingRelease = new Set(brought.flatMap((frond) => frond.entities.map((entity) => entity.name)));
+    const extensionFronds = app.fronds.filter((frond) => frond.fromExtension);
+    this.carryingRelease = new Set(extensionFronds.flatMap((frond) => frond.entities.map((entity) => entity.name)));
     const { remotes, options } = app;
     const urls = remotes ? new Set(Object.values(options.remotes ?? {})) : [];
     this.peers = new Map([...urls].map((url) => [url, new RemotePeer(() => remotes!.transportAt(url))]));

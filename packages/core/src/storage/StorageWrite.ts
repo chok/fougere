@@ -38,33 +38,33 @@ export class StorageWrite {
 
   /** Whether what it writes is computed from the row it meets, so nothing is known before it lands. */
   get isComputed(): boolean {
-    return typeof this.stated === 'function';
+    return typeof this.writeValues === 'function';
   }
 
   /** The rows it states, none when they are computed. */
   get rows(): readonly Row[] {
-    const { stated } = this;
-    if (stated === undefined || typeof stated === 'function') return [];
+    const { writeValues } = this;
+    if (writeValues === undefined || typeof writeValues === 'function') return [];
 
-    return Array.isArray(stated) ? stated : [stated as Row];
+    return Array.isArray(writeValues) ? writeValues : [writeValues as Row];
   }
 
   /** The same write, each row read by `read` — a computed one once it is known; `index` is given for a set. */
   reading(read: (row: Row, index?: number) => Row): StorageWrite {
-    const { stated } = this;
-    if (stated === undefined) return this;
-    if (typeof stated === 'function') return this.stating(async (current) => read(await stated(current)));
+    const { writeValues } = this;
+    if (writeValues === undefined) return this;
+    if (typeof writeValues === 'function') return this.withValues(async (current) => read(await writeValues(current)));
 
-    return this.stating(Array.isArray(stated) ? stated.map((row, index) => read(row, index)) : read(stated as Row));
+    return this.withValues(Array.isArray(writeValues) ? writeValues.map((row, index) => read(row, index)) : read(writeValues as Row));
   }
 
   /** The same write, a computed row handed to `check` once it is known. */
   checkingComputed(check: (row: Row) => Promise<void>): StorageWrite {
-    const { stated } = this;
-    if (typeof stated !== 'function') return this;
+    const { writeValues } = this;
+    if (typeof writeValues !== 'function') return this;
 
-    return this.stating(async (current) => {
-      const row = await stated(current);
+    return this.withValues(async (current) => {
+      const row = await writeValues(current);
       await check(row);
 
       return row;
@@ -75,13 +75,13 @@ export class StorageWrite {
     return this.gestures[this.gesture]!(...this.args);
   }
 
-  private get stated(): Stated {
+  private get writeValues(): Stated {
     const position = WRITES[this.gesture];
 
     return position === undefined ? undefined : this.args[position] as Stated;
   }
 
-  private stating(stated: Stated): StorageWrite {
-    return new StorageWrite(this.gesture, this.args.with(WRITES[this.gesture]!, stated), this.gestures);
+  private withValues(writeValues: Stated): StorageWrite {
+    return new StorageWrite(this.gesture, this.args.with(WRITES[this.gesture]!, writeValues), this.gestures);
   }
 }

@@ -13,17 +13,17 @@ export class AggregateOwners {
   private readonly byEntity = new Map<string, string>();
 
   constructor(private readonly frond: Pick<Frond, 'name' | 'providers' | 'classes'>, private readonly findings: Findings) {
-    const contested = new Set<string>();
+    const conflictingEntities = new Set<string>();
     for (const { provider, entity } of this.ownedByAggregates()) {
       const first = this.byEntity.get(entity);
       if (first && first !== provider.ctor.name) {
-        contested.add(entity);
+        conflictingEntities.add(entity);
         this.refuse('entity-owned-twice', provider.filePath, entity, `${entity} is in both ${first} and ${provider.ctor.name}. Keep it in one.`);
         continue;
       }
       this.byEntity.set(entity, provider.ctor.name);
     }
-    for (const entity of contested) this.byEntity.delete(entity);
+    for (const entity of conflictingEntities) this.byEntity.delete(entity);
   }
 
   /** The aggregate an entity belongs to. */

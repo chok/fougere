@@ -35,9 +35,9 @@ export class AppCard {
   }
 
   private card(): IdentityCard {
-    const stated = this.app.fronds.filter((frond) => !frond.fromExtension);
+    const fronds = this.app.fronds.filter((frond) => !frond.fromExtension);
 
-    return { 'x-fougere-card': CARD_FORMAT, fronds: stated.map((frond) => this.frond(frond)) };
+    return { 'x-fougere-card': CARD_FORMAT, fronds: fronds.map((frond) => this.frond(frond)) };
   }
 
   private frond(frond: Frond): CardFrond {

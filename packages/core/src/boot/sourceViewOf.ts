@@ -18,8 +18,8 @@ export function sourceViewOf(
 
   const entities = new Map([...all].filter(([name]) => holds(name)));
   const references = [...entities.values()].flatMap((schema) => Object.values(schema.getFields())).map((field) => Role.of(field));
-  const isNamingElsewhere = references.some((role) => role.isReference() && !holds(lowerFirst(role.target?.name ?? '')));
-  if (locks && isNamingElsewhere) entities.set(locks.table.name, locks.table.entityClass as SchemaView);
+  const referencesOtherSource = references.some((role) => role.isReference() && !holds(lowerFirst(role.target?.name ?? '')));
+  if (locks && referencesOtherSource) entities.set(locks.table.name, locks.table.entityClass as SchemaView);
 
   return { entities, inOtherSources: [...all.keys()].filter((name) => !holds(name)).sort() };
 }

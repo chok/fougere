@@ -19,8 +19,8 @@ export class Modules {
   constructor(private readonly types: readonly ModuleType[], private readonly options: CreateAppOptions) {}
 
   /** What these fronds ask for and none of them takes care of. */
-  unkept(fronds: Fronds): Reason[] {
-    return new Needs(fronds, this.options).unkeptBy(new Set(this.types.map((type) => type.keeps)));
+  missingModules(fronds: Fronds): Reason[] {
+    return new Needs(fronds, this.options).missingFrom(new Set(this.types.map((type) => type.keeps)));
   }
 
   fronds(): FrondDescriptor[] {

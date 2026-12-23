@@ -34,9 +34,9 @@ export function valuing(values?: ValueSources): Valuing {
           const fields = entityClass.getFields();
           const env = scope.has(Key.of('Env', entityClass.name)) ? scope.resolve<Env<unknown>>(Key.of('Env', entityClass.name)) : undefined;
           const read = env ? await env.read() as Record<string, unknown> | undefined : await values.read(name, entityClass);
-          const judged = InputValidator.of(fields).validate(read ?? {});
-          if (!judged.success) {
-            reasons.push(...judged.errors.map((error) => ({
+          const verdict = InputValidator.of(fields).validate(read ?? {});
+          if (!verdict.success) {
+            reasons.push(...verdict.errors.map((error) => ({
               code: 'value-invalid',
               subject: `${name}.${dotted(error.path)}`,
               frond: frond.name,
@@ -45,7 +45,7 @@ export function valuing(values?: ValueSources): Valuing {
             })));
             continue;
           }
-          scope.registerValue(upperFirst(name), applyCreate(fields, judged.data));
+          scope.registerValue(upperFirst(name), applyCreate(fields, verdict.data));
         }
       }
       if (reasons.length > 0) throw new BootError(reasons);

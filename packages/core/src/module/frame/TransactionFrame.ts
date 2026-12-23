@@ -26,7 +26,7 @@ export class TransactionFrame {
 
   private readonly lists: ReadonlySet<string>;
 
-  private handed: readonly Storage[] | undefined;
+  private storages: readonly Storage[] | undefined;
 
   constructor(
     private readonly key: string,
@@ -82,9 +82,9 @@ export class TransactionFrame {
 
   private within<R>(rowsOf: BoundRows['rowsOf'], work: Work<R>): Promise<R> {
     const { key, lists } = this;
-    this.handed ??= this.members.map((member) => StorageWrite.around(member.rows(), (write) => binding.handing(() => write.land())));
+    this.storages ??= this.members.map((member) => StorageWrite.around(member.rows(), (write) => binding.handing(() => write.land())));
 
-    return binding.within({ rowsOf, transaction: { key, lists } }, () => work(this.handed as never));
+    return binding.within({ rowsOf, transaction: { key, lists } }, () => work(this.storages as never));
   }
 
   private sourceOf(entity: string): string {

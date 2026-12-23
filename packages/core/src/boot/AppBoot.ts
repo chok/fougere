@@ -84,8 +84,8 @@ export class AppBoot {
 
     const { fronds, operationModel } = new FrondReader(options, log, this.modules).read();
     this.lifecycle.add(...fronds.flatMap((frond) => (frond.extensions ?? []).map(({ name, extension }) => ({ name, ...extension }))));
-    const unkept = this.modules.unkept(fronds);
-    if (unkept.length > 0) throw new BootError(unkept);
+    const missingModules = this.modules.missingModules(fronds);
+    if (missingModules.length > 0) throw new BootError(missingModules);
     const remotes = await Remotes.open(fronds, options);
     findings.push(...new KeyOwners(fronds).refusals());
     this.findings.settle();
@@ -142,7 +142,7 @@ export class AppBoot {
 
     await this.lifecycle.up(app);
     const checks = new ScopeChecks(container, fronds, remotes, resolveConventions(options.conventions));
-    BootError.refuse(checks.unanswered());
+    BootError.refuse(checks.missingDependencies());
     BootError.refuse(checks.cycles());
     new ServedProtocols(options.protocols).build(app);
     this.modules.risen();

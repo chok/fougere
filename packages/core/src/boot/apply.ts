@@ -22,11 +22,11 @@ export function applyConfig(next: FougereConfig, inForce?: FougereConfig): Confi
   const applied: string[] = [];
   const pending: string[] = [];
 
-  const wanted = LogThreshold.stated() ?? next.logLevel ?? logLevel();
+  const level = LogThreshold.fromEnvironment() ?? next.logLevel ?? logLevel();
   const before = logLevel();
-  if (wanted !== before) {
-    setLogLevel(wanted);
-    applied.push(`logLevel: ${before} → ${wanted}`);
+  if (level !== before) {
+    setLogLevel(level);
+    applied.push(`logLevel: ${before} → ${level}`);
   }
 
   const limit = next.maxBodyBytes ?? maxBodyBytes();

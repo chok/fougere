@@ -84,8 +84,8 @@ export class StoreStorage implements Storage {
 
   async findAllByKeys(field: string, keys: readonly string[]): Promise<Map<string, Values[]>> {
     if (keys.length === 0) return new Map();
-    const wanted = new Set(keys.map(String));
-    const rows = (await this.store.all()).filter((row) => wanted.has(String(row[field])));
+    const keySet = new Set(keys.map(String));
+    const rows = (await this.store.all()).filter((row) => keySet.has(String(row[field])));
     const byKey = Map.groupBy(rows, (row) => String(row[field]));
 
     return new Map([...byKey].map(([key, named]) => [key, named.map((row) => this.show(row))] as const));
@@ -207,10 +207,10 @@ export class StoreStorage implements Storage {
     const { limit, page, after, count } = options;
     const offset = page && limit ? (page - 1) * limit : Math.max(options.offset ?? 0, 0);
     const following = (after === undefined ? rows : this.order.after(rows, after)).slice(offset);
-    const kept = limit === undefined ? following : following.slice(0, limit);
-    const last = kept.at(-1);
+    const pageRows = limit === undefined ? following : following.slice(0, limit);
+    const last = pageRows.at(-1);
 
-    const result = kept.map((row) => this.show(row)) as ListResult<Values>;
+    const result = pageRows.map((row) => this.show(row)) as ListResult<Values>;
     result.hasMore = limit !== undefined && following.length > limit;
     if (last && pagesByKey(options)) result.endCursor = String(last[this.primary] ?? '');
     if (count) result.total = rows.length;
@@ -235,10 +235,10 @@ export class StoreStorage implements Storage {
     if (this.unique.length === 0) return;
 
     const others = [...(await this.store.all()).filter((one) => this.keyOf(one) !== key), ...alsoWritten];
-    const taken = this.unique
+    const conflict = this.unique
       .filter((group) => group.every((field) => row[field] !== null && row[field] !== undefined))
       .find((group) => others.some((one) => group.every((field) => RowCriteria.isSame(one[field], row[field]))));
-    if (taken) this.refuseConflict(`A row with these values already exists in ${this.name}: ${taken.join(', ')}.`);
+    if (conflict) this.refuseConflict(`A row with these values already exists in ${this.name}: ${conflict.join(', ')}.`);
   }
 
   private refuseRepeated(rows: readonly Values[]): void {

@@ -7,7 +7,7 @@ import { FougereError } from './FougereError.js';
  * Documented: [errors](https://fougere.dev/docs/behaviour/errors#find-an-error-in-the-logs).
  */
 export class Failure {
-  private static readonly known = new WeakMap<object, Failure>();
+  private static readonly byError = new WeakMap<object, Failure>();
 
   /** Whether this process wrote a line of it. */
   isWritten = false;
@@ -17,40 +17,40 @@ export class Failure {
   /** The one failure of a thrown value: its own, or that of what it was thrown for. */
   static of(thrown: unknown): Failure {
     if (typeof thrown !== 'object' || thrown === null) return new Failure(Failure.newId(), String(thrown), false);
-    const known = Failure.known.get(thrown);
+    const known = Failure.byError.get(thrown);
     if (known) return known;
 
-    const failure = Failure.received(thrown) ?? Failure.under(thrown) ?? new Failure(Failure.newId(), Failure.messageOf(thrown), false);
-    Failure.known.set(thrown, failure);
+    const failure = Failure.fromOtherProcess(thrown) ?? Failure.fromCause(thrown) ?? new Failure(Failure.newId(), Failure.messageOf(thrown), false);
+    Failure.byError.set(thrown, failure);
 
     return failure;
   }
 
   /** Lets go of a value once its request is answered: thrown again, it is another failure. */
   static forget(thrown: unknown): void {
-    for (let one = thrown; typeof one === 'object' && one !== null; one = (one as { cause?: unknown }).cause) Failure.known.delete(one);
+    for (let one = thrown; typeof one === 'object' && one !== null; one = (one as { cause?: unknown }).cause) Failure.byError.delete(one);
   }
 
   /** Writes it under `line`: whole the first time, by its id and its message after, and where another process already did. */
   write(line: string, thrown: unknown, print: (text: string, ...args: unknown[]) => void): void {
-    const named = `${line} #${this.id}`;
-    if (this.isWhole) print(`${named} ${this.message}`);
-    else print(named, Failure.unwrapped(thrown));
+    const prefix = `${line} #${this.id}`;
+    if (this.isWhole) print(`${prefix} ${this.message}`);
+    else print(prefix, Failure.unwrap(thrown));
     this.isWritten = true;
     this.isWhole = true;
   }
 
   /** One another process answered with its id wrote it whole there. */
-  private static received(thrown: object): Failure | undefined {
+  private static fromOtherProcess(thrown: object): Failure | undefined {
     return thrown instanceof FougereError && thrown.id !== undefined ? new Failure(thrown.id, thrown.message, true) : undefined;
   }
 
-  private static under({ cause }: { cause?: unknown }): Failure | undefined {
+  private static fromCause({ cause }: { cause?: unknown }): Failure | undefined {
     return typeof cause === 'object' && cause !== null ? Failure.of(cause) : undefined;
   }
 
   /** The error itself, when what was thrown only repeats its message. */
-  private static unwrapped(thrown: unknown): unknown {
+  private static unwrap(thrown: unknown): unknown {
     const { message, cause } = (thrown ?? {}) as { message?: unknown; cause?: { message?: unknown } };
 
     return cause && cause.message === message ? cause : thrown;

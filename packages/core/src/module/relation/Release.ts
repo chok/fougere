@@ -31,7 +31,7 @@ export interface Releasing {
   /** The other processes holding rows that may name an entity's. */
   peersNaming(entity: string): Promise<readonly ReleasePeer[]>;
   /** Reads `namer`'s rows naming these keys of `target`, which no write may name from then on where something can arbitrate; answers those. */
-  whileLeaving<R>(
+  whileDeleting<R>(
     namer: Pick<Dependent, 'entity' | 'field'>,
     target: string,
     keys: readonly unknown[],
@@ -88,7 +88,7 @@ export class Release {
       await this.releaseNamers();
     } catch (stopped) {
       if (this.isDecided(stopped)) {
-        await this.forgetLeaving();
+        await this.clearLeavingMarks();
         await journal?.close(this.entity, String(this.key));
       } else await journal?.leave(this.entity, String(this.key));
       throw stopped;
@@ -101,7 +101,7 @@ export class Release {
       throw stopped;
     }
 
-    await this.forgetLeaving();
+    await this.clearLeavingMarks();
     await journal?.close(this.entity, String(this.key));
   }
 
@@ -113,7 +113,7 @@ export class Release {
       if (!this.isAskedAgain) await this.refusePeers(this.entity, this.key);
       await this.refuseBelow(this.entity, [this.key]);
     } catch (refusal) {
-      await this.forgetLeaving();
+      await this.clearLeavingMarks();
       throw refusal;
     }
 
@@ -134,7 +134,7 @@ export class Release {
         continue;
       }
 
-      const { answer: naming, leaving } = await this.relations.whileLeaving(dependent, entity, keys, async (rows) => {
+      const { answer: naming, leaving } = await this.relations.whileDeleting(dependent, entity, keys, async (rows) => {
         if (dependent.onDelete === 'set null') return [];
         const found = await this.rowsNaming(rows, dependent, keys);
         if (dependent.onDelete === 'restrict') this.refuseNamed(dependent, found);
@@ -196,7 +196,7 @@ export class Release {
     for (const peer of await this.relations.peersNaming(entity)) await peer.release(entity, key, this.trail);
   }
 
-  private async forgetLeaving(): Promise<void> {
+  private async clearLeavingMarks(): Promise<void> {
     if (this.leaving.length === 0) return;
 
     await this.relations.forget(this.leaving);

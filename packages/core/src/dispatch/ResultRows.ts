@@ -1,18 +1,18 @@
 import type { Cardinality } from '../wire/Cardinality.js';
 
 /** The rows of an answer, whatever holds them: one row, a list and what it says of the rest, or a page. */
-export class AnsweredRows {
+export class ResultRows {
   private constructor(readonly rows: readonly unknown[], private readonly refill: (rows: unknown[]) => unknown, readonly isAlone: boolean) {}
 
   /** An array of `items` belongs to a page when declared as such or when the row has no `items` field. */
-  static of(answer: unknown, fields: Record<string, unknown>, cardinality?: Cardinality): AnsweredRows {
-    if (Array.isArray(answer)) return new AnsweredRows(answer, (rows) => Object.assign(rows, AnsweredRows.saidBeside(answer)), false);
+  static of(answer: unknown, fields: Record<string, unknown>, cardinality?: Cardinality): ResultRows {
+    if (Array.isArray(answer)) return new ResultRows(answer, (rows) => Object.assign(rows, ResultRows.saidBeside(answer)), false);
 
     const { items } = (answer ?? {}) as { items?: unknown };
     const isPage = typeof answer === 'object' && Array.isArray(items) && (cardinality === 'page' || !('items' in fields));
-    if (isPage) return new AnsweredRows(items, (rows) => ({ ...answer, items: rows }), false);
+    if (isPage) return new ResultRows(items, (rows) => ({ ...answer, items: rows }), false);
 
-    return new AnsweredRows([answer], ([row]) => row, true);
+    return new ResultRows([answer], ([row]) => row, true);
   }
 
   /** The same answer, holding these rows instead. */

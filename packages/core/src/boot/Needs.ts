@@ -18,8 +18,8 @@ export class Needs {
   }
 
   /** What no module of the list keeps. */
-  unkeptBy(kept: ReadonlySet<Need>): Reason[] {
-    return [...this.because].filter(([need]) => !kept.has(need)).map(([need, because]) => ({
+  missingFrom(providedNeeds: ReadonlySet<Need>): Reason[] {
+    return [...this.because].filter(([need]) => !providedNeeds.has(need)).map(([need, because]) => ({
       code: 'need-unkept',
       subject: need,
       message: `${because}, and no module of this app keeps it. Add the one that does.`,

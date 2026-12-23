@@ -36,7 +36,7 @@ export class FrondPorts {
     this.hostChains = this.chainHostPorts();
     this.registerServices();
     storages.registerRepositories();
-    for (const chain of this.hostChains) this.sayAnswered(chain, 'the realization');
+    for (const chain of this.hostChains) this.logImplementation(chain, 'the realization');
     for (const chain of this.chainPorts()) this.bind(chain);
 
     if (frond.providers.length > 0) {
@@ -74,10 +74,10 @@ export class FrondPorts {
   }
 
   private chainHostPorts(): PortChain[] {
-    const linked = this.installed.frond.providers
+    const candidates = this.installed.frond.providers
       .map((provider) => ({ provider, port: this.hostPortOf(provider) }))
       .filter(({ provider, port }) => port !== undefined && this.asksFor(port, provider));
-    const byPort = Map.groupBy(linked, ({ port }) => port!);
+    const byPort = Map.groupBy(candidates, ({ port }) => port!);
 
     return [...byPort].map(([port, links]) => this.order.chainOf(port, links.map(({ provider }) => provider)));
   }
@@ -117,7 +117,7 @@ export class FrondPorts {
   private bind(chain: PortChain): void {
     const { scope } = this.installed;
     const { port, links, realization } = chain;
-    if (!realization && !this.isAnswered(port)) {
+    if (!realization && !this.isRegistered(port)) {
       this.refuseUnreached(chain);
 
       return;
@@ -133,7 +133,7 @@ export class FrondPorts {
 
     if (scope.has(port)) scope.replace(port, answer!.ctor, answer!.options);
     else scope.register(port, answer!.ctor, answer!.options);
-    this.sayAnswered(chain, realization ? undefined : this.innermostOf(port));
+    this.logImplementation(chain, realization ? undefined : this.innermostOf(port));
   }
 
   private registrationOf(provider: ProviderEntry, port: string, inner: string): Registration {
@@ -145,7 +145,7 @@ export class FrondPorts {
     };
   }
 
-  private isAnswered(port: string): boolean {
+  private isRegistered(port: string): boolean {
     return this.isServedFacade(port) || this.installed.scope.has(port);
   }
 
@@ -181,7 +181,7 @@ export class FrondPorts {
     return new Key(port).port === 'Env' ? 'the source' : `the ${port} the frond had`;
   }
 
-  private sayAnswered(chain: PortChain, innermost?: string): void {
+  private logImplementation(chain: PortChain, innermost?: string): void {
     const { frond, log, assembly: { boundPorts, plugged } } = this.installed;
 
     boundPorts.add(chain.port);

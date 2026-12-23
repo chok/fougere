@@ -8,45 +8,45 @@ export class RowCriteria {
   constructor(private readonly fields: Fields, private readonly criteria: Values) {}
 
   /** Two dates are the same when they name the same instant. */
-  static isSame(held: unknown, written: unknown): boolean {
-    return Object.is(held, written) || (held instanceof Date && written instanceof Date && held.getTime() === written.getTime());
+  static isSame(value: unknown, expected: unknown): boolean {
+    return Object.is(value, expected) || (value instanceof Date && expected instanceof Date && value.getTime() === expected.getTime());
   }
 
   matches(row: Values): boolean {
-    return Object.entries(this.criteria).every(([field, asked]) => {
-      const comparison = comparisonOf(this.fields[field], asked);
+    return Object.entries(this.criteria).every(([field, expected]) => {
+      const comparison = comparisonOf(this.fields[field], expected);
       if (comparison) return this.compares(row[field], comparison);
 
-      const held = row[field] ?? null;
+      const value = row[field] ?? null;
 
-      return Array.isArray(asked) ? asked.some((one) => RowCriteria.isSame(held, one)) : RowCriteria.isSame(held, asked);
+      return Array.isArray(expected) ? expected.some((one) => RowCriteria.isSame(value, one)) : RowCriteria.isSame(value, expected);
     });
   }
 
-  private compares(held: unknown, comparison: Comparison): boolean {
-    return comparisonsIn(comparison).every(([name, asked]) => this.holds(name, held ?? null, asked));
+  private compares(value: unknown, comparison: Comparison): boolean {
+    return comparisonsIn(comparison).every(([name, expected]) => this.holds(name, value ?? null, expected));
   }
 
-  private holds(name: ComparisonName, held: unknown, asked: unknown): boolean {
+  private holds(name: ComparisonName, value: unknown, expected: unknown): boolean {
     switch (name) {
-      case 'gte': return this.isOrdered(held, asked, (one, other) => one >= other);
-      case 'lte': return this.isOrdered(held, asked, (one, other) => one <= other);
-      case 'gt': return this.isOrdered(held, asked, (one, other) => one > other);
-      case 'lt': return this.isOrdered(held, asked, (one, other) => one < other);
-      case 'ne': return !RowCriteria.isSame(held, asked);
-      case 'contains': return held !== null && String(held).includes(String(asked));
-      case 'notIn': return !(asked as readonly unknown[]).some((one) => RowCriteria.isSame(held, one));
-      case 'isNull': return (held === null) === Boolean(asked);
+      case 'gte': return this.isOrdered(value, expected, (one, other) => one >= other);
+      case 'lte': return this.isOrdered(value, expected, (one, other) => one <= other);
+      case 'gt': return this.isOrdered(value, expected, (one, other) => one > other);
+      case 'lt': return this.isOrdered(value, expected, (one, other) => one < other);
+      case 'ne': return !RowCriteria.isSame(value, expected);
+      case 'contains': return value !== null && String(value).includes(String(expected));
+      case 'notIn': return !(expected as readonly unknown[]).some((one) => RowCriteria.isSame(value, one));
+      case 'isNull': return (value === null) === Boolean(expected);
       case 'between': {
-        const [low, high] = asked as [unknown, unknown];
+        const [low, high] = expected as [unknown, unknown];
 
-        return this.holds('gte', held, low) && this.holds('lte', held, high);
+        return this.holds('gte', value, low) && this.holds('lte', value, high);
       }
     }
   }
 
   /** Nothing is before or after a value that is not there. */
-  private isOrdered(held: unknown, asked: unknown, holds: (one: number, other: number) => boolean): boolean {
-    return held !== null && holds(RowOrder.valueOf(held), RowOrder.valueOf(asked));
+  private isOrdered(value: unknown, expected: unknown, holds: (one: number, other: number) => boolean): boolean {
+    return value !== null && holds(RowOrder.valueOf(value), RowOrder.valueOf(expected));
   }
 }

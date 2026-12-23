@@ -3,7 +3,7 @@ import type { Findings } from '../../Findings.js';
 import { b64url } from '../../crypto/encoding.js';
 import { ambient } from '../../slots.js';
 import type { DoorRequest } from '../../wire/DoorRequest.js';
-import { KeptState } from './KeptState.js';
+import { RequestState } from './RequestState.js';
 import { Seal } from './Seal.js';
 import type { StorageFor } from './StateKeeper.js';
 import type { DeclaredState } from './States.js';
@@ -33,8 +33,8 @@ export class StateKeeping {
   }
 
   /** What one request keeps, `carrier` being where its door reads and writes it. */
-  keptBy(request: DoorRequest, carrier: unknown, carriedOver: string | undefined): KeptState {
-    return new KeptState(this, request, carrier, carriedOver);
+  stateOf(request: DoorRequest, carrier: unknown, carriedOver: string | undefined): RequestState {
+    return new RequestState(this, request, carrier, carriedOver);
   }
 
   private static secret(findings: Findings): string {

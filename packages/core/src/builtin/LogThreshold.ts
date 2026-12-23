@@ -5,7 +5,7 @@ import type { LogLevel } from './LogLevel.js';
 export class LogThreshold {
   private static readonly LEVELS: readonly LogLevel[] = ['debug', 'info', 'warn', 'error', 'silent'];
 
-  private static current: LogLevel = LogThreshold.stated() ?? 'info';
+  private static current: LogLevel = LogThreshold.fromEnvironment() ?? 'info';
 
   static get level(): LogLevel {
     return LogThreshold.current;
@@ -19,10 +19,10 @@ export class LogThreshold {
   }
 
   /** The level the PROCESS was started with. */
-  static stated(): LogLevel | undefined {
-    const stated = typeof process === 'undefined' ? undefined : process.env.FOUGERE_LOG_LEVEL;
+  static fromEnvironment(): LogLevel | undefined {
+    const value = typeof process === 'undefined' ? undefined : process.env.FOUGERE_LOG_LEVEL;
 
-    return LogThreshold.LEVELS.find((level) => level === stated);
+    return LogThreshold.LEVELS.find((level) => level === value);
   }
 
   static admits(level: LogLevel): boolean {

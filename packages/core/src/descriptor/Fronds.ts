@@ -45,16 +45,16 @@ export class Fronds extends Array<Frond> {
     return Object.hasOwn(this.#urls, name);
   }
 
-  servedHere(): Fronds {
+  local(): Fronds {
     return Fronds.list(this.filter((frond) => !frond.isRemote()), this.#urls);
   }
 
-  servedElsewhere(): Fronds {
+  remote(): Fronds {
     return Fronds.list(this.filter((frond) => frond.isRemote()), this.#urls);
   }
 
   /** What the app states, without the fronds its extensions bring. */
-  stated(): Fronds {
+  withoutExtensions(): Fronds {
     return Fronds.list(this.filter((frond) => !frond.fromExtension), this.#urls);
   }
 

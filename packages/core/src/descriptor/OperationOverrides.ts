@@ -16,7 +16,7 @@ export class OperationOverrides {
   }
 
   /** What is said about the ops one address answers, by op name. */
-  at(address: string): Map<string, OperationOverrideEntry> {
+  forAddress(address: string): Map<string, OperationOverrideEntry> {
     return new Map(this.entries()
       .filter(([route]) => route?.address === address)
       .map(([route, entry]) => [route!.operation, entry]));

@@ -41,7 +41,7 @@ export class RemoteIndex {
     for (const frond of process.card?.fronds ?? []) {
       for (const surface of frond.surfaces ?? []) this.surfaces.add(surface);
       for (const facade of frond.facades) {
-        this.claim(facade.name, process);
+        this.registerAddress(facade.name, process);
         this.routes.set(facade.name, this.routeTo(facade, frond.name, process.transport));
         this.addListeners(facade);
       }
@@ -67,7 +67,7 @@ export class RemoteIndex {
   }
 
   /** An address is served by one process: two of them refuse, whatever order they answered in. */
-  private claim(address: string, process: RemoteProcess): void {
+  private registerAddress(address: string, process: RemoteProcess): void {
     const first = this.servedBy.get(address);
     if (first && first !== process) {
       throw new FougereError(

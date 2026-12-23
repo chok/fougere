@@ -97,8 +97,8 @@ export class TypeReader {
     if (ts.isIndexedAccessTypeNode(node)) return { type: await this.field(node, typeArguments) };
     if (ts.isIntersectionTypeNode(node)) {
       const members = await Promise.all(node.types.map((member) => this.readType(member, typeArguments)));
-      const primitive = members.find(({ type }) => typeof type === 'string');
-      if (primitive) return primitive;
+      const branded = members.find(({ type }) => typeof type === 'string');
+      if (branded) return branded;
     }
 
     return { type: this.raw(node) };

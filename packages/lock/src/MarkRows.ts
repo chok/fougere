@@ -12,8 +12,8 @@ export class MarkRows {
   /** Makes sure each target has its mark; two processes may place one at the same time. */
   async place(targets: readonly string[]): Promise<void> {
     const rows = this.rows();
-    const placed = await rows.findByKeys([...targets]);
-    for (const target of targets.filter((one) => !placed.has(one))) {
+    const existing = await rows.findByKeys([...targets]);
+    for (const target of targets.filter((one) => !existing.has(one))) {
       try {
         await rows.create({ id: target, state: 'live' });
       } catch (refusal) {

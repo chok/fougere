@@ -48,8 +48,8 @@ export class RelationModule extends Module {
 
     findings.push(
       ...stored.flatMap((entity) => Relations.unwritableNulls(entity)),
-      ...this.relations.unguarded(stored.flatMap(({ name, entityClass }) => this.relations.checksOf(name, entityClass))),
-      ...this.relations.unpaired(fronds.flatMap((frond) => frond.entities)),
+      ...this.relations.uncheckedReferences(stored.flatMap(({ name, entityClass }) => this.relations.checksOf(name, entityClass))),
+      ...this.relations.referencesWithoutPeer(fronds.flatMap((frond) => frond.entities)),
     );
   }
 
@@ -76,7 +76,7 @@ export class RelationModule extends Module {
     const lock = source === undefined ? undefined : rowHosts.lockIn(source);
     if (!lock) return undefined;
 
-    return (targets, write) => lock.whileNamed(targets, async (factory, leaving) => {
+    return (targets, write) => lock.whileReferencing(targets, async (factory, leaving) => {
       if (leaving.length > 0) {
         throw new ValidationFailedError(`${entity} names rows being deleted: ${leaving.join(', ')}`, { details: leaving });
       }

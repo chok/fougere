@@ -12,9 +12,9 @@ export class AppLifecycle {
   add(...extensions: readonly (Extension | undefined)[]): this {
     for (const extension of extensions) {
       if (!extension) continue;
-      const at = this.members.findIndex((held) => held.name === extension.name);
-      if (at === -1) this.members.push(extension);
-      else this.members[at] = extension;
+      const index = this.members.findIndex((member) => member.name === extension.name);
+      if (index === -1) this.members.push(extension);
+      else this.members[index] = extension;
     }
 
     return this;
@@ -72,13 +72,13 @@ export function checking(pending?: (app: App) => Promise<readonly string[]>): Ex
   return {
     name: 'schema',
     up: async (app: App) => {
-      const behind = await pending(app);
-      if (behind.length === 0) return;
+      const pendingChanges = await pending(app);
+      if (pendingChanges.length === 0) return;
 
       throw new BootError({
         code: 'schema-behind',
-        message: `The database is missing ${behind.length} change(s) from the entities:\n`
-          + behind.map((line) => `  ${line}`).join('\n')
+        message: `The database is missing ${pendingChanges.length} change(s) from the entities:\n`
+          + pendingChanges.map((line) => `  ${line}`).join('\n')
           + '\nOn your machine: fougere migrate --latest --apply'
           + '\nOn a shared database: fougere freeze, then fougere migrate --apply'
           + `\n${WITHOUT_GLOBAL_INSTALL}`,

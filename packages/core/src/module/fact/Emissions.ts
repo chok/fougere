@@ -51,7 +51,7 @@ export class Emissions {
 
   /** The facades that accept one fact — the addresses a middleware must leave alone. */
   facadesFor(fact: string): string[] {
-    return this.listeners.here(fact).map(({ facade }) => facade);
+    return this.listeners.local(fact).map(({ facade }) => facade);
   }
 
   /** Registers what each `Emit<T>` and each `Emit<T, A>` is handed, once every frond has noted what it takes. */
@@ -79,7 +79,7 @@ export class Emissions {
   /** Hands a fact that came from outside to the listeners of this process, and waits for them. */
   async deliver(fact: string, payload: unknown): Promise<void> {
     const announcement = new Announcement(fact, this.calls, this.options.log);
-    announcement.hand(payload, this.listeners.here(fact));
+    announcement.deliver(payload, this.listeners.local(fact));
 
     await announcement.answers((refused, total) =>
       `${total} listener(s) refused it (${refused}). Nothing here holds it: the carrier decides whether it comes back.`);
@@ -101,20 +101,20 @@ export class Emissions {
 
   private async announce(fact: string, raw: unknown): Promise<unknown[]> {
     const { announcement, payload } = this.start(fact, raw);
-    announcement.hand(payload, this.listeners.here(fact));
+    announcement.deliver(payload, this.listeners.local(fact));
     announcement.letFinish();
-    void this.handElsewhere(fact, payload);
+    void this.notifyRemote(fact, payload);
 
     return [];
   }
 
   /** The announcer waits for nobody, a process that does not say what it listens to least of all. */
-  private async handElsewhere(fact: string, payload: unknown): Promise<void> {
+  private async notifyRemote(fact: string, payload: unknown): Promise<void> {
     try {
-      const listeners = await this.listeners.elsewhere(fact, false);
+      const listeners = await this.listeners.remoteListeners(fact, false);
       if (listeners.length === 0) return;
       const announcement = new Announcement(fact, this.calls, this.options.log);
-      announcement.hand(payload, listeners);
+      announcement.deliver(payload, listeners);
       announcement.letFinish();
     } catch (cause) {
       this.options.log.error(`${fact} — its listeners in the other processes were not reached`, cause);
@@ -123,7 +123,7 @@ export class Emissions {
 
   private async announceAndWait(fact: string, raw: unknown): Promise<unknown[]> {
     const { announcement, payload } = this.start(fact, raw);
-    announcement.hand(payload, [...this.listeners.here(fact), ...await this.listeners.elsewhere(fact, true)]);
+    announcement.deliver(payload, [...this.listeners.local(fact), ...await this.listeners.remoteListeners(fact, true)]);
 
     return announcement.answers((refused, total) =>
       `${total} subscriber(s) did not answer (${refused}). An announcement with an answer type waits for everyone: `
@@ -136,12 +136,12 @@ export class Emissions {
 
     const announcement = new Announcement(fact, this.calls, this.options.log);
     const payload = announcement.stamp(raw, this.options.shapes.get(fact));
-    this.carry(fact, payload);
+    this.sendToCarrier(fact, payload);
 
     return { announcement, payload };
   }
 
-  private carry(fact: string, payload: unknown): void {
+  private sendToCarrier(fact: string, payload: unknown): void {
     const { carrier, log } = this.options;
 
     void Promise.resolve(carrier?.(fact, payload)).catch((cause: unknown) => log.error(`${fact} — carrier refused it`, cause));

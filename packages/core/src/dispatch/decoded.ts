@@ -1,5 +1,5 @@
 import { Visibility, type SchemaView } from '@fougere/schema';
-import { AnsweredRows } from './AnsweredRows.js';
+import { ResultRows } from './ResultRows.js';
 import type { Cardinality } from '../wire/Cardinality.js';
 
 /**
@@ -17,7 +17,7 @@ export function decoded(schema: SchemaView | undefined, answer: unknown, cardina
     ? visibility.decode(one as Record<string, unknown>)
     : one);
 
-  const answered = AnsweredRows.of(answer, fields, cardinality);
+  const rows = ResultRows.of(answer, fields, cardinality);
 
-  return answered.with(answered.rows.map(row));
+  return rows.with(rows.rows.map(row));
 }

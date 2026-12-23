@@ -3,7 +3,7 @@ import type { Container } from '@fougere/container';
 import type { Frond } from '../descriptor/Frond.js';
 import type { Plugged } from '../wire/Plugged.js';
 
-interface Handed {
+interface PendingStep {
   next: () => Promise<unknown>;
   refused?: (failure: unknown) => unknown;
 }
@@ -21,7 +21,7 @@ interface Standing {
  * Documented: [ports](https://fougere.dev/docs/concepts/port).
  */
 export class StepPort {
-  private readonly handed = new WeakMap<object, Handed>();
+  private readonly pendingSteps = new WeakMap<object, PendingStep>();
   /** What answers the port before anything stands in front of it. */
   readonly rest: Record<string, (value: object) => Promise<unknown>>;
 
@@ -33,10 +33,10 @@ export class StepPort {
   ) {
     this.rest = {
       [gesture]: (value) => {
-        const at = this.handed.get(value);
-        if (!at) throw new Error(`A link in front of ${port} handed on a value it was not given. Hand the inner what you received.`);
+        const step = this.pendingSteps.get(value);
+        if (!step) throw new Error(`A link in front of ${port} handed on a value it was not given. Hand the inner what you received.`);
 
-        return at.next();
+        return step.next();
       },
     };
   }
@@ -60,13 +60,13 @@ export class StepPort {
 
   /** Hands one value to the chain under `key`, its innermost reaching `next`. */
   hand(scope: Container, key: string, value: object, next: () => Promise<unknown>, refused?: (failure: unknown) => unknown): Promise<unknown> {
-    this.handed.set(value, { next, ...(refused && { refused }) });
+    this.pendingSteps.set(value, { next, ...(refused && { refused }) });
 
     return scope.resolve<StepPort['rest']>(key)[this.gesture]!(value);
   }
 
   /** How the door a value arrived at says a refusal — what a link there answers instead of throwing. */
   refusedAt(value: object): ((failure: unknown) => unknown) | undefined {
-    return this.handed.get(value)?.refused;
+    return this.pendingSteps.get(value)?.refused;
   }
 }
