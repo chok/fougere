@@ -12,7 +12,7 @@ import type { Command, Typed } from './Command.js';
 import { Help } from './Help.js';
 import { kebabOf } from './kebabOf.js';
 
-type CommandClass = (new (app: App, ui: Ui) => Command) & Pick<typeof Command, 'built' | 'readsFlags'>;
+type CommandClass = (new (app: App, ui: Ui) => Command) & Pick<typeof Command, 'runsBuild' | 'readsFlags'>;
 
 const HELP: ReadonlySet<string | undefined> = new Set(['help', '--help', '-h', undefined]);
 
@@ -56,7 +56,7 @@ export class CommandLine {
       },
     });
 
-    if (!CommandOf.built) await ProjectLoader.install(projectRootOf(process.cwd()));
+    if (!CommandOf.runsBuild) await ProjectLoader.install(projectRootOf(process.cwd()));
     if (!words.some((word) => word === '--help' || word === '-h')) return void await runCommand(definition, { rawArgs: [...words] });
     const word = words.find((one) => !one.startsWith('-'));
     if (word === undefined || !await printed.help(word)) await showUsage(defineCommand({ meta, args: command.arguments.definitions }));

@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import SyncHandler, { entityClassName } from '../fronds/scaffold/handlers/SyncHandler.js';
+import SyncHandler from '../fronds/scaffold/handlers/SyncHandler.js';
+import { SyncedFrond } from '../src/sync/SyncedFrond.js';
 
 const originalCwd = process.cwd();
 
@@ -13,8 +14,8 @@ afterEach(() => {
 
 describe('remote frond sync', () => {
   it('derives a safe TypeScript identifier from the canonical entity name', () => {
-    expect(entityClassName('blog-post')).toBe('BlogPost');
-    expect(() => entityClassName('../../escape')).toThrow(/Invalid entity name/);
+    expect(SyncedFrond.classOf('blog-post')).toBe('BlogPost');
+    expect(() => SyncedFrond.classOf('../../escape')).toThrow(/Invalid entity name/);
   });
 
   it('never uses a remote schema title as executable code', async () => {

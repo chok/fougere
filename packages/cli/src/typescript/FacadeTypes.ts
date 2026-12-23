@@ -1,6 +1,6 @@
 import type { CardOp, CardParam } from '@fougere/core';
-import { objectTypeOf, typeOf } from './EntityTypes.js';
-import { docCommentOf, propertyKey } from './syntax.js';
+import { docCommentOf, isIdentifier, propertyKey } from './syntax.js';
+import { ValueType } from './ValueType.js';
 
 export type OpDescriptor = Pick<CardOp, 'name' | 'description' | 'input' | 'output' | 'cardinality' | 'params'>;
 
@@ -11,35 +11,7 @@ export interface FacadeTypesOptions {
   rows?: Record<string, string>;
 }
 
-function returnTypeOf(op: OpDescriptor, rowType: string): string {
-  switch (op.cardinality) {
-    case 'many': return `${rowType}[]`;
-    case 'page': return `${rowType}[] & { total?: number; endCursor?: string; hasMore?: boolean }`;
-    case 'maybe': return `${rowType} | undefined`;
-    case 'one': return rowType;
-    case 'none': return 'unknown';
-    default: return 'unknown';
-  }
-}
-
-function typeOfParam({ from, schema }: CardParam, input: CardOp['input']): string {
-  if (schema) return typeOf(schema);
-  if (from === 'query') return 'ListOptions';
-
-  return ['input', 'fact'].includes(from) && input ? objectTypeOf(input.properties, input.required ?? []) : 'unknown';
-}
-
-/** What the method takes, as its handler writes it. */
-function parametersOf({ params, input }: OpDescriptor): string {
-  return params.map((param, at) => {
-    const name = /^[A-Za-z_$][\w$]*$/.test(param.name) ? param.name : `arg${at}`;
-    const type = typeOfParam(param, input);
-    if (params.slice(at).every((later) => later.optional)) return `${name}?: ${type}`;
-
-    return `${name}: ${type}${param.optional ? ' | undefined' : ''}`;
-  }).join(', ');
-}
-
+/** The operations of a handler as the interface a caller is typed by, from a card. */
 export class FacadeTypes {
   private constructor(private readonly operations: readonly OpDescriptor[]) {}
 
@@ -47,18 +19,40 @@ export class FacadeTypes {
     return new FacadeTypes(operations);
   }
 
-  render(options: FacadeTypesOptions = {}): string {
-    const name = options.name ?? 'Facade';
-    const exported = options.exported === false ? '' : 'export ';
-    const members = this.operations.map((operation) => {
-      const doc = docCommentOf(operation.description, '  ');
-      const rowType = options.rows?.[operation.output?.title ?? ''] ?? 'unknown';
+  render({ name = 'Facade', exported = true, rows = {} }: FacadeTypesOptions = {}): string {
+    const members = this.operations.map((operation) =>
+      `${docCommentOf(operation.description, '  ')}  ${propertyKey(operation.name)}(${this.parameters(operation)}): Promise<${this.answer(operation, rows)}>;`);
+    const body = members.length === 0 ? '{}' : `{\n${members.join('\n')}\n}`;
 
-      return `${doc}  ${propertyKey(operation.name)}(${parametersOf(operation)}): Promise<${returnTypeOf(operation, rowType)}>;`;
-    });
+    return `${exported ? 'export ' : ''}interface ${name} ${body}`;
+  }
 
-    if (members.length === 0) return `${exported}interface ${name} {}`;
+  private answer({ cardinality, output }: OpDescriptor, rows: Record<string, string>): string {
+    const row = rows[output?.title ?? ''] ?? 'unknown';
+    switch (cardinality) {
+      case 'many': return `${row}[]`;
+      case 'page': return `${row}[] & { total?: number; endCursor?: string; hasMore?: boolean }`;
+      case 'maybe': return `${row} | undefined`;
+      case 'one': return row;
+      default: return 'unknown';
+    }
+  }
 
-    return `${exported}interface ${name} {\n${members.join('\n')}\n}`;
+  /** What the method takes, as its handler writes it. */
+  private parameters({ params, input }: OpDescriptor): string {
+    return params.map((param, index) => {
+      const name = isIdentifier(param.name) ? param.name : `arg${index}`;
+      const type = this.parameter(param, input);
+      if (params.slice(index).every((later) => later.optional)) return `${name}?: ${type}`;
+
+      return `${name}: ${type}${param.optional ? ' | undefined' : ''}`;
+    }).join(', ');
+  }
+
+  private parameter({ from, schema }: CardParam, input: CardOp['input']): string {
+    if (schema) return new ValueType(schema).text();
+    if (from === 'query') return 'ListOptions';
+
+    return ['input', 'fact'].includes(from) && input ? ValueType.object(input.properties, input.required) : 'unknown';
   }
 }

@@ -2,7 +2,8 @@ import type { Readable, Writable } from 'node:stream';
 import { stripVTControlCharacters } from 'node:util';
 import { Prompt, isCancel } from '@clack/core';
 import pc from 'picocolors';
-import { type Catalog, type Kind, type Plan, commandOf, treeOf } from './Plan.js';
+import type { Catalog, Kind, Plan } from './Plan.js';
+import { ProjectPlan } from './ProjectPlan.js';
 import type { PackageManager } from '../scaffold/PackageManager.js';
 
 interface Row { kind: Kind; template: string; name: string; on: boolean }
@@ -27,10 +28,6 @@ const MEANING: Record<Kind, string> = {
 const TYPED = /^[a-z0-9._-]$/;
 
 const ERASE = new Set(['\x7f', '\b']);
-
-const visible = (line: string): number => stripVTControlCharacters(line).length;
-
-const padded = (line: string, width: number): string => line + ' '.repeat(Math.max(0, width - visible(line)));
 
 export interface Composed { plan: Plan; overwrite: boolean }
 
@@ -60,7 +57,7 @@ export class Composer {
   private editing: string | undefined;
   private asking = false;
   private overwrite = false;
-  private held = false;
+  private isStepHandled = false;
   private prompt: Prompt;
   private output: Writable;
 
@@ -90,27 +87,27 @@ export class Composer {
     return isCancel(answer) ? undefined : answer as unknown as Composed;
   }
 
-  plan(): Plan {
+  plan(): ProjectPlan {
     const pieces = (kind: Kind) =>
       this.rows.filter((row) => row.kind === kind && row.on).map(({ template, name }) => ({ template, name }));
 
-    return { name: this.name, fronds: pieces('fronds'), apps: pieces('apps') };
+    return new ProjectPlan({ name: this.name, fronds: pieces('fronds'), apps: pieces('apps') });
   }
 
   frame(columns = (this.output as { columns?: number }).columns || 80): string {
     const plan = this.plan();
     const bar = pc.gray('│');
     if (this.prompt.state === 'submit') {
-      return `${pc.green('◇')}  ${plan.name} ${pc.dim('— ' + summaryOf(plan) + (this.overwrite ? ', replacing what was there' : ''))}`;
+      return `${pc.green('◇')}  ${plan.name} ${pc.dim('— ' + plan.summary() + (this.overwrite ? ', replacing what was there' : ''))}`;
     }
     if (this.prompt.state === 'cancel') return `${pc.red('■')}  ${pc.dim('Cancelled — nothing was written.')}`;
 
     const left = this.body();
-    const right = treeOf(plan).map((line) => pc.dim(line));
-    const side = columns >= Composer.WIDTH + Math.max(...right.map(visible)) + 6;
+    const right = plan.tree().map((line) => pc.dim(line));
+    const side = columns >= Composer.WIDTH + Math.max(...right.map((line) => this.widthOf(line))) + 6;
     const body = side
       ? Array.from({ length: Math.max(left.length, right.length) },
-        (_, at) => (padded(left[at] ?? '', Composer.WIDTH) + (right[at] ?? '')).trimEnd())
+        (_, at) => (this.pad(left[at] ?? '') + (right[at] ?? '')).trimEnd())
       : [...left, '', ...right];
     const refusal = this.prompt.state === 'error' ? this.prompt.error.trim() : '';
 
@@ -123,7 +120,7 @@ export class Composer {
       ...(this.step === 'project' ? [] : [`${bar}  ${pc.dim(MEANING[this.step])}`, bar]),
       ...body.map((line) => `${bar}  ${line}`),
       bar,
-      `${bar}  ${pc.dim('Same, with no prompt:')} ${commandOf(plan, this.options.manager)}`,
+      `${bar}  ${pc.dim('Same, with no prompt:')} ${plan.command(this.options.manager)}`,
       ...(refusal ? [`${bar}  ${pc.yellow(refusal)}`] : []),
       `${pc.gray('└')}  ${pc.dim(this.hint())}`,
     ].join('\n');
@@ -196,7 +193,7 @@ export class Composer {
   private type(char: string): void {
     if (this.asking) return this.answer(char);
     if (this.editing !== undefined) return this.edit(char);
-    if (char === '\r' && this.step !== 'apps') return this.hold(() => this.go(STEPS[STEPS.indexOf(this.step) + 1]!));
+    if (char === '\r' && this.step !== 'apps') return this.handle(() => this.go(STEPS[STEPS.indexOf(this.step) + 1]!));
     if (char === 'r') this.editing = this.current()?.name;
     if (char === '+') this.another();
   }
@@ -207,11 +204,11 @@ export class Composer {
     else if (TYPED.test(char)) this.editing = editing + char;
     if (char !== '\r') return;
 
-    if (this.step === 'project') return this.hold(() => this.named(editing));
+    if (this.step === 'project') return this.handle(() => this.named(editing));
 
     this.editing = undefined;
     const row = this.current();
-    this.hold(() => { if (editing && row) row.name = editing; });
+    this.handle(() => { if (editing && row) row.name = editing; });
   }
 
   private named(name: string): void {
@@ -234,7 +231,7 @@ export class Composer {
       this.asking = false;
       this.editing = this.name;
     }
-    if (char === '\r') this.held = true;
+    if (char === '\r') this.isStepHandled = true;
   }
 
   private another(): void {
@@ -249,8 +246,8 @@ export class Composer {
     this.editing = this.current()?.name;
   }
 
-  private hold(move: () => void): void {
-    this.held = true;
+  private handle(move: () => void): void {
+    this.isStepHandled = true;
     move();
   }
 
@@ -258,24 +255,26 @@ export class Composer {
     if (this.step === 'project' && !this.asking) {
       const refused = this.options.refusals({ name: this.name, fronds: [], apps: [] }, true)[0];
       if (refused) {
-        this.held = false;
+        this.isStepHandled = false;
 
         return refused;
       }
     }
-    if (this.held) {
-      this.held = false;
+    if (this.isStepHandled) {
+      this.isStepHandled = false;
 
       return ' ';
     }
 
     return this.options.refusals(this.plan(), this.overwrite)[0];
   }
-}
 
-function summaryOf(plan: Plan): string {
-  const names = (kind: Kind) => plan[kind].map((piece) => piece.name).join(', ');
-  const parts = (['fronds', 'apps'] as const).filter((kind) => plan[kind].length).map((kind) => `${kind}: ${names(kind)}`);
+  /** What a line takes on the screen, its colors apart. */
+  private widthOf(line: string): number {
+    return stripVTControlCharacters(line).length;
+  }
 
-  return parts.join(' · ') || 'an empty workspace';
+  private pad(line: string): string {
+    return line + ' '.repeat(Math.max(0, Composer.WIDTH - this.widthOf(line)));
+  }
 }

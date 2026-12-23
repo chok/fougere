@@ -130,7 +130,7 @@ packages/
   defaults/            @fougere/defaults      the conventional boot — the ONE place naming container+storage+transport
                                                 — booted from `fronds.ts` when the project writes one, the compiler
                                                 imported only when it does not
-  cli/                 @fougere/cli           commands, scaffolding, and the terminal UI (src/ui.ts)
+  cli/                 @fougere/cli           commands, scaffolding, and what a command prints (src/terminal/Ui.ts)
   testing/             @fougere/testing       cases derived from an entity, doubles derived from a port
   calls/               @fougere/calls         optional: a bounded ring of what this process dispatched, served as rpc.calls
   log/                 @fougere/log           optional: lines to a FILE, one JSON object each — the console is Logger's
@@ -702,7 +702,7 @@ decision, not a literal a package holds. Pinned by `observability/tests/sampling
 runs the same fixture with and without `fronds:`.
 
 **A host owns its own starter, and the dependency list is the registry** —
-`packages/app/*/template/`, resolved by `ProjectWriter` (`listTemplates('apps')`). The CLI held
+`packages/app/*/template/`, resolved by `Starters` (`cli/src/scaffold/`). The CLI held
 ONE starter under `templates/apps/` while six hosts were published, so `fougere new` could only
 make a Nuxt app and a `nuxt.config.ts` was written in two packages. A host appears the day the
 CLI depends on it and ships a `template/`; `@fougere/vite` ships none, because it is what React
@@ -713,8 +713,8 @@ a list saying so. Resolved with `import.meta.resolve`, never `createRequire().re
 Fougere's own vocabulary, and no other package owns it. Pinned by `cli/tests/scaffold.test.ts`.
 
 **An app's shell is its host's own tool, and a host declares only its difference** —
-`template/scaffold.json`, read by `ProjectWriter.addApp` and applied by `applyScaffold`
-(`cli/src/scaffold/Scaffold.ts`). A starter copied whole froze what the host does on the day it was
+`template/scaffold.json`, read by `ProjectWriter.addApp` and applied by `AppShell`
+(`cli/src/scaffold/AppShell.ts`). A starter copied whole froze what the host does on the day it was
 written: our Nuxt tsconfig still extended `./.nuxt/tsconfig.json` when `create-nuxt` had moved to
 project references. Now `create-nuxt@3`, `create-next-app@16`, `create-vite@9` or `sv@0.17 create`
 writes the shell, a MAJOR pinned and moved on purpose, and Fougere adds its dependencies, its
@@ -733,9 +733,17 @@ and Nuxt, Vite, Next and the oclif starter all read it, so `root` is an EXCEPTIO
 the fronds sit elsewhere; every starter used to write `'../..'`, a fact the tree already stated.
 `@fougere/next/config` gained a `default` condition: the shell writes `next.config.ts`, which Next
 loads through `require`.
-A frond's EXAMPLE page is the CLI's (`templates/examples/<frond>/<host>/`, `addExamples`), never the
+A frond's EXAMPLE page is the CLI's (`templates/examples/<frond>/<host>/`, `Starters.example`), never the
 frond's: a frond names no host, so the page lands in each app of a host that has one, once, as the
 user's code — `blog` gives `/posts` on Nuxt, Next, React and SvelteKit.
+
+**A command prints a result a pipe can read, and refusing is throwing** — `Command` (`cli/src/command/`), the base of
+every class of `cli/app/commands/`. `CommandLine` reads the words against the entity of the command, refuses a flag or a
+word it does not have, prints what was thrown on the error output and exits 1; a command writes none of it.
+`ReportCommand` is one that prints what its operation answers, whole with `--json`. `Ui` keeps the result on the standard
+output and what is said beside it on the other. `call` reads each flag through the contract of the operation (`TypedCall`),
+which also writes its `--help`. What `freeze` records and `migrate` applies is one object, `FrozenVersions`
+(`cli/src/frozen/`). Pinned by `cli/tests/call.test.ts`, `host.test.ts` and `freeze.test.ts`.
 
 **`fougere load` writes the scenario the app already describes** — `cli/app/commands/LoadCommand.ts`
 over `loadScript` (`@fougere/testing`), which was exported, tested, and called by one script by
@@ -781,7 +789,7 @@ reads the fronds only at that start anyway. A rename is a `paths` entry of the p
 `package.json` is gone. A frond is not a workspace member and has no `package.json`: the starter's
 workspace holds the apps alone (`"workspaces": ["apps/*"]`), because Next writes `typescript ^5`
 where Vite writes `~6.0.2` and no single manifest holds both. It is written with the first app
-(`becomeWorkspace`, `ProjectWriter`): a project with none has no workspace, and one with an app needs
+(`Workspace.holdApps`, `cli/src/scaffold/`): a project with none has no workspace, and one with an app needs
 it so the root and the app install ONE `@fougere/core`, whose registries every package writes to. The package manager a project is
 written for is read, never asked when it can be told (`writtenFor`,
 `cli/src/scaffold/WrittenFor.ts`): `--package-manager`, the launcher's `npm_config_user_agent`,

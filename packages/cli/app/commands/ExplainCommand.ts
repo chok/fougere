@@ -1,5 +1,5 @@
 import pc from 'picocolors';
-import type { ExplainedBinding, ExplainListing, ExplainResult } from '../../fronds/analysis/handlers/ExplainHandler.js';
+import type { ExplainedBinding, ExplainListing, ExplainResult } from '../../src/explain/Explained.js';
 import { Command, type Typed } from '../../src/command/Command.js';
 
 /** `fougere explain`: what the project serves, or how one operation is served. */

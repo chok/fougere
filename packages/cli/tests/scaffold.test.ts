@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import ProjectWriter from '../fronds/scaffold/services/ProjectWriter.js';
 import Shell from '../fronds/scaffold/services/Shell.js';
 import { PackageManager } from '../src/scaffold/PackageManager.js';
-import { settle } from '../src/scaffold/Scaffold.js';
+import { Workspace } from '../src/scaffold/Workspace.js';
+import { Starters } from '../src/scaffold/Starters.js';
 import { writtenFor } from '../src/scaffold/WrittenFor.js';
 
 /**
@@ -59,8 +60,7 @@ describe('workspace project scaffold', () => {
     const parent = mkdtempSync(join(tmpdir(), 'fougere-builds-'));
     const project = (manager: PackageManager) => {
       const root = join(parent, manager.name);
-      new ProjectWriter().createWorkspace(root, manager.name, manager);
-      settle(root, manager);
+      new ProjectWriter().createWorkspace(root, manager.name, manager).settle(manager);
 
       return { root, pkg: JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as Record<string, unknown> };
     };
@@ -152,18 +152,18 @@ describe('workspace project scaffold', () => {
  */
 describe('the apps a host can scaffold', () => {
   it('offers every host that ships a starter, and only those', async () => {
-    const offered = new ProjectWriter().listTemplates('apps');
+    const offered = Starters.hosts;
 
     expect(offered).toEqual(['admin', 'next', 'nuxt', 'oclif', 'react', 'svelte']);
   });
 
   /** `@fougere/vite` is what React and Svelte are BUILT with, not an app to scaffold. */
   it('leaves out a package that ships no starter', async () => {
-    expect(new ProjectWriter().listTemplates('apps')).not.toContain('vite');
+    expect(Starters.hosts).not.toContain('vite');
   });
 
   it('names what it serves when asked for a host that ships none', async () => {
-    await expect(new ProjectWriter().addApp('/tmp/nowhere', 'vite', 'web'))
+    await expect(new ProjectWriter().addApp(new Workspace('/tmp/nowhere'), 'vite', 'web', new PackageManager('npm')))
       .rejects.toThrow(/No host ships a starter for 'vite'/);
   });
 });
@@ -173,10 +173,10 @@ describe('the versions a fresh project depends on', () => {
     const parent = mkdtempSync(join(tmpdir(), 'fougere-pin-'));
     const root = join(parent, 'fern');
     const pw = writer();
-    pw.createWorkspace(root, 'fern');
-    await pw.addApp(root, 'nuxt', 'web');
-    await pw.addApp(root, 'react', 'spa');
-    pw.pinVersions(root);
+    const workspace = pw.createWorkspace(root, 'fern');
+    await pw.addApp(workspace, 'nuxt', 'web', new PackageManager('npm'));
+    await pw.addApp(workspace, 'react', 'spa', new PackageManager('npm'));
+    workspace.pinVersions();
 
     const cli = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
@@ -248,8 +248,7 @@ describe('an app is the host\u2019s own shell, and Fougere adds its part', () =>
   const app = async (host: string) => {
     const parent = mkdtempSync(join(tmpdir(), 'fougere-shell-'));
     const pw = writer();
-    pw.createWorkspace(parent, 'shop');
-    await pw.addApp(parent, host, 'web');
+    await pw.addApp(pw.createWorkspace(parent, 'shop'), host, 'web', new PackageManager('npm'));
     const dir = join(parent, 'apps', 'web');
     const read = (path: string) => readFileSync(join(dir, path), 'utf8');
 

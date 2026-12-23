@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import pc from 'picocolors';
-import { version } from '../version.js';
+import { CliPackage } from '../CliPackage.js';
 
 type Clack = typeof import('@clack/prompts');
 
@@ -61,7 +61,7 @@ export class Ui {
   }
 
   intro(): void {
-    this.clack.intro(`${pc.green('Fougere')} ${pc.dim(version())}`);
+    this.clack.intro(`${pc.green('Fougere')} ${pc.dim(CliPackage.version)}`);
   }
 
   outro(text: string): void {
@@ -74,11 +74,11 @@ export class Ui {
   }
 
   async confirm(options: { message: string; initialValue?: boolean }): Promise<boolean> {
-    return this.answered(await this.clack.confirm(options));
+    return this.orCancel(await this.clack.confirm(options));
   }
 
   async select(options: { message: string; options: { value: string; label?: string; hint?: string }[]; initialValue?: string }): Promise<string> {
-    return this.answered(await this.clack.select(options as Parameters<Clack['select']>[0]) as string | symbol);
+    return this.orCancel(await this.clack.select(options as Parameters<Clack['select']>[0]) as string | symbol);
   }
 
   spinner(text: string): { update: (text: string) => void; stop: (text: string) => void } {
@@ -88,7 +88,7 @@ export class Ui {
     return { update: (next) => spinner.message(next), stop: (last) => spinner.stop(last) };
   }
 
-  private answered<T>(answer: T | symbol): T {
+  private orCancel<T>(answer: T | symbol): T {
     return this.clack.isCancel(answer) ? this.cancel() : answer as T;
   }
 

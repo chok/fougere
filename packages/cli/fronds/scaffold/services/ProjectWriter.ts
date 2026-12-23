@@ -1,345 +1,103 @@
-import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, renameSync, readFileSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { type Conventions, DEFAULT_CONVENTIONS } from '@fougere/core';
+import { DEFAULT_CONVENTIONS } from '@fougere/core';
 import { FACADE, REMOTES } from '@fougere/core/node';
 import type { Plan } from '../../../src/composer/Plan.js';
+import { AppShell } from '../../../src/scaffold/AppShell.js';
+import { LocalPackages } from '../../../src/scaffold/LocalPackages.js';
+import { Manifest } from '../../../src/scaffold/Manifest.js';
 import { PackageManager } from '../../../src/scaffold/PackageManager.js';
-import { applyScaffold, settle, type Scaffold } from '../../../src/scaffold/Scaffold.js';
+import type { Scaffold } from '../../../src/scaffold/Scaffold.js';
+import { Starters } from '../../../src/scaffold/Starters.js';
+import { Workspace } from '../../../src/scaffold/Workspace.js';
 import Shell from './Shell.js';
-import { version } from '../../../src/version.js';
 
-function monorepoPackages(): string | undefined {
-  let d = fileURLToPath(new URL('.', import.meta.url));
-  while (d !== dirname(d)) {
-    if (existsSync(join(d, 'pnpm-workspace.yaml'))) return join(d, 'packages');
-    d = dirname(d);
-  }
-
-  return undefined;
+interface WriteOptions {
+  /** Links `@fougere/*` to the monorepo this runs from. */
+  local?: boolean;
+  replace?: boolean;
+  manager?: PackageManager;
+  progress?: (step: string) => void;
 }
 
-function packageRoot(): string {
-  let d = fileURLToPath(new URL('.', import.meta.url));
-  while (!existsSync(join(d, 'package.json'))) d = dirname(d);
-
-  return d;
-}
-
-const TEMPLATES = join(packageRoot(), 'templates');
-
-function copyTree(from: string, to: string, keep: (source: string) => boolean = () => true): void {
-  mkdirSync(to, { recursive: true });
-  for (const entry of readdirSync(from, { withFileTypes: true })) {
-    const source = join(from, entry.name);
-    if (!keep(source)) continue;
-    if (entry.isDirectory()) copyTree(source, join(to, entry.name), keep);
-    else copyFileSync(source, join(to, entry.name));
-  }
-}
-
-function starterOf(pkg: string): string | undefined {
-  return carried(pkg) ?? fetched(pkg);
-}
-
-function carried(pkg: string): string | undefined {
-  let dir: string;
-  try {
-    dir = dirname(fileURLToPath(import.meta.resolve(pkg)));
-  } catch { return undefined; }
-
-  while (!existsSync(join(dir, 'package.json')) && dir !== dirname(dir)) dir = dirname(dir);
-  const template = join(dir, 'template');
-
-  return existsSync(template) ? template : undefined;
-}
-
-function fetched(pkg: string): string | undefined {
-  const dir = join(tmpdir(), 'fougere-starter', `${pkg.replace('/', '-')}@${scaffoldVersion()}`);
-  const template = join(dir, 'package', 'template');
-  if (existsSync(template)) return template;
-
-  try {
-    mkdirSync(dir, { recursive: true });
-    const tarball = execFileSync('npm', ['pack', `${pkg}@${scaffoldVersion()}`, '--pack-destination', dir, '--silent'],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    execFileSync('tar', ['-xzf', join(dir, tarball), '-C', dir, 'package/template'], { stdio: 'ignore' });
-  } catch { return undefined; }
-
-  return existsSync(template) ? template : undefined;
-}
-
-function hosts(): string[] {
-  const manifest = JSON.parse(readFileSync(join(packageRoot(), 'package.json'), 'utf8')) as
-    { devDependencies?: Record<string, string> };
-
-  return Object.keys(manifest.devDependencies ?? {})
-    .filter((pkg) => pkg.startsWith('@fougere/') && !pkg.startsWith('@fougere/adapter-'))
-    .map((pkg) => pkg.slice('@fougere/'.length));
-}
-
-const scaffoldVersion = version;
-
-function restoreGitignore(dir: string): void {
-  const gi = join(dir, '_gitignore');
-  if (existsSync(gi)) renameSync(gi, join(dir, '.gitignore'));
-}
-
-function setPackageName(dir: string, name: string): void {
-  const pkgPath = join(dir, 'package.json');
-  if (!existsSync(pkgPath)) return;
-  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { name: string };
-  pkg.name = name;
-  writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
-}
-
-interface Manifest { dependencies?: Record<string, string>; devDependencies?: Record<string, string> }
-
-function filesUnder(dir: string, prefix = ''): string[] {
-  return readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory() ? filesUnder(dir, join(prefix, entry.name)) : [join(prefix, entry.name)]);
-}
-
-function rangesOf(pkg: Manifest): Record<string, string>[] {
-  return [pkg.dependencies, pkg.devDependencies].filter((ranges) => ranges !== undefined);
-}
-
+/** Writes a project: its root, its fronds, its apps. */
 export default class ProjectWriter {
   constructor(private shell: Shell = new Shell()) {}
 
   /** Writes the whole plan or nothing; `replace` removes what the destination held only once every piece landed. */
-  async write(plan: Plan, dir: string, options: { local?: boolean; replace?: boolean; manager?: PackageManager; progress?: (step: string) => void } = {}): Promise<void> {
-    if (existsSync(dir) && !options.replace) throw new Error(`${basename(dir)}/ already exists.`);
-    const manager = options.local ? new PackageManager('pnpm') : options.manager ?? PackageManager.of();
+  async write(plan: Plan, directory: string, { local = false, replace = false, manager = PackageManager.of(), progress = () => {} }: WriteOptions = {}): Promise<void> {
+    if (existsSync(directory) && !replace) throw new Error(`${basename(directory)}/ already exists.`);
 
-    const staged = mkdtempSync(join(dirname(dir), `.${basename(dir)}-`));
+    const staged = mkdtempSync(join(dirname(directory), `.${basename(directory)}-`));
     try {
-      const progress = options.progress ?? (() => {});
-      progress('Writing the workspace');
-      this.createWorkspace(staged, plan.name, manager);
-      for (const { template, name } of plan.fronds) {
-        progress(`Adding the ${name} frond`);
-        this.addFrond(staged, template, name);
-      }
-      for (const { template, name } of plan.apps) await this.addApp(staged, template, name, progress, manager);
-      this.addExamples(staged, plan);
-      this.runApps(staged, plan.apps.map(({ name }) => name), manager);
-      settle(staged, manager);
-      if (options.local) this.linkLocal(staged); else this.pinVersions(staged);
+      await this.fill(staged, plan, local ? new PackageManager('pnpm') : manager, progress);
+      const workspace = new Workspace(staged);
+      if (local) new LocalPackages().link(workspace);
+      else workspace.pinVersions();
     } catch (error) {
       rmSync(staged, { recursive: true, force: true });
       throw error;
     }
 
-    rmSync(dir, { recursive: true, force: true });
-    renameSync(staged, dir);
+    rmSync(directory, { recursive: true, force: true });
+    renameSync(staged, directory);
   }
 
-  /** The workspace shell — fougere.config, the fronds' tsconfig, a package.json whose members are the apps. */
-  createWorkspace(dir: string, name: string, manager: PackageManager = PackageManager.of()): { path: string } {
-    copyTree(join(TEMPLATES, 'workspace'), dir);
-    restoreGitignore(dir);
-    setPackageName(dir, name);
-    for (const file of ['AGENTS.md', 'CLAUDE.md']) {
-      const path = join(dir, file);
-      writeFileSync(path, readFileSync(path, 'utf8').replace(/__run__ ([\w:]+)/g, (_, script: string) => manager.script(script)));
-    }
+  /** The root: `fougere.config.ts`, the fronds' tsconfig, the agents' guidance in the words of the package manager. */
+  createWorkspace(directory: string, name: string, manager: PackageManager = PackageManager.of()): Workspace {
+    Starters.workspace.copyTo(directory, { rewrite: (text) => text.replace(/__run__ ([\w:]+)/g, (_, script: string) => manager.script(script)) });
+    const workspace = new Workspace(directory);
+    workspace.manifest.change((content) => { content.name = name; });
 
-    return { path: dir };
+    return workspace;
   }
 
-  /** Add a frond (business hexagon) under fronds/<name>. */
-  addFrond(wsDir: string, template: string, name: string, conventions: Conventions = DEFAULT_CONVENTIONS): { path: string } {
-    const dest = join(wsDir, conventions.fronds, name);
-    copyTree(join(TEMPLATES, 'fronds', template), dest);
-
-    return { path: dest };
-  }
-
-  /** Add an app (consumer) under apps/<name>, from the host package that owns its wiring. */
-  async addApp(wsDir: string, template: string, name: string, progress: (step: string) => void = () => {}, manager: PackageManager = PackageManager.of()): Promise<{ path: string }> {
-    const dest = join(wsDir, 'apps', name);
-    const starter = hosts().includes(template) ? starterOf(`@fougere/${template}`) : undefined;
-    if (!starter) throw new Error(`No host ships a starter for '${template}'. Served: ${hosts().join(', ')}.`);
-
-    const manifest = join(starter, 'scaffold.json');
-    const scaffold = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) as Scaffold : undefined;
+  /** An app under `apps/<name>`: its host's own shell, then what Fougere adds to it. */
+  async addApp(workspace: Workspace, host: string, name: string, manager: PackageManager, progress: (step: string) => void = () => {}): Promise<void> {
+    const starter = Starters.app(host);
+    const directory = join(workspace.directory, 'apps', name);
+    const scaffold = this.scaffoldOf(starter.directory);
     if (scaffold?.create) {
-      mkdirSync(dirname(dest), { recursive: true });
       progress(`Writing apps/${name} with ${scaffold.create[0]}`);
-      await this.shell.create(scaffold.create, dirname(dest), name, manager);
+      mkdirSync(dirname(directory), { recursive: true });
+      await this.shell.create(scaffold.create, dirname(directory), name, manager);
       progress(`Adding Fougere to apps/${name}`);
-      applyScaffold(dest, scaffold, { local: join(wsDir, DEFAULT_CONVENTIONS.fronds), remotes: join(wsDir, REMOTES), facade: join(wsDir, FACADE) });
+      const [fronds, remotes, facade] = [DEFAULT_CONVENTIONS.fronds, REMOTES, FACADE].map((path) => join(workspace.directory, path)) as [string, string, string];
+      new AppShell(directory, { fronds, remotes, facade }).add(scaffold);
     }
-    copyTree(starter, dest, (source) => source !== manifest);
-    restoreGitignore(dest);
-    setPackageName(dest, name);
-    becomeWorkspace(wsDir);
 
-    return { path: dest };
+    starter.copyTo(directory, { except: 'scaffold.json' });
+    const manifest = new Manifest(directory);
+    if (manifest.exists()) manifest.change((content) => { content.name = name; });
+    workspace.holdApps();
   }
 
-  /**
-   * A page using a frond, in each app whose host has one for it.
-   * Ex: `templates/examples/blog/nuxt/`.
-   */
-  addExamples(wsDir: string, plan: Plan): void {
-    for (const frond of plan.fronds) {
-      for (const app of plan.apps) {
-        const example = join(TEMPLATES, 'examples', frond.template, app.template);
-        if (!existsSync(example)) continue;
-        const dest = join(wsDir, 'apps', app.name);
-        copyTree(example, dest);
-        for (const file of filesUnder(example)) {
-          const path = join(dest, file);
-          writeFileSync(path, readFileSync(path, 'utf8').replaceAll('__frond__', frond.name));
-        }
-      }
+  private async fill(directory: string, plan: Plan, manager: PackageManager, progress: (step: string) => void): Promise<void> {
+    progress('Writing the workspace');
+    const workspace = this.createWorkspace(directory, plan.name, manager);
+    for (const { template, name } of plan.fronds) {
+      progress(`Adding the ${name} frond`);
+      Starters.frond(template).copyTo(join(directory, DEFAULT_CONVENTIONS.fronds, name));
     }
+    for (const { template, name } of plan.apps) await this.addApp(workspace, template, name, manager, progress);
+    this.addExamples(directory, plan);
+    workspace.addScripts(plan.apps.map(({ name }) => name), manager);
+    workspace.settle(manager);
   }
 
-  /** What can be scaffolded: a frond from this package, an app from its host. */
-  listTemplates(kind: 'fronds' | 'apps'): string[] {
-    if (kind === 'apps') return hosts().sort();
-
-    const dir = join(TEMPLATES, kind);
-    if (!existsSync(dir)) return [];
-
-    return readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
-  }
-
-  /** One script per app, and `dev` for the first; with no app, `dev` runs the fronds. */
-  runApps(wsDir: string, apps: string[], manager: PackageManager = PackageManager.of()): void {
-    const path = join(wsDir, 'package.json');
-    const pkg = JSON.parse(readFileSync(path, 'utf8')) as { scripts?: Record<string, string> };
-    const run = (app: string) => manager.inApp(app, 'dev');
-    pkg.scripts = {
-      ...(apps.length ? { dev: run(apps[0]!), build: manager.inEveryApp('build') } : { dev: 'fougere dev', build: 'fougere build' }),
-      ...Object.fromEntries(apps.map((app) => [`dev:${app}`, run(app)])),
-      ...pkg.scripts,
-    };
-    writeFileSync(path, JSON.stringify(pkg, null, 2) + '\n');
-  }
-
-  /** Pins every `@fougere/*` dependency to the version that scaffolded it. */
-  pinVersions(wsDir: string, conventions: Conventions = DEFAULT_CONVENTIONS): void {
-    const version = scaffoldVersion();
-    const manifests = [
-      join(wsDir, 'package.json'),
-      ...['apps', conventions.fronds].flatMap((kind) => {
-        const dir = join(wsDir, kind);
-        if (!existsSync(dir)) return [];
-
-        return readdirSync(dir, { withFileTypes: true })
-          .filter((e) => e.isDirectory())
-          .map((e) => join(dir, e.name, 'package.json'));
-      }),
-    ];
-
-    for (const path of manifests) {
-      if (!existsSync(path)) continue;
-      const pkg = JSON.parse(readFileSync(path, 'utf8')) as Manifest;
-      let moved = false;
-      for (const ranges of rangesOf(pkg)) {
-        for (const [name, range] of Object.entries(ranges)) {
-          if (!name.startsWith('@fougere/') || range !== 'latest') continue;
-          ranges[name] = version;
-          moved = true;
-        }
+  /** The page of each frond, in each app whose host has one for it. */
+  private addExamples(directory: string, { fronds, apps }: Plan): void {
+    for (const frond of fronds) {
+      for (const app of apps) {
+        const example = Starters.example(frond.template, app.template);
+        if (example.exists()) example.copyTo(join(directory, 'apps', app.name), { rewrite: (text) => text.replaceAll('__frond__', frond.name) });
       }
-      if (moved) writeFileSync(path, JSON.stringify(pkg, null, 2) + '\n');
     }
   }
 
-  /** Points every `@fougere/*` dependency at this monorepo with `link:`. */
-  linkLocal(wsDir: string): void {
-    const packages = monorepoPackages();
-    if (!packages) return;
-    const dirOf = new Map<string, string>();
-    const scan = (dir: string, depth = 0): void => {
-      for (const e of readdirSync(dir, { withFileTypes: true })) {
-        if (!e.isDirectory() || e.name === 'node_modules') continue;
-        const sub = join(dir, e.name);
-        const pkgPath = join(sub, 'package.json');
-        if (existsSync(pkgPath)) {
-          const { name } = JSON.parse(readFileSync(pkgPath, 'utf8')) as { name?: string };
-          if (name?.startsWith('@fougere/')) dirOf.set(name, sub);
-        } else if (depth === 0) {
-          scan(sub, depth + 1);
-        }
-      }
-    };
-    scan(packages);
-    const linked = new Set<string>();
-    const walk = (d: string): void => {
-      for (const e of readdirSync(d, { withFileTypes: true })) {
-        if (e.name === 'node_modules') continue;
-        const f = join(d, e.name);
-        if (e.isDirectory()) { walk(f); continue; }
-        if (e.name !== 'package.json') continue;
-        const pkg = JSON.parse(readFileSync(f, 'utf8')) as Manifest;
-        let changed = false;
-        for (const ranges of rangesOf(pkg)) {
-          for (const dep of Object.keys(ranges)) {
-            const local = dirOf.get(dep);
-            if (local) { ranges[dep] = `link:${local}`; linked.add(local); changed = true; }
-          }
-        }
-        if (changed) writeFileSync(f, JSON.stringify(pkg, null, 2) + '\n');
-      }
-    };
-    walk(wsDir);
-    this.sharePeers(wsDir, linked, dirOf.values());
+  private scaffoldOf(starter: string): Scaffold | undefined {
+    const path = join(starter, 'scaffold.json');
+
+    return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) as Scaffold : undefined;
   }
-
-  sharePeers(wsDir: string, linked: Iterable<string>, monorepo: Iterable<string> = []): void {
-    const beside = [...new Set([...linked, ...monorepo])];
-    const overrides = new Map<string, string>();
-    for (const dir of linked) {
-      const { peerDependencies = {} } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as
-        { peerDependencies?: Record<string, string> };
-      for (const peer of Object.keys(peerDependencies)) {
-        const copy = join(dir, 'node_modules', peer);
-        if (peer.startsWith('@fougere/') || overrides.has(peer) || !existsSync(copy)) continue;
-        overrides.set(peer, `link:${copy}`);
-      }
-    }
-    if (overrides.size === 0) return;
-
-    for (const dependency of this.appDependencies(wsDir)) {
-      if (dependency.startsWith('@fougere/') || overrides.has(dependency)) continue;
-      for (const dir of beside) {
-        const copy = join(dir, 'node_modules', dependency);
-        if (!existsSync(join(copy, 'package.json'))) continue;
-        const { peerDependencies = {} } = JSON.parse(readFileSync(join(copy, 'package.json'), 'utf8')) as
-          { peerDependencies?: Record<string, string> };
-        if (!Object.keys(peerDependencies).some((peer) => overrides.has(peer))) continue;
-        overrides.set(dependency, `link:${copy}`);
-        break;
-      }
-    }
-
-    const lines = [...overrides].map(([peer, target]) => `  ${peer.includes('/') ? `'${peer}'` : peer}: ${target}`);
-    const workspace = join(wsDir, 'pnpm-workspace.yaml');
-    writeFileSync(workspace, `${readFileSync(workspace, 'utf8').trimEnd()}\n\noverrides:\n${lines.join('\n')}\n`);
-  }
-
-  private appDependencies(wsDir: string): Set<string> {
-    const apps = join(wsDir, 'apps');
-    if (!existsSync(apps)) return new Set();
-
-    return new Set(readdirSync(apps, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && existsSync(join(apps, entry.name, 'package.json')))
-      .flatMap((entry) => rangesOf(JSON.parse(readFileSync(join(apps, entry.name, 'package.json'), 'utf8')) as Manifest))
-      .flatMap((ranges) => Object.keys(ranges)));
-  }
-}
-
-function becomeWorkspace(root: string): void {
-  const path = join(root, 'package.json');
-  const pkg = JSON.parse(readFileSync(path, 'utf8')) as { workspaces?: string[] };
-  if (pkg.workspaces) return;
-  writeFileSync(path, JSON.stringify({ ...pkg, workspaces: ['apps/*'] }, null, 2) + '\n');
 }

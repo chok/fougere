@@ -2,12 +2,6 @@ import { createHttpTransport } from '@fougere/transport-http/client';
 import { identityFromEnv, Topology, type CallPage, type CallRecord } from '@fougere/core';
 import ProjectScan from '../services/ProjectScan.js';
 
-const LOCAL = 'http://127.0.0.1:3000';
-
-function local(): string {
-  return trimmed(process.env.FOUGERE_URL || LOCAL);
-}
-
 /** One address that was asked, and what came back from it. */
 export interface CallSource {
   url: string;
@@ -28,11 +22,14 @@ export interface CallsView {
 }
 
 export default class DevtoolsHandler {
+  /** Where Nuxt, Next and the others serve an app, whose port no project states. */
+  private static readonly LOCAL = 'http://127.0.0.1:3000';
+
   constructor(private projectScan: ProjectScan) {}
 
   /** Follow the calls of the running apps. */
   async execute(input: { url?: string; root?: string; since?: Record<string, number> }): Promise<CallsView> {
-    const asked = input.url ? [{ url: trimmed(input.url) }] : await this.addresses(input.root);
+    const asked = input.url ? [{ url: this.trimmed(input.url) }] : await this.addresses(input.root);
     const since = input.since ?? {};
     const identity = await identityFromEnv();
 
@@ -44,8 +41,8 @@ export default class DevtoolsHandler {
         ) as CallPage;
 
         return { ...one, cursor: page.cursor, inFlight: page.inFlight, dropped: page.dropped, calls: page.calls };
-      } catch (err) {
-        return { ...one, cursor: since[one.url] ?? 0, inFlight: 0, dropped: 0, calls: [], refusal: said(err) };
+      } catch (refusal) {
+        return { ...one, cursor: since[one.url] ?? 0, inFlight: 0, dropped: 0, calls: [], refusal: (refusal as Error).message };
       }
     }));
 
@@ -59,18 +56,15 @@ export default class DevtoolsHandler {
 
   private async addresses(root?: string): Promise<{ url: string; fronds?: string[] }[]> {
     const { config } = await this.projectScan.at(root);
-    const here = local();
-    const byUrl = Map.groupBy(Object.entries(Topology.of(config).addresses()), ([, url]) => trimmed(url));
+    const here = this.trimmed(process.env.FOUGERE_URL || DevtoolsHandler.LOCAL);
+    const byUrl = Map.groupBy(Object.entries(Topology.of(config).addresses()), ([, url]) => this.trimmed(url));
     const remotes = [...byUrl].map(([url, placed]) => ({ url, fronds: placed.map(([frond]) => frond) }));
 
     return [{ url: here }, ...remotes.filter((one) => one.url !== here)];
   }
-}
 
-function trimmed(url: string): string {
-  return url.replace(/\/$/, '');
-}
-
-function said(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
+  /** The address as it is compared, with no slash at its end. */
+  private trimmed(url: string): string {
+    return url.replace(/\/$/, '');
+  }
 }

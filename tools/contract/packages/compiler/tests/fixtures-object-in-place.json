@@ -168,6 +168,7 @@
               "ask",
               "print",
               "findAll",
+              "greet",
               "plant",
               "notify"
             ]
@@ -478,6 +479,52 @@
                     },
                     {
                       "cardinality": "none",
+                      "input": {
+                        "properties": {
+                          "email": {
+                            "format": "email",
+                            "type": "string"
+                          },
+                          "role": {
+                            "enum": [
+                              "reader",
+                              "writer"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "greet",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "greet",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        },
+                        {
+                          "from": "param",
+                          "name": "size",
+                          "optional": true,
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
                       "kind": "command",
                       "name": "plant",
                       "params": [
@@ -592,6 +639,62 @@
                       2
                     ],
                     "type": "integer"
+                  }
+                },
+                "name": "size",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "team/default/Invite.greet": {
+            "cardinality": "none",
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "InviteHandler.greet",
+            "input": {
+              "fields": [
+                "email",
+                "role"
+              ],
+              "name": "Schema"
+            },
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "input"
+                },
+                "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              },
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "size",
+                  "shape": {
+                    "type": "number"
                   }
                 },
                 "name": "size",
@@ -1088,6 +1191,52 @@
                     },
                     {
                       "cardinality": "none",
+                      "input": {
+                        "properties": {
+                          "email": {
+                            "format": "email",
+                            "type": "string"
+                          },
+                          "role": {
+                            "enum": [
+                              "reader",
+                              "writer"
+                            ],
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "optional"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "email"
+                        ],
+                        "title": "greet",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "kind": "command",
+                      "name": "greet",
+                      "params": [
+                        {
+                          "from": "input",
+                          "name": "input"
+                        },
+                        {
+                          "from": "param",
+                          "name": "size",
+                          "optional": true,
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
                       "kind": "command",
                       "name": "plant",
                       "params": [
@@ -1141,6 +1290,12 @@
             "creates": false,
             "operation": "invite.findAll",
             "route": "GET /api/team/invites/find-all/:role"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "invite.greet",
+            "route": "POST /api/team/invites/greet"
           },
           {
             "cardinality": "none",

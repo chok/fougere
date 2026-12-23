@@ -1,94 +1,79 @@
-import { execSync } from 'node:child_process';
-import { existsSync, writeFileSync, readFileSync, readdirSync, unlinkSync } from 'node:fs';
-import { join, basename } from 'node:path';
-import { resolveConventions, frondPackage } from '@fougere/core';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { frondPackage, resolveConventions, type Conventions } from '@fougere/core';
 import { loadConfig, projectRootOf } from '@fougere/core/node';
 
 export default class BuildFrondHandler {
-  private root = projectRootOf(process.cwd());
+  private static readonly OPTIONS = {
+    target: 'ES2022',
+    module: 'Node16',
+    moduleResolution: 'Node16',
+    declaration: true,
+    outDir: './dist',
+    rootDir: '.',
+    strict: true,
+    esModuleInterop: true,
+    skipLibCheck: true,
+  };
 
   /** Compile a frond's entities into a package. */
   async execute(input: { frond: string }): Promise<{ path: string; entities: string[] }> {
-    const conventions = resolveConventions((await loadConfig(this.root)).conventions);
-    const frondDir = join(this.root, conventions.fronds, input.frond);
+    const root = projectRootOf(process.cwd());
+    const conventions = resolveConventions((await loadConfig(root)).conventions);
+    const directory = join(root, conventions.fronds, input.frond);
+    if (!existsSync(directory)) throw new Error(`Frond '${input.frond}' not found at ${directory}`);
 
-    if (!existsSync(frondDir)) {
-      throw new Error(`Frond '${input.frond}' not found at ${frondDir}`);
+    const entities = this.entitiesIn(join(directory, conventions.dirs.entities));
+    this.writeIndex(directory, conventions, entities);
+    this.compile(directory, conventions.dirs.entities);
+    this.writeManifest(directory, frondPackage(input.frond, conventions), conventions.dirs.entities);
+
+    return { path: join(directory, 'dist'), entities };
+  }
+
+  private entitiesIn(directory: string): string[] {
+    const files = existsSync(directory) ? readdirSync(directory).filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts')) : [];
+    if (files.length === 0) throw new Error(`No entity in ${directory}`);
+
+    return files.map((file) => basename(file, '.ts')).sort();
+  }
+
+  /** The file a consumer imports, refused where a person wrote one. */
+  private writeIndex(directory: string, { dirs, fronds }: Conventions, entities: readonly string[]): void {
+    const path = join(directory, 'index.ts');
+    const written = existsSync(path) ? readFileSync(path, 'utf8').split('\n').filter(Boolean) : [];
+    if (!written.every((line) => /^export \{ default as \w+ \} from '\.\/[^']+';$/.test(line))) {
+      throw new Error(`${fronds}/${basename(directory)}/index.ts is yours, and this command writes its own there. Move it to rules/ or services/.`);
     }
 
-    const entitiesDir = join(frondDir, conventions.dirs.entities);
-    if (!existsSync(entitiesDir)) {
-      throw new Error(`No ${conventions.dirs.entities}/ directory in frond '${input.frond}'`);
-    }
+    writeFileSync(path, entities.map((name) => `export { default as ${name} } from './${dirs.entities}/${name}.js';\n`).join(''));
+  }
 
-    const entityFiles = readdirSync(entitiesDir)
-      .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'))
-      .sort();
-
-    if (entityFiles.length === 0) {
-      throw new Error(`No .ts files in ${entitiesDir}`);
-    }
-
-    const entityNames = entityFiles.map((f) => basename(f, '.ts'));
-
-    const indexLines = entityNames.map(
-      (name) => `export { default as ${name} } from './${conventions.dirs.entities}/${name}.js';`,
-    );
-    const index = join(frondDir, 'index.ts');
-    const reexports = /^export \{ default as \w+ \} from '\.\/[^']+';$/;
-    if (existsSync(index) && !readFileSync(index, 'utf8').split('\n').filter(Boolean).every((line) => reexports.test(line))) {
-      throw new Error(`fronds/${input.frond}/index.ts is yours, and this command writes its own there. Move it to rules/ or services/.`);
-    }
-    writeFileSync(index, indexLines.join('\n') + '\n');
-
-    const tsconfig = {
-      compilerOptions: {
-        target: 'ES2022',
-        module: 'Node16',
-        moduleResolution: 'Node16',
-        declaration: true,
-        outDir: './dist',
-        rootDir: '.',
-        strict: true,
-        esModuleInterop: true,
-        skipLibCheck: true,
-      },
-      include: ['index.ts', `${conventions.dirs.entities}/**/*.ts`],
-    };
-
-    const tsconfigPath = join(frondDir, 'tsconfig.build.json');
-    writeFileSync(tsconfigPath, JSON.stringify(tsconfig, null, 2));
-
+  private compile(directory: string, entities: string): void {
+    const path = join(directory, 'tsconfig.build.json');
+    writeFileSync(path, JSON.stringify({ compilerOptions: BuildFrondHandler.OPTIONS, include: ['index.ts', `${entities}/**/*.ts`] }, null, 2));
     try {
-      execSync('npx tsc -p tsconfig.build.json', { cwd: frondDir, stdio: 'inherit' });
+      execFileSync('npx', ['tsc', '-p', path], { cwd: directory, stdio: 'inherit' });
     } finally {
-      try { unlinkSync(tsconfigPath); } catch { /* ignore */ }
+      rmSync(path);
     }
+  }
 
-    const pkgPath = join(frondDir, 'package.json');
-    const pkg = existsSync(pkgPath)
-      ? JSON.parse(readFileSync(pkgPath, 'utf-8'))
-      : { name: frondPackage(input.frond, conventions), version: '0.0.1', type: 'module' };
+  private writeManifest(directory: string, name: string, entities: string): void {
+    const path = join(directory, 'package.json');
+    const manifest = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown> : { name, version: '0.0.1', type: 'module' };
+    const peerDependencies = { '@fougere/schema': '*', ...manifest.peerDependencies as Record<string, string> | undefined };
 
-    pkg.exports = {
-      '.': {
-        types: './dist/index.d.ts',
-        default: './dist/index.js',
+    writeFileSync(path, `${JSON.stringify({
+      ...manifest,
+      exports: {
+        '.': { types: './dist/index.d.ts', default: './dist/index.js' },
+        [`./${entities}/*`]: { types: `./dist/${entities}/*.d.ts`, default: `./dist/${entities}/*.js` },
+        './package.json': './package.json',
       },
-      [`./${conventions.dirs.entities}/*`]: {
-        types: `./dist/${conventions.dirs.entities}/*.d.ts`,
-        default: `./dist/${conventions.dirs.entities}/*.js`,
-      },
-      './package.json': './package.json',
-    };
-
-    pkg.files = ['dist', 'package.json'];
-
-    pkg.peerDependencies ??= {};
-    pkg.peerDependencies['@fougere/schema'] ??= '*';
-
-    writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
-
-    return { path: join(frondDir, 'dist'), entities: entityNames };
+      files: ['dist', 'package.json'],
+      peerDependencies,
+    }, null, 2)}\n`);
   }
 }

@@ -2,83 +2,109 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import ProjectWriter from '../../fronds/scaffold/services/ProjectWriter.js';
+import { Command, type Typed } from '../../src/command/Command.js';
 import { Composer } from '../../src/composer/Composer.js';
 import { OFFERED } from '../../src/composer/Offered.js';
+import { ProjectPlan } from '../../src/composer/ProjectPlan.js';
 import { PackageManager } from '../../src/scaffold/PackageManager.js';
+import { Starters } from '../../src/scaffold/Starters.js';
 import { writtenFor } from '../../src/scaffold/WrittenFor.js';
-import { type Catalog, type Plan, commandOf, planOf, refusalsOf } from '../../src/composer/Plan.js';
-import { Command, type Typed } from '../../src/command/Command.js';
 
+interface Decision { plan: ProjectPlan; replace: boolean }
 
 /** A plan, from the flags or the composer, then one write. */
 export default class NewCommand extends Command {
-  async run(raw: Typed) {
+  private readonly cwd = process.cwd();
+
+  private readonly catalog = { fronds: Starters.fronds, apps: Starters.hosts };
+
+  private readonly hasTerminal = Boolean(process.stdin.isTTY);
+
+  async run(typed: Typed): Promise<void> {
     this.ui.intro();
-    const writer = new ProjectWriter();
-    const cwd = process.cwd();
-    const found = raw.local ? new PackageManager('pnpm') : await writtenFor(raw.packageManager as string | undefined, cwd);
-    const catalog: Catalog = { fronds: writer.listTemplates('fronds'), apps: writer.listTemplates('apps') };
-    const refusals = (plan: Plan, replace: boolean) => refusalsOf(plan, catalog, { cwd, replace });
-    const exists = (name: string) => existsSync(join(cwd, name));
-    const terminal = Boolean(process.stdin.isTTY);
-    const stated = planOf({ name: raw.name as string | undefined, frond: raw.frond as string, app: raw.app as string, blank: Boolean(raw.blank) });
+    const named = typed.local ? new PackageManager('pnpm') : await writtenFor(typed.packageManager as string | undefined, this.cwd);
+    const planned = ProjectPlan.of(typed);
+    const decision = planned ? await this.confirm(planned, Boolean(typed.force)) : await this.compose(typed, named);
+    if (!decision) return;
 
-    let plan = stated;
-    let replace = Boolean(raw.force);
-    if (!plan) {
-      if (!terminal) {
-        throw new Error('No terminal to ask in. State the project: fougere new shop --frond blog --app nuxt, or --blank for the empty shell.');
-      }
-      const offered = { ...catalog, apps: catalog.apps.filter((app) => OFFERED.includes(app)) };
-      const composed = await new Composer({ name: (raw.name as string | undefined) ?? '', catalog: offered, exists, refusals, manager: found }).ask();
-      if (!composed) return;
+    const { plan, replace } = decision;
+    const refusals = plan.refusals(this.catalog, { cwd: this.cwd, replace });
+    if (refusals.length) throw new Error(refusals.join('\n'));
 
-      plan = composed.plan;
-      replace ||= composed.overwrite;
-    } else if (plan.name && exists(plan.name) && !replace && terminal) {
-      replace = await this.ui.confirm({ message: `${plan.name}/ already exists. Replace it?`, initialValue: false });
-      if (!replace) return this.ui.cancel('Nothing was written.');
+    const manager = named ?? await this.chooseManager(!planned);
+    await this.write(plan, manager, { replace, local: Boolean(typed.local) });
+    const isInstalled = !planned && await this.install(plan, manager);
+
+    this.ui.section(this.nextSteps(plan, manager, isInstalled).map((line) => `  ${line}`).join('\n'), 'Next');
+    if (!planned) this.ui.info(`The same project, with no prompt:\n${plan.command(manager)}`);
+    this.ui.outro('Ready.');
+  }
+
+  private exists(name: string): boolean {
+    return name !== '' && existsSync(join(this.cwd, name));
+  }
+
+  /** The flags said it all, except whether a project already there goes. */
+  private async confirm(plan: ProjectPlan, force: boolean): Promise<Decision> {
+    if (force || !this.exists(plan.name) || !this.hasTerminal) return { plan, replace: force };
+    if (!await this.ui.confirm({ message: `${plan.name}/ already exists. Replace it?`, initialValue: false })) this.ui.cancel('Nothing was written.');
+
+    return { plan, replace: true };
+  }
+
+  private async compose({ name = '', force }: Typed, manager: PackageManager | undefined): Promise<Decision | undefined> {
+    if (!this.hasTerminal) {
+      throw new Error('No terminal to ask in. State the project: fougere new shop --frond blog --app nuxt, or --blank for the empty shell.');
     }
 
-    const refused = refusals(plan, replace);
-    if (refused.length) throw new Error(refused.join('\n'));
+    const composed = await new Composer({
+      name: String(name),
+      catalog: { ...this.catalog, apps: this.catalog.apps.filter((app) => OFFERED.includes(app)) },
+      exists: (one) => this.exists(one),
+      refusals: (plan, replace) => new ProjectPlan(plan).refusals(this.catalog, { cwd: this.cwd, replace }),
+      manager,
+    }).ask();
 
-    const manager = found ?? await this.managerOf(stated === undefined && terminal);
-    if (!manager) return;
+    return composed && { plan: new ProjectPlan(composed.plan), replace: composed.overwrite || Boolean(force) };
+  }
 
-    const dir = join(cwd, plan.name);
+  private async chooseManager(canAsk: boolean): Promise<PackageManager> {
+    if (!canAsk) {
+      this.ui.info('Written for npm: nothing said which package manager. --package-manager states it.');
+
+      return new PackageManager('npm');
+    }
+
+    return PackageManager.of(`${await this.ui.select({
+      message: 'Which package manager installs it?',
+      options: PackageManager.names.map((value) => ({ value })),
+      initialValue: 'npm',
+    })}/`);
+  }
+
+  private async write(plan: ProjectPlan, manager: PackageManager, options: { replace: boolean; local: boolean }): Promise<void> {
     const spinner = this.ui.spinner(`Writing ${plan.name}/`);
     try {
-      await writer.write(plan, dir, { local: Boolean(raw.local), replace, manager, progress: spinner.update });
+      await new ProjectWriter().write(plan, join(this.cwd, plan.name), { ...options, manager, progress: spinner.update });
     } catch (error) {
       spinner.stop('Nothing was written.');
       throw error;
     }
     spinner.stop(`${plan.name}/ written`);
-
-    const guided = !stated;
-    const installed = guided && await this.ui.confirm({ message: `Install the dependencies now? (${manager.install()})`, initialValue: true })
-      && spawnSync(manager.name, ['install'], { cwd: dir, stdio: 'inherit' }).status === 0;
-
-    const started = plan.apps.length > 1 ? plan.apps.map(({ name }) => manager.script(`dev:${name}`)) : [manager.script('dev')];
-    const next = [`cd ${plan.name}`, ...(installed ? [] : [manager.install()]), ...started, ...(plan.fronds.length > 0 ? [manager.bin('fougere explain')] : [])];
-    this.ui.section(next.map((line) => `  ${line}`).join('\n'), 'Next');
-    if (guided) this.ui.info(`The same project, with no prompt:\n${commandOf(plan, manager)}`);
-    this.ui.outro('Ready.');
   }
 
-  private async managerOf(guided: boolean): Promise<PackageManager | undefined> {
-    if (!guided) {
-      this.ui.info('Written for npm: nothing said which package manager. --package-manager states it.');
+  private async install({ name }: ProjectPlan, manager: PackageManager): Promise<boolean> {
+    const isWanted = await this.ui.confirm({ message: `Install the dependencies now? (${manager.install()})`, initialValue: true });
 
-      return new PackageManager('npm');
-    }
-    const name = await this.ui.select({
-      message: 'Which package manager installs it?',
-      options: PackageManager.names.map((value) => ({ value })),
-      initialValue: 'npm',
-    });
+    return isWanted && spawnSync(manager.name, ['install'], { cwd: join(this.cwd, name), stdio: 'inherit' }).status === 0;
+  }
 
-    return name ? PackageManager.of(`${name}/`) : undefined;
+  private nextSteps({ name, fronds, apps }: ProjectPlan, manager: PackageManager, isInstalled: boolean): string[] {
+    return [
+      `cd ${name}`,
+      ...(isInstalled ? [] : [manager.install()]),
+      ...(apps.length > 1 ? apps.map((app) => manager.script(`dev:${app.name}`)) : [manager.script('dev')]),
+      ...(fronds.length > 0 ? [manager.bin('fougere explain')] : []),
+    ];
   }
 }

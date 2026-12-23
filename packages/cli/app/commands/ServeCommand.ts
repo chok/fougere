@@ -17,7 +17,7 @@ export interface Hosting {
 export default class ServeCommand extends Command {
   static readonly DEFAULT_PORT = 4100;
 
-  static override readonly built: boolean = true;
+  static override readonly runsBuild: boolean = true;
 
   private static readonly DRAIN_MS = 5_000;
 
@@ -77,12 +77,12 @@ export default class ServeCommand extends Command {
 
   /** The lines of the calls it serves are read at `info`, whatever its boot writes. */
   private async boot(hosting: Hosting): Promise<App> {
-    const stated = LogThreshold.fromEnvironment();
-    setLogLevel(stated ?? this.bootLevel);
+    const chosen = LogThreshold.fromEnvironment();
+    setLogLevel(chosen ?? this.bootLevel);
     try {
       return await hosting.boot();
     } finally {
-      setLogLevel(stated ?? 'info');
+      setLogLevel(chosen ?? 'info');
     }
   }
 

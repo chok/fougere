@@ -7,7 +7,7 @@ export type Typed = Record<string, unknown>;
 /** What `app/commands/<Name>Command.ts` holds: how one command asks, and what it prints. */
 export abstract class Command {
   /** Whether it runs what `fougere build` wrote, so no loader for the project's TypeScript is installed. */
-  static readonly built: boolean = false;
+  static readonly runsBuild: boolean = false;
 
   /** Whether its flags are those of what it runs, which it reads itself. */
   static readonly readsFlags: boolean = false;

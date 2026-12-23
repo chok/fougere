@@ -13,13 +13,6 @@ export interface LoadScenario {
   script: string;
 }
 
-async function keep(file: string, script: string, force = false): Promise<void> {
-  await writeFile(file, script, { encoding: 'utf8', flag: force ? 'w' : 'wx' }).catch((error: NodeJS.ErrnoException) => {
-    if (error.code !== 'EEXIST') throw error;
-    throw new Error(`${file} already exists, and it may hold your weights. Use --force to replace it, or --out to write elsewhere.`);
-  });
-}
-
 export default class LoadHandler {
   constructor(private projectScan: ProjectScan) {}
 
@@ -31,7 +24,7 @@ export default class LoadHandler {
     const script = loadScript({ fronds }, { ...(facade ? { facade } : {}), remotes });
 
     const file = input.out === undefined ? join(root, 'load.js') : input.out || null;
-    if (file) await keep(file, script, input.force);
+    if (file) await this.write(file, script, input.force);
 
     return {
       file,
@@ -39,5 +32,13 @@ export default class LoadHandler {
       operations: reachableOps({ fronds }, {}, remotes).map((one) => one.method),
       script,
     };
+  }
+
+  /** The weights in an existing file are its owner's. */
+  private async write(file: string, script: string, force = false): Promise<void> {
+    await writeFile(file, script, { encoding: 'utf8', flag: force ? 'w' : 'wx' }).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EEXIST') throw error;
+      throw new Error(`${file} already exists, and it may hold your weights. Use --force to replace it, or --out to write elsewhere.`);
+    });
   }
 }

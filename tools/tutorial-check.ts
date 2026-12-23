@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import { PackageManager } from '../packages/cli/src/scaffold/PackageManager.ts';
-import { settle } from '../packages/cli/dist/src/scaffold/Scaffold.js';
+import { Workspace } from '../packages/cli/dist/src/scaffold/Workspace.js';
 import { tutorialPages } from '../site/apps/web/modules/tutorial.ts';
 import { fromTarballs, packAll } from './tarballs.ts';
 
@@ -131,7 +131,7 @@ function edited(project: string, step: string, before: string | undefined, manag
 
   for (const key of gained) written[key] = stated[key];
   writeFileSync(manifest, JSON.stringify(written, null, 2) + '\n');
-  settle(project, manager);
+  new Workspace(project).settle(manager);
   fromTarballs(project, manager, tarball);
 }
 

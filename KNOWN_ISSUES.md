@@ -60,8 +60,8 @@ the page of what it is about, and a missing feature is not a problem.
   number LITERAL and skips `status: number`, which is also what `next()` hands back
   (`ResponseResult`). Telling a `RestResponse<number>` written on purpose from it would need the
   type's name, and the compiler knows no door. Stated 2026-10-20.
-- **A SvelteKit page cannot import a frond `fougere sync` wrote** — `applyScaffold`
-  (`cli/src/scaffold/Scaffold.ts`) states `@fronds` in `kit.alias`, which names ONE directory, and
+- **A SvelteKit page cannot import a frond `fougere sync` wrote** — `AppShell`
+  (`cli/src/scaffold/AppShell.ts`) states `@fronds` in `kit.alias`, which names ONE directory, and
   SvelteKit owns the `paths` of the tsconfig it generates, so the fallback onto `remotes/` has
   nowhere to be written. The other hosts read a list. Stated 2026-10-20.
 - **Nitro's prod trace misses lazily-loaded packages under pnpm**, which is why the hand-copy

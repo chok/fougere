@@ -6,7 +6,9 @@ import { PassThrough } from 'node:stream';
 import { stripVTControlCharacters as plain } from 'node:util';
 import ProjectWriter from '../fronds/scaffold/services/ProjectWriter.js';
 import { Composer } from '../src/composer/Composer.js';
-import { type Plan, commandOf, planOf, refusalsOf, treeOf } from '../src/composer/Plan.js';
+import type { Plan } from '../src/composer/Plan.js';
+import { ProjectPlan } from '../src/composer/ProjectPlan.js';
+import { Workspace } from '../src/scaffold/Workspace.js';
 import { PackageManager } from '../src/scaffold/PackageManager.js';
 
 const catalog = { fronds: ['notes', 'blog'], apps: ['next', 'nuxt'] };
@@ -20,7 +22,7 @@ function reread(command: string): Plan | undefined {
     else flags[rest[at]!.slice(2)] = rest[++at]!;
   }
 
-  return planOf({ name, ...flags });
+  return ProjectPlan.of({ name, ...flags });
 }
 
 describe('a plan', () => {
@@ -31,23 +33,23 @@ describe('a plan', () => {
       { name: 'shop', fronds: [], apps: [] },
     ];
 
-    for (const plan of plans) expect(reread(commandOf(plan))).toEqual(plan);
-    expect(commandOf(plans[2]!)).toBe('npm create fougere shop -- --blank');
-    expect(commandOf(plans[2]!, new PackageManager('bun'))).toBe('bun create fougere shop --blank');
+    for (const plan of plans) expect(reread(new ProjectPlan(plan).command())).toEqual(plan);
+    expect(new ProjectPlan(plans[2]!).command()).toBe('npm create fougere shop -- --blank');
+    expect(new ProjectPlan(plans[2]!).command(new PackageManager('bun'))).toBe('bun create fougere shop --blank');
   });
 
   it('leaves the asking to the composer when the flags compose nothing', () => {
-    expect(planOf({ name: 'shop' })).toBeUndefined();
+    expect(ProjectPlan.of({ name: 'shop' })).toBeUndefined();
   });
 
   it('refuses a piece with two names', () => {
-    expect(() => planOf({ name: 'shop', frond: 'blog:news:old' })).toThrow("one colon at most");
+    expect(() => ProjectPlan.of({ name: 'shop', frond: 'blog:news:old' })).toThrow("one colon at most");
   });
 
   it('names what stops it, before anything is written', () => {
     const cwd = mkdtempSync(join(tmpdir(), 'fougere-plan-'));
     try {
-      const refused = (plan: Plan, replace = false) => refusalsOf(plan, catalog, { cwd, replace });
+      const refused = (plan: Plan, replace = false) => new ProjectPlan(plan).refusals(catalog, { cwd, replace });
       expect(refused({ name: '', fronds: [], apps: [] })).toEqual(['The project has no name — fougere new <name>.']);
       expect(refused({ name: 'Shop', fronds: [], apps: [] })[0]).toContain('is not a package name');
       expect(refused({ name: 'tmp', fronds: [{ template: 'shop', name: 'shop' }], apps: [] })[0]).toContain("No fronds template 'shop'");
@@ -64,7 +66,7 @@ describe('a plan', () => {
   });
 
   it('draws the directories it writes', () => {
-    expect(treeOf({ name: 'shop', fronds: [{ template: 'blog', name: 'blog' }], apps: [{ template: 'nuxt', name: 'web' }] })).toEqual([
+    expect(new ProjectPlan({ name: 'shop', fronds: [{ template: 'blog', name: 'blog' }], apps: [{ template: 'nuxt', name: 'web' }] }).tree()).toEqual([
       'shop/',
       '├─ fougere.config.ts',
       '├─ package.json',
@@ -99,7 +101,7 @@ describe('the writer', () => {
       const scripts = (dir: string) =>
         (JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts;
       writer.createWorkspace(join(cwd, 'two'), 'two');
-      writer.runApps(join(cwd, 'two'), ['web', 'ops'], new PackageManager('pnpm'));
+      new Workspace(join(cwd, 'two')).addScripts(['web', 'ops'], new PackageManager('pnpm'));
       expect(scripts(join(cwd, 'two'))).toMatchObject({
         dev: 'pnpm -C apps/web dev',
         build: "pnpm -r --filter './apps/*' build",
@@ -108,11 +110,11 @@ describe('the writer', () => {
       });
 
       writer.createWorkspace(join(cwd, 'npm'), 'npm');
-      writer.runApps(join(cwd, 'npm'), ['web'], new PackageManager('npm'));
+      new Workspace(join(cwd, 'npm')).addScripts(['web'], new PackageManager('npm'));
       expect(scripts(join(cwd, 'npm'))).toMatchObject({ dev: 'npm run dev -w apps/web', build: 'npm run build --workspaces --if-present' });
 
       writer.createWorkspace(join(cwd, 'none'), 'none');
-      writer.runApps(join(cwd, 'none'), [], new PackageManager('npm'));
+      new Workspace(join(cwd, 'none')).addScripts([], new PackageManager('npm'));
       expect(scripts(join(cwd, 'none'))).toMatchObject({ dev: 'fougere dev', build: 'fougere build' });
     } finally {
       rmSync(cwd, { recursive: true, force: true });
@@ -151,7 +153,7 @@ describe('the composer', () => {
       name,
       catalog,
       exists: (candidate) => taken.includes(candidate),
-      refusals: (plan, replace) => refusalsOf(plan, catalog, { cwd, replace }),
+      refusals: (plan, replace) => new ProjectPlan(plan).refusals(catalog, { cwd, replace }),
       input,
       output,
     });

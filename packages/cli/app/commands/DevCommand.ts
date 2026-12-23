@@ -5,7 +5,7 @@ import ServeCommand, { type Hosting } from './ServeCommand.js';
 
 /** `fougere serve` from the sources, booted again when one changes. */
 export default class DevCommand extends ServeCommand {
-  static override readonly built = false;
+  static override readonly runsBuild = false;
 
   /** Its reader wants the address, where a deployment reads how it started. */
   protected override readonly bootLevel = 'warn';
