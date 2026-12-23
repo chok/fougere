@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { entity, primary, ref, text, type Entity } from '@fougere/schema';
-import { buildGraph, clusterEntities, suggestSplit } from '../src/module/relation/DomainCluster.js';
-import type { EntityEntry } from '../src/descriptor/EntityEntry.js';
-import type { FrondDescriptor } from '../src/descriptor/FrondDescriptor.js';
+import type { EntityEntry, FrondDescriptor } from '@fougere/core';
+import { EntityGraph } from '../src/graph/EntityGraph.js';
 
 class Tag extends entity({ id: primary(), label: text() }) {}
 class User extends entity({ id: primary(), name: text() }) {}
@@ -28,7 +27,7 @@ const domains = frond({ tag: Tag, user: User, post: Post, comment: Comment, invo
 
 describe('the entity graph', () => {
   it('reads each ref() both ways', () => {
-    expect(Object.fromEntries(buildGraph([domains]))).toEqual({
+    expect(Object.fromEntries(new EntityGraph([domains]).nodes)).toEqual({
       tag: { name: 'tag', frond: 'blog', refs: [], referencedBy: ['post'] },
       user: { name: 'user', frond: 'blog', refs: [], referencedBy: ['post', 'comment'] },
       post: { name: 'post', frond: 'blog', refs: ['user', 'tag'], referencedBy: ['comment'] },
@@ -40,7 +39,7 @@ describe('the entity graph', () => {
   });
 
   it('groups what a ref() joins, named by the most referenced', () => {
-    expect(clusterEntities(buildGraph([domains]))).toEqual([
+    expect(new EntityGraph([domains]).joined()).toEqual([
       { name: 'user', entities: ['tag', 'post', 'user', 'comment'], crossRefs: [] },
       { name: 'invoice', entities: ['invoice', 'line'], crossRefs: [] },
       { name: 'category', entities: ['category'], crossRefs: [] },
@@ -50,16 +49,16 @@ describe('the entity graph', () => {
   it('cuts one group at its roots when asked to split', () => {
     const connected = frond({ tag: Tag, user: User, post: Post, comment: Comment });
 
-    expect(suggestSplit(buildGraph([connected]))).toEqual([
+    expect(new EntityGraph([connected]).domains()).toEqual([
       { name: 'tag', entities: ['tag', 'post'], crossRefs: [{ from: 'post', to: 'user', targetCluster: 'user' }] },
       { name: 'user', entities: ['user', 'comment'], crossRefs: [{ from: 'comment', to: 'post', targetCluster: 'tag' }] },
     ]);
   });
 
   it('joins an entity whose name is two words to what names it', () => {
-    const nodes = buildGraph([frond({ blogAuthor: BlogAuthor, article: Article })]);
+    const graph = new EntityGraph([frond({ blogAuthor: BlogAuthor, article: Article })]);
 
-    expect(nodes.get('blogAuthor')!.referencedBy).toEqual(['article']);
-    expect(clusterEntities(nodes)).toHaveLength(1);
+    expect(graph.nodes.get('blogAuthor')!.referencedBy).toEqual(['article']);
+    expect(graph.joined()).toHaveLength(1);
   });
 });

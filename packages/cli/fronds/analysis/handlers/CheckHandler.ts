@@ -1,8 +1,6 @@
 import { Shapes } from '@fougere/schema';
 import safeRegex from 'safe-regex';
 import {
-  buildGraph,
-  clusterEntities,
   EffectiveOperationModel,
   type Diagnostic,
   type FrondDescriptor,
@@ -10,6 +8,7 @@ import {
   Topology,
 } from '@fougere/core';
 import { adaptersOf, crossFrondImports, handlerDeclarations, outsideConventions, testsReachingCode } from '@fougere/compiler';
+import { EntityGraph } from '../../../src/graph/EntityGraph.js';
 import ProjectScan from '../services/ProjectScan.js';
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -40,9 +39,9 @@ export default class CheckHandler {
     const handlers = fronds.reduce((count, frond) => count + frond.handlers.length, 0);
 
     if (fronds.length === 1) {
-      const nodes = buildGraph(fronds);
-      const clusters = clusterEntities(nodes);
-      if (clusters.length > 1 && nodes.size >= DOMAIN_SPLIT_MIN_ENTITIES) {
+      const graph = new EntityGraph(fronds);
+      const clusters = graph.joined();
+      if (clusters.length > 1 && graph.nodes.size >= DOMAIN_SPLIT_MIN_ENTITIES) {
         findings.push({
           severity: 'warning',
           code: 'frond-holds-several-domains',

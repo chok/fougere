@@ -1,5 +1,6 @@
 import type { GraphResult } from '../../fronds/analysis/handlers/GraphHandler.js';
-import type { DeclaredTopology, EntityNode, DomainCluster, App } from '@fougere/core';
+import type { App, DeclaredTopology } from '@fougere/core';
+import type { Domain, EntityNode } from '../../src/graph/EntityGraph.js';
 import type { ui as createUi } from '../../src/ui.js';
 import { ask } from '../../src/ask.js';
 import pc from 'picocolors';
@@ -69,7 +70,7 @@ function renderGraph(nodes: Record<string, EntityNode>): string {
   }).join('\n');
 }
 
-function renderClusters(clusters: DomainCluster[]): string {
+function renderClusters(clusters: Domain[]): string {
   return clusters.map((cluster) => {
     const header = `  ${pc.green(pc.bold(cluster.name + '/'))}  ${pc.dim(`(${cluster.entities.length} entities)`)}`;
     const entities = cluster.entities.map((e) => `    ${e}`);
