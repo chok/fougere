@@ -4,7 +4,7 @@ import type { CallRing } from './CallRing.js';
 import { page } from './page.js';
 
 export interface PanelOptions {
-  /** The port to listen on. `0` takes whatever is free and prints it. */
+  /** The port to listen on. `0` takes whatever is free and prints it, and so does one already taken: two processes share a config. */
   port?: number;
   /** What the page calls itself, and what a reader recognises in a browser tab. */
   title?: string;
@@ -12,6 +12,8 @@ export interface PanelOptions {
   fronds?: string[];
   /** What this process serves — read once at boot, since a boot does not change it. */
   model?: unknown;
+  /** The fronds, what goes between them, and what moving one would change — read when it is looked at. */
+  shape?: () => unknown;
   /** The three other rings, each answering what a reader has not seen. */
   logs?: (cursor: number) => unknown;
   errors?: (cursor: number) => unknown;
@@ -77,6 +79,13 @@ export function servePanel(ring: CallRing, options: PanelOptions = {}): Promise<
       return;
     }
 
+    if (path === '/shape.json') {
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(JSON.stringify(options.shape?.() ?? { width: 0, height: 0, fronds: [], links: [] }));
+
+      return;
+    }
+
     if (path === '/calls.json') {
       response.writeHead(200, { 'content-type': 'application/json' });
       response.end(JSON.stringify(ring.since(0)));
@@ -92,12 +101,16 @@ export function servePanel(ring: CallRing, options: PanelOptions = {}): Promise<
     }
 
     response.writeHead(404, { 'content-type': 'text/plain' });
-    response.end('the panel serves /, /events, /calls.json, /model.json, /logs.json, /errors.json and /queries.json\n');
+    response.end('the panel serves /, /events, /calls.json, /model.json, /shape.json, /logs.json, /errors.json and /queries.json\n');
   });
 
   return new Promise((ready, refuse) => {
-    server.on('error', refuse);
-    server.listen(options.port ?? 0, '127.0.0.1', () => {
+    server.on('error', (error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EADDRINUSE' || !options.port) return refuse(error);
+      server.listen(0, '127.0.0.1');
+    });
+    server.listen(options.port ?? 0, '127.0.0.1');
+    server.once('listening', () => {
       const port = (server.address() as { port: number }).port;
       options.announce?.(`http://127.0.0.1:${port}`);
 

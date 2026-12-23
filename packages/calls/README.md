@@ -19,9 +19,12 @@ and the reader is `fougere logs` over `/_fougere/call`, like any other consumer.
 that never installed this package answers
 `Unknown rpc operation 'calls'. It serves discover.`
 
+Its **Shape** tab draws which frond asks which, and says what running one in its own process
+would cost, what stops it and the line that does it.
+
 ## Installation
 ```bash
-pnpm add -D @fougere/calls
+pnpm add @fougere/calls
 ```
 
 ---

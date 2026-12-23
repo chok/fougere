@@ -98,17 +98,33 @@ export function page(title: string): string {
   .note { margin: 14px 0 0; color: var(--dim); font-size: 12px; }
   code { background: var(--raise); border-radius: 4px; padding: 1px 5px; font-size: 12px; }
 
-  /* The graph: SVG, no library. A node is a frond, an edge is a call that was made. */
-  .shape { width: 100%; height: min(62vh, 520px); display: block; }
-  .shape text { font: 12px ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
-  .shape .sub { font-size: 10.5px; fill: var(--dim); }
-  .shape .node { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; cursor: pointer; }
-  .shape .node.here { stroke: var(--ink); }
-  .shape .node.off { stroke: var(--bad); stroke-dasharray: 4 3; }
-  .shape .edge { fill: none; stroke: currentColor; opacity: .55; }
-  .shape .edge.dead { stroke-dasharray: 5 4; opacity: .4; }
-  .shape g.pick:hover .node { fill: var(--raise); }
-  .legend { display: flex; gap: 18px; color: var(--dim); font-size: 0.75rem; margin-top: 6px; }
+  /* A box is a frond, a line what one asks the other; its colour says whether the network carries it. */
+  .shape { overflow-x: auto; padding: 8px 0 4px; }
+  .shape svg { display: block; width: 100%; min-width: 560px; }
+  .shape text { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: var(--ink); pointer-events: none; }
+  .shape .sub { font-size: 10.5px; font-weight: 500; fill: var(--dim); }
+  .shape .sub.bad { fill: var(--bad); }
+  .shape .node { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+  .shape .node.here { stroke: var(--local); } .shape .node.away { stroke: var(--remote); stroke-dasharray: 6 4; }
+  .shape .node.on { stroke-width: 2.5; fill: var(--raise); }
+  .shape .pick { cursor: pointer; outline: none; }
+  .shape .pick:hover .node, .shape .pick:focus-visible .node { fill: var(--raise); }
+  .shape .edge { fill: none; stroke: var(--dim); opacity: .35; }
+  .shape .edge.away { stroke: var(--remote); } .shape .edge.on { opacity: .9; } .shape .edge.dead { stroke-dasharray: 3 5; }
+  .shape marker path { fill: var(--dim); }
+  /* The figure sits on its line: an outline of the ground keeps it read where they touch. */
+  .shape .sub { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+  .shape .pick .sub { stroke: none; }
+  .both { display: grid; gap: 20px; align-items: start; }
+  @media (min-width: 1000px) { .both { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); } }
+  .separation { padding: 16px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
+  .separation h2 { margin: 0 0 10px; font-size: 0.9375rem; } .separation h2 span { font-weight: 450; font-size: 0.75rem; margin-left: 6px; }
+  .separation h3 { margin: 18px 0 6px; font-size: 0.8125rem; } .separation h3 span { font-weight: 450; margin-left: 6px; }
+  .separation p { margin: 4px 0; } .separation ul { margin: 4px 0; padding-left: 18px; }
+  .separation dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; }
+  .separation dt { color: var(--dim); } .separation dd { margin: 0; }
+  .separation th { position: static; background: none; }
+  .separation pre { margin: 0; padding: 10px 12px; background: var(--raise); border-radius: 6px; overflow-x: auto; }
   /* The most structural thing on this tab was the smallest text on the page. */
   h2.frond { font-size: 0.8125rem; font-weight: 650; margin: 24px 0 8px;
     display: flex; align-items: baseline; gap: 8px; }
@@ -148,7 +164,7 @@ export function page(title: string): string {
 
 <script>
 const state = { calls: [], errors: [], logs: [], queries: [], model: null,
-                cursors: {}, view: 'calls', filter: 'all', kind: 'all', fronds: [] };
+                cursors: {}, shape: null, frond: null, view: 'calls', filter: 'all', kind: 'all', fronds: [] };
 const main = document.getElementById('main');
 
 const el = (tag, attrs = {}, html = '') => {
@@ -335,66 +351,70 @@ function served() {
 }
 
 // ── Shape ────────────────────────────────────────────────────────────────────
-/** What this process is arranged as — DECLARED and OBSERVED on one picture. */
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+
+/** The fronds and what goes between them, the same picture in one process or in five. */
 function shape() {
-  if (!state.model || state.model.fronds.length === 0) return [empty('This process hosts no frond.')];
+  if (!state.shape || state.shape.fronds.length === 0) return [empty('This process hosts no frond.')];
 
-  const seenOf = (name) => {
-    const mine = state.calls.filter((c) => c.frond === name);
-    const routes = new Set(mine.filter((c) => c.route).map((c) => c.route));
-    return { count: mine.length, failed: mine.filter((c) => c.status === 'failed').length, routes };
+  const { width, height, fronds, links } = state.shape;
+  const picked = fronds.find((frond) => frond.name === state.frond) ?? fronds[0];
+  const busiest = Math.max(1, ...links.map((link) => link.calls));
+
+  const line = (link) => {
+    const isPicked = link.from === picked.name || link.to === picked.name;
+    const said = [link.calls ? plural(link.calls, 'call') : '', link.refused ? link.refused + ' refused' : '',
+      link.facts.length ? link.facts.join(', ') : ''].filter(Boolean).join(' · ') || 'no call yet';
+    return '<path class="edge ' + (link.isRemote ? 'away' : 'near') + (link.calls || link.facts.length ? '' : ' dead') + (isPicked ? ' on' : '') + '" d="' + link.path
+      + '" stroke-width="' + (1.5 + Math.sqrt(link.calls / busiest) * 2.5) + '" marker-end="url(#tip)"/>'
+      + '<text class="sub' + (link.refused ? ' bad' : '') + '" x="' + link.label.x + '" y="' + (link.label.y - 8) + '" text-anchor="middle">' + esc(said) + '</text>';
   };
+  const box = (frond) => '<g class="pick" data-frond="' + esc(frond.name) + '" tabindex="0" role="button">'
+    + '<rect class="node' + (frond.at ? ' away' : ' here') + (frond === picked ? ' on' : '') + '" x="' + (frond.x - frond.width / 2) + '" y="' + (frond.y - frond.height / 2)
+    + '" width="' + frond.width + '" height="' + frond.height + '" rx="9"/>'
+    + '<text x="' + (frond.x - frond.width / 2 + 14) + '" y="' + (frond.y - 4) + '">' + esc(frond.name) + '</text>'
+    + '<text class="sub" x="' + (frond.x - frond.width / 2 + 14) + '" y="' + (frond.y + 14) + '">' + (frond.at ? esc(frond.at.split('://').pop()) : 'in this process') + '</text></g>';
 
-  const here = state.model.fronds.filter((f) => f.declared === 'local');
-  const away = state.model.fronds.filter((f) => f.declared === 'remote');
-  const W = 900, ROW = 74, TOP = 34;
-  const H = TOP + Math.max(here.length, away.length, 1) * ROW + 20;
-  const svg = el('svg', { class: 'shape', viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMin meet' });
+  const drawing = el('div', { class: 'shape' }, '<svg viewBox="0 0 ' + width + ' ' + height + '" style="max-width:' + width * 1.15 + 'px">'
+    + '<defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 8 4 L 0 8 z"/></marker></defs>'
+    + links.map(line).join('') + fronds.map(box).join('') + '</svg>');
+  for (const node of drawing.querySelectorAll('.pick')) {
+    const pick = () => { state.frond = node.dataset.frond; draw(); };
+    node.onclick = pick;
+    node.onkeydown = (event) => { if (event.key === 'Enter') pick(); };
+  }
 
-  const box = (x, y, frond, side) => {
-    const seen = seenOf(frond.name);
-    const off = seen.routes.size > 0 && !seen.routes.has(frond.declared);
-    const g = el('g', { class: 'pick' });
-    g.innerHTML =
-      '<rect class="node ' + (side === 'here' ? 'here' : '') + (off ? ' off' : '') + '" x="' + x + '" y="' + y
-        + '" width="230" height="52" rx="9"/>'
-      + '<text x="' + (x + 14) + '" y="' + (y + 22) + '">' + esc(frond.name) + '</text>'
-      + '<text class="sub" x="' + (x + 14) + '" y="' + (y + 39) + '">'
-        + frond.operations.length + ' op' + (frond.operations.length === 1 ? '' : 's')
-        + (frond.at ? ' · ' + esc(frond.at.split('://').pop()) : '')
-        + (seen.count ? ' · ' + seen.count + ' called' : '') + '</text>'
-      + (off ? '<text class="sub" x="' + (x + 216) + '" y="' + (y + 22) + '" text-anchor="end" fill="var(--bad)">≠</text>' : '');
-    g.onclick = () => { state.view = 'served'; location.hash = 'served'; };
-    return g;
+  const both = el('div', { class: 'both' });
+  both.append(drawing, separation(picked, links));
+
+  return [both];
+}
+
+/** What moving a frond changes: the calls it puts on the network, what stops it, the line that does it. */
+function separation(frond, links) {
+  const { costs, free, obstacles, config, command } = frond.separation;
+  const beside = (own, other, title) => {
+    const names = links.filter((link) => link[own] === frond.name)
+      .map((link) => esc(link[other]) + ' <span class="soft">' + (link.calls || (link.facts.length ? esc(link.facts.join(', ')) : 'no call yet')) + '</span>');
+
+    return '<dt>' + title + '</dt><dd>' + (names.join(', ') || '<span class="soft">nobody</span>') + '</dd>';
   };
+  const cost = costs.length === 0
+    ? '<p>' + (free ? 'Nothing: none of the ' + plural(free, 'operation') + ' called so far crosses its border.'
+      : '<span class="soft">Nothing was called yet. Use the app, and each operation shows here what it would cost.</span>') + '</p>'
+    : '<table><thead><tr><th>operation</th><th class="num">seen</th><th class="num">calls over the network, each time</th></tr></thead><tbody>'
+      + costs.map((one) => '<tr><td class="lead">' + esc(one.operation) + '</td><td class="num soft">' + one.runs + '</td><td class="num">' + (frond.at ? '−' : '+') + one.perRun + '</td></tr>').join('')
+      + '</tbody></table>' + (free ? '<p class="soft">' + plural(free, 'other operation') + ' would not change.</p>' : '');
 
-  here.forEach((frond, i) => svg.append(box(30, TOP + i * ROW, frond, 'here')));
-  away.forEach((frond, i) => {
-    const y = TOP + i * ROW;
-    svg.append(box(W - 260, y, frond, 'away'));
+  const card = el('section', { class: 'separation' },
+    '<h2>' + esc(frond.name) + ' <span class="soft">' + (frond.at ? 'runs at ' + esc(frond.at) : 'runs in this process') + ' · ' + plural(frond.operations, 'operation') + '</span></h2>'
+    + '<dl>' + beside('to', 'from', 'called by') + beside('from', 'to', 'calls') + '</dl>'
+    + '<h3>' + (frond.at ? 'If it came back into this process' : 'If it ran in a process of its own') + '</h3>' + cost
+    + (frond.at ? '' : '<h3>What stops it</h3>' + (obstacles.length ? '<ul>' + obstacles.map((one) => '<li class="failed">' + esc(one) + '</li>').join('') + '</ul>'
+      : '<p>Nothing. Its code does not change.</p>'))
+    + '<h3>The line that does it <span class="soft">fougere.config.ts</span></h3><pre class="mono">' + esc(config) + '</pre><p class="soft">then <code>' + esc(command) + '</code></p>');
 
-    // One edge per declared remote, drawn from what was OBSERVED: solid when calls crossed,
-    // dashed when the line exists and nothing has used it.
-    const seen = seenOf(frond.name);
-    const from = TOP + Math.min(i, Math.max(0, here.length - 1)) * ROW + 26;
-    const tone = seen.failed > 0 ? 'var(--bad)' : seen.count > 0 ? 'var(--remote)' : 'var(--dim)';
-    svg.insertAdjacentHTML('afterbegin',
-      '<path class="edge' + (seen.count ? '' : ' dead') + '" style="color:' + tone + '" '
-      + 'stroke-width="' + (seen.count ? Math.min(6, 1.5 + Math.log2(seen.count + 1)) : 1.5) + '" '
-      + 'd="M 260 ' + from + ' C ' + (W / 2) + ' ' + from + ', ' + (W / 2) + ' ' + (y + 26) + ', ' + (W - 260) + ' ' + (y + 26) + '"/>'
-      + '<text class="sub" x="' + (W / 2) + '" y="' + ((from + y + 26) / 2 - 6) + '" text-anchor="middle">'
-      + (seen.count ? seen.count + ' call' + (seen.count === 1 ? '' : 's') + (seen.failed ? ' · ' + seen.failed + ' refused' : '') : 'never called')
-      + '</text>');
-  });
-
-  const legend = el('div', { class: 'legend' },
-    '<span><b class="local">solid</b> — hosted here</span>'
-    + '<span><b class="remote">line</b> — a call that crossed a process</span>'
-    + '<span><b class="failed">≠</b> — declared and observed disagree</span>');
-
-  return [svg, legend,
-    away.length === 0 ? note('Everything runs in this process. A <code>remotes:</code> line is what puts a frond on the right.')
-      : note('This is one process. A frond on the right runs elsewhere, so its own panel holds what happened inside it.')];
+  return card;
 }
 
 // ── the shell ────────────────────────────────────────────────────────────────
@@ -439,7 +459,7 @@ function show(call) {
 }
 
 document.getElementById('close').onclick = () => document.getElementById('detail').removeAttribute('open');
-addEventListener('hashchange', () => { state.view = location.hash.slice(1) || 'calls'; draw(); });
+addEventListener('hashchange', () => { state.view = location.hash.slice(1) || 'calls'; draw(); pullShape(); });
 state.view = location.hash.slice(1) || 'calls';
 
 
@@ -466,8 +486,19 @@ function pull() {
       .catch(() => {});
   }
 }
-setInterval(pull, 1000);
+/** Asked while it is looked at, and drawn again only when something moved. */
+function pullShape() {
+  if (state.view !== 'shape') return;
+  fetch('./shape.json').then((a) => a.text()).then((text) => {
+    if (text === state.shapeText) return;
+    state.shapeText = text;
+    state.shape = JSON.parse(text);
+    if (state.view === 'shape') draw();
+  }).catch(() => {});
+}
+setInterval(() => { pull(); pullShape(); }, 1000);
 pull();
+pullShape();
 
 const events = new EventSource('./events');
 events.addEventListener('open', () => {

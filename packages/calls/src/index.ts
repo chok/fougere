@@ -4,6 +4,7 @@ import { CallRing } from './CallRing.js';
 import { ErrorRing } from './ErrorRing.js';
 import { LogRing } from './LogRing.js';
 import { QueryRing } from './QueryRing.js';
+import { FrondCrossings } from './shape/FrondCrossings.js';
 import { servePanel, type PanelOptions } from './panel.js';
 
 export type { CallPage, CallRecord } from '@fougere/core';
@@ -115,6 +116,7 @@ export function calls(options: CallsOptions = {}): Extension {
       const logs = new LogRing();
       const errors = new ErrorRing();
       const queries = new QueryRing();
+      const crossings = new FrondCrossings(app);
 
       app.container.registerValue('LogRing', logs);
       app.container.registerValue('ErrorRing', errors);
@@ -124,6 +126,7 @@ export function calls(options: CallsOptions = {}): Extension {
           if (!(event instanceof DispatchEvent)) return;
           if (CARRIES_LINE.has(event.call.address.address)) return;
           ring.record(event);
+          crossings.record(event);
           if (event.stage === 'failed') errors.fromDispatch(event);
         }),
         await queriesFrom(queries),
@@ -138,14 +141,18 @@ export function calls(options: CallsOptions = {}): Extension {
         return;
       }
 
+      const { AppShape } = await import('./shape/AppShape.js');
+      const shape = new AppShape(app, crossings);
       const asked = typeof options.panel === 'object' ? options.panel : {};
+      const hosted = app.fronds.filter((frond) => !frond.fromExtension && !app.remotes[frond.name]).map((frond) => frond.name);
       const port = typeof options.panel === 'number' ? options.panel : asked.port;
       const close = await servePanel(ring, {
         ...asked,
         ...(port !== undefined ? { port } : {}),
-        title: asked.title ?? app.fronds[0]?.name ?? 'fougere',
-        fronds: app.fronds.filter((frond) => !frond.fromExtension).map((frond) => frond.name),
+        title: asked.title ?? (hosted.length === 1 ? hosted[0]! : 'app'),
+        fronds: hosted,
         model: servedModel(app),
+        shape: () => shape.report(),
         logs: (cursor) => logs.since(cursor),
         errors: (cursor) => errors.since(cursor),
         queries: (cursor) => queries.since(cursor),
