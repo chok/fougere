@@ -15,7 +15,7 @@ export class Imports {
 
   private readonly byValue = new Map<object, string>();
 
-  private readonly valueNamed = new Map<string, object>();
+  private readonly valuesByName = new Map<string, object>();
 
   private readonly frondOf = new Map<string, FrondDescriptor>();
 
@@ -37,24 +37,24 @@ export class Imports {
     this.frondOf.set(filePath, frond);
     this.filesOf.set(frond.name, (this.filesOf.get(frond.name) ?? new Map<string, string>()).set(name, filePath));
     this.byPath.set(filePath, name);
-    if (value) this.remember(value, name);
+    if (value) this.registerName(value, name);
 
     return name;
   }
 
   /** A term a `vocabulary/` file exports by name. */
-  term(filePath: string, frond: FrondDescriptor, exported: string): string {
-    return this.write(filePath, frond, exported);
+  term(filePath: string, frond: FrondDescriptor, exportName: string): string {
+    return this.write(filePath, frond, exportName);
   }
 
   /** A view a handler declares beside itself, exported by name. */
-  named(value: object, filePath: string, exported: string): string {
+  byName(value: object, filePath: string, exportName: string): string {
     const known = this.byValue.get(value);
     if (known) return known;
     const name = this.isOutside(filePath)
-      ? this.writeFromPackage(filePath, exported === 'default' ? (value as { name: string }).name : exported, exported)
-      : this.write(filePath, this.frondHolding(filePath), exported === 'default' ? undefined : exported, exported);
-    this.remember(value, name);
+      ? this.writeFromPackage(filePath, exportName === 'default' ? (value as { name: string }).name : exportName, exportName)
+      : this.write(filePath, this.frondContaining(filePath), exportName === 'default' ? undefined : exportName, exportName);
+    this.registerName(value, name);
 
     return name;
   }
@@ -67,11 +67,11 @@ export class Imports {
   }
 
   /** The package the function behind a type comes from, `undefined` for one of the project. */
-  packageBehind(type: object): { name: string; from: string; isCall: boolean } | undefined {
+  packageFactoryOf(type: object): { name: string; from: string; isCall: boolean } | undefined {
     const origin = Origin.of(type);
     const from = origin && this.isOutside(origin.filePath) ? this.packageOf(origin.filePath) : undefined;
 
-    return origin && from ? { name: origin.name, from, isCall: origin.isAnswer } : undefined;
+    return origin && from ? { name: origin.name, from, isCall: origin.isCallResult } : undefined;
   }
 
   nameOf(value: object): string | undefined {
@@ -80,14 +80,14 @@ export class Imports {
 
   /** The value imported from a class of this name. */
   valueOf(name: string): object | undefined {
-    return this.valueNamed.get(name);
+    return this.valuesByName.get(name);
   }
 
   /** Which file each name of a frond comes from, so a refusal still says it. */
   files(frond: FrondDescriptor): string {
-    const declared = [...this.filesOf.get(frond.name) ?? []].map(([name, path]) => `[${name}, ${JSON.stringify(relative(this.root, path))}]`);
+    const entries = [...this.filesOf.get(frond.name) ?? []].map(([name, path]) => `[${name}, ${JSON.stringify(relative(this.root, path))}]`);
 
-    return declared.length > 0 ? `files: [${declared.join(', ')}]` : '';
+    return entries.length > 0 ? `files: [${entries.join(', ')}]` : '';
   }
 
   render(): string {
@@ -96,16 +96,16 @@ export class Imports {
     return [...packages, ...this.lines].join('\n');
   }
 
-  private write(filePath: string, frond: FrondDescriptor | undefined, exported?: string, suffix = exported): string {
+  private write(filePath: string, frond: FrondDescriptor | undefined, exportName?: string, suffix = exportName): string {
     const name = this.nextName(suffix);
-    this.lines.push(`import ${exported ? `{ ${exported} as ${name} }` : name} from '${this.specifierOf(filePath, frond)}';`);
+    this.lines.push(`import ${exportName ? `{ ${exportName} as ${name} }` : name} from '${this.specifierOf(filePath, frond)}';`);
 
     return name;
   }
 
-  private writeFromPackage(filePath: string, exported: string, suffix: string): string {
+  private writeFromPackage(filePath: string, exportName: string, suffix: string): string {
     const name = this.nextName(suffix);
-    this.lines.push(`import { ${exported} as ${name} } from '${this.packageOf(filePath)}';`);
+    this.lines.push(`import { ${exportName} as ${name} } from '${this.packageOf(filePath)}';`);
 
     return name;
   }
@@ -114,13 +114,13 @@ export class Imports {
     return `_${this.count++}${suffix ? `_${suffix}` : ''}`;
   }
 
-  private remember(value: object, name: string): void {
+  private registerName(value: object, name: string): void {
     this.byValue.set(value, name);
     const { name: className } = value as { name?: string };
-    if (className) this.valueNamed.set(className, value);
+    if (className) this.valuesByName.set(className, value);
   }
 
-  private frondHolding(filePath: string): FrondDescriptor | undefined {
+  private frondContaining(filePath: string): FrondDescriptor | undefined {
     return this.frondOf.get(filePath) ?? [...this.frondOf.values()].find((frond) => filePath.startsWith(`${frond.source.path}/`));
   }
 

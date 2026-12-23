@@ -3,30 +3,30 @@ import { frondDirsOf, frondPackage, resolveConventions, type Conventions, type C
 import { Fronds } from '@fougere/core/descriptor';
 import { frondNamesOf } from '@fougere/core/node';
 import { FrondScan } from '../frond/FrondScan.js';
-import { ScanRun } from '../source/ScanRun.js';
+import { ScanContext } from '../source/ScanContext.js';
 
 /** A project read from its sources: every frond under `fronds/`, and the words they bring. */
 export class Scan {
   private readonly conventions: Conventions;
 
-  private readonly run: ScanRun;
+  private readonly context: ScanContext;
 
   constructor(private readonly root: string, conventions?: ConventionsInput) {
     this.conventions = resolveConventions(conventions);
-    this.run = new ScanRun(root);
+    this.context = new ScanContext(root);
   }
 
   /** Reads all of it, and keeps the fronds of `only`. */
   async read(only?: readonly string[]): Promise<ScanResult> {
     const directory = join(this.root, this.conventions.fronds);
     const names = frondNamesOf(this.root, this.conventions);
-    const directories = await this.run.directories(directory);
+    const directories = await this.context.directories(directory);
     await this.coverSources(directories.map((name) => join(directory, name)));
 
     const scans = directories.map((name) => {
       const frond = names.get(name) ?? name;
 
-      return new FrondScan(frond, { path: join(directory, name), package: frondPackage(frond, this.conventions) }, this.conventions, this.run);
+      return new FrondScan(frond, { path: join(directory, name), package: frondPackage(frond, this.conventions) }, this.conventions, this.context);
     });
     const read = await Promise.all(scans.map(async (scan) => ({ vocabulary: await scan.vocabulary(), frond: await scan.read() })));
     const vocabulary = read.flatMap((one) => one.vocabulary);
@@ -35,13 +35,13 @@ export class Scan {
     return {
       root: this.root,
       fronds: Fronds.list(only ? fronds.filter((frond) => only.includes(frond.name)) : fronds),
-      diagnostics: this.run.diagnostics,
+      diagnostics: this.context.diagnostics,
       ...(vocabulary.length > 0 ? { vocabulary } : {}),
     };
   }
 
   private async coverSources(fronds: readonly string[]): Promise<void> {
-    const files = await Promise.all(fronds.flatMap((frond) => frondDirsOf(this.conventions).map((dir) => this.run.files(join(frond, dir)))));
-    this.run.programs.cover(files.flat());
+    const files = await Promise.all(fronds.flatMap((frond) => frondDirsOf(this.conventions).map((dir) => this.context.files(join(frond, dir)))));
+    this.context.programs.cover(files.flat());
   }
 }

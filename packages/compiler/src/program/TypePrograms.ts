@@ -21,10 +21,10 @@ export class TypePrograms {
   };
 
   /** The files parsed by an earlier scan of this process, taken again until they change. */
-  private static readonly parsed = new Map<string, { mtime: number; file: ts.SourceFile }>();
+  private static readonly sourceFiles = new Map<string, { mtime: number; file: ts.SourceFile }>();
 
   /** The last program of each project, which the next one is built from. */
-  private static readonly last = new Map<string, { host: ts.CompilerHost; program?: ts.Program }>();
+  private static readonly previous = new Map<string, { host: ts.CompilerHost; program?: ts.Program }>();
 
   private readonly projects = new Map<string, TypeProject>();
 
@@ -45,7 +45,7 @@ export class TypePrograms {
     const key = this.configOf(filePath) ?? this.root;
     const project = this.projects.get(key)!;
 
-    return project.program ??= this.built(key, project);
+    return project.program ??= this.createProgram(key, project);
   }
 
   private projectOf(filePath: string): TypeProject {
@@ -71,11 +71,11 @@ export class TypePrograms {
     return ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(config)).options;
   }
 
-  private built(key: string, { roots, options }: TypeProject): ts.Program {
-    const last = TypePrograms.last.get(key);
-    const host = last?.host ?? this.hostOf(options);
-    const program = ts.createProgram({ rootNames: [...roots], options, host, oldProgram: last?.program });
-    TypePrograms.last.set(key, { host, program });
+  private createProgram(key: string, { roots, options }: TypeProject): ts.Program {
+    const previous = TypePrograms.previous.get(key);
+    const host = previous?.host ?? this.hostOf(options);
+    const program = ts.createProgram({ rootNames: [...roots], options, host, oldProgram: previous?.program });
+    TypePrograms.previous.set(key, { host, program });
 
     return program;
   }
@@ -88,10 +88,10 @@ export class TypePrograms {
       getSourceFile(fileName, ...asked) {
         const path = resolve(fileName);
         const mtime = statSync(path, { throwIfNoEntry: false })?.mtimeMs;
-        const known = TypePrograms.parsed.get(path);
+        const known = TypePrograms.sourceFiles.get(path);
         if (known && known.mtime === mtime) return known.file;
         const file = host.getSourceFile(fileName, ...asked);
-        if (file && mtime !== undefined) TypePrograms.parsed.set(path, { mtime, file });
+        if (file && mtime !== undefined) TypePrograms.sourceFiles.set(path, { mtime, file });
 
         return file;
       },

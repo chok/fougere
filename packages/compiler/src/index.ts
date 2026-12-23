@@ -2,15 +2,15 @@
 import type { Conventions, ConventionsInput, CreateAppOptions, Diagnostic, ScanResult } from '@fougere/core';
 import type { FrondDescriptor, HandlerEntry } from '@fougere/core/descriptor';
 import { appOptionsIn } from '@fougere/core/node';
-import type { Compiled } from './build/BuiltProject.js';
+import type { Compiled } from './build/ProjectBuild.js';
 import type { CrossFrondImport, TestReachingCode } from './check/FrondImports.js';
 import type { HandlerDeclaration } from './check/HandlerFile.js';
 import type { OutsideConvention } from './check/FrondDirectory.js';
 import { Statement } from './statement/Statement.js';
 
-export type { Compiled } from './build/BuiltProject.js';
+export type { Compiled } from './build/ProjectBuild.js';
 
-type Located = Pick<FrondDescriptor, 'name' | 'source'>;
+type FrondLocation = Pick<FrondDescriptor, 'name' | 'source'>;
 
 /** Reads the fronds of a project from its sources, `filter` naming those to keep. */
 export async function scanProject(root: string, filter?: readonly string[], conventions?: ConventionsInput): Promise<ScanResult> {
@@ -49,9 +49,9 @@ export async function writeDerived(root: string): Promise<void> {
 
 /** Transpiles the files the config and the statement reach into `out`, at the paths they had under `root`. */
 export async function compileProject(root: string, scan: ScanResult, out: string): Promise<Compiled> {
-  const { BuiltProject } = await import('./build/BuiltProject.js');
+  const { ProjectBuild } = await import('./build/ProjectBuild.js');
 
-  return (await BuiltProject.of(root, scan, out)).write();
+  return (await ProjectBuild.of(root, scan, out)).write();
 }
 
 /** The adapter names this project depends on — empty when it has no package.json to read. */
@@ -62,14 +62,14 @@ export async function adaptersOf(root: string): Promise<string[]> {
 }
 
 /** Every relative import that resolves outside its own frond. */
-export async function crossFrondImports(fronds: readonly Located[]): Promise<CrossFrondImport[]> {
+export async function crossFrondImports(fronds: readonly FrondLocation[]): Promise<CrossFrondImport[]> {
   const { FrondImports } = await import('./check/FrondImports.js');
 
   return new FrondImports(fronds).crossing();
 }
 
 /** Every import a test outside the fronds makes into a frond's code rather than its declarations. */
-export async function testsReachingCode(root: string, fronds: readonly Located[], conventions: Conventions): Promise<TestReachingCode[]> {
+export async function testsReachingCode(root: string, fronds: readonly FrondLocation[], conventions: Conventions): Promise<TestReachingCode[]> {
   const { FrondImports } = await import('./check/FrondImports.js');
 
   return new FrondImports(fronds).fromTests(root, conventions);
@@ -87,7 +87,7 @@ export async function handlerDeclarations(
 }
 
 /** What sits in a frond outside its convention directories. */
-export async function outsideConventions(fronds: readonly Located[], conventions: Conventions): Promise<OutsideConvention[]> {
+export async function outsideConventions(fronds: readonly FrondLocation[], conventions: Conventions): Promise<OutsideConvention[]> {
   const { FrondDirectory } = await import('./check/FrondDirectory.js');
 
   return (await Promise.all(fronds.map((frond) => new FrondDirectory(frond, conventions).outsideConventions()))).flat();

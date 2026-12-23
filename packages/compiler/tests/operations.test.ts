@@ -7,12 +7,12 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { HandlerOperations } from '../src/operation/HandlerOperations.js';
-import { ScanRun } from '../src/source/ScanRun.js';
+import { ScanContext } from '../src/source/ScanContext.js';
 
 const operationsOf = (handler: string, name: string, root: string) => {
-  const run = new ScanRun(root);
+  const run = new ScanContext(root);
 
-  return new HandlerOperations(run.classIn(handler), name, { collected: new Set(), statedInputs: new Set() }, run).read();
+  return new HandlerOperations(run.classIn(handler), name, { collectorTypes: new Set(), configuredInputs: new Set() }, run).read();
 };
 
 /** A mixin file plus a handler extending it — the smallest thing the parser reads. */

@@ -44,13 +44,13 @@ export class FrondImports {
 
   /** Every relative import that resolves outside its own frond. */
   async crossing(): Promise<CrossFrondImport[]> {
-    const found: CrossFrondImport[] = [];
+    const findings: CrossFrondImport[] = [];
     for (const root of this.roots) {
       for (const { filePath, specifier } of await new SourceTree(root.path).imports()) {
-        const landed = resolve(dirname(filePath), specifier);
-        if (!specifier.startsWith('.') || SourceTree.isInside(root.path, landed)) continue;
-        const target = this.holding(landed);
-        found.push({
+        const targetPath = resolve(dirname(filePath), specifier);
+        if (!specifier.startsWith('.') || SourceTree.isInside(root.path, targetPath)) continue;
+        const target = this.frondContaining(targetPath);
+        findings.push({
           rule: 'cross-frond-import',
           frond: root.name,
           filePath,
@@ -65,18 +65,18 @@ export class FrondImports {
       }
     }
 
-    return found;
+    return findings;
   }
 
   /** Every import a test outside the fronds makes into a frond's code rather than its declarations. */
   async fromTests(project: string, { dirs, scope }: Conventions): Promise<TestReachingCode[]> {
     const declarations = [dirs.entities, dirs.vocabulary];
-    const found: TestReachingCode[] = [];
+    const findings: TestReachingCode[] = [];
     for (const { filePath, specifier } of (await Promise.all(OUTSIDE_TESTS.map((one) => new SourceTree(join(project, one)).imports()))).flat()) {
-      const landed = this.landingOf(specifier, filePath, scope);
-      const target = landed && this.holding(landed);
-      if (!landed || !target || declarations.some((one) => SourceTree.isInside(join(target.path, one), landed))) continue;
-      found.push({
+      const targetPath = this.resolveImport(specifier, filePath, scope);
+      const target = targetPath && this.frondContaining(targetPath);
+      if (!targetPath || !target || declarations.some((one) => SourceTree.isInside(join(target.path, one), targetPath))) continue;
+      findings.push({
         rule: 'test-reaches-frond-code',
         filePath,
         specifier,
@@ -87,15 +87,15 @@ export class FrondImports {
       });
     }
 
-    return found;
+    return findings;
   }
 
-  private holding(path: string): Root | undefined {
+  private frondContaining(path: string): Root | undefined {
     return this.roots.find((root) => SourceTree.isInside(root.path, path));
   }
 
   /** The file an import names, by its path or by the name of a frond. */
-  private landingOf(specifier: string, filePath: string, scope: string): string | undefined {
+  private resolveImport(specifier: string, filePath: string, scope: string): string | undefined {
     if (specifier.startsWith('.')) return resolve(dirname(filePath), specifier);
     if (!specifier.startsWith(`${scope}/`)) return undefined;
     const [name, ...rest] = specifier.slice(scope.length + 1).split('/');

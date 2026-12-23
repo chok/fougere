@@ -9,12 +9,12 @@ import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
 import { EffectiveOperationModel } from '@fougere/core';
 import { Refusals } from '../src/operation/Refusals.js';
-import { ScanRun } from '../src/source/ScanRun.js';
+import { ScanContext } from '../src/source/ScanContext.js';
 import { scanProject } from '../src/index.js';
 
 const handler = join(import.meta.dirname, 'fixtures-refusals/fronds/shop/handlers/OrderHandler.ts');
 const walked = async () => {
-  const scanned = new ScanRun(join(import.meta.dirname, 'fixtures-refusals')).classIn(handler);
+  const scanned = new ScanContext(join(import.meta.dirname, 'fixtures-refusals')).classIn(handler);
   const refusals = Refusals.in(scanned.program);
 
   return new Map(scanned.ownMethods().map((method) => [method.name.getText(), refusals.of(method)]));

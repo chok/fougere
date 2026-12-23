@@ -7,7 +7,7 @@ import { ScannedClass } from './ScannedClass.js';
 import { TypePrograms } from '../program/TypePrograms.js';
 
 /** What one scan holds while it runs, and nothing of another: its files, as TypeScript and as Node read them, and what it found. */
-export class ScanRun {
+export class ScanContext {
   readonly modules = new Modules();
 
   readonly programs: TypePrograms;

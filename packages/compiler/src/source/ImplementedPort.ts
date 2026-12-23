@@ -3,7 +3,7 @@ import { Key } from '@fougere/core/descriptor';
 import type { ScannedClass } from './ScannedClass.js';
 
 /** One type a class says it implements. */
-export class Implemented {
+export class ImplementedPort {
   private constructor(
     /** Its container key, ex: `Rest<NoteHandler>`. */
     readonly key: string,
@@ -12,17 +12,17 @@ export class Implemented {
     readonly isPartial: boolean,
   ) {}
 
-  static by({ declaration, types }: ScannedClass): Implemented[] {
+  static of({ declaration, types }: ScannedClass): ImplementedPort[] {
     const clauses = declaration?.heritageClauses?.filter((clause) => clause.token === ts.SyntaxKind.ImplementsKeyword) ?? [];
 
     return clauses.flatMap((clause) => clause.types).flatMap(({ expression, typeArguments }) => {
       if (!ts.isIdentifier(expression)) return [];
-      const inside = expression.text === 'Partial' ? Implemented.referenceIn(typeArguments) : undefined;
-      const [name, args] = inside ? [inside.typeName, inside.typeArguments] : [expression, typeArguments];
-      const subject = args?.length === 1 ? Implemented.referenceIn(args)?.typeName.text : undefined;
+      const partialOf = expression.text === 'Partial' ? ImplementedPort.referenceIn(typeArguments) : undefined;
+      const [name, args] = partialOf ? [partialOf.typeName, partialOf.typeArguments] : [expression, typeArguments];
+      const subject = args?.length === 1 ? ImplementedPort.referenceIn(args)?.typeName.text : undefined;
       const isClass = types.symbolOf(name)?.declarations?.some(ts.isClassDeclaration) ?? false;
 
-      return [new Implemented(subject ? Key.of(name.text, subject) : name.text, isClass, expression.text === 'Partial')];
+      return [new ImplementedPort(subject ? Key.of(name.text, subject) : name.text, isClass, expression.text === 'Partial')];
     });
   }
 

@@ -1,14 +1,14 @@
 import ts from '@typescript/typescript6';
 import type { Extended } from '@fougere/core/descriptor';
-import { UNBOUND, type Bound } from '../type/Bound.js';
+import { NO_TYPE_ARGUMENTS, type TypeArguments } from '../type/TypeArguments.js';
 import type { ScannedClass } from './ScannedClass.js';
 
 type Class = Extended[number];
 
 /** A class on the way up, and what stands for its type parameters there. */
-interface Climbed {
+interface Ancestor {
   declaration: ts.ClassDeclaration;
-  bound: Bound;
+  typeArguments: TypeArguments;
 }
 
 /** What a class is built on, climbed from base to base. */
@@ -24,51 +24,51 @@ export class Heritage {
   }
 
   /** The class above, `undefined` for one with no base or whose base is no class written by name. */
-  above({ declaration, bound }: Climbed): (Climbed & { symbol: ts.Symbol }) | undefined {
+  parentOf({ declaration, typeArguments }: Ancestor): (Ancestor & { symbol: ts.Symbol }) | undefined {
     const { types } = this.scanned;
     const base = Heritage.baseOf(declaration);
     const symbol = base && types.symbolOf(base.expression);
-    const above = symbol?.declarations?.find(ts.isClassDeclaration);
+    const parent = symbol?.declarations?.find(ts.isClassDeclaration);
 
-    return base && symbol && above && { symbol, declaration: above, bound: types.bind(above.typeParameters, base.typeArguments, bound) };
+    return base && symbol && parent && { symbol, declaration: parent, typeArguments: types.bindTypeArguments(parent.typeParameters, base.typeArguments, typeArguments) };
   }
 
   /**
    * The highest generic class it is built on, with its arguments, as values.
    * Ex: `PostHandler extends PostRepository`, itself a `Repository<Post>` → `[Repository, Post]`.
    */
-  async extended(): Promise<Extended | undefined> {
+  async genericBase(): Promise<Extended | undefined> {
     const { declaration } = this.scanned;
-    const climbed = new Set<ts.ClassDeclaration>();
-    let at: Climbed | undefined = declaration && { declaration, bound: UNBOUND };
-    let highest: Extended | undefined;
+    const visited = new Set<ts.ClassDeclaration>();
+    let current: Ancestor | undefined = declaration && { declaration, typeArguments: NO_TYPE_ARGUMENTS };
+    let found: Extended | undefined;
 
-    while (at && !climbed.has(at.declaration)) {
-      climbed.add(at.declaration);
-      const above = this.above(at);
-      if (above) highest = await this.built(above.symbol, Heritage.baseOf(at.declaration)?.typeArguments, at.bound) ?? highest;
-      at = above;
+    while (current && !visited.has(current.declaration)) {
+      visited.add(current.declaration);
+      const parent = this.parentOf(current);
+      if (parent) found = await this.resolveBase(parent.symbol, Heritage.baseOf(current.declaration)?.typeArguments, current.typeArguments) ?? found;
+      current = parent;
     }
 
-    return highest;
+    return found;
   }
 
-  private async built(base: ts.Symbol, args: readonly ts.TypeNode[] = [], bound: Bound): Promise<Extended | undefined> {
+  private async resolveBase(base: ts.Symbol, args: readonly ts.TypeNode[] = [], typeArguments: TypeArguments): Promise<Extended | undefined> {
     if (args.length === 0) return undefined;
-    const [ctor, ...subjects] = await Promise.all([this.scanned.modules.valueOf(base), ...args.map((one) => this.classNamed(one, bound))]);
+    const [ctor, ...subjects] = await Promise.all([this.scanned.modules.valueOf(base), ...args.map((one) => this.resolveClass(one, typeArguments))]);
 
     return this.isClass(ctor) && subjects.every((subject) => this.isClass(subject)) ? [ctor, ...subjects as Class[]] : undefined;
   }
 
-  private async classNamed(node: ts.TypeNode, bound: Bound): Promise<unknown> {
+  private async resolveClass(node: ts.TypeNode, typeArguments: TypeArguments): Promise<unknown> {
     const symbol = ts.isTypeReferenceNode(node) ? this.scanned.types.symbolOf(node.typeName) : undefined;
     if (!symbol) return undefined;
-    const argument = bound.get(symbol);
-    if (argument) return this.classNamed(argument.node, argument.within);
+    const argument = typeArguments.get(symbol);
+    if (argument) return this.resolveClass(argument.node, argument.scope);
     if (symbol.flags & ts.SymbolFlags.Value) return this.scanned.modules.valueOf(symbol);
     const alias = symbol.declarations?.find(ts.isTypeAliasDeclaration);
 
-    return alias && this.classNamed(alias.type, bound);
+    return alias && this.resolveClass(alias.type, typeArguments);
   }
 
   private isClass(value: unknown): value is Class {

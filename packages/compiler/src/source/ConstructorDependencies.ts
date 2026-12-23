@@ -10,15 +10,15 @@ interface Parameter {
 }
 
 /** What the constructor of a class asks for — the one it inherits when it writes none. */
-export class Asked {
+export class ConstructorDependencies {
   constructor(private readonly scanned: ScannedClass) {}
 
-  dependencies(): Promise<Dependency[]> {
+  read(): Promise<Dependency[]> {
     const { declaration, filePath } = this.scanned;
     if (!declaration) return Promise.resolve([]);
     const own = declaration.members.find(ts.isConstructorDeclaration)?.parameters.map((param) => ({ name: param.name.getText(), node: param.type }));
 
-    return Promise.all((own ?? this.inherited(declaration)).map(async ({ name, node }) => {
+    return Promise.all((own ?? this.inheritedParameters(declaration)).map(async ({ name, node }) => {
       const dependency = node && await this.dependencyOf(node);
       if (dependency) return dependency;
 
@@ -28,19 +28,19 @@ export class Asked {
   }
 
   /** What `new` takes of a class writing no constructor, as TypeScript resolves it through its bases. */
-  private inherited(declaration: ts.ClassDeclaration): Parameter[] {
+  private inheritedParameters(declaration: ts.ClassDeclaration): Parameter[] {
     const { checker, types } = this.scanned;
     const symbol = declaration.name && checker.getSymbolAtLocation(declaration.name);
-    const constructed = symbol && checker.getTypeOfSymbolAtLocation(symbol, declaration).getConstructSignatures()[0];
-    const required = (constructed?.getParameters() ?? []).filter((param) => !(param.flags & ts.SymbolFlags.Optional));
+    const signature = symbol && checker.getTypeOfSymbolAtLocation(symbol, declaration).getConstructSignatures()[0];
+    const requiredParameters = (signature?.getParameters() ?? []).filter((param) => !(param.flags & ts.SymbolFlags.Optional));
 
-    return required.flatMap((param) => {
+    return requiredParameters.flatMap((param) => {
       const type = checker.getTypeOfSymbolAtLocation(param, declaration);
-      const written = param.valueDeclaration;
-      const isRest = written !== undefined && ts.isParameter(written) && written.dotDotDotToken !== undefined;
-      const each = isRest && checker.isTupleType(type) ? checker.getTypeArguments(type as ts.TypeReference) : [type];
+      const parameter = param.valueDeclaration;
+      const isRest = parameter !== undefined && ts.isParameter(parameter) && parameter.dotDotDotToken !== undefined;
+      const parameterTypes = isRest && checker.isTupleType(type) ? checker.getTypeArguments(type as ts.TypeReference) : [type];
 
-      return each.map((one) => ({ name: param.name, node: types.nodeOf(one) }));
+      return parameterTypes.map((one) => ({ name: param.name, node: types.nodeOf(one) }));
     });
   }
 
@@ -59,17 +59,17 @@ export class Asked {
     }
     if (!ts.isTypeReferenceNode(node)) return node.getSourceFile() ? node.getText() : undefined;
 
-    return this.named(node);
+    return this.referenceOf(node);
   }
 
-  private async named({ typeName, typeArguments = [] as unknown as ts.NodeArray<ts.TypeNode> }: ts.TypeReferenceNode): Promise<Dependency | undefined> {
+  private async referenceOf({ typeName, typeArguments = [] as unknown as ts.NodeArray<ts.TypeNode> }: ts.TypeReferenceNode): Promise<Dependency | undefined> {
     const symbol = this.scanned.types.symbolOf(typeName);
-    const declared = symbol?.declarations?.[0];
-    if (!symbol || !declared) return undefined;
-    const alias = ts.isTypeAliasDeclaration(declared) && !declared.typeParameters?.length ? await this.dependencyOf(declared.type) : undefined;
+    const declaration = symbol?.declarations?.[0];
+    if (!symbol || !declaration) return undefined;
+    const alias = ts.isTypeAliasDeclaration(declaration) && !declaration.typeParameters?.length ? await this.dependencyOf(declaration.type) : undefined;
     if (alias) return alias;
 
-    const name = symbol.name === 'default' ? (declared as { name?: ts.Identifier }).name?.text ?? typeName.getText() : symbol.name;
+    const name = symbol.name === 'default' ? (declaration as { name?: ts.Identifier }).name?.text ?? typeName.getText() : symbol.name;
     const args = await Promise.all(typeArguments.filter((one) => !this.isDefault(one)).map((one) => this.argumentOf(one)));
     if (args.some((one) => one === undefined)) return undefined;
 

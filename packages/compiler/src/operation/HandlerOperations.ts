@@ -1,22 +1,22 @@
 import ts from '@typescript/typescript6';
 import { Markers, RouteAddress, type Diagnostic } from '@fougere/core';
-import { addressOf, type OperationsMap } from '@fougere/core/descriptor';
+import { addressOf, type OperationContract, type OperationsMap } from '@fougere/core/descriptor';
 import { isTypeNode, WrittenOperation, type DeclaredOperation, type DeclaredParam } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME } from '@fougere/schema';
 import { Heritage } from '../source/Heritage.js';
 import type { ScannedClass } from '../source/ScannedClass.js';
-import type { ScanRun } from '../source/ScanRun.js';
-import { UNBOUND, type Bound } from '../type/Bound.js';
-import { Declared } from './Declared.js';
+import type { ScanContext } from '../source/ScanContext.js';
+import { NO_TYPE_ARGUMENTS, type TypeArguments } from '../type/TypeArguments.js';
+import { OperationSource } from './OperationSource.js';
 import { HandlerMethod } from './HandlerMethod.js';
 import { Refusals } from './Refusals.js';
 
 /** What a frond says beside its handlers, which settles what their signatures leave open. */
 export interface FrondContext {
   /** The types a collector of the frond fills. */
-  collected: ReadonlySet<string>;
+  collectorTypes: ReadonlySet<string>;
   /** The operations whose input `frond.config.ts` states, ex: `post.publish`. */
-  statedInputs: ReadonlySet<string>;
+  configuredInputs: ReadonlySet<string>;
 }
 
 /** The operations of a handler: its public methods, inherited ones included, each copied from its signature. */
@@ -27,7 +27,7 @@ export class HandlerOperations {
     private readonly scanned: ScannedClass,
     private readonly handler: string,
     private readonly frond: FrondContext,
-    private readonly run: ScanRun,
+    private readonly context: ScanContext,
   ) {}
 
   async read(): Promise<OperationsMap> {
@@ -37,20 +37,20 @@ export class HandlerOperations {
     return operations;
   }
 
-  private async contractOf(method: HandlerMethod) {
-    const read = await method.read();
-    const isStated = this.frond.statedInputs.has(this.addressOf(method));
-    this.sayUnchecked(method, read);
-    this.refuseTwoFacts(method, read);
-    if (!isStated) {
-      this.refuseTwoViews(method, read);
-      await this.refuseHidden(method, read);
+  private async contractOf(method: HandlerMethod): Promise<OperationContract> {
+    const signature = await method.read();
+    const isConfigured = this.frond.configuredInputs.has(this.addressOf(method));
+    this.warnUncheckedInput(method, signature);
+    this.refuseTwoFacts(method, signature);
+    if (!isConfigured) {
+      this.refuseTwoViews(method, signature);
+      await this.refuseHidden(method, signature);
     }
 
     const errors = this.isOwn(method) ? Refusals.in(this.scanned.program).of(method.declaration) : [];
-    const operation = { ...read, params: this.withOneBody(method, read, isStated), ...(errors.length > 0 ? { errors } : {}) };
-    const contract = new WrittenOperation(method.name, operation, this.frond.collected).contract();
-    Declared.keep(contract, operation);
+    const operation = { ...signature, params: this.resolveBody(method, signature, isConfigured), ...(errors.length > 0 ? { errors } : {}) };
+    const contract = new WrittenOperation(method.name, operation, this.frond.collectorTypes).contract();
+    OperationSource.record(contract, operation);
 
     return contract;
   }
@@ -59,36 +59,36 @@ export class HandlerOperations {
   private methods(): HandlerMethod[] {
     const { declaration } = this.scanned;
 
-    return declaration ? this.methodsFrom({ declaration, bound: UNBOUND }, new Set(['constructor'])) : [];
+    return declaration ? this.methodsFrom({ declaration, typeArguments: NO_TYPE_ARGUMENTS }, new Set(['constructor'])) : [];
   }
 
-  private methodsFrom(at: { declaration: ts.ClassDeclaration; bound: Bound }, seen: Set<string>): HandlerMethod[] {
-    const own = at.declaration.members.flatMap((member) => {
+  private methodsFrom(current: { declaration: ts.ClassDeclaration; typeArguments: TypeArguments }, seen: Set<string>): HandlerMethod[] {
+    const own = current.declaration.members.flatMap((member) => {
       if (!ts.isMethodDeclaration(member) || !ts.isIdentifier(member.name) || seen.has(member.name.text)) return [];
       seen.add(member.name.text);
 
-      return this.isHidden(member) ? [] : [new HandlerMethod(member.name.text, member, at.bound, this.scanned)];
+      return this.isHidden(member) ? [] : [new HandlerMethod(member.name.text, member, current.typeArguments, this.scanned)];
     });
-    const base = Heritage.baseOf(at.declaration);
+    const base = Heritage.baseOf(current.declaration);
     if (!base) return own;
-    const above = new Heritage(this.scanned).above(at);
+    const parent = new Heritage(this.scanned).parentOf(current);
 
-    return [...own, ...(above ? this.methodsFrom(above, seen) : this.methodsBuilt(base, seen))];
+    return [...own, ...(parent ? this.methodsFrom(parent, seen) : this.methodsOfCalledBase(base, seen))];
   }
 
   /** The methods of a base a call builds, `extends Prefab()`, which no declaration names. */
-  private methodsBuilt(base: ts.ExpressionWithTypeArguments, seen: ReadonlySet<string>): HandlerMethod[] {
+  private methodsOfCalledBase(base: ts.ExpressionWithTypeArguments, seen: ReadonlySet<string>): HandlerMethod[] {
     const { checker } = this.scanned;
-    const built = checker.getPropertiesOfType(checker.getTypeAtLocation(base)).flatMap((property) => {
+    const methods = checker.getPropertiesOfType(checker.getTypeAtLocation(base)).flatMap((property) => {
       const declaration = property.declarations?.find(ts.isMethodDeclaration);
 
       return declaration && !seen.has(property.name) && !this.isHidden(declaration)
-        ? [new HandlerMethod(property.name, declaration, UNBOUND, this.scanned)]
+        ? [new HandlerMethod(property.name, declaration, NO_TYPE_ARGUMENTS, this.scanned)]
         : [];
     });
-    if (built.length === 0) this.sayUnread(base);
+    if (methods.length === 0) this.warnUnreadBase(base);
 
-    return built;
+    return methods;
   }
 
   private isHidden(method: ts.MethodDeclaration): boolean {
@@ -101,13 +101,13 @@ export class HandlerOperations {
   }
 
   /** Of several parameters that could be the body, none is taken: the author says which, and each is kept as a name. */
-  private withOneBody(method: HandlerMethod, { params }: DeclaredOperation, isStated: boolean): DeclaredOperation['params'] {
-    const bodies = new WrittenOperation(method.name, { params }, this.frond.collected).bodies();
+  private resolveBody(method: HandlerMethod, { params }: DeclaredOperation, isConfigured: boolean): DeclaredOperation['params'] {
+    const bodies = new WrittenOperation(method.name, { params }, this.frond.collectorTypes).bodies();
     if (bodies.size < 2) return params;
-    if (!isStated) {
-      const named = [...bodies].map(([name, schema]) => (schema.name === ANONYMOUS_SCHEMA_NAME ? name : `${name}: ${schema.name}`));
+    if (!isConfigured) {
+      const candidates = [...bodies].map(([name, schema]) => (schema.name === ANONYMOUS_SCHEMA_NAME ? name : `${name}: ${schema.name}`));
       this.record(method, 'blocking', 'input-contract-ambiguous',
-        `Fougere cannot tell which parameter of ${this.nameOf(method)} is its input: ${named.join('; ')}. `
+        `Fougere cannot tell which parameter of ${this.nameOf(method)} is its input: ${candidates.join('; ')}. `
         + `Declare it in frond.config.ts: ${this.statementOf(method, 'input')}.`);
     }
 
@@ -119,49 +119,49 @@ export class HandlerOperations {
   }
 
   /** An object holding something JSON cannot carry reaches the handler as it was sent. */
-  private sayUnchecked(method: HandlerMethod, { params }: DeclaredOperation): void {
+  private warnUncheckedInput(method: HandlerMethod, { params }: DeclaredOperation): void {
     for (const [name, declared] of Object.entries(params)) {
-      const text = Declared.textOf(Declared.typeOf(declared));
-      if (!text?.includes('{')) continue;
+      const rawType = OperationSource.rawText(OperationSource.typeOf(declared));
+      if (!rawType?.includes('{')) continue;
       this.record(method, 'warning', 'input-unchecked',
-        `${this.nameOf(method)} takes ${name}: ${text}, which holds itself or something JSON cannot carry, so nothing checks what it is sent. `
+        `${this.nameOf(method)} takes ${name}: ${rawType}, which holds itself or something JSON cannot carry, so nothing checks what it is sent. `
         + 'Leave that out of the request, or take an entity.');
     }
   }
 
   private refuseTwoViews(method: HandlerMethod, { output }: DeclaredOperation): void {
-    const answered = Declared.eachOf(output);
-    if (!this.isSeveralSchemas(answered)) return;
+    const outputType = OperationSource.itemTypeOf(output);
+    if (!this.isSeveralSchemas(outputType)) return;
     this.record(method, 'blocking', 'output-contract-ambiguous',
-      `Fougere cannot tell which view ${this.nameOf(method)} answers through: ${method.declaration.type?.getText() ?? Declared.textOf(answered)}. `
+      `Fougere cannot tell which view ${this.nameOf(method)} answers through: ${method.declaration.type?.getText() ?? OperationSource.rawText(outputType)}. `
       + `Write one operation per type, or declare it in frond.config.ts: ${this.statementOf(method, 'output')}.`);
   }
 
   private refuseTwoFacts(method: HandlerMethod, { params }: DeclaredOperation): void {
-    for (const [at, param] of Object.values(params).entries()) {
-      const type = Declared.typeOf(param);
+    for (const [current, param] of Object.values(params).entries()) {
+      const type = OperationSource.typeOf(param);
       if (!isTypeNode(type) || type.args.length > 0 || !Markers.find(type.of)?.listens) continue;
       this.record(method, 'blocking', 'fact-contract-ambiguous',
-        `${this.nameOf(method)} listens to ${method.declaration.parameters[at]?.type?.getText() ?? type.of}, and a parameter takes one fact. `
+        `${this.nameOf(method)} listens to ${method.declaration.parameters[current]?.type?.getText() ?? type.of}, and a parameter takes one fact. `
         + 'Write one method per fact.');
     }
   }
 
   /** An answer whose type could not be read, holding an entity with a field no caller may see. */
   private async refuseHidden(method: HandlerMethod, { output }: DeclaredOperation): Promise<void> {
-    const answered = Declared.eachOf(output);
-    const text = Declared.textOf(answered);
-    if (text === undefined || this.isSeveralSchemas(answered)) return;
-    const hidden = await method.answered()?.hiding() ?? [];
-    if (hidden.length === 0) return;
+    const outputType = OperationSource.itemTypeOf(output);
+    const rawType = OperationSource.rawText(outputType);
+    if (rawType === undefined || this.isSeveralSchemas(outputType)) return;
+    const entities = await method.returnType()?.entitiesWithHiddenFields() ?? [];
+    if (entities.length === 0) return;
     this.record(method, 'blocking', 'answer-unmasked',
-      `${this.nameOf(method)} answers ${text}, which holds ${hidden.join(', ')}, and Fougere cannot tell where: `
-      + `a field ${hidden[0]} keeps from its callers would go out. Answer a plain object type, or declare it in frond.config.ts: `
+      `${this.nameOf(method)} answers ${rawType}, which holds ${entities.join(', ')}, and Fougere cannot tell where: `
+      + `a field ${entities[0]} keeps from its callers would go out. Answer a plain object type, or declare it in frond.config.ts: `
       + `${this.statementOf(method, 'output')}.`);
   }
 
-  private sayUnread(base: ts.ExpressionWithTypeArguments): void {
-    this.run.record({
+  private warnUnreadBase(base: ts.ExpressionWithTypeArguments): void {
+    this.context.record({
       severity: 'warning',
       code: 'heritage-unresolved',
       filePath: this.scanned.filePath,
@@ -176,7 +176,7 @@ export class HandlerOperations {
   }
 
   private record(method: HandlerMethod, severity: Diagnostic['severity'], code: string, message: string): void {
-    this.run.record({ severity, code, filePath: this.scanned.filePath, subject: this.nameOf(method), message });
+    this.context.record({ severity, code, filePath: this.scanned.filePath, subject: this.nameOf(method), message });
   }
 
   /** Ex: `PostHandler.publish`. */

@@ -15,13 +15,13 @@ export class SourceTree {
 
   /** What each file imports, as it writes it. */
   async imports(): Promise<{ filePath: string; specifier: string }[]> {
-    const found: { filePath: string; specifier: string }[] = [];
+    const imports: { filePath: string; specifier: string }[] = [];
     for (const filePath of await this.filesUnder(this.directory)) {
       const text = await readFile(filePath, 'utf8').catch(() => '');
-      found.push(...ts.preProcessFile(text, true, true).importedFiles.map(({ fileName }) => ({ filePath, specifier: fileName })));
+      imports.push(...ts.preProcessFile(text, true, true).importedFiles.map(({ fileName }) => ({ filePath, specifier: fileName })));
     }
 
-    return found;
+    return imports;
   }
 
   private async filesUnder(directory: string): Promise<string[]> {

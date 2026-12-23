@@ -6,11 +6,11 @@ type Exports = Record<string, unknown>;
 
 /** The files of one scan as Node runs them, each loaded once: a class loaded twice is two classes. */
 export class Modules {
-  private readonly loaded = new Map<string, Promise<Exports>>();
+  private readonly modules = new Map<string, Promise<Exports>>();
 
   load(filePath: string): Promise<Exports> {
-    const known = this.loaded.get(filePath) ?? new ProjectFile(filePath).load();
-    this.loaded.set(filePath, known);
+    const known = this.modules.get(filePath) ?? new ProjectFile(filePath).load();
+    this.modules.set(filePath, known);
 
     return known;
   }
@@ -21,9 +21,9 @@ export class Modules {
     if (!declaredIn) return undefined;
 
     const filePath = declaredIn.replace(/\.d\.([cm]?)ts$/, '.$1js');
-    const exported = await this.load(filePath).catch((): Exports => ({}));
-    const value = exported[name] ?? Object.values(exported).find((one) => typeof one === 'function' && one.name === name);
-    if (value !== null && (typeof value === 'object' || typeof value === 'function')) Origin.exported(value, name, filePath);
+    const exports = await this.load(filePath).catch((): Exports => ({}));
+    const value = exports[name] ?? Object.values(exports).find((one) => typeof one === 'function' && one.name === name);
+    if (value !== null && (typeof value === 'object' || typeof value === 'function')) Origin.recordExport(value, name, filePath);
 
     return value;
   }

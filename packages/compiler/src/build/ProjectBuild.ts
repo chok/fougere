@@ -12,7 +12,7 @@ export interface Compiled {
 }
 
 /** The project as JavaScript — what `fougere serve` starts with Node alone. */
-export class BuiltProject {
+export class ProjectBuild {
   private static readonly OPTIONS: ts.CompilerOptions = {
     module: ts.ModuleKind.ESNext,
     target: ts.ScriptTarget.ES2022,
@@ -32,17 +32,17 @@ export class BuiltProject {
     this.keys = namedModules(config.fronds).map(({ key }) => key);
   }
 
-  static async of(root: string, scan: ScanResult, out: string): Promise<BuiltProject> {
+  static async of(root: string, scan: ScanResult, out: string): Promise<ProjectBuild> {
     const config = await loadConfig(root);
 
-    return new BuiltProject(root, out, scan, await frondAliases(root, resolveConventions(config.conventions)), config);
+    return new ProjectBuild(root, out, scan, await frondAliases(root, resolveConventions(config.conventions)), config);
   }
 
   /** Writes the files the config and the statement reach, at the paths they had, and the two tables a start reads. */
   write(): Compiled {
     const files = [...this.sources()].map(([file, text]) => {
-      const path = this.asBuilt(relative(this.root, file));
-      this.writeFile(path, ts.transpileModule(text, { fileName: file, compilerOptions: BuiltProject.OPTIONS }).outputText);
+      const path = this.outputPath(relative(this.root, file));
+      this.writeFile(path, ts.transpileModule(text, { fileName: file, compilerOptions: ProjectBuild.OPTIONS }).outputText);
 
       return path;
     });
@@ -56,15 +56,15 @@ export class BuiltProject {
   private sources(): Map<string, string> {
     const statement = appOptionsFileIn(this.root) ?? join(this.root, 'fronds.ts');
     const modules = this.keys.filter((key) => key.startsWith('.')).map((key) => resolve(this.root, key));
-    const reached = new Set([statement, configFileIn(this.root), ...modules].filter((path) => path !== undefined));
+    const files = new Set([statement, configFileIn(this.root), ...modules].filter((path) => path !== undefined));
     const sources = new Map<string, string>();
 
-    for (const file of reached) {
+    for (const file of files) {
       const text = file === statement && !existsSync(file) ? new Statement(this.scan, file).render() : readFileSync(file, 'utf8');
       sources.set(file, text);
       for (const { fileName } of ts.preProcessFile(text, true, true).importedFiles) {
         const target = this.fileOf(fileName, file);
-        if (target && !relative(this.root, target).startsWith('..')) reached.add(target);
+        if (target && !relative(this.root, target).startsWith('..')) files.add(target);
       }
     }
 
@@ -73,7 +73,7 @@ export class BuiltProject {
 
   private modulesText(): string {
     const imports = this.keys.map((key) => {
-      const specifier = key.startsWith('.') ? `./${this.asBuilt(relative(this.root, resolve(this.root, key)))}` : key;
+      const specifier = key.startsWith('.') ? `./${this.outputPath(relative(this.root, resolve(this.root, key)))}` : key;
 
       return `  ${JSON.stringify(key)}: () => import(${JSON.stringify(specifier)}),`;
     });
@@ -94,7 +94,7 @@ export class BuiltProject {
     return sources.find((path) => path.endsWith('ts') && existsSync(path)) ?? (existsSync(base) ? base : undefined);
   }
 
-  private asBuilt(path: string): string {
+  private outputPath(path: string): string {
     return path.replace(/\.(m?)ts$/, '.$1js');
   }
 

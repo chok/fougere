@@ -3,8 +3,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { keyOf } from '@fougere/core/descriptor';
-import { Asked } from '../src/source/Asked.js';
-import { ScanRun } from '../src/source/ScanRun.js';
+import { ConstructorDependencies } from '../src/source/ConstructorDependencies.js';
+import { ScanContext } from '../src/source/ScanContext.js';
 
 describe('a constructor asking through an alias', () => {
   const dir = mkdtempSync(join(import.meta.dirname, 'tmp-alias-'));
@@ -21,6 +21,6 @@ describe('a constructor asking through an alias', () => {
       }
     `);
 
-    expect((await new Asked(new ScanRun(dir).classIn(file)).dependencies()).map(keyOf)).toEqual(['Emit<Line>', 'Repository<Line>']);
+    expect((await new ConstructorDependencies(new ScanContext(dir).classIn(file)).read()).map(keyOf)).toEqual(['Emit<Line>', 'Repository<Line>']);
   });
 });

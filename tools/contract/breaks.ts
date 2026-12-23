@@ -7,7 +7,7 @@ export interface Break {
 }
 
 const reader = 'compiler/dist/type/TypeReader.js';
-const emitted = 'compiler/dist/statement/FrondText.js';
+const emitted = 'compiler/dist/statement/FrondWriter.js';
 const dropped = (name: string, from: string): Break => ({ name, file: emitted, from, to: 'undefined' });
 
 /** A type whose marker is gone, scanned or written by hand. */
@@ -23,12 +23,12 @@ export const breaks: Break[] = [
   unmarked('ListResult'),
   { name: 'T[]', file: reader, from: 'isArrayTypeNode(node)', to: 'isNamedTupleMember(node)' },
   { name: 'an object written in place', file: reader, from: 'isTypeLiteralNode(node)', to: 'isNamedTupleMember(node)' },
-  { name: 'an object answered in place', file: reader, from: 'object ? await this.shapes.schema(object.node, object.bound) ?? type : type', to: 'type' },
+  { name: 'an object answered in place', file: reader, from: 'object ? await this.shapeReader.schema(object.node, object.typeArguments) ?? type : type', to: 'type' },
   { name: 'a choice of words', file: reader, from: 'words && node', to: 'false && node' },
   { name: 'an optional property in place', file: 'compiler/dist/type/ShapeReader.js', from: '!member.questionToken', to: 'true' },
   { name: 'T | undefined', file: reader, from: 'node.types.some(isAbsent)', to: 'false' },
   { name: 'T | null', file: reader, from: 'node.types.some(isNull)', to: 'false' },
-  { name: 'an alias of the project', file: reader, from: '!ts.isTypeAliasDeclaration(declared)', to: 'true' },
+  { name: 'an alias of the project', file: reader, from: '!ts.isTypeAliasDeclaration(declaration)', to: 'true' },
   { name: 'a generic of a base', file: reader, from: 'if (argument)', to: 'if (false)' },
   { name: 'a type TypeScript infers', file: 'compiler/dist/operation/HandlerMethod.js', from: 'signature && types.nodeOf', to: 'false && types.nodeOf' },
   { name: 'Partial<T>', file: reader, from: "utility === 'Partial'", to: 'false' },
@@ -40,12 +40,12 @@ export const breaks: Break[] = [
   unmarked('Create'),
   unmarked('Update'),
   { name: 'a collected parameter', file: 'core/dist/frond/WrittenType.js', from: 'collected.has(', to: '!collected.has(' },
-  { name: 'an inherited constructor', file: 'compiler/dist/source/Asked.js', from: 'own ?? this.inherited(declaration)', to: 'own ?? []' },
-  { name: 'several storages inherited', file: 'compiler/dist/source/Asked.js', from: 'checker.isTupleType(type)', to: 'false' },
-  { name: 'an operation inherited', file: 'compiler/dist/operation/HandlerOperations.js', from: 'above ? this', to: 'false ? this' },
+  { name: 'an inherited constructor', file: 'compiler/dist/source/ConstructorDependencies.js', from: 'own ?? this.inheritedParameters(declaration)', to: 'own ?? []' },
+  { name: 'several storages inherited', file: 'compiler/dist/source/ConstructorDependencies.js', from: 'checker.isTupleType(type)', to: 'false' },
+  { name: 'an operation inherited', file: 'compiler/dist/operation/HandlerOperations.js', from: 'parent ? this', to: 'false ? this' },
   { name: 'extends Repository<T>', file: emitted, from: 'entry.extends && ', to: 'undefined && ' },
   { name: 'a view, Crud<PostPublic>', file: 'core/dist/prefab/Extended.js', from: 'args.length === 1', to: 'args.length === 0' },
-  { name: 'a generic two classes up', file: 'compiler/dist/source/Heritage.js', from: 'at = above;', to: 'at = undefined;' },
+  { name: 'a generic two classes up', file: 'compiler/dist/source/Heritage.js', from: 'current = parent;', to: 'current = undefined;' },
   { name: 'a generic passed up, Mirror<T>', file: 'compiler/dist/source/Heritage.js', from: 'if (argument)', to: 'if (false)' },
   dropped('a surface', 'this.json(handler.surface)'),
   dropped('an abstract class', 'this.json(provider.abstract)'),
@@ -56,7 +56,7 @@ export const breaks: Break[] = [
   dropped('implements Partial<T>', 'this.json(provider.implements)'),
   dropped("a door link's answers", 'this.json(provider.answers)'),
   dropped("a collector's refusals", 'this.json(collector.errors)'),
-  { name: "a computed field's type", file: emitted, from: 'typed.length > 0', to: 'false' },
+  { name: "a computed field's type", file: emitted, from: 'fields.length > 0', to: 'false' },
   { name: 'a seed', file: emitted, from: "this.list('seeds', frond.seeds", to: "this.list('seeds', []" },
   { name: 'an extension', file: emitted, from: "this.list('extensions', frond.extensions ?? []", to: "this.list('extensions', []" },
   { name: 'a class exported after', file: 'compiler/dist/source/ScannedClass.js', from: 'ts.isExportAssignment(one)', to: 'false' },

@@ -3,7 +3,7 @@ import type { DeclaredAnswer } from '@fougere/core/descriptor';
 import type { ScannedClass } from './ScannedClass.js';
 
 /** What a class standing at a door may answer in an operation's place, read off what its methods return. */
-export class DoorAnswers {
+export class DoorResponses {
   constructor(private readonly scanned: ScannedClass) {}
 
   /** Every `status` written as a literal, with its `headers`, by the method answering it. */
@@ -17,9 +17,9 @@ export class DoorAnswers {
     const { checker } = this.scanned;
     const signature = checker.getSignatureFromDeclaration(method);
     if (!signature) return [];
-    const returned = checker.getReturnTypeOfSignature(signature);
+    const returnType = checker.getReturnTypeOfSignature(signature);
 
-    return this.membersOf(checker.getAwaitedType(returned) ?? returned).flatMap((answer) => {
+    return this.membersOf(checker.getAwaitedType(returnType) ?? returnType).flatMap((answer) => {
       const status = answer.getProperty('status');
       const codes = status ? this.membersOf(checker.getTypeOfSymbolAtLocation(status, method)) : [];
       const headers = this.headersOf(answer, method);

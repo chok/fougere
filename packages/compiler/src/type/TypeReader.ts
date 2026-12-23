@@ -4,14 +4,14 @@ import type { Field, SchemaView, TypeNode } from '@fougere/schema';
 import { isTypeNode, type DeclaredOutput, type DeclaredParam, type DeclaredType } from '@fougere/core/node';
 import type { Modules } from '../program/Modules.js';
 import { Origin } from '../program/Origin.js';
-import type { Bound } from './Bound.js';
+import type { TypeArguments } from './TypeArguments.js';
 import { Choice } from './Choice.js';
 import { isSchema } from './isSchema.js';
 import { ShapeReader, type ObjectType } from './ShapeReader.js';
 
 type Derivable = SchemaView & { partial(): SchemaView; pick(...fields: string[]): SchemaView; omit(...fields: string[]): SchemaView };
 
-interface Written {
+interface ReadType {
   /** Absent when the type is nothing: `void`, `undefined`. */
   type?: DeclaredType;
   optional?: true;
@@ -23,8 +23,8 @@ export class TypeReader {
   private static readonly UTILITIES: ReadonlySet<string> = new Set(['Partial', 'Pick', 'Omit']);
 
   private readonly unions = new WeakMap<object, readonly string[]>();
-  private readonly inPlace = new WeakMap<object, { node: ObjectType; bound: Bound }>();
-  private readonly shapes = new ShapeReader(this);
+  private readonly objectTypes = new WeakMap<object, { node: ObjectType; typeArguments: TypeArguments }>();
+  private readonly shapeReader = new ShapeReader(this);
 
   private readonly checker: ts.TypeChecker;
 
@@ -32,30 +32,30 @@ export class TypeReader {
     this.checker = program.getTypeChecker();
   }
 
-  async param(declared: ts.ParameterDeclaration, bound: Bound): Promise<DeclaredParam> {
-    const written = await this.written(this.typeOf(declared), bound);
-    const absent = declared.questionToken !== undefined || declared.initializer !== undefined;
+  async param(declaration: ts.ParameterDeclaration, typeArguments: TypeArguments): Promise<DeclaredParam> {
+    const source = await this.readType(this.typeOf(declaration), typeArguments);
+    const canBeAbsent = declaration.questionToken !== undefined || declaration.initializer !== undefined;
 
-    const object = typeof written.type === 'object' ? this.inPlace.get(written.type) : undefined;
-    const type = object ? await this.shapes.schema(object.node, object.bound) ?? written.type : written.type;
+    const object = typeof source.type === 'object' ? this.objectTypes.get(source.type) : undefined;
+    const type = object ? await this.shapeReader.schema(object.node, object.typeArguments) ?? source.type : source.type;
 
-    return this.wrapped({ ...written, type, ...(absent ? { optional: true } : {}) }) ?? { raw: 'undefined' };
+    return this.toDeclaredParam({ ...source, type, ...(canBeAbsent ? { optional: true } : {}) }) ?? { raw: 'undefined' };
   }
 
   /** What a method answers, past its promise. */
-  async answer(node: ts.TypeNode | undefined, bound: Bound): Promise<DeclaredOutput | undefined> {
+  async answer(node: ts.TypeNode | undefined, typeArguments: TypeArguments): Promise<DeclaredOutput | undefined> {
     if (!node) return undefined;
-    const written = await this.written(node, bound);
+    const source = await this.readType(node, typeArguments);
 
-    return this.wrapped({ ...written, ...(written.type === undefined ? {} : { type: await this.described(this.withoutRule(written.type)) }) }) as DeclaredOutput | undefined;
+    return this.toDeclaredParam({ ...source, ...(source.type === undefined ? {} : { type: await this.describeObject(this.withoutRule(source.type)) }) }) as DeclaredOutput | undefined;
   }
 
   /** An object type of an answer, one or several, as the schema that says what of it goes out. */
-  private async described(type: DeclaredType): Promise<DeclaredType> {
-    if (Array.isArray(type) && type.length === 1) return [await this.described(type[0] as DeclaredType)] as DeclaredType;
-    const object = typeof type === 'object' ? this.inPlace.get(type) : undefined;
+  private async describeObject(type: DeclaredType): Promise<DeclaredType> {
+    if (Array.isArray(type) && type.length === 1) return [await this.describeObject(type[0] as DeclaredType)] as DeclaredType;
+    const object = typeof type === 'object' ? this.objectTypes.get(type) : undefined;
 
-    return object ? await this.shapes.schema(object.node, object.bound) ?? type : type;
+    return object ? await this.shapeReader.schema(object.node, object.typeArguments) ?? type : type;
   }
 
   /** The type as TypeScript would write it, where the source writes none. */
@@ -63,15 +63,15 @@ export class TypeReader {
     return this.checker.typeToTypeNode(type, undefined, ts.NodeBuilderFlags.NoTruncation);
   }
 
-  private objectAt(written: ts.TypeNode, node: ObjectType, bound: Bound): DeclaredType {
-    const raw = this.raw(written);
-    this.inPlace.set(raw, { node, bound });
+  private rawObject(source: ts.TypeNode, node: ObjectType, typeArguments: TypeArguments): DeclaredType {
+    const raw = this.raw(source);
+    this.objectTypes.set(raw, { node, typeArguments });
 
     return raw;
   }
 
-  async read(node: ts.TypeNode, bound: Bound): Promise<DeclaredType | undefined> {
-    return (await this.written(node, bound)).type;
+  async read(node: ts.TypeNode, typeArguments: TypeArguments): Promise<DeclaredType | undefined> {
+    return (await this.readType(node, typeArguments)).type;
   }
 
   /** Whether TypeScript's own library declares it, `Date` or `Record`. */
@@ -83,38 +83,38 @@ export class TypeReader {
     return param.type ?? ts.getJSDocType(param) ?? this.nodeOf(this.checker.getTypeAtLocation(param))!;
   }
 
-  private async written(node: ts.TypeNode, bound: Bound): Promise<Written> {
-    if (ts.isParenthesizedTypeNode(node)) return this.written(node.type, bound);
-    if (ts.isUnionTypeNode(node)) return this.union(node, bound);
-    if (ts.isTypeReferenceNode(node)) return this.reference(node, bound);
+  private async readType(node: ts.TypeNode, typeArguments: TypeArguments): Promise<ReadType> {
+    if (ts.isParenthesizedTypeNode(node)) return this.readType(node.type, typeArguments);
+    if (ts.isUnionTypeNode(node)) return this.union(node, typeArguments);
+    if (ts.isTypeReferenceNode(node)) return this.reference(node, typeArguments);
     if (node.kind === ts.SyntaxKind.VoidKeyword || node.kind === ts.SyntaxKind.UndefinedKeyword) return {};
 
     const primitive = this.primitiveOf(node);
     if (primitive) return { type: primitive };
-    if (ts.isArrayTypeNode(node)) return { type: await this.listOf(node.elementType, bound) };
-    if (ts.isTypeOperatorNode(node) && node.operator === ts.SyntaxKind.ReadonlyKeyword) return this.written(node.type, bound);
-    if (ts.isTypeLiteralNode(node)) return { type: this.objectAt(node, node, bound) };
-    if (ts.isIndexedAccessTypeNode(node)) return { type: await this.field(node, bound) };
+    if (ts.isArrayTypeNode(node)) return { type: await this.listOf(node.elementType, typeArguments) };
+    if (ts.isTypeOperatorNode(node) && node.operator === ts.SyntaxKind.ReadonlyKeyword) return this.readType(node.type, typeArguments);
+    if (ts.isTypeLiteralNode(node)) return { type: this.rawObject(node, node, typeArguments) };
+    if (ts.isIndexedAccessTypeNode(node)) return { type: await this.field(node, typeArguments) };
     if (ts.isIntersectionTypeNode(node)) {
-      const members = await Promise.all(node.types.map((member) => this.written(member, bound)));
-      const branded = members.find(({ type }) => typeof type === 'string');
-      if (branded) return branded;
+      const members = await Promise.all(node.types.map((member) => this.readType(member, typeArguments)));
+      const primitive = members.find(({ type }) => typeof type === 'string');
+      if (primitive) return primitive;
     }
 
     return { type: this.raw(node) };
   }
 
-  private async union(node: ts.UnionTypeNode, bound: Bound): Promise<Written> {
+  private async union(node: ts.UnionTypeNode, typeArguments: TypeArguments): Promise<ReadType> {
     const isNull = (one: ts.TypeNode) => ts.isLiteralTypeNode(one) && one.literal.kind === ts.SyntaxKind.NullKeyword;
     const isAbsent = (one: ts.TypeNode) => one.kind === ts.SyntaxKind.UndefinedKeyword || one.kind === ts.SyntaxKind.VoidKeyword;
-    const members = await Promise.all(node.types.filter((one) => !isNull(one) && !isAbsent(one)).map((one) => this.written(one, bound)));
+    const members = await Promise.all(node.types.filter((one) => !isNull(one) && !isAbsent(one)).map((one) => this.readType(one, typeArguments)));
     const words = new Choice(node.types.filter((one) => !isNull(one) && !isAbsent(one))).field();
     const [only] = members;
     const schemas = members.flatMap(({ type }) => (isSchema(type) ? [type.name] : []));
-    const same = only && members.every(({ type }) => typeof type === 'string' && type === only.type);
+    const isSamePrimitive = only && members.every(({ type }) => typeof type === 'string' && type === only.type);
 
     return {
-      ...(words && node.types.length > 1 ? { type: words } : members.length === 1 || same ? only : { type: this.unionOf(node, schemas) }),
+      ...(words && node.types.length > 1 ? { type: words } : members.length === 1 || isSamePrimitive ? only : { type: this.unionOf(node, schemas) }),
       ...(node.types.some(isAbsent) ? { optional: true } : {}),
       ...(node.types.some(isNull) ? { nullable: true } : {}),
     };
@@ -132,61 +132,61 @@ export class TypeReader {
     return this.unions.get(type) ?? [];
   }
 
-  private async reference(node: ts.TypeReferenceNode, bound: Bound): Promise<Written> {
+  private async reference(node: ts.TypeReferenceNode, typeArguments: TypeArguments): Promise<ReadType> {
     const symbol = this.symbolOf(node.typeName);
-    const [declared] = symbol?.declarations ?? [];
-    if (!symbol || !declared) return { type: this.raw(node) };
+    const [declaration] = symbol?.declarations ?? [];
+    if (!symbol || !declaration) return { type: this.raw(node) };
 
-    const argument = bound.get(symbol);
-    if (argument) return this.written(argument.node, argument.within);
+    const argument = typeArguments.get(symbol);
+    if (argument) return this.readType(argument.node, argument.scope);
 
     const [first] = node.typeArguments ?? [];
     if (this.isTypeScripts(symbol)) {
-      if (symbol.name === 'Promise') return first ? this.written(first, bound) : {};
-      if (first && (symbol.name === 'Array' || symbol.name === 'ReadonlyArray')) return { type: await this.listOf(first, bound) };
-      if (first && TypeReader.UTILITIES.has(symbol.name)) return { type: await this.derived(symbol.name, first, node, bound) };
+      if (symbol.name === 'Promise') return first ? this.readType(first, typeArguments) : {};
+      if (first && (symbol.name === 'Array' || symbol.name === 'ReadonlyArray')) return { type: await this.listOf(first, typeArguments) };
+      if (first && TypeReader.UTILITIES.has(symbol.name)) return { type: await this.applyUtility(symbol.name, first, node, typeArguments) };
 
       return { type: this.raw(node) };
     }
 
     if (symbol.flags & ts.SymbolFlags.Value) {
-      const type = await this.value(symbol, node, bound);
+      const type = await this.value(symbol, node, typeArguments);
       if (type) return { type };
     }
-    if (ts.isInterfaceDeclaration(declared)) return { type: this.objectAt(node, declared, this.bind(declared.typeParameters, node.typeArguments, bound)) };
-    if (!ts.isTypeAliasDeclaration(declared)) return { type: this.raw(node) };
+    if (ts.isInterfaceDeclaration(declaration)) return { type: this.rawObject(node, declaration, this.bindTypeArguments(declaration.typeParameters, node.typeArguments, typeArguments)) };
+    if (!ts.isTypeAliasDeclaration(declaration)) return { type: this.raw(node) };
 
-    return this.written(declared.type, this.bind(declared.typeParameters, node.typeArguments, bound));
+    return this.readType(declaration.type, this.bindTypeArguments(declaration.typeParameters, node.typeArguments, typeArguments));
   }
 
   /** What the value of the same name is: a schema, a type written as a value, or the function that writes one. */
-  private async value(symbol: ts.Symbol, node: ts.TypeReferenceNode, bound: Bound): Promise<DeclaredType | undefined> {
+  private async value(symbol: ts.Symbol, node: ts.TypeReferenceNode, typeArguments: TypeArguments): Promise<DeclaredType | undefined> {
     const value = await this.modules.valueOf(symbol);
     if (isSchema(value)) return value;
     if (isTypeNode(value)) return value;
     if (typeof value !== 'function' || symbol.flags & ts.SymbolFlags.Class) return undefined;
 
-    const read = await Promise.all((node.typeArguments ?? []).map((argument) => this.written(argument, bound)));
-    const args = read.flatMap(({ type }) => (isSchema(type) ? [type] : []));
-    const called: unknown = (value as (...schemas: SchemaView[]) => unknown)(...args);
+    const sources = await Promise.all((node.typeArguments ?? []).map((argument) => this.readType(argument, typeArguments)));
+    const args = sources.flatMap(({ type }) => (isSchema(type) ? [type] : []));
+    const result: unknown = (value as (...schemas: SchemaView[]) => unknown)(...args);
 
-    if (!isTypeNode(called)) return undefined;
-    const type: TypeNode = { of: called.of, args };
-    Origin.answered(type, symbol);
+    if (!isTypeNode(result)) return undefined;
+    const type: TypeNode = { of: result.of, args };
+    Origin.recordCall(type, symbol);
 
     return type;
   }
 
-  private async listOf(element: ts.TypeNode, bound: Bound): Promise<DeclaredType> {
-    const { type } = await this.written(element, bound);
-    const each = type !== undefined && (isSchema(type) || typeof type === 'string' || this.isField(type) || (typeof type === 'object' && 'raw' in type));
+  private async listOf(element: ts.TypeNode, typeArguments: TypeArguments): Promise<DeclaredType> {
+    const { type } = await this.readType(element, typeArguments);
+    const isListable = type !== undefined && (isSchema(type) || typeof type === 'string' || this.isField(type) || (typeof type === 'object' && 'raw' in type));
 
-    return each ? [type] as DeclaredType : [this.raw(element)];
+    return isListable ? [type] as DeclaredType : [this.raw(element)];
   }
 
   /** `Partial<Post>`, `Pick<Post, 'title'>` and `Omit<Post, 'title'>`, each the derivation an entity has for it. */
-  private async derived(utility: string, of: ts.TypeNode, node: ts.TypeReferenceNode, bound: Bound): Promise<DeclaredType> {
-    const { type } = await this.written(of, bound);
+  private async applyUtility(utility: string, of: ts.TypeNode, node: ts.TypeReferenceNode, typeArguments: TypeArguments): Promise<DeclaredType> {
+    const { type } = await this.readType(of, typeArguments);
     if (!isSchema(type)) return this.raw(node);
 
     const schema = type as Derivable;
@@ -197,21 +197,21 @@ export class TypeReader {
     return utility === 'Pick' ? schema.pick(...fields) : schema.omit(...fields);
   }
 
-  private async field(node: ts.IndexedAccessTypeNode, bound: Bound): Promise<DeclaredType> {
+  private async field(node: ts.IndexedAccessTypeNode, typeArguments: TypeArguments): Promise<DeclaredType> {
     const { indexType } = node;
-    const { type } = await this.written(node.objectType, bound);
-    const named = ts.isLiteralTypeNode(indexType) && ts.isStringLiteral(indexType.literal) ? indexType.literal.text : undefined;
+    const { type } = await this.readType(node.objectType, typeArguments);
+    const fieldName = ts.isLiteralTypeNode(indexType) && ts.isStringLiteral(indexType.literal) ? indexType.literal.text : undefined;
 
-    return named !== undefined && isSchema(type) && named in type.getFields() ? [type, named] : this.raw(node);
+    return fieldName !== undefined && isSchema(type) && fieldName in type.getFields() ? [type, fieldName] : this.raw(node);
   }
 
   /** What each parameter of a generic stands for. */
-  bind(params: readonly ts.TypeParameterDeclaration[] | undefined, args: readonly ts.TypeNode[] | undefined, within: Bound): Bound {
+  bindTypeArguments(params: readonly ts.TypeParameterDeclaration[] | undefined, args: readonly ts.TypeNode[] | undefined, scope: TypeArguments): TypeArguments {
     return new Map((params ?? []).flatMap((param, at) => {
       const node = args?.[at] ?? param.default;
       const symbol = this.checker.getSymbolAtLocation(param.name);
 
-      return node && symbol ? [[symbol, { node, within }] as const] : [];
+      return node && symbol ? [[symbol, { node, scope }] as const] : [];
     }));
   }
 
@@ -263,7 +263,7 @@ export class TypeReader {
   }
 
   /** The type alone, or with what `?` and `null` say of it. */
-  private wrapped({ type, optional, nullable }: Written): DeclaredParam | undefined {
+  private toDeclaredParam({ type, optional, nullable }: ReadType): DeclaredParam | undefined {
     if (type === undefined) return undefined;
 
     return optional || nullable ? { type, ...(optional ? { optional } : {}), ...(nullable ? { nullable } : {}) } : type;

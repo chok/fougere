@@ -23,7 +23,7 @@ export class ScannedClass {
     if (!source) throw new Error(`TypeScript did not include '${filePath}' in its program.`);
     this.checker = program.getTypeChecker();
     this.types = new TypeReader(program, modules);
-    this.declaration = ScannedClass.exportedBy(source);
+    this.declaration = ScannedClass.findDefaultClass(source);
   }
 
   static in(filePath: string, programs: TypePrograms, modules: Modules): ScannedClass {
@@ -58,7 +58,7 @@ export class ScannedClass {
     return this.declaration?.members.filter(ts.isMethodDeclaration) ?? [];
   }
 
-  private static exportedBy({ statements }: ts.SourceFile): ts.ClassDeclaration | undefined {
+  private static findDefaultClass({ statements }: ts.SourceFile): ts.ClassDeclaration | undefined {
     const classes = statements.filter(ts.isClassDeclaration);
     const after = statements.find((one): one is ts.ExportAssignment => ts.isExportAssignment(one) && !one.isExportEquals)?.expression;
     const exported = classes.find((one) => {
