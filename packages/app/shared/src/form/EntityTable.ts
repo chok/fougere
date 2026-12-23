@@ -1,0 +1,37 @@
+import { lowerFirst, Role, Shapes, Visibility, type Field, type SchemaView, type ShapeType } from '@fougere/schema';
+import { FieldLabel } from './FieldLabel.js';
+import type { TableColumn } from './TableColumn.js';
+
+const RENDER_BY_TYPE: Record<ShapeType, TableColumn['render']> = {
+  number: 'number',
+  integer: 'number',
+  boolean: 'boolean',
+  object: 'json',
+  array: 'json',
+  date: 'date',
+  choice: 'text',
+  text: 'text',
+};
+
+/** The table an entity gives: one column per field a caller may see. */
+export class EntityTable {
+  readonly columns: TableColumn[];
+
+  constructor(entity: SchemaView, private readonly key: string = lowerFirst(entity.name)) {
+    this.columns = Object.entries(Visibility.of(entity.getFields()).output)
+      .filter(([, field]) => !Role.of(field).isCollection())
+      .map(([name, field]) => this.column(name, field));
+  }
+
+  private column(name: string, field: Field): TableColumn {
+    const role = Role.of(field);
+    const type = Shapes.typeOf(field.shape);
+
+    return {
+      name,
+      render: role.isReference() ? 'link' : RENDER_BY_TYPE[type ?? 'text'],
+      ...new FieldLabel(this.key, name),
+      ...(role.target ? { to: lowerFirst(role.target.name) } : {}),
+    };
+  }
+}

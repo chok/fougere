@@ -6,7 +6,7 @@ import { afterEach, describe, it, expect } from 'vitest';
 import '@fougere/adapter-rest';
 import { answer } from '../src/answer.js';
 import { fougere } from '../src/web.js';
-import { configureFougere, useFougereApp } from '../src/boot.js';
+import { configureFougere, useFougereApp } from '../src/server/boot.js';
 
 const prefixed = (prefix: string) =>
   configureFougere({ config: { protocols: { rest: { prefix } } }, fronds: [], storage: { storageFactory: () => ({}) as never } });

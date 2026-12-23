@@ -2,16 +2,9 @@ import { useAsyncData, useRequestFetch, refreshNuxtData } from '#imports';
 import { ref, computed, toValue, onScopeDispose, type MaybeRefOrGetter } from 'vue';
 import type { FougereError } from '@fougere/core/contract';
 import {
-  callOf,
-  addressOf,
-  invocationOf,
-  queryKeyOf,
-  sendCall,
-  trackQuery,
-  mountedKeys,
-  itemsOf,
-  pageOf,
-  asFougereError,
+  FacadeOperation,
+  mountedReads,
+  ResultPage,
   type CallInput,
   type Answer,
   type Refused,
@@ -33,18 +26,17 @@ export async function useQuery<
   opts?: { immediate?: boolean },
 ) {
   type Answered = Answer<Handler, Op>;
-  const entityKey = addressOf(facade);
-  const call = callOf(facade, op);
-  const key = queryKeyOf(entityKey, op, toValue(input));
+  const operation = new FacadeOperation(facade, op);
+  const key = operation.key(toValue(input));
   const fetcher = useRequestFetch() as Fetcher;
 
   if (import.meta.client) {
-    onScopeDispose(trackQuery(entityKey, key));
+    onScopeDispose(mountedReads.add(operation.address, { key }));
   }
 
   const { data, pending, error, refresh } = await useAsyncData(
     key,
-    () => sendCall(fetcher, call, invocationOf(toValue(input))) as Promise<Answered>,
+    () => operation.send(fetcher, toValue(input)),
     {
       default: () => null,
       ...(input === undefined ? {} : { watch: [() => toValue(input)] }),
@@ -52,9 +44,10 @@ export async function useQuery<
     },
   );
 
-  const items = computed<Rows<Answered>[]>(() => itemsOf<Rows<Answered>>(data.value));
-  const total = computed(() => pageOf(data.value).total);
-  const hasMore = computed(() => pageOf(data.value).hasMore);
+  const page = computed(() => new ResultPage<Rows<Answered>>(data.value));
+  const items = computed(() => page.value.items);
+  const total = computed(() => page.value.total);
+  const hasMore = computed(() => page.value.hasMore);
 
   return {
     data,
@@ -73,8 +66,7 @@ export function useCommand<
   Op extends keyof Handler & string,
 >(facade: FacadeName<Handler, Address>, op: Op) {
   type Answered = Answer<Handler, Op>;
-  const entityKey = addressOf(facade);
-  const call = callOf(facade, op);
+  const operation = new FacadeOperation(facade, op);
   const fetcher = useRequestFetch() as Fetcher;
   const loading = ref(false);
   const error = ref<FougereError<Refused<Address, Op>> | null>(null);
@@ -83,13 +75,13 @@ export function useCommand<
     loading.value = true;
     error.value = null;
     try {
-      const result = (await sendCall(fetcher, call, invocationOf(input))) as Answered;
-      const keys = mountedKeys(entityKey);
+      const answer = await operation.send(fetcher, input);
+      const keys = mountedReads.keysOf(operation.address);
       if (keys.length) await refreshNuxtData(keys);
 
-      return result;
+      return answer;
     } catch (err) {
-      error.value = asFougereError(err, entityKey, op) as FougereError<Refused<Address, Op>>;
+      error.value = err as FougereError<Refused<Address, Op>>;
 
       return null;
     } finally {

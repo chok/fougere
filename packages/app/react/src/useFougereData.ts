@@ -2,24 +2,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FougereError } from '@fougere/core/contract';
 import {
-  asFougereError,
-  callOf,
-  addressOf,
-  invocationOf,
-  itemsOf,
+  FacadeOperation,
+  fetcher,
   LatestRequest,
-  mountedKeys,
-  pageOf,
-  queryKeyOf,
-  sendCall,
-  trackQuery,
+  mountedReads,
+  ResultPage,
   type CallInput,
   type Answer,
   type Refused,
   type FacadeName,
   type Rows,
 } from '@fougere/app/client';
-import { fetcher, onRefetch, revalidate } from './transport.js';
 
 export function useQuery<
   Handler,
@@ -32,8 +25,9 @@ export function useQuery<
   opts?: { immediate?: boolean },
 ) {
   type Answered = Answer<Handler, Op>;
-  const entityKey = addressOf(facade);
-  const key = queryKeyOf(entityKey, op, input);
+  const operation = new FacadeOperation(facade, op);
+  const { address } = operation;
+  const key = operation.key(input);
   const immediate = opts?.immediate !== false;
 
   const [data, setData] = useState<Answered | null>(null);
@@ -47,10 +41,10 @@ export function useQuery<
     setLoading(true);
     setError(null);
     try {
-      const answer = (await sendCall(fetcher, callOf(facade, op), invocationOf(input))) as Answered;
+      const answer = await operation.send(fetcher, input);
       if (isLatest()) setData(answer);
     } catch (err) {
-      if (isLatest()) setError(asFougereError(err, entityKey, op) as FougereError<Refused<Address, Op>>);
+      if (isLatest()) setError(err as FougereError<Refused<Address, Op>>);
     } finally {
       if (isLatest()) setLoading(false);
     }
@@ -58,21 +52,19 @@ export function useQuery<
   }, [key]);
 
   useEffect(() => {
-    const untrack = trackQuery(entityKey, key);
-    const off = onRefetch(key, () => void refresh());
+    const unmount = mountedReads.add(address, { key, refresh: () => void refresh() });
     if (immediate) void refresh();
 
-    return () => {
-      untrack();
-      off();
-    };
-  }, [entityKey, key, immediate, refresh]);
+    return unmount;
+  }, [address, key, immediate, refresh]);
+
+  const { items, total, hasMore } = new ResultPage<Rows<Answered>>(data);
 
   return {
     data,
-    items: itemsOf<Rows<Answered>>(data),
-    total: pageOf(data).total,
-    hasMore: pageOf(data).hasMore,
+    items,
+    total,
+    hasMore,
     loading,
     error,
     refresh,
@@ -85,7 +77,8 @@ export function useCommand<
   Op extends keyof Handler & string,
 >(facade: FacadeName<Handler, Address>, op: Op) {
   type Answered = Answer<Handler, Op>;
-  const entityKey = addressOf(facade);
+  const operation = new FacadeOperation(facade, op);
+  const { address } = operation;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<FougereError<Refused<Address, Op>> | null>(null);
 
@@ -94,13 +87,12 @@ export function useCommand<
       setLoading(true);
       setError(null);
       try {
-        const result = (await sendCall(fetcher, callOf(facade, op), invocationOf(input))) as Answered;
-        revalidate(mountedKeys(entityKey));
+        const answer = await operation.send(fetcher, input);
+        mountedReads.refresh(address);
 
-        return result;
+        return answer;
       } catch (err) {
-        const failure = asFougereError(err, entityKey, op) as FougereError<Refused<Address, Op>>;
-        setError(failure);
+        setError(err as FougereError<Refused<Address, Op>>);
 
         return null;
       } finally {
@@ -108,7 +100,7 @@ export function useCommand<
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    [entityKey, op],
+    [address, op],
   );
 
   return { execute, loading, error };

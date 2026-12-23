@@ -9,7 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { Collect, frond } from '@fougere/core';
-import { configureFougere, useFougereApp } from '../src/boot.js';
+import { configureFougere, useFougereApp } from '../src/server/boot.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
 class User extends entity({ id: primary(), name: text() }) {}

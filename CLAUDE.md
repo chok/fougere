@@ -410,7 +410,7 @@ allowance, so an entity an aggregate owns refuses even the built-on case, naming
 The host is outside the rule: `app.storageFor()` and the `storageFactory` it hands in name
 `Storage`. Pinned by `core/tests/aggregate.test.ts`.
 
-**Turning the ring** — `reloadFougere()` (`app/shared/src/boot.ts`) builds the app again and
+**Turning the ring** — `reloadFougere()` (`HostedApps.reload`, `app/shared/src/server/`) builds the app again and
 releases the previous one; it works because every door reaches the app through
 `useFougereApp()` inside the request it serves. `app.dispose()` runs three levels in reverse
 of construction: each extension's `down`, then `container.dispose()`, then
@@ -493,7 +493,7 @@ booting the app with the schema check and the seeds left out. Pinned by
 **The ascent is ORDERED BY CORE, and a host hands over a gesture** — `createApp` puts
 `checking(options.pending)`, `valuing(values)` and `seeding()` before whatever `extensions:` carries. Four
 hosts assembled those two members themselves (`defaults/src/boot.ts`,
-`app/shared/src/boot.ts`, the Nuxt codegen as a STRING, and a demo), and eight demos wrote
+`app/shared/src/server/HostedApp.ts`, the Nuxt codegen as a STRING, and a demo), and eight demos wrote
 nothing. Rows before a checked schema is not a host's preference to hold. `Source.pending` is
 declared once and travels whole: `layerOf(storage)` (`defaults/src/storage/ResolvedStorage.ts`) is
 the ONE place that spreads the data layer into what `createApp` takes, so a host names no member

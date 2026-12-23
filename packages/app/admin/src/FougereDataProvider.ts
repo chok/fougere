@@ -1,4 +1,4 @@
-import { sendCall, fetcher as browserFetcher, CALL_ENDPOINT, itemsOf, pageOf, errorsByField } from '@fougere/app/client';
+import { AppClient, CALL_ENDPOINT, EntityForm, fetcher as browserFetcher, ResultPage, type CallInput } from '@fougere/app/client';
 import { validationErrorsOf } from '@fougere/core/contract';
 import type { ResourceKey } from './ResourceKey.js';
 import type { ProviderOptions } from './ProviderOptions.js';
@@ -11,7 +11,7 @@ function asAdminError(err: unknown): unknown {
 
   return Object.assign(new Error((err as Error).message), {
     status: 400,
-    body: { errors: errorsByField(refusals) },
+    body: { errors: EntityForm.errorsByField(refusals) },
   });
 }
 
@@ -25,6 +25,7 @@ function changed(data: Values, before?: Values): Values {
 
 export function createDataProvider(options: ProviderOptions) {
   const { resources, endpoint = CALL_ENDPOINT, fetcher = browserFetcher } = options;
+  const client = new AppClient(fetcher, endpoint);
 
   const keyOf = (resource: string): ResourceKey => {
     const known = resources[resource];
@@ -33,11 +34,9 @@ export function createDataProvider(options: ProviderOptions) {
     return known;
   };
 
-  const call = async (resource: string, op: string, context: Record<string, unknown>): Promise<unknown> => {
+  const call = async (resource: string, op: string, input: CallInput): Promise<unknown> => {
     try {
-      return await sendCall(fetcher, { address: resource, op }, {
-        params: {}, query: {}, input: undefined, state: {}, ...context,
-      }, endpoint);
+      return await client.send({ address: resource, op }, input);
     } catch (err) {
       throw asAdminError(err);
     }
@@ -58,11 +57,11 @@ export function createDataProvider(options: ProviderOptions) {
     query: Record<string, unknown>,
   ): Promise<{ data: Values[]; total?: number }> => {
     const key = keyOf(resource);
-    const answer = await call(resource, 'list', { query });
+    const { items, total } = new ResultPage<Values>(await call(resource, 'list', { query }));
 
     return {
-      data: itemsOf<Values>(answer).map((values) => identified(values, key)!),
-      total: pageOf(answer).total,
+      data: items.map((values) => identified(values, key)!),
+      total,
     };
   };
 

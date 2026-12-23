@@ -1,6 +1,6 @@
 /** The session. */
 import { writable, derived, type Readable } from 'svelte/store';
-import { fetcher, sessionOf, type SessionView } from '@fougere/app/client';
+import { AppClient, CurrentSession, fetcher, type SessionView } from '@fougere/app/client';
 
 const session = writable<SessionView>({ user: null });
 let fetched = false;
@@ -12,7 +12,7 @@ export function hydrateSession(view: SessionView): void {
 }
 
 export async function refreshSession(): Promise<void> {
-  const view = await sessionOf(fetcher);
+  const view = await new CurrentSession(new AppClient(fetcher)).read();
   fetched = true;
   session.set(view);
 }

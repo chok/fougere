@@ -3,7 +3,7 @@ import '@fougere/adapter-sql';
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { frond, serves } from '@fougere/core';
-import { configureFougere, useFougereApp } from '../src/boot.js';
+import { configureFougere, useFougereApp } from '../src/server/boot.js';
 
 class Note extends entity({ id: primary(), title: text() }) {}
 

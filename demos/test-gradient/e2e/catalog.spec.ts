@@ -11,7 +11,7 @@ import { test, expect } from '@playwright/test';
 test('le formulaire porte les contraintes que Product déclare', async ({ page }) => {
   await page.goto('/');
 
-  // Rien de tout cela n'est écrit dans la page : `formFieldsOf` le dérive de l'entité.
+  // Rien de tout cela n'est écrit dans la page : `EntityForm` le dérive de l'entité.
   await expect(page.locator('#sku')).toHaveAttribute('minlength', '3');
   await expect(page.locator('#sku')).toHaveAttribute('maxlength', '12');
   await expect(page.locator('#cents')).toHaveAttribute('max', '1000000');

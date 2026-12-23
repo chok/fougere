@@ -1,4 +1,4 @@
-import { invokeOn, sessionOn, useFougereApp, stateFor, type SessionView } from '@fougere/app';
+import { CurrentSession, invokeOn, useFougereApp, stateFor, type SessionView } from '@fougere/app';
 import type { FrondCall, InvocationContext } from '@fougere/core';
 
 type EntityClass = { name: string };
@@ -18,7 +18,7 @@ export async function invoke<T = unknown>(
 
 /** The session a layout may hand to `<FougereSession>` so the page arrives knowing its user. */
 export async function getSession(): Promise<SessionView> {
-  return sessionOn(await useFougereApp(), await requestState());
+  return new CurrentSession({ send: (call) => invoke(call) }).read();
 }
 
 async function requestState(): Promise<Record<string, unknown>> {

@@ -1,20 +1,13 @@
 /** The form contract — state, validation, submission, error mapping. */
 import { writable, derived, get, type Readable, type Writable } from 'svelte/store';
-import { validationErrorsOf } from '@fougere/core/contract';
 import {
   Choices,
-  LatestRequest,
-  entityKeyOf,
-  fetcher,
+  EntityForm,
   facadeOf,
-  errorsByField,
-  formFieldsOf,
-  openingOf,
-  payloadOf,
+  fetcher,
   type Choice,
   type SchemaView,
   type FormErrors,
-  type FormField,
   type FormFieldName,
   type FormRow,
   type FormValues,
@@ -25,49 +18,43 @@ import { useCommand } from './useFougereData/CommandStore.js';
 export type { FormOptions };
 
 export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions = {}) {
-  const entityKey = entityKeyOf(entity);
-  const fields = formFieldsOf(entity, entityKey);
+  const form = new EntityForm(entity);
+  const references = new Choices(fetcher, form.fields);
 
-  const values: Writable<FormValues<E>> = writable(openingOf(fields, options.initial) as FormValues<E>);
+  const values: Writable<FormValues<E>> = writable(form.opening(options.initial));
   const errors = writable<FormErrors<E>>({});
   const command = useCommand(options.to ?? facadeOf(entity), options.op ?? 'create');
   const choices = writable<Partial<Record<FormFieldName<E>, Choice[]>>>({});
   const searchable = writable<Partial<Record<FormFieldName<E>, boolean>>>({});
 
-  const latest = new LatestRequest();
-
   async function search(name: FormFieldName<E>, text = ''): Promise<void> {
-    const reference = fields.find((field) => field.name === name)?.reference;
-    if (!reference) return;
-    const isLatest = latest.start(name);
     try {
-      const offer = await Choices.of(fetcher, reference, text);
-      if (!isLatest()) return;
+      const offer = await references.search(name, text);
+      if (!offer) return;
       choices.update((current) => ({ ...current, [name]: offer.choices }));
       if (!text) searchable.update((current) => ({ ...current, [name]: offer.more }));
     } catch (refusal) {
-      if (isLatest()) errors.update((current) => ({ ...current, [name]: (refusal as Error).message }));
+      errors.update((current) => ({ ...current, [name]: (refusal as Error).message }));
     }
   }
 
   if (typeof window !== 'undefined') {
-    for (const field of fields) if (field.reference) void search(field.name);
+    for (const field of form.fields) if (field.reference) void search(field.name);
   }
 
   function validator(): boolean {
-    const result = entity.validate(payloadOf(entity, get(values)));
-    errors.set(result.success ? {} : errorsByField<E>(result.errors));
+    const refused = form.validate(get(values));
+    errors.set(refused);
 
-    return result.success;
+    return Object.keys(refused).length === 0;
   }
 
   async function submit(): Promise<FormRow<E> | null> {
     if (!validator()) return null;
-    const answer = await command.execute({ params: options.params, input: payloadOf(entity, get(values)) });
-    const failure = get(command).error;
-    const refusals = failure && validationErrorsOf(failure);
-    if (refusals) errors.set(errorsByField<E>(refusals));
-    if (answer !== null && !options.initial) values.set(openingOf(fields) as FormValues<E>);
+    const answer = await command.execute({ params: options.params, input: form.payload(get(values)) });
+    const refused = form.errorsIn(get(command).error);
+    if (refused) errors.set(refused);
+    if (answer !== null && !options.initial) values.set(form.opening());
 
     return answer as FormRow<E> | null;
   }
@@ -75,12 +62,12 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
   const valid: Readable<boolean> = derived(errors, ($errors) => Object.keys($errors).length === 0);
 
   return {
-    fields,
+    fields: form.fields,
     /**
      * The same fields, keyed by name, for a form that binds its inputs one at a time.
      * Ex: `{...fieldsByName.email.attrs}`.
      */
-    fieldsByName: Object.fromEntries(fields.map((field) => [field.name, field])) as Partial<Record<FormFieldName<E>, FormField<FormFieldName<E>>>>,
+    fieldsByName: form.fieldsByName,
     values,
     errors,
     choices,

@@ -12,7 +12,8 @@ import '@fougere/adapter-rest';
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { answerAt } from '@fougere/core';
-import { answer, surfaceOf } from '../src/answer.js';
+import { answer } from '../src/answer.js';
+import { PageEnvelope } from '../src/server/PageEnvelope.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
 
@@ -59,7 +60,9 @@ const graphqlOf = (protocols: Record<string, object>, document?: object) => answ
   ...(document && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(document) }),
 }), { state: {} });
 
-describe('surfaceOf', () => {
+describe('the audience a page names', () => {
+  const surfaceOf = (path: string) => new PageEnvelope(new Request(`http://localhost${path}`)).surface;
+
   it('names no audience on the bare facade', () => {
     expect(surfaceOf('/_fougere/call')).toBeUndefined();
   });
@@ -72,6 +75,13 @@ describe('surfaceOf', () => {
     expect(surfaceOf('/_fougere/call/public?trace=1')).toBe('public');
     expect(surfaceOf('/_fougere/call/public.v2')).toBe('public.v2');
     expect(surfaceOf('/_fougere/call/public/more')).toBe('public/more');
+  });
+
+  it('takes the route itself, never one whose name begins the same', () => {
+    const isAddressed = (path: string) => new PageEnvelope(new Request(`http://localhost${path}`)).isAddressed();
+
+    expect(isAddressed('/_fougere/call')).toBe(true);
+    expect(isAddressed('/_fougere/callback')).toBe(false);
   });
 });
 

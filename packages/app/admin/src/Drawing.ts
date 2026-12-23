@@ -1,11 +1,11 @@
 import dagre from '@dagrejs/dagre';
 import {
+  AppClient,
   CALL_ENDPOINT,
   fetcher as browserFetcher,
-  sendCall,
   type Fetcher,
 } from '@fougere/app/client';
-import { type FrondPlacement, type TopologyReport, Invocation } from '@fougere/core/contract';
+import type { FrondPlacement, TopologyReport } from '@fougere/core/contract';
 import type { AdminTopology } from './frond/AdminTopology.js';
 import type { TopologyNode } from './TopologyNode.js';
 import type { Point } from './Point.js';
@@ -18,12 +18,7 @@ export async function fetchTopology(
   fetcher: Fetcher = browserFetcher,
 ): Promise<AdminTopology | undefined> {
   try {
-    return await sendCall(
-      fetcher,
-      { address: 'admin', op: 'readTopology' },
-      Invocation.empty,
-      endpoint,
-    ) as AdminTopology;
+    return await new AppClient(fetcher, endpoint).send({ address: 'admin', op: 'readTopology' }) as AdminTopology;
   } catch (error) {
     if ((error as { code?: unknown })?.code === 'NOT_FOUND') return undefined;
     throw error;

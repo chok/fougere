@@ -1,6 +1,6 @@
 import { writable, get, type Readable } from 'svelte/store';
 import type { ErrorCode, FougereError } from '@fougere/core/contract';
-import { asFougereError, callOf, addressOf, fetcher, invocationOf, mountedKeys, revalidate, sendCall, type CallInput, type Answer, type Refused, type FacadeName } from '@fougere/app/client';
+import { FacadeOperation, fetcher, mountedReads, type CallInput, type Answer, type Refused, type FacadeName } from '@fougere/app/client';
 
 export interface CommandStore<T, Refused extends ErrorCode = ErrorCode>
   extends Readable<{ loading: boolean; error: FougereError<Refused> | null }> {
@@ -13,7 +13,7 @@ export function useCommand<
   Address extends string,
   Op extends keyof Handler & string,
 >(facade: FacadeName<Handler, Address>, op: Op): CommandStore<Answer<Handler, Op>, Refused<Address, Op>> {
-  const entityKey = addressOf(facade);
+  const operation = new FacadeOperation(facade, op);
   const store = writable<{ loading: boolean; error: FougereError | null }>({ loading: false, error: null });
 
   return {
@@ -21,14 +21,13 @@ export function useCommand<
     async execute(input?: CallInput): Promise<Answer<Handler, Op> | null> {
       store.set({ loading: true, error: null });
       try {
-        const result = (await sendCall(fetcher, callOf(facade, op), invocationOf(input))) as Answer<Handler, Op>;
-        revalidate(mountedKeys(entityKey));
+        const answer = await operation.send(fetcher, input);
+        mountedReads.refresh(operation.address);
         store.set({ loading: false, error: null });
 
-        return result;
+        return answer;
       } catch (err) {
-        const failure = asFougereError(err, entityKey, op);
-        store.set({ loading: false, error: failure });
+        store.set({ loading: false, error: err as FougereError });
 
         return null;
       }

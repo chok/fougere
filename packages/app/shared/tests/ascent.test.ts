@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { configureFougere, useFougereApp } from '../src/boot.js';
+import { configureFougere, useFougereApp } from '../src/server/boot.js';
 
 class Note extends entity({ id: primary(), title: text() }) {}
 

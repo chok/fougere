@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { configureFougere, useFougereConfig } from '../src/boot.js';
+import { configureFougere, useFougereConfig } from '../src/server/boot.js';
 
 describe('the config of a project started from elsewhere', () => {
   const root = mkdtempSync(join(tmpdir(), 'fougere-root-'));

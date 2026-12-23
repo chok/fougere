@@ -7,7 +7,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { addressOf, callOf, facade } from '../src/Designation.js';
+import { facade, facadeOf } from '../src/page/facade.js';
+import { FacadeOperation } from '../src/page/FacadeOperation.js';
 import type { Addresses, ErrorCode, Refused } from '@fougere/core/contract';
 
 declare module '@fougere/core/contract' {
@@ -53,11 +54,10 @@ describe('the two ways to write one address', () => {
    * was never the subject anyway — it is read for its name and nothing else.
    */
   it('takes the address itself from a facade with no class to name it', () => {
-    expect(addressOf('checkout')).toBe('checkout');
-    expect(callOf('checkout', 'pay')).toEqual({ address: 'checkout', op: 'pay' });
+    expect(new FacadeOperation(facade('checkout'), 'pay').call).toEqual({ address: 'checkout', op: 'pay' });
   });
 
   it('answers the same thing either way for a facade that has both', () => {
-    expect(addressOf(Order)).toBe(addressOf('order'));
+    expect(facadeOf(Order)).toEqual(facade('order'));
   });
 });

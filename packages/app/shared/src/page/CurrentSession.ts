@@ -1,0 +1,26 @@
+import { NotFoundError, type FrondCall } from '@fougere/core/contract';
+
+export interface SessionView {
+  user: Record<string, unknown> | null;
+}
+
+/** What sends a call: `AppClient` from a page, the app itself from a server. */
+export interface CallSender {
+  send(call: FrondCall): Promise<unknown>;
+}
+
+/** Who is signed in, asked of the auth frond — nobody where no frond answers it. */
+export class CurrentSession {
+  private static readonly CALL: FrondCall = { address: 'session', op: 'get' };
+
+  constructor(private readonly sender: CallSender) {}
+
+  async read(): Promise<SessionView> {
+    try {
+      return (await this.sender.send(CurrentSession.CALL)) as SessionView;
+    } catch (failure) {
+      if (failure instanceof NotFoundError) return { user: null };
+      throw failure;
+    }
+  }
+}

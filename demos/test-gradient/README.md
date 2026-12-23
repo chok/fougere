@@ -78,7 +78,7 @@ opérations existent ; il ne sait rien du trafic qu'elles reçoivent.
 ## Cran 4 — un navigateur
 
 `e2e/catalog.spec.ts` et `server.ts`. Le formulaire n'est écrit nulle part :
-`formFieldsOf` le dérive de `Product`, avec ses contraintes sous les noms que le navigateur
+`EntityForm` le dérive de `Product`, avec ses contraintes sous les noms que le navigateur
 connaît déjà.
 
 ```html

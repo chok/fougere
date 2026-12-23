@@ -1,7 +1,7 @@
 /** The session. */
 import { useState, useRequestFetch } from '#imports';
 import { computed } from 'vue';
-import { sessionOf, type Fetcher, type SessionView } from '@fougere/app/client';
+import { AppClient, CurrentSession, type Fetcher, type SessionView } from '@fougere/app/client';
 
 export function useCurrentUser<TUser = Record<string, unknown>>() {
   const session = useState<SessionView>('fougere:session', () => ({ user: null }));
@@ -11,7 +11,7 @@ export function useCurrentUser<TUser = Record<string, unknown>>() {
   const loggedIn = computed(() => session.value.user != null);
 
   async function refresh(): Promise<void> {
-    session.value = await sessionOf(fetcher as Fetcher);
+    session.value = await new CurrentSession(new AppClient(fetcher as Fetcher)).read();
   }
 
   return { session, user, loggedIn, refresh };

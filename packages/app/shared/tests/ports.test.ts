@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { frond } from '@fougere/core';
-import { configureFougere, useFougereApp } from '../src/boot.js';
+import { configureFougere, useFougereApp } from '../src/server/boot.js';
 
 abstract class Payment { abstract charge(): string; }
 class StripePayment extends Payment { charge() { return 'stripe'; } }

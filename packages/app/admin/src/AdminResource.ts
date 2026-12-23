@@ -1,15 +1,15 @@
 import { Card, FieldSet, lowerFirst, type Entity } from '@fougere/schema';
 import {
+  AppClient,
   CALL_ENDPOINT,
+  EntityForm,
+  EntityTable,
   fetcher as browserFetcher,
-  formFieldsOf,
-  sendCall,
-  tableColumnsOf,
   type Fetcher,
   type FormField,
   type TableColumn,
 } from '@fougere/app/client';
-import { type IdentityCard, Invocation } from '@fougere/core/contract';
+import type { IdentityCard } from '@fougere/core/contract';
 import type { ResourceKey } from './ResourceKey.js';
 import type { AdminFacets } from './AdminFacets.js';
 import type { AdminOperation } from './AdminOperation.js';
@@ -92,8 +92,8 @@ export function resourcesOf(card: IdentityCard): AdminResource[] {
       const primary = FieldSet.of(entity.getFields()).primary;
       if (!primary) continue;
       const operations = facade.ops.map((op) => ({ ...op, label: labelOf(op.name) }));
-      const columns = tableColumnsOf(entity, facade.name);
-      const fields = formFieldsOf(entity, facade.name);
+      const columns = new EntityTable(entity, facade.name).columns;
+      const fields = new EntityForm(entity, facade.name).fields;
       out.push({
         name: facade.name,
         frond: frond.name,
@@ -121,10 +121,5 @@ export async function fetchCard(
   endpoint = CALL_ENDPOINT,
   fetcher: Fetcher = browserFetcher,
 ): Promise<IdentityCard> {
-  return await sendCall(
-    fetcher,
-    { address: 'rpc', op: 'discover' },
-    Invocation.empty,
-    endpoint,
-  ) as IdentityCard;
+  return await new AppClient(fetcher, endpoint).send({ address: 'rpc', op: 'discover' }) as IdentityCard;
 }

@@ -11,7 +11,7 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { entity, json, primary, text } from '@fougere/schema';
 import { Collect, frond, type InvocationContext } from '@fougere/core';
 import { fougere } from '../src/express.js';
-import { configureFougere, useFougereApp } from '../src/boot.js';
+import { configureFougere, useFougereApp } from '../src/server/boot.js';
 
 class Member extends entity({ id: primary(), name: text() }) {}
 class MemberCollector extends Collect<Member> {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { crud, Crud, createLocalRunner, frond, Invocation, type App } from '@fougere/core';
-import { configureFougere, reloadFougere, useFougereApp } from '../src/boot.js';
+import { configureFougere, reloadFougere, useFougereApp } from '../src/server/boot.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
 class User extends entity({ id: primary(), name: text() }) {}

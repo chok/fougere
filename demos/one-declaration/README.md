@@ -68,5 +68,5 @@ consistent, in four languages, one of which you do not control.
 
 ## The form too
 
-`formFieldsOf(Post)`, from `@fougere/app/client`, derives `minlength`, `max` and `pattern` from the same
+`new EntityForm(Post).fields`, from `@fougere/app/client`, derives `minlength`, `max` and `pattern` from the same
 shape. The Nuxt, React and Svelte `useFormFor` are built on it.

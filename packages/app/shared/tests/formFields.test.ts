@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Card, entity, primary, text, email, url, number, bool, date, created, oneOf, ref, many, optional, writeOnly, nullable } from '@fougere/schema';
-import { errorsByField, formFieldsOf, openingOf, payloadOf, tableColumnsOf } from '../src/FormEntity.js';
+import { EntityForm } from '../src/form/EntityForm.js';
+import { EntityTable } from '../src/form/EntityTable.js';
 
 class Author extends entity({ id: primary(), password: writeOnly(text()), name: text() }) {}
 class Tag extends entity({ code: primary(), weight: number() }) {}
@@ -21,8 +22,8 @@ class Article extends entity({
   createdAt: created(),
 }) {}
 
-describe('formFieldsOf — membership and axes', () => {
-  const fields = formFieldsOf(Article as never, 'article');
+describe('EntityForm.fields — membership and axes', () => {
+  const fields = new EntityForm(Article).fields;
   const byName = Object.fromEntries(fields.map((f) => [f.name, f]));
 
   it('membership follows the io projection: no primary, no managed timestamp', () => {
@@ -72,7 +73,7 @@ describe('formFieldsOf — membership and axes', () => {
 
 describe('a field admitting null — no choice is the answer', () => {
   class Draft extends entity({ id: primary(), title: text(), editorId: nullable(ref(Author)) }) {}
-  const editor = formFieldsOf(Draft as never, 'draft').find((field) => field.name === 'editorId')!;
+  const editor = new EntityForm(Draft).fields.find((field) => field.name === 'editorId')!;
 
   it('is not required, so the empty choice can be taken', () => {
     expect(editor.required).toBe(false);
@@ -80,47 +81,47 @@ describe('a field admitting null — no choice is the answer', () => {
   });
 
   it('sends null for an empty control where another field would be absent', () => {
-    expect(payloadOf(Draft, { title: '', editorId: '' })).toEqual({ editorId: null });
-    expect(payloadOf(Draft, { title: 'a', editorId: undefined })).toEqual({ title: 'a', editorId: null });
-    expect(Draft.validate({ title: 'a', ...payloadOf(Draft, { editorId: '' }) }).success).toBe(true);
+    expect(new EntityForm(Draft).payload({ title: '', editorId: '' })).toEqual({ editorId: null });
+    expect(new EntityForm(Draft).payload({ title: 'a', editorId: undefined })).toEqual({ title: 'a', editorId: null });
+    expect(Draft.validate({ title: 'a', ...new EntityForm(Draft).payload({ editorId: '' }) }).success).toBe(true);
   });
 });
 
-describe('payloadOf — an empty control is an absent value', () => {
+describe('EntityForm.payload — an empty control is an absent value', () => {
   it('drops empty strings and undefined, keeps everything else — an optional field empties to null', () => {
-    expect(payloadOf(Article, { title: 'a', contact: '', subtitle: '', views: 0, published: false, secret: undefined }))
+    expect(new EntityForm(Article).payload({ title: 'a', contact: '', subtitle: '', views: 0, published: false, secret: undefined }))
       .toEqual({ title: 'a', subtitle: null, views: 0, published: false });
   });
 
   it('restores a number the browser handed back as a string, and nothing else', () => {
-    expect(payloadOf(Article, { views: '12', title: '12' })).toEqual({ views: 12, title: '12' });
+    expect(new EntityForm(Article).payload({ views: '12', title: '12' })).toEqual({ views: 12, title: '12' });
   });
 
   it('leaves what does not read as a number for the judge to refuse by name', () => {
-    expect(payloadOf(Article, { views: 'abc' })).toEqual({ views: 'abc' });
-    expect(Article.validate({ ...payloadOf(Article, { views: 'abc' }) }).success).toBe(false);
+    expect(new EntityForm(Article).payload({ views: 'abc' })).toEqual({ views: 'abc' });
+    expect(Article.validate({ ...new EntityForm(Article).payload({ views: 'abc' }) }).success).toBe(false);
   });
 });
 
 describe('a set of numbers', () => {
   class Turn extends entity({ id: primary(), angle: oneOf(0, 90, 180, 270) }) {}
-  const [angle] = formFieldsOf(Turn, 'turn');
+  const [angle] = new EntityForm(Turn).fields;
 
   it('is a select over its members, not a free number input', () => {
     expect(angle).toMatchObject({ name: 'angle', control: 'select', options: [0, 90, 180, 270] });
   });
 
   it('reaches the judge as the number its option stood for', () => {
-    expect(Turn.validate(payloadOf(Turn, { angle: '90' })).success).toBe(true);
+    expect(Turn.validate(new EntityForm(Turn).payload({ angle: '90' })).success).toBe(true);
   });
 });
 
-describe('errorsByField — local validator and wire validator share the shape', () => {
+describe('EntityForm.errorsByField — local validator and wire validator share the shape', () => {
   it('indexes by first path segment, keeps the first message per field', () => {
     const local = (Article as never as { validate(i: unknown): { success: false; errors: { path: string[]; message: string }[] } })
       .validate({ views: 1, published: true, status: 'draft', secret: 'x', authorId: 'a1' });
     expect(local.success).toBe(false);
-    const byField = errorsByField(local.errors);
+    const byField = EntityForm.errorsByField(local.errors);
     expect(byField.title).toBeTruthy();
     expect(Object.keys(byField)).not.toContain('subtitle');
   });
@@ -134,7 +135,7 @@ describe('declared defaults', () => {
     createdAt: created(),
   }) {}
 
-  const fields = formFieldsOf(Doc as never, 'doc');
+  const fields = new EntityForm(Doc).fields;
   const by = (n: string) => fields.find((f) => f.name === n)!;
 
   it('carries the literal a field is born with', () => {
@@ -155,9 +156,9 @@ describe('declared defaults', () => {
   });
 });
 
-describe('formFieldsOf — what the browser enforces, under the names it knows', () => {
+describe('EntityForm.fields — what the browser enforces, under the names it knows', () => {
   const byName = Object.fromEntries(
-    formFieldsOf(Article as never, 'article').map((f) => [f.name, f]),
+    new EntityForm(Article).fields.map((f) => [f.name, f]),
   );
 
   it('carries a string field bounds as minLength/maxLength', () => {
@@ -197,8 +198,8 @@ describe('formFieldsOf — what the browser enforces, under the names it knows',
   });
 });
 
-describe('tableColumnsOf — the dual', () => {
-  const columns = tableColumnsOf(Article as never, 'article');
+describe('EntityTable — the dual', () => {
+  const columns = new EntityTable(Article).columns;
   const byName = Object.fromEntries(columns.map((c) => [c.name, c]));
 
   it('membership is the OTHER io projection: the key and the stamp are columns', () => {
@@ -227,7 +228,7 @@ describe('tableColumnsOf — the dual', () => {
   it('a collection is no column: a cell holds one value', () => {
     class Tag extends entity({ id: primary(), label: text() }) {}
     class Post extends entity({ id: primary(), tags: many(Tag) }) {}
-    expect(tableColumnsOf(Post as never, 'post').map((c) => c.name)).toEqual(['id']);
+    expect(new EntityTable(Post).columns.map((c) => c.name)).toEqual(['id']);
   });
 
   it('the label convention is the form’s, spelled once', () => {
@@ -240,7 +241,7 @@ describe('tableColumnsOf — the dual', () => {
     // constructor here. The reference survives the trip as its target's name.
     const rebuilt = Card.fromSchema(Article as never, 'article').toSchema();
     const cols = Object.fromEntries(
-      tableColumnsOf(rebuilt as never, 'article').map((c) => [c.name, c]),
+      new EntityTable(rebuilt).columns.map((c) => [c.name, c]),
     );
     expect(Object.keys(cols)).toEqual(Object.keys(byName));
     expect(cols.authorId).toEqual({ ...byName.authorId });
@@ -248,16 +249,16 @@ describe('tableColumnsOf — the dual', () => {
   });
 });
 
-describe('openingOf', () => {
+describe('EntityForm.opening', () => {
   class Ranked extends entity({ id: primary(), rank: optional(number({ default: 5 })) }) {}
-  const fields = formFieldsOf(Ranked, 'ranked');
+  const form = new EntityForm(Ranked);
 
   it('opens an edited row on its `null`, never on the default', () => {
-    expect(openingOf(fields, { id: '1', rank: null })).toEqual({ rank: null });
+    expect(form.opening({ id: '1', rank: null })).toEqual({ rank: null });
   });
 
   it('opens a new row on the default', () => {
-    expect(openingOf(fields)).toEqual({ rank: 5 });
-    expect(openingOf(fields, {})).toEqual({ rank: 5 });
+    expect(form.opening()).toEqual({ rank: 5 });
+    expect(form.opening({})).toEqual({ rank: 5 });
   });
 });

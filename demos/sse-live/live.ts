@@ -102,8 +102,8 @@ export async function serveLive(): Promise<LiveDoor> {
  * which is the client half of "push the invalidation, not the row".
  *
  * The browser version of this is smaller, not bigger: `@fougere/app-shared` already
- * keeps a registry of mounted queries per entity (`mountedKeys`), so the body of
- * `onEntityMoved` there is one call to `revalidate`.
+ * keeps a registry of mounted queries per entity (`mountedReads`), so the body of
+ * `onEntityMoved` there is one call to `mountedReads.refresh`.
  */
 export async function watch(
   port: number,

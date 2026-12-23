@@ -1,7 +1,7 @@
 /**
  * CRAN 4 — l'app, avec des pages.
  *
- * Le formulaire n'est écrit nulle part : `formFieldsOf` le dérive de `Product`, avec ses
+ * Le formulaire n'est écrit nulle part : `EntityForm` le dérive de `Product`, avec ses
  * contraintes sous les noms que le navigateur connaît déjà (`minlength`, `max`, `required`).
  * La page n'énonce donc aucune règle de son côté — c'est le sens de « juge local = juge
  * distant », et c'est le seul cran où on peut le voir plutôt que le plaider.
@@ -11,7 +11,7 @@
 import { createServer } from 'node:http';
 import { createLocalRunner, type Page } from '@fougere/core';
 import { Invocation } from '@fougere/core/contract';
-import { formFieldsOf, payloadOf } from '@fougere/app';
+import { EntityForm, type FormField } from '@fougere/app';
 import { answer } from '@fougere/app/answer';
 import { testApp } from '@fougere/testing';
 import Product from './fronds/catalog/entities/Product.js';
@@ -24,7 +24,7 @@ const escape = (value: unknown) =>
   String(value).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** One input per declared field, and nothing this page decided on its own. */
-function inputFor(field: ReturnType<typeof formFieldsOf>[number]): string {
+function inputFor(field: FormField): string {
   const attrs = Object.entries(field.attrs ?? {})
     .map(([name, value]) => `${name}="${escape(value)}"`).join(' ');
   const label = `<label for="${field.name}">${escape(field.label)}</label>`;
@@ -44,7 +44,7 @@ function inputFor(field: ReturnType<typeof formFieldsOf>[number]): string {
 
 async function page(): Promise<string> {
   const { items } = await run({ address: 'product', op: 'list' }, Invocation.empty) as Page<Product>;
-  const fields = formFieldsOf(Product, 'product');
+  const { fields } = new EntityForm(Product);
 
   return `<!doctype html><meta charset="utf-8"><title>test-gradient</title>
 <h1>Catalogue</h1>
@@ -100,7 +100,7 @@ createServer(async (request, response) => {
   // Ce que fait useFormFor dans un hôte : le texte d'un formulaire, lu selon la forme de
   // l'entité, puis la même porte. `/_fougere/call` reste strict pour un client JSON.
   if (request.method === 'POST' && request.url === '/form/product') {
-    const input = payloadOf(Product, await bodyOf(request) as Record<string, unknown>);
+    const input = new EntityForm(Product).payload(await bodyOf(request) as Record<string, unknown>);
     response.writeHead(200, { 'content-type': 'application/json' });
     response.end(await called({ jsonrpc: '2.0', id: 1, method: 'product.create', params: { params: {}, query: {}, input, state: {} } }));
 

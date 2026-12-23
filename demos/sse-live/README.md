@@ -52,7 +52,7 @@ carrier needs to route, never to display.
 ## In a browser
 
 `@fougere/app` already keeps a registry of mounted queries
-per entity (`mountedKeys`/`revalidate`, `client.ts`), so a real client's `onEntityMoved`
+per entity (`mountedReads`, `@fougere/app/client`), so a real client's `onEntityMoved`
 is one call instead of the re-query written here by hand. The server stays as dumb as it
 is here either way: it pushes an entity name, and the client decides which of its mounted
 reads that touches.

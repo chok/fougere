@@ -1,5 +1,6 @@
 import { writable, type Readable } from 'svelte/store';
-import { asFougereError, callOf, addressOf, fetcher, invocationOf, itemsOf, LatestRequest, onRefetch, pageOf, queryKeyOf, sendCall, trackQuery, type CallInput, type Answer, type FacadeName, type Rows } from '@fougere/app/client';
+import type { FougereError } from '@fougere/core/contract';
+import { FacadeOperation, fetcher, LatestRequest, mountedReads, ResultPage, type CallInput, type Answer, type FacadeName, type Rows } from '@fougere/app/client';
 import type { QueryState } from './QueryState.js';
 
 export interface QueryStore<T> extends Readable<QueryState<T>> {
@@ -18,8 +19,7 @@ export function useQuery<
   input?: CallInput,
   opts?: { immediate?: boolean },
 ): QueryStore<Answer<Handler, Op>> {
-  const entityKey = addressOf(facade);
-  const key = queryKeyOf(entityKey, op, input);
+  const operation = new FacadeOperation(facade, op);
   const immediate = opts?.immediate !== false;
 
   const store = writable<QueryState<Answer<Handler, Op>>>({
@@ -35,25 +35,21 @@ export function useQuery<
     const isLatest = latest.start();
     store.update((state) => ({ ...state, loading: true, error: null }));
     try {
-      const data = (await sendCall(fetcher, callOf(facade, op), invocationOf(input))) as Answer<Handler, Op>;
+      const data = await operation.send(fetcher, input);
       if (!isLatest()) return;
-      const page = pageOf(data);
-      store.set({ data, items: itemsOf<Rows<Answer<Handler, Op>>>(data), total: page.total, hasMore: page.hasMore, loading: false, error: null });
+      const { items, total, hasMore } = new ResultPage<Rows<Answer<Handler, Op>>>(data);
+      store.set({ data, items, total, hasMore, loading: false, error: null });
     } catch (err) {
-      if (isLatest()) store.update((state) => ({ ...state, loading: false, error: asFougereError(err, entityKey, op) }));
+      if (isLatest()) store.update((state) => ({ ...state, loading: false, error: err as FougereError }));
     }
   }
 
-  const untrack = trackQuery(entityKey, key);
-  const off = onRefetch(key, () => void refresh());
+  const unmount = mountedReads.add(operation.address, { key: operation.key(input), refresh: () => void refresh() });
   if (immediate) void refresh();
 
   return {
     subscribe: store.subscribe,
     refresh,
-    dispose() {
-      untrack();
-      off();
-    },
+    dispose: unmount,
   };
 }

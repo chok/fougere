@@ -7,21 +7,21 @@ export {
   reloadFougere,
   useFougereAuth,
   type FougereServerConfig,
-} from './boot.js';
+} from './server/boot.js';
 
-export { authOf } from './auth.js';
+export { authOf } from './server/auth.js';
+export { Caller } from './server/Caller.js';
+export { stateFor } from './server/state.js';
+export { invokeOn } from './server/invoke.js';
 
-export { invokeOn, sessionOn } from './invoke.js';
+export { CurrentSession, type CallSender, type SessionView } from './page/CurrentSession.js';
 
-export { errorsByField, formFieldsOf, openingOf, payloadOf, tableColumnsOf } from './FormEntity.js';
 export type { SchemaView } from '@fougere/schema';
-export { type FormRow, type FormValues, type FormErrors, type FormFieldName } from './FormRow.js';
-export { type FormField, type FormReference } from './FormField.js';
-export { Choices, type Choice, type Offer } from './Choices.js';
-export { type TableColumn } from './TableColumn.js';
-
-export { SESSION_CALL, sessionOf, type SessionView } from './session.js';
-
-export { stateFor } from './state.js';
+export { EntityForm } from './form/EntityForm.js';
+export { EntityTable } from './form/EntityTable.js';
+export { type FormRow, type FormValues, type FormErrors, type FormFieldName } from './form/FormRow.js';
+export { type FormField, type FormReference } from './form/FormField.js';
+export { Choices, type Choice, type Offer } from './form/Choices.js';
+export { type TableColumn } from './form/TableColumn.js';
 
 export { createMemoryStorage } from '@fougere/adapter-memory';

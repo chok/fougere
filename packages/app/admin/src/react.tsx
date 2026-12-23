@@ -28,7 +28,7 @@ import { actionsOf, type AdminResource } from './AdminResource.js';
 import type { EditorialFacet } from './EditorialFacet.js';
 import type { UsersFacet } from './UsersFacet.js';
 
-import { Choices, formFieldsOf, payloadOf, type FormField, type TableColumn } from '@fougere/app/client';
+import { Choices, EntityForm, type FormField, type TableColumn } from '@fougere/app/client';
 import { Card as SchemaCard } from '@fougere/schema';
 import { FougereLayout, fougereDarkTheme, fougereLightTheme } from './theme.js';
 import { FougereTopology } from './topology-page.js';
@@ -152,8 +152,11 @@ function OperationButton({
   const [busy, setBusy] = useState(false);
   const [values, setValues] = useState<Record<string, unknown>>({});
 
-  const input = useMemo(() => (operation.input ? SchemaCard.fromDescriptor(operation.input).toSchema() : undefined), [operation]);
-  const fields = useMemo(() => (input ? formFieldsOf(input, operation.name) : []), [input, operation]);
+  const form = useMemo(
+    () => (operation.input ? new EntityForm(SchemaCard.fromDescriptor(operation.input).toSchema(), operation.name) : undefined),
+    [operation],
+  );
+  const fields = form?.fields ?? [];
   const asks = fields.length > 0 || !!operation.confirm;
   const label = t(operation.label, { _: operation.label });
 
@@ -165,7 +168,7 @@ function OperationButton({
       }).invoke(resource.name, {
         op: operation.name,
         ...(record?.id !== undefined ? { id: record.id } : {}),
-        ...(input && fields.length ? { data: payloadOf(input, values) } : {}),
+        ...(form && fields.length ? { data: form.payload(values) } : {}),
       });
       notify(t('fougere.admin.action.done', { _: '%{name} done', name: label }), { type: 'success' });
       setOpen(false);

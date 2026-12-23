@@ -7,8 +7,8 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { created, entity, primary, text, Card } from '@fougere/schema';
-import { sendCall } from '../src/Designation.js';
-import type { Fetcher } from '../src/Fetcher.js';
+import { AppClient } from '../src/page/AppClient.js';
+import type { Fetcher } from '../src/page/Fetcher.js';
 
 class Post extends entity({ id: primary(), title: text(), publishedAt: created() }) {}
 
@@ -51,8 +51,7 @@ describe('a page receives what its type promises', () => {
   it('reads a row back through the schema — the string becomes a Date', async () => {
     const { fetcher } = watching({ 'rpc.discover': card, 'post.findById': row });
 
-    const post = await sendCall(fetcher, { address: 'post', op: 'findById' },
-      { params: {}, query: {}, input: undefined, state: {} }, `/a${nth}`) as { publishedAt: unknown };
+    const post = await new AppClient(fetcher, `/a${nth}`).send({ address: 'post', op: 'findById' }) as { publishedAt: unknown };
 
     expect(post.publishedAt).toBeInstanceOf(Date);
     expect((post.publishedAt as Date).toISOString()).toBe('1970-01-01T00:00:00.000Z');
@@ -61,10 +60,9 @@ describe('a page receives what its type promises', () => {
   it('walks the rows of a page, and asks for the card once', async () => {
     const { fetcher, asked } = watching({ 'rpc.discover': card, 'post.list': { items: [row, row], total: 2 } });
     const at = `/b${nth}`;
-    const call = { params: {}, query: {}, input: undefined, state: {} };
 
-    const first = await sendCall(fetcher, { address: 'post', op: 'list' }, call, at) as { items: { publishedAt: unknown }[] };
-    await sendCall(fetcher, { address: 'post', op: 'list' }, call, at);
+    const first = await new AppClient(fetcher, at).send({ address: 'post', op: 'list' }) as { items: { publishedAt: unknown }[] };
+    await new AppClient(fetcher, at).send({ address: 'post', op: 'list' });
 
     expect(first.items.every((one) => one.publishedAt instanceof Date)).toBe(true);
     expect(asked.filter((method) => method === 'rpc.discover')).toHaveLength(1);
@@ -73,10 +71,9 @@ describe('a page receives what its type promises', () => {
   it('learns from a card that went past, so an app already asking pays for one discovery', async () => {
     const { fetcher, asked } = watching({ 'rpc.discover': card, 'post.findById': row });
     const at = `/c${nth}`;
-    const call = { params: {}, query: {}, input: undefined, state: {} };
 
-    await sendCall(fetcher, { address: 'rpc', op: 'discover' }, call, at);
-    const post = await sendCall(fetcher, { address: 'post', op: 'findById' }, call, at) as { publishedAt: unknown };
+    await new AppClient(fetcher, at).send({ address: 'rpc', op: 'discover' });
+    const post = await new AppClient(fetcher, at).send({ address: 'post', op: 'findById' }) as { publishedAt: unknown };
 
     expect(post.publishedAt).toBeInstanceOf(Date);
     expect(asked).toEqual(['rpc.discover', 'post.findById']);
@@ -85,8 +82,7 @@ describe('a page receives what its type promises', () => {
   it('hands over what arrived when the app publishes no card', async () => {
     const { fetcher } = watching({ 'rpc.discover': { nope: true }, 'post.findById': row });
 
-    const post = await sendCall(fetcher, { address: 'post', op: 'findById' },
-      { params: {}, query: {}, input: undefined, state: {} }, `/d${nth}`) as { publishedAt: unknown };
+    const post = await new AppClient(fetcher, `/d${nth}`).send({ address: 'post', op: 'findById' }) as { publishedAt: unknown };
 
     expect(post.publishedAt).toBe('1970-01-01T00:00:00.000Z');
   });
@@ -99,8 +95,7 @@ describe('a page receives what its type promises', () => {
 
       return fetcher<T>(url, options);
     };
-    const read = () => sendCall(flaky, { address: 'post', op: 'findById' },
-      { params: {}, query: {}, input: undefined, state: {} }, `/e${nth}`) as Promise<{ publishedAt: unknown }>;
+    const read = () => new AppClient(flaky, `/e${nth}`).send({ address: 'post', op: 'findById' }) as Promise<{ publishedAt: unknown }>;
 
     expect((await read()).publishedAt).toBe('1970-01-01T00:00:00.000Z');
     isDown = false;
@@ -111,8 +106,7 @@ describe('a page receives what its type promises', () => {
 
   it('asks once an app that answers it publishes no card', async () => {
     const { fetcher, asked } = watching({ 'rpc.discover': { nope: true }, 'post.findById': row });
-    const read = () => sendCall(fetcher, { address: 'post', op: 'findById' },
-      { params: {}, query: {}, input: undefined, state: {} }, `/f${nth}`);
+    const read = () => new AppClient(fetcher, `/f${nth}`).send({ address: 'post', op: 'findById' });
     await read();
     await read();
 
