@@ -15,7 +15,7 @@ Beside the calls it keeps a bounded ring of log lines, of errors, and — when
 `@fougere/adapter-sql` is installed — of the statements each call issued.
 
 No port is opened unless `panel` says so. The ring is served as the `rpc.calls` operation,
-and the reader is `fougere devtools` over `/_fougere/call`, like any other consumer. An app
+and the reader is `fougere logs` over `/_fougere/call`, like any other consumer. An app
 that never installed this package answers
 `Unknown rpc operation 'calls'. It serves discover.`
 

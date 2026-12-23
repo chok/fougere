@@ -16,7 +16,7 @@ const storageFactory: StorageFactory = () => ({
 /**
  * The reader is another process, so this is the only test that proves the whole facade: the
  * extension serves an rpc op, the host's call endpoint carries it, and a client — the same
- * one `remotes:` uses, which is the one `fougere devtools` uses — reads the page.
+ * one `remotes:` uses, which is the one `fougere logs` uses — reads the page.
  */
 describe('over the wire', () => {
   it('hands one page to a reader that holds no privilege', async () => {

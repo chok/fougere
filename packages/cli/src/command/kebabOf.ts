@@ -1,5 +1,5 @@
 /** A name as a command line writes it.
- * Ex: `buildFrond` → `build-frond`. */
+ * Ex: `loadTest` → `load-test`. */
 export function kebabOf(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`).replace(/^-/, '');
 }

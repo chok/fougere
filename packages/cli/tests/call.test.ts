@@ -56,10 +56,12 @@ describe('what a pipe receives', () => {
 
   it('is the lines of an .env for keys and grant', async () => {
     const keys = await fougere(root, ['keys']);
+    const again = await fougere(root, ['keys']);
     const grant = await fougere(root, ['grant', 'elsewhere']);
     await rm(join(root, 'fougere.key'));
 
     expect(keys.stdout).toMatch(/^FOUGERE_ROOT_KEY=\S+\n$/);
+    expect(again).toMatchObject({ code: 0, stdout: keys.stdout });
     expect(grant.stdout).toMatch(/^FOUGERE_KEY=\S+\nFOUGERE_GRANT=\S+\n$/);
     expect(grant.stderr).toContain("no frond 'elsewhere'");
   });
@@ -100,7 +102,7 @@ describe('what a command says of itself', () => {
 });
 
 describe('a refusal exits 1', () => {
-  it.each([[['call']], [['serve', 'nowhere']], [['serve']], [['grant']], [['grant', 'blog']], [['freeze']], [['sync', 'blog']], [['build-frond']]])('%j', async (typed) => {
+  it.each([[['call']], [['serve', 'nowhere']], [['serve']], [['grant']], [['grant', 'blog']], [['freeze']], [['sync', 'blog']], [['pack']]])('%j', async (typed) => {
     expect((await fougere(root, typed)).code).toBe(1);
   });
 });

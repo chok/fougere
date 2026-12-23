@@ -21,7 +21,7 @@ export interface CallsView {
   calls: (CallRecord & { source: string })[];
 }
 
-export default class DevtoolsHandler {
+export default class LogsHandler {
   /** Where Nuxt, Next and the others serve an app, whose port no project states. */
   private static readonly LOCAL = 'http://127.0.0.1:3000';
 
@@ -56,7 +56,7 @@ export default class DevtoolsHandler {
 
   private async addresses(root?: string): Promise<{ url: string; fronds?: string[] }[]> {
     const { config } = await this.projectScan.at(root);
-    const here = this.trimmed(process.env.FOUGERE_URL || DevtoolsHandler.LOCAL);
+    const here = this.trimmed(process.env.FOUGERE_URL || LogsHandler.LOCAL);
     const byUrl = Map.groupBy(Object.entries(Topology.of(config).addresses()), ([, url]) => this.trimmed(url));
     const remotes = [...byUrl].map(([url, placed]) => ({ url, fronds: placed.map(([frond]) => frond) }));
 

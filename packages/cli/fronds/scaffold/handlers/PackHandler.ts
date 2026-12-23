@@ -4,7 +4,7 @@ import { basename, join } from 'node:path';
 import { frondPackage, resolveConventions, type Conventions } from '@fougere/core';
 import { loadConfig, projectRootOf } from '@fougere/core/node';
 
-export default class BuildFrondHandler {
+export default class PackHandler {
   private static readonly OPTIONS = {
     target: 'ES2022',
     module: 'Node16',
@@ -52,7 +52,7 @@ export default class BuildFrondHandler {
 
   private compile(directory: string, entities: string): void {
     const path = join(directory, 'tsconfig.build.json');
-    writeFileSync(path, JSON.stringify({ compilerOptions: BuildFrondHandler.OPTIONS, include: ['index.ts', `${entities}/**/*.ts`] }, null, 2));
+    writeFileSync(path, JSON.stringify({ compilerOptions: PackHandler.OPTIONS, include: ['index.ts', `${entities}/**/*.ts`] }, null, 2));
     try {
       execFileSync('npx', ['tsc', '-p', path], { cwd: directory, stdio: 'inherit' });
     } finally {

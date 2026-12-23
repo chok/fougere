@@ -5,10 +5,10 @@ import type { CliCommand } from './CliCommand.js';
 export class Help {
   private static readonly MOMENTS: Record<string, readonly string[]> = {
     Start: ['new', 'dev', 'call'],
-    Inspect: ['check', 'explain', 'graph', 'ports', 'devtools'],
+    Inspect: ['check', 'explain', 'graph', 'ports', 'logs'],
     Database: ['freeze', 'migrate'],
-    Deploy: ['build', 'serve', 'keys', 'grant', 'load'],
-    Share: ['sync', 'build-frond'],
+    Deploy: ['build', 'serve', 'keys', 'grant', 'load-test'],
+    Share: ['sync', 'pack'],
     Shell: ['completion'],
   };
 

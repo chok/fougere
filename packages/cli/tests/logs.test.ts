@@ -3,11 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import DevtoolsHandler from '../fronds/analysis/handlers/DevtoolsHandler.js';
+import LogsHandler from '../fronds/analysis/handlers/LogsHandler.js';
 import ProjectScan from '../fronds/analysis/services/ProjectScan.js';
 
-const fixture = join(import.meta.dirname, 'fixtures-devtools');
-const devtools = () => new DevtoolsHandler(new ProjectScan());
+const fixture = join(import.meta.dirname, 'fixtures-logs');
+const logs = () => new LogsHandler(new ProjectScan());
 
 /** A port this test has owned and released, so nothing can be listening on it. */
 async function nobodys(): Promise<string> {
@@ -39,9 +39,9 @@ afterAll(() => {
   else process.env.FOUGERE_URL = was;
 });
 
-describe('devtools', () => {
+describe('logs', () => {
   it('reads every address the project declares, plus the local one', async () => {
-    const view = await devtools().execute({ root: fixture });
+    const view = await logs().execute({ root: fixture });
 
     expect(view.sources.map((one) => `${one.fronds?.join('+') ?? 'local'} ${one.url}`)).toEqual([
       `local ${here}`,
@@ -51,16 +51,16 @@ describe('devtools', () => {
   });
 
   it('asks a process that runs two fronds once', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'fougere-devtools-'));
+    const root = await mkdtemp(join(tmpdir(), 'fougere-logs-'));
     await writeFile(join(root, 'fougere.config.ts'), "export default { processes: { back: { url: 'http://127.0.0.1:4993', fronds: ['mail', 'stats'] } } };\n");
 
-    const view = await devtools().execute({ root });
+    const view = await logs().execute({ root });
 
     expect(view.sources.slice(1)).toEqual([expect.objectContaining({ url: 'http://127.0.0.1:4993', fronds: ['mail', 'stats'] })]);
   });
 
   it('gives an address that did not answer a reason rather than dropping it', async () => {
-    const view = await devtools().execute({ root: fixture });
+    const view = await logs().execute({ root: fixture });
 
     // Four facts a reader needs to tell apart: not started, no package, quiet — and a
     // stranger, which is what an address answering something else says for itself.
@@ -75,7 +75,7 @@ describe('devtools', () => {
     const port = typeof address === 'object' && address ? address.port : 0;
 
     try {
-      const view = await devtools().execute({ url: `http://127.0.0.1:${port}` });
+      const view = await logs().execute({ url: `http://127.0.0.1:${port}` });
 
       expect(view.sources[0]!.refusal).toContain('not a Fougere receiver');
     } finally {
@@ -84,7 +84,7 @@ describe('devtools', () => {
   });
 
   it('reads one address alone when it is named, without touching the project', async () => {
-    const view = await devtools().execute({ url: 'http://127.0.0.1:4993/' });
+    const view = await logs().execute({ url: 'http://127.0.0.1:4993/' });
 
     expect(view.sources).toHaveLength(1);
     expect(view.sources[0]).toMatchObject({ url: 'http://127.0.0.1:4993' });

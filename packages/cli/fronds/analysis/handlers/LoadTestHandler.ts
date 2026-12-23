@@ -13,7 +13,7 @@ export interface LoadScenario {
   script: string;
 }
 
-export default class LoadHandler {
+export default class LoadTestHandler {
   constructor(private projectScan: ProjectScan) {}
 
   /** Write a k6 load test of every operation. */

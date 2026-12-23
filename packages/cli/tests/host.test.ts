@@ -48,7 +48,7 @@ it('answers a signed caller, and finishes a running call before it stops', async
   const [synced, unsigned, read] = await Promise.all([
     fougere(project, ['sync', 'mail', '--from', url], signed),
     fougere(project, ['sync', 'mail', '--from', url]),
-    fougere(project, ['devtools', '--url', url, '--json'], signed),
+    fougere(project, ['logs', '--url', url, '--json'], signed),
   ]);
   expect(synced).toMatchObject({ code: 0 });
   expect(synced.stdout).toContain('Letter');
@@ -68,7 +68,7 @@ it('leaves an index.ts it did not write', async () => {
   const index = join(project, 'fronds/blog/index.ts');
   await writeFile(index, 'export const mine = 1;\n');
 
-  const { code, stderr } = await fougere(project, ['build-frond', 'blog']);
+  const { code, stderr } = await fougere(project, ['pack', 'blog']);
 
   expect(code).toBe(1);
   expect(stderr).toContain('fronds/blog/index.ts is yours');

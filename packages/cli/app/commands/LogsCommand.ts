@@ -1,10 +1,10 @@
 import type { CallRecord } from '@fougere/core';
 import pc from 'picocolors';
-import type { CallsView } from '../../fronds/analysis/handlers/DevtoolsHandler.js';
+import type { CallsView } from '../../fronds/analysis/handlers/LogsHandler.js';
 import { Command, type Typed } from '../../src/command/Command.js';
 
-/** `fougere devtools`: the call log of every running app of this project, followed. */
-export default class DevtoolsCommand extends Command {
+/** `fougere logs`: the call log of every running app of this project, followed. */
+export default class LogsCommand extends Command {
   private static readonly EVERY_MS = 500;
 
   private static readonly ROUTE = { local: pc.green, remote: pc.cyan, system: pc.magenta } as const;
@@ -22,12 +22,12 @@ export default class DevtoolsCommand extends Command {
     this.announce(first);
     for (let view = first; ; view = await this.view(typed)) {
       this.follow(view);
-      await new Promise((wake) => setTimeout(wake, DevtoolsCommand.EVERY_MS));
+      await new Promise((wake) => setTimeout(wake, LogsCommand.EVERY_MS));
     }
   }
 
   private view(typed: Typed): Promise<CallsView> {
-    return this.ask<CallsView>('devtools', { ...typed, since: this.cursors });
+    return this.ask<CallsView>('logs', { ...typed, since: this.cursors });
   }
 
   private announce(view: CallsView): void {
@@ -56,7 +56,7 @@ export default class DevtoolsCommand extends Command {
       isOneOfSeveral ? pc.dim((new URL(source).port || source).padEnd(5)) : '',
       pc.dim(frond.padEnd(9)),
       pc.bold(`${address}.${operation}${surface ? `/${surface}` : ''}`.padEnd(22)),
-      route ? (DevtoolsCommand.ROUTE[route] ?? pc.dim)(route.padEnd(9)) : pc.red('unrouted'.padEnd(9)),
+      route ? (LogsCommand.ROUTE[route] ?? pc.dim)(route.padEnd(9)) : pc.red('unrouted'.padEnd(9)),
       pc.dim((ms === undefined ? '' : `${ms}ms`).padStart(7)),
       this.statusOf(call),
       trace ? pc.dim(trace.slice(3, 11)) : '',

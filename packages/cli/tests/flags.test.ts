@@ -10,7 +10,7 @@ const bin = join(import.meta.dirname, '../dist/src/bin.js');
 const fougere = (...typed: string[]) => promisify(execFile)(process.execPath, [bin, ...typed], { cwd: join(import.meta.dirname, 'fixtures-graph') });
 
 describe('the flags of a command', () => {
-  it.each([['check'], ['graph', '--min-entities', '3'], ['load', '--out', ''], ['explain'], ['ports']])('%s --json prints its report', async (...typed) => {
+  it.each([['check'], ['graph', '--min-entities', '3'], ['load-test', '--out', ''], ['explain'], ['ports']])('%s --json prints its report', async (...typed) => {
     const { stdout } = await fougere(...typed, '--json');
 
     expect(() => JSON.parse(stdout)).not.toThrow();

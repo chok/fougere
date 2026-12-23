@@ -94,5 +94,5 @@ rather than hand-writing it.
 ```bash
 fougere graph                                    # the Fronds, then the entities
 fougere explain Cart.checkout --root .           # Placement and Reach, side by side
-fougere load --out ""                            # a k6 scenario for these three ops
+fougere load-test --out ""                            # a k6 scenario for these three ops
 ```
