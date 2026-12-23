@@ -12,9 +12,6 @@ import { tablesOf, type Contradiction } from '../descriptor/tables.js';
 import { BootError } from '../BootError.js';
 import type { Diagnostic } from '../diagnostic.js';
 import { answerAt, type DoorCycle } from '../entry/door.js';
-import { StateKeeping } from '../module/state/StateKeeping.js';
-import { States } from '../module/state/States.js';
-import { valuing } from '../module/value/valuing.js';
 import { operation, request } from '../slots.js';
 import type { Storage } from '../storage/Storage.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
@@ -55,12 +52,13 @@ export class AppBoot {
   /** Set once the app exists: before that, no extension rose and none has to come down. */
   private app: App | undefined;
 
-  private readonly modules = new Modules();
+  private readonly modules: Modules;
 
-  constructor(options: CreateAppOptions, private readonly moduleTypes: readonly ModuleType[]) {
+  constructor(options: CreateAppOptions, moduleTypes: readonly ModuleType[]) {
     this.options = options.remotes ? { ...options, remotes: this.withoutPrototype(options.remotes) } : options;
+    this.modules = new Modules(moduleTypes, this.options);
     this.container = (options.createContainer ?? createContainer)();
-    this.lifecycle = new AppLifecycle().add(checking(options.pending), valuing(options.values), seeding(), ...(options.extensions ?? []));
+    this.lifecycle = new AppLifecycle().add(checking(options.pending), ...this.modules.extensions(), seeding(), ...(options.extensions ?? []));
     this.log = new Logger('boot:app', { lineBuffer: this.lineBuffer });
     this.findings = new Findings(this.log);
   }
@@ -84,8 +82,7 @@ export class AppBoot {
     container.registerValue('Logger', new Logger('app', { lineBuffer: this.lineBuffer, during: operation.current }));
     log.debug('builtins registered (Logger)');
 
-    const state = States.declared(options.state);
-    const { fronds, operationModel } = new FrondReader(options, log, States.frondsOf(state)).read();
+    const { fronds, operationModel } = new FrondReader(options, log, this.modules).read();
     this.lifecycle.add(...fronds.flatMap((frond) => (frond.extensions ?? []).map(({ name, extension }) => ({ name, ...extension }))));
     const remotes = await Remotes.open(fronds, options);
     findings.push(...new KeyOwners(fronds).refusals());
@@ -95,13 +92,11 @@ export class AppBoot {
     const frondOf = new Map(fronds.flatMap((frond) => frond.entities.map((entity) => [entity.name, frond.name] as const)));
     const dispatch = new AppDispatch(log, fronds, () => membership.journal());
     const membership: Membership = new Membership({ container, fronds, remotes, dispatch, log });
-    const storageOf = (entity: string, field?: string) => membership.storageFor(entity, field);
 
     const assembly: Assembly = {
       container, options, log, findings, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch,
       hiding: this.hidingEntity(entityByName),
       targetLocks: this.lifecycle.targetLocks(),
-      keeping: await StateKeeping.open(state, storageOf, findings),
       state: this.lifecycle.state(),
       installed: new Map(),
       plugged: [],
@@ -110,7 +105,7 @@ export class AppBoot {
       lineBuffer: this.lineBuffer,
       modules: this.modules,
     };
-    this.modules.open(this.moduleTypes, assembly);
+    await this.modules.open(assembly);
 
     return assembly;
   }
@@ -153,14 +148,14 @@ export class AppBoot {
   }
 
   /** The app its caller holds: plain functions, which may be taken off it one by one. */
-  private createApp({ container, fronds, dispatch, membership, remotes, plugged, doorMiddlewaresAt, keeping }: Assembly): App {
+  private createApp({ container, fronds, dispatch, membership, remotes, plugged, doorMiddlewaresAt }: Assembly): App {
     const { options, lifecycle } = this;
     const release = () => this.release();
     const cycle: DoorCycle = {
       enterRequest: (entered, fn) => request.within(entered, fn),
       lifecycle: dispatch.lifecycle,
       middlewaresAt: (address) => doorMiddlewaresAt.get(address) ?? [],
-      keeping,
+      keeping: this.modules.atDoor(),
     };
 
     return {

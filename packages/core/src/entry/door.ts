@@ -1,7 +1,6 @@
 import type { FougereError } from '@fougere/error';
 import type { DispatchLifecycle } from '../dispatch/DispatchLifecycle.js';
 import type { DoorRequest } from '../wire/DoorRequest.js';
-import type { StateKeeping } from '../module/state/StateKeeping.js';
 import { DoorExecution } from './DoorExecution.js';
 
 /** What a door's calls answered, or the refusal it is to say instead — already fit for its caller. */
@@ -43,14 +42,25 @@ export interface DoorAround {
   around(received: unknown, next: () => Promise<unknown>, refused: (failure: unknown) => unknown): Promise<unknown>;
 }
 
+/** What a caller keeps, for one request: read as it arrives, written before it is answered. */
+export interface Kept {
+  read(): Promise<void>;
+  write(): Promise<void>;
+}
+
+/** What reads and writes what callers keep, `carrier` being where a door carries it. */
+export interface DoorKeeping {
+  keptBy(request: DoorRequest, carrier: unknown, carriedOver: string | undefined): Kept;
+}
+
 /** What the cycle needs of the app: where a request is entered, who watches it, who stands around it. */
 export interface DoorCycle {
   enterRequest<R>(request: DoorRequest, fn: () => Promise<R>): Promise<R>;
   lifecycle: Pick<DispatchLifecycle, 'publish' | 'observed'>;
   /** The door middlewares the frond of an address declared, outermost first. */
   middlewaresAt?(address: string): readonly DoorAround[];
-  /** What `state:` declares, the seal its values travel under, and where a keeper's rows are. */
-  keeping?: StateKeeping;
+  /** What a caller keeps between two requests, absent when nothing is declared. */
+  keeping?: DoorKeeping;
 }
 
 const UNWATCHED: DoorCycle = { enterRequest: (_request, fn) => fn(), lifecycle: { publish: () => {}, observed: () => false } };

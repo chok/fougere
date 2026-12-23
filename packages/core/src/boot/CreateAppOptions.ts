@@ -1,5 +1,5 @@
 import type { Term } from '@fougere/registry';
-import type { ValueSources } from '../module/value/ValueSources.js';
+import type { ValueSources } from '../extension/ValueSources.js';
 import type { Container } from '@fougere/container';
 import type { ProtocolConfig } from '../extension/Protocol.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';

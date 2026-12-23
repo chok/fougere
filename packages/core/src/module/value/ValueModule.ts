@@ -1,0 +1,28 @@
+import type { CreateAppOptions } from '../../boot/CreateAppOptions.js';
+import type { Extension } from '../../boot/Extension.js';
+import type { InstalledFrond } from '../../boot/InstalledFrond.js';
+import { Module } from '../../boot/Module.js';
+import { Key } from '../../wire/Key.js';
+import { refuseValuesAsRows } from './refusals.js';
+import { valuing } from './valuing.js';
+
+/** An entity listed in `values:`: held as one value, read as the app rises, and handed to who asks for it. */
+export class ValueModule extends Module {
+  static override extension({ values }: CreateAppOptions): Extension {
+    return valuing(values) as Extension;
+  }
+
+  static override holds({ values }: CreateAppOptions, entity: string): boolean {
+    return values?.sourceOf(entity) !== undefined;
+  }
+
+  override prepare({ frond, scope }: InstalledFrond): void {
+    const { entityByName, findings, modules, options: { values } } = this.assembly;
+    const isValue = (entity: string) => modules.holds(entity);
+
+    refuseValuesAsRows(frond, isValue, new Set(entityByName.keys()), findings);
+    for (const { name, entityClass } of frond.entities.filter((entity) => isValue(entity.name))) {
+      scope.registerValue(Key.of('Env', entityClass.name), { read: () => values!.read(name, entityClass) });
+    }
+  }
+}

@@ -1,9 +1,8 @@
 import { errorFrom, FougereError, outcomeOf } from '@fougere/error';
 import { DoorEvent } from '../dispatch/DoorEvent.js';
-import type { KeptState } from '../module/state/KeptState.js';
 import { DoorRequest } from '../wire/DoorRequest.js';
 import { toPublicError } from '../wire/toPublicError.js';
-import type { Door, DoorCycle } from './door.js';
+import type { Door, DoorCycle, Kept } from './door.js';
 
 /** One request at a door, from what arrived to what the door answers; the calls it makes run inside it. */
 export class DoorExecution<Received, Decoded, Answer> {
@@ -14,7 +13,7 @@ export class DoorExecution<Received, Decoded, Answer> {
   /** What the door writes its caller's state in, `undefined` when it carries none. */
   private readonly carrier: unknown;
 
-  private readonly kept: KeptState | undefined;
+  private readonly kept: Kept | undefined;
 
   constructor(
     private readonly door: Door<Received, Decoded, Answer>,

@@ -65,10 +65,10 @@ export class FrondStorages {
 
   /** The storage and the default repository of each entity. */
   register(): void {
-    const { frond, log, assembly: { options } } = this.installed;
+    const { frond, log, assembly: { modules, options } } = this.installed;
     if (!options.storageFactory) return;
 
-    const stored = frond.entities.filter((entity) => !this.installed.isValue(entity.name));
+    const stored = frond.entities.filter((entity) => !modules.holds(entity.name));
     const placed = stored.filter((entity) => this.isPlaced(entity));
     for (const entity of placed) this.registerEntity(entity);
 

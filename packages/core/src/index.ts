@@ -158,7 +158,7 @@ export { BootError } from './BootError.js';
 export { Findings } from './Findings.js';
 export { ConfigEntry } from './ConfigEntry.js';
 export { default as FougereValue, FOUGERE_VALUE } from './module/value/FougereValue.js';
-export type { ValueSources } from './module/value/ValueSources.js';
+export type { ValueSources } from './extension/ValueSources.js';
 export { Env } from './module/value/Env.js';
 export { valuing } from './module/value/valuing.js';
 export { DEFAULT_CONVENTIONS, frondDirsOf, frondPackage, resolveConventions, type Conventions } from './config/Conventions.js';

@@ -1,7 +1,7 @@
+import type { Modules } from './Modules.js';
 import { NamedTerm } from '@fougere/schema';
 import type { Logger } from '../builtin/Logger.js';
 import { directoryOf, resolveConventions, type Conventions } from '../config/Conventions.js';
-import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { Fronds } from '../descriptor/Fronds.js';
 import { BootError } from '../BootError.js';
 import type { Diagnostic } from '../diagnostic.js';
@@ -23,8 +23,7 @@ export class FrondReader {
   constructor(
     private readonly options: CreateAppOptions,
     private readonly log: Logger,
-    /** The fronds the keepers of `state:` keep their rows in. */
-    private readonly keeperFronds: readonly FrondDescriptor[],
+    private readonly modules: Modules,
   ) {
     this.conventions = resolveConventions(options.conventions);
   }
@@ -46,10 +45,10 @@ export class FrondReader {
     return { fronds, operationModel };
   }
 
-  /** The fronds this app lists, then those its extensions and its state keepers bring. */
+  /** The fronds this app lists, then those its extensions and its modules bring. */
   private stated(): Fronds {
     const { fronds, extensions = [] } = this.options;
-    const brought = [...extensions.flatMap((extension) => extension?.fronds ?? []), ...this.keeperFronds];
+    const brought = [...extensions.flatMap((extension) => extension?.fronds ?? []), ...this.modules.fronds()];
     if (!fronds && brought.length === 0) {
       throw new BootError({
         code: 'fronds-missing',
@@ -63,12 +62,12 @@ export class FrondReader {
   }
 
   private nest(fronds: Fronds): Fronds {
-    const { under, remotes, narrowed, values } = this.options;
+    const { under, remotes, narrowed } = this.options;
     const tree = new FrondTree(under, fronds, {
       remotes,
       isNarrowed: narrowed,
       conventions: this.conventions,
-      isValue: (entity) => values?.sourceOf(entity) !== undefined,
+      isValue: (entity) => this.modules.holds(entity),
     });
     BootError.refuse(tree.refusals);
 

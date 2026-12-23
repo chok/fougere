@@ -60,11 +60,11 @@ export class RelationModule extends Module {
   }
 
   private storedHere(): EntityEntry[] {
-    const { fronds, options } = this.assembly;
+    const { fronds, modules, options } = this.assembly;
     if (!options.storageFactory) return [];
 
     return fronds.filter((frond) => !frond.isRemote()).flatMap((frond) => frond.entities)
-      .filter(({ name }) => options.values?.sourceOf(name) === undefined);
+      .filter(({ name }) => !modules.holds(name));
   }
 
   /** Where the entity's source can lock the targets it names: the write runs under the lock, on rows bound to it. */

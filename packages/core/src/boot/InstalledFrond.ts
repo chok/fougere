@@ -7,7 +7,6 @@ import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { Subject } from '../descriptor/Subject.js';
 import type { DoorAround } from '../entry/door.js';
 import { lifetimeOf } from '../lifetime.js';
-import { refuseValuesAsRows } from '../module/value/refusals.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import { AggregateOwners } from './AggregateOwners.js';
 import { refuseArityDrift } from './arity.js';
@@ -58,13 +57,10 @@ export class InstalledFrond {
     await this.storages.registerReads();
     this.refuseMisdeclared();
     this.registerSteps();
-    this.registerValues();
-    this.registerCollectors();
-    this.registerPresenters();
+    this.assembly.modules.prepare(this);
     this.ports.register();
     this.storages.register();
     this.assembly.modules.provide(this);
-    this.exposePresenters();
     this.registerMiddlewares();
     this.facades.register();
     this.open();
@@ -75,11 +71,6 @@ export class InstalledFrond {
     this.scope.register(key, ctor, { deps: this.ownLoggers.depsOf(name, deps), ...lifetimeOf(ctor) });
   }
 
-  /** Whether the entity is held as one value rather than as rows. */
-  isValue(entity: string): boolean {
-    return this.assembly.options.values?.sourceOf(entity) !== undefined;
-  }
-
   private createScope(): Container {
     const { container } = this.assembly;
     if (!this.frond.extends) return container.createScope();
@@ -88,13 +79,11 @@ export class InstalledFrond {
   }
 
   private refuseMisdeclared(): void {
-    const { entityByName, findings } = this.assembly;
-    const isValue = (entity: string) => this.isValue(entity);
+    const { entityByName, findings, modules } = this.assembly;
 
     this.owners.refuseSharedNames();
     refuseArityDrift(this.frond, findings);
-    this.owners.refuseStorageReached((entity) => entityByName.has(entity) && !isValue(entity));
-    refuseValuesAsRows(this.frond, isValue, new Set(entityByName.keys()), findings);
+    this.owners.refuseStorageReached((entity) => entityByName.has(entity) && !modules.holds(entity));
   }
 
   /** What core answers under the keys a link stands in front of: `Dispatcher`, and each door's port. */
@@ -122,48 +111,6 @@ export class InstalledFrond {
       filePath: taking.filePath,
       message: `${key} answers ${says} in every frond, so no class of the frond may be called that. Rename the class.`,
     });
-  }
-
-  private registerValues(): void {
-    const { values } = this.assembly.options;
-    if (!values) return;
-
-    for (const { name, entityClass } of this.frond.entities.filter((entity) => this.isValue(entity.name))) {
-      this.scope.registerValue(Key.of('Env', entityClass.name), { read: () => values.read(name, entityClass) });
-    }
-  }
-
-  /** Each collector under its own name; its port is bound with the providers. */
-  private registerCollectors(): void {
-    const { collectors } = this.frond;
-    const collected = new Map(collectors.map(({ typeName, extends: extended }) => [typeName, extended?.[1]] as const));
-
-    for (const [typeName, subject] of collected) if (subject) this.scope.registerValue(Key.collected(typeName), subject);
-    for (const collector of collectors) this.registerClass(collector.ctor.name, collector);
-    this.sayRegistered('collector', collectors.map((collector) => collector.typeName));
-  }
-
-  /** Each presenter under its own name; its port is bound with the providers. */
-  private registerPresenters(): void {
-    const { presenters } = this.frond;
-
-    for (const presenter of presenters) this.registerClass(presenter.ctor.name, presenter);
-    this.sayRegistered('presenter', presenters.map((presenter) => presenter.entityName));
-  }
-
-  /** Each entity's presenter chain in the app's container, resolved on first access. */
-  private exposePresenters(): void {
-    const { container } = this.assembly;
-
-    for (const { name } of this.frond.entities) {
-      if (!this.frond.presenters.some((presenter) => presenter.entityName === name)) continue;
-
-      const key = Key.present(name);
-      let presenter: Record<PropertyKey, unknown> | undefined;
-      container.registerValue(key, new Proxy({}, {
-        get: (_, member) => (presenter ??= this.scope.resolve<Record<PropertyKey, unknown>>(key))[member],
-      }));
-    }
   }
 
   /** What stands around the calls and the requests of this frond, its parent's first. */
@@ -194,7 +141,8 @@ export class InstalledFrond {
     this.log.info(`registered — ${entities.length} entities, ${handlers.length} handlers, ${seeds.length} seeds`);
   }
 
-  private sayRegistered(kind: string, names: readonly string[]): void {
+  /** Says how many classes of a kind were registered, and for what. */
+  sayRegistered(kind: string, names: readonly string[]): void {
     if (names.length > 0) this.log.debug(`${names.length} ${kind}(s): ${names.join(', ')}`);
   }
 }

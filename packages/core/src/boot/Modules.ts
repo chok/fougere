@@ -1,6 +1,11 @@
+import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import type { Presentation } from '../dispatch/Presentation.js';
+import type { DoorKeeping } from '../entry/door.js';
 import type { Storage } from '../storage/Storage.js';
 import type { App } from './App.js';
 import type { Assembly } from './Assembly.js';
+import type { CreateAppOptions } from './CreateAppOptions.js';
+import type { Extension } from './Extension.js';
 import type { InstalledFrond } from './InstalledFrond.js';
 import type { EntityRows, Module, ModuleType } from './Module.js';
 
@@ -8,8 +13,36 @@ import type { EntityRows, Module, ModuleType } from './Module.js';
 export class Modules {
   private modules: readonly Module[] = [];
 
-  open(types: readonly ModuleType[], assembly: Assembly): void {
-    this.modules = types.map((Type) => new Type(assembly));
+  constructor(private readonly types: readonly ModuleType[], private readonly options: CreateAppOptions) {}
+
+  fronds(): FrondDescriptor[] {
+    return this.types.flatMap((type) => type.fronds(this.options));
+  }
+
+  extensions(): (Extension | undefined)[] {
+    return this.types.map((type) => type.extension(this.options));
+  }
+
+  /** Whether one of them answers for the entity itself, which then has no rows. */
+  holds(entity: string): boolean {
+    return this.types.some((type) => type.holds(this.options, entity));
+  }
+
+  async open(assembly: Assembly): Promise<void> {
+    this.modules = this.types.map((Type) => new Type(assembly));
+    for (const module of this.modules) await module.open();
+  }
+
+  prepare(installed: InstalledFrond): void {
+    for (const module of this.modules) module.prepare(installed);
+  }
+
+  presents(installed: InstalledFrond, address: string): Presentation | undefined {
+    return this.modules.map((module) => module.presents(installed, address)).find((presentation) => presentation !== undefined);
+  }
+
+  atDoor(): DoorKeeping | undefined {
+    return this.modules.map((module) => module.atDoor()).find((keeping) => keeping !== undefined);
   }
 
   /** The first listed stands outermost. */

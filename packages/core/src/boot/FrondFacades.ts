@@ -5,18 +5,13 @@ import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import { decoded } from '../dispatch/decoded.js';
 import { HandlerFacade } from '../dispatch/HandlerFacade.js';
 import { OperationRoute } from '../dispatch/OperationRoute.js';
-import type { Presentation } from '../dispatch/Presentation.js';
 import { facadeOperations } from '../entry/facade.js';
-import { PresentedFields } from '../module/presenter/PresentedFields.js';
-import { PresenterChain } from '../module/presenter/PresenterChain.js';
 import { operation } from '../slots.js';
 import { RouteAddress } from '../wire/RouteAddress.js';
 import type { InstalledFrond } from './InstalledFrond.js';
 
 /** What a frond serves: one facade per handler, and one more per surface it opens. */
 export class FrondFacades {
-  private readonly presentations = new Map<string, Presentation>();
-
   constructor(private readonly installed: InstalledFrond) {}
 
   register(): void {
@@ -24,21 +19,10 @@ export class FrondFacades {
     const defaults = handlers.filter((handler) => !handler.surface);
     const surfaces = handlers.filter((handler) => handler.surface);
 
-    this.createPresentations();
     for (const handler of defaults) this.registerFacade(handler, this.installed.scope);
     this.sayUnhandledEntities(defaults);
     for (const handler of surfaces) this.registerFacade(handler, this.surfaceScope(handler));
     this.saySurfaces(surfaces);
-  }
-
-  private createPresentations(): void {
-    const { frond, scope, assembly } = this.installed;
-
-    for (const presenter of frond.presenters) {
-      const fields = new PresentedFields(frond, presenter);
-      assembly.findings.push(...fields.refusals);
-      this.presentations.set(presenter.entityName, new PresenterChain(presenter, fields.names, scope));
-    }
   }
 
   private registerFacade(handler: HandlerEntry, scope: Container): void {
@@ -61,7 +45,7 @@ export class FrondFacades {
       handlers: frond.handlers,
       operations: assembly.operationModel.forHandler(handler),
       entities: (name) => frond.entity(lowerFirst(name))?.entityClass ?? assembly.entityByName.get(lowerFirst(name)),
-      presentation: this.presentations.get(handler.address),
+      presentation: assembly.modules.presents(this.installed, handler.address),
       middlewares: () => assembly.dispatch.middlewaresOf(handler.address),
       hiding: assembly.hiding,
       state: assembly.state,

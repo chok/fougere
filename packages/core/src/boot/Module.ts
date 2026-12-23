@@ -1,8 +1,13 @@
+import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { GuardReport } from '../dispatch/GuardReport.js';
+import type { Presentation } from '../dispatch/Presentation.js';
+import type { DoorKeeping } from '../entry/door.js';
 import type { Storage } from '../storage/Storage.js';
 import type { SchemaView } from '@fougere/schema';
 import type { App } from './App.js';
 import type { Assembly } from './Assembly.js';
+import type { CreateAppOptions } from './CreateAppOptions.js';
+import type { Extension } from './Extension.js';
 import type { InstalledFrond } from './InstalledFrond.js';
 
 /** The rows of an entity, about to have something stood in front of them. */
@@ -19,6 +24,27 @@ export interface EntityRows {
 export abstract class Module {
   constructor(protected readonly assembly: Assembly) {}
 
+  /** The fronds it keeps rows in, read with those of the app. */
+  static fronds(_options: CreateAppOptions): readonly FrondDescriptor[] {
+    return [];
+  }
+
+  /** What it does as the app rises, between the check of the schema and the seeds. */
+  static extension(_options: CreateAppOptions): Extension | undefined {
+    return undefined;
+  }
+
+  /** Whether it answers for an entity itself, which then has no rows. */
+  static holds(_options: CreateAppOptions, _entity: string): boolean {
+    return false;
+  }
+
+  /** Readies itself before any frond is installed. */
+  async open(): Promise<void> {}
+
+  /** Registers in a frond what its ports may stand in front of. */
+  prepare(_installed: InstalledFrond): void {}
+
   /** Stands in front of an entity's rows: outside the classes of the project, inside what judges their shape. */
   rows(_entity: EntityRows, inner: Storage): Storage {
     return inner;
@@ -26,6 +52,11 @@ export abstract class Module {
 
   /** Registers in a frond what its classes ask for, once its rows are there. */
   provide(_installed: InstalledFrond): void {}
+
+  /** What completes the answers of an address before its view projects them. */
+  presents(_installed: InstalledFrond, _address: string): Presentation | undefined {
+    return undefined;
+  }
 
   /** Says what it finds, once every frond is installed. */
   settle(): void {}
@@ -38,6 +69,11 @@ export abstract class Module {
     return {};
   }
 
+  /** What stands around a request at a door, reading and writing what its caller keeps. */
+  atDoor(): DoorKeeping | undefined {
+    return undefined;
+  }
+
   /** Starts what waits for the extensions to have risen. */
   risen(): void {}
 
@@ -46,4 +82,6 @@ export abstract class Module {
 }
 
 /** A module as it is listed: the class one is made of for each app. */
-export type ModuleType = new (assembly: Assembly) => Module;
+export interface ModuleType extends Pick<typeof Module, 'fronds' | 'extension' | 'holds'> {
+  new (assembly: Assembly): Module;
+}

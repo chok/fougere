@@ -10,7 +10,6 @@ import type { Fronds } from '../descriptor/Fronds.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 import type { DoorAround } from '../entry/door.js';
 import type { TargetLocks } from '../extension/TargetLock.js';
-import type { StateKeeping } from '../module/state/StateKeeping.js';
 import type { AppDispatch } from './AppDispatch.js';
 import type { InstalledFrond } from './InstalledFrond.js';
 import type { Modules } from './Modules.js';
@@ -48,8 +47,6 @@ export interface Assembly {
   installed: Map<string, InstalledFrond>;
   /** What stands around the requests of each address, at the door that answers for it. */
   doorMiddlewaresAt: Map<string, DoorAround[]>;
-  /** What `state:` keeps of each caller, absent when it declares nothing. */
-  keeping: StateKeeping | undefined;
   log: Logger;
   /** The lines written so far, held for whoever takes them. */
   lineBuffer: LineBuffer;

@@ -4,7 +4,7 @@ import type { Container } from '@fougere/container';
 import { BootError } from '../../BootError.js';
 import type { Reason } from '../../Reason.js';
 import type { FrondDescriptor } from '../../descriptor/FrondDescriptor.js';
-import type { ValueSources } from './ValueSources.js';
+import type { ValueSources } from '../../extension/ValueSources.js';
 import type { Env } from './Env.js';
 
 interface Valuing {
