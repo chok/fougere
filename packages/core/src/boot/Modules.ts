@@ -28,4 +28,16 @@ export class Modules {
   raise(app: App): void {
     for (const module of this.modules) module.raise(app);
   }
+
+  answers(): Partial<App> {
+    return Object.assign({}, ...this.modules.map((module) => module.answers())) as Partial<App>;
+  }
+
+  risen(): void {
+    for (const module of this.modules) module.risen();
+  }
+
+  release(): void {
+    for (const module of this.modules) module.release();
+  }
 }

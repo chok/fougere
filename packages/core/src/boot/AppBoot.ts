@@ -1,11 +1,10 @@
 import { Findings } from '../Findings.js';
-import { Key } from '../wire/Key.js';
 import { createContainer, type Container } from '@fougere/container';
 import { Registry } from '@fougere/registry';
 import { Boundary, type SchemaView } from '@fougere/schema';
 import { LineBuffer } from '../builtin/LineBuffer.js';
 import { Logger } from '../builtin/Logger.js';
-import LogLine, { CARRIES_LINE, LOG_LINE } from '../builtin/LogLine.js';
+import LogLine, { LOG_LINE } from '../builtin/LogLine.js';
 import { resolveConventions } from '../config/Conventions.js';
 import type { Frond } from '../descriptor/Frond.js';
 import type { Fronds } from '../descriptor/Fronds.js';
@@ -13,15 +12,13 @@ import { tablesOf, type Contradiction } from '../descriptor/tables.js';
 import { BootError } from '../BootError.js';
 import type { Diagnostic } from '../diagnostic.js';
 import { answerAt, type DoorCycle } from '../entry/door.js';
-import { Emissions } from '../module/fact/Emissions.js';
 import { StateKeeping } from '../module/state/StateKeeping.js';
 import { States } from '../module/state/States.js';
 import { valuing } from '../module/value/valuing.js';
 import { operation, request } from '../slots.js';
 import type { Storage } from '../storage/Storage.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
-import { listens, type Emit } from '../wire/Emit.js';
-import { addressOf } from '../wire/Facade.js';
+import { listens } from '../wire/Emit.js';
 import type { Plugged } from '../wire/Plugged.js';
 import type { App } from './App.js';
 import { AppDispatch } from './AppDispatch.js';
@@ -58,9 +55,9 @@ export class AppBoot {
   /** Set once the app exists: before that, no extension rose and none has to come down. */
   private app: App | undefined;
 
-  private stopAnnouncing: (() => void) | undefined;
+  private readonly modules = new Modules();
 
-  constructor(options: CreateAppOptions, private readonly modules: readonly ModuleType[]) {
+  constructor(options: CreateAppOptions, private readonly moduleTypes: readonly ModuleType[]) {
     this.options = options.remotes ? { ...options, remotes: this.withoutPrototype(options.remotes) } : options;
     this.container = (options.createContainer ?? createContainer)();
     this.lifecycle = new AppLifecycle().add(checking(options.pending), valuing(options.values), seeding(), ...(options.extensions ?? []));
@@ -99,12 +96,9 @@ export class AppBoot {
     const dispatch = new AppDispatch(log, fronds, () => membership.journal());
     const membership: Membership = new Membership({ container, fronds, remotes, dispatch, log });
     const storageOf = (entity: string, field?: string) => membership.storageFor(entity, field);
-    const emissions = new Emissions({
-      fronds, container, shapes: entityByName, log: new Logger('boot:app'), findings, carrier: options.onEmit, remote: remotes?.router,
-    });
 
     const assembly: Assembly = {
-      container, options, log, findings, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch, emissions,
+      container, options, log, findings, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch,
       hiding: this.hidingEntity(entityByName),
       targetLocks: this.lifecycle.targetLocks(),
       keeping: await StateKeeping.open(state, storageOf, findings),
@@ -113,26 +107,24 @@ export class AppBoot {
       plugged: [],
       boundPorts: new Set(),
       doorMiddlewaresAt: new Map(),
-      modules: new Modules(),
+      lineBuffer: this.lineBuffer,
+      modules: this.modules,
     };
-    assembly.modules.open(this.modules, assembly);
+    this.modules.open(this.moduleTypes, assembly);
 
     return assembly;
   }
 
   private async install(assembly: Assembly): Promise<void> {
-    const { container, fronds, remotes, dispatch, emissions, membership, modules, state } = assembly;
+    const { container, fronds, remotes, dispatch, state } = assembly;
 
     remotes?.serve(container, dispatch, state);
     for (const frond of fronds) await this.installFrond(frond, assembly);
 
-    modules.settle();
+    this.modules.settle();
     this.findings.settle();
     this.findings.push(...this.unboundPorts(assembly));
-
-    emissions.register((facade) => membership.facadeFor(addressOf(facade)));
     this.findings.settle();
-    this.markLineCarriers(emissions);
   }
 
   /** A frond that fails once a check refused it is answered by the check, so the ones after it are still judged. */
@@ -145,22 +137,23 @@ export class AppBoot {
   }
 
   /** Raises the extensions, then judges what the app answers once they have registered what they bring. */
-  private async raise(app: App, { container, fronds, remotes, dispatch, emissions, modules }: Assembly): Promise<void> {
+  private async raise(app: App, { container, fronds, remotes, dispatch }: Assembly): Promise<void> {
     const { options } = this;
     dispatch.serveSystem('discover', ({ address, invocation }) =>
       AppCard.write(app, address.surface, invocation.fromAnotherProcess ? 'process' : 'page'));
-    modules.raise(app);
+    this.modules.raise(app);
 
     await this.lifecycle.up(app);
     const checks = new ScopeChecks(container, fronds, remotes, resolveConventions(options.conventions));
     BootError.refuse(checks.unanswered());
     BootError.refuse(checks.cycles());
     new ServedProtocols(options.protocols).build(app);
-    this.stopAnnouncing = this.announceLines(emissions);
+    this.modules.risen();
+    if (!this.lineBuffer.isTaken()) this.lineBuffer.drop();
   }
 
   /** The app its caller holds: plain functions, which may be taken off it one by one. */
-  private createApp({ container, fronds, dispatch, emissions, membership, remotes, plugged, doorMiddlewaresAt, keeping }: Assembly): App {
+  private createApp({ container, fronds, dispatch, membership, remotes, plugged, doorMiddlewaresAt, keeping }: Assembly): App {
     const { options, lifecycle } = this;
     const release = () => this.release();
     const cycle: DoorCycle = {
@@ -183,7 +176,7 @@ export class AppBoot {
       operationsFor: (address, surface) => membership.operationsFor(address, surface),
       storageFor: <T>(entity: string) => membership.storageFor(entity) as Storage<T> | undefined,
       presenterFor: (entity) => membership.presenterFor(entity),
-      listensTo: () => emissions.listensTo(),
+      listensTo: () => [],
       listens: async (address, op) => {
         const read = membership.operationsFor(address)?.get(op);
         if (read) return listens(read);
@@ -191,7 +184,7 @@ export class AppBoot {
 
         return route?.listening.has(op) ?? false;
       },
-      deliver: (fact, payload) => emissions.deliver(fact, payload),
+      deliver: async (fact) => { throw new Error(`Nothing in this app takes facts, so ${fact} was not delivered.`); },
       extensionPoints: () => [
         ...this.registries(),
         ...plugged,
@@ -209,6 +202,7 @@ export class AppBoot {
       use: (...args: [AppMiddleware] | [string, AppMiddleware]) => (args.length === 1
         ? dispatch.use(args[0])
         : dispatch.use(args[1], args[0])),
+      ...this.modules.answers(),
     };
   }
 
@@ -221,7 +215,7 @@ export class AppBoot {
 
   private async release(): Promise<void> {
     const { app } = this;
-    this.stopAnnouncing?.();
+    this.modules.release();
     this.lineBuffer.drop();
 
     await closeAll([
@@ -278,27 +272,6 @@ export class AppBoot {
       filePath: 'fougere.config.ts',
       message: `It is in fougere.config.ts, but no class extends ${port}. Check the spelling, or remove the entry.`,
     }));
-  }
-
-  /** What carries a log line writes none, or carrying one would announce the next. */
-  private markLineCarriers(emissions: Emissions): void {
-    for (const facade of emissions.facadesFor(LOG_LINE)) {
-      CARRIES_LINE.add(addressOf(facade));
-      CARRIES_LINE.add(facade);
-    }
-  }
-
-  /** Hands the lines to whoever listens to them, those of the boot first. */
-  private announceLines(emissions: Emissions): (() => void) | undefined {
-    if (!emissions.listensTo().includes(LOG_LINE)) {
-      this.lineBuffer.drop();
-
-      return undefined;
-    }
-
-    const emit = this.container.resolve<Emit<LogLine>>(Key.emit(LogLine.name));
-
-    return this.lineBuffer.to(({ at, ...line }) => void emit({ ...line, at: new Date(at) }));
   }
 
   /** A frond may be called `constructor`: a table without a prototype answers for its own names alone. */

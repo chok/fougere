@@ -42,11 +42,10 @@ export class FrondFacades {
   }
 
   private registerFacade(handler: HandlerEntry, scope: Container): void {
-    const { container, emissions, membership } = this.installed.assembly;
+    const { container, membership } = this.installed.assembly;
     const key = Key.facade(handler.address, handler.surface);
     const facade = this.createFacade(key, handler, scope);
 
-    emissions.note(facade.contracts, key);
     container.registerValue(Key.contracts(handler.address, handler.surface), facade.contracts);
     membership.register(key, facade.effectiveOperations);
     this.registerRoutes(facade, handler);

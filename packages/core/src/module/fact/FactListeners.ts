@@ -2,7 +2,7 @@ import { Key } from '../../wire/Key.js';
 import { LOG_LINE } from '../../builtin/LogLine.js';
 import type { Logger } from '../../builtin/Logger.js';
 import { Listener } from './Listener.js';
-import type { RemoteListeners } from './RemoteListeners.js';
+import type { RemoteListeners } from '../../wire/RemoteListeners.js';
 
 /** Who listens to each fact: the operations taking a `Fact<T>`, here and in the other processes. */
 export class FactListeners {

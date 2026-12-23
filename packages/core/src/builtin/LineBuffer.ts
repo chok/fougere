@@ -13,6 +13,11 @@ export class LineBuffer {
     return !this.isDropped;
   }
 
+  /** Whether someone takes them. */
+  isTaken(): boolean {
+    return this.take !== undefined;
+  }
+
   /** Take it now, or keep it for whoever arrives. */
   push(record: LogRecord): void {
     if (this.isDropped) return;

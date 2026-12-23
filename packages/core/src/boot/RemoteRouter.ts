@@ -1,7 +1,7 @@
 import { FougereError, NotFoundError, ServiceUnavailableError } from '@fougere/error';
 import { Card, type SchemaView } from '@fougere/schema';
-import type { RemoteListener } from '../module/fact/RemoteListener.js';
-import type { RemoteListeners } from '../module/fact/RemoteListeners.js';
+import type { RemoteListener } from '../wire/RemoteListener.js';
+import type { RemoteListeners } from '../wire/RemoteListeners.js';
 import type { IdentityCard } from '../wire/card/IdentityCard.js';
 import { IdentityCardReader } from '../wire/card/IdentityCardReader.js';
 import { Invocation } from '../wire/Invocation.js';

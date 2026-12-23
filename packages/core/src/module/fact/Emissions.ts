@@ -11,7 +11,7 @@ import { Announcement, type FacadeCalls } from './Announcement.js';
 import { FactListeners } from './FactListeners.js';
 import { FactPipes } from './FactPipes.js';
 import { Listener } from './Listener.js';
-import type { RemoteListeners } from './RemoteListeners.js';
+import type { RemoteListeners } from '../../wire/RemoteListeners.js';
 
 /** Carries an announced fact out of this process, and brings no answer back. */
 type Carrier = (fact: string, payload: unknown) => void | Promise<void>;

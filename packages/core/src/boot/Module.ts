@@ -32,6 +32,17 @@ export abstract class Module {
 
   /** Serves what it answers for the app, before the extensions rise. */
   raise(_app: App): void {}
+
+  /** What the app answers through it. */
+  answers(): Partial<App> {
+    return {};
+  }
+
+  /** Starts what waits for the extensions to have risen. */
+  risen(): void {}
+
+  /** Stops what it started. */
+  release(): void {}
 }
 
 /** A module as it is listed: the class one is made of for each app. */

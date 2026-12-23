@@ -3,8 +3,8 @@ import type { Container } from '@fougere/container';
 import type { Plugged } from '../wire/Plugged.js';
 import type { StateShape } from '../wire/StateShape.js';
 import type { SchemaView } from '@fougere/schema';
+import type { LineBuffer } from '../builtin/LineBuffer.js';
 import type { Logger } from '../builtin/Logger.js';
-import type { Emissions } from '../module/fact/Emissions.js';
 import type { EffectiveOperationModel } from '../operation/EffectiveOperationModel.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
@@ -22,7 +22,6 @@ export interface Assembly {
   container: Container;
   /** What answers each extension point here, written as it is installed — read by `app.extensionPoints()`. */
   plugged: Plugged[];
-  emissions: Emissions;
   /** The subjects this app stands on, each called at its moments. */
   modules: Modules;
   /** How a call is sent, and what runs around it. */
@@ -52,6 +51,8 @@ export interface Assembly {
   /** What `state:` keeps of each caller, absent when it declares nothing. */
   keeping: StateKeeping | undefined;
   log: Logger;
+  /** The lines written so far, held for whoever takes them. */
+  lineBuffer: LineBuffer;
   options: CreateAppOptions;
   /** What a call's `state` may hold, read off every extension this process mounts. */
   state: StateShape;
