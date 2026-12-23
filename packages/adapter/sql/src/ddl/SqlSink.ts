@@ -1,50 +1,13 @@
-import {
-  Kysely,
-  DummyDriver,
-  sql,
-  SqliteAdapter, SqliteQueryCompiler, SqliteIntrospector,
-  PostgresAdapter, PostgresQueryCompiler, PostgresIntrospector,
-  MysqlAdapter, MysqlQueryCompiler, MysqlIntrospector,
-  MssqlAdapter, MssqlQueryCompiler, MssqlIntrospector,
-  type ColumnDefinitionBuilder,
-} from 'kysely';
+import { sql, type ColumnDefinitionBuilder } from 'kysely';
 import type { SourceView } from '@fougere/core';
 import type { IndexDef } from '../table/IndexDef.js';
 import type { ColumnDef } from '../table/ColumnDef.js';
 import { isKeyed, toTableName, toTables, type TableDef } from '../table/TableDef.js';
 import { deferredColumnsByTable, orderTables } from '../order/TableOrder.js';
-import { columnTypeFor, resolveDialect } from '../dialect/Dialect.js';
+import { dialects } from '../dialect/dialects.js';
 import type { DialectName } from '../dialect/DialectName.js';
 import { checkFor } from '../check.js';
 import type { GenerateOptions } from './GenerateOptions.js';
-
-const parts = {
-  sqlite: [SqliteAdapter, SqliteQueryCompiler, SqliteIntrospector],
-  pg: [PostgresAdapter, PostgresQueryCompiler, PostgresIntrospector],
-  mysql: [MysqlAdapter, MysqlQueryCompiler, MysqlIntrospector],
-  mssql: [MssqlAdapter, MssqlQueryCompiler, MssqlIntrospector],
-} as const;
-
-const engines = new Map<DialectName, Kysely<any>>();
-
-/** A Kysely bound to a dialect's compiler but to no connection — renders SQL only. */
-export function compiler(name: DialectName): Kysely<any> {
-  const cached = engines.get(name);
-  if (cached) return cached;
-  const [Adapter, QueryCompiler, Introspector] = parts[name] as any;
-  const engine = new Kysely<any>({
-    dialect: {
-      createAdapter: () => new Adapter(),
-      createDriver: () => new DummyDriver(),
-      createIntrospector: (db: Kysely<any>) => new Introspector(db),
-      createQueryCompiler: () => new QueryCompiler(),
-    },
-  });
-  engines.set(name, engine);
-
-  return engine;
-}
-
 
 /** Render `CREATE TABLE` for one described table. */
 export function createTableSQL(
@@ -52,14 +15,14 @@ export function createTableSQL(
   dialectName: DialectName,
   options?: { skipReferences?: Set<string> },
 ): string {
-  const dialect = resolveDialect(dialectName);
+  const dialect = dialects[dialectName];
   const composite = table.compositePrimary.length > 0;
   const skip = options?.skipReferences;
-  let builder = compiler(dialectName).schema.createTable(table.name);
-  if (dialectName !== 'mssql') builder = builder.ifNotExists();
+  let builder = dialects[dialectName].compiler.schema.createTable(table.name);
+  if (dialect.skipsExistingTable) builder = builder.ifNotExists();
 
   for (const column of table.columns) {
-    const type = columnTypeFor(dialect, column, isKeyed(table, column));
+    const type = dialect.columnType(column, isKeyed(table, column));
     builder = builder.addColumn(column.name, sql.raw(type) as any, (col) => stated(col, column, composite, skip));
   }
 
@@ -96,9 +59,9 @@ export function createIndexSQL(table: TableDef, dialectName: DialectName): strin
 
 /** `CREATE INDEX` for one of them. */
 export function indexSQL(table: TableDef, index: IndexDef, dialectName: DialectName): string {
-  let builder = compiler(dialectName).schema.createIndex(index.name).on(table.name).columns([...index.columns]);
+  let builder = dialects[dialectName].compiler.schema.createIndex(index.name).on(table.name).columns([...index.columns]);
   if (index.unique) builder = builder.unique();
-  if (resolveDialect(dialectName).skipsExistingIndex) builder = builder.ifNotExists();
+  if (dialects[dialectName].skipsExistingIndex) builder = builder.ifNotExists();
 
   return builder.compile().sql;
 }
@@ -107,7 +70,7 @@ export function indexSQL(table: TableDef, index: IndexDef, dialectName: DialectN
 export function addForeignKeyConstraintSQL(table: TableDef, column: ColumnDef, dialectName: DialectName): string {
   const ref = column.references!;
   const name = `${table.name}_${column.name}_fk`;
-  let builder = compiler(dialectName)
+  let builder = dialects[dialectName].compiler
     .schema.alterTable(table.name)
     .addForeignKeyConstraint(name, [column.name], ref.table, [ref.column]);
   if (ref.onDelete) builder = builder.onDelete(ref.onDelete);
@@ -122,7 +85,7 @@ export function generateSQL(view: SourceView, options?: GenerateOptions): string
   const dialect = options?.dialect ?? 'sqlite';
   const tables = toTables(view, resolve);
 
-  if (dialect === 'sqlite') {
+  if (dialects[dialect].referencesLaterTables) {
     return [
       ...tables.map((table) => createTableSQL(table, dialect)),
       ...tables.flatMap((table) => createIndexSQL(table, dialect)),

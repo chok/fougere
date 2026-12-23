@@ -6,7 +6,8 @@ import type BetterSqlite from 'better-sqlite3';
 import { createStorageFactory } from '../crud/SqlStorage.js';
 import { logQueries } from '../query/QuerySink.js';
 import { migrating, sqlEnforces, sqlSink, type SqlSource } from '../source/SqlSource.js';
-import { messageOf, modulesOf } from '../driver/Driver.js';
+import { dialects } from '../dialect/dialects.js';
+import { Driver } from '../driver/Driver.js';
 import { pendingOf } from '../diff/Change.js';
 import { toTableName } from '../table/TableDef.js';
 import { BootError, type SourceView } from '@fougere/core';
@@ -47,7 +48,7 @@ export function createSqliteSource(opts: SqliteSourceOptions = {}): SqliteSource
 
 function open(path: string): BetterSqlite.Database {
   if ((globalThis as { Bun?: unknown }).Bun) return openOnBun(path);
-  const [Database] = modulesOf('sqlite') as [typeof BetterSqlite];
+  const [Database] = new Driver(dialects.sqlite).modules() as [typeof BetterSqlite];
   try {
     return new Database(path);
   } catch (error) {
@@ -81,13 +82,13 @@ function openOnBun(path: string): BetterSqlite.Database {
 function unopened(error: unknown, path: string): string {
   const code = (error as { code?: string }).code;
   const rebuild = 'Build it from its sources: cd node_modules/better-sqlite3 && npx node-gyp rebuild';
-  if (code === 'MODULE_NOT_FOUND' && messageOf(error).includes('better_sqlite3.node')) {
+  if (code === 'MODULE_NOT_FOUND' && Driver.messageOf(error).includes('better_sqlite3.node')) {
     return `'better-sqlite3' ships no native binary for ${process.platform}-${process.arch} — its prebuilt ones cover `
       + `linux, macOS and Windows on x64 and arm64. ${rebuild}`;
   }
   if (code === 'ERR_DLOPEN_FAILED') {
-    return `The native binary of 'better-sqlite3' does not load under Node ${process.version}: ${messageOf(error)}. ${rebuild}`;
+    return `The native binary of 'better-sqlite3' does not load under Node ${process.version}: ${Driver.messageOf(error)}. ${rebuild}`;
   }
 
-  return `SQLite could not open '${path}': ${messageOf(error)}`;
+  return `SQLite could not open '${path}': ${Driver.messageOf(error)}`;
 }

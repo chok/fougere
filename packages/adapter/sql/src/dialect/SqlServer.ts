@@ -1,0 +1,92 @@
+import { MssqlAdapter, MssqlDialect, MssqlIntrospector, MssqlQueryCompiler, sql, type Expression, type Kysely } from 'kysely';
+import type { ColumnDef } from '../table/ColumnDef.js';
+import type { WidenedColumn } from './Dialect.js';
+import { Server } from './Server.js';
+
+export class SqlServer extends Server {
+  readonly name = 'mssql';
+
+  readonly packages = ['tedious', 'tarn'];
+
+  readonly maxBindings = 2_000;
+
+  override readonly returnsRows = false;
+
+  override readonly upsert = undefined;
+
+  override readonly rowLock = 'touch';
+
+  override readonly paging = 'fetch';
+
+  override readonly skipsExistingTable = false;
+
+  override readonly skipsExistingIndex = false;
+
+  protected readonly parts = { adapter: MssqlAdapter, compiler: MssqlQueryCompiler, introspector: MssqlIntrospector };
+
+  protected readonly uniqueViolation = /\b(2627|2601)\b|Violation of UNIQUE KEY|Cannot insert duplicate key/i;
+
+  protected readonly contention = /\b1205\b|deadlocked/i;
+
+  override textLength(column: Expression<unknown>): Expression<number> {
+    return sql<number>`datalength(${column}) / 2`;
+  }
+
+  override async indexesOf(db: Kysely<any>): Promise<ReadonlySet<string>> {
+    const { rows } = await sql<{ name: string }>`select name from sys.indexes where name is not null`.execute(db);
+
+    return new Set(rows.map((row) => row.name));
+  }
+
+  override renameColumn(table: string, from: string, to: string): string {
+    return `exec sp_rename '${table}.${from}', '${to}', 'COLUMN'`;
+  }
+
+  override widenColumn({ table, column, definition }: WidenedColumn): string {
+    return `alter table "${table}" alter column "${column}" ${this.columnType(definition, false)}${definition.nullable ? '' : ' not null'}`;
+  }
+
+  override whyNotWidened(isRead: boolean): string | undefined {
+    return isRead
+      ? 'SQL Server alters no column a default, a CHECK or an index reads — drop it, widen the column, put it back'
+      : undefined;
+  }
+
+  /** `mssql://user:password@host:1433/database` — tedious takes an object and reads no url. */
+  static connectionOf(url: string) {
+    const { hostname: server, port, pathname, username, password } = new URL(url);
+    const authentication = {
+      type: 'default',
+      options: { userName: decodeURIComponent(username), password: decodeURIComponent(password) },
+    };
+
+    return {
+      server,
+      authentication,
+      options: { port: port ? Number(port) : 1433, database: decodeURIComponent(pathname.slice(1)) || undefined, trustServerCertificate: true },
+    };
+  }
+
+  protected connect(url: string, [tedious, tarn]: any[]): MssqlDialect {
+    return new MssqlDialect({
+      tarn: { ...tarn, options: { min: 0, max: 10 } },
+      tedious: { ...tedious, connectionFactory: () => new tedious.Connection(SqlServer.connectionOf(url)) },
+    });
+  }
+
+  protected typeFor(column: ColumnDef, keyed: boolean): string {
+    switch (column.type) {
+      case 'integer':
+        return 'int';
+      case 'number':
+        return 'float';
+      case 'boolean':
+        return 'bit';
+      case 'object':
+      case 'array':
+        return 'nvarchar(max)';
+      default:
+        return keyed ? `nvarchar(${this.keyLength(column)})` : 'nvarchar(max)';
+    }
+  }
+}

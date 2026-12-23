@@ -1,7 +1,8 @@
 import { Lifecycle, Role, UUID_GENERATORS, applyCreate, applyUpdate, type Field, type Fields, type SchemaView } from '@fougere/schema';
 import { sql, type Kysely } from 'kysely';
 import { isKeyed, toTable, toTableName, type TableDef } from '../table/TableDef.js';
-import { columnTypeFor, resolveDialect, type Dialect } from '../dialect/Dialect.js';
+import type { Dialect } from '../dialect/Dialect.js';
+import { dialects } from '../dialect/dialects.js';
 import type { DialectName } from '../dialect/DialectName.js';
 import { comparisonOf, comparisonsIn, isChange, pagesByKey, Turns, type Change, type Comparison, NotFoundError, ConflictError } from '@fougere/core/contract';
 import { codecsOf, type ValueCodec } from '../values.js';
@@ -89,13 +90,11 @@ export class SqlStorage {
   private codecs: Map<string, ValueCodec>;
 
   private dialect: Dialect;
-  private maxBindings: number;
   private turns = new Turns();
   private tableNameOf: (name: string) => string = toTableName;
   private readonly live: { types?: Promise<Map<string, string>> } = {};
   private static held = new WeakMap<object, Set<string>>();
   private uuids = new Set<string>();
-  private upsertClause: 'on conflict' | 'on duplicate key' | false;
 
   constructor(
     private db: Kysely<any>,
@@ -104,10 +103,7 @@ export class SqlStorage {
     selectFields?: Set<string>,
     dialect: DialectName = 'sqlite',
   ) {
-    const resolved = resolveDialect(dialect);
-    this.dialect = resolved;
-    this.maxBindings = resolved.maxBindings;
-    this.upsertClause = resolved.upsert;
+    this.dialect = dialects[dialect];
     this.table = toTable(tableName, entity);
     for (const column of this.table.columns) {
       this.toColumn.set(column.field, column.name);
@@ -116,7 +112,7 @@ export class SqlStorage {
     this.codecs = codecsOf(this.table.columns);
     for (const column of this.table.columns) {
       const typed = { ...column, uuid: column.uuid || referencesUuids(entity.getFields()[column.field]) };
-      if (columnTypeFor(resolved, typed, isKeyed(this.table, column)) === 'uuid') this.uuids.add(column.field);
+      if (this.dialect.columnType(typed, isKeyed(this.table, column)) === 'uuid') this.uuids.add(column.field);
     }
     this.pk = analyzeFields(entity).pk;
     this.fields = entity.getFields();
@@ -326,7 +322,7 @@ export class SqlStorage {
     const name = this.pk.names[0]!;
     const sel = this.resolveSelect(options);
     const found = new Map<string, Record<string, unknown>>();
-    for (const slice of chunks([...new Set(ids)], this.maxBindings)) {
+    for (const slice of chunks([...new Set(ids)], this.dialect.maxBindings)) {
       const rows = await this.db
         .selectFrom(this.table.name)
         .selectAll()
@@ -361,7 +357,7 @@ export class SqlStorage {
 
   /** Write the row, or make the existing one look like this — one statement. */
   async upsert(input: Record<string, unknown>, options?: SelectOption): Promise<Record<string, unknown>> {
-    if (this.upsertClause === false) {
+    if (!this.dialect.upsert) {
       throw new Error(
         `${this.table.name}.upsert() is not supported on this database. Use findById, then create or update `
         + '(the two steps are not atomic).',
@@ -381,7 +377,7 @@ export class SqlStorage {
 
   /** Upsert a whole page in one statement — what an import writes through. */
   async upsertAll(inputs: readonly Record<string, unknown>[], _options?: SelectOption): Promise<number> {
-    if (this.upsertClause === false) {
+    if (!this.dialect.upsert) {
       throw new Error(
         `${this.table.name}.upsertAll() is not supported on this database. Write the rows one by one `
         + 'with create or update (not atomic).',
@@ -400,7 +396,7 @@ export class SqlStorage {
     for (const { replaced, rows } of pages.values()) {
       const incoming = Object.fromEntries(replaced.map((column) => [column, this.incoming(column)]));
       const width = new Set(rows.flatMap((row) => Object.keys(row))).size;
-      const perStatement = Math.max(1, Math.floor(this.maxBindings / Math.max(1, width)));
+      const perStatement = Math.max(1, Math.floor(this.dialect.maxBindings / Math.max(1, width)));
 
       for (const slice of chunks(rows, perStatement)) {
         await this.onExisting(this.db.insertInto(this.table.name).values(slice), incoming).execute();
@@ -412,14 +408,14 @@ export class SqlStorage {
   }
 
   private incoming(column: string) {
-    return this.upsertClause === 'on conflict' ? sql.ref(`excluded.${column}`) : sql`values(${sql.ref(column)})`;
+    return this.dialect.upsert === 'on conflict' ? sql.ref(`excluded.${column}`) : sql`values(${sql.ref(column)})`;
   }
 
   private onExisting(insert: any, replaced: Record<string, unknown>) {
     const keys = this.pk.names.map((n) => this.column(n));
     const empty = Object.keys(replaced).length === 0;
 
-    if (this.upsertClause === 'on conflict') {
+    if (this.dialect.upsert === 'on conflict') {
       return insert.onConflict((oc: any) => (empty ? oc.columns(keys).doNothing() : oc.columns(keys).doUpdateSet(replaced)));
     }
 
@@ -462,9 +458,9 @@ export class SqlStorage {
 
   private refuseOversized(criteria: Record<string, unknown>, op: string): void {
     for (const [key, value] of Object.entries(criteria)) {
-      if (!Array.isArray(value) || new Set(value).size <= this.maxBindings) continue;
+      if (!Array.isArray(value) || new Set(value).size <= this.dialect.maxBindings) continue;
       throw new Error(
-        `${this.table.name}.${op}(): \`${key}\` has ${new Set(value).size} values, more than the ${this.maxBindings} `
+        `${this.table.name}.${op}(): \`${key}\` has ${new Set(value).size} values, more than the ${this.dialect.maxBindings} `
         + `this database accepts in one query. Use \`findAllByKeys('${key}', keys)\`, which splits them.`,
       );
     }
@@ -472,17 +468,17 @@ export class SqlStorage {
 
   private splitCriteria(criteria: Record<string, unknown>): Record<string, unknown>[] {
     const oversized = Object.entries(criteria)
-      .filter(([, value]) => Array.isArray(value) && new Set(value).size > this.maxBindings);
+      .filter(([, value]) => Array.isArray(value) && new Set(value).size > this.dialect.maxBindings);
     if (oversized.length === 0) return [criteria];
     if (oversized.length > 1) {
       throw new Error(
         `${this.table.name}: ${oversized.map(([key]) => `\`${key}\``).join(' and ')} each have more than `
-        + `${this.maxBindings} values. Split one of them yourself before the call.`,
+        + `${this.dialect.maxBindings} values. Split one of them yourself before the call.`,
       );
     }
     const [key, values] = oversized[0]!;
 
-    return chunks([...new Set(values as unknown[])], this.maxBindings)
+    return chunks([...new Set(values as unknown[])], this.dialect.maxBindings)
       .map((slice) => ({ ...criteria, [key]: slice }));
   }
 
@@ -490,7 +486,7 @@ export class SqlStorage {
     const data = applyCreate(this.fields, input);
     const insert = this.db.insertInto(this.table.name).values(this.toRow(data));
 
-    const created = this.dialect.supportsReturning
+    const created = this.dialect.returnsRows
       ? await this.refusal(() => insert.returningAll().executeTakeFirst()).then((row) => row && this.fromRow(row))
       : await this.refusal(() => insert.execute()).then(() => this.reread(data));
     const result = created ?? data;
@@ -503,14 +499,14 @@ export class SqlStorage {
   async createAll(inputs: readonly Record<string, unknown>[], options?: SelectOption): Promise<Record<string, unknown>[]> {
     if (inputs.length === 0) return [];
     const data = inputs.map((input) => applyCreate(this.fields, input));
-    const perStatement = Math.max(1, Math.floor(this.maxBindings / Math.max(1, this.table.columns.length)));
+    const perStatement = Math.max(1, Math.floor(this.dialect.maxBindings / Math.max(1, this.table.columns.length)));
     if (inputs.length > perStatement && !this.db.isTransaction) {
       return this.db.transaction().execute((transaction) => this.within(transaction).createAll(inputs, options));
     }
     const written = new Map<string, Record<string, unknown>>();
     for (const slice of chunks(data, perStatement)) {
       const insert = this.db.insertInto(this.table.name).values(slice.map((row) => this.toRow(row)));
-      if (this.dialect.supportsReturning) {
+      if (this.dialect.returnsRows) {
         const rows = await this.refusal(() => insert.returningAll().execute()) as Record<string, unknown>[];
         for (const row of rows) {
           const created = this.fromRow(row);
@@ -619,7 +615,7 @@ export class SqlStorage {
     if (Object.keys(row).length === 0) return this.findById(id);
 
     const write = this.wherePk(this.db.updateTable(this.table.name).set(row) as any, id);
-    if (!this.dialect.supportsReturning) return this.refusal(() => write.execute()).then(() => this.findById(id));
+    if (!this.dialect.returnsRows) return this.refusal(() => write.execute()).then(() => this.findById(id));
 
     return this.refusal(() => write.returningAll().executeTakeFirst()).then((found: any) => found && this.fromRow(found));
   }
@@ -634,7 +630,7 @@ export class SqlStorage {
   private async writtenTogether(patches: [string, Record<string, unknown>][]): Promise<Map<string, Record<string, unknown>>> {
     const columns = Object.keys(patches[0]?.[1] ?? {});
     const same = patches.every(([, row]) => Object.keys(row).length === columns.length && columns.every((name) => name in row));
-    if (this.dialect.name !== 'pg' || patches.length < 2 || columns.length === 0 || !same) return new Map();
+    if (!this.dialect.updatesFromValues || patches.length < 2 || columns.length === 0 || !same) return new Map();
 
     const key = this.column(this.pk.names[0]!);
     const names = [key, ...columns];

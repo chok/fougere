@@ -10,13 +10,13 @@ import { Bundle, entity, indexed, number, primary, text, unique, type Entity, ty
 import {
   actualTypes, applyStep, createKyselySource, createSqliteSource, desiredTables, migrate, planStep, type SqlSource,
 } from '../src/index.js';
-import { dialectFor } from '../src/driver/Driver.js';
+import { dialects } from '../src/dialect/dialects.js';
 
 const servers = { pg: process.env.FOUGERE_TEST_PG, mysql: process.env.FOUGERE_TEST_MYSQL, mssql: process.env.FOUGERE_TEST_MSSQL };
 const sources: [string, SqlSource][] = [['sqlite', createSqliteSource({ path: ':memory:' })]];
 for (const name of ['pg', 'mysql', 'mssql'] as const) {
   const url = servers[name];
-  if (url) sources.push([name, createKyselySource(dialectFor(name, url, process.env.FOUGERE_TEST_PG_APP), name)]);
+  if (url) sources.push([name, createKyselySource(dialects[name].open(url, process.env.FOUGERE_TEST_PG_APP), name)]);
 }
 
 afterAll(async () => {

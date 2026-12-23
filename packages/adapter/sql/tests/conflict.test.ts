@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { autoMigrate } from '../src/index.js';
-import { mssqlDialect, mysqlDialect, pgDialect, sqliteDialect } from '../src/dialect/Dialect.js';
+import { dialects } from '../src/dialect/dialects.js';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
 
 class Member extends entity({ id: primary(), email: text({ min: 3 }) }, { unique: [['email']] }) {}
@@ -66,10 +66,10 @@ describe('each engine recognizes its own words', () => {
   // The wording belongs to the driver, so only a dialect can tell — the same reason
   // `maxBindings` and `upsert` live there.
   it.each([
-    [sqliteDialect, new Error('UNIQUE constraint failed: members.email')],
-    [pgDialect, Object.assign(new Error('duplicate key value'), { code: '23505' })],
-    [mysqlDialect, new Error("ER_DUP_ENTRY: Duplicate entry 'ada@x.io' for key 'email'")],
-    [mssqlDialect, new Error('Violation of UNIQUE KEY constraint (2627)')],
+    [dialects.sqlite, new Error('UNIQUE constraint failed: members.email')],
+    [dialects.pg, Object.assign(new Error('duplicate key value'), { code: '23505' })],
+    [dialects.mysql, new Error("ER_DUP_ENTRY: Duplicate entry 'ada@x.io' for key 'email'")],
+    [dialects.mssql, new Error('Violation of UNIQUE KEY constraint (2627)')],
   ])('%#', (dialect, error) => {
     expect(dialect.isUniqueViolation(error)).toBe(true);
     expect(dialect.isUniqueViolation(new Error('disk I/O error'))).toBe(false);
@@ -78,7 +78,7 @@ describe('each engine recognizes its own words', () => {
   it('reads through a wrapper, because Kysely and D1 each add one', () => {
     const wrapped = new Error('insert failed', { cause: new Error('UNIQUE constraint failed: members.email') });
 
-    expect(sqliteDialect.isUniqueViolation(wrapped)).toBe(true);
+    expect(dialects.sqlite.isUniqueViolation(wrapped)).toBe(true);
   });
 });
 

@@ -213,11 +213,11 @@ describe('columnType', () => {
   });
 });
 
-describe('supportsReturning', () => {
+describe('returnsRows', () => {
   it('splits the engines that have RETURNING from those that do not', () => {
-    expect(dialects.sqlite.supportsReturning).toBe(true);
-    expect(dialects.pg.supportsReturning).toBe(true);
-    expect(dialects.mysql.supportsReturning).toBe(false);
-    expect(dialects.mssql.supportsReturning).toBe(false);
+    expect(dialects.sqlite.returnsRows).toBe(true);
+    expect(dialects.pg.returnsRows).toBe(true);
+    expect(dialects.mysql.returnsRows).toBe(false);
+    expect(dialects.mssql.returnsRows).toBe(false);
   });
 });

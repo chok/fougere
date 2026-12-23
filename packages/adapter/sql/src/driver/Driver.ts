@@ -1,96 +1,70 @@
 import { BootError } from '@fougere/core';
 import type { createRequire } from 'node:module';
 import type { join } from 'node:path';
+import type { Dialect } from '../dialect/Dialect.js';
 import { builtin } from './Builtin.js';
-import { MssqlDialect, MysqlDialect, PostgresDialect, type Dialect as KyselyDialect } from 'kysely';
-import type { Engine } from '../fields/Engine.js';
 
 /**
- * The packages each engine opens with; the app installs them.
+ * The packages an engine opens with, found from the app that installed them.
  *
  * Documented: [sources](https://fougere.dev/docs/data/storage).
  */
-export const PACKAGES: Record<Engine, string[]> = {
-  sqlite: ['better-sqlite3'],
-  pg: ['pg'],
-  mysql: ['mysql2'],
-  mssql: ['tedious', 'tarn'],
-};
+export class Driver {
+  constructor(private readonly dialect: Dialect, private readonly from = process.cwd()) {}
 
-/** The Kysely dialect an engine builds from a url, over its packages. SQLite opens a path. */
-export type Driver = (url: string, modules: any[]) => KyselyDialect;
+  /** Each package, loaded, in the order the engine names them. */
+  modules(): any[] {
+    const { packages } = this.dialect;
+    const require = this.require();
+    const missing = packages.filter((name) => !this.resolves(require, name));
+    if (missing.length > 0) this.refuseMissing(missing);
 
-export const DRIVERS: Record<Exclude<Engine, 'sqlite'>, Driver> = {
-  pg: (url, [pg]) => new PostgresDialect({ pool: new pg.Pool({ connectionString: url }) }),
-  mysql: (url, [mysql]) => new MysqlDialect({ pool: mysql.createPool(url) }),
-  mssql: (url, [tedious, tarn]) => new MssqlDialect({
-    tarn: { ...tarn, options: { min: 0, max: 10 } },
-    tedious: { ...tedious, connectionFactory: () => new tedious.Connection(tediousConfig(url)) },
-  }),
-};
-
-/** The packages of `engine`, resolved from the app when it opens. */
-export function modulesOf(engine: Engine, from = process.cwd()): any[] {
-  const { createRequire: requireFrom } = builtin<{ createRequire: typeof createRequire }>('node:module', engine);
-  const { join: joined } = builtin<{ join: typeof join }>('node:path', engine);
-  const require = requireFrom(joined(from, 'package.json'));
-  const packages = PACKAGES[engine];
-  const missing = packages.filter((name) => !resolves(require, name));
-  if (missing.length) {
-    throw new BootError({
-      code: 'driver-missing',
-      subject: engine,
-      message: `The ${engine} database needs ${quoted(missing)}, which is not installed in ${from}.\n`
-        + `Install it: pnpm add ${missing.join(' ')}`,
-    });
+    return packages.map((name) => this.load(require, name));
   }
 
-  return packages.map((name) => {
+  /** The first line of what an engine's package threw. */
+  static messageOf(error: unknown): string {
+    return error instanceof Error ? error.message.split('\n')[0]! : String(error);
+  }
+
+  private require(): NodeJS.Require {
+    const { createRequire: requireFrom } = builtin<{ createRequire: typeof createRequire }>('node:module', this.dialect.name);
+    const { join: joined } = builtin<{ join: typeof join }>('node:path', this.dialect.name);
+
+    return requireFrom(joined(this.from, 'package.json'));
+  }
+
+  private resolves(require: NodeJS.Require, name: string): boolean {
+    try {
+      require.resolve(name);
+
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private load(require: NodeJS.Require, name: string): unknown {
+    const { dialect, from } = this;
     try {
       return require(name);
     } catch (error) {
       throw new BootError({
         code: 'driver-broken',
-        subject: engine,
-        message: `The ${engine} database needs '${name}', which is installed in ${from} but fails to load: ${messageOf(error)}`,
+        subject: dialect.name,
+        message: `The ${dialect.name} database needs '${name}', which is installed in ${from} but fails to load: ${Driver.messageOf(error)}`,
         cause: error,
       });
     }
-  });
-}
-
-function resolves(require: NodeJS.Require, name: string): boolean {
-  try {
-    require.resolve(name);
-
-    return true;
-  } catch {
-    return false;
   }
-}
 
-function quoted(names: string[]): string {
-  return names.map((name) => `'${name}'`).join(' and ');
-}
-
-export function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message.split('\n')[0]! : String(error);
-}
-
-/** The dialect `url` names, over the driver the app installed beside it. */
-export function dialectFor(engine: Exclude<Engine, 'sqlite'>, url: string, from = process.cwd()): KyselyDialect {
-  return DRIVERS[engine](url, modulesOf(engine, from));
-}
-
-/** `mssql://user:password@host:1433/database` — tedious takes an object and reads no url. */
-export function tediousConfig(url: string) {
-  const parsed = new URL(url);
-  const port = parsed.port ? Number(parsed.port) : 1433;
-  const database = decodeURIComponent(parsed.pathname.slice(1)) || undefined;
-  const authentication = {
-    type: 'default',
-    options: { userName: decodeURIComponent(parsed.username), password: decodeURIComponent(parsed.password) },
-  };
-
-  return { server: parsed.hostname, authentication, options: { port, database, trustServerCertificate: true } };
+  private refuseMissing(missing: readonly string[]): never {
+    const { dialect, from } = this;
+    throw new BootError({
+      code: 'driver-missing',
+      subject: dialect.name,
+      message: `The ${dialect.name} database needs ${missing.map((name) => `'${name}'`).join(' and ')}, which is not installed in ${from}.\n`
+        + `Install it: pnpm add ${missing.join(' ')}`,
+    });
+  }
 }

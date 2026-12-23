@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { MssqlDialect, MysqlDialect, PostgresDialect } from 'kysely';
 import { Sources } from '@fougere/core';
-import { dialectFor, tediousConfig } from '../src/driver/Driver.js';
+import { dialects } from '../src/dialect/dialects.js';
+import { SqlServer } from '../src/dialect/SqlServer.js';
 import '../src/SqlSourceTypes.js';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 
@@ -30,24 +31,24 @@ describe('an engine named in the config', () => {
   it('builds the Kysely dialect of its engine over the driver the app installed', () => {
     const app = appWith({ pg: pool, mysql2: pool, tedious: 'module.exports = { Connection: class {} };', tarn: 'module.exports = { Pool: class {} };' });
 
-    expect(dialectFor('pg', 'postgres://localhost/app', app)).toBeInstanceOf(PostgresDialect);
-    expect(dialectFor('mysql', 'mysql://localhost/app', app)).toBeInstanceOf(MysqlDialect);
-    expect(dialectFor('mssql', 'mssql://sa:secret@localhost/app', app)).toBeInstanceOf(MssqlDialect);
+    expect(dialects.pg.open('postgres://localhost/app', app)).toBeInstanceOf(PostgresDialect);
+    expect(dialects.mysql.open('mysql://localhost/app', app)).toBeInstanceOf(MysqlDialect);
+    expect(dialects.mssql.open('mssql://sa:secret@localhost/app', app)).toBeInstanceOf(MssqlDialect);
   });
 
   it('names the package to install when the app has none', () => {
     const app = appWith({});
 
-    expect(() => dialectFor('pg', 'postgres://localhost/app', app)).toThrow(/pnpm add pg/);
-    expect(() => dialectFor('mssql', 'mssql://localhost/app', app)).toThrow(/pnpm add tedious tarn/);
+    expect(() => dialects.pg.open('postgres://localhost/app', app)).toThrow(/pnpm add pg/);
+    expect(() => dialects.mssql.open('mssql://localhost/app', app)).toThrow(/pnpm add tedious tarn/);
   });
 
   it('names only what is missing, and tells a driver that is there but does not load apart', () => {
     const halfway = appWith({ tedious: 'module.exports = {};' });
     const broken = appWith({ pg: 'throw new Error("no libpq");' });
 
-    expect(() => dialectFor('mssql', 'mssql://localhost/app', halfway)).toThrow(/needs 'tarn', which is not installed[\s\S]*pnpm add tarn$/);
-    expect(() => dialectFor('pg', 'postgres://localhost/app', broken)).toThrow(/'pg', which is installed .* but fails to load: no libpq/);
+    expect(() => dialects.mssql.open('mssql://localhost/app', halfway)).toThrow(/needs 'tarn', which is not installed[\s\S]*pnpm add tarn$/);
+    expect(() => dialects.pg.open('postgres://localhost/app', broken)).toThrow(/'pg', which is installed .* but fails to load: no libpq/);
   });
 
   it('says which file SQLite could not open', () => {
@@ -57,7 +58,7 @@ describe('an engine named in the config', () => {
   });
 
   it('reads a SQL Server url into the object tedious takes', () => {
-    expect(tediousConfig('mssql://sa:p%40ss@db.local:1444/shop')).toEqual({
+    expect(SqlServer.connectionOf('mssql://sa:p%40ss@db.local:1444/shop')).toEqual({
       server: 'db.local',
       authentication: { type: 'default', options: { userName: 'sa', password: 'p@ss' } },
       options: { port: 1444, database: 'shop', trustServerCertificate: true },

@@ -1,11 +1,12 @@
-export { autoMigrate, compiler, createTableSQL, generateSQL } from './ddl/SqlSink.js';
+export { autoMigrate, createTableSQL, generateSQL } from './ddl/SqlSink.js';
 export { onQuery } from './query/QuerySink.js';
 export type { QueryEvent } from './query/QueryEvent.js';
 export type { QuerySink } from './query/QuerySink.js';
 export { toSnakeCase, toTable, toTableName, toTables } from './table/TableDef.js';
 export { orderTables } from './order/TableOrder.js';
 export type { EntityEntry } from './table/EntityEntry.js';
-export { columnTypeFor, dialects } from './dialect/Dialect.js';
+export { dialects } from './dialect/dialects.js';
+export type { DialectName } from './dialect/DialectName.js';
 export type { Dialect } from './dialect/Dialect.js';
 export type { SqlField } from './fields/SqlField.js';
 export type { SqlFields } from './fields/SqlFields.js';

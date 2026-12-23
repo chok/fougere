@@ -1,5 +1,5 @@
 import { Format, JsonSchemaValidator, type JsonSchema } from '@fougere/schema';
-import { ENGINES } from './Engine.js';
+import { DIALECTS } from '../dialect/DialectName.js';
 import type { SqlField } from './SqlField.js';
 
 /** What sql holds, addressed by field — the shape every augmentation of the registry takes. */
@@ -8,7 +8,7 @@ export type SqlFields<K extends string> = Readonly<Partial<Record<K, SqlField>>>
 const ENTRY_FORMAT = Format.of('https://fougere.dev/schema/adapter/sql')
   .key(
     'columnType',
-    ENGINES.reduce((held, engine) => held.key(engine, Format.text), Format.of()).closed(),
+    DIALECTS.reduce((held, engine) => held.key(engine, Format.text), Format.of()).closed(),
   )
   .closed();
 

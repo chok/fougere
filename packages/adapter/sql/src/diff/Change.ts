@@ -1,15 +1,14 @@
 import { sql, type Kysely } from 'kysely';
 import type { GenerateOptions } from '../ddl/GenerateOptions.js';
-import { addForeignKeyConstraintSQL, compiler, createTableSQL, indexesOf, indexSQL, referencing } from '../ddl/SqlSink.js';
+import { addForeignKeyConstraintSQL, createTableSQL, indexesOf, indexSQL, referencing } from '../ddl/SqlSink.js';
 import { checkFor } from '../check.js';
-import { columnTypeFor, resolveDialect } from '../dialect/Dialect.js';
+import { dialects } from '../dialect/dialects.js';
 import type { DialectName } from '../dialect/DialectName.js';
 import type { SourceView } from '@fougere/core';
 import type { IndexDef } from '../table/IndexDef.js';
 import type { ColumnDef } from '../table/ColumnDef.js';
 import { isKeyed, toTableName, toTables, type TableDef } from '../table/TableDef.js';
 import { deferredColumnsByTable, orderTables } from '../order/TableOrder.js';
-import { actualIndexes } from './ActualIndexes.js';
 import { actualTypes, type ColumnTypes } from './ColumnTypes.js';
 import { actualState, namesOf, type SchemaState } from './SchemaState.js';
 
@@ -46,7 +45,7 @@ export function delta(desired: TableDef[], actual: SchemaState): Change[] {
 
 /** The changes `delta` found, in the order this dialect needs. */
 export function orderChanges(changes: Change[], dialectName: DialectName): Change[] {
-  if (dialectName === 'sqlite') return changes;
+  if (dialects[dialectName].referencesLaterTables) return changes;
 
   const creates = changes.filter((c): c is Extract<Change, { kind: 'createTable' }> => c.kind === 'createTable');
   const addColumns = changes.filter((c) => c.kind === 'addColumn');
@@ -67,7 +66,7 @@ export function orderChanges(changes: Change[], dialectName: DialectName): Chang
 
 /** Render one change. */
 export function changeSQL(change: Change, dialectName: DialectName): string {
-  const dialect = resolveDialect(dialectName);
+  const dialect = dialects[dialectName];
   if (change.kind === 'createTable') {
     const skip = change.deferredColumns ? new Set(change.deferredColumns) : undefined;
 
@@ -80,9 +79,9 @@ export function changeSQL(change: Change, dialectName: DialectName): string {
     return indexSQL(change.table, change.index, dialectName);
   }
   const { table, column } = change;
-  const type = columnTypeFor(dialect, column, isKeyed(table, column));
+  const type = dialect.columnType(column, isKeyed(table, column));
 
-  return compiler(dialectName)
+  return dialect.compiler
     .schema.alterTable(table.name)
     .addColumn(column.name, sql.raw(type) as any, (col) => {
       let built = col;
@@ -106,7 +105,7 @@ export async function planMigration(
   const dialect = options?.dialect ?? 'sqlite';
   const desired = desiredTables(view, options);
   const live = await actualState(db);
-  const indexes = desired.some((table) => live.has(table.name)) ? await actualIndexes(db, dialect) : new Set<string>();
+  const indexes = desired.some((table) => live.has(table.name)) ? await dialects[dialect].indexesOf(db) : new Set<string>();
   const missing = delta(desired, live)
     .filter((change) => change.kind !== 'createIndex' || !indexes.has(change.index.name));
   const changes = orderChanges(missing, dialect);
@@ -144,12 +143,12 @@ export async function pendingOf(view: SourceView, db: Kysely<any>, options?: Gen
 }
 
 function untypedUuids(desired: TableDef[], live: ColumnTypes, dialect: DialectName = 'sqlite'): string[] {
-  const engine = resolveDialect(dialect);
+  const engine = dialects[dialect];
 
   return desired.flatMap((table) => table.columns.flatMap((column) => {
     const held = live.get(table.name)?.get(column.name);
     if (held === undefined || held === 'uuid') return [];
-    if (columnTypeFor(engine, column, isKeyed(table, column)) !== 'uuid') return [];
+    if (engine.columnType(column, isKeyed(table, column)) !== 'uuid') return [];
 
     return [
       `${table.name}.${column.name} — ${held}, where the entity stores a uuid: convert the column, `

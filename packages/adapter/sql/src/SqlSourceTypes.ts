@@ -3,7 +3,7 @@ import { Sources } from '@fougere/core';
 import { createSqliteSource } from './sqlite/SqliteSource.js';
 import { createD1Source } from './d1/D1Source.js';
 import { createKyselySource } from './source/SqlSource.js';
-import { dialectFor } from './driver/Driver.js';
+import { dialects } from './dialect/dialects.js';
 
 const SQLITE = Format.of('source/sqlite')
   .key('type', Format.tokens(['sqlite']))
@@ -39,7 +39,7 @@ declare module '@fougere/core' {
 
 Sources.register('sqlite', { format: SQLITE, open: (entry) => createSqliteSource({ path: entry.path }) });
 for (const [name, format] of [['pg', PG], ['mysql', MYSQL], ['mssql', MSSQL]] as const) {
-  Sources.register(name, { format, open: (entry: { url: string }) => createKyselySource(dialectFor(name, entry.url), name) });
+  Sources.register(name, { format, open: (entry: { url: string }) => createKyselySource(dialects[name].open(entry.url), name) });
 }
 Sources.register('d1', { format: D1, open: (entry) => createD1Source(entry.binding) });
 

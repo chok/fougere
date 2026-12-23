@@ -10,7 +10,7 @@ import { entity, primary, ref, text } from '@fougere/schema';
 import { sourceViewOf } from '@fougere/core';
 import { autoMigrate, createKyselySource, pendingOf, toTableName } from '../src/index.js';
 import { generateSQL } from '../src/ddl/SqlSink.js';
-import { dialectFor } from '../src/driver/Driver.js';
+import { dialects } from '../src/dialect/dialects.js';
 
 class Ticket extends entity({ id: primary(), title: text() }) {}
 class Reply extends entity({ id: primary({ generate: 'cuid2' }), ticket: ref(Ticket), body: text() }) {}
@@ -40,7 +40,7 @@ describe('the column a generated key gets', () => {
 const postgres = process.env.FOUGERE_TEST_PG;
 
 describe.skipIf(!postgres)('a uuid column on Postgres', () => {
-  const source = postgres ? createKyselySource(dialectFor('pg', postgres, process.env.FOUGERE_TEST_PG_APP), 'pg') : undefined!;
+  const source = postgres ? createKyselySource(dialects.pg.open(postgres, process.env.FOUGERE_TEST_PG_APP), 'pg') : undefined!;
 
   afterAll(async () => {
     await source?.close?.();

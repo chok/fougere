@@ -8,7 +8,7 @@ import { sql } from 'kysely';
 import { entity, number, oneOf, primary, ref, text } from '@fougere/schema';
 import { autoMigrate, createKyselySource, toTableName, type SqlSource } from '../src/index.js';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
-import { dialectFor } from '../src/driver/Driver.js';
+import { dialects } from '../src/dialect/dialects.js';
 
 class Line extends entity({
   id: primary(),
@@ -24,7 +24,7 @@ class Slot extends entity({ shelf: primary(ref(Shelf)), units: number({ integer:
 
 const sources: [string, () => SqlSource][] = [['sqlite', () => createSqliteSource({ path: ':memory:' })]];
 const postgres = process.env.FOUGERE_TEST_PG;
-if (postgres) sources.push(['pg', () => createKyselySource(dialectFor('pg', postgres, process.env.FOUGERE_TEST_PG_APP), 'pg')]);
+if (postgres) sources.push(['pg', () => createKyselySource(dialects.pg.open(postgres, process.env.FOUGERE_TEST_PG_APP), 'pg')]);
 
 const opened: SqlSource[] = [];
 afterAll(async () => {

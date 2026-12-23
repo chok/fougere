@@ -1,172 +1,135 @@
-import { sql, type Expression } from 'kysely';
+import { DummyDriver, Kysely, sql, type DatabaseIntrospector, type DialectAdapter, type Expression, type QueryCompiler } from 'kysely';
 import type { ColumnDef } from '../table/ColumnDef.js';
 import type { DialectName } from './DialectName.js';
 
-export interface Dialect {
-  name: DialectName;
-  /** SQL type for a column. */
-  columnType(column: ColumnDef, keyed: boolean): string;
+/** What Kysely needs to write SQL for an engine, one of each by class. */
+export interface KyselyParts {
+  adapter: new () => DialectAdapter;
+  compiler: new () => QueryCompiler;
+  introspector: new (db: Kysely<any>) => DatabaseIntrospector;
+}
+
+/** A column that takes the values of a wider type, `before` being its name until this step renames it. */
+export interface WidenedColumn {
+  table: string;
+  column: string;
+  before: string;
+  definition: ColumnDef;
+}
+
+/** What one engine does its own way; an engine states where it differs from the others. */
+export abstract class Dialect {
+  /** How long a text may be in a key, where an engine bounds it. */
+  private static readonly KEY_LENGTH = 255;
+
+  abstract readonly name: DialectName;
+
+  /** The packages it opens with, which the app installs. */
+  abstract readonly packages: readonly string[];
+
+  /** How many values one statement may bind. */
+  abstract readonly maxBindings: number;
+
+  protected abstract readonly parts: KyselyParts;
+
+  /** What it answers when a row already holds these values. */
+  protected abstract readonly uniqueViolation: RegExp;
+
+  /** What it answers when it gave a transaction up for another one. */
+  protected abstract readonly contention: RegExp;
+
   /** Whether `INSERT … RETURNING` works; otherwise an insert is followed by a select. */
-  supportsReturning: boolean;
-  /** How many values one statement may bind — what splits a batch read into several. */
-  maxBindings: number;
-  /** How this engine spells "write it, or replace what is there". */
-  upsert: 'on conflict' | 'on duplicate key' | false;
-  /** Is this the engine refusing a duplicate, rather than failing? */
-  isUniqueViolation(error: unknown): boolean;
+  readonly returnsRows: boolean = true;
+
+  /** How it spells "write it, or replace what is there". */
+  readonly upsert: 'on conflict' | 'on duplicate key' | undefined = 'on conflict';
+
   /** How a transaction holds a row: `for update` on the read, or `touch`, an update writing the key onto itself. */
-  rowLock: 'for update' | 'touch';
+  readonly rowLock: 'for update' | 'touch' = 'for update';
+
   /** How it reads a page: `limit … offset`, or `offset … fetch`, which needs an order. */
-  paging: 'limit' | 'fetch';
+  readonly paging: 'limit' | 'fetch' = 'limit';
+
+  readonly skipsExistingTable: boolean = true;
+
   /** Whether `CREATE INDEX IF NOT EXISTS` works; otherwise the live indexes are read first. */
-  skipsExistingIndex: boolean;
+  readonly skipsExistingIndex: boolean = true;
+
+  /** Whether a table may reference one that is created after it. */
+  readonly referencesLaterTables: boolean = false;
+
+  /** Whether it reads several rows to write from `values`, each cell cast to its column's type. */
+  readonly updatesFromValues: boolean = false;
+
+  private writer: Kysely<any> | undefined;
+
+  /** The type a column takes from its shape. */
+  protected abstract typeFor(column: ColumnDef, keyed: boolean): string;
+
+  /** The type a column is emitted with: what the entity stated for this engine, else the shape's. */
+  columnType(column: ColumnDef, keyed: boolean): string {
+    return column.stated?.columnType?.[this.name] ?? this.typeFor(column, keyed);
+  }
+
   /** The length of a text in characters — what `maxLength` counts. */
-  textLength(column: Expression<unknown>): Expression<number>;
-  /** Did the engine give up on this transaction for another one — a deadlock, a lock it waited too long for? */
-  isContention(error: unknown): boolean;
-}
+  textLength(column: Expression<unknown>): Expression<number> {
+    return sql<number>`length(${column})`;
+  }
 
-function messageOf(error: unknown): string {
-  const e = error as { message?: unknown; code?: unknown; cause?: unknown } | null;
-  const own = `${typeof e?.message === 'string' ? e.message : ''} ${typeof e?.code === 'string' ? e.code : ''}`;
+  isUniqueViolation(error: unknown): boolean {
+    return this.uniqueViolation.test(Dialect.messageOf(error));
+  }
 
-  return e?.cause ? `${own} ${messageOf(e.cause)}` : own;
-}
+  isContention(error: unknown): boolean {
+    return this.contention.test(Dialect.messageOf(error));
+  }
 
-const KEY_LENGTH = 255;
+  /** A Kysely that writes this engine's SQL and is connected to nothing. */
+  get compiler(): Kysely<any> {
+    const { adapter: Adapter, compiler: Compiler, introspector: Introspector } = this.parts;
 
-function keyLength(column: ColumnDef): number {
-  const declared = column.bounds?.maxLength;
+    return this.writer ??= new Kysely<any>({
+      dialect: {
+        createAdapter: () => new Adapter(),
+        createDriver: () => new DummyDriver(),
+        createIntrospector: (db) => new Introspector(db),
+        createQueryCompiler: () => new Compiler(),
+      },
+    });
+  }
 
-  return declared !== undefined && declared > 0 && declared <= KEY_LENGTH ? declared : KEY_LENGTH;
-}
+  /** The indexes already there, read where `CREATE INDEX` cannot skip one. */
+  async indexesOf(_db: Kysely<any>): Promise<ReadonlySet<string>> {
+    return new Set();
+  }
 
-export const sqliteDialect: Dialect = {
-  isUniqueViolation: (error) => /UNIQUE constraint failed/i.test(messageOf(error)),
-  upsert: 'on conflict',
-  rowLock: 'touch',
-  paging: 'limit',
-  skipsExistingIndex: true,
-  textLength: (column) => sql<number>`length(${column})`,
-  isContention: (error) => /SQLITE_BUSY|database is locked/i.test(messageOf(error)),
-  maxBindings: 30000,
-  name: 'sqlite',
-  supportsReturning: true,
-  columnType(column) {
-    switch (column.type) {
-      case 'integer':
-      case 'boolean':
-        return 'integer';
-      case 'number':
-        return 'real';
-      default:
-        return 'text';
-    }
-  },
-};
+  renameColumn(table: string, from: string, to: string): string {
+    return this.compiler.schema.alterTable(table).renameColumn(from, to).compile().sql;
+  }
 
-export const pgDialect: Dialect = {
-  isUniqueViolation: (error) => /23505/.test(messageOf(error)),
-  upsert: 'on conflict',
-  rowLock: 'for update',
-  paging: 'limit',
-  skipsExistingIndex: true,
-  textLength: (column) => sql<number>`length(${column})`,
-  isContention: (error) => /\b40P01\b|\b40001\b/.test(messageOf(error)),
-  maxBindings: 60000,
-  name: 'pg',
-  supportsReturning: true,
-  columnType(column) {
-    if (column.uuid) return 'uuid';
-    switch (column.type) {
-      case 'integer':
-        return 'integer';
-      case 'number':
-        return 'double precision';
-      case 'boolean':
-        return 'boolean';
-      case 'date':
-        return 'timestamptz';
-      case 'object':
-      case 'array':
-        return 'jsonb';
-      default:
-        return 'text';
-    }
-  },
-};
+  /** `undefined` where a column already takes the wider values. */
+  widenColumn({ table, column, definition }: WidenedColumn): string | undefined {
+    return this.compiler.schema.alterTable(table)
+      .alterColumn(column, (altered) => altered.setDataType(sql.raw(this.columnType(definition, false))))
+      .compile().sql;
+  }
 
-export const mysqlDialect: Dialect = {
-  isUniqueViolation: (error) => /ER_DUP_ENTRY|Duplicate entry/i.test(messageOf(error)),
-  upsert: 'on duplicate key',
-  rowLock: 'for update',
-  paging: 'limit',
-  skipsExistingIndex: false,
-  textLength: (column) => sql<number>`char_length(${column})`,
-  isContention: (error) => /ER_LOCK_DEADLOCK|ER_LOCK_WAIT_TIMEOUT/.test(messageOf(error)),
-  maxBindings: 60000,
-  name: 'mysql',
-  supportsReturning: false,
-  columnType(column, keyed) {
-    switch (column.type) {
-      case 'integer':
-        return 'int';
-      case 'number':
-        return 'double';
-      case 'boolean':
-        return 'boolean';
-      case 'object':
-      case 'array':
-        return 'json';
-      default:
-        return keyed ? `varchar(${keyLength(column)})` : 'text';
-    }
-  },
-};
+  /** Why a column something else reads cannot be widened, `undefined` when it can. */
+  whyNotWidened(_isRead: boolean): string | undefined {
+    return undefined;
+  }
 
-export const mssqlDialect: Dialect = {
-  isUniqueViolation: (error) => /\b(2627|2601)\b|Violation of UNIQUE KEY|Cannot insert duplicate key/i.test(messageOf(error)),
-  upsert: false,
-  rowLock: 'touch',
-  paging: 'fetch',
-  skipsExistingIndex: false,
-  textLength: (column) => sql<number>`datalength(${column}) / 2`,
-  isContention: (error) => /\b1205\b|deadlocked/i.test(messageOf(error)),
-  maxBindings: 2000,
-  name: 'mssql',
-  supportsReturning: false,
-  columnType(column, keyed) {
-    switch (column.type) {
-      case 'integer':
-        return 'int';
-      case 'number':
-        return 'float';
-      case 'boolean':
-        return 'bit';
-      case 'object':
-      case 'array':
-        return 'nvarchar(max)';
-      default:
-        return keyed ? `nvarchar(${keyLength(column)})` : 'nvarchar(max)';
-    }
-  },
-};
+  protected keyLength(column: ColumnDef): number {
+    const declared = column.bounds?.maxLength;
 
-export const dialects: Record<DialectName, Dialect> = {
-  sqlite: sqliteDialect,
-  pg: pgDialect,
-  mysql: mysqlDialect,
-  mssql: mssqlDialect,
-};
+    return declared !== undefined && declared > 0 && declared <= Dialect.KEY_LENGTH ? declared : Dialect.KEY_LENGTH;
+  }
 
-export function resolveDialect(name: DialectName): Dialect {
-  const dialect = dialects[name];
-  if (!dialect) throw new Error(`Unknown SQL dialect '${name}'. Known: ${Object.keys(dialects).join(', ')}`);
+  /** The messages and codes of an error and of what caused it, on one line. */
+  private static messageOf(error: unknown): string {
+    const { message, code, cause } = (error ?? {}) as { message?: unknown; code?: unknown; cause?: unknown };
+    const own = [message, code].filter((part) => typeof part === 'string').join(' ');
 
-  return dialect;
-}
-
-/** The type a column is emitted with: what the entity stated for this engine, else the shape's answer. */
-export function columnTypeFor(dialect: Dialect, column: ColumnDef, keyed: boolean): string {
-  return column.stated?.columnType?.[dialect.name] ?? dialect.columnType(column, keyed);
+    return cause ? `${own} ${Dialect.messageOf(cause)}` : own;
+  }
 }

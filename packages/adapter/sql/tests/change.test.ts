@@ -9,7 +9,7 @@ import { ConflictError } from '@fougere/core/contract';
 import { sql } from 'kysely';
 import { autoMigrate, createKyselySource, toTableName, type SqlSource } from '../src/index.js';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
-import { dialectFor } from '../src/driver/Driver.js';
+import { dialects } from '../src/dialect/dialects.js';
 
 class Stock extends entity({
   sku: primary(text()),
@@ -21,7 +21,7 @@ const sources: [string, () => Promise<SqlSource>][] = [
 ];
 
 const postgres = process.env.FOUGERE_TEST_PG;
-if (postgres) sources.push(['pg', async () => createKyselySource(dialectFor('pg', postgres, process.env.FOUGERE_TEST_PG_APP), 'pg')]);
+if (postgres) sources.push(['pg', async () => createKyselySource(dialects.pg.open(postgres, process.env.FOUGERE_TEST_PG_APP), 'pg')]);
 
 const opened: SqlSource[] = [];
 
