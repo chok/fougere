@@ -114,31 +114,46 @@ export class Emissions {
   }
 
   private async announce(fact: string, raw: unknown): Promise<unknown[]> {
-    const announcement = await this.start(fact, raw, false);
+    const { announcement, payload } = await this.start(fact, raw);
+    announcement.hand(payload, this.listeners.here(fact));
     announcement.letFinish();
+    void this.handElsewhere(fact, payload);
 
     return [];
   }
 
+  /** The announcer waits for nobody, a process that does not say what it listens to least of all. */
+  private async handElsewhere(fact: string, payload: unknown): Promise<void> {
+    try {
+      const listeners = await this.listeners.elsewhere(fact, false);
+      if (listeners.length === 0) return;
+      const announcement = new Announcement(fact, this.calls, this.options.log);
+      announcement.hand(payload, listeners);
+      announcement.letFinish();
+    } catch (cause) {
+      this.options.log.error(`${fact} — its listeners in the other processes were not reached`, cause);
+    }
+  }
+
   private async announceAndWait(fact: string, raw: unknown): Promise<unknown[]> {
-    const announcement = await this.start(fact, raw, true);
+    const { announcement, payload } = await this.start(fact, raw);
+    announcement.hand(payload, [...this.listeners.here(fact), ...await this.listeners.elsewhere(fact, true)]);
 
     return announcement.answers((refused, total) =>
       `${total} subscriber(s) did not answer (${refused}). An announcement with an answer type waits for everyone: `
       + 'a partial answer would look like a complete one.');
   }
 
-  private async start(fact: string, raw: unknown, needsAll: boolean): Promise<Announcement> {
+  /** The fact as every listener receives it: filled, finished by its pipes, and sent to the carrier. */
+  private async start(fact: string, raw: unknown): Promise<{ announcement: Announcement; payload: unknown }> {
     refuseInTransaction(`${fact} is announced`, 'Announce it after run() returns.');
 
     const announcement = new Announcement(fact, this.calls, this.options.log);
     const stamped = announcement.stamp(raw, this.options.shapes.get(fact));
     const payload = await announcement.finish(stamped, this.pipes.of(fact));
-    const listeners = await this.listeners.everywhere(fact, needsAll);
     this.carry(fact, payload);
-    announcement.hand(payload, listeners);
 
-    return announcement;
+    return { announcement, payload };
   }
 
   private carry(fact: string, payload: unknown): void {

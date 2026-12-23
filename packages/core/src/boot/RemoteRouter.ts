@@ -41,6 +41,8 @@ export class RemoteRouter implements RemoteListeners {
   /** The processes that have not answered yet, asked again at the next question they could answer. */
   private readonly pending: Map<string, string>;
 
+  private discovering: Promise<void> | undefined;
+
   /** Why each of them did not. */
   private readonly failures = new Map<string, string>();
 
@@ -68,9 +70,14 @@ export class RemoteRouter implements RemoteListeners {
     return { listeners: this.listeners.get(fact) ?? [], unreachable: [...this.pending.keys()] };
   }
 
-  private async discover(): Promise<void> {
-    if (this.pending.size === 0) return;
+  /** One question at a time to the processes that have not answered, whoever waits for it. */
+  private discover(): Promise<void> {
+    if (this.pending.size === 0) return Promise.resolve();
 
+    return this.discovering ??= this.askPending().finally(() => { this.discovering = undefined; });
+  }
+
+  private async askPending(): Promise<void> {
     const reached = await Promise.all([...this.pending].map(([label, url]) => this.ask({ label, url })));
     for (const one of reached) {
       if (!one) continue;

@@ -23,13 +23,8 @@ export class FactListeners {
     return this.byFact.get(fact) ?? [];
   }
 
-  /** All of them, the other processes asked; `needsAll` refuses when one could not be. */
-  async everywhere(fact: string, needsAll: boolean): Promise<Listener[]> {
-    return [...this.here(fact), ...await this.elsewhere(fact, needsAll)];
-  }
-
-  /** A log line never crosses: delivering it is a call, and a call writes lines. */
-  private async elsewhere(fact: string, needsAll: boolean): Promise<Listener[]> {
+  /** Those of the other processes, `needsAll` refusing when one could not be asked. A log line never crosses: delivering it is a call, and a call writes lines. */
+  async elsewhere(fact: string, needsAll: boolean): Promise<Listener[]> {
     if (!this.remote || fact === LOG_LINE) return [];
 
     const { listeners, unreachable } = await this.remote.listenersOf(fact);
