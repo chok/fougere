@@ -50,7 +50,7 @@ describe('a bounded set becomes a GraphQL enum', () => {
     const types = typeMapOf((b) => registerType(b, { name: 'Post', entity: Post }));
 
     expect(enumValueNames(types.PostStatus)).toEqual(['draft', 'published']);
-    expect((types.Post as any).getFields().status.type.toString()).toBe('PostStatus');
+    expect((types.Post as any).getFields().status.type.toString()).toBe('PostStatus!');
   });
 
   /**
@@ -65,7 +65,7 @@ describe('a bounded set becomes a GraphQL enum', () => {
 
     expect(Object.keys(types).filter((n) => n.startsWith('PostVisibility'))).toEqual(['PostVisibility']);
     expect((types.CreatePostInput as any).getFields().visibility.type.toString()).toBe('PostVisibility');
-    expect((types.Post as any).getFields().visibility.type.toString()).toBe('PostVisibility');
+    expect((types.Post as any).getFields().visibility.type.toString()).toBe('PostVisibility!');
   });
 
   /**
@@ -77,7 +77,7 @@ describe('a bounded set becomes a GraphQL enum', () => {
     const types = typeMapOf((b) => registerType(b, { name: 'Task', entity: Task }));
 
     expect(types.TaskPhase).toBeUndefined();
-    expect((types.Task as any).getFields().phase.type.toString()).toBe('String');
+    expect((types.Task as any).getFields().phase.type.toString()).toBe('String!');
   });
 
   it('names the enum after the type it belongs to, so two fronds declaring one entity name keep their own', () => {
@@ -88,8 +88,8 @@ describe('a bounded set becomes a GraphQL enum', () => {
       registerType(b, { name: 'ShopAuthor', entity: ShopAuthor });
     });
 
-    expect((types.BlogAuthor as any).getFields().status.type.toString()).toBe('BlogAuthorStatus');
-    expect((types.ShopAuthor as any).getFields().status.type.toString()).toBe('ShopAuthorStatus');
+    expect((types.BlogAuthor as any).getFields().status.type.toString()).toBe('BlogAuthorStatus!');
+    expect((types.ShopAuthor as any).getFields().status.type.toString()).toBe('ShopAuthorStatus!');
     expect(enumValueNames(types.ShopAuthorStatus)).toEqual(['buyer', 'seller']);
   });
 });

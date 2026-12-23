@@ -1,6 +1,6 @@
 /** What an app publishes and answers over GraphQL, asked of a booted app. */
 import { describe, expect, it } from 'vitest';
-import { Boundaries, date, entity, Field, json, list, many, number, primary, ref, text, Update, Primary, type SchemaView } from '@fougere/schema';
+import { bool, Boundaries, date, entity, Field, json, list, many, number, oneOf, optional, primary, ref, text, Update, Primary, type SchemaView } from '@fougere/schema';
 import { Crud, createApp, crud, frond, storageOver, type Values } from '@fougere/core';
 import { executeOn, schemaOf } from '../src/index.js';
 
@@ -76,6 +76,25 @@ describe('a date inside a value', () => {
     expect((await ask(app, '{ read { line { at } lines { at } days } }')).data.read).toEqual({
       line: { at: '1970-01-01T00:00:00.000Z' }, lines: [{ at: '1970-01-01T00:00:00.000Z' }], days: ['1970-01-01T00:00:00.000Z'],
     });
+  });
+});
+
+describe('a field of an answer', () => {
+  it('may be null only where the entity admits it, or where the view is partial', async () => {
+    class Post extends entity({
+      id: primary(), title: text(), rank: number(), isPinned: bool(), status: oneOf('draft', 'live'), at: date(), subtitle: optional(text()),
+    }) {}
+    class PostDraft extends Post.partial() {}
+    class PostHandler { async read() { return null; } async preview() { return null; } }
+    const operations = { read: { params: {}, output: Post }, preview: { params: {}, output: PostDraft } };
+    await using app = await boot(frond('blog', { entities: [Post], handlers: [{ ctor: PostHandler, operations }] as never }));
+    const typesOf = (name: string) => Object.fromEntries(Object.entries((schemaOf(app as never).getType(name) as any).getFields())
+      .map(([field, { type }]: any) => [field, String(type)]));
+
+    expect(typesOf('BlogPost')).toEqual({
+      id: 'String!', title: 'String!', rank: 'Float!', isPinned: 'Boolean!', status: 'BlogPostStatus!', at: 'String!', subtitle: 'String',
+    });
+    expect(typesOf('BlogPostPreview')).toMatchObject({ id: 'String', title: 'String', at: 'String' });
   });
 });
 

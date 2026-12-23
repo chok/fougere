@@ -1,4 +1,4 @@
-import { Boundary, Card, Role, Shapes, type Field, type Shape } from '@fougere/schema';
+import { Boundary, Card, Role, Shapes, type Field } from '@fougere/schema';
 import type { SchemaDraft } from '../draft/SchemaDraft.js';
 import { PresentedField } from './PresentedField.js';
 import { ShapeTypes } from './ShapeTypes.js';
@@ -34,21 +34,19 @@ export class ObjectType {
 
   private ownField(t: any, name: string, { shape }: Field): any {
     const type = this.types.ofField(shape, name, this.config.name, this.config.name);
-    const { nullable } = Shapes.of(shape);
+    const nullable = Shapes.of(shape).nullable || this.isPartial();
     const absent = Array.isArray(type) && !nullable ? [] : null;
 
     return t.field({
       type,
-      nullable: nullable || ObjectType.isPlain(shape),
+      nullable,
       resolve: (parent: any) => ShapeTypes.write(shape, type, parent[name]) ?? absent,
     });
   }
 
-  /** A text, a number, a boolean or a choice, which is published as nullable even where the entity requires it. */
-  private static isPlain(shape: Shape): boolean {
-    const type = Shapes.typeOf(shape);
-
-    return type !== 'date' && type !== 'object' && type !== 'array';
+  /** Any field of `Post.partial()` may be missing from what is answered. */
+  private isPartial(): boolean {
+    return this.config.entity.getOpts?.().patch === true;
   }
 
   private relations(t: any): Record<string, any> {
