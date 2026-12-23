@@ -63,7 +63,7 @@ export class InstalledFrond {
     this.registerPresenters();
     this.ports.register();
     this.storages.register();
-    this.storages.registerFrames();
+    this.assembly.modules.provide(this);
     this.exposePresenters();
     this.registerMiddlewares();
     this.facades.register();

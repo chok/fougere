@@ -15,6 +15,7 @@ import type { RelationCheck } from '../module/relation/RelationCheck.js';
 import type { StateKeeping } from '../module/state/StateKeeping.js';
 import type { AppDispatch } from './AppDispatch.js';
 import type { InstalledFrond } from './InstalledFrond.js';
+import type { Modules } from './Modules.js';
 import type { Membership } from './Membership.js';
 import type { Remotes } from './Remotes.js';
 
@@ -24,6 +25,8 @@ export interface Assembly {
   /** What answers each extension point here, written as it is installed — read by `app.extensionPoints()`. */
   plugged: Plugged[];
   emissions: Emissions;
+  /** The subjects this app stands on, each called at its moments. */
+  modules: Modules;
   /** How a call is sent, and what runs around it. */
   dispatch: AppDispatch;
   /** What the app answers about what it serves, filled as each frond is installed. */

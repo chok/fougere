@@ -1,0 +1,22 @@
+import type { Storage } from '../storage/Storage.js';
+import type { Assembly } from './Assembly.js';
+import type { InstalledFrond } from './InstalledFrond.js';
+import type { EntityRows, Module, ModuleType } from './Module.js';
+
+/** The modules of one app, asked together: the boot says when, and never who. */
+export class Modules {
+  private modules: readonly Module[] = [];
+
+  open(types: readonly ModuleType[], assembly: Assembly): void {
+    this.modules = types.map((Type) => new Type(assembly));
+  }
+
+  /** The first listed stands outermost. */
+  rows(entity: EntityRows, rows: Storage): Storage {
+    return this.modules.reduceRight((inner, module) => module.rows(entity, inner), rows);
+  }
+
+  provide(installed: InstalledFrond): void {
+    for (const module of this.modules) module.provide(installed);
+  }
+}

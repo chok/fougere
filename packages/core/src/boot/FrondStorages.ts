@@ -9,12 +9,10 @@ import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { GuardReport } from '../dispatch/GuardReport.js';
 import { StorageGuard } from '../dispatch/StorageGuard.js';
 import { declares } from '../extension/Source.js';
-import { FrameGuard } from '../module/frame/FrameGuard.js';
-import { Frames } from '../module/frame/Frames.js';
 import { RelationGuard, type Holding } from '../module/relation/RelationGuard.js';
 import { Relations } from '../module/relation/Relations.js';
 import { entitiesKeptBy } from '../prefab/Repository.js';
-import { ambient, binding } from '../slots.js';
+import { binding } from '../slots.js';
 import { CurrentRows } from '../storage/CurrentRows.js';
 import type { Storage } from '../storage/Storage.js';
 import type { AggregateOwners } from './AggregateOwners.js';
@@ -119,26 +117,16 @@ export class FrondStorages {
     }
   }
 
-  /** One frame per `Transaction<[…]>` a class of the frond asks for. */
-  registerFrames(): void {
-    const { frond, scope, log, assembly } = this.installed;
-    const asked = frond.classes.flatMap(({ deps, filePath }) => deps.map((key) => ({ key, filePath })));
-
-    const rowsOf = (owner: string, name: string, schema: SchemaView) => assembly.installed.get(owner)!.storages.rowsOf({ name, schema });
-
-    new Frames({ ...assembly, opener: frond, hasAsyncContext: !ambient.degraded, rowsOf, log }, scope).register(asked);
-  }
-
-  /** An entity's rows where they are reached now, behind the frond's links and the guards every write goes through. */
+  /** An entity's rows where they are reached now, behind the frond's links, then what the modules stand there, then what judges their shape. */
   rowsOf(entity: Rows, { scope = this.installed.scope, report, view }: RowsOptions = {}): Storage {
     const source = this.installed.assembly.options.storageFactory!(entity.schema, entity.name);
     const realization = new CurrentRows(entity.name, entity.schema, source).reached(view);
     const query = new EntityQuery(this.installed, entity.name);
     const linked = this.installed.ports.inFrontOf('Storage', query.over(realization), (dependency) => scope.resolve(dependency));
     const related = this.relationGuardOf(entity).guard(linked);
-    const judged = new StorageGuard(entity.schema.getFields(), entity.name, report).guard(related);
+    const guarded = this.installed.assembly.modules.rows({ ...entity, report }, related);
 
-    return query.through(new FrameGuard(entity.name).guard(judged));
+    return query.through(new StorageGuard(entity.schema.getFields(), entity.name, report).guard(guarded));
   }
 
   private registerEntity(entity: EntityEntry): void {

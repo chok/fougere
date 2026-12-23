@@ -36,6 +36,8 @@ import { FrondReader } from './FrondReader.js';
 import { InstalledFrond } from './InstalledFrond.js';
 import { KeyOwners } from './KeyOwners.js';
 import { Membership } from './Membership.js';
+import type { ModuleType } from './Module.js';
+import { Modules } from './Modules.js';
 import { RemoteFrond } from './RemoteFrond.js';
 import { Remotes } from './Remotes.js';
 import { ScopeChecks } from './ScopeChecks.js';
@@ -61,7 +63,7 @@ export class AppBoot {
 
   private stopAnnouncing: (() => void) | undefined;
 
-  constructor(options: CreateAppOptions) {
+  constructor(options: CreateAppOptions, private readonly modules: readonly ModuleType[]) {
     this.options = options.remotes ? { ...options, remotes: this.withoutPrototype(options.remotes) } : options;
     this.container = (options.createContainer ?? createContainer)();
     this.lifecycle = new AppLifecycle().add(checking(options.pending), valuing(options.values), seeding(), ...(options.extensions ?? []));
@@ -108,7 +110,7 @@ export class AppBoot {
       fronds, container, shapes: entityByName, log: new Logger('boot:app'), findings, carrier: options.onEmit, remote: remotes?.router,
     });
 
-    return {
+    const assembly: Assembly = {
       container, options, log, findings, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch, emissions, rowHosts,
       hiding: this.hidingEntity(entityByName),
       relations: new Relations(rowHosts),
@@ -119,7 +121,11 @@ export class AppBoot {
       plugged: [],
       boundPorts: new Set(),
       doorMiddlewaresAt: new Map(),
+      modules: new Modules(),
     };
+    assembly.modules.open(this.modules, assembly);
+
+    return assembly;
   }
 
   private async install(assembly: Assembly): Promise<void> {
