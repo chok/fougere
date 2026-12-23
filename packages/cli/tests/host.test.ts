@@ -1,15 +1,14 @@
 /** What a host started by `fougere serve` answers to the other commands, and how it stops. */
-import { spawn } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { identityFromEnv } from '@fougere/core';
 import { createHttpTransport } from '@fougere/transport-http/client';
 import { generateKeyPair, issueGrant } from '@fougere/core/node';
 import { bin, copyOf, fougere } from './terminal.js';
 
-const URL_OF_BACK = 'http://127.0.0.1:4698';
 const text = (pem: string) => Buffer.from(pem).toString('base64');
 const root = generateKeyPair();
 const caller = generateKeyPair();
@@ -22,28 +21,42 @@ beforeAll(async () => {
 });
 afterAll(() => rm(project, { recursive: true, force: true }));
 
-async function serving(env: Record<string, string>) {
-  const child = spawn(process.execPath, [bin, 'serve', 'back'], { cwd: project, env: { ...process.env, ...env } });
-  await new Promise<void>((ready) => child.stdout.on('data', (chunk: Buffer) => { if (chunk.includes('Ctrl-C')) ready(); }));
+let host: ChildProcess | undefined;
+afterEach(() => { host?.kill('SIGKILL'); });
 
-  return { child, exited: once(child, 'exit') as Promise<[number | null]> };
+/** Starts the process on a free port, and gives where it answers. */
+async function serving(env: Record<string, string>) {
+  const child = host = spawn(process.execPath, [bin, 'serve', 'back', '--port', '0'], { cwd: project, env: { ...process.env, ...env } });
+  let printed = '';
+  const url = await new Promise<string>((ready, refuse) => {
+    const read = (chunk: Buffer) => {
+      printed += String(chunk);
+      const found = /http:\/\/127\.0\.0\.1:\d+/.exec(printed)?.[0];
+      if (found && printed.includes('Ctrl-C')) ready(found);
+    };
+    child.stdout.on('data', read);
+    child.stderr.on('data', read);
+    child.once('exit', () => refuse(new Error(printed)));
+  });
+
+  return { child, url, exited: once(child, 'exit') as Promise<[number | null]> };
 }
 
 it('answers a signed caller, and finishes a running call before it stops', async () => {
-  const { child, exited } = await serving({ FOUGERE_ROOT_KEY: text(root.publicKey) });
+  const { child, url, exited } = await serving({ FOUGERE_ROOT_KEY: text(root.publicKey) });
 
   const [synced, unsigned, read] = await Promise.all([
-    fougere(project, ['sync', 'mail', '--from', URL_OF_BACK], signed),
-    fougere(project, ['sync', 'mail', '--from', URL_OF_BACK]),
-    fougere(project, ['devtools', '--url', URL_OF_BACK, '--json'], signed),
+    fougere(project, ['sync', 'mail', '--from', url], signed),
+    fougere(project, ['sync', 'mail', '--from', url]),
+    fougere(project, ['devtools', '--url', url, '--json'], signed),
   ]);
   expect(synced).toMatchObject({ code: 0 });
   expect(synced.stdout).toContain('Letter');
   expect(unsigned.code).toBe(1);
   expect(read.stdout).toContain("Unknown rpc operation 'calls'");
 
-  const host = createHttpTransport(URL_OF_BACK, await identityFromEnv(signed));
-  const running = host({ address: 'letter', op: 'slow' }, { params: {}, query: {}, input: undefined, state: {} });
+  const remote = createHttpTransport(url, await identityFromEnv(signed));
+  const running = remote({ address: 'letter', op: 'slow' }, { params: {}, query: {}, input: undefined, state: {} });
   await new Promise((resolve) => setTimeout(resolve, 300));
   child.kill('SIGTERM');
 

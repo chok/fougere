@@ -11,7 +11,7 @@ import { entity, primary, text } from '@fougere/schema';
 import FreezeHandler from '../fronds/analysis/handlers/FreezeHandler.js';
 import MigrateHandler from '../fronds/analysis/handlers/MigrateHandler.js';
 import ProjectScan from '../fronds/analysis/services/ProjectScan.js';
-import { shapesOf } from '../fronds/analysis/versions.js';
+import { EntityShapes } from '../src/frozen/EntityShapes.js';
 
 const fixture = join(import.meta.dirname, 'fixtures-migrate');
 let root: string;
@@ -32,7 +32,7 @@ const frozenYesterday = async () => {
   const Post = class Post extends entity({ id: primary(), body: text() }) {};
   const directory = join(root, 'fronds/blog/versions/v1');
   await mkdir(directory, { recursive: true });
-  await writeFile(join(directory, 'shape.json'), JSON.stringify(shapesOf([{ name: 'Post', entityClass: Post }])));
+  await writeFile(join(directory, 'shape.json'), JSON.stringify(new EntityShapes([{ name: 'Post', entityClass: Post }]).bundle()));
 };
 
 const entityNow = (source: string) => writeFile(join(root, 'fronds/blog/entities/Post.ts'), source);

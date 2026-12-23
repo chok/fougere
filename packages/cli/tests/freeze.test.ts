@@ -3,9 +3,12 @@
  * unnecessary. The handler is called directly: it writes, so the fixture is copied first.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { access, cp, mkdir, mkdtemp, readFile, rename, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { entity, primary, text } from '@fougere/schema';
+import { EntityShapes } from '../src/frozen/EntityShapes.js';
+import { FrozenVersions } from '../src/frozen/FrozenVersions.js';
 import { fougere } from './terminal.js';
 import FreezeHandler from '../fronds/analysis/handlers/FreezeHandler.js';
 import ProjectScan from '../fronds/analysis/services/ProjectScan.js';
@@ -97,6 +100,23 @@ describe('freeze', () => {
       expect(stdout).toContain("previous: { mail: 'email' }");
       expect(stdout).toContain('--dropped post.email');
     });
+  });
+
+  it('asks about an entity two fronds hold, whichever of them is unsure', async () => {
+    const was = { blog: class Author extends entity({ id: primary(), name: text() }) {}, shop: class Author extends entity({ id: primary(), city: text() }) {} };
+    const now = { blog: 'label: text()', shop: 'city: text(), zip: text()' };
+    for (const frond of ['blog', 'shop'] as const) {
+      await rm(join(root, `fronds/${frond}`), { recursive: true, force: true });
+      await new FrozenVersions(join(root, `fronds/${frond}/versions`)).write('v1', new EntityShapes([{ name: 'Author', entityClass: was[frond] }]).bundle());
+      await mkdir(join(root, `fronds/${frond}/entities`));
+      await writeFile(join(root, `fronds/${frond}/entities/Author.ts`), `import { entity, primary, text } from '@fougere/schema';
+export default class Author extends entity({ id: primary(), ${now[frond]} }) {}
+`);
+    }
+
+    const seen = await freeze().execute({ version: 'v2', root });
+
+    expect(seen).toMatchObject({ written: false, ambiguous: { author: [{ removed: 'name', added: 'label' }] } });
   });
 
   it('refuses a version another one follows', async () => {
