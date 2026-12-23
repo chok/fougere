@@ -323,7 +323,7 @@
             "exposed": true,
             "extends": [
               "[function Crud]",
-              "[function Schema]"
+              "[function PostPublic]"
             ],
             "operations": [
               "list",
@@ -332,7 +332,7 @@
               "update",
               "delete"
             ],
-            "outputOverride": "Schema",
+            "outputOverride": "PostPublic",
             "surface": "public"
           }
         ],
@@ -2169,7 +2169,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "kind": "command",
             "output": {
@@ -2179,7 +2179,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "outputClosed": true,
             "parameters": [
@@ -2227,7 +2227,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "outputClosed": false,
             "parameters": [
@@ -2284,7 +2284,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "outputClosed": true,
             "parameters": [
@@ -2341,7 +2341,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "outputClosed": true,
             "parameters": [
@@ -2398,7 +2398,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "outputClosed": true,
             "parameters": [
@@ -2800,7 +2800,7 @@
             "exposed": true,
             "extends": [
               "[function Crud]",
-              "[function Schema]"
+              "[function PostPublic]"
             ],
             "operations": [
               "list",
@@ -2809,7 +2809,7 @@
               "update",
               "delete"
             ],
-            "outputOverride": "Schema",
+            "outputOverride": "PostPublic",
             "surface": "public"
           }
         ],
@@ -9302,7 +9302,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "kind": "command",
             "output": {
@@ -9312,7 +9312,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "outputClosed": true,
             "parameters": [
@@ -9360,7 +9360,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "outputClosed": false,
             "parameters": [
@@ -9417,7 +9417,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "outputClosed": true,
             "parameters": [
@@ -9474,7 +9474,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "outputClosed": true,
             "parameters": [
@@ -9531,7 +9531,7 @@
                 "authorId",
                 "createdAt"
               ],
-              "name": "Schema"
+              "name": "PostPublic"
             },
             "outputClosed": true,
             "parameters": [

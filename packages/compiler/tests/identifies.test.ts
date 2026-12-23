@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { scanProject } from '../src/scan/scanner.js';
+import { scanProject } from '../src/index.js';
 
 const project = join(import.meta.dirname, 'fixtures-identifies');
 

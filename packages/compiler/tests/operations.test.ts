@@ -6,9 +6,14 @@ import { describe, it, expect } from 'vitest';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readOperations } from '../src/scan/operations.js';
+import { HandlerOperations } from '../src/operation/HandlerOperations.js';
+import { ScanRun } from '../src/source/ScanRun.js';
 
-const NONE: ReadonlySet<string> = new Set();
+const operationsOf = (handler: string, name: string, root: string) => {
+  const run = new ScanRun(root);
+
+  return new HandlerOperations(run.classIn(handler), name, { collected: new Set(), statedInputs: new Set() }, run).read();
+};
 
 /** A mixin file plus a handler extending it — the smallest thing the parser reads. */
 function fixture(mixinBody: string): { dir: string; handler: string } {
@@ -36,7 +41,7 @@ describe('a handler inheriting from a mixin', () => {
   const opsOf = async (input: string) => {
     const { dir, handler } = fixture(input);
     try {
-      return [...(await readOperations(handler, 'ThingHandler', NONE, NONE, dir)).keys()].sort();
+      return [...(await operationsOf(handler, 'ThingHandler', dir)).keys()].sort();
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -68,7 +73,7 @@ describe('checked parameter types', () => {
     `);
 
     try {
-      const methods = [...(await readOperations(handler, 'AccountHandler', NONE, NONE)).values()].map(({ signature }) => signature!);
+      const methods = [...(await operationsOf(handler, 'AccountHandler', dir)).values()].map(({ signature }) => signature!);
       for (const name of ['concise', 'aliased']) {
         const method = methods.find((candidate) => candidate.name === name);
         expect(method?.params[0]).toMatchObject({

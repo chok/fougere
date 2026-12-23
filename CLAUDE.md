@@ -344,8 +344,8 @@ core asks one question at a time and calls the member if it is there. The type h
 `Create(Post)` for `Create<Post>` (`TypeNode`, `{ of: 'Create', args: [Post] }`), which a `fronds.ts` written by hand
 states and `crud()` is built of; `of` is a literal, since a bundler mangles a function's name. The scan
 writes those same values: **the compiler copies a type and never says what it means** (`TypeReader`,
-`compiler/src/scan/`). It reads the SYNTAX, takes the value of the type's own name where its declaration sits
-(`valueNamed`), substitutes the generics of a base, unfolds an alias, and lets TypeScript write the type a method
+`compiler/src/type/`). It reads the SYNTAX, takes the value of the type's own name where its declaration sits
+(`Modules.valueOf`), substitutes the generics of a base, unfolds an alias, and lets TypeScript write the type a method
 leaves out; it names no type but TypeScript's own (`Promise`, `Array`, `Partial`, `Pick`, `Omit`). A type no value
 stands for is kept as text — an object type of a parameter apart, which it reads as a schema with no name (`ShapeReader`)
 and writes as its card, `Card.fromDescriptor({ … }).toSchema()`, since nothing else of it is left once compiled, so `input: { email: string }` is
@@ -353,6 +353,14 @@ judged like an entity (`compiler/tests/object-in-place.test.ts`) — `{ raw: '�
 reads where each parameter gets its value with the type in hand, and nothing recognizes it by name after. What a
 constructor asks for (`Repository`, `Emit`, `Facade`) is not a marker yet. Pinned by `core/tests/markers.test.ts`,
 and by `pnpm contract:prove`.
+
+**A class is read by ONE object, and a scan holds what it holds** — `ScannedClass` (`compiler/src/source/`) is the class of
+a file as TypeScript reads it and as Node runs it, opened once; what it extends, asks for, implements and answers at a door
+are asked of it. `ScanRun` holds one scan's diagnostics, modules and TypeScript programs: they were variables of a module, so two
+scans at once gave each other's vocabulary. There is one program per `tsconfig.json`. A refusal is found by its method's
+DECLARATION (`Refusals`), since two classes may share a name. The entry of the package loads TypeScript when a door is called
+(`compiler/src/index.ts`), which is what lets the terminal import it for nothing. Pinned by `compiler/tests/scan-diagnostics.test.ts`
+and `refusals.test.ts`.
 
 **A registry is an instance of `Registry<T>`** (`@fougere/registry`, the one package under schema).
 `StringFormats`, `Generators`, `CardForms`, the three of `Boundaries`, `Protocols`, `Verbs` and
@@ -376,12 +384,12 @@ class asking for `Repository<Ledger>` of an owned entity — a `Crud<Ledger>` do
 naming the owner (`aggregate-storage-reached`, `AggregateOwners.refuseStorageReached`).
 `Repository` takes its storages in its constructor (`...storages`), so a class with none of its own
 inherits one asking for `Storage<Post>`, which the scan reads off the checker
-(`compiler/src/scan/deps.ts`) and the container hands over like
+(`Asked`, `compiler/src/source/`) and the container hands over like
 any dependency; a class writing its own calls `super(storage)`. What a class ASKS FOR is not what it IS —
 `PostRepository` may name `Storage<User>` too — so its heritage travels beside, as
 values: `extends: [Repository, Post]` (`prefab/Extended.ts`). The scan writes the HIGHEST generic class a
 class is built on, whoever wrote it — climbed through `PostHandler extends PostRepository` and `Mirror<T>
-extends Repository<T>` (`compiler/src/scan/heritage.ts`) — and names none: `[Crud, Post]`, `[Collect, User]`,
+extends Repository<T>` (`Heritage`, `compiler/src/source/`) — and names none: `[Crud, Post]`, `[Collect, User]`,
 `[Present, Post]`, `[Rest, PostHandler]` are one reading. `entitiesKeptBy` (`prefab/Repository.ts`) reads it.
 Written by hand, `frond()` needs it for a collector, a presenter, and a repository whose constructor asks for
 several storages, and refuses without it. `Storage<E>` is reached only by a class keeping E's rows (`core/src/boot/AggregateOwners.ts`),
@@ -570,7 +578,7 @@ backend charges per span, and a page of forty rows exports forty. `@fougere/test
 `observability/tests/statements.test.ts` and `testing/tests/statements.test.ts`.
 
 **What an op REFUSES is walked from the refusals upward, not read from its body** —
-`compiler/src/scan/refusals.ts`, carried as `OperationContract.errors` and published on `CardOp`.
+`Refusals`, `compiler/src/operation/`, carried as `OperationContract.errors` and published on `CardOp`.
 Reading a handler's own body answers "at least these", which is not a contract: a guard moved
 into a helper — a refactor with no change of behaviour — would silently shrink what an app
 promises. Measured on `site/fronds/blog`: the body of `publish` holds ONE throw and the walk
@@ -591,7 +599,7 @@ writing them per op would be one fact in two places. The two halves are put toge
 are READ. `INTERNAL_ERROR` is in neither: `toPublicError` replaces its message, so it is a bug
 rather than a refusal. `FougereError<Code>` carries the narrowing, defaulting to every code so a
 thrower writes what it always wrote — the gain is a `switch` with a `never` default that stops
-compiling when an op learns to refuse something else. `readOperations` writes `errors` into the
+compiling when an op learns to refuse something else. `FileText` writes `errors` into the
 emitted scan like every other member: a contract that loses a field on disk answers differently
 depending on how it was booted. Pinned by `compiler/tests/refusals.test.ts` (two hops through
 helpers) and `core/tests/refusals.test.ts`.
@@ -601,7 +609,7 @@ the app knew was wrong, `PublicError` what its caller may read, one class per fa
 `NotFoundError`…), `OutageError` a public one somebody has to be told about. An app writes its own by extending a
 family and overriding `code`, a literal: nothing is registered, and there is no list of codes, since `ErrorCode`
 was an enum and a closed enum is what kept a package from naming its case. The scan reads the class of a `new`
-through the checker (`errorIn`, `compiler/src/scan/refusals.ts`), so the card carries `{ code, family }`. The class
+through the checker (`Refusals.errorIn`, `compiler/src/operation/`), so the card carries `{ code, family }`. The class
 does not cross a process and the family does: `errorFrom` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. A failure has an id
 that comes BACK with it, so nothing is carried on the way there (`Failure`, `error/src/`): the process it broke in
 writes it whole, each one it goes through writes a line without a stack, the caller receives the id. The door cycle
@@ -785,7 +793,7 @@ and `door:check` runs every host under npm, pnpm, bun and yarn 4. Pinned by `cli
 and `compiler/tests/scanner.test.ts` (the rename).
 
 **`dev` transpiles, `serve` starts what `build` wrote** — `fougere build` compiles what the config and
-`fronds.ts` reach into `.fougere/build/` (`compileProject`, `compiler/src/compile.ts`), beside the
+`fronds.ts` reach into `.fougere/build/` (`compileProject`, `BuiltProject` in `compiler/src/build/`), beside the
 alias table and a `modules.js` importing each module key of `fronds:` from the project. `fougere serve`
 boots it (`bootApp(root, { built })`) through `registerFrondAliases` — `module.registerHooks`, or
 `Bun.plugin` where Bun has no hook — and loads neither jiti nor TypeScript: measured by removing both,
@@ -914,7 +922,7 @@ boot naming both; `ports: { Payment: 'StripePayment' }` settles it. A class some
 extends is a port at any depth (`PortCandidates.ancestorsOf`): a provider answers under
 every ancestor up to the highest one that answers, so `StripePayment extends CardPayment
 extends Payment` answers both keys with `CardPayment` never declared. An `abstract` class is
-never a candidate — the scan reads the keyword TypeScript erases (`scan/Abstract.ts`) and
+never a candidate — the scan reads the keyword TypeScript erases (`ScannedClass.isAbstract`) and
 carries it as `ProviderEntry.abstract`; a concrete one in between is a second candidate and
 refuses. A wrapper stops at the class it asks for. A BUILTIN takes a wrapper too: the chain
 ends on what the scope already answered, set aside by `FrondPorts.setAside`, so
@@ -968,7 +976,7 @@ literal would stop being a storage, a `#private` field would make the class nomi
 refuse every realization at once, and a `WeakMap` beside the instance is not found through
 `StorageGuard.guard`'s `Object.create(storage)`. The guard stays OUTSIDE the chain, so a
 link reads the value the door already parsed. A bare `Storage` in a signature binds because
-`depKeyOf` (`compiler/src/scan/deps.ts`) stops reading `Record` as a subject — it is the
+`Asked.isDefault` (`compiler/src/source/`) stops reading `Record` as a subject — it is the
 default of `Storage<T = Record<string, unknown>>`, which the checker fills in, and the key
 was `RecordStorage`. Pinned by `tests/host-port.test.ts`.
 
@@ -1148,7 +1156,7 @@ What the five take is said by three TYPES of `@fougere/schema`, `Primary<E>`, `C
 `'filled'` (a `default` included, through `setShared`), `'readOnly'`, `'immutable'`. A mark is written beside the rule it mirrors, in the word's file, so
 `Create<E>` is pinned against `requires()` and `Update<E>` against `partial()`
 (`schema/tests/primary-create-update.test.ts`). The scan also reads a constructor a class inherits
-(`scan/deps.ts`). `this.repository` writes what the server may write,
+(`Asked.inherited`). `this.repository` writes what the server may write,
 a `readOnly` status included, where `update` takes only what a caller may change. A handler that wants
 the five DIFFERENT — published only, a draft visible to its author — does not extend `Crud`: it asks
 for its repository and writes the ones it serves (`site/fronds/blog/handlers/PostHandler.ts`). An op
@@ -1247,7 +1255,7 @@ request to the method named after its op (`adapter/rest/src/door.ts`) — a meth
 boot (`door-link-unknown-op`). Two are ordered by `ports: { Rest: [...] }`. A key with a subject is spelled
 as the type, `Rest<PostHandler>`: no class name holds a `<`, so none can take it, and the scan reads it the
 same on every side — a constructor asking for it, a class extending or implementing it
-(`parseImplements`, `extendedBy`, `asksOf`, in `compiler/src/scan/`). A bare key core answers (`Dispatcher`, `Rest`)
+(`Implemented`, `Heritage`, `Asked`, in `compiler/src/source/`). A bare key core answers (`Dispatcher`, `Rest`)
 refuses a class of the frond named after it (`port-key-taken`). It runs when a door answers for ONE
 address (`Door.address`, a REST route), so not for a GraphQL document. At a door a refusal IS an answer:
 what a link throws leaves it as the door's answer (`DoorStep.answerRefusals`), so a link outside it still
@@ -1256,7 +1264,7 @@ a `413` before the move and lost it the day the throw became an exception. What 
 `Rest<PostHandler>` may answer in an op's place is `ProviderEntry.answers` (`{ find: [{ status: 301,
 headers: ['location'] }] }`), folded into the op's `protocols[door].responses` (`OperationOverrides`) and
 onto the REST route — what OpenAPI publishes; the scan fills it off each method's return type
-(`parseDeclaredAnswers`): every member whose `status` is a number LITERAL, with its `headers` keys.
+(`DoorAnswers`): every member whose `status` is a number LITERAL, with its `headers` keys.
 `DoorMiddleware`, `RestMiddleware()`, `middlewares/` and its `middlewares:` order are gone. Pinned by
 `core/tests/door.test.ts`, `compiler/tests/door-answers.test.ts`, `compiler/tests/subject-port.test.ts`
 and `testing/tests/rest-middleware.test.ts`.
@@ -1376,7 +1384,7 @@ and `core/tests/argument-resolver.test.ts`.
 **What an entity keeps stays kept wherever it is** — the type of an ANSWER is read like that of an input
 (`TypeReader.answer`, `described`), so `Promise<{ user: User }>` is a schema with no name, closed on the fields its
 type says, and `Boundary.closedKeysOf` takes a `writeOnly` field out at any depth. An answer the scan cannot read
-holding an entity with a field to keep refuses (`answer-unmasked`, `scan/hiddenIn.ts`) rather than let it out. The
+holding an entity with a field to keep refuses (`answer-unmasked`, `AnsweredType.hiding`) rather than let it out. The
 dual on the way in: `json(Line)` carries `readOnly` in its shape, refused from a caller by path
 (`InputValidator`), and a caller may not filter or sort on a field it does not see (`ListQuery.refuseHidden`), since
 each answer would tell one more letter of it. Code may, and `StorageGuard` warns. Pinned by
@@ -1398,7 +1406,7 @@ nothing else. The scan DERIVES from source, `frond.config.ts` STATES and wins. A
 too (`Repository`'s `__ops`), for an installed app whose heritage the scan could not open; the scan now
 reads the installed package's types, `@extends {Crud<Note>}` in JavaScript included
 (`compiler/tests/crud-contract.test.ts`). Config also creates an op the scan did not find. `description` is the
-method's own doc sentence, read from the AST (`docSentenceOf`, `compiler/src/scan/docSentence.ts`).
+method's own doc sentence, read from the AST (`HandlerMethod.sentence`, `compiler/src/operation/`).
 A `fronds.ts` written by hand states a method's contract as a `DeclaredOperation`
 (`core/src/frond/DeclaredOperation.ts`, read by `WrittenOperation`) — `{ params: { id: [Post, 'id'] }, output: Post }`, read by `frond()`
 into the signature the boot binds from. Nothing is guessed: what the file does not list is not served,

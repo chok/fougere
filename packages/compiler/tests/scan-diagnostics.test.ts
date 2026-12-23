@@ -16,7 +16,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { scanProject } from '../src/scan/scanner.js';
+import { scanProject } from '../src/index.js';
 
 const blind = join(import.meta.dirname, 'fixtures-scan-blind');
 const blindHeritage = join(import.meta.dirname, 'fixtures-heritage-blind');
@@ -68,4 +68,12 @@ describe('le scan dit ce qu\'il n\'a pas pu faire', () => {
 
     expect(diagnostics).toEqual([]);
   });
+
+  /** What a scan finds is its own: a word of one project was said of the one scanned beside it. */
+  it('keeps two scans running at once apart', async () => {
+    const [worded, plain] = await Promise.all(['fixtures-conventions', 'fixtures-refusals'].map((name) => scanProject(join(import.meta.dirname, name))));
+
+    expect(worded!.vocabulary?.length).toBe((await scanProject(join(import.meta.dirname, 'fixtures-conventions'))).vocabulary?.length);
+    expect(plain!.vocabulary).toBeUndefined();
+  }, 30_000);
 });

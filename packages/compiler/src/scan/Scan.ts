@@ -1,0 +1,47 @@
+import { join } from 'node:path';
+import { frondDirsOf, frondPackage, resolveConventions, type Conventions, type ConventionsInput, type ScanResult } from '@fougere/core';
+import { Fronds } from '@fougere/core/descriptor';
+import { frondNamesOf } from '@fougere/core/node';
+import { FrondScan } from '../frond/FrondScan.js';
+import { ScanRun } from '../source/ScanRun.js';
+
+/** A project read from its sources: every frond under `fronds/`, and the words they bring. */
+export class Scan {
+  private readonly conventions: Conventions;
+
+  private readonly run: ScanRun;
+
+  constructor(private readonly root: string, conventions?: ConventionsInput) {
+    this.conventions = resolveConventions(conventions);
+    this.run = new ScanRun(root);
+  }
+
+  /** Reads all of it, and keeps the fronds of `only`. */
+  async read(only?: readonly string[]): Promise<ScanResult> {
+    const directory = join(this.root, this.conventions.fronds);
+    const names = frondNamesOf(this.root, this.conventions);
+    const directories = await this.run.directories(directory);
+    await this.coverSources(directories.map((name) => join(directory, name)));
+
+    const scans = directories.map((name) => {
+      const frond = names.get(name) ?? name;
+
+      return new FrondScan(frond, { path: join(directory, name), package: frondPackage(frond, this.conventions) }, this.conventions, this.run);
+    });
+    const read = await Promise.all(scans.map(async (scan) => ({ vocabulary: await scan.vocabulary(), frond: await scan.read() })));
+    const vocabulary = read.flatMap((one) => one.vocabulary);
+    const fronds = read.map((one) => one.frond);
+
+    return {
+      root: this.root,
+      fronds: Fronds.list(only ? fronds.filter((frond) => only.includes(frond.name)) : fronds),
+      diagnostics: this.run.diagnostics,
+      ...(vocabulary.length > 0 ? { vocabulary } : {}),
+    };
+  }
+
+  private async coverSources(fronds: readonly string[]): Promise<void> {
+    const files = await Promise.all(fronds.flatMap((frond) => frondDirsOf(this.conventions).map((dir) => this.run.files(join(frond, dir)))));
+    this.run.programs.cover(files.flat());
+  }
+}

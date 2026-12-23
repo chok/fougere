@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
 import { EffectiveOperationModel } from '@fougere/core';
-import { scanProject } from '../src/scan/scanner.js';
+import { scanProject } from '../src/index.js';
 
 const root = join(import.meta.dirname, 'fixtures-collector-refuses');
 

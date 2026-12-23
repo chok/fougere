@@ -813,7 +813,7 @@
                 "id",
                 "title"
               ],
-              "name": "Schema"
+              "name": "PostCard"
             },
             "outputClosed": true,
             "parameters": [],
@@ -846,7 +846,7 @@
                 "id",
                 "title"
               ],
-              "name": "Schema"
+              "name": "PostCard"
             },
             "outputClosed": true,
             "parameters": [],

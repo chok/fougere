@@ -5,7 +5,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import type { FrondDescriptor } from '@fougere/core/descriptor';
-import { scanProject } from '../src/scan/scanner.js';
+import { scanProject } from '../src/index.js';
 
 const root = join(import.meta.dirname, 'fixtures-inherited-storage');
 

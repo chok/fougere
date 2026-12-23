@@ -192,7 +192,7 @@
             "exposed": true,
             "extends": [
               "[function Archive]",
-              "[function Schema]"
+              "[function BookCard]"
             ],
             "operations": [
               "list",
@@ -200,7 +200,7 @@
               "store",
               "amend"
             ],
-            "outputOverride": "Schema"
+            "outputOverride": "BookCard"
           }
         ],
         "presenters": [],
@@ -1074,7 +1074,7 @@
                 "code",
                 "title"
               ],
-              "name": "Schema"
+              "name": "BookCard"
             },
             "outputClosed": true,
             "parameters": [
@@ -1135,7 +1135,7 @@
                 "code",
                 "title"
               ],
-              "name": "Schema"
+              "name": "BookCard"
             },
             "outputClosed": true,
             "parameters": [
@@ -1187,7 +1187,7 @@
                 "code",
                 "title"
               ],
-              "name": "Schema"
+              "name": "BookCard"
             },
             "outputClosed": true,
             "parameters": [
@@ -1229,7 +1229,7 @@
                 "code",
                 "title"
               ],
-              "name": "Schema"
+              "name": "BookCard"
             },
             "kind": "command",
             "output": {
@@ -1237,7 +1237,7 @@
                 "code",
                 "title"
               ],
-              "name": "Schema"
+              "name": "BookCard"
             },
             "outputClosed": true,
             "parameters": [

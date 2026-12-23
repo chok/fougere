@@ -8,11 +8,17 @@
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
 import { EffectiveOperationModel } from '@fougere/core';
-import { parseRefusals } from '../src/scan/handler-parser.js';
-import { scanProject } from '../src/scan/scanner.js';
+import { Refusals } from '../src/operation/Refusals.js';
+import { ScanRun } from '../src/source/ScanRun.js';
+import { scanProject } from '../src/index.js';
 
 const handler = join(import.meta.dirname, 'fixtures-refusals/fronds/shop/handlers/OrderHandler.ts');
-const walked = () => parseRefusals(handler);
+const walked = async () => {
+  const scanned = new ScanRun(join(import.meta.dirname, 'fixtures-refusals')).classIn(handler);
+  const refusals = Refusals.in(scanned.program);
+
+  return new Map(scanned.ownMethods().map((method) => [method.name.getText(), refusals.of(method)]));
+};
 
 describe('the walk', () => {
   it('crosses the helpers a body only calls', async () => {
@@ -57,12 +63,12 @@ describe('the walk', () => {
   }, 30_000);
 
   it('says nothing of an operation that reaches no refusal', async () => {
-    expect((await walked()).get('quote')).toBeUndefined();
+    expect((await walked()).get('quote')).toEqual([]);
   }, 30_000);
 
   /** `toPublicError` replaces its message, so a caller learns nothing it can act on. */
   it('leaves out the one whose message never travels', async () => {
-    expect((await walked()).get('audit')).toBeUndefined();
+    expect((await walked()).get('audit')).toEqual([]);
   }, 30_000);
 
   /** The errors are the method's, and two classes may share a name: `PostHandler` in two fronds, or on two surfaces. */
