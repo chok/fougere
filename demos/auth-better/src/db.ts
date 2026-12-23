@@ -2,12 +2,18 @@
  * SQLite + Kysely setup for the demo.
  *
  * Tables match the better-auth shape (single-PK id, token on session, etc.) plus
- * the app's Note table. In a richer setup you'd generate this from entities via
- * `autoMigrate` but the demo keeps it explicit for readability.
+ * the app's Note table. In a richer setup `database.migrate(view)` writes it from the
+ * entities; the demo keeps it explicit for readability.
  */
-import { createSqliteSource } from '@fougere/adapter-sql';
+import { createSqliteSource, SqlName } from '@fougere/adapter-sql';
 
-const setup = createSqliteSource({ path: 'auth-better-demo.db' });
+// better-auth's internal tables are singular; the app's keep the Fougere default (snake_case + plural).
+const AUTH_TABLES = new Set(['user', 'session', 'account', 'verification']);
+
+const setup = createSqliteSource({
+  path: 'auth-better-demo.db',
+  tableName: (entity) => (AUTH_TABLES.has(entity) ? entity : SqlName.table(entity)),
+});
 const sqlite = setup.sqlite;
 
 export const db = setup.db;

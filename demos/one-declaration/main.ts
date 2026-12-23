@@ -6,7 +6,7 @@
  * wrote any of the four. Run it and read the arrows.
  */
 import { Card, entity, primary, text, number, created, Visibility } from '@fougere/schema';
-import { toTable, createTableSQL } from '@fougere/adapter-sql';
+import { dialects, Table } from '@fougere/adapter-sql';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // WHAT YOU WRITE
@@ -43,7 +43,7 @@ console.log(`
 
 // ── 1. the database ──────────────────────────────────────────────────────────
 section('→', 'The table', 'schema-sql, sqlite dialect — nobody wrote this DDL');
-const ddl = createTableSQL(toTable('reading', Reading as never), 'sqlite');
+const ddl = new Table('reading', Reading as never).createSQL(dialects.sqlite);
 console.log(ddl.replace(/, (constraint)/g, ',\n       $1').replace(/\(("id")/, '(\n       $1').replace(/, ("station"|"celsius"|"recorded_at")/g, ',\n       $1'));
 console.log(D(`
      The bounds became CHECK constraints. So raw SQL, another process, or a

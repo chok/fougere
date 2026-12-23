@@ -1,0 +1,67 @@
+import { BootError, type SourceView } from '@fougere/core';
+import { Lifecycle, lowerFirst, Role, UUID_GENERATORS, type Field, type SchemaView } from '@fougere/schema';
+import { SqlName } from '../SqlName.js';
+import type { ColumnReference } from './ColumnReference.js';
+
+type Target = Partial<SchemaView> & { name?: string };
+
+/** What a `ref()` points at among the tables created with its own: a table and a column, or another source. */
+export class Targets {
+  private readonly here: ReadonlySet<string>;
+
+  /** The entities another source holds; `undefined` when nothing says where the others are. */
+  private readonly elsewhere: ReadonlySet<string> | undefined;
+
+  constructor(
+    private readonly tableName: (entity: string) => string = SqlName.table,
+    /** The entities whose tables are created with it, and what each is called. */
+    private readonly tables: ReadonlyMap<SchemaView, string> = new Map(),
+    names: readonly string[] = [],
+    inOtherSources?: SourceView['inOtherSources'],
+  ) {
+    this.here = new Set(names.map(lowerFirst));
+    this.elsewhere = inOtherSources && new Set(inOtherSources.map(lowerFirst));
+  }
+
+  /** The foreign key of a field, `undefined` when it has none here. */
+  referenceOf(field: Field): ColumnReference | undefined {
+    const role = Role.of(field);
+    if (!role.isReference()) return undefined;
+    const target = role.target as Target;
+    const table = this.tables.get(target as SchemaView) ?? this.tableNamed(target);
+    if (table === undefined) return undefined;
+
+    return { table, column: SqlName.column(this.keyOf(target)?.[0] ?? 'id'), ...(role.onDelete && { onDelete: role.onDelete }) };
+  }
+
+  /** Whether the values are UUIDs: generated as such, or those of a key that is. */
+  holdsUuids(field: Field): boolean {
+    const generator = Lifecycle.of(field).generator();
+    if (generator !== undefined) return UUID_GENERATORS.has(generator);
+    if (!Role.of(field).isReference()) return false;
+    const { name } = (Role.of(field).target ?? {}) as Target;
+    const target = [...this.tables.keys()].find((schema) => schema.name === name);
+    const key = target && this.keyOf(target)?.[1];
+
+    return key !== undefined && this.holdsUuids(key);
+  }
+
+  private tableNamed({ name = '' }: Target): string | undefined {
+    const entity = lowerFirst(name);
+    if (this.elsewhere?.has(entity)) return undefined;
+    if (this.elsewhere && !this.here.has(entity)) {
+      throw new BootError({
+        code: 'reference-without-source',
+        subject: `ref(${name || '?'})`,
+        message: `No source holds ${name || 'this entity'}. `
+          + 'Check that the entity exists and that `sources:` spells its name the same way.',
+      });
+    }
+
+    return this.tableName(entity);
+  }
+
+  private keyOf(target: Target): [string, Field] | undefined {
+    return Object.entries(target.getFields?.() ?? {}).find(([, field]) => Role.of(field).isPrimary());
+  }
+}

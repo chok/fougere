@@ -1,20 +1,15 @@
 import { DummyDriver, Kysely, sql, type DatabaseIntrospector, type DialectAdapter, type Expression, type QueryCompiler } from 'kysely';
-import type { ColumnDef } from '../table/ColumnDef.js';
+import type { Column } from '../table/Column.js';
 import type { DialectName } from './DialectName.js';
+
+/** What a column says of the values it holds. */
+export type ColumnValues = Pick<Column, 'type' | 'uuid' | 'bounds' | 'stated'>;
 
 /** What Kysely needs to write SQL for an engine, one of each by class. */
 export interface KyselyParts {
   adapter: new () => DialectAdapter;
   compiler: new () => QueryCompiler;
   introspector: new (db: Kysely<any>) => DatabaseIntrospector;
-}
-
-/** A column that takes the values of a wider type, `before` being its name until this step renames it. */
-export interface WidenedColumn {
-  table: string;
-  column: string;
-  before: string;
-  definition: ColumnDef;
 }
 
 /** What one engine does its own way; an engine states where it differs from the others. */
@@ -64,10 +59,10 @@ export abstract class Dialect {
   private writer: Kysely<any> | undefined;
 
   /** The type a column takes from its shape. */
-  protected abstract typeFor(column: ColumnDef, keyed: boolean): string;
+  protected abstract typeFor(column: ColumnValues, keyed: boolean): string;
 
   /** The type a column is emitted with: what the entity stated for this engine, else the shape's. */
-  columnType(column: ColumnDef, keyed: boolean): string {
+  columnType(column: ColumnValues, keyed: boolean): string {
     return column.stated?.columnType?.[this.name] ?? this.typeFor(column, keyed);
   }
 
@@ -107,10 +102,10 @@ export abstract class Dialect {
     return this.compiler.schema.alterTable(table).renameColumn(from, to).compile().sql;
   }
 
-  /** `undefined` where a column already takes the wider values. */
-  widenColumn({ table, column, definition }: WidenedColumn): string | undefined {
+  /** Gives a column its declared type, `undefined` where it already takes the wider values. */
+  widenColumn(table: string, column: Column): string | undefined {
     return this.compiler.schema.alterTable(table)
-      .alterColumn(column, (altered) => altered.setDataType(sql.raw(this.columnType(definition, false))))
+      .alterColumn(column.name, (altered) => altered.setDataType(sql.raw(this.columnType(column, false))))
       .compile().sql;
   }
 
@@ -119,7 +114,7 @@ export abstract class Dialect {
     return undefined;
   }
 
-  protected keyLength(column: ColumnDef): number {
+  protected keyLength(column: ColumnValues): number {
     const declared = column.bounds?.maxLength;
 
     return declared !== undefined && declared > 0 && declared <= Dialect.KEY_LENGTH ? declared : Dialect.KEY_LENGTH;

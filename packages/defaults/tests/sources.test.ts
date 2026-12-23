@@ -1,7 +1,7 @@
 /**
  * An entity's rows live where the app says, and the DDL stops pretending otherwise.
  *
- * Until now one source held everything: `toTables` gathered every frond into ONE batch,
+ * Until now one source held everything: `Tables` gathered every frond into ONE batch,
  * so a `ref()` always found its target and always got a foreign key. Cut per source,
  * a miss finally means something — and it means two different things, which is why
  * `elsewhere` exists.
@@ -11,7 +11,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { entity, primary, ref, text } from '@fougere/schema';
-import { toTables, createKyselySource, createSqliteSource } from '@fougere/adapter-sql';
+import { Tables, createKyselySource, createSqliteSource, type Database as SqlDatabase } from '@fougere/adapter-sql';
 import { SqliteDialect } from 'kysely';
 import Database from 'better-sqlite3';
 import { sourceViewOf } from '@fougere/core';
@@ -29,17 +29,17 @@ const app = {
   ],
 };
 
-const fkOf = (tables: any[], table: string, column: string) =>
+const fkOf = (tables: readonly any[], table: string, column: string) =>
   tables.find((t) => t.name === table)?.columns.find((c: any) => c.name === column)?.references;
 
 describe('the DDL of one source', () => {
   it('constrains what it hosts and leaves the rest a bare column', () => {
     // `catalog` lives elsewhere: the column stays, the foreign key goes. Two databases
     // share no constraint — that is physics, not a limit of the framework.
-    const tables = toTables(
+    const tables = Tables.of(
       { ...sourceViewOf(app.fronds.filter((f) => f.name !== 'catalog')), inOtherSources: ['book'] },
       (name) => `${name}s`,
-    );
+    ).all;
 
     expect(fkOf(tables, 'loans', 'reader_id')).toEqual({ table: 'readers', column: 'id' });
     expect(fkOf(tables, 'loans', 'book_id')).toBeUndefined();
@@ -50,15 +50,15 @@ describe('the DDL of one source', () => {
   it('refuses a target no source hosts, rather than reading it as a boundary', () => {
     // The dangerous case: a bad registration looks EXACTLY like a cross-source target.
     // Silence would turn a typo into a silently dropped constraint.
-    expect(() => toTables(
+    expect(() => Tables.of(
       { ...sourceViewOf(app.fronds.filter((f) => f.name !== 'catalog')), inOtherSources: [] },
       (name) => `${name}s`,
-    )).toThrow(/ref\(Book\)\n +No source holds Book/);
+    ).all).toThrow(/ref\(Book\)\n +No source holds Book/);
   });
 
   it('keeps every constraint when nothing is declared elsewhere', () => {
     // One database, no `sources:` — the behaviour an existing app must keep.
-    const tables = toTables(sourceViewOf(app.fronds), (name) => `${name}s`);
+    const tables = Tables.of(sourceViewOf(app.fronds), (name) => `${name}s`).all;
     expect(fkOf(tables, 'loans', 'book_id')).toEqual({ table: 'books', column: 'id' });
     expect(fkOf(tables, 'loans', 'reader_id')).toEqual({ table: 'readers', column: 'id' });
   });
@@ -148,8 +148,8 @@ describe('storageFrom — an engine the caller built', () => {
 
     expect(await held(archive.db, 'books')).toBeDefined();
     expect(await held(archive.db, 'readers')).toBeUndefined();
-    expect(await held(storage.dbOf!('main') as any, 'readers')).toBeDefined();
-    expect(await held(storage.dbOf!('main') as any, 'books')).toBeUndefined();
+    expect(await held((storage.databaseOf!('main') as SqlDatabase).db, 'readers')).toBeDefined();
+    expect(await held((storage.databaseOf!('main') as SqlDatabase).db, 'books')).toBeUndefined();
   });
 
   it('answers for the source the work runs in, not for the default one', () => {
@@ -254,13 +254,13 @@ describe('the same entity reached as two class objects', () => {
     Object.defineProperty(ReaderTwin, 'name', { value: 'Reader' });
     class Visit extends entity({ id: primary(), readerId: ref(ReaderTwin) }) {}
 
-    const tables = toTables({
+    const tables = Tables.of({
       ...sourceViewOf([
         { entities: [{ name: 'reader', entityClass: Reader }] },
         { entities: [{ name: 'visit', entityClass: Visit }] },
       ]),
       inOtherSources: [],
-    }, (name) => `${name}s`);
+    }, (name) => `${name}s`).all;
 
     expect(fkOf(tables, 'visits', 'reader_id')).toEqual({ table: 'readers', column: 'id' });
   });
@@ -290,10 +290,10 @@ describe('a derivation', () => {
       { name: 'views', entities: [{ name: 'bookCard', entityClass: BookCard }] },
     ],
   };
-  const named = (tables: any[]) => tables.map((t) => t.name).sort();
+  const named = (tables: readonly any[]) => tables.map((t) => t.name).sort();
 
   it('makes no table — it is a shape, not a source', () => {
-    expect(named(toTables(sourceViewOf(withCard.fronds), (n) => `${n}s`))).not.toContain('bookCards');
+    expect(named(Tables.of(sourceViewOf(withCard.fronds), (n) => `${n}s`).all)).not.toContain('bookCards');
   });
 
   it("makes one when the ENTITY anchors — never when a source names it", () => {
@@ -302,17 +302,17 @@ describe('a derivation', () => {
       fronds: [...app.fronds, { name: 'views', entities: [{ name: 'archive', entityClass: Archive }] }],
     };
 
-    expect(named(toTables(sourceViewOf(withArchive.fronds), (n) => `${n}s`))).toContain('archives');
+    expect(named(Tables.of(sourceViewOf(withArchive.fronds), (n) => `${n}s`).all)).toContain('archives');
   });
 
   it('is recognised through the chain, not the file — a class extending one is one too', () => {
     class Deeper extends BookCard.pick('title') {}
     const deep = { fronds: [{ name: 'views', entities: [{ name: 'deeper', entityClass: Deeper }] }] };
-    expect(toTables(sourceViewOf(deep.fronds), (n) => `${n}s`)).toHaveLength(0);
+    expect(Tables.of(sourceViewOf(deep.fronds), (n) => `${n}s`).all).toHaveLength(0);
   });
 
   it('leaves an entity alone — it inherits from entity() directly and carries no origin', () => {
-    expect(named(toTables(sourceViewOf(app.fronds), (n) => `${n}s`))).toEqual(['books', 'loans', 'readers']);
+    expect(named(Tables.of(sourceViewOf(app.fronds), (n) => `${n}s`).all)).toEqual(['books', 'loans', 'readers']);
   });
 });
 

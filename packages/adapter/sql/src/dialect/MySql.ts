@@ -1,6 +1,6 @@
 import { MysqlAdapter, MysqlDialect, MysqlIntrospector, MysqlQueryCompiler, sql, type Expression, type Kysely } from 'kysely';
-import type { ColumnDef } from '../table/ColumnDef.js';
-import type { WidenedColumn } from './Dialect.js';
+import type { Column } from '../table/Column.js';
+import type { ColumnValues } from './Dialect.js';
 import { Server } from './Server.js';
 
 export class MySql extends Server {
@@ -34,12 +34,12 @@ export class MySql extends Server {
   }
 
   /** It takes the whole column again; what is not restated is lost. */
-  override widenColumn({ table, column, definition }: WidenedColumn): string {
+  override widenColumn(table: string, column: Column): string {
     return this.compiler.schema.alterTable(table)
-      .modifyColumn(column, sql.raw(this.columnType(definition, false)), (built) => {
-        const filled = definition.default === undefined ? built : built.defaultTo(definition.default);
+      .modifyColumn(column.name, sql.raw(this.columnType(column, false)), (built) => {
+        const filled = column.default === undefined ? built : built.defaultTo(column.default);
 
-        return definition.nullable ? filled : filled.notNull();
+        return column.nullable ? filled : filled.notNull();
       })
       .compile().sql;
   }
@@ -48,7 +48,7 @@ export class MySql extends Server {
     return new MysqlDialect({ pool: mysql.createPool(url) });
   }
 
-  protected typeFor(column: ColumnDef, keyed: boolean): string {
+  protected typeFor(column: ColumnValues, keyed: boolean): string {
     switch (column.type) {
       case 'integer':
         return 'int';

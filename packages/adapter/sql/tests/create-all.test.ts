@@ -6,7 +6,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { sql } from 'kysely';
 import { entity, number, oneOf, primary, ref, text } from '@fougere/schema';
-import { autoMigrate, createKyselySource, toTableName, type SqlSource } from '../src/index.js';
+import { SqlName, createKyselySource, type SqlSource } from '../src/index.js';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 import { dialects } from '../src/dialect/dialects.js';
 
@@ -34,8 +34,8 @@ afterAll(async () => {
 async function lines(open: () => SqlSource) {
   const source = open();
   opened.push(source);
-  await sql`drop table if exists ${sql.table(toTableName('Line'))}`.execute(source.db);
-  await autoMigrate({ entities: new Map([['line', Line]]) } as never, source.sink);
+  await sql`drop table if exists ${sql.table(SqlName.table('Line'))}`.execute(source.db);
+  await source.migrate({ entities: new Map([['line', Line]]) } as never);
 
   return source.storageFactory(Line as never, 'line');
 }
@@ -82,9 +82,9 @@ describe.each(sources)('createAll on %s', (_, open) => {
 
   it('changes a set keyed by a ref() to a uuid key, in one statement', async () => {
     const shelves = await lines(open).then(() => opened.at(-1)!);
-    await sql`drop table if exists ${sql.table(toTableName('Slot'))}`.execute(shelves.db);
-    await sql`drop table if exists ${sql.table(toTableName('Shelf'))}`.execute(shelves.db);
-    await autoMigrate({ entities: new Map<string, unknown>([['shelf', Shelf], ['slot', Slot]]) } as never, shelves.sink);
+    await sql`drop table if exists ${sql.table(SqlName.table('Slot'))}`.execute(shelves.db);
+    await sql`drop table if exists ${sql.table(SqlName.table('Shelf'))}`.execute(shelves.db);
+    await shelves.migrate({ entities: new Map<string, unknown>([['shelf', Shelf], ['slot', Slot]]) } as never);
     const [left, right] = await shelves.storageFactory(Shelf as never, 'shelf').createAll([{ name: 'left' }, { name: 'right' }]);
     const slots = shelves.storageFactory(Slot as never, 'slot');
     await slots.createAll([{ shelf: left!.id, units: 5 }, { shelf: right!.id, units: 5 }]);

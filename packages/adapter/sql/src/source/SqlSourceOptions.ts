@@ -1,8 +1,6 @@
-import type { StorageFactoryOptions } from '../crud/StorageFactoryOptions.js';
-
 export interface SqlSourceOptions {
-  /** Override naming for specific entities (e.g. better-auth wants singular table names). */
-  storageFactoryOptions?: StorageFactoryOptions;
-  /** What to call this storage when a query is reported. */
+  /** What an entity's table is called. Ex: better-auth writes `session`, not `sessions`. */
+  tableName?: (entity: string) => string;
+  /** What to call this source when a query is reported. */
   name?: string;
 }

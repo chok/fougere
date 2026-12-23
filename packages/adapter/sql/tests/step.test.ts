@@ -6,13 +6,13 @@
  * and the data can follow it instead of being dropped and re-added.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import Database from 'better-sqlite3';
+import BetterSqlite from 'better-sqlite3';
 import { Kysely, SqliteDialect, sql } from 'kysely';
 import { Bundle, entity, primary, text, number, optional, type Fields, type SetDiffOptions } from '@fougere/schema';
-import { applyStep, collapseChain, planStep, stepSQL } from '../src/step/Plan.js';
-import { desiredTables } from '../src/diff/Change.js';
-import { actualTypes, type ColumnTypes } from '../src/diff/ColumnTypes.js';
-import { createTableSQL } from '../src/ddl/SqlSink.js';
+import { Database } from '../src/database/Database.js';
+import { dialects } from '../src/dialect/dialects.js';
+import { LiveSchema } from '../src/live/LiveSchema.js';
+import { StepChain } from '../src/migration/StepChain.js';
 import { sourceViewOf } from '@fougere/core';
 
 const bundle = (fields: Fields) => Bundle.fromSchemas({ post: class extends entity(fields) {} });
@@ -22,14 +22,19 @@ const between = (before: Fields, after: Fields, options: SetDiffOptions = {}) =>
 /** The app as it stands today — what the tables are built from. */
 const appOf = (fields: Fields) => ({ entities: new Map([['post', class extends entity(fields) {}]]) });
 
+/** A `posts` table holding these columns. */
+const liveOf = (...columns: string[]) =>
+  new LiveSchema(new Map([['posts', new Map(columns.map((name) => [name, { type: 'text', nullable: false }]))]]));
+
 const V1 = { id: primary(), title: text(), body: text() };
 
 let db: Kysely<any>;
+let database: Database;
 
 beforeEach(async () => {
-  db = new Kysely<any>({ dialect: new SqliteDialect({ database: new Database(':memory:') }) });
-  const [table] = desiredTables(appOf(V1));
-  await sql.raw(createTableSQL(table!, 'sqlite')).execute(db);
+  db = new Kysely<any>({ dialect: new SqliteDialect({ database: new BetterSqlite(':memory:') }) });
+  database = new Database(db, dialects.sqlite);
+  await database.migrate(appOf(V1));
   await db.insertInto('posts').values({ id: '1', title: 'Hello', body: 'the text' }).execute();
 });
 
@@ -37,12 +42,12 @@ describe('a rename carries the data', () => {
   it('renames the column instead of dropping and re-adding it', async () => {
     const current = { id: primary(), title: text(), content: text() };
     const step = between(V1, current, { renamed: { post: { body: 'content' } } });
-    const plan = planStep(step, desiredTables(appOf(current)));
+    const plan = database.plan(step, appOf(current));
 
     expect(plan.refusals).toEqual([]);
     expect(plan.changes).toEqual([{ kind: 'renameColumn', table: 'posts', from: 'body', to: 'content' }]);
 
-    await applyStep(plan, db);
+    await database.apply(plan);
 
     // The whole point: the row that was there still holds what it held.
     const row = await db.selectFrom('posts').selectAll().executeTakeFirst();
@@ -54,7 +59,7 @@ describe('a rename carries the data', () => {
     const after = { id: primary(), releasedAt: text() };
     const step = between(before, after, { renamed: { post: { publishedAt: 'releasedAt' } } });
 
-    expect(planStep(step, desiredTables(appOf(after))).changes).toEqual([
+    expect(database.plan(step, appOf(after)).changes).toEqual([
       { kind: 'renameColumn', table: 'posts', from: 'published_at', to: 'released_at' },
     ]);
   });
@@ -64,9 +69,9 @@ describe('a removal is realised, and only from a step', () => {
   it('drops the column the step says left', async () => {
     const current = { id: primary(), title: text() };
     const step = between(V1, current);
-    const plan = planStep(step, desiredTables(appOf(current)));
+    const plan = database.plan(step, appOf(current));
 
-    await applyStep(plan, db);
+    await database.apply(plan);
 
     const row = (await db.selectFrom('posts').selectAll().executeTakeFirst()) as Record<string, unknown>;
     expect('body' in row).toBe(false);
@@ -80,9 +85,9 @@ describe('a removal is realised, and only from a step', () => {
       { name: 'blog', entities: [{ name: 'post', entityClass: named(class extends entity(current) {}) }] },
       { name: 'archive', entities: [{ name: 'post', entityClass: named(class extends entity({ id: primary(), body: text() }) {}) }] },
     ];
-    const plan = planStep(between(V1, current), desiredTables(sourceViewOf(fronds)));
+    const plan = database.plan(between(V1, current), sourceViewOf(fronds));
 
-    await applyStep(plan, db);
+    await database.apply(plan);
 
     expect(plan.changes).toEqual([]);
     expect(plan.kept).toEqual([{ table: 'posts', column: 'body' }]);
@@ -96,7 +101,7 @@ describe('what it will not decide alone', () => {
     // so this used to land as a nullable column while the entity called it required.
     const current = { ...V1, authorId: text() };
     const step = between(V1, current);
-    const plan = planStep(step, desiredTables(appOf(current)));
+    const plan = database.plan(step, appOf(current));
 
     expect(plan.changes).toEqual([]);
     expect(plan.refusals).toEqual([
@@ -108,22 +113,22 @@ describe('what it will not decide alone', () => {
     const current = { ...V1, authorId: text({ default: 'unknown' }) };
     const step = between(V1, current);
 
-    expect(planStep(step, desiredTables(appOf(current))).refusals).toEqual([]);
+    expect(database.plan(step, appOf(current)).refusals).toEqual([]);
   });
 
   it('lets an added OPTIONAL field through — the additive pass covers it', () => {
     const current = { ...V1, slug: optional(text()) };
     const step = between(V1, current);
-    const plan = planStep(step, desiredTables(appOf(current)));
+    const plan = database.plan(step, appOf(current));
 
-    expect(plan).toEqual({ changes: [], refusals: [], kept: [] });
+    expect(plan).toMatchObject({ changes: [], refusals: [], kept: [] });
   });
 
   it('refuses a type change rather than inventing a conversion', () => {
     const current = { id: primary(), title: text(), body: number() };
     const step = between(V1, current);
 
-    expect(planStep(step, desiredTables(appOf(current))).refusals[0]).toMatchObject({
+    expect(database.plan(step, appOf(current)).refusals[0]).toMatchObject({
       field: 'body',
       reason: expect.stringContaining('no conversion is derivable'),
     });
@@ -133,16 +138,16 @@ describe('what it will not decide alone', () => {
     const current = { id: primary(), title: number(), body: text(), authorId: text() };
     const step = between(V1, current);
 
-    expect(planStep(step, desiredTables(appOf(current))).refusals).toHaveLength(2);
+    expect(database.plan(step, appOf(current)).refusals).toHaveLength(2);
   });
 
   it('runs nothing at all when anything is refused', async () => {
     // Half a rename is worse than none: the plan is read whole or not at all.
     const current = { id: primary(), title: text(), content: number() };
     const step = between(V1, current, { renamed: { post: { body: 'content' } } });
-    const plan = planStep(step, desiredTables(appOf(current)));
+    const plan = database.plan(step, appOf(current));
 
-    await expect(applyStep(plan, db)).rejects.toThrow(/cannot run as it is/);
+    await expect(database.apply(plan)).rejects.toThrow(/cannot run as it is/);
 
     // …and the column it would have renamed is untouched.
     const row = (await db.selectFrom('posts').selectAll().executeTakeFirst()) as Record<string, unknown>;
@@ -152,10 +157,16 @@ describe('what it will not decide alone', () => {
 
 describe('the statement itself', () => {
   it('is one per change', () => {
-    expect(stepSQL({ kind: 'renameColumn', table: 'posts', from: 'body', to: 'content' }))
-      .toMatch(/alter table .*posts.* rename column .*body.* to .*content/i);
-    expect(stepSQL({ kind: 'dropColumn', table: 'posts', column: 'body' }))
-      .toMatch(/alter table .*posts.* drop column .*body/i);
+    const changes = [
+      { kind: 'renamed', from: 'body', to: 'content', field: {} },
+      { kind: 'removed', field: 'title' },
+    ];
+    const step = { entities: { post: { changes, ambiguous: [] } }, entitiesAdded: [], entitiesRemoved: [] } as never;
+
+    expect(database.plan(step, appOf({ id: primary(), content: text() })).statements()).toEqual([
+      'alter table "posts" rename column "body" to "content"',
+      'alter table "posts" drop column "title"',
+    ]);
   });
 });
 
@@ -163,15 +174,15 @@ describe('replaying a step changes nothing', () => {
   it('skips what the columns show has already happened', async () => {
     const current = { id: primary(), title: text(), content: text() };
     const step = between(V1, current, { renamed: { post: { body: 'content' } } });
-    const tables = desiredTables(appOf(current));
+    const view = appOf(current);
 
-    await applyStep(planStep(step, tables), db);
+    await database.apply(database.plan(step, view));
 
     // Same step, second run. Idempotence by OBSERVATION: the plan reads the live columns
     // rather than a ledger of what it believes it did.
-    const again = planStep(step, tables, { actual: await actualTypes(db) });
+    const again = database.plan(step, view, await database.live());
     expect(again.changes).toEqual([]);
-    expect(await applyStep(again, db)).toEqual([]);
+    expect(await database.apply(again)).toEqual([]);
 
     const row = await db.selectFrom('posts').selectAll().executeTakeFirst();
     expect(row).toMatchObject({ content: 'the text' });
@@ -184,7 +195,7 @@ describe('replaying a step changes nothing', () => {
     // Rename by hand, leave the drop undone — the state a run interrupted halfway leaves.
     await sql.raw('alter table "posts" rename column "body" to "content"').execute(db);
 
-    expect(planStep(step, desiredTables(appOf(current)), { actual: await actualTypes(db) }).changes)
+    expect(database.plan(step, appOf(current), await database.live()).changes)
       .toEqual([{ kind: 'dropColumn', table: 'posts', column: 'title' }]);
   });
 });
@@ -203,27 +214,27 @@ describe('a chain composes before it is planned', () => {
   };
 
   it('follows a field renamed twice to the name it ends on', () => {
-    const steps = collapseChain(chain(['body', 'content'], ['content', 'richText']));
+    const steps = new StepChain(chain(['body', 'content'], ['content', 'richText'])).collapsed();
     const current = { id: primary(), title: text(), richText: text() };
 
-    expect(planStep(steps, desiredTables(appOf(current))).changes).toEqual([
+    expect(database.plan(steps, appOf(current)).changes).toEqual([
       { kind: 'renameColumn', table: 'posts', from: 'body', to: 'rich_text' },
     ]);
   });
 
   it('proposes nothing once the database ends on that name', () => {
-    const steps = collapseChain(chain(['body', 'content'], ['content', 'richText']));
+    const steps = new StepChain(chain(['body', 'content'], ['content', 'richText'])).collapsed();
     const current = { id: primary(), title: text(), richText: text() };
-    const actual: ColumnTypes = new Map([['posts', new Map([['id', 'text'], ['title', 'text'], ['rich_text', 'text']])]]);
+    const live = liveOf('id', 'title', 'rich_text');
 
-    expect(planStep(steps, desiredTables(appOf(current)), { actual }).changes).toEqual([]);
+    expect(database.plan(steps, appOf(current), live).changes).toEqual([]);
   });
 
   it('cancels a rename that comes back to the name it left', () => {
-    const steps = collapseChain(chain(['body', 'content'], ['content', 'body']));
-    const actual: ColumnTypes = new Map([['posts', new Map([['id', 'text'], ['title', 'text'], ['body', 'text']])]]);
+    const steps = new StepChain(chain(['body', 'content'], ['content', 'body'])).collapsed();
+    const live = liveOf('id', 'title', 'body');
 
-    expect(planStep(steps, desiredTables(appOf(V1)), { actual }).changes).toEqual([]);
+    expect(database.plan(steps, appOf(V1), live).changes).toEqual([]);
   });
 
   it('drops the column under the name the tables hold it by', () => {
@@ -233,7 +244,7 @@ describe('a chain composes before it is planned', () => {
       { id: primary(), title: text() },
     );
 
-    const plan = planStep(collapseChain([renaming!, gone]), desiredTables(appOf({ id: primary(), title: text() })));
+    const plan = database.plan(new StepChain([renaming!, gone]).collapsed(), appOf({ id: primary(), title: text() }));
     expect(plan.changes).toEqual([{ kind: 'dropColumn', table: 'posts', column: 'body' }]);
   });
 });

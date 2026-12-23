@@ -8,9 +8,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, primary, text, number, optional, ref, unique, type Entity } from '@fougere/schema';
 import { sql } from 'kysely';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
-import { changeSQL, delta, desiredTables, migrate, orderChanges, planMigration } from '../src/diff/Change.js';
-import { actualState } from '../src/diff/SchemaState.js';
-import { sourceViewOf } from '@fougere/core';
+import { dialects, type DialectName } from '../src/index.js';
+import { LiveSchema } from '../src/live/LiveSchema.js';
+import { Additions } from '../src/migration/Additions.js';
+import { Tables } from '../src/table/Tables.js';
+import { sourceViewOf, type SourceView } from '@fougere/core';
 
 class PostV1 extends entity({
   id: primary(),
@@ -29,93 +31,95 @@ const appOf = (entityClass: any) => ({ entities: new Map([['post', entityClass]]
 
 let setup: SqliteSource;
 
+/** What a database holding `live` lacks of these entities. */
+const lacking = (view: SourceView, live = new LiveSchema(), engine: DialectName = 'sqlite') =>
+  new Additions(Tables.of(view).all, live, dialects[engine]);
+
 beforeEach(() => {
   setup = createSqliteSource({ path: ':memory:' });
 });
 
-describe('actualState', () => {
+describe('the live schema', () => {
   it('is empty on a fresh database', async () => {
-    expect((await actualState(setup.db)).size).toBe(0);
+    expect((await setup.database.live()).has('posts')).toBe(false);
   });
 
   it('reports tables and their columns after a migration', async () => {
-    await migrate(appOf(PostV1), setup.db);
-    const state = await actualState(setup.db);
+    await setup.database.migrate(appOf(PostV1));
+    const state = await setup.database.live();
     expect(state.has('posts')).toBe(true);
-    expect([...state.get('posts')!].sort()).toEqual(['id', 'title']);
+    expect(state.columnsOf('posts').sort()).toEqual(['id', 'title']);
   });
 });
 
-describe('delta', () => {
+describe('what is missing', () => {
   it('asks to create a missing table', () => {
-    const changes = delta(desiredTables(appOf(PostV1)), new Map());
+    const changes = lacking(appOf(PostV1)).all;
     expect(changes).toHaveLength(1);
     expect(changes[0]!.kind).toBe('createTable');
   });
 
   it('asks for nothing when the database already matches', async () => {
-    await migrate(appOf(PostV1), setup.db);
-    expect(delta(desiredTables(appOf(PostV1)), await actualState(setup.db))).toEqual([]);
+    await setup.database.migrate(appOf(PostV1));
+    expect(lacking(appOf(PostV1), await setup.database.live()).all).toEqual([]);
   });
 
   it('asks to add the columns an entity gained', async () => {
-    await migrate(appOf(PostV1), setup.db);
-    const changes = delta(desiredTables(appOf(PostV2)), await actualState(setup.db));
+    await setup.database.migrate(appOf(PostV1));
+    const changes = lacking(appOf(PostV2), await setup.database.live()).all;
     expect(changes.map((c) => c.kind)).toEqual(['addColumn', 'addColumn']);
     expect(changes.map((c: any) => c.column.name)).toEqual(['views', 'note']);
   });
 
   it('never asks to drop a column the entity no longer has', async () => {
-    await migrate(appOf(PostV2), setup.db);
+    await setup.database.migrate(appOf(PostV2));
     // Going back to V1 — two columns are now extra.
-    expect(delta(desiredTables(appOf(PostV1)), await actualState(setup.db))).toEqual([]);
+    expect(lacking(appOf(PostV1), await setup.database.live()).all).toEqual([]);
   });
 });
 
-describe('changeSQL', () => {
+describe('the statement of a missing column', () => {
   it('renders ALTER TABLE ADD for a new column', async () => {
-    await migrate(appOf(PostV1), setup.db);
-    const [change] = delta(desiredTables(appOf(PostV2)), await actualState(setup.db));
-    expect(changeSQL(change!, 'sqlite')).toContain('alter table "posts" add column "views"');
+    await setup.database.migrate(appOf(PostV1));
+    const [change] = lacking(appOf(PostV2), await setup.database.live()).statements();
+    expect(change).toContain('alter table "posts" add column "views"');
   });
 
   it('keeps not null only when a default answers existing rows', async () => {
-    await migrate(appOf(PostV1), setup.db);
-    const changes = delta(desiredTables(appOf(PostV2)), await actualState(setup.db));
-    const views = changeSQL(changes[0]!, 'sqlite'); // has default 0
-    const note = changeSQL(changes[1]!, 'sqlite'); // optional, no default
+    await setup.database.migrate(appOf(PostV1));
+    const [views, note] = lacking(appOf(PostV2), await setup.database.live()).statements();
     expect(views).toContain('not null');
     expect(note).not.toContain('not null');
   });
 
   it('renders per dialect', async () => {
-    await migrate(appOf(PostV1), setup.db);
-    const [change] = delta(desiredTables(appOf(PostV2)), await actualState(setup.db));
-    expect(changeSQL(change!, 'mysql')).toContain('`views` int');
-    expect(changeSQL(change!, 'pg')).toContain('"views" integer');
+    await setup.database.migrate(appOf(PostV1));
+    const live = await setup.database.live();
+    expect(lacking(appOf(PostV2), live, 'mysql').statements()[0]).toContain('`views` int');
+    expect(lacking(appOf(PostV2), live, 'pg').statements()[0]).toContain('"views" integer');
   });
 });
 
 describe('migrate', () => {
   it('creates then adds, and reports what it did', async () => {
-    const first = await migrate(appOf(PostV1), setup.db);
+    const first = await setup.database.migrate(appOf(PostV1));
     expect(first.map((c) => c.kind)).toEqual(['createTable']);
 
-    const second = await migrate(appOf(PostV2), setup.db);
+    const second = await setup.database.migrate(appOf(PostV2));
     expect(second.map((c) => c.kind)).toEqual(['addColumn', 'addColumn']);
 
     // Third pass is a no-op — the database now matches.
-    expect(await migrate(appOf(PostV2), setup.db)).toEqual([]);
+    expect(await setup.database.migrate(appOf(PostV2))).toEqual([]);
   });
 
   it('the added column is usable, and existing rows survive', async () => {
-    await migrate(appOf(PostV1), setup.db);
+    await setup.database.migrate(appOf(PostV1));
     const ormV1 = setup.storageFactory(PostV1, 'post');
     // The storage answers rows as `Record<string, unknown>` — it realises a schema it
     // does not carry as a type. The generated id is a string; say so once here.
     const id = String((await ormV1.create({ title: 'Hello' })).id);
 
-    await migrate(appOf(PostV2), setup.db);
+    await setup.database.migrate(appOf(PostV2));
     const ormV2 = setup.storageFactory(PostV2, 'post');
 
     const row: any = await ormV2.findById(id);
@@ -137,8 +141,8 @@ describe('what a migrated table promises', () => {
     class V1 extends entity({ id: primary(), title: text({ min: 1 }) }) {}
     class V2 extends entity({ id: primary(), title: text({ min: 1 }), slug: text({ min: 1 }) }) {}
 
-    await migrate(appOf(V1), setup.db);
-    await migrate(appOf(V2), setup.db);
+    await setup.database.migrate(appOf(V1));
+    await setup.database.migrate(appOf(V2));
 
     await expect(sql.raw(`insert into posts (id, title) values ('a', 'x')`).execute(setup.db))
       .rejects.toThrow(/NOT NULL/i);
@@ -149,11 +153,11 @@ describe('what a migrated table promises', () => {
     class V1 extends entity({ id: primary(), title: text({ min: 1 }) }) {}
     class V2 extends entity({ id: primary(), title: unique(text({ min: 1 })) }) {}
 
-    await migrate(appOf(V1), setup.db);
+    await setup.database.migrate(appOf(V1));
     const storage = setup.storageFactory(V1, 'post');
     await storage.create({ title: 'once' });
 
-    await migrate(appOf(V2), setup.db);
+    await setup.database.migrate(appOf(V2));
 
     await expect(setup.storageFactory(V2, 'post').create({ title: 'once' }))
       .rejects.toThrow(/already exist/i);
@@ -164,22 +168,23 @@ describe('what a migrated table promises', () => {
     class V1 extends entity({ id: primary(), title: text({ min: 1 }) }) {}
     class V2 extends entity({ id: primary(), title: unique(text({ min: 1 })) }) {}
 
-    await migrate(appOf(V1), setup.db);
+    await setup.database.migrate(appOf(V1));
     const storage = setup.storageFactory(V1, 'post');
     await storage.create({ title: 'twice' });
     await storage.create({ title: 'twice' });
 
-    await expect(migrate(appOf(V2), setup.db)).rejects.toThrow(/UNIQUE|duplicate/i);
+    await expect(setup.database.migrate(appOf(V2))).rejects.toThrow(/UNIQUE|duplicate/i);
   });
 });
 
-describe('planMigration', () => {
+describe('reading what is missing', () => {
   it('reports without touching the database', async () => {
-    const { changes, statements } = await planMigration(appOf(PostV1), setup.db);
+    const missing = await setup.database.missing(appOf(PostV1));
+    const [changes, statements] = [missing.all, missing.statements()];
     expect(changes).toHaveLength(1);
     expect(statements[0]).toContain('create table');
     // Nothing ran.
-    expect((await actualState(setup.db)).size).toBe(0);
+    expect((await setup.database.live()).has('posts')).toBe(false);
   });
 });
 
@@ -200,10 +205,10 @@ const shopApp = (entities: { name: string; entityClass: any }[]) => sourceViewOf
 
 describe('foreign keys, enforced', () => {
   it('an invalid reference is now rejected on insert — it silently passed before this constraint existed', async () => {
-    await migrate(shopApp([
+    await setup.database.migrate(shopApp([
       { name: 'category', entityClass: Category },
       { name: 'product', entityClass: Product },
-    ]), setup.db);
+    ]));
 
     const productStorage = setup.storageFactory(Product, 'product');
     await expect(
@@ -212,10 +217,10 @@ describe('foreign keys, enforced', () => {
   });
 
   it('a valid reference still inserts fine', async () => {
-    await migrate(shopApp([
+    await setup.database.migrate(shopApp([
       { name: 'category', entityClass: Category },
       { name: 'product', entityClass: Product },
-    ]), setup.db);
+    ]));
 
     const categoryStorage = setup.storageFactory(Category, 'category');
     const productStorage = setup.storageFactory(Product, 'product');
@@ -225,13 +230,13 @@ describe('foreign keys, enforced', () => {
   });
 
   it('a new ref() field added later gets its FK too, inline in the ADD COLUMN', async () => {
-    await migrate(shopApp([{ name: 'category', entityClass: Category }]), setup.db);
+    await setup.database.migrate(shopApp([{ name: 'category', entityClass: Category }]));
     class CategoryV2 extends entity({
       id: primary(),
       name: text({ min: 1 }),
       parentId: optional(ref(Category)),
     }) {}
-    const { statements } = await planMigration(shopApp([{ name: 'category', entityClass: CategoryV2 }]), setup.db);
+    const statements = (await setup.database.missing(shopApp([{ name: 'category', entityClass: CategoryV2 }]))).statements();
     expect(statements[0]).toContain('references "categories" ("id")');
   });
 });
@@ -260,15 +265,15 @@ const clubApp = shopApp([
 
 describe('a relation cycle does not break the migration', () => {
   it('migrates on real SQLite without error — lazy FK resolution needs no cycle-breaking', async () => {
-    const changes = await migrate(clubApp, setup.db);
+    const changes = await setup.database.migrate(clubApp);
     expect(changes.map((c) => c.kind)).toEqual(['createTable', 'createTable']);
-    const state = await actualState(setup.db);
+    const state = await setup.database.live();
     expect(state.has('clubs')).toBe(true);
     expect(state.has('captains')).toBe(true);
   });
 
   it('a captain can reference its club, and the club its captain back', async () => {
-    await migrate(clubApp, setup.db);
+    await setup.database.migrate(clubApp);
     const clubStorage = setup.storageFactory(Club, 'club');
     const captainStorage = setup.storageFactory(Captain, 'captain');
     // Break the loop where it's nullable: club first (no captain yet), then the
@@ -280,8 +285,9 @@ describe('a relation cycle does not break the migration', () => {
   });
 
   it.each(['pg', 'mysql', 'mssql'] as const)('%s plans it as two creates plus a deferred constraint', async (dialect) => {
-    const { changes, statements } = await planMigration(clubApp, setup.db, { dialect });
-    expect(changes.map((c) => c.kind)).toEqual(['createTable', 'createTable', 'addConstraint']);
+    const missing = lacking(clubApp, undefined, dialect);
+    const [changes, statements] = [missing.all, missing.statements()];
+    expect(changes.map((c) => c.kind)).toEqual(['createTable', 'createTable', 'addReference']);
     expect(statements).toHaveLength(3);
     expect(statements[2]).toMatch(/alter table .* add constraint .* foreign key/);
     // The deferred column's own CREATE carries no inline reference to it.
@@ -290,22 +296,19 @@ describe('a relation cycle does not break the migration', () => {
   });
 });
 
-// ─── orderChanges — pure, dialect-aware reordering ──
+describe('the order of the tables', () => {
+  // Declared in reverse dependency order: Product before its Category.
+  const app = shopApp([
+    { name: 'product', entityClass: Product },
+    { name: 'category', entityClass: Category },
+  ]);
+  const created = (engine: DialectName) => lacking(app, undefined, engine).all.map((addition) => addition.table.name);
 
-describe('orderChanges', () => {
-  it('passes SQLite changes through unchanged', () => {
-    const changes = delta(desiredTables(clubApp), new Map());
-    expect(orderChanges(changes, 'sqlite')).toBe(changes);
+  it('is the declared one where a table may reference a later one', () => {
+    expect(created('sqlite')).toEqual(['products', 'categories']);
   });
 
-  it('reorders createTable changes so a referenced table comes first (pg)', () => {
-    // Declared in reverse dependency order: Product before its Category.
-    const app = shopApp([
-      { name: 'product', entityClass: Product },
-      { name: 'category', entityClass: Category },
-    ]);
-    const changes = delta(desiredTables(app), new Map());
-    const ordered = orderChanges(changes, 'pg');
-    expect(ordered.map((c) => (c as any).table.name)).toEqual(['categories', 'products']);
+  it('creates a referenced table first where it may not', () => {
+    expect(created('pg')).toEqual(['categories', 'products']);
   });
 });

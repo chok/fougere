@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Shapes, entity, primary, text, bool, optional, } from '@fougere/schema';
-import { toTable, createTableSQL } from '@fougere/adapter-sql';
+import { dialects, Table } from '@fougere/adapter-sql';
 import { AuthUser } from '../src/entity/AuthUser.js';
 import { AuthVerification } from '../src/entity/AuthVerification.js';
 import { authEntities } from '../src/entity/authEntities.js';
@@ -69,7 +69,7 @@ describe('AuthVerification', () => {
 // `ref()` fixes its target at field-declaration time (packages/adapter/sql's
 // `referenceFor` reads `target.name` to derive the FK table when the target
 // isn't part of the same generation batch — see its doc comment). Rendering
-// each entity's DDL standalone (bare `toTable`, no batch) isolates exactly
+// each entity's DDL standalone (bare `Table`, no batch) isolates exactly
 // that: which class `userId` actually points at.
 
 class Member extends entity({
@@ -83,21 +83,21 @@ class Member extends entity({
 describe('authEntities — FK target', () => {
   it("session.user_id references the app's own User table when one is provided", () => {
     const { AuthSession } = authEntities(Member);
-    const sql = createTableSQL(toTable('sessions', AuthSession), 'pg');
+    const sql = new Table('sessions', AuthSession).createSQL(dialects.pg);
     expect(sql).toContain('references "members" ("id")');
     expect(sql).not.toContain('"users"');
   });
 
   it("account.user_id references the app's own User table when one is provided", () => {
     const { AuthAccount } = authEntities(Member);
-    const sql = createTableSQL(toTable('accounts', AuthAccount), 'pg');
+    const sql = new Table('accounts', AuthAccount).createSQL(dialects.pg);
     expect(sql).toContain('references "members" ("id")');
     expect(sql).not.toContain('"users"');
   });
 
   it('falls back to the default user, named for the model better-auth writes', () => {
     const { AuthSession, AuthAccount } = authEntities(AuthUser);
-    expect(createTableSQL(toTable('sessions', AuthSession), 'pg')).toContain('references "users" ("id")');
-    expect(createTableSQL(toTable('accounts', AuthAccount), 'pg')).toContain('references "users" ("id")');
+    expect(new Table('sessions', AuthSession).createSQL(dialects.pg)).toContain('references "users" ("id")');
+    expect(new Table('accounts', AuthAccount).createSQL(dialects.pg)).toContain('references "users" ("id")');
   });
 });

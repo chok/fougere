@@ -1,6 +1,6 @@
 import { MssqlAdapter, MssqlDialect, MssqlIntrospector, MssqlQueryCompiler, sql, type Expression, type Kysely } from 'kysely';
-import type { ColumnDef } from '../table/ColumnDef.js';
-import type { WidenedColumn } from './Dialect.js';
+import type { Column } from '../table/Column.js';
+import type { ColumnValues } from './Dialect.js';
 import { Server } from './Server.js';
 
 export class SqlServer extends Server {
@@ -42,8 +42,8 @@ export class SqlServer extends Server {
     return `exec sp_rename '${table}.${from}', '${to}', 'COLUMN'`;
   }
 
-  override widenColumn({ table, column, definition }: WidenedColumn): string {
-    return `alter table "${table}" alter column "${column}" ${this.columnType(definition, false)}${definition.nullable ? '' : ' not null'}`;
+  override widenColumn(table: string, column: Column): string {
+    return `alter table "${table}" alter column "${column.name}" ${this.columnType(column, false)}${column.nullable ? '' : ' not null'}`;
   }
 
   override whyNotWidened(isRead: boolean): string | undefined {
@@ -74,7 +74,7 @@ export class SqlServer extends Server {
     });
   }
 
-  protected typeFor(column: ColumnDef, keyed: boolean): string {
+  protected typeFor(column: ColumnValues, keyed: boolean): string {
     switch (column.type) {
       case 'integer':
         return 'int';

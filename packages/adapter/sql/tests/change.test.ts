@@ -7,7 +7,7 @@ import { describe, it, expect, afterAll } from 'vitest';
 import { entity, number, primary, text } from '@fougere/schema';
 import { ConflictError } from '@fougere/core/contract';
 import { sql } from 'kysely';
-import { autoMigrate, createKyselySource, toTableName, type SqlSource } from '../src/index.js';
+import { SqlName, createKyselySource, type SqlSource } from '../src/index.js';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 import { dialects } from '../src/dialect/dialects.js';
 
@@ -32,8 +32,8 @@ afterAll(async () => {
 async function stocked(open: () => Promise<SqlSource>, units: number) {
   const source = await open();
   opened.push(source);
-  await sql`drop table if exists ${sql.table(toTableName('Stock'))}`.execute(source.db);
-  await autoMigrate({ entities: new Map([['Stock', Stock]]) } as never, source.sink);
+  await sql`drop table if exists ${sql.table(SqlName.table('Stock'))}`.execute(source.db);
+  await source.migrate({ entities: new Map([['Stock', Stock]]) } as never);
   const storage = source.storageFactory(Stock as never, 'Stock');
   await storage.create({ sku: 'widget', units });
 

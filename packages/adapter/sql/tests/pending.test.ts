@@ -4,9 +4,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, primary, text, number, ref, unique } from '@fougere/schema';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
-import { desiredTables, migrate, pendingOf, undeclaredColumns } from '../src/diff/Change.js';
-import { actualState } from '../src/diff/SchemaState.js';
-import { planStep } from '../src/step/Plan.js';
+import { LiveSchema } from '../src/live/LiveSchema.js';
 
 class Author extends entity({ id: primary(), name: text() }) {}
 class PostV1 extends entity({ id: primary(), body: text() }) {}
@@ -18,39 +16,40 @@ const appOf = (entityClass: unknown, name = 'post') => ({ entities: new Map([[na
 let source: SqliteSource;
 beforeEach(() => { source = createSqliteSource({ path: ':memory:' }); });
 
-describe('pendingOf', () => {
+describe('what a boot refuses on', () => {
   it('names a missing table, and writes nothing', async () => {
-    expect(await pendingOf(appOf(PostV1) as never, source.db)).toEqual(['posts — no table']);
-    expect((await actualState(source.db)).size).toBe(0);
+    expect(await source.pending(appOf(PostV1) as never)).toEqual(['posts — no table']);
+    expect((await source.database.live()).has('posts')).toBe(false);
   });
 
   it('names a missing column, and never an index — a name pass cannot see one', async () => {
-    await migrate(appOf(PostV1) as never, source.db);
+    await source.database.migrate(appOf(PostV1) as never);
 
-    expect(await pendingOf(appOf(PostV2) as never, source.db)).toEqual([
+    expect(await source.pending(appOf(PostV2) as never)).toEqual([
       'posts.content — no column', 'posts.views — no column', 'posts.slug — no column',
     ]);
   });
 
   it('is empty once the pass has run', async () => {
-    await migrate(appOf(PostV2) as never, source.db);
+    await source.database.migrate(appOf(PostV2) as never);
 
-    expect(await pendingOf(appOf(PostV2) as never, source.db)).toEqual([]);
+    expect(await source.pending(appOf(PostV2) as never)).toEqual([]);
   });
 
   it('reads a table whose key names an entity this process never saw', async () => {
     const carried = { ...appOf(Comment, 'comment'), elsewhere: [] };
 
-    expect(await pendingOf(carried as never, source.db)).toEqual(['comments — no table']);
+    expect(await source.pending(carried as never)).toEqual(['comments — no table']);
   });
 });
 
-describe('undeclaredColumns', () => {
+describe('an undeclared column', () => {
   it('names a column a table keeps while it gains another — what an undeclared rename looks like', async () => {
-    await migrate(appOf(PostV1) as never, source.db);
-    const found = undeclaredColumns(desiredTables(appOf(PostV2) as never), await actualState(source.db));
+    await source.database.migrate(appOf(PostV1) as never);
+    const [posts] = source.database.tables(appOf(PostV2) as never).all;
+    const found = (await source.database.live()).undeclaredBy(posts!);
 
-    expect(found).toEqual([{ table: 'posts', columns: ['body'], added: ['content', 'views', 'slug'] }]);
+    expect(found).toEqual({ columns: ['body'], added: ['content', 'views', 'slug'] });
   });
 });
 
@@ -58,6 +57,6 @@ describe('a step against a database the additive pass has not reached', () => {
   it('skips a rename on a table that is not there — it will be created at its final shape', () => {
     const step = { entities: { post: { changes: [{ kind: 'renamed', from: 'body', to: 'content' }], ambiguous: [] } }, entitiesAdded: [], entitiesRemoved: [] };
 
-    expect(planStep(step as never, desiredTables(appOf(PostV2) as never), { actual: new Map() }).changes).toEqual([]);
+    expect(source.database.plan(step as never, appOf(PostV2) as never, new LiveSchema()).changes).toEqual([]);
   });
 });

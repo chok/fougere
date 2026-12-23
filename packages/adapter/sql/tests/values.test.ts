@@ -7,7 +7,6 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, primary, text, bool, date, list, json, optional } from '@fougere/schema';
-import { autoMigrate } from '../src/index.js';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 import { codecFor } from '../src/values.js';
 
@@ -25,7 +24,7 @@ describe('the values a driver can bind', () => {
 
   beforeEach(async () => {
     const setup = createSqliteSource({ path: ':memory:' });
-    await autoMigrate({ entities: new Map([['task', Task]]) }, setup.sqlite);
+    await setup.migrate({ entities: new Map([['task', Task]]) });
     storage = setup.storageFactory(Task, 'task');
   });
 

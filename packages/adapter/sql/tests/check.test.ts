@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, Field, primary, text, number, oneOf, optional, created } from '@fougere/schema';
-import { autoMigrate, createTableSQL, toTable } from '../src/index.js';
+import { Table, dialects } from '../src/index.js';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
 
 class Post extends entity({
@@ -24,7 +24,7 @@ let storage: any;
 
 beforeEach(async () => {
   setup = createSqliteSource({ path: ':memory:' });
-  await autoMigrate({ entities: new Map([['post', Post]]) }, setup.sqlite);
+  await setup.migrate({ entities: new Map([['post', Post]]) });
   storage = setup.storageFactory(Post, 'post');
 });
 
@@ -66,7 +66,7 @@ describe('the bound does not swallow absence', () => {
 
 describe('what is emitted', () => {
   it('names one constraint per bounded column, and none for the unbounded', () => {
-    const ddl = createTableSQL(toTable('posts', Post), 'sqlite');
+    const ddl = new Table('posts', Post).createSQL(dialects.sqlite);
 
     expect(ddl).toContain('posts_status_check');
     expect(ddl).toContain('posts_title_check');
@@ -81,7 +81,7 @@ describe('what is emitted', () => {
       slug: text({ pattern: '^[a-z-]+$' }),
     }) {}
 
-    expect(createTableSQL(toTable('slugs', WithPattern), 'sqlite')).not.toContain('check');
+    expect(new Table('slugs', WithPattern).createSQL(dialects.sqlite)).not.toContain('check');
   });
 
   it('holds an exclusive bound and a const like the inclusive ones', async () => {
@@ -91,7 +91,7 @@ describe('what is emitted', () => {
       kind: new Field({ shape: { type: 'string', const: 'review' } }),
     }) {}
     const rated = createSqliteSource({ path: ':memory:' });
-    await autoMigrate({ entities: new Map([['rating', Rating]]) }, rated.sqlite);
+    await rated.migrate({ entities: new Map([['rating', Rating]]) });
     const ratings: any = rated.storageFactory(Rating, 'rating');
 
     await expect(ratings.create({ stars: 3, kind: 'review' })).resolves.toBeTruthy();

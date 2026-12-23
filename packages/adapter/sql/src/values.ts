@@ -68,7 +68,7 @@ export function codecFor(type?: ShapeType): ValueCodec {
 }
 
 /** Field name → codec, for every column that needs one. Identity columns are omitted. */
-export function codecsOf(columns: { field: string; type?: ShapeType }[]): Map<string, ValueCodec> {
+export function codecsOf(columns: readonly { field: string; type?: ShapeType }[]): Map<string, ValueCodec> {
   const codecs = new Map<string, ValueCodec>();
   for (const column of columns) {
     const codec = codecFor(column.type);

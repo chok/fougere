@@ -6,7 +6,6 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, primary, text, number, bool, created, updated, optional, immutable } from '@fougere/schema';
-import { autoMigrate } from '../src/index.js';
 import { codecFor } from '../src/values.js';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
 
@@ -29,7 +28,7 @@ let storage: any;
 
 beforeEach(async () => {
   setup = createSqliteSource({ path: ':memory:' });
-  await autoMigrate({ entities: new Map([['post', Post]]) }, setup.sqlite);
+  await setup.migrate({ entities: new Map([['post', Post]]) });
   storage = setup.storageFactory(Post, 'post');
 });
 
@@ -444,7 +443,7 @@ describe('an upsert over a row that exists', () => {
 
 
 
-    const pages = await (async () => { await autoMigrate({ entities: new Map([['page', Page]]) }, setup.sqlite); return setup.storageFactory(Page, 'page') as any; })();
+    const pages = await (async () => { await setup.migrate({ entities: new Map([['page', Page]]) }); return setup.storageFactory(Page, 'page') as any; })();
     const first = await pages.create({ slug: 'hello', title: 'A', note: 'kept' });
     await pages.update(first.id, { views: 5 });
 
@@ -462,7 +461,7 @@ describe('an upsert over a row that exists', () => {
 
 
 
-    const pages = await (async () => { await autoMigrate({ entities: new Map([['page', Page]]) }, setup.sqlite); return setup.storageFactory(Page, 'page') as any; })();
+    const pages = await (async () => { await setup.migrate({ entities: new Map([['page', Page]]) }); return setup.storageFactory(Page, 'page') as any; })();
     const a = await pages.create({ slug: 'a', title: 'A', note: 'a' });
     const b = await pages.create({ slug: 'b', title: 'B' });
     await pages.update(a.id, { views: 3 });

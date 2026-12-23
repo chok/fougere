@@ -8,7 +8,6 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, primary, created, text } from '@fougere/schema';
-import { autoMigrate } from '../src/index.js';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 
 class Reading extends entity({
@@ -24,7 +23,7 @@ describe('a Date primary key survives the round trip', () => {
 
   beforeEach(async () => {
     const setup = createSqliteSource({ path: ':memory:' });
-    await autoMigrate(appOf() as never, setup.sqlite);
+    await setup.migrate(appOf() as never);
     storage = setup.storageFactory(Reading as never, 'reading');
   });
 

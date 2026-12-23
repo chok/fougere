@@ -7,9 +7,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
 import { Bundle, entity, indexed, number, primary, text, unique, type Entity, type Fields } from '@fougere/schema';
-import {
-  actualTypes, applyStep, createKyselySource, createSqliteSource, desiredTables, migrate, planStep, type SqlSource,
-} from '../src/index.js';
+import { createKyselySource, createSqliteSource, type SqlSource } from '../src/index.js';
 import { dialects } from '../src/dialect/dialects.js';
 
 const servers = { pg: process.env.FOUGERE_TEST_PG, mysql: process.env.FOUGERE_TEST_MYSQL, mssql: process.env.FOUGERE_TEST_MSSQL };
@@ -47,7 +45,7 @@ describe.each(sources)('%s', (name, source) => {
   };
 
   it('creates each index once, and migrating again changes nothing', async () => {
-    const changes = await migrate(viewOf('gauge', Gauge), source.db, { dialect: source.dialect });
+    const changes = await source.database.migrate(viewOf('gauge', Gauge));
 
     expect(changes.flatMap((change) => (change.kind === 'createIndex' ? [change.index.name] : [])).sort())
       .toEqual(['gauges_code_idx', 'gauges_label_rank_idx', 'gauges_rank_idx']);
@@ -96,10 +94,10 @@ describe.each(sources)('%s', (name, source) => {
     await source.migrate!(viewOf('weight', was));
     await source.storageFactory(was as never, 'weight').create({ value: 2 });
     const step = Bundle.fromSchemas({ weight: was }).diff(Bundle.fromSchemas({ weight: is }), { renamed: { weight: renamed } });
-    const plan = async () => planStep(step, desiredTables(viewOf('weight', is)), { actual: await actualTypes(source.db), dialect: source.dialect });
+    const plan = async () => source.database.plan(step, viewOf('weight', is), await source.database.live());
     const first = await plan();
     if (first.refusals.length > 0) return { refusals: first.refusals };
-    await applyStep(first, source.db, source.dialect);
+    await source.database.apply(first);
     const rows = source.storageFactory(is as never, 'weight');
     const field = Object.keys(after)[0]!;
     await rows.create({ [field]: 1.5 });

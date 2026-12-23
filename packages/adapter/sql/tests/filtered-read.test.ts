@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { entity, number, primary, ref, text, type SchemaView } from '@fougere/schema';
-import { migrate } from '../src/index.js';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 
 /**
@@ -18,9 +17,9 @@ class Line extends entity({
 }) {}
 
 async function seed() {
-  const { db, storageFactory } = createSqliteSource({ path: ':memory:' });
+  const { database, storageFactory } = createSqliteSource({ path: ':memory:' });
   const app = { entities: new Map<string, SchemaView>([['order', Order], ['line', Line]]) };
-  await migrate(app as never, db);
+  await database.migrate(app as never);
 
   const orders = storageFactory(Order, 'order');
   const lines = storageFactory(Line, 'line');

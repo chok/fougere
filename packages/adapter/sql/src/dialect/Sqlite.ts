@@ -1,6 +1,5 @@
 import { SqliteAdapter, SqliteIntrospector, SqliteQueryCompiler } from 'kysely';
-import type { ColumnDef } from '../table/ColumnDef.js';
-import { Dialect } from './Dialect.js';
+import { Dialect, type ColumnValues } from './Dialect.js';
 
 export class Sqlite extends Dialect {
   readonly name = 'sqlite';
@@ -24,7 +23,7 @@ export class Sqlite extends Dialect {
     return undefined;
   }
 
-  protected typeFor({ type }: ColumnDef): string {
+  protected typeFor({ type }: ColumnValues): string {
     switch (type) {
       case 'integer':
       case 'boolean':

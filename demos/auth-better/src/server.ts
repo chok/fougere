@@ -11,19 +11,11 @@ import { AUTH, createApp, frond, type AuthRuntime } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { configModules } from '@fougere/core/node';
 import { log } from '@fougere/log';
-import { createStorageFactory } from '@fougere/adapter-sql';
-import { db } from './db.js';
+import { storageFactory } from './db.js';
 import { Note, CreateNote, User } from './entities.js';
 import config from '../fougere.config.js';
 
 // ─── Boot Fougere ──────────────────────────────────
-
-// Auth tables follow better-auth convention (singular: user, session, account, verification).
-// App tables keep the Fougere default (snake_case + plural).
-const AUTH_TABLES = new Set(['user', 'session', 'account', 'verification']);
-const storageFactory = createStorageFactory(db, {
-  tableName: (name) => AUTH_TABLES.has(name) ? name : name.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()) + 's',
-});
 
 const app = await createApp({
   createContainer,

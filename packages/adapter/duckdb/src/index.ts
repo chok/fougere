@@ -1,7 +1,7 @@
 /** Read across an app's sources — one SQL query over what can be attached. */
 import { DuckDBInstance } from '@duckdb/node-api';
 import { lowerFirst, type Entity } from '@fougere/schema';
-import { rowsInto, toTableName } from '@fougere/adapter-sql';
+import { rowsInto, SqlName } from '@fougere/adapter-sql';
 import { Sources } from '@fougere/core';
 
 
@@ -41,7 +41,7 @@ const attachedAs = (source: string): string => `source_${source}`;
 
 /** Open a read-only view of the app's sources. */
 export async function connectSources(options: ConnectOptions): Promise<Reads> {
-  const resolve = options.tableName ?? toTableName;
+  const resolve = options.tableName ?? SqlName.table;
 
   const home = new Map<string, string>();
   let fallback: string | undefined;

@@ -7,13 +7,13 @@
  */
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text, type SchemaView } from '@fougere/schema';
-import { toTables } from '../src/index.js';
+import { Tables } from '../src/index.js';
 
 class Book extends entity({ id: primary(), title: text(), isbn: text() }) {}
 
 const hosting = (name: string, entityClass: unknown) => ({ entities: new Map([[name, entityClass]]) });
 
-const tablesOf = (app: unknown) => toTables(app as never, (n) => `${n}s`).map((t) => t.name);
+const tablesOf = (app: unknown) => Tables.of(app as never, (n) => `${n}s`).all.map((t) => t.name);
 
 describe('whose rows a schema holds', () => {
   it('a root is an anchor, and states nothing to be one', () => {

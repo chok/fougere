@@ -9,17 +9,16 @@
 import { describe, expect, it } from 'vitest';
 import { entity, number, optional, primary, text } from '@fougere/schema';
 
-import { desiredTables, drift, migrate } from '../src/index.js';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 
 const viewOf = (entityClass: unknown, name: string) => ({ entities: new Map([[name, entityClass]]) });
 
 /** Une base née d'une déclaration, puis relue contre une autre. */
 async function moved(before: unknown, after: unknown) {
-  const { db } = createSqliteSource({ path: ':memory:' });
-  await migrate(viewOf(before, 'row') as never, db);
+  const { database } = createSqliteSource({ path: ':memory:' });
+  await database.migrate(viewOf(before, 'row') as never);
 
-  return drift(db, desiredTables(viewOf(after, 'row') as never));
+  return (await database.drift(viewOf(after, 'row') as never)).columns;
 }
 
 describe('une déclaration qui a bougé sans sa table', () => {
@@ -53,7 +52,7 @@ describe('une déclaration qui a bougé sans sa table', () => {
     class Was extends entity({ id: primary() }) {}
     class Now extends entity({ id: primary(), label: optional(text()) }) {}
 
-    // Elle n'existe pas encore : c'est l'affaire de `delta`, pas de celle-ci.
+    // Elle n'existe pas encore : c'est l'affaire de `Additions`, pas de celle-ci.
     expect(await moved(Was, Now)).toEqual([]);
   });
 });

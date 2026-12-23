@@ -6,6 +6,8 @@ import { describe, it, expect } from 'vitest';
 import { DummyDriver, Kysely, MysqlAdapter, MysqlIntrospector, MysqlQueryCompiler } from 'kysely';
 import { entity, primary, text, number, optional, created, updated } from '@fougere/schema';
 import { SqlStorage } from '../src/crud/SqlStorage.js';
+import { Database } from '../src/database/Database.js';
+import { dialects } from '../src/dialect/dialects.js';
 
 class Page extends entity({
   id: primary(),
@@ -31,7 +33,7 @@ function mysql(schema: typeof Page | typeof Tag, table: string) {
     },
   });
 
-  return { storage: new SqlStorage(db, schema, table, undefined, 'mysql'), statements };
+  return { storage: new SqlStorage(new Database(db, dialects.mysql), schema, table), statements };
 }
 
 const updatedBy = (statement: string) => statement.split(' on duplicate key update ')[1];

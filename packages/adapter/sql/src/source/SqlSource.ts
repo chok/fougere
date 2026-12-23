@@ -1,63 +1,47 @@
-import { Kysely, sql, type Dialect as KyselyDialect } from 'kysely';
-import type { Source, SourceView } from '@fougere/core';
-import { createStorageFactory } from '../crud/SqlStorage.js';
-import { logQueries } from '../query/QuerySink.js';
-import { desiredTables, migrate, pendingOf } from '../diff/Change.js';
-import { drift, driftReport } from '../drift.js';
-import { toTableName } from '../table/TableDef.js';
+import type { Source } from '@fougere/core';
+import { Kysely, type Dialect as KyselyDialect } from 'kysely';
+import type { SqlStorage } from '../crud/SqlStorage.js';
+import { Database } from '../database/Database.js';
 import type { DialectName } from '../dialect/DialectName.js';
-import type { SqlSink } from '../ddl/SqlSink.js';
+import { dialects } from '../dialect/dialects.js';
+import { logQueries } from '../query/QuerySink.js';
 import type { SqlSourceOptions } from './SqlSourceOptions.js';
 
-/** A `Source` realized by SQL — and the three members that are SQL's, not the routing's. */
+type Storages = (...asked: Parameters<Source['storageFactory']>) => SqlStorage;
+
+/** A `Source` realized by SQL. */
 export interface SqlSource extends Source {
-  dialect: DialectName;
-  storageFactory: ReturnType<typeof createStorageFactory>;
-  /** Runs raw statements — what `autoMigrate` writes through. */
-  sink: SqlSink;
+  /** What reads its schema and what writes it. */
+  database: Database;
   /** The Kysely instance, for what precedes any entity. */
   db: Kysely<any>;
+  storageFactory: Storages;
+  migrate: NonNullable<Source['migrate']>;
+  pending: NonNullable<Source['pending']>;
+  close: NonNullable<Source['close']>;
   /** Run `fn` inside one transaction of this engine, with a storage factory bound to it. */
-  transacted<R>(fn: (storageFactory: ReturnType<typeof createStorageFactory>) => Promise<R>): Promise<R>;
+  transacted<R>(fn: (storageFactory: Storages) => Promise<R>): Promise<R>;
 }
 
-/** What every SQL engine keeps at the rows. */
-export const sqlEnforces = ['unique', 'relation'] as const;
-
-/** Migrates a source, and reports what it leaves different from the declaration. */
-export function migrating(db: Kysely<any>, dialect: DialectName, opts: SqlSourceOptions) {
-  return async (view: SourceView): Promise<void | string> => {
-    const options = { dialect, tableName: opts.storageFactoryOptions?.tableName ?? toTableName };
-    await migrate(view, db, options);
-    const found = await drift(db, desiredTables(view, options));
-
-    return found.length ? driftReport(found) : undefined;
-  };
-}
-
-/** A sink that runs statements through Kysely — works on every engine. */
-export function sqlSink(db: Kysely<any>): SqlSink {
-  return { execute: (statement: string) => sql.raw(statement).execute(db) };
-}
-
-/** Wrap any Kysely dialect — Postgres, MySQL, SQL Server. */
-export function createKyselySource(
-  kyselyDialect: KyselyDialect,
-  dialect: DialectName,
-  opts: SqlSourceOptions = {},
-): SqlSource {
-  const db = new Kysely<any>({ dialect: kyselyDialect, log: logQueries(opts.name ?? dialect) });
+/** Wrap any Kysely dialect, `engine` naming the SQL it speaks. */
+export function createKyselySource(dialect: KyselyDialect, engine: DialectName, { name = engine, tableName }: SqlSourceOptions = {}): SqlSource {
+  const db = new Kysely<any>({ dialect, log: logQueries(name) });
+  const database = new Database(db, dialects[engine], tableName);
+  const storagesOn = (connection: Kysely<any>): Storages => (entity, entityName) => database.storageOf(entity, entityName, connection);
 
   return {
+    name,
+    database,
     db,
-    dialect,
-    storageFactory: createStorageFactory(db, opts.storageFactoryOptions, dialect),
-    sink: sqlSink(db),
-    migrate: migrating(db, dialect, opts),
-    pending: (view) => pendingOf(view, db, { dialect, tableName: opts.storageFactoryOptions?.tableName ?? toTableName }),
+    enforces: ['unique', 'relation'],
+    storageFactory: storagesOn(db),
+    pending: (view) => database.pending(view),
+    migrate: async (view) => {
+      await database.migrate(view);
+
+      return (await database.drift(view)).report();
+    },
+    transacted: (fn) => db.transaction().execute((transaction) => fn(storagesOn(transaction))),
     close: () => db.destroy(),
-    name: opts.name ?? dialect,
-    enforces: sqlEnforces,
-    transacted: (fn) => db.transaction().execute((trx) => fn(createStorageFactory(trx, opts.storageFactoryOptions, dialect))),
   };
 }

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { Card, entity, primary, text, number, bool, created, oneOf, ref, optional, many, json, type Entity } from '@fougere/schema';
-import { toTable, dialects } from '../src/index.js';
-import type { ColumnDef } from '../src/table/ColumnDef.js';
-import { isKeyed } from '../src/table/TableDef.js';
+import { Table, dialects } from '../src/index.js';
+import type { Column } from '../src/table/Column.js';
+import { Targets } from '../src/table/Targets.js';
 
 // ─── Fixtures ──────────────────────────────────────
 
@@ -35,18 +35,18 @@ class Order extends entity({
   meta: json(Shipment),
 }) {}
 
-const column = (table: { columns: ColumnDef[] }, field: string): ColumnDef => {
+const column = (table: { columns: readonly Column[] }, field: string): Column => {
   const found = table.columns.find((c) => c.field === field);
   if (!found) throw new Error(`no column for '${field}'`);
 
   return found;
 };
 
-// ─── toTable ───────────────────────────────────────
+// ─── Table ───────────────────────────────────────
 
-describe('toTable', () => {
+describe('Table', () => {
   it('describes one column per stored field', () => {
-    const table = toTable('products', Product);
+    const table = new Table('products', Product);
     expect(table.name).toBe('products');
     expect(table.columns.map((c) => c.field)).toEqual([
       'id', 'categoryId', 'name', 'price', 'stock', 'active', 'note', 'createdAt',
@@ -54,33 +54,33 @@ describe('toTable', () => {
   });
 
   it('drops a many relation — the join lives on the other side', () => {
-    const table = toTable('categories', Category);
+    const table = new Table('categories', Category);
     expect(table.columns.map((c) => c.field)).toEqual(['id', 'name', 'slug']);
   });
 
   it('names columns in snake_case', () => {
-    expect(column(toTable('products', Product), 'categoryId').name).toBe('category_id');
+    expect(column(new Table('products', Product), 'categoryId').name).toBe('category_id');
   });
 
   it('marks the primary key', () => {
-    const table = toTable('products', Product);
+    const table = new Table('products', Product);
     expect(column(table, 'id').primary).toBe(true);
     expect(column(table, 'name').primary).toBe(false);
     expect(table.compositePrimary).toEqual([]);
   });
 
   it('unwraps the nullable union so the type survives', () => {
-    const note = column(toTable('products', Product), 'note');
+    const note = column(new Table('products', Product), 'note');
     expect(note.nullable).toBe(true);
     expect(note.type).toBe('text');
   });
 
   it('carries a literal default', () => {
-    expect(column(toTable('products', Product), 'active').default).toBe(true);
+    expect(column(new Table('products', Product), 'active').default).toBe(true);
   });
 
   it('names a bounded set, which every engine still stores as text', () => {
-    const status = column(toTable('orders', Order), 'status');
+    const status = column(new Table('orders', Order), 'status');
     expect(status.type).toBe('choice');
     expect(dialects.sqlite.columnType(status, false)).toBe('text');
   });
@@ -90,9 +90,9 @@ describe('toTable', () => {
 
 describe('isKeyed', () => {
   it('is true for the primary key only', () => {
-    const table = toTable('products', Product);
-    expect(isKeyed(table, column(table, 'id'))).toBe(true);
-    expect(isKeyed(table, column(table, 'name'))).toBe(false);
+    const table = new Table('products', Product);
+    expect(table.isKeyed(column(table, 'id'))).toBe(true);
+    expect(table.isKeyed(column(table, 'name'))).toBe(false);
   });
 });
 
@@ -101,36 +101,36 @@ describe('isKeyed', () => {
 describe('references', () => {
   it('resolves the target via the identity map when the target is part of the same batch', () => {
     const tableNameOf = new Map<any, string>([[Category, 'categories']]);
-    const table = toTable('products', Product, { resolve: (n) => `custom_${n}`, tableNameOf });
+    const table = new Table('products', Product, new Targets((n) => `custom_${n}`, tableNameOf));
     expect(column(table, 'categoryId').references).toEqual({ table: 'categories', column: 'id' });
   });
 
   it('falls back to deriving the name from the class when there is no identity map', () => {
     // No `relations` option — the default resolver (camelCase → snake_case + 's')
     // applied to the class name is all that's left.
-    const table = toTable('products', Product);
+    const table = new Table('products', Product);
     expect(column(table, 'categoryId').references).toEqual({ table: 'categories', column: 'id' });
   });
 
   it('an identity map miss still derives a name, even off a custom resolver', () => {
     // `Category` is a live class, but absent from `tableNameOf` (e.g. it lives in
     // another frond's batch) — the resolver still runs, just on the derived name.
-    const table = toTable('products', Product, { resolve: (n) => `zz_${n}`, tableNameOf: new Map() });
+    const table = new Table('products', Product, new Targets((n) => `zz_${n}`));
     expect(column(table, 'categoryId').references?.table).toBe('zz_category');
   });
 
   it("resolves the target's real primary key column, not just a guess", () => {
     class Tag extends entity({ slug: primary(), label: text({ min: 1 }) }) {}
     class Post extends entity({ id: primary(), tagSlug: ref(Tag) }) {}
-    const table = toTable('posts', Post, { resolve: (n) => `${n}s`, tableNameOf: new Map<any, string>([[Tag, 'tags']]) });
+    const table = new Table('posts', Post, new Targets((n) => `${n}s`, new Map<any, string>([[Tag, 'tags']])));
     expect(column(table, 'tagSlug').references).toEqual({ table: 'tags', column: 'slug' });
   });
 
   it('carries onDelete only when the field declares it', () => {
     class CascadingProduct extends entity({ id: primary(), categoryId: ref(Category, { onDelete: 'cascade' }) }) {}
-    const cascading = toTable('products', CascadingProduct);
+    const cascading = new Table('products', CascadingProduct);
     expect(cascading.columns[1]!.references?.onDelete).toBe('cascade');
-    expect(column(toTable('products', Product), 'categoryId').references?.onDelete).toBeUndefined();
+    expect(column(new Table('products', Product), 'categoryId').references?.onDelete).toBeUndefined();
   });
 
   it('assumes the PK is "id" for a relation reconstructed from a lone card — the thunk is gone', () => {
@@ -146,12 +146,12 @@ describe('references', () => {
       'x-fougere-vendor': 'fougere' as const,
     };
     const Post = Card.fromDescriptor(card as any).toSchema();
-    const table = toTable('posts', Post, { resolve: (n) => `${n}s` });
+    const table = new Table('posts', Post, new Targets((n) => `${n}s`));
     expect(column(table, 'tagSlug').references).toEqual({ table: 'tags', column: 'id' });
   });
 
   it('a many relation owns no column, so it carries no reference either', () => {
-    const table = toTable('categories', Category);
+    const table = new Table('categories', Category);
     expect(table.columns.find((c) => c.field === 'products')).toBeUndefined();
   });
 });
@@ -159,11 +159,11 @@ describe('references', () => {
 // ─── dialects ──────────────────────────────────────
 
 describe('columnType', () => {
-  const table = toTable('products', Product);
+  const table = new Table('products', Product);
   const typeOf = (dialect: keyof typeof dialects, field: string) => {
     const col = column(table, field);
 
-    return dialects[dialect].columnType(col, isKeyed(table, col));
+    return dialects[dialect].columnType(col, table.isKeyed(col));
   };
 
   it('maps integers', () => {
@@ -193,7 +193,7 @@ describe('columnType', () => {
   });
 
   it('maps an embedded object to the engine JSON type', () => {
-    const orders = toTable('orders', Order);
+    const orders = new Table('orders', Order);
     const meta = orders.columns.find((c) => c.field === 'meta')!;
     expect(dialects.sqlite.columnType(meta, false)).toBe('text');
     expect(dialects.pg.columnType(meta, false)).toBe('jsonb');

@@ -6,8 +6,6 @@ import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { sourceViewOf } from '@fougere/core';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
-import { migrate } from '../src/diff/Change.js';
-import { actualState } from '../src/diff/SchemaState.js';
 
 const named = <T extends abstract new (...args: never[]) => unknown>(ctor: T): T => Object.defineProperty(ctor, 'name', { value: 'Author' });
 const BlogAuthor = named(class extends entity({ id: primary(), name: text(), pen: text() }) {});
@@ -20,8 +18,8 @@ describe('one table, two views', () => {
       { name: 'blog', entities: [{ name: 'author', entityClass: BlogAuthor }] },
       { name: 'shop', entities: [{ name: 'author', entityClass: ShopAuthor }] },
     ];
-    await migrate(sourceViewOf(fronds), source.db);
-    const columns = [...(await actualState(source.db)).get('authors')!].sort();
+    await source.database.migrate(sourceViewOf(fronds));
+    const columns = (await source.database.live()).columnsOf('authors').sort();
     const blog = source.storageFactory(BlogAuthor as never, 'author');
     const shop = source.storageFactory(ShopAuthor as never, 'author');
 

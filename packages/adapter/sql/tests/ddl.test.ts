@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { Card, entity, primary, text, number, bool, created, optional, many, ON_DELETE, ref, unique, indexed, type Entity } from '@fougere/schema';
-import { createTableSQL, toTable } from '../src/index.js';
-import { addForeignKeyConstraintSQL, createIndexSQL, generateSQL } from '../src/ddl/SqlSink.js';
-import { sourceViewOf } from '@fougere/core';
+import { dialects, Table, Tables, type DialectName } from '../src/index.js';
+import { Targets } from '../src/table/Targets.js';
+import { sourceViewOf, type SourceView } from '@fougere/core';
 
 // ─── Fixtures ──────────────────────────────────────
 
@@ -60,11 +60,11 @@ class Captain extends entity({
 
 const fakeApp = (entities: { name: string; entityClass: any }[]) => sourceViewOf([{ entities }]);
 
-const ddl = (name: string, e: any, dialect: any = 'sqlite') => createTableSQL(toTable(name, e), dialect);
+const ddl = (name: string, e: any, dialect: DialectName = 'sqlite') => new Table(name, e).createSQL(dialects[dialect]);
 
 // ─── Parity with the previous generator ────────────
 
-describe('createTableSQL — sqlite parity', () => {
+describe('CREATE TABLE — sqlite parity', () => {
   it('creates the table with its columns', () => {
     const sql = ddl('authors', Author);
     expect(sql).toContain('create table if not exists "authors"');
@@ -107,7 +107,7 @@ describe('createTableSQL — sqlite parity', () => {
 
 // ─── Dialects ──────────────────────────────────────
 
-describe('createTableSQL — across dialects', () => {
+describe('CREATE TABLE — across dialects', () => {
   it('picks each engine type for the same entity', () => {
     expect(ddl('posts', Post, 'pg')).toContain('"score" double precision not null');
     expect(ddl('posts', Post, 'mysql')).toContain('`score` double not null');
@@ -131,11 +131,16 @@ describe('createTableSQL — across dialects', () => {
   });
 });
 
-// ─── generateSQL ───────────────────────────────────
+const statementsOf = (view: SourceView, { dialect = 'sqlite', tableName }: { dialect?: DialectName; tableName?: (name: string) => string } = {}) =>
+  Tables.of(view, tableName).createSQL(dialects[dialect]);
 
-describe('generateSQL', () => {
+const indexesOf = (table: Table, dialect: DialectName) => table.indexes().map((index) => table.createIndexSQL(index, dialects[dialect]));
+
+// ─── every table of a source ───────────────────────────────────
+
+describe('every table of a source', () => {
   it('emits one statement per entity', () => {
-    const statements = generateSQL(fakeApp([
+    const statements = statementsOf(fakeApp([
       { name: 'author', entityClass: Author },
       { name: 'post', entityClass: Post },
     ]));
@@ -145,25 +150,25 @@ describe('generateSQL', () => {
   });
 
   it('respects a custom tableName', () => {
-    const [sql] = generateSQL(fakeApp([{ name: 'author', entityClass: Author }]), {
+    const [sql] = statementsOf(fakeApp([{ name: 'author', entityClass: Author }]), {
       tableName: (name) => `app_${name}`,
     });
     expect(sql).toContain('create table if not exists "app_author"');
   });
 
   it('targets the requested dialect', () => {
-    const [sql] = generateSQL(fakeApp([{ name: 'post', entityClass: Post }]), { dialect: 'pg' });
+    const [sql] = statementsOf(fakeApp([{ name: 'post', entityClass: Post }]), { dialect: 'pg' });
     expect(sql).toContain('double precision');
   });
 });
 
 // ─── Foreign keys — inline, per dialect ────────────
 
-describe('createTableSQL — foreign keys', () => {
+describe('CREATE TABLE — foreign keys', () => {
   it('emits an inline reference for every dialect', () => {
-    const table = toTable('products', Product, { resolve: (n) => `${n}s`, tableNameOf: new Map<any, string>([[Category, 'categories']]) });
+    const table = new Table('products', Product, new Targets(undefined, new Map([[Category, 'categories']])));
     for (const dialect of ['sqlite', 'pg', 'mysql', 'mssql'] as const) {
-      const sql = createTableSQL(table, dialect);
+      const sql = table.createSQL(dialects[dialect]);
       expect(sql).toMatch(/references [`"]categories[`"] \([`"]id[`"]\)/);
     }
   });
@@ -171,50 +176,50 @@ describe('createTableSQL — foreign keys', () => {
   it('carries every action the field may declare', () => {
     for (const action of ON_DELETE) {
       class Owned extends entity({ id: primary(), categoryId: ref(Category, { onDelete: action }) }) {}
-      expect(createTableSQL(toTable('products', Owned), 'pg')).toContain(`on delete ${action}`);
+      expect(new Table('products', Owned).createSQL(dialects.pg)).toContain(`on delete ${action}`);
     }
   });
 
   // Not a gap: NO ACTION is what an engine does with a key it was told nothing about, and it
   // refuses a delete that would orphan a row — the same rule `restrict` states out loud.
   it('omits the constraint clause when nothing is declared', () => {
-    const table = toTable('products', Product);
-    expect(createTableSQL(table, 'pg')).not.toContain('on delete');
+    const table = new Table('products', Product);
+    expect(table.createSQL(dialects.pg)).not.toContain('on delete');
   });
 
   it('a self-reference stays inline — no ordering or deferral needed', () => {
     // Self-reference: same inference loop as Club/Captain, one entity instead of two.
     class Node extends entity({ id: primary(), parentId: optional(ref((): Entity => Node)) }) {}
-    const table = toTable('nodes', Node);
-    expect(createTableSQL(table, 'pg')).toContain('references "nodes" ("id")');
+    const table = new Table('nodes', Node);
+    expect(table.createSQL(dialects.pg)).toContain('references "nodes" ("id")');
   });
 
-  it('skipReferences renders the column without its inline FK', () => {
-    const table = toTable('products', Product, { resolve: (n) => `${n}s`, tableNameOf: new Map<any, string>([[Category, 'categories']]) });
-    const sql = createTableSQL(table, 'pg', { skipReferences: new Set(['category_id']) });
+  it('leaves out a foreign key added later: the column without its inline FK', () => {
+    const table = new Table('products', Product, new Targets(undefined, new Map([[Category, 'categories']])));
+    const sql = table.createSQL(dialects.pg, new Set(['category_id']));
     expect(sql).not.toContain('references');
   });
 });
 
-describe('addForeignKeyConstraintSQL', () => {
+describe('a foreign key added later', () => {
   it('renders ALTER TABLE ADD CONSTRAINT, per dialect', () => {
-    const table = toTable('products', Product, { resolve: (n) => `${n}s`, tableNameOf: new Map<any, string>([[Category, 'categories']]) });
+    const table = new Table('products', Product, new Targets(undefined, new Map([[Category, 'categories']])));
     const column = table.columns.find((c) => c.field === 'categoryId')!;
-    expect(addForeignKeyConstraintSQL(table, column, 'pg')).toBe(
+    expect(table.addReferenceSQL(column, dialects.pg)).toBe(
       'alter table "products" add constraint "products_category_id_fk" foreign key ("category_id") references "categories" ("id")',
     );
-    expect(addForeignKeyConstraintSQL(table, column, 'mysql')).toContain('add constraint `products_category_id_fk`');
+    expect(table.addReferenceSQL(column, dialects.mysql)).toContain('add constraint `products_category_id_fk`');
   });
 });
 
-// ─── generateSQL — FK ordering across engines ──────
+// ─── every table of a source — FK ordering across engines ──────
 
-describe('generateSQL — FK ordering', () => {
+describe('every table of a source — FK ordering', () => {
   const shopApp = (entities: { name: string; entityClass: any }[]) => sourceViewOf([{ entities }]);
 
   it('SQLite keeps declaration order — lazy FK resolution needs no sort', () => {
     // Declared in reverse dependency order: Product before its Category.
-    const statements = generateSQL(shopApp([
+    const statements = statementsOf(shopApp([
       { name: 'product', entityClass: Product },
       { name: 'category', entityClass: Category },
     ]));
@@ -224,7 +229,7 @@ describe('generateSQL — FK ordering', () => {
   });
 
   it.each(['pg', 'mysql', 'mssql'] as const)('%s reorders so the referenced table is created first', (dialect) => {
-    const statements = generateSQL(shopApp([
+    const statements = statementsOf(shopApp([
       { name: 'product', entityClass: Product },
       { name: 'category', entityClass: Category },
     ]), { dialect });
@@ -235,7 +240,7 @@ describe('generateSQL — FK ordering', () => {
 
   it('a custom tableName resolver is honored for the FK target too — not re-derived', () => {
     const tableName = (name: string) => (name === 'category' ? 'categories' : `${name}s`);
-    const statements = generateSQL(shopApp([
+    const statements = statementsOf(shopApp([
       { name: 'category', entityClass: Category },
       { name: 'product', entityClass: Product },
     ]), { tableName });
@@ -243,11 +248,11 @@ describe('generateSQL — FK ordering', () => {
   });
 });
 
-describe('generateSQL — a relation cycle', () => {
+describe('every table of a source — a relation cycle', () => {
   const clubApp = (entities: { name: string; entityClass: any }[]) => sourceViewOf([{ entities }]);
 
   it('SQLite inlines both FKs — no cycle-breaking needed', () => {
-    const statements = generateSQL(clubApp([
+    const statements = statementsOf(clubApp([
       { name: 'club', entityClass: Club },
       { name: 'captain', entityClass: Captain },
     ]));
@@ -257,7 +262,7 @@ describe('generateSQL — a relation cycle', () => {
   });
 
   it.each(['pg', 'mysql', 'mssql'] as const)('%s defers one edge to ALTER TABLE ADD CONSTRAINT', (dialect) => {
-    const statements = generateSQL(clubApp([
+    const statements = statementsOf(clubApp([
       { name: 'club', entityClass: Club },
       { name: 'captain', entityClass: Captain },
     ]), { dialect });
@@ -306,19 +311,19 @@ describe('unique and index reach the DDL', () => {
     bio: optional(text()),
   }) {}
 
-  const table = toTable('accounts', Account);
+  const table = new Table('accounts', Account);
 
   it('holds a unique by one index and nothing else, on every dialect', () => {
     for (const dialect of ['sqlite', 'pg', 'mysql', 'mssql'] as const) {
-      expect(createTableSQL(table, dialect)).not.toMatch(/unique/i);
-      expect(createIndexSQL(table, dialect).filter((statement) => /unique/i.test(statement)))
+      expect(table.createSQL(dialects[dialect])).not.toMatch(/unique/i);
+      expect(indexesOf(table, dialect).filter((statement) => /unique/i.test(statement)))
         .toEqual([expect.stringMatching(/create unique index .*accounts_email_idx.*email/i)]);
     }
   });
 
   it('emits the index as its own statement, never inside CREATE TABLE', () => {
-    expect(createTableSQL(table, 'sqlite')).not.toMatch(/create index/i);
-    expect(createIndexSQL(table, 'sqlite')).toEqual([
+    expect(table.createSQL(dialects.sqlite)).not.toMatch(/create index/i);
+    expect(indexesOf(table, 'sqlite')).toEqual([
       expect.stringMatching(/create unique index if not exists "accounts_email_idx" on "accounts" \("email"\)/i),
       expect.stringMatching(/create index if not exists "accounts_city_idx" on "accounts" \("city"\)/i),
     ]);
@@ -336,10 +341,10 @@ describe('unique and index reach the DDL', () => {
       seen: number({ integer: true }),
     }, { index: [['authorId', 'status'], ['seen']] }) {}
 
-    const posts = toTable('posts', Post);
+    const posts = new Table('posts', Post);
 
     expect(posts.indexGroups).toEqual([['author_id', 'status']]);
-    expect(createIndexSQL(posts, 'pg')).toEqual([
+    expect(indexesOf(posts, 'pg')).toEqual([
       expect.stringMatching(/create index if not exists "posts_seen_idx" on "posts" \("seen"\)/i),
       expect.stringMatching(
         /create index if not exists "posts_author_id_status_idx" on "posts" \("author_id", "status"\)/i,
@@ -347,7 +352,7 @@ describe('unique and index reach the DDL', () => {
     ]);
 
     // A member of a group is keyed too, so MySQL bounds it like any indexed column.
-    expect(createTableSQL(posts, 'mysql')).toMatch(/`author_id` varchar\(255\)/);
+    expect(posts.createSQL(dialects.mysql)).toMatch(/`author_id` varchar\(255\)/);
   });
 
   /**
@@ -356,22 +361,22 @@ describe('unique and index reach the DDL', () => {
    * vocabulary word could produce anything else to answer for.
    */
   it('bounds an indexed text column where the engine demands it', () => {
-    expect(createTableSQL(table, 'mysql')).toMatch(/`email` varchar\(255\)/);
-    expect(createTableSQL(table, 'mysql')).toMatch(/`city` varchar\(255\)/);
+    expect(table.createSQL(dialects.mysql)).toMatch(/`email` varchar\(255\)/);
+    expect(table.createSQL(dialects.mysql)).toMatch(/`city` varchar\(255\)/);
     // Untouched: nothing indexes `bio`, so it keeps the unbounded type.
-    expect(createTableSQL(table, 'mysql')).toMatch(/`bio` text/);
+    expect(table.createSQL(dialects.mysql)).toMatch(/`bio` text/);
   });
 
   it('says nothing for a primary key — it is already unique and already indexed', () => {
     class Plain extends entity({ id: primary(), name: text() }) {}
-    const sql = createTableSQL(toTable('plains', Plain), 'sqlite');
+    const sql = new Table('plains', Plain).createSQL(dialects.sqlite);
     expect(sql).toMatch(/"id" text not null primary key/i);
     expect(sql).not.toMatch(/unique/i);
   });
 
-  it('generateSQL ships the indexes after the tables', () => {
+  it('ships the indexes after the tables', () => {
     const app = { entities: new Map([['account', Account]]) };
-    const statements = generateSQL(app as never);
+    const statements = statementsOf(app as never);
     expect(statements[0]).toMatch(/create table/i);
     expect(statements.at(-1)).toMatch(/create index/i);
   });

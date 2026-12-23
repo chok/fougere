@@ -7,7 +7,6 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { autoMigrate } from '../src/index.js';
 import { dialects } from '../src/dialect/dialects.js';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
 
@@ -17,7 +16,7 @@ let setup: SqliteSource;
 
 beforeEach(async () => {
   setup = createSqliteSource({ path: ':memory:' });
-  await autoMigrate({ entities: new Map([['Member', Member]]) } as never, setup.sink);
+  await setup.migrate({ entities: new Map([['Member', Member]]) } as never);
 });
 
 describe('a duplicate', () => {

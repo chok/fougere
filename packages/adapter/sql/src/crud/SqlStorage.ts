@@ -1,14 +1,12 @@
 import { Lifecycle, Role, UUID_GENERATORS, applyCreate, applyUpdate, type Field, type Fields, type SchemaView } from '@fougere/schema';
 import { sql, type Kysely } from 'kysely';
-import { isKeyed, toTable, toTableName, type TableDef } from '../table/TableDef.js';
+import type { Database } from '../database/Database.js';
+import { Table } from '../table/Table.js';
 import type { Dialect } from '../dialect/Dialect.js';
-import { dialects } from '../dialect/dialects.js';
-import type { DialectName } from '../dialect/DialectName.js';
 import { comparisonOf, comparisonsIn, isChange, pagesByKey, Turns, type Change, type Comparison, NotFoundError, ConflictError } from '@fougere/core/contract';
 import { codecsOf, type ValueCodec } from '../values.js';
 import type { QueriedTable } from '@fougere/core';
 import { NamedTables } from '../query/NamedTables.js';
-import type { StorageFactoryOptions } from './StorageFactoryOptions.js';
 
 type Where<Q> = { where(...args: any[]): Q };
 
@@ -81,7 +79,7 @@ function pickList<T extends Record<string, unknown>>(list: ListResult<T>, keys: 
 }
 
 export class SqlStorage {
-  private table: TableDef;
+  private table: Table;
   private pk: PrimaryKeyInfo;
   private fields: Fields;
   private selectFields?: Set<string>;
@@ -89,22 +87,17 @@ export class SqlStorage {
   private toField = new Map<string, string>();
   private codecs: Map<string, ValueCodec>;
 
-  private dialect: Dialect;
+  private readonly dialect: Dialect;
+  private db: Kysely<any>;
   private turns = new Turns();
-  private tableNameOf: (name: string) => string = toTableName;
   private readonly live: { types?: Promise<Map<string, string>> } = {};
   private static held = new WeakMap<object, Set<string>>();
   private uuids = new Set<string>();
 
-  constructor(
-    private db: Kysely<any>,
-    entity: SchemaView,
-    tableName: string,
-    selectFields?: Set<string>,
-    dialect: DialectName = 'sqlite',
-  ) {
-    this.dialect = dialects[dialect];
-    this.table = toTable(tableName, entity);
+  constructor(private readonly database: Database, entity: SchemaView, tableName: string) {
+    this.db = database.db;
+    this.dialect = database.dialect;
+    this.table = new Table(tableName, entity);
     for (const column of this.table.columns) {
       this.toColumn.set(column.field, column.name);
       this.toField.set(column.name, column.field);
@@ -112,11 +105,10 @@ export class SqlStorage {
     this.codecs = codecsOf(this.table.columns);
     for (const column of this.table.columns) {
       const typed = { ...column, uuid: column.uuid || referencesUuids(entity.getFields()[column.field]) };
-      if (this.dialect.columnType(typed, isKeyed(this.table, column)) === 'uuid') this.uuids.add(column.field);
+      if (this.dialect.columnType(typed, this.table.isKeyed(column)) === 'uuid') this.uuids.add(column.field);
     }
     this.pk = analyzeFields(entity).pk;
     this.fields = entity.getFields();
-    this.selectFields = selectFields;
   }
 
   /** The Kysely instance this storage wraps — no validator sits behind it. */
@@ -127,7 +119,7 @@ export class SqlStorage {
   /** A read-only Kysely over these tables, each under the name it was given. */
   query(tables: Record<string, QueriedTable>): Pick<Kysely<any>, 'selectFrom'> {
     const read = Object.entries(tables).map(([alias, { name, schema }]) => {
-      const { name: table, columns } = toTable(this.tableNameOf(name), schema);
+      const { name: table, columns } = new Table(this.database.tableName(name), schema);
 
       return [alias, this.db.selectFrom(table).select(columns.map((column) => column.name)).toOperationNode()] as const;
     });
@@ -703,10 +695,10 @@ export class SqlStorage {
     return row && this.fromRow(row);
   }
 
-  within(db: Kysely<any>, tableNameOf = this.tableNameOf): SqlStorage {
+  /** The same storage on another connection, a transaction most often. */
+  within(db: Kysely<any>): SqlStorage {
     const bound = Object.create(this) as SqlStorage;
     bound.db = db;
-    bound.tableNameOf = tableNameOf;
 
     return bound;
   }
@@ -730,23 +722,4 @@ export class SqlStorage {
 
     return true;
   }
-}
-
-const built = new WeakMap<SchemaView, Map<string, SqlStorage>>();
-
-function storageOf(db: Kysely<any>, entity: SchemaView, tableName: string, dialect: DialectName, resolve: (name: string) => string): SqlStorage {
-  const byTable = built.get(entity) ?? new Map<string, SqlStorage>();
-  built.set(entity, byTable);
-  const key = `${dialect} ${tableName}`;
-  const storage = byTable.get(key) ?? new SqlStorage(db, entity, tableName, undefined, dialect);
-  byTable.set(key, storage);
-
-  return storage.within(db, resolve);
-}
-
-/** Create a StorageFactory backed by Kysely — same call shape on every engine. */
-export function createStorageFactory(db: Kysely<any>, options?: StorageFactoryOptions, dialect: DialectName = 'sqlite') {
-  const resolve = options?.tableName ?? toTableName;
-
-  return (entity: SchemaView, name: string) => storageOf(db, entity, resolve(name), dialect, resolve);
 }

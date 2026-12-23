@@ -1,16 +1,12 @@
 import type { mkdirSync } from 'node:fs';
 import type { dirname } from 'node:path';
 import { builtin } from '../driver/Builtin.js';
-import { Kysely, SqliteDialect } from 'kysely';
+import { SqliteDialect } from 'kysely';
 import type BetterSqlite from 'better-sqlite3';
-import { createStorageFactory } from '../crud/SqlStorage.js';
-import { logQueries } from '../query/QuerySink.js';
-import { migrating, sqlEnforces, sqlSink, type SqlSource } from '../source/SqlSource.js';
+import { createKyselySource, type SqlSource } from '../source/SqlSource.js';
 import { dialects } from '../dialect/dialects.js';
 import { Driver } from '../driver/Driver.js';
-import { pendingOf } from '../diff/Change.js';
-import { toTableName } from '../table/TableDef.js';
-import { BootError, type SourceView } from '@fougere/core';
+import { BootError } from '@fougere/core';
 import type { SqliteSourceOptions } from './SqliteSourceOptions.js';
 
 export interface SqliteSource extends SqlSource {
@@ -28,22 +24,8 @@ export function createSqliteSource(opts: SqliteSourceOptions = {}): SqliteSource
   const sqlite = open(path);
   sqlite.pragma('journal_mode = WAL');
   sqlite.pragma('foreign_keys = ON');
-  const db = new Kysely<any>({ dialect: new SqliteDialect({ database: sqlite }), log: logQueries(opts.name ?? path) });
 
-  return {
-    db,
-    sqlite,
-    dialect: 'sqlite',
-    storageFactory: createStorageFactory(db, opts.storageFactoryOptions, 'sqlite'),
-    sink: sqlSink(db),
-    migrate: migrating(db, 'sqlite', opts),
-    pending: (view: SourceView) =>
-      pendingOf(view, db, { dialect: 'sqlite', tableName: opts.storageFactoryOptions?.tableName ?? toTableName }),
-    close: () => db.destroy(),
-    name: opts.name ?? path,
-    enforces: sqlEnforces,
-    transacted: (fn) => db.transaction().execute((trx) => fn(createStorageFactory(trx, opts.storageFactoryOptions, 'sqlite'))),
-  };
+  return { ...createKyselySource(new SqliteDialect({ database: sqlite }), 'sqlite', { ...opts, name: opts.name ?? path }), sqlite };
 }
 
 function open(path: string): BetterSqlite.Database {

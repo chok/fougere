@@ -7,11 +7,9 @@ import type { SourceEntities } from './SourceEntities.js';
 
 export interface ResolvedStorage extends SourceRouting {
   storageFactory: ((entity: any, name: string) => any) | undefined;
-  /** The engine a source runs on. */
-  dbOf?: (source: string) => unknown;
-  /** The SQL dialect that engine speaks. */
-  dialectOf?: (source: string) => string | undefined;
-  /** Every source that has an engine, the default one first. */
+  /** The database of a source that has one, as its adapter knows it. */
+  databaseOf?: (source: string) => unknown;
+  /** Every source, the default one first. */
   sources?: () => string[];
   /** Brings the schema up to date, and answers what it could not. */
   migrate?: (app: App) => Promise<string | void>;
@@ -21,7 +19,6 @@ export interface ResolvedStorage extends SourceRouting {
   values?: ValueSources;
   /** Close every engine this opened — the dual of opening them, declared by whoever did. */
   close?: () => Promise<void>;
-  /** Raw synchronous handle, when the engine exposes one. */
 }
 
 /** The data layer from `sources:`; with no entry holding rows, they are kept in memory. */
@@ -195,8 +192,7 @@ export function storageFrom(sources: Record<string, SourceEntities>): ResolvedSt
     storageFactory: (entity: any, name: string) => engineFor(name).storageFactory(entity, name),
     sourceOf,
     factoryIn: (source) => engineOf(source)?.storageFactory,
-    dialectOf: (source) => (engineOf(source) as { dialect?: string } | undefined)?.dialect,
-    dbOf: (source) => (engineOf(source) as { db?: unknown } | undefined)?.db,
+    databaseOf: (source) => (engineOf(source) as { database?: unknown } | undefined)?.database,
     sources: named,
     transacts: (source) => engineOf(source)?.transacted !== undefined,
     enforces: (source, constraint) => engineOf(source)?.enforces?.includes(constraint) ?? false,

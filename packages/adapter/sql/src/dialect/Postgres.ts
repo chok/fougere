@@ -1,5 +1,5 @@
 import { PostgresAdapter, PostgresDialect, PostgresIntrospector, PostgresQueryCompiler } from 'kysely';
-import type { ColumnDef } from '../table/ColumnDef.js';
+import type { ColumnValues } from './Dialect.js';
 import { Server } from './Server.js';
 
 export class Postgres extends Server {
@@ -21,7 +21,7 @@ export class Postgres extends Server {
     return new PostgresDialect({ pool: new pg.Pool({ connectionString: url }) });
   }
 
-  protected typeFor({ type, uuid }: ColumnDef): string {
+  protected typeFor({ type, uuid }: ColumnValues): string {
     if (uuid) return 'uuid';
     switch (type) {
       case 'integer':

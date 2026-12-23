@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, primary, text, created } from '@fougere/schema';
-import { autoMigrate, toTable } from '../src/index.js';
+import { Table } from '../src/index.js';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
 
 class ListBook extends entity(
@@ -25,7 +25,7 @@ let storage: any;
 
 beforeEach(async () => {
   setup = createSqliteSource({ path: ':memory:' });
-  await autoMigrate({ entities: new Map([['listBook', ListBook]]) }, setup.sqlite);
+  await setup.migrate({ entities: new Map([['listBook', ListBook]]) });
   storage = setup.storageFactory(ListBook, 'listBook');
 });
 
@@ -46,7 +46,7 @@ describe('composite unique', () => {
   it('an entity that declares none carries none', () => {
     class Plain extends entity({ id: primary(), name: text() }) {}
 
-    expect(toTable('plains', Plain).uniqueGroups).toEqual([]);
+    expect(new Table('plains', Plain).uniqueGroups).toEqual([]);
   });
 
   it('the group is named in fields and realized in columns', () => {
@@ -55,7 +55,7 @@ describe('composite unique', () => {
       { unique: [['userId', 'listId']] },
     ) {}
 
-    expect(toTable('saved', Saved).uniqueGroups).toEqual([['user_id', 'list_id']]);
+    expect(new Table('saved', Saved).uniqueGroups).toEqual([['user_id', 'list_id']]);
   });
 
   it('a derivation that drops a member drops the group — a remnant would say more', () => {

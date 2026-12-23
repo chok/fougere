@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { toTable, createTableSQL } from '../src/index.js';
+import { Table, dialects } from '../src/index.js';
 
 /**
  * What an entity states for sql names an engine: one absent from it emits what the shape
@@ -13,7 +13,7 @@ class Article extends entity(
 ) {}
 
 const sqlFor = (dialect: 'sqlite' | 'pg' | 'mysql' | 'mssql') =>
-  createTableSQL(toTable('article', Article), dialect);
+  new Table('article', Article).createSQL(dialects[dialect]);
 
 describe('what an entity states for sql', () => {
   it('is honored by the engine it names', () => {
@@ -39,7 +39,7 @@ describe('what the format refuses', () => {
   const stating = (adapters: unknown) => {
     class Draft extends entity({ id: primary(), body: text() }, { adapters } as never) {}
 
-    return () => toTable('draft', Draft);
+    return () => new Table('draft', Draft);
   };
 
   it('a key this adapter does not read', () => {
@@ -69,6 +69,6 @@ describe('what the format refuses', () => {
   it('says nothing about an entity that stated nothing', () => {
     class Plain extends entity({ id: primary(), body: text() }) {}
 
-    expect(() => toTable('plain', Plain)).not.toThrow();
+    expect(() => new Table('plain', Plain)).not.toThrow();
   });
 });
