@@ -8,6 +8,8 @@ import { valuing } from './valuing.js';
 
 /** An entity listed in `values:`: held as one value, read as the app rises, and handed to who asks for it. */
 export class ValueModule extends Module {
+  static override readonly keeps = 'value';
+
   static override extension({ values }: CreateAppOptions): Extension {
     return valuing(values) as Extension;
   }

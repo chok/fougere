@@ -7,6 +7,8 @@ import { PresenterChain } from './PresenterChain.js';
 
 /** `Present<Post>`: the fields a class computes, added between a handler's answer and what its caller reads. */
 export class PresenterModule extends Module {
+  static override readonly keeps = 'presenter';
+
   /** Each presenter under its own name; its port is bound with the providers. */
   override prepare(installed: InstalledFrond): void {
     const { presenters } = installed.frond;

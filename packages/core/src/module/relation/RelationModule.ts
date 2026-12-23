@@ -13,6 +13,8 @@ import { Relations } from './Relations.js';
 
 /** `ref()` and `many()`: kept in front of the rows where no foreign key does, and checked once every frond is installed. */
 export class RelationModule extends Module {
+  static override readonly keeps = 'relation';
+
   private readonly rowHosts: AppRowHosts;
 
   private readonly relations: Relations;

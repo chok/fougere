@@ -104,7 +104,8 @@ packages/
                          `frame/` (Transaction), `topology/` (the
                          declared half). The kernel is cut by PHASE, a module by SUBJECT;
                          `arch:cycles` reads each `module/<x>` as a family, so two modules reading
-                         each other fail CI. A module plugs into two primitives: a BINDING SOURCE
+                         each other fail CI. `standard.ts` lists the seven an app stands on, and nothing else in
+                         `boot/` names one. Beside its moments, a module plugs into two primitives: a BINDING SOURCE
                          (`BindingSources`, `wire/BindingSourceType.ts` — bind a parameter, resolve
                          it, judge a value code wrote), asked before the request's own parts, and a
                          PRESENTATION (`dispatch/Presentation.ts`, run over an answer before the view
@@ -604,6 +605,18 @@ door asks `toPublicError` (`core/src/wire/`), and the HTTP status is `@fougere/h
 an outage or an accident as `error`, and a log line follows it: a refusal is an `info` without a stack
 (`outcomeOf`, `error/src/Outcome.ts`). Pinned by `error/tests/`, `log/tests/failure-across.test.ts`
 and `testing/tests/own-error.test.ts`.
+
+**The kernel is three gestures — build a class, stand one in front of another, pass a call — and every subject is a
+module around it** — `Module` (`core/src/boot/`), an abstract class whose methods are the MOMENTS of a boot (`open`,
+`prepare`, `rows`, `provide`, `presents`, `settle`, `raise`, `risen`, `release`), each doing nothing until a subject
+has something to do at it. `RelationModule`, `TransactionModule`, `FactModule` and the four others are read whole in
+their own directory, where each was spread over eight files of `boot/`. `Modules` asks them together: the boot says
+when, never who, and an app that asks for none of them boots on an empty list. What a module left out costs would be
+silence, since a `ref()` asks nobody for anything, so `Needs` reads what the fronds declare and the boot refuses the
+one nobody keeps, naming who asks (`need-unkept`). The rows of an entity are reached through ONE chain, a call passes
+through ONE object (`LinkedCall`), here or in another process. Measured 2026-12-23: 8 326 lines load without the
+modules and 11 298 with them, a call costs what it did, a boot 12 µs more, and core as a whole is 389 lines longer.
+Pinned by `core/tests/modules.test.ts`.
 
 **A boot refuses with every reason it holds, and one class says them** — `BootError` (`core/src/`), whose `reasons`
 are data (`Reason`: a code, a subject, a sentence, a place), never a text to read back; a `Diagnostic` is a reason and

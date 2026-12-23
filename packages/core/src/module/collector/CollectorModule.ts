@@ -4,6 +4,8 @@ import { Key } from '../../wire/Key.js';
 
 /** `Collect<User>`: a parameter found by a class rather than read off the request. */
 export class CollectorModule extends Module {
+  static override readonly keeps = 'collector';
+
   /** Each collector under its own name; its port is bound with the providers. */
   override prepare(installed: InstalledFrond): void {
     const { collectors } = installed.frond;

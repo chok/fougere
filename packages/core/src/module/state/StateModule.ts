@@ -7,6 +7,8 @@ import { States } from './States.js';
 
 /** `state:`: what a caller keeps between two requests, read as one arrives at a door and written before it is answered. */
 export class StateModule extends Module {
+  static override readonly keeps = 'state';
+
   private keeping: StateKeeping | undefined;
 
   static override fronds({ state }: CreateAppOptions): readonly FrondDescriptor[] {

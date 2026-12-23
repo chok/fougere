@@ -10,6 +10,8 @@ import { Emissions } from './Emissions.js';
 
 /** `Emit<T>`, `Fact<T>` and `Pipe<T>`: who listens to each fact, read once every frond is installed — log lines among them. */
 export class FactModule extends Module {
+  static override readonly keeps = 'fact';
+
   private readonly emissions: Emissions;
 
   private stopAnnouncingLines: (() => void) | undefined;

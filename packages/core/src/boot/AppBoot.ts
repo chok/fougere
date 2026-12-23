@@ -84,6 +84,8 @@ export class AppBoot {
 
     const { fronds, operationModel } = new FrondReader(options, log, this.modules).read();
     this.lifecycle.add(...fronds.flatMap((frond) => (frond.extensions ?? []).map(({ name, extension }) => ({ name, ...extension }))));
+    const unkept = this.modules.unkept(fronds);
+    if (unkept.length > 0) throw new BootError(unkept);
     const remotes = await Remotes.open(fronds, options);
     findings.push(...new KeyOwners(fronds).refusals());
     this.findings.settle();

@@ -9,6 +9,7 @@ import type { Assembly } from './Assembly.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 import type { Extension } from './Extension.js';
 import type { InstalledFrond } from './InstalledFrond.js';
+import type { Need } from './Needs.js';
 
 /** The rows of an entity, about to have something stood in front of them. */
 export interface EntityRows {
@@ -22,6 +23,9 @@ export interface EntityRows {
  * Ex: `RelationModule` stands in front of the rows, then checks every `ref()` once each frond is installed.
  */
 export abstract class Module {
+  /** What it takes care of, so an app that needs it and does not list it is refused. */
+  static readonly keeps: Need;
+
   constructor(protected readonly assembly: Assembly) {}
 
   /** The fronds it keeps rows in, read with those of the app. */
@@ -82,6 +86,6 @@ export abstract class Module {
 }
 
 /** A module as it is listed: the class one is made of for each app. */
-export interface ModuleType extends Pick<typeof Module, 'fronds' | 'extension' | 'holds'> {
+export interface ModuleType extends Pick<typeof Module, 'keeps' | 'fronds' | 'extension' | 'holds'> {
   new (assembly: Assembly): Module;
 }

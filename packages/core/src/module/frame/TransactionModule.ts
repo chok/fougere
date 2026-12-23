@@ -8,6 +8,8 @@ import { Frames } from './Frames.js';
 
 /** `Transaction<[Account, Ledger]>`: handed to who asks for it, and refusing the writes it could not take back. */
 export class TransactionModule extends Module {
+  static override readonly keeps = 'transaction';
+
   override rows({ name }: EntityRows, inner: Storage): Storage {
     return new FrameGuard(name).guard(inner);
   }

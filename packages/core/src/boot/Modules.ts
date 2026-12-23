@@ -1,3 +1,6 @@
+import type { Fronds } from '../descriptor/Fronds.js';
+import type { Reason } from '../Reason.js';
+import { Needs } from './Needs.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { Presentation } from '../dispatch/Presentation.js';
 import type { DoorKeeping } from '../entry/door.js';
@@ -14,6 +17,11 @@ export class Modules {
   private modules: readonly Module[] = [];
 
   constructor(private readonly types: readonly ModuleType[], private readonly options: CreateAppOptions) {}
+
+  /** What these fronds ask for and none of them takes care of. */
+  unkept(fronds: Fronds): Reason[] {
+    return new Needs(fronds, this.options).unkeptBy(new Set(this.types.map((type) => type.keeps)));
+  }
 
   fronds(): FrondDescriptor[] {
     return this.types.flatMap((type) => type.fronds(this.options));
