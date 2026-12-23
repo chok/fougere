@@ -14,9 +14,6 @@ import { BootError } from '../BootError.js';
 import type { Diagnostic } from '../diagnostic.js';
 import { answerAt, type DoorCycle } from '../entry/door.js';
 import { Emissions } from '../module/fact/Emissions.js';
-import { AppRowHosts } from '../module/relation/AppRowHosts.js';
-import { RelationReadings } from '../module/relation/RelationReadings.js';
-import { Relations } from '../module/relation/Relations.js';
 import { StateKeeping } from '../module/state/StateKeeping.js';
 import { States } from '../module/state/States.js';
 import { valuing } from '../module/value/valuing.js';
@@ -99,22 +96,17 @@ export class AppBoot {
 
     const entityByName = this.tables(fronds);
     const frondOf = new Map(fronds.flatMap((frond) => frond.entities.map((entity) => [entity.name, frond.name] as const)));
-    const dispatch = new AppDispatch(log, fronds, () => rowHosts.openJournal());
-    const membership = new Membership({ container, fronds, remotes, dispatch, log });
+    const dispatch = new AppDispatch(log, fronds, () => membership.journal());
+    const membership: Membership = new Membership({ container, fronds, remotes, dispatch, log });
     const storageOf = (entity: string, field?: string) => membership.storageFor(entity, field);
-    const locks = this.lifecycle.targetLocks()?.open(options);
-    const rowHosts: AppRowHosts = new AppRowHosts({
-      fronds, container, options, remotes, entityByName, frondOf, storageOf, lockIn: (source) => locks?.in(source),
-    });
     const emissions = new Emissions({
       fronds, container, shapes: entityByName, log: new Logger('boot:app'), findings, carrier: options.onEmit, remote: remotes?.router,
     });
 
     const assembly: Assembly = {
-      container, options, log, findings, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch, emissions, rowHosts,
+      container, options, log, findings, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch, emissions,
       hiding: this.hidingEntity(entityByName),
-      relations: new Relations(rowHosts),
-      relationChecks: [],
+      targetLocks: this.lifecycle.targetLocks(),
       keeping: await StateKeeping.open(state, storageOf, findings),
       state: this.lifecycle.state(),
       installed: new Map(),
@@ -129,12 +121,12 @@ export class AppBoot {
   }
 
   private async install(assembly: Assembly): Promise<void> {
-    const { container, fronds, remotes, dispatch, emissions, membership, relations, relationChecks, state } = assembly;
+    const { container, fronds, remotes, dispatch, emissions, membership, modules, state } = assembly;
 
     remotes?.serve(container, dispatch, state);
     for (const frond of fronds) await this.installFrond(frond, assembly);
 
-    this.findings.push(...relations.unguarded(relationChecks), ...relations.unpaired(fronds.flatMap((frond) => frond.entities)));
+    modules.settle();
     this.findings.settle();
     this.findings.push(...this.unboundPorts(assembly));
 
@@ -153,12 +145,11 @@ export class AppBoot {
   }
 
   /** Raises the extensions, then judges what the app answers once they have registered what they bring. */
-  private async raise(app: App, { container, fronds, remotes, dispatch, emissions, membership, relations }: Assembly): Promise<void> {
+  private async raise(app: App, { container, fronds, remotes, dispatch, emissions, modules }: Assembly): Promise<void> {
     const { options } = this;
-    container.registerValue('Releasing', relations);
     dispatch.serveSystem('discover', ({ address, invocation }) =>
       AppCard.write(app, address.surface, invocation.fromAnotherProcess ? 'process' : 'page'));
-    new RelationReadings(relations, (entity) => membership.storageFor(entity)).serve(app.serveRpc);
+    modules.raise(app);
 
     await this.lifecycle.up(app);
     const checks = new ScopeChecks(container, fronds, remotes, resolveConventions(options.conventions));

@@ -24,7 +24,7 @@ export type { FrondConfig } from './descriptor/FrondConfig.js';
 export type { DeclaredOperation } from './frond/DeclaredOperation.js';
 export type { DeclaredOutput, DeclaredParam, DeclaredParams, DeclaredType } from './wire/DeclaredType.js';
 export type { OperationOverride } from './descriptor/OperationOverride.js';
-export { relationGraph } from './module/relation/relationGraph.js';
+export { relationGraph } from './descriptor/relationGraph.js';
 export { Mirror } from './prefab/Mirror.js';
 export type { Refreshed } from './prefab/Refreshed.js';
 export { Present } from './prefab/presenter.js';

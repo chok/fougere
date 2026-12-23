@@ -1,6 +1,6 @@
 import { SeedRows } from './SeedRows.js';
 import { Graph } from '@fougere/graph';
-import { relationGraph } from '../module/relation/relationGraph.js';
+import { relationGraph } from '../descriptor/relationGraph.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { Fronds } from '../descriptor/Fronds.js';
 import type { SeedEntry } from '../descriptor/SeedEntry.js';

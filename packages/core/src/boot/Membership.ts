@@ -10,6 +10,7 @@ import type { Dispatcher } from '../dispatch/Dispatcher.js';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
 import type { Logger } from '../builtin/Logger.js';
 import { addressOf } from '../wire/Facade.js';
+import { JOURNAL, type Journal } from '../wire/Journal.js';
 import { callOperations } from '../entry/facade.js';
 import { decoded } from '../dispatch/decoded.js';
 
@@ -109,6 +110,17 @@ export class Membership {
   /** The storage an entity is backed by, through its owning frond's scope — or the frond whose view holds `field`. */
   storageFor(entity: string, field?: string): Storage | undefined {
     return this.ownedBy<Storage>(Key.storage(entity), this.serving.fronds.owner(entity, field));
+  }
+
+  /** What keeps what is to be done, brought by a package and found once its frond is installed. */
+  journal(): Journal | undefined {
+    const { fronds, container } = this.serving;
+    for (const { name } of fronds.filter((frond) => frond.fromExtension)) {
+      const scope = container.resolve<Container>(`frond:${name}`);
+      if (scope.has(JOURNAL)) return scope.resolve<Journal>(JOURNAL);
+    }
+
+    return undefined;
   }
 
   presenterFor(entity: string): unknown | undefined {

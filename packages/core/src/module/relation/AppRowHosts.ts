@@ -1,4 +1,3 @@
-import type { Container } from '@fougere/container';
 import type { Graph } from '@fougere/graph';
 import type { SchemaView } from '@fougere/schema';
 import type { Fronds } from '../../descriptor/Fronds.js';
@@ -6,23 +5,24 @@ import type { Constraint } from '../../extension/Constraint.js';
 import type { TargetLock } from '../../extension/TargetLock.js';
 import type { SourceRouting } from '../../extension/SourceRouting.js';
 import type { Storage } from '../../storage/Storage.js';
-import { JOURNAL, type Journal } from '../../wire/Journal.js';
+import type { Journal } from '../../wire/Journal.js';
 import type { Transport } from '../../wire/Transport.js';
 import type { Peer } from './Peer.js';
-import { relationGraph } from './relationGraph.js';
+import { relationGraph } from '../../descriptor/relationGraph.js';
 import { RemotePeer } from './RemotePeer.js';
 import type { RowHosts } from './RowHosts.js';
 
 /** What an app says of its rows: where each frond answers, and what each source keeps. */
 interface HostedRows {
   fronds: Fronds;
-  container: Container;
   options: SourceRouting & { remotes?: Record<string, string> };
   /** The other processes, absent when every frond runs here. */
   remotes: { transportAt(url: string): Transport; router: { route(address: string): Promise<{ transport: Transport }> } } | undefined;
   entityByName: ReadonlyMap<string, SchemaView>;
   frondOf: ReadonlyMap<string, string>;
   storageOf: (entity: string, field?: string) => Storage | undefined;
+  /** The journal a package brings, found once its frond is installed. */
+  journal: () => Journal | undefined;
   /** What keeps the targets of each source, by its name. */
   lockIn: (source: string) => TargetLock | undefined;
 }
@@ -97,17 +97,6 @@ export class AppRowHosts implements RowHosts {
   }
 
   journal(entity: string): Journal | undefined {
-    return this.carryingRelease.has(entity) ? undefined : this.openJournal();
-  }
-
-  /** The journal a package brings, found once its frond is installed. */
-  openJournal(): Journal | undefined {
-    const { fronds, container } = this.app;
-    for (const { name } of fronds.filter((frond) => frond.fromExtension)) {
-      const scope = container.resolve<Container>(`frond:${name}`);
-      if (scope.has(JOURNAL)) return scope.resolve<Journal>(JOURNAL);
-    }
-
-    return undefined;
+    return this.carryingRelease.has(entity) ? undefined : this.app.journal();
   }
 }

@@ -1,4 +1,5 @@
 import type { Storage } from '../storage/Storage.js';
+import type { App } from './App.js';
 import type { Assembly } from './Assembly.js';
 import type { InstalledFrond } from './InstalledFrond.js';
 import type { EntityRows, Module, ModuleType } from './Module.js';
@@ -18,5 +19,13 @@ export class Modules {
 
   provide(installed: InstalledFrond): void {
     for (const module of this.modules) module.provide(installed);
+  }
+
+  settle(): void {
+    for (const module of this.modules) module.settle();
+  }
+
+  raise(app: App): void {
+    for (const module of this.modules) module.raise(app);
   }
 }

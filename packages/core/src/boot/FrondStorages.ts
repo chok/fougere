@@ -1,4 +1,3 @@
-import { ValidationFailedError } from '@fougere/error';
 import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import { lowerFirst, type SchemaView } from '@fougere/schema';
@@ -9,10 +8,7 @@ import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { GuardReport } from '../dispatch/GuardReport.js';
 import { StorageGuard } from '../dispatch/StorageGuard.js';
 import { declares } from '../extension/Source.js';
-import { RelationGuard, type Holding } from '../module/relation/RelationGuard.js';
-import { Relations } from '../module/relation/Relations.js';
 import { entitiesKeptBy } from '../prefab/Repository.js';
-import { binding } from '../slots.js';
 import { CurrentRows } from '../storage/CurrentRows.js';
 import type { Storage } from '../storage/Storage.js';
 import type { AggregateOwners } from './AggregateOwners.js';
@@ -31,8 +27,6 @@ interface RowsOptions {
 
 /** The rows of a frond's entities, as its classes reach them: linked, then guarded. */
 export class FrondStorages {
-  private readonly relationGuards = new Map<SchemaView, RelationGuard>();
-
   constructor(private readonly installed: InstalledFrond, private readonly owners: AggregateOwners) {}
 
   /** The reader across sources, for a frond that lists `reads:`. */
@@ -123,19 +117,15 @@ export class FrondStorages {
     const realization = new CurrentRows(entity.name, entity.schema, source).reached(view);
     const query = new EntityQuery(this.installed, entity.name);
     const linked = this.installed.ports.inFrontOf('Storage', query.over(realization), (dependency) => scope.resolve(dependency));
-    const related = this.relationGuardOf(entity).guard(linked);
-    const guarded = this.installed.assembly.modules.rows({ ...entity, report }, related);
+    const guarded = this.installed.assembly.modules.rows({ ...entity, report }, linked);
 
     return query.through(new StorageGuard(entity.schema.getFields(), entity.name, report).guard(guarded));
   }
 
   private registerEntity(entity: EntityEntry): void {
-    const { frond, scope, log, assembly: { findings, relationChecks, relations } } = this.installed;
-    const { name, entityClass } = entity;
+    const { frond, scope, log, } = this.installed;
+    const { name } = entity;
     const handler = frond.handlers.find((one) => one.address === name && !one.surface);
-
-    findings.push(...Relations.unwritableNulls(entity));
-    relationChecks.push(...relations.checksOf(name, entityClass));
 
     const rows = this.rowsOf(this.rowsIn(entity), { view: handler && this.viewOf(entity, handler) });
     scope.registerValue(Key.storage(name), rows);
@@ -154,34 +144,6 @@ export class FrondStorages {
     const view = handler.outputOverride ?? this.installed.frond.entityKeptBy(handler);
 
     return view === entity.entityClass ? undefined : view;
-  }
-
-  private relationGuardOf(entity: Rows): RelationGuard {
-    const known = this.relationGuards.get(entity.schema);
-    if (known) return known;
-
-    const { relations } = this.installed.assembly;
-    const checks = relations.checksOf(entity.name, entity.schema);
-    const guard = new RelationGuard(entity.name, checks, relations, this.holdingOf(entity));
-    this.relationGuards.set(entity.schema, guard);
-
-    return guard;
-  }
-
-  /** Where the entity's source can lock the targets it names: the write runs under the lock, on rows bound to it. */
-  private holdingOf(entity: Rows): Holding | undefined {
-    const { rowHosts } = this.installed.assembly;
-    const source = rowHosts.sourceOf(entity.name);
-    const lock = source === undefined ? undefined : rowHosts.lockIn(source);
-    if (!lock) return undefined;
-
-    return (targets, write) => lock.whileNamed(targets, async (factory, leaving) => {
-      if (leaving.length > 0) {
-        throw new ValidationFailedError(`${entity.name} names rows being deleted: ${leaving.join(', ')}`, { details: leaving });
-      }
-
-      return binding.within({ rowsOf: (name, schema) => (rowHosts.sourceOf(name) === source ? factory(schema, name) : undefined) }, write);
-    });
   }
 
   /** Whether a source holds the entity; refused when `sources:` leaves it out of every list. */

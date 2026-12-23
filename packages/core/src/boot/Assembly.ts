@@ -9,9 +9,7 @@ import type { EffectiveOperationModel } from '../operation/EffectiveOperationMod
 import type { Fronds } from '../descriptor/Fronds.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 import type { DoorAround } from '../entry/door.js';
-import type { RowHosts } from '../module/relation/RowHosts.js';
-import type { Relations } from '../module/relation/Relations.js';
-import type { RelationCheck } from '../module/relation/RelationCheck.js';
+import type { TargetLocks } from '../extension/TargetLock.js';
 import type { StateKeeping } from '../module/state/StateKeeping.js';
 import type { AppDispatch } from './AppDispatch.js';
 import type { InstalledFrond } from './InstalledFrond.js';
@@ -37,12 +35,8 @@ export interface Assembly {
   boundPorts: Set<string>;
   /** Where a check writes what it finds — collected across fronds, said together. */
   findings: Findings;
-  /** The references this process reads itself, judged once every frond installed. */
-  relationChecks: RelationCheck[];
-  /** Which rows name which, and who holds each reference. */
-  relations: Relations;
-  /** Where each entity is hosted — one answer for a frond's storage, its frames and its surfaces. */
-  rowHosts: RowHosts;
+  /** What an extension arbitrates a reference across two sources with. */
+  targetLocks: TargetLocks | undefined;
   /** What the model resolved before the boot performed any side effect. */
   operationModel: EffectiveOperationModel;
   /** Every frond this process read, whichever process serves it. */

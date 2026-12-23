@@ -1,6 +1,7 @@
 import type { GuardReport } from '../dispatch/GuardReport.js';
 import type { Storage } from '../storage/Storage.js';
 import type { SchemaView } from '@fougere/schema';
+import type { App } from './App.js';
 import type { Assembly } from './Assembly.js';
 import type { InstalledFrond } from './InstalledFrond.js';
 
@@ -25,6 +26,12 @@ export abstract class Module {
 
   /** Registers in a frond what its classes ask for, once its rows are there. */
   provide(_installed: InstalledFrond): void {}
+
+  /** Says what it finds, once every frond is installed. */
+  settle(): void {}
+
+  /** Serves what it answers for the app, before the extensions rise. */
+  raise(_app: App): void {}
 }
 
 /** A module as it is listed: the class one is made of for each app. */
