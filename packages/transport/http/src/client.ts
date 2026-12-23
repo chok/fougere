@@ -1,5 +1,5 @@
 /** Sending half — frame the call, POST it, unframe the result. */
-import { errorFrom, FougereError, maxBodyBytes, maxFrameBytes, type Transport, type FrondCall, type InvocationContext, type SignedCall, BadGatewayError, GatewayTimeoutError, ServiceUnavailableError, PayloadTooLargeError } from '@fougere/core/contract';
+import { errorFrom, FougereError, maxBodyBytes, maxFrameBytes, RPC_ADDRESS, type Transport, type FrondCall, type InvocationContext, type SignedCall, BadGatewayError, GatewayTimeoutError, ServiceUnavailableError, PayloadTooLargeError } from '@fougere/core/contract';
 import type { RpcErrorShape } from './jsonrpc/RpcErrorShape.js';
 import type { RpcRequest } from './jsonrpc/RpcRequest.js';
 import type { RpcResponse } from './jsonrpc/RpcResponse.js';
@@ -33,7 +33,7 @@ export function unframeResponse(response: unknown, call: FrondCall): unknown {
 export interface HttpTransportOptions {
   /** Abort a call after this long. A timed-out call may have executed — it is never retried. */
   timeoutMs?: number;
-  /** Extra attempts on connection failures only — the request provably never left. */
+  /** Extra attempts when the request never left, or when a connection closed on the reading of a card, which may be asked twice. */
   retries?: number;
   /** Signs the state this transport sends, so the receiver can check it. */
   sign?: (call: SignedCall) => Promise<string>;
@@ -42,6 +42,7 @@ export interface HttpTransportOptions {
 }
 
 const CONNECTION_FAILURES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN']);
+const CONNECTION_CLOSURES = new Set(['ECONNRESET', 'UND_ERR_SOCKET']);
 
 export function createHttpTransport(baseUrl: string, options: HttpTransportOptions = {}): Transport {
   const url = `${baseUrl.replace(/\/$/, '')}/_fougere/call`;
@@ -75,7 +76,7 @@ export function createHttpTransport(baseUrl: string, options: HttpTransportOptio
             { cause: new Error(`${baseUrl} did not answer in ${timeoutMs}ms`), address: call.address, operation: call.op },
           );
         }
-        if (attempt < retries && isConnectionFailure(err)) continue;
+        if (attempt < retries && (isConnectionFailure(err) || (isDiscover(call) && isConnectionClosed(err)))) continue;
         throw new ServiceUnavailableError(
           `${call.address}.${call.op}: the process serving it is unreachable`,
           { address: call.address, operation: call.op, cause: new Error(`${baseUrl} unreachable: ${(err as Error)?.message ?? err}`, { cause: err }) },
@@ -116,8 +117,19 @@ function isTimeout(err: unknown): boolean {
   return err instanceof DOMException && (err.name === 'TimeoutError' || err.name === 'AbortError');
 }
 
-function isConnectionFailure(err: unknown): boolean {
-  const code = (err as { cause?: { code?: string } })?.cause?.code;
+function codeOf(err: unknown): string {
+  return String((err as { cause?: { code?: string } })?.cause?.code);
+}
 
-  return typeof code === 'string' && CONNECTION_FAILURES.has(code);
+function isConnectionFailure(err: unknown): boolean {
+  return CONNECTION_FAILURES.has(codeOf(err));
+}
+
+/** The far side closed an idle connection as the request left on it: it may have been read. */
+function isConnectionClosed(err: unknown): boolean {
+  return CONNECTION_CLOSURES.has(codeOf(err));
+}
+
+function isDiscover({ address, op }: FrondCall): boolean {
+  return address === RPC_ADDRESS && op === 'discover';
 }

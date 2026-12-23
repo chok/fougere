@@ -242,3 +242,31 @@ describe('a refusal a browser may read', () => {
     expect(String(((failure as FougereError).cause as Error).message)).toContain('10.0.0.7:4100');
   });
 });
+
+describe('a connection the far side closed as the request left', () => {
+  const closedOnce = () => {
+    let sent = 0;
+    const fetch = async () => {
+      sent++;
+      if (sent === 1) throw new TypeError('fetch failed', { cause: { code: 'ECONNRESET' } });
+
+      return Response.json({ jsonrpc: '2.0', id: 1, result: 'answered' });
+    };
+
+    return { transport: createHttpTransport('http://peer', { fetch }), sentTimes: () => sent };
+  };
+
+  it('is asked again for its card, which changes nothing', async () => {
+    const { transport, sentTimes } = closedOnce();
+
+    await expect(transport({ address: 'rpc', op: 'discover' }, Invocation.empty)).resolves.toBe('answered');
+    expect(sentTimes()).toBe(2);
+  });
+
+  it('is never sent an operation twice, since it may have run', async () => {
+    const { transport, sentTimes } = closedOnce();
+
+    await expect(transport({ address: 'order', op: 'pay' }, Invocation.empty)).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+    expect(sentTimes()).toBe(1);
+  });
+});
