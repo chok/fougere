@@ -40,10 +40,10 @@ module.exports = {
     },
     {
       name: 'container-depends-on-something',
-      comment: '`@fougere/container` is type-based DI with zero dependencies. Measured: it imports nothing at all.',
+      comment: '`@fougere/container` is type-based DI: it imports `@fougere/error`, which its own error extends, and nothing else.',
       severity: 'error',
       from: { path: '^packages/container/src/' },
-      to: { pathNot: '^packages/container/src/' },
+      to: { pathNot: '^packages/(container/src|error)/' },
     },
     {
       name: 'core-reaches-observability',
@@ -56,17 +56,24 @@ module.exports = {
     },
     {
       name: 'schema-reaches-a-fougere-package',
-      comment: '`@fougere/schema` is the root of the domain — everything derives from it, and it derives from nothing but `@fougere/registry`, where its own registries come from.',
+      comment: '`@fougere/schema` is the root of the domain — everything derives from it, and it derives from nothing but `@fougere/registry`, where its own registries come from, and `@fougere/error`, which its own error extends.',
       severity: 'error',
       from: { path: '^packages/schema/src/' },
-      to: { path: '^packages/(?!schema/|registry/)' },
+      to: { path: '^packages/(?!schema/|registry/|error/)' },
     },
     {
       name: 'registry-depends-on-something',
-      comment: '`@fougere/registry` sits under schema, so it imports nothing at all — a registry is a Map with a rule.',
+      comment: '`@fougere/registry` sits under schema, so it imports `@fougere/error` and nothing else — a registry is a Map with a rule.',
       severity: 'error',
       from: { path: '^packages/registry/src/' },
-      to: { pathNot: '^packages/registry/src/' },
+      to: { pathNot: '^packages/(registry/src|error)/' },
+    },
+    {
+      name: 'error-depends-on-something',
+      comment: '`@fougere/error` sits under every other package, so it imports nothing at all.',
+      severity: 'error',
+      from: { path: '^packages/error/src/' },
+      to: { pathNot: '^packages/error/src/' },
     },
     {
       name: 'graph-depends-on-something',
