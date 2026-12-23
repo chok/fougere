@@ -1,6 +1,6 @@
 import { readFile, writeFile, appendFile, access } from 'node:fs/promises';
 import { join } from 'node:path';
-import { generateKeyPair } from '@fougere/core/node';
+import { generateKeyPair, projectRootOf } from '@fougere/core/node';
 import type { App } from '@fougere/core';
 import type { ui as createUi } from '../../src/ui.js';
 import { ROOT_KEY, packed } from './grant-material.js';
@@ -12,17 +12,15 @@ export default class KeysCommand {
   constructor(_app: App, private ui: Ui) {}
 
   async run() {
-    const path = join(process.cwd(), ROOT_KEY);
+    const root = projectRootOf(process.cwd());
+    const path = join(root, ROOT_KEY);
     if (await exists(path)) {
-      this.ui.error(`${ROOT_KEY} already exists. Another one would not recognize the grants issued so far.`);
-      this.ui.info('Delete it deliberately to start over; every grant issued so far stops being recognized.');
-
-      return;
+      throw new Error(`${ROOT_KEY} already exists. Another one would not recognize the grants issued so far: delete it only to start over.`);
     }
 
     const { privateKey, publicKey } = generateKeyPair();
     await writeFile(path, privateKey, { mode: 0o600 });
-    await ignore(ROOT_KEY);
+    await ignore(root, ROOT_KEY);
 
     this.ui.success(`root created — ${ROOT_KEY} (never commit it; added to .gitignore)`);
     this.ui.note(
@@ -37,8 +35,8 @@ async function exists(path: string): Promise<boolean> {
   return access(path).then(() => true, () => false);
 }
 
-async function ignore(entry: string): Promise<void> {
-  const path = join(process.cwd(), '.gitignore');
+async function ignore(root: string, entry: string): Promise<void> {
+  const path = join(root, '.gitignore');
   const current = await readFile(path, 'utf8').catch(() => '');
   if (current.split('\n').some((line) => line.trim() === entry)) return;
   await appendFile(path, `${current.endsWith('\n') || current === '' ? '' : '\n'}${entry}\n`);

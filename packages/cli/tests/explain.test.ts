@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import ExplainHandler from '../fronds/analysis/handlers/ExplainHandler.js';
 import ProjectScan from '../fronds/analysis/services/ProjectScan.js';
@@ -90,5 +92,18 @@ describe('explain', () => {
     expect(result.collectors).toEqual([
       expect.objectContaining({ typeName: 'user', class: 'CurrentUserCollector' }),
     ]);
+  });
+
+  it('reads an operation whose neighbour of a longer name does not resolve', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'fougere-explain-'));
+    await mkdir(join(root, 'fronds/shop/handlers'), { recursive: true });
+    await writeFile(join(root, 'fronds/shop/handlers/CartHandler.ts'), `export default class CartHandler {
+  async cut(): Promise<string> { return 'one'; }
+  async cutAll(basket: Nowhere): Promise<string> { return 'all'; }
+}
+`);
+
+    await expect(explain().execute({ operation: 'Cart.cut', root })).resolves.toMatchObject({ handler: { method: 'cut' } });
+    await expect(explain().execute({ operation: 'Cart.cutAll', root })).rejects.toThrow('parameter-binding-unknown');
   });
 });

@@ -59,8 +59,12 @@ function withoutKept(step: NonNullable<Version['step']>): NonNullable<Version['s
 
 /** The tip of a frond's chain and its shapes there — `except` leaves out the version being cut. */
 export async function lastVersionOf(frondPath: string, versions: string, except?: string): Promise<{ name: string; bundle: SchemaBundle } | undefined> {
-  const chain = (await chainOf(frondPath, versions)).filter((cut) => cut.name !== except);
-  const last = chain.at(-1)?.name;
+  const chain = await chainOf(frondPath, versions);
+  const next = chain[chain.findIndex((cut) => cut.name === except) + 1];
+  if (next && chain.some((cut) => cut.name === except)) {
+    throw new Error(`${except} is already recorded and ${next.name} follows it. Freeze under a new name.`);
+  }
+  const last = chain.filter((cut) => cut.name !== except).at(-1)?.name;
   if (!last) return undefined;
 
   const raw = await readFile(join(frondPath, versions, last, 'shape.json'), 'utf8').catch(() => undefined);

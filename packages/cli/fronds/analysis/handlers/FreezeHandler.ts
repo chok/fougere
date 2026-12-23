@@ -24,7 +24,7 @@ export default class FreezeHandler {
   constructor(private projectScan: ProjectScan) {}
 
   /** Record this version — or report what stops it, having written nothing. */
-  async execute(input: { version: Freeze['version']; root?: string; renamed?: Record<string, Record<string, string>> }): Promise<FreezeInspection> {
+  async execute(input: { version: Freeze['version']; root?: string; dropped?: string; renamed?: Record<string, Record<string, string>> }): Promise<FreezeInspection> {
     const { fronds, versions } = await this.read(input);
     const version = input.version;
     const entities = fronds.flatMap(({ bundle }) => Object.keys(bundle.$defs ?? {}));
@@ -39,10 +39,12 @@ export default class FreezeHandler {
         : undefined,
     }));
 
+    const dropped = new Set(input.dropped?.split(',').map((field) => field.trim()));
     const ambiguous: FreezeInspection['ambiguous'] = {};
     for (const { step } of inspected) {
       for (const [name, answer] of Object.entries(step?.entities ?? {})) {
-        if (answer.ambiguous.length > 0) ambiguous[name] = answer.ambiguous;
+        const undecided = answer.ambiguous.filter(({ removed }) => !dropped.has(`${name}.${removed}`));
+        if (undecided.length > 0) ambiguous[name] = undecided;
       }
     }
     if (Object.keys(ambiguous).length > 0) {

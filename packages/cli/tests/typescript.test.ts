@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import {
   Card, bool, date, entity, list, many, nullable, number, oneOf, optional, primary, ref, text,
 } from '@fougere/schema';
-import { EntityTypes } from '../src/typescript/EntityTypes.js';
+import { EntityTypes, typeOf } from '../src/typescript/EntityTypes.js';
 import { FacadeTypes } from '../src/typescript/FacadeTypes.js';
 
 class Author extends entity({ id: primary(), name: text() }) {}
@@ -193,5 +193,13 @@ describe('a description cannot stop being a comment', () => {
     // would corrupt the description the rebuilt validator hands back.
     const card = source.slice(source.indexOf('>('));
     expect(card).toContain(JSON.stringify(payload));
+  });
+});
+
+describe('a list of choices', () => {
+  it('is a list of either, never one of them or a list of the other', () => {
+    expect(typeOf({ type: 'array', items: { type: 'string', enum: ['news', 'tech'] } })).toBe('("news" | "tech")[]');
+    expect(typeOf({ type: 'array', items: { type: ['string', 'null'] } })).toBe('(string | null)[]');
+    expect(typeOf({ type: 'array', items: { type: 'string' } })).toBe('string[]');
   });
 });

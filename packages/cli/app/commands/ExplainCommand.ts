@@ -33,7 +33,7 @@ export default class ExplainCommand {
     if (names) {
       const values = names === 'fronds'
         ? listing.fronds.map((frond) => frond.name)
-        : listing.operations.map((operation) => operation.id);
+        : [...new Set(listing.operations.map((operation) => operation.address))];
       if (values.length > 0) process.stdout.write(values.join('\n') + '\n');
 
       return;

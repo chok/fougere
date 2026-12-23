@@ -2,15 +2,15 @@ import { execSync } from 'node:child_process';
 import { existsSync, writeFileSync, readFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { resolveConventions, frondPackage } from '@fougere/core';
-import { loadConfig } from '@fougere/core/node';
+import { loadConfig, projectRootOf } from '@fougere/core/node';
 
 export default class BuildFrondHandler {
-  private cwd = process.cwd();
+  private root = projectRootOf(process.cwd());
 
   /** Build a frond into a standalone deployable package. */
   async execute(input: { frond: string }): Promise<{ path: string; entities: string[] }> {
-    const conventions = resolveConventions((await loadConfig(this.cwd)).conventions);
-    const frondDir = join(this.cwd, conventions.fronds, input.frond);
+    const conventions = resolveConventions((await loadConfig(this.root)).conventions);
+    const frondDir = join(this.root, conventions.fronds, input.frond);
 
     if (!existsSync(frondDir)) {
       throw new Error(`Frond '${input.frond}' not found at ${frondDir}`);
@@ -34,7 +34,12 @@ export default class BuildFrondHandler {
     const indexLines = entityNames.map(
       (name) => `export { default as ${name} } from './${conventions.dirs.entities}/${name}.js';`,
     );
-    writeFileSync(join(frondDir, 'index.ts'), indexLines.join('\n') + '\n');
+    const index = join(frondDir, 'index.ts');
+    const reexports = /^export \{ default as \w+ \} from '\.\/[^']+';$/;
+    if (existsSync(index) && !readFileSync(index, 'utf8').split('\n').filter(Boolean).every((line) => reexports.test(line))) {
+      throw new Error(`fronds/${input.frond}/index.ts is yours, and this command writes its own there. Move it to rules/ or services/.`);
+    }
+    writeFileSync(index, indexLines.join('\n') + '\n');
 
     const tsconfig = {
       compilerOptions: {

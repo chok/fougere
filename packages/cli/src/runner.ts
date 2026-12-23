@@ -2,6 +2,7 @@ import type { App } from '@fougere/core';
 import { createAppRunner } from '@fougere/core';
 import { lowerFirst } from '@fougere/core/contract';
 import { defineCommand, runMain, showUsage } from 'citty';
+import { projectRootOf } from '@fougere/core/node';
 import { ui } from './ui.js';
 import { installLoader } from './loader.js';
 import { machineWanted } from './machine.js';
@@ -68,7 +69,7 @@ export async function run(app: App, root = new URL('..', import.meta.url).pathna
 
         try {
           const AppCommand = appCommand ? (await loader(appCommand)).default : undefined;
-          if (!(AppCommand as { built?: boolean } | undefined)?.built) await installLoader(process.cwd());
+          if (!(AppCommand as { built?: boolean } | undefined)?.built) await installLoader(projectRootOf(process.cwd()));
           if (typeof AppCommand === 'function') {
             const cmd = new (AppCommand as new (...a: unknown[]) => { run: (raw: Record<string, unknown>) => Promise<void> })(app, terminal);
             await cmd.run(input);

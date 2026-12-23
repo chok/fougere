@@ -1,5 +1,5 @@
 import { createHttpTransport } from '@fougere/transport-http/client';
-import { Topology, type CallPage, type CallRecord } from '@fougere/core';
+import { identityFromEnv, Topology, type CallPage, type CallRecord } from '@fougere/core';
 import ProjectScan from '../services/ProjectScan.js';
 
 const LOCAL = 'http://127.0.0.1:3000';
@@ -11,8 +11,8 @@ function local(): string {
 /** One address that was asked, and what came back from it. */
 export interface CallSource {
   url: string;
-  /** The frond `remotes:` names at this address, when that is where it came from. */
-  frond?: string;
+  /** The fronds `processes:` runs at this address, when that is where it came from. */
+  fronds?: string[];
   cursor: number;
   inFlight: number;
   dropped: number;
@@ -34,10 +34,11 @@ export default class DevtoolsHandler {
   async execute(input: { url?: string; root?: string; since?: Record<string, number> }): Promise<CallsView> {
     const asked = input.url ? [{ url: trimmed(input.url) }] : await this.addresses(input.root);
     const since = input.since ?? {};
+    const identity = await identityFromEnv();
 
     const read = await Promise.all(asked.map(async (one): Promise<CallSource & { calls: CallRecord[] }> => {
       try {
-        const page = await createHttpTransport(one.url)(
+        const page = await createHttpTransport(one.url, identity)(
           { address: 'rpc', op: 'calls' },
           { params: {}, query: {}, input: { since: since[one.url] ?? 0 }, state: {} },
         ) as CallPage;
@@ -56,11 +57,11 @@ export default class DevtoolsHandler {
     };
   }
 
-  private async addresses(root?: string): Promise<{ url: string; frond?: string }[]> {
+  private async addresses(root?: string): Promise<{ url: string; fronds?: string[] }[]> {
     const { config } = await this.projectScan.at(root);
     const here = local();
-    const remotes = Object.entries(Topology.of(config).addresses())
-      .map(([frond, url]) => ({ url: trimmed(url), frond }));
+    const byUrl = Map.groupBy(Object.entries(Topology.of(config).addresses()), ([, url]) => trimmed(url));
+    const remotes = [...byUrl].map(([url, placed]) => ({ url, fronds: placed.map(([frond]) => frond) }));
 
     return [{ url: here }, ...remotes.filter((one) => one.url !== here)];
   }

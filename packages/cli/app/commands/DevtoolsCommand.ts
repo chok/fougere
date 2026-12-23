@@ -41,7 +41,7 @@ export default class DevtoolsCommand {
 
   private announce(view: CallsView): void {
     for (const source of view.sources) {
-      const name = source.frond ? `${pc.bold(source.frond)} ${pc.dim(source.url)}` : pc.bold(source.url);
+      const name = source.fronds ? `${pc.bold(source.fronds.join(', '))} ${pc.dim(source.url)}` : pc.bold(source.url);
       if (source.refusal) this.ui.warn(`${name} — ${source.refusal}`);
       else this.ui.step(`following ${name}`);
     }

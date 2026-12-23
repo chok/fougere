@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { generateKeyPair, issueGrant } from '@fougere/core/node';
+import { generateKeyPair, issueGrant, projectRootOf } from '@fougere/core/node';
 import type { App } from '@fougere/core';
 import type { ui as createUi } from '../../src/ui.js';
 import { ROOT_KEY, packed } from './grant-material.js';
@@ -13,20 +13,12 @@ export default class GrantCommand {
 
   async run(raw: Record<string, unknown>) {
     const frond = raw.frond as string | undefined;
-    if (!frond) {
-      this.ui.error('Usage: fougere grant <frond>');
+    if (!frond) throw new Error('Usage: fougere grant <frond>');
 
-      return;
-    }
-
-    let rootPrivateKey: string;
-    try {
-      rootPrivateKey = await readFile(join(process.cwd(), ROOT_KEY), 'utf8');
-    } catch {
-      this.ui.error(`No ${ROOT_KEY} — run \`fougere keys\` first.`);
-
-      return;
-    }
+    const rootPrivateKey = await readFile(join(projectRootOf(process.cwd()), ROOT_KEY), 'utf8').catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+      throw new Error(`No ${ROOT_KEY} — run \`fougere keys\` first.`);
+    });
 
     const { privateKey, publicKey } = generateKeyPair();
     const grant = issueGrant(rootPrivateKey, frond, publicKey);

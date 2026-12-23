@@ -3,8 +3,9 @@ import { join } from 'node:path';
 import { upperFirst, type SchemaDescriptor } from '@fougere/schema';
 import { EntityTypes } from '../../../src/typescript/EntityTypes.js';
 import { FacadeTypes } from '../../../src/typescript/FacadeTypes.js';
-import { IdentityCardReader, type IdentityCard, resolveConventions } from '@fougere/core';
-import { REMOTES, loadConfig, codesOf, facadeModule, type Served } from '@fougere/core/node';
+import { IdentityCardReader, identityFromEnv, type IdentityCard, resolveConventions } from '@fougere/core';
+import { createHttpTransport } from '@fougere/transport-http/client';
+import { REMOTES, loadConfig, projectRootOf, codesOf, facadeModule, type Served } from '@fougere/core/node';
 
 function assertSafeName(kind: string, name: string): void {
   if (typeof name !== 'string' || !/^[A-Za-z_$][A-Za-z0-9_$-]*$/.test(name)) {
@@ -66,7 +67,7 @@ function identityCardOf(value: unknown): IdentityCard {
 }
 
 export default class SyncHandler {
-  private cwd = process.cwd();
+  private root = projectRootOf(process.cwd());
 
   /** Mirror a remote frond's contract into local entities. */
   async execute(input: { frond: string; from: string }): Promise<{ path: string; entities: string[]; removed: string[] }> {
@@ -82,29 +83,19 @@ export default class SyncHandler {
     }
     const baseUrl = remoteUrl.toString().replace(/\/$/, '');
 
-    const res = await fetch(`${baseUrl}/_fougere/call`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'rpc.discover', params: { params: {}, query: {}, state: {} } }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) {
-      throw new Error(`Failed to reach ${baseUrl}/_fougere/call: ${res.status} ${res.statusText}`);
-    }
-    const rpc = (await res.json()) as { result?: IdentityCard; error?: { message: string } };
-    if (rpc.error) throw new Error(`Remote error: ${rpc.error.message}`);
-    const card = identityCardOf(rpc.result);
+    const host = createHttpTransport(baseUrl, await identityFromEnv());
+    const card = identityCardOf(await host({ address: 'rpc', op: 'discover' }, { params: {}, query: {}, input: undefined, state: {} }));
 
     const target = card.fronds.find((f) => f.name === input.frond);
     if (!target) {
       throw new Error(`Frond '${input.frond}' not found on ${baseUrl}. Available: ${card.fronds.map((f) => f.name).join(', ')}`);
     }
 
-    const conventions = resolveConventions((await loadConfig(this.cwd)).conventions);
+    const conventions = resolveConventions((await loadConfig(this.root)).conventions);
     const entities = conventions.dirs.entities;
     const handlers = conventions.dirs.handlers;
 
-    const frondDir = join(this.cwd, REMOTES, input.frond);
+    const frondDir = join(this.root, REMOTES, input.frond);
     const entitiesDir = join(frondDir, entities);
     const handlersDir = join(frondDir, handlers);
     mkdirSync(entitiesDir, { recursive: true });

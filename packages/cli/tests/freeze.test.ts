@@ -6,6 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { access, cp, mkdir, mkdtemp, readFile, rename, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fougere } from './terminal.js';
 import FreezeHandler from '../fronds/analysis/handlers/FreezeHandler.js';
 import ProjectScan from '../fronds/analysis/services/ProjectScan.js';
 
@@ -72,5 +73,38 @@ describe('freeze', () => {
     expect(step.entities.post.changes).toContainEqual(
       expect.objectContaining({ kind: 'renamed', from: 'email', to: 'mail' }),
     );
+  });
+
+  describe('when the entity says nothing of a field that left', () => {
+    beforeEach(async () => {
+      const path = join(root, 'fronds/blog/entities/Post.ts');
+      await writeFile(path, (await readFile(path, 'utf8')).replace("{ previous: { mail: 'email' } },", ''));
+    });
+
+    it('records nothing, and records it gone once told so', async () => {
+      const seen = await freeze().execute({ version: 'v2', root });
+      expect(seen).toMatchObject({ written: false, ambiguous: { post: [{ removed: 'email', added: 'mail' }] } });
+
+      const told = await freeze().execute({ version: 'v2', root, dropped: 'post.email' });
+      expect(told.written).toBe(true);
+      expect(told.step?.entities.post?.changes.map((change) => change.kind)).toEqual(expect.arrayContaining(['removed', 'added']));
+    });
+
+    it('with nobody to answer, exits 1 naming both ways out', async () => {
+      const { code, stdout } = await fougere(root, ['freeze', 'v2']);
+
+      expect(code).toBe(1);
+      expect(stdout).toContain("previous: { mail: 'email' }");
+      expect(stdout).toContain('--dropped post.email');
+    });
+  });
+
+  it('refuses a version another one follows', async () => {
+    await freeze().execute({ version: 'v2', root });
+    const before = await readFile(join(root, 'fronds/blog/versions/v2/from.json'), 'utf8');
+    await freeze().execute({ version: 'v3', root });
+
+    await expect(freeze().execute({ version: 'v2', root })).rejects.toThrow('v2 is already recorded and v3 follows it');
+    expect(await readFile(join(root, 'fronds/blog/versions/v2/from.json'), 'utf8')).toBe(before);
   });
 });

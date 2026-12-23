@@ -5,6 +5,7 @@ import {
   EffectiveOperationModel,
   type Binding,
   type Cardinality,
+  type Diagnostic,
   type EffectiveOperation,
   type OperationKind,
   type Placement,
@@ -144,8 +145,8 @@ export default class ExplainHandler {
 
     if (candidates.length === 0) {
       const failed = model.resolutionDiagnostics.find((diagnostic) =>
-        diagnostic.subject?.toLowerCase().includes(`.${selector.op.toLowerCase()}`)
-        && diagnostic.subject.toLowerCase().includes(selector.address.toLowerCase()));
+        methodOf(diagnostic)?.endsWith(`.${selector.op}`)
+        && diagnostic.subject!.toLowerCase().includes(selector.address.toLowerCase()));
       if (failed) throw new Error(`[${failed.code}] ${failed.message}`);
 
       const available = model.operations.map((operation) => operation.id).sort();
@@ -167,11 +168,16 @@ export default class ExplainHandler {
 
     const selected = candidates[0]!;
     const invalid = model.resolutionDiagnostics.find((diagnostic) =>
-      diagnostic.subject?.startsWith(`${selected.handler.className}.${selected.name}`));
+      methodOf(diagnostic) === `${selected.handler.className}.${selected.name}`);
     if (invalid) throw new Error(`[${invalid.code}] ${invalid.message}`);
 
     return project(selected, scan.root);
   }
+}
+
+/** Ex: `PostHandler.cut` for a diagnostic about `PostHandler.cut(one)`. */
+function methodOf({ subject }: Diagnostic): string | undefined {
+  return subject && /^[\w$]+\.[\w$]+/.exec(subject)?.[0];
 }
 
 function listed(

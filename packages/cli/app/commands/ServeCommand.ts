@@ -1,11 +1,11 @@
-import { createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type ProcessPlacement, type App, type Transport } from '@fougere/core';
+import { createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type App, type Transport } from '@fougere/core';
 import { answer as webAnswer } from '@fougere/app/answer';
-import { ALIASES, BUILD_DIRECTORY, loadConfig, registerFrondAliases, appOptionsFileIn } from '@fougere/core/node';
+import { ALIASES, BUILD_DIRECTORY, loadConfig, projectRootOf, registerFrondAliases, appOptionsFileIn } from '@fougere/core/node';
 import { readFileSync, watch } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { Registry } from '@fougere/registry';
-import { LOOPBACK_HOSTS, serve, type ReceiveOptions } from '@fougere/transport-http';
+import { LOOPBACK_HOSTS, serve, type ReceiveOptions, type RunningReceiver } from '@fougere/transport-http';
 import type { ui as createUi } from '../../src/ui.js';
 
 type Ui = ReturnType<typeof createUi>;
@@ -43,18 +43,9 @@ export default class ServeCommand {
 
   async run(raw: Record<string, unknown>) {
     const running = raw.process as string | undefined;
-    const root = process.cwd();
-    let placement: ProcessPlacement;
-    try {
-      placement = Topology.of(await loadConfig(root)).placement(running);
-    } catch (refusal) {
-      this.ui.error((refusal as Error).message);
-
-      return;
-    }
-
+    const root = projectRootOf(process.cwd());
+    const placement = Topology.of(await loadConfig(root)).placement(running);
     const hosting = await this.hosting(root, running);
-    if (!hosting) return;
 
     setLogLevel(LogThreshold.fromEnvironment() ?? 'info');
     let hosted = await hosting.boot();
@@ -66,17 +57,15 @@ export default class ServeCommand {
     const answer: ReceiveOptions['answer'] = (door, received) => hosted.answer(door, received);
     const { use } = (await loadConfig(root)).server ?? {};
     const host = (raw.host as string | undefined) ?? LOOPBACK_HOSTS[0]!;
-    let bound: number;
+    let receiver: RunningReceiver;
     try {
-      ({ port: bound } = await serve((call, inv) => current(call, inv), { port, host, hosts: [host], verify, requireIdentity, beside, answer, use }));
+      receiver = await serve((call, inv) => current(call, inv), { port, host, hosts: [host], verify, requireIdentity, beside, answer, use });
     } catch (refusal) {
-      this.ui.error((refusal as Error).message);
-      process.exitCode = 1;
       await hosted.dispose();
-
-      return;
+      throw refusal;
     }
-    const origin = `http://${host.includes(':') ? `[${host}]` : host}:${bound}`;
+    this.stopOnSignal(receiver, () => hosted);
+    const origin = `http://${host.includes(':') ? `[${host}]` : host}:${receiver.port}`;
     this.ui.step(`${running === undefined ? 'app' : `process ${running}`} served — POST ${origin}/_fougere/call`);
     for (const [name, options] of Object.entries(hosted.protocols)) {
       const mountedAt = Protocols.resolve(name).mountedAt?.(options);
@@ -126,13 +115,23 @@ export default class ServeCommand {
     this.ui.info(`watching ${watched} path(s) — Ctrl-C to stop.`);
   }
 
+  /** The first signal lets the running calls finish, a second one stops at once. */
+  private stopOnSignal(receiver: RunningReceiver, hosted: () => App): void {
+    const stop = async (): Promise<void> => {
+      const app = hosted();
+      await app.drain(DRAIN_MS).then(() => receiver.close(), (late: Error) => this.ui.warn(late.message));
+      await app.dispose();
+      process.exit(0);
+    };
+
+    for (const signal of ['SIGTERM', 'SIGINT'] as const) process.once(signal, () => { void stop(); });
+  }
+
   /** The project `fougere build` wrote, booted by Node: `@fronds/<name>` resolves through the table it left. */
-  protected async hosting(root: string, running: string | undefined): Promise<Hosting | undefined> {
+  protected async hosting(root: string, running: string | undefined): Promise<Hosting> {
     const built = resolve(root, BUILD_DIRECTORY);
     if (!appOptionsFileIn(built)) {
-      this.ui.error(`Nothing built in ${BUILD_DIRECTORY}/. Run \`fougere build\` first — or \`fougere dev${running === undefined ? '' : ` ${running}`}\` to run the sources.`);
-
-      return undefined;
+      throw new Error(`Nothing built in ${BUILD_DIRECTORY}/. Run \`fougere build\` first — or \`fougere dev${running === undefined ? '' : ` ${running}`}\` to run the sources.`);
     }
     const table = JSON.parse(readFileSync(join(built, ALIASES), 'utf8')) as Record<string, string>;
     registerFrondAliases(Object.fromEntries(Object.entries(table).map(([alias, dir]) => [alias, join(built, dir)])));

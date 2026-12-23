@@ -29,12 +29,20 @@ function baseTypeOf(base: string | undefined, field: FieldDescriptor): string {
     case 'boolean':
       return 'boolean';
     case 'array':
-      return field.items ? `${typeOf(field.items)}[]` : 'string[]';
+      return field.items ? arrayOf(field.items) : 'string[]';
     case 'object':
       return field.properties ? objectTypeOf(field.properties, field.required ?? []) : 'Record<string, unknown>';
     default:
       return 'unknown';
   }
+}
+
+/** Ex: `("news" | "tech")[]`. */
+function arrayOf(item: FieldDescriptor): string {
+  const type = typeOf(item);
+  const isUnion = (item.enum?.length ?? 0) > 1 || Shapes.typesOf(item).includes('null');
+
+  return isUnion ? `(${type})[]` : `${type}[]`;
 }
 
 /** An object type, its properties optional unless required. */

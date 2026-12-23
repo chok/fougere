@@ -13,17 +13,14 @@ export default class FreezeCommand {
   constructor(private app: App, private ui: Ui) {}
 
   async run(raw: Record<string, unknown>) {
-    if (!raw.version) {
-      this.ui.error('Usage: fougere freeze <version>');
-
-      return;
-    }
+    if (!raw.version) throw new Error('Usage: fougere freeze <version>');
 
     const freeze = (input: Record<string, unknown>) =>
       ask<FreezeInspection>(this.app, 'freeze', input);
 
     const seen = await freeze(raw);
 
+    if (!seen.written && seen.entities.length > 0 && (machineWanted(raw) || !process.stdin.isTTY)) process.exitCode = 1;
     if (machineWanted(raw)) return printMachine(seen);
 
     if (seen.entities.length === 0) {
@@ -38,16 +35,24 @@ export default class FreezeCommand {
       return;
     }
 
-    const renamed = await this.settle(seen);
-    if (renamed === undefined) return;
+    if (!process.stdin.isTTY) throw new Error(this.undecided(seen));
 
-    this.report(await freeze({ ...raw, renamed }));
+    const { renamed, dropped } = await this.settle(seen);
+    this.report(await freeze({ ...raw, renamed, dropped: [raw.dropped, ...dropped].filter(Boolean).join(',') || undefined }));
   }
 
-  private async settle(seen: FreezeInspection): Promise<Record<string, Record<string, string>> | undefined> {
+  /** What to write when nobody is there to answer. */
+  private undecided({ ambiguous }: FreezeInspection): string {
+    const lines = Object.entries(ambiguous).flatMap(([entity, pairs]) => pairs.map(({ removed, added }) =>
+      `  ${entity}.${removed} — renamed: previous: { ${added}: '${removed}' } on the entity; gone: --dropped ${entity}.${removed}`));
+
+    return ['Nothing was recorded: a field left and a field of the same shape appeared.', ...lines].join('\n');
+  }
+
+  private async settle(seen: FreezeInspection): Promise<{ renamed: Record<string, Record<string, string>>; dropped: string[] }> {
     const renamed: Record<string, Record<string, string>> = {};
+    const dropped: string[] = [];
     const pending = Object.entries(seen.ambiguous);
-    if (pending.length === 0) return renamed;
 
     this.ui.warn('A field left and a field of the same shape appeared. Only you know which.');
 
@@ -55,7 +60,10 @@ export default class FreezeCommand {
       const byRemoved = new Map<string, string[]>();
       for (const { removed, added } of pairs) byRemoved.set(removed, [...(byRemoved.get(removed) ?? []), added]);
 
-      for (const [removed, candidates] of byRemoved) {
+      for (const [removed, pairedWith] of byRemoved) {
+        const candidates = pairedWith.filter((added) => !Object.values(renamed[entity] ?? {}).includes(added));
+        if (candidates.length === 0) continue;
+
         const answer = await this.ui.select({
           message: `${entity}.${pc.bold(removed)} — what happened to it?`,
           options: [
@@ -63,16 +71,12 @@ export default class FreezeCommand {
             { value: '', label: 'dropped', hint: 'the column goes, and what it held goes with it' },
           ],
         });
-        if (!answer) {
-          this.ui.warn(`${entity}.${removed} treated as dropped — say so explicitly if that is right.`);
-
-          return undefined;
-        }
-        renamed[entity] = { ...renamed[entity], [removed]: answer };
+        if (answer) renamed[entity] = { ...renamed[entity], [removed]: answer };
+        else dropped.push(`${entity}.${removed}`);
       }
     }
 
-    return renamed;
+    return { renamed, dropped };
   }
 
   private report(written: FreezeInspection) {

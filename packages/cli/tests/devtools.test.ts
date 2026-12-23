@@ -1,3 +1,5 @@
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -41,11 +43,20 @@ describe('devtools', () => {
   it('reads every address the project declares, plus the local one', async () => {
     const view = await devtools().execute({ root: fixture });
 
-    expect(view.sources.map((one) => `${one.frond ?? 'local'} ${one.url}`)).toEqual([
+    expect(view.sources.map((one) => `${one.fronds?.join('+') ?? 'local'} ${one.url}`)).toEqual([
       `local ${here}`,
       'blog http://127.0.0.1:4991',
       'shop http://127.0.0.1:4992',
     ]);
+  });
+
+  it('asks a process that runs two fronds once', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'fougere-devtools-'));
+    await writeFile(join(root, 'fougere.config.ts'), "export default { processes: { back: { url: 'http://127.0.0.1:4993', fronds: ['mail', 'stats'] } } };\n");
+
+    const view = await devtools().execute({ root });
+
+    expect(view.sources.slice(1)).toEqual([expect.objectContaining({ url: 'http://127.0.0.1:4993', fronds: ['mail', 'stats'] })]);
   });
 
   it('gives an address that did not answer a reason rather than dropping it', async () => {
