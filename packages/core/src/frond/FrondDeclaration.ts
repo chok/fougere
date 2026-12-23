@@ -12,7 +12,7 @@ import type { DeclaredSubject } from './DeclaredSubject.js';
 import { WrittenFrond } from './WrittenFrond.js';
 
 /** What a declaration states about one frond. Everything else is derived from the classes. */
-export interface FrondDeclaration extends Pick<FrondConfig, 'pipes' | 'surfaces' | 'protocols' | 'ports'> {
+export interface FrondDeclaration extends Pick<FrondConfig, 'surfaces' | 'protocols' | 'ports'> {
   /** An entity, or one named otherwise than its class — a derivation's name is its file's. */
   entities?: (SchemaView | { entity: SchemaView; name: string })[];
   handlers?: (Ctor | DeclaredHandler)[];

@@ -28,8 +28,6 @@ export const collected = (name: string, typeName: string, options: { optional?: 
 /** A fact this operation subscribes to — `Fact<PostPublished>`. */
 export const fact = (name: string, factName: string): Argument => argument(name, { kind: 'fact', factName });
 
-/** A fact this operation finishes — `Pipe<PostPublished>`. */
-export const pipe = (name: string, factName: string): Argument => argument(name, { kind: 'pipe', factName });
 
 /** The invocation itself — `ctx: InvocationContext`. */
 export const context = (name = 'ctx'): Argument => argument(name, { kind: 'value', type: 'InvocationContext' });

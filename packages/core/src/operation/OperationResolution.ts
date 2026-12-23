@@ -70,9 +70,8 @@ export class OperationResolution {
   ): EffectiveOperation {
     const { frond, handler, collectors } = this.context;
     const className = handler.ctor.name.replace(/Handler$/, '');
-    const fact = this.factTaken(binding);
-    const input = this.contract.input ?? fact?.schema;
-    const output = fact?.isLink ? { schema: fact.schema, closed: false } : this.output();
+    const input = this.contract.input ?? this.factTaken(binding);
+    const output = this.output();
     const errors = collectors.refusals(this.contract.errors, binding);
 
     return {
@@ -208,16 +207,11 @@ export class OperationResolution {
       `${this.subject}(${name})`);
   }
 
-  /** The fact an announcement calls it with; a link (`Pipe<T>`) answers that same fact. */
-  private factTaken(binding: readonly Binding[]): { schema: SchemaView; isLink: boolean } | undefined {
-    for (const { source } of binding) {
-      if (source.kind !== 'fact' && source.kind !== 'pipe') continue;
-      const schema = this.context.schemas.get(source.factName);
+  /** The fact an announcement calls it with. */
+  private factTaken(binding: readonly Binding[]): SchemaView | undefined {
+    const taken = binding.map(({ source }) => source).find((source) => source.kind === 'fact');
 
-      return schema && { schema, isLink: source.kind === 'pipe' };
-    }
-
-    return undefined;
+    return taken && this.context.schemas.get(taken.factName);
   }
 
   private output(): Output {

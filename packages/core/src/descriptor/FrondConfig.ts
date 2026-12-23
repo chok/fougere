@@ -12,8 +12,6 @@ export interface FrondConfig {
   reads?: NameOf<'entity'>[];
   /** Per-surface entity lists. Overrides default deduction for each named surface. */
   surfaces?: Record<string, NameOf<'entity'>[]>;
-  /** The ops that finish a fact, in the order they run, keyed by fact; declared by the fact's owner. */
-  pipes?: Record<NameOf<'entity'>, NameOf<'handler'>[]>;
   /**
    * The order this frond's links stand in front of a port, outside in.
    * Ex: `ports: { Dispatcher: ['Timing', 'Audit'] }`.

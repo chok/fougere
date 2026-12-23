@@ -5,11 +5,9 @@ import type { Container } from '@fougere/container';
 import type { SchemaView } from '@fougere/schema';
 import type { Logger } from '../../builtin/Logger.js';
 import type { Fronds } from '../../descriptor/Fronds.js';
-import { addressOf } from '../../wire/Facade.js';
 import type { OperationsMap } from '../../wire/OperationsMap.js';
 import { Announcement, type FacadeCalls } from './Announcement.js';
 import { FactListeners } from './FactListeners.js';
-import { FactPipes } from './FactPipes.js';
 import { Listener } from './Listener.js';
 import type { RemoteListeners } from '../../wire/RemoteListeners.js';
 
@@ -31,27 +29,16 @@ interface EmissionsOptions {
 export class Emissions {
   private readonly listeners: FactListeners;
 
-  private readonly pipes: FactPipes;
-
-  /** The file declaring the handler behind a facade, which a refusal names. */
-  private readonly files: ReadonlyMap<string, string>;
-
   private calls: FacadeCalls = () => undefined;
 
   constructor(private readonly options: EmissionsOptions) {
-    const { fronds, log, findings, remote } = options;
-
-    this.files = new Map(fronds.flatMap((frond) =>
-      frond.handlers.map((handler) => [Key.facade(addressOf(handler.name)), handler.filePath] as const)));
-    this.listeners = new FactListeners(log, remote);
-    this.pipes = new FactPipes(fronds, (facade) => this.files.get(facade) ?? '', findings);
+    this.listeners = new FactListeners(options.log, options.remote);
   }
 
   /** Notes which facts the operations of a facade take, read off their bindings. */
   note(contracts: OperationsMap, facade: string): void {
     for (const [op, { binding = [] }] of contracts) {
       for (const { source } of binding) {
-        if (source.kind === 'pipe') this.pipes.add(source.factName, new Listener(facade, op));
         if (source.kind === 'fact') this.listeners.add(source.factName, new Listener(facade, op));
       }
     }
@@ -73,7 +60,6 @@ export class Emissions {
     const announced = fronds.flatMap((frond) => frond.announcedFacts());
 
     this.calls = calls;
-    this.pipes.order();
     for (const fact of new Set([...announced, ...this.listeners.facts()])) {
       container.registerValue(Key.emit(fact), (raw: unknown) => this.announce(fact, raw));
     }
@@ -114,7 +100,7 @@ export class Emissions {
   }
 
   private async announce(fact: string, raw: unknown): Promise<unknown[]> {
-    const { announcement, payload } = await this.start(fact, raw);
+    const { announcement, payload } = this.start(fact, raw);
     announcement.hand(payload, this.listeners.here(fact));
     announcement.letFinish();
     void this.handElsewhere(fact, payload);
@@ -136,7 +122,7 @@ export class Emissions {
   }
 
   private async announceAndWait(fact: string, raw: unknown): Promise<unknown[]> {
-    const { announcement, payload } = await this.start(fact, raw);
+    const { announcement, payload } = this.start(fact, raw);
     announcement.hand(payload, [...this.listeners.here(fact), ...await this.listeners.elsewhere(fact, true)]);
 
     return announcement.answers((refused, total) =>
@@ -144,13 +130,12 @@ export class Emissions {
       + 'a partial answer would look like a complete one.');
   }
 
-  /** The fact as every listener receives it: filled, finished by its pipes, and sent to the carrier. */
-  private async start(fact: string, raw: unknown): Promise<{ announcement: Announcement; payload: unknown }> {
+  /** The fact as every listener receives it: filled, and sent to the carrier. */
+  private start(fact: string, raw: unknown): { announcement: Announcement; payload: unknown } {
     refuseInTransaction(`${fact} is announced`, 'Announce it after run() returns.');
 
     const announcement = new Announcement(fact, this.calls, this.options.log);
-    const stamped = announcement.stamp(raw, this.options.shapes.get(fact));
-    const payload = await announcement.finish(stamped, this.pipes.of(fact));
+    const payload = announcement.stamp(raw, this.options.shapes.get(fact));
     this.carry(fact, payload);
 
     return { announcement, payload };

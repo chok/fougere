@@ -38,7 +38,7 @@ describe('a parameter listening to several facts', () => {
       .map((diagnostic) => diagnostic.subject);
   };
 
-  it('is refused on a Fact and on a Pipe, and one fact is left alone', async () => {
-    expect((await refused()).sort()).toEqual(['ListenerHandler.finished', 'ListenerHandler.heardTwo']);
+  it('is refused, and one fact is left alone', async () => {
+    expect((await refused()).sort()).toEqual(['ListenerHandler.heardTwo']);
   });
 });

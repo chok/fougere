@@ -14,7 +14,7 @@ import type { FougereFrondProtocols } from './FougereFrondProtocols.js';
 /** The key a provider answers under: the name the source wrote, or its class name. */
 export const nameOf = (provider: ProviderEntry): string => provider.name ?? provider.ctor.name;
 
-export interface FrondDescriptor extends Pick<FrondConfig, 'pipes' | 'surfaces' | 'reads' | 'ports'> {
+export interface FrondDescriptor extends Pick<FrondConfig, 'surfaces' | 'reads' | 'ports'> {
   name: string;
   source: FrondSource;
   providers: ProviderEntry[];

@@ -69,8 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact",
-          "Pipe"
+          "Fact"
         ],
         "by": "name",
         "point": "marker"
@@ -237,6 +236,8 @@
             ],
             "operations": [
               "publish",
+              "removeQuietly",
+              "remind",
               "list",
               "findById",
               "create",
@@ -412,6 +413,154 @@
                       "description": "Publish a draft.",
                       "kind": "command",
                       "name": "publish",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string"
+                          },
+                          "title": {
+                            "maxLength": 40,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "views": {
+                            "maximum": 1000,
+                            "minimum": 0,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body",
+                          "status",
+                          "views"
+                        ],
+                        "title": "article",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Withdraw an article, and say nothing of it.",
+                      "kind": "command",
+                      "name": "removeQuietly",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string"
+                          },
+                          "title": {
+                            "maxLength": 40,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "views": {
+                            "maximum": 1000,
+                            "minimum": 0,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body",
+                          "status",
+                          "views"
+                        ],
+                        "title": "article",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Tell its author an article is late.",
+                      "kind": "command",
+                      "name": "remind",
                       "output": {
                         "properties": {
                           "body": {
@@ -1716,6 +1865,126 @@
               "undefined": "absence"
             }
           },
+          "press/default/Article.remind": {
+            "cardinality": "none",
+            "collectors": [],
+            "description": "Tell its author an article is late.",
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ArticleHandler.remind",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "status",
+                "views",
+                "createdAt"
+              ],
+              "name": "Article"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Article",
+                    "name": "id"
+                  },
+                  "identifies": "Article",
+                  "kind": "param",
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "press/default/Article.removeQuietly": {
+            "cardinality": "none",
+            "collectors": [],
+            "description": "Withdraw an article, and say nothing of it.",
+            "exposure": {
+              "adapters": [
+                "graphql",
+                "rest"
+              ],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ArticleHandler.removeQuietly",
+            "kind": "command",
+            "output": {
+              "fields": [
+                "id",
+                "title",
+                "body",
+                "status",
+                "views",
+                "createdAt"
+              ],
+              "name": "Article"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "field": {
+                    "entity": "Article",
+                    "name": "id"
+                  },
+                  "identifies": "Article",
+                  "kind": "param",
+                  "name": "id",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "id",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "press/default/Article.update": {
             "cardinality": "one",
             "collectors": [],
@@ -2277,6 +2546,154 @@
                       "description": "Publish a draft.",
                       "kind": "command",
                       "name": "publish",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string"
+                          },
+                          "title": {
+                            "maxLength": 40,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "views": {
+                            "maximum": 1000,
+                            "minimum": 0,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body",
+                          "status",
+                          "views"
+                        ],
+                        "title": "article",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Withdraw an article, and say nothing of it.",
+                      "kind": "command",
+                      "name": "removeQuietly",
+                      "output": {
+                        "properties": {
+                          "body": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": "now",
+                                "update": "forbidden"
+                              }
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "x-fougere": {
+                              "lifecycle": {
+                                "create": {
+                                  "generate": "uuidv7"
+                                },
+                                "update": "forbidden"
+                              },
+                              "role": {
+                                "primary": true
+                              }
+                            }
+                          },
+                          "status": {
+                            "enum": [
+                              "draft",
+                              "published"
+                            ],
+                            "type": "string"
+                          },
+                          "title": {
+                            "maxLength": 40,
+                            "minLength": 3,
+                            "type": "string"
+                          },
+                          "views": {
+                            "maximum": 1000,
+                            "minimum": 0,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "body",
+                          "status",
+                          "views"
+                        ],
+                        "title": "article",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "cardinality": "none",
+                      "description": "Tell its author an article is late.",
+                      "kind": "command",
+                      "name": "remind",
                       "output": {
                         "properties": {
                           "body": {
@@ -3266,6 +3683,18 @@
             "creates": false,
             "operation": "article.publish",
             "route": "POST /api/press/articles/:id/publish"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "article.removeQuietly",
+            "route": "DELETE /api/press/articles/:id/remove-quietly"
+          },
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "article.remind",
+            "route": "POST /api/press/articles/:id/remind"
           },
           {
             "cardinality": "page",

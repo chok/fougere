@@ -1,4 +1,4 @@
-import { Collect, crud, Crud, Fact, frond, InvocationContext, ListOptions, ListResult, Page, Pipe, Present, Repository, State } from '@fougere/core';
+import { Collect, crud, Crud, Fact, frond, InvocationContext, ListOptions, ListResult, Page, Present, Repository, State } from '@fougere/core';
 import { Create, entity, oneOf, optional, primary, Primary, text, Update } from '@fougere/schema';
 
 class Note extends entity({ id: primary(), title: text() }) {}
@@ -54,7 +54,6 @@ export default [
         listSorted: { params: { sort: oneOf('date', 'title'), only: ['string'] }, output: 'string' },
         context: { params: { context: InvocationContext } },
         heard: { params: { fact: Fact(NoteKept) } },
-        finished: { params: { fact: Pipe(NoteKept) }, output: NoteKept },
       } },
     ],
     providers: [

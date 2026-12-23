@@ -26,7 +26,7 @@ function typeOfParam({ from, schema }: CardParam, input: CardOp['input']): strin
   if (schema) return typeOf(schema);
   if (from === 'query') return 'ListOptions';
 
-  return ['input', 'fact', 'pipe'].includes(from) && input ? objectTypeOf(input.properties, input.required ?? []) : 'unknown';
+  return ['input', 'fact'].includes(from) && input ? objectTypeOf(input.properties, input.required ?? []) : 'unknown';
 }
 
 /** What the method takes, as its handler writes it. */

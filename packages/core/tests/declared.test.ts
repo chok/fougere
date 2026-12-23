@@ -101,14 +101,7 @@ describe('the edges', () => {
   it('reads a crossing off an announcement, which no dependency names', async () => {
     const declared = declaredTopologyOf({ fronds: announced, remotes: {} });
 
-    expect(between(declared.edges)).toEqual(['blog → index', 'blog → privacy']);
-  });
-
-  /** A link is called like a subscriber, so the frond that holds one is reached like one. */
-  it('counts the frond that FINISHES a fact, not only those that read it', async () => {
-    const declared = declaredTopologyOf({ fronds: announced, remotes: {} });
-
-    expect(between(declared.edges)).toContain('blog → privacy');
+    expect(between(declared.edges)).toEqual(['blog → index']);
   });
 
   /** A delivery inside the announcer's own frond crosses nothing, and `ArchiveHandler` is one. */

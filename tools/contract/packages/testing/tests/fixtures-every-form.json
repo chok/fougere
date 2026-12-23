@@ -71,8 +71,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact",
-          "Pipe"
+          "Fact"
         ],
         "by": "name",
         "point": "marker"
@@ -384,10 +383,8 @@
           ],
           "Dispatcher<FormHandler>": [],
           "Dispatcher<JudgeHandler>": [],
-          "Dispatcher<MaskHandler>": [],
           "Dispatcher<ReaderHandler>": [],
           "Dispatcher<ReviewHandler>": [],
-          "Dispatcher<StampHandler>": [],
           "Dispatcher<WelcomeHandler>": [],
           "FormHandler": [
             "Repository<Book>"
@@ -411,7 +408,6 @@
           "MailNotifier": [
             "Logger:MailNotifier"
           ],
-          "MaskHandler": [],
           "Notifier": [
             "MailNotifier"
           ],
@@ -455,10 +451,8 @@
             "held:Rest<FormHandler>"
           ],
           "Rest<JudgeHandler>": [],
-          "Rest<MaskHandler>": [],
           "Rest<ReaderHandler>": [],
           "Rest<ReviewHandler>": [],
-          "Rest<StampHandler>": [],
           "Rest<WelcomeHandler>": [],
           "Retrying": [
             "MailNotifier"
@@ -472,7 +466,6 @@
           "ShoutedBook": [
             "BookPresenter"
           ],
-          "StampHandler": [],
           "Storage<Author>": [],
           "Storage<Book>": [],
           "Storage<BookCard>": [],
@@ -609,15 +602,6 @@
             ]
           },
           {
-            "address": "mask",
-            "class": "MaskHandler",
-            "deps": [],
-            "exposed": true,
-            "operations": [
-              "mask"
-            ]
-          },
-          {
             "address": "reader",
             "class": "ReaderHandler",
             "deps": [
@@ -642,15 +626,6 @@
             "exposed": true,
             "operations": [
               "count"
-            ]
-          },
-          {
-            "address": "stamp",
-            "class": "StampHandler",
-            "deps": [],
-            "exposed": true,
-            "operations": [
-              "stamp"
             ]
           },
           {
@@ -684,12 +659,6 @@
             "surface": "public"
           }
         ],
-        "pipes": {
-          "bookLent": [
-            "MaskHandler",
-            "StampHandler"
-          ]
-        },
         "ports": {
           "Notifier": [
             "Retrying",
@@ -2349,37 +2318,6 @@
                         "updatedAt": null
                       }
                     },
-                    "x-fougere-vendor": "fougere",
-                    "x-fougere-version": 1
-                  }
-                },
-                {
-                  "name": "bookLent",
-                  "schema": {
-                    "properties": {
-                      "at": {
-                        "format": "date-time",
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "create": "now",
-                            "update": "forbidden"
-                          }
-                        }
-                      },
-                      "bookId": {
-                        "type": "string"
-                      },
-                      "reader": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "bookId",
-                      "reader"
-                    ],
-                    "title": "bookLent",
-                    "type": "object",
                     "x-fougere-vendor": "fougere",
                     "x-fougere-version": 1
                   }
@@ -6259,78 +6197,6 @@
                   ]
                 },
                 {
-                  "name": "mask",
-                  "ops": [
-                    {
-                      "cardinality": "one",
-                      "input": {
-                        "properties": {
-                          "at": {
-                            "format": "date-time",
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": "now",
-                                "update": "forbidden"
-                              }
-                            }
-                          },
-                          "bookId": {
-                            "type": "string"
-                          },
-                          "reader": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "bookId",
-                          "reader"
-                        ],
-                        "title": "bookLent",
-                        "type": "object",
-                        "x-fougere-vendor": "fougere",
-                        "x-fougere-version": 1
-                      },
-                      "kind": "command",
-                      "name": "mask",
-                      "output": {
-                        "properties": {
-                          "at": {
-                            "format": "date-time",
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": "now",
-                                "update": "forbidden"
-                              }
-                            }
-                          },
-                          "bookId": {
-                            "type": "string"
-                          },
-                          "reader": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "bookId",
-                          "reader"
-                        ],
-                        "title": "bookLent",
-                        "type": "object",
-                        "x-fougere-vendor": "fougere",
-                        "x-fougere-version": 1
-                      },
-                      "params": [
-                        {
-                          "from": "pipe",
-                          "name": "fact"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
                   "name": "reader",
                   "ops": [
                     {
@@ -6480,78 +6346,6 @@
                         "x-fougere-version": 1
                       },
                       "params": []
-                    }
-                  ]
-                },
-                {
-                  "name": "stamp",
-                  "ops": [
-                    {
-                      "cardinality": "one",
-                      "input": {
-                        "properties": {
-                          "at": {
-                            "format": "date-time",
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": "now",
-                                "update": "forbidden"
-                              }
-                            }
-                          },
-                          "bookId": {
-                            "type": "string"
-                          },
-                          "reader": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "bookId",
-                          "reader"
-                        ],
-                        "title": "bookLent",
-                        "type": "object",
-                        "x-fougere-vendor": "fougere",
-                        "x-fougere-version": 1
-                      },
-                      "kind": "command",
-                      "name": "stamp",
-                      "output": {
-                        "properties": {
-                          "at": {
-                            "format": "date-time",
-                            "type": "string",
-                            "x-fougere": {
-                              "lifecycle": {
-                                "create": "now",
-                                "update": "forbidden"
-                              }
-                            }
-                          },
-                          "bookId": {
-                            "type": "string"
-                          },
-                          "reader": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "bookId",
-                          "reader"
-                        ],
-                        "title": "bookLent",
-                        "type": "object",
-                        "x-fougere-vendor": "fougere",
-                        "x-fougere-version": 1
-                      },
-                      "params": [
-                        {
-                          "from": "pipe",
-                          "name": "fact"
-                        }
-                      ]
                     }
                   ]
                 },
@@ -9309,61 +9103,6 @@
               "undefined": "absence"
             }
           },
-          "library/default/Mask.mask": {
-            "cardinality": "one",
-            "collectors": [],
-            "exposure": {
-              "adapters": [
-                "rest"
-              ],
-              "surfaces": [
-                "default"
-              ]
-            },
-            "implementation": "MaskHandler.mask",
-            "input": {
-              "fields": [
-                "bookId",
-                "reader",
-                "at"
-              ],
-              "name": "BookLent"
-            },
-            "kind": "command",
-            "output": {
-              "fields": [
-                "bookId",
-                "reader",
-                "at"
-              ],
-              "name": "BookLent"
-            },
-            "outputClosed": false,
-            "parameters": [
-              {
-                "binding": {
-                  "factName": "bookLent",
-                  "kind": "pipe"
-                },
-                "name": "fact",
-                "nullable": false,
-                "optional": false,
-                "undefinable": false
-              }
-            ],
-            "placement": "local",
-            "protocols": {},
-            "reach": {
-              "fronds": [],
-              "hops": 0
-            },
-            "semantics": {
-              "jsonObjectUndefined": "omitted",
-              "null": "explicit-value",
-              "optional": "undefined",
-              "undefined": "absence"
-            }
-          },
           "library/default/Reader.open": {
             "cardinality": "maybe",
             "collectors": [],
@@ -9492,61 +9231,6 @@
             },
             "outputClosed": false,
             "parameters": [],
-            "placement": "local",
-            "protocols": {},
-            "reach": {
-              "fronds": [],
-              "hops": 0
-            },
-            "semantics": {
-              "jsonObjectUndefined": "omitted",
-              "null": "explicit-value",
-              "optional": "undefined",
-              "undefined": "absence"
-            }
-          },
-          "library/default/Stamp.stamp": {
-            "cardinality": "one",
-            "collectors": [],
-            "exposure": {
-              "adapters": [
-                "rest"
-              ],
-              "surfaces": [
-                "default"
-              ]
-            },
-            "implementation": "StampHandler.stamp",
-            "input": {
-              "fields": [
-                "bookId",
-                "reader",
-                "at"
-              ],
-              "name": "BookLent"
-            },
-            "kind": "command",
-            "output": {
-              "fields": [
-                "bookId",
-                "reader",
-                "at"
-              ],
-              "name": "BookLent"
-            },
-            "outputClosed": false,
-            "parameters": [
-              {
-                "binding": {
-                  "factName": "bookLent",
-                  "kind": "pipe"
-                },
-                "name": "fact",
-                "nullable": false,
-                "optional": false,
-                "undefinable": false
-              }
-            ],
             "placement": "local",
             "protocols": {},
             "reach": {

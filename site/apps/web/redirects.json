@@ -52,7 +52,8 @@
     "/tutorial/4-a-link": "/tutorial/5-a-link",
     "/tutorial/5-a-fact": "/tutorial/6-a-fact",
     "/tutorial/6-split": "/tutorial/8-split",
-    "/docs/adopt/existing-app": "/docs/adopt/an-app"
+    "/docs/adopt/existing-app": "/docs/adopt/an-app",
+    "/docs/behaviour/finish-a-fact": "/docs/concepts/fact"
   },
   "sections": {
     "/docs/business/collect-and-present#present": "/docs/data/computed-field",
@@ -60,7 +61,7 @@
     "/docs/business/collect-and-present#why-it-is-not": "/docs/data/computed-field",
     "/docs/business/collect-and-present#application-across": "/docs/data/computed-field",
     "/docs/business/collect-and-present#where-it-stops": "/docs/data/computed-field",
-    "/docs/business/facts#finishing-a-fact": "/docs/behaviour/finish-a-fact",
+    "/docs/business/facts#finishing-a-fact": "/docs/concepts/fact",
     "/docs/business/facts#across-repositories": "/docs/adopt/another-repository",
     "/docs/infra/gradient#where-the-code-lives": "/docs/adopt/another-repository",
     "/docs/infra/gradient#the-wire-format": "/docs/extending/card-and-wire",

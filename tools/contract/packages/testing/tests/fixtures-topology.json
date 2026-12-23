@@ -69,8 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact",
-          "Pipe"
+          "Fact"
         ],
         "by": "name",
         "point": "marker"
@@ -1817,8 +1816,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact",
-          "Pipe"
+          "Fact"
         ],
         "by": "name",
         "point": "marker"

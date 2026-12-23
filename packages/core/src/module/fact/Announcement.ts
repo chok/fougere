@@ -31,19 +31,6 @@ export class Announcement {
     return shape && isRow ? applyCreate(shape.getFields(), announced as Record<string, unknown>) : announced;
   }
 
-  /** Runs the fact through its pipes, each reading what the one before answered. */
-  async finish(payload: unknown, pipes: readonly Listener[]): Promise<unknown> {
-    let finished = payload;
-    for (const pipe of pipes) {
-      finished = await this.call(pipe, finished);
-      if (finished === null || finished === undefined) {
-        throw new Error(`${pipe} takes Pipe<${this.fact}> and returned nothing. It must return the fact, changed or as it is.`);
-      }
-    }
-
-    return finished;
-  }
-
   /** Hands the fact to every listener at once, waiting for none. */
   hand(payload: unknown, listeners: readonly Listener[]): void {
     const chain = Announcement.chain.current() ?? [];

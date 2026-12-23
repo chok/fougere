@@ -37,7 +37,7 @@ export class WrittenFrond {
       name: this.name,
       source: { path: '', package: `${declared.scope ?? DEFAULT_CONVENTIONS.scope}/${this.name}` },
       ...config.members(),
-      ...this.stated('operationsOverrides', 'protocols', 'pipes', 'ports', 'surfaces'),
+      ...this.stated('operationsOverrides', 'protocols', 'ports', 'surfaces'),
       entities,
       handlers,
       presenters: this.presenters(),

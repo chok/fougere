@@ -131,13 +131,13 @@ export class Frond {
     return [...new Set(keys)];
   }
 
-  /** The facts its handlers take, as `Fact<T>` or `Pipe<T>`. */
+  /** The facts its handlers take, as `Fact<T>`. */
   heardFacts(): string[] {
     const bindings = this.handlers
       .flatMap((handler) => [...handler.operations.values()])
       .flatMap((contract) => contract.binding ?? []);
 
-    return [...new Set(bindings.flatMap(({ source }) => (source.kind === 'fact' || source.kind === 'pipe' ? [source.factName] : [])))];
+    return [...new Set(bindings.flatMap(({ source }) => (source.kind === 'fact' ? [source.factName] : [])))];
   }
 
   /** What its scope answers, by key, with the kind of thing answering. */

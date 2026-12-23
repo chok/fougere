@@ -6,8 +6,6 @@ export type BindingSource =
   | { kind: 'collector'; typeName: string }
   /** `Fact<PostPublished>` — something that happened, not something a caller typed. */
   | { kind: 'fact'; factName: string }
-  /** `Pipe<T>`: what this op answers is the fact every subscriber then receives. */
-  | { kind: 'pipe'; factName: string }
   /** `shape` is what the value must be, a text when absent; `field` is where its rules are declared; `identifies` names the entity whose row it designates. */
   | { kind: 'param'; name: string; shape?: Shape; field?: { entity: string; name: string }; identifies?: string }
   | { kind: 'input' }

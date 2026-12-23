@@ -104,7 +104,7 @@ function fronds(app: Loose): unknown {
       ...told(collector, ['typeName', 'deps', 'errors']),
     })),
     seeds: frond.seeds.map((seed: Loose) => seed.entityName),
-    ...told(frond, ['pipes', 'surfaces', 'protocols', 'ports']),
+    ...told(frond, ['surfaces', 'protocols', 'ports']),
     extensions: (frond.extensions ?? []).map((one: Loose) => one.name),
     container: registrations(app, frond.name),
   }]));

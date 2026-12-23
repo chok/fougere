@@ -75,7 +75,7 @@ the *seam they need* — and it is the part that usually cannot be bought.
 `[retrying, journal, …]` and `[journal, retrying, …]` are different systems: the first absorbs
 a cut inside one run, the second records the refusal and needs a replay. Nothing in the domain
 says which — exactly like `ports: { Payment: ['Auditing', 'Stripe'] }`, read from the outside
-in, and `pipes: { postPublished: ['Redact', 'Stamp'] }`.
+in.
 
 The chain here is composed in `src/main.ts` by hand. `remoteTransport` takes a factory, not a
 list, so this one is the family member whose order is not yet stated in `fougere.config.ts`.

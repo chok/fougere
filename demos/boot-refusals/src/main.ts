@@ -1,5 +1,5 @@
 /**
- * Fourteen of the twenty-nine codes a boot can answer, one project each.
+ * Twelve codes a boot can answer, one project each.
  *
  * A refusal used to be a string: it said what was wrong and, 42 times out of 47, not WHERE.
  * Each case below is a project that does not hold, booted for its answer — a `Diagnostic`
@@ -61,7 +61,6 @@ const CASES: Case[] = [
   { name: 'crud-on-owned-entity', states: 'LineHandler extends Crud<Line>, an entity an aggregate owns' },
   { name: 'frond-key-taken', states: "fronds 'shop' and 'stock' both answer Facade<ItemHandler>" },
   { name: 'transaction-entity-unknown', states: 'the frame lists LineRepository among its entities, and it is none' },
-  { name: 'pipes-unordered', states: 'RoundHandler and TaxHandler both finish itemPriced' },
   { name: 'output-contract-ambiguous', states: 'AccountHandler answers Account | Receipt, and Account has a writeOnly field' },
   { name: 'several-at-once', states: 'three of the rules above, in one project' },
 ];

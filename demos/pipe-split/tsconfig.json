@@ -1,9 +1,0 @@
-{
-  "extends": ["@fougere/core/tsconfig", "../../tsconfig.base.json"],
-  "compilerOptions": {
-    "noEmit": true,
-    "rootDir": "."
-  },
-  "include": ["."],
-  "exclude": ["**/dist", "node_modules"]
-}

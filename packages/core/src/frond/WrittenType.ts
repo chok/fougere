@@ -78,7 +78,7 @@ export class WrittenType {
     const marker = Markers.resolve(of);
     const [argument] = args;
     const ref: TypeRef = { raw: args.length > 0 ? `${of}<${args.map(({ name }) => name).join(', ')}>` : of, name: of };
-    if (marker.listens && argument) return new WrittenType(ref, { kind: marker.answer ? 'pipe' : 'fact', factName: lowerFirst(argument.name) });
+    if (marker.listens && argument) return new WrittenType(ref, { kind: 'fact', factName: lowerFirst(argument.name) });
     if (marker.listens) return new WrittenType(ref, { kind: 'unknown' });
     if (marker.value) return new WrittenType(ref, { kind: 'value', type: of });
 

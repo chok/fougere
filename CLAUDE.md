@@ -48,13 +48,12 @@ pnpm -C demos/split-playground dev  # the processes as Web Workers in one tab: s
 pnpm -C demos/log-destinations dev # two destinations for one line, and the frond that names neither
 pnpm -C demos/shared-parent dev    # one frond holds what a family shares, and answers nothing
 pnpm -C demos/two-apps dev         # two apps and a process over one project — what each one carries
-pnpm -C demos/pipe-split dev       # the op that FINISHES a fact — here, then behind `fronds:`
 pnpm -C demos/ask-quorum dev       # `Emit<T, A>` — the announcement that waits, across three processes
 pnpm -C demos/observability dev    # three processes; `pnpm load` (k6) and `pnpm signoz` beside it
 pnpm -C demos/transaction-frame dev   # two writes that stand or fall as one — then uncomment `sources:`
 pnpm -C demos/crossing-cost dev    # a chain of three, and the config line that decides what it costs
 pnpm -C demos/oclif-catalog dev --help  # a frond as a terminal — topics, flags and help derived
-pnpm -C demos/boot-refusals dev    # thirteen projects that do not hold — a code, a subject, a file
+pnpm -C demos/boot-refusals dev    # twelve projects that do not hold — a code, a subject, a file
 pnpm -C demos/on-delete dev        # restrict, cascade, set null — the engine, then the guard
 pnpm -C demos/input-in-place dev   # `input: { email: string }` — the type in the signature, judged by REST and GraphQL
 pnpm -C demos/cache-per-entity dev # one class `Cache<T>`, built once per entity it is asked for
@@ -98,7 +97,7 @@ packages/
     src/storage/         where rows live from core's side: the port, the frame that derives its
                          thirteen gestures from four (store.ts), and what a criterion compares
     src/module/          a SUBJECT the kernel wires but does not know — `fact/` (the emission, and
-                         the `Fact`/`Pipe` markers), `collector/` (its binding source and its
+                         the `Fact` marker), `collector/` (its binding source and its
                          realization), `presenter/` (the presentation its chain makes), `relation/` (refs and onDelete
                          under the guard, `RowHosts`, the three readings it serves across processes),
                          `frame/` (Transaction), `topology/` (the
@@ -110,7 +109,7 @@ packages/
                          it, judge a value code wrote), asked before the request's own parts, and a
                          PRESENTATION (`dispatch/Presentation.ts`, run over an answer before the view
                          projects it). What a subject puts ON THE WIRE stays in `wire/`, `storage/`
-                         and `prefab/` (`Emit`, `Fact`, `Pipe`, `Transaction`, the `kind`s of a binding,
+                         and `prefab/` (`Emit`, `Fact`, `Transaction`, the `kind`s of a binding,
                          `Present<T>`, `Collect<T>`): the scan and the card read it, and moving it
                          would tie `descriptor/` to a module. The operation model judges that
                          vocabulary and stays in the kernel
@@ -182,7 +181,7 @@ demos/
   oclif-catalog/       a frond as a terminal — every flag read off the entity, nothing declared
   observability/       three Fronds in three processes, one trace — and what the wire cost
   test-gradient/       what the declaration writes on its own, and the four rungs it runs at
-  boot-refusals/       thirteen projects that do not hold, and what each refusal names
+  boot-refusals/       twelve projects that do not hold, and what each refusal names
   on-delete/           what a deletion does to the rows that name it — one line moves who does it
   no-compiler/         fronds written by hand: Node boots them, and neither the compiler nor TypeScript loads
   conventions/         every name a project may change, and the two TypeScript has to be told
@@ -197,7 +196,6 @@ demos/
   log-destinations/    where a line goes is the operator's line, not the domain's
   shared-parent/       a service and a middleware two fronds inherit, named by neither
   two-apps/            two apps named by their directory, a process, and the platform each carries
-  pipe-split/          `Pipe<T>` — what a link is for, and what `pick` already does without one
   ask-quorum/          `Emit<T, A>` — an announcement that waits, and what a missing answer costs
   admin-panel/ one-declaration/ express-blog/ next-blog/ sveltekit-blog/
   react-router-blog/ tanstack-blog/ multi-transport/ emit-fleet/ emit-split/
@@ -330,8 +328,8 @@ Pinned by `schema/tests/axis-registration.test.ts`.
 body, a primitive the URL, a class of a constructor what the container builds — and a marker exists only where it
 does not fit. Four members, each optional, each there because core calls it (`wire/Marker.ts`): `request` says which
 part of the request fills the parameter (`Create`, `Update`, `Primary`, `ListOptions`), `value` what it is given
-when none does (`State`, `InvocationContext`), `listens` that an announcement calls the operation (`Fact`, `Pipe`),
-`answer` what an operation answering it answers (`Page`, `ListResult`, `Pipe`). There are no families of markers:
+when none does (`State`, `InvocationContext`), `listens` that an announcement calls the operation (`Fact`),
+`answer` what an operation answering it answers (`Page`, `ListResult`). There are no families of markers:
 core asks one question at a time and calls the member if it is there. The type has a value of the same name,
 `Create(Post)` for `Create<Post>` (`TypeNode`, `{ of: 'Create', args: [Post] }`), which a `fronds.ts` written by hand
 states and `crud()` is built of; `of` is a literal, since a bundler mangles a function's name. The scan
@@ -527,9 +525,7 @@ resolves to nothing and is left out rather than guessed. A crossing is ALSO an a
 and that one has no dep to read: a subscriber names nothing — accepting a `Fact<T>` is the
 whole subscription — so it is found from BOTH ends, the announcer's deps (`Frond.announcedFacts`)
 and the listener's binding plan (`Frond.heardFacts`), which is what `Emissions`
-reads rather than a type name. Read from the deps alone, `demos/pipe-split` answered four
-fronds with nothing between them, and three of its four are reached by a fact. A `Pipe<T>` link
-counts as one: it is called the same way. Three readers that each held a
+reads rather than a type name. Three readers that each held a
 piece: `rpc.topology`, `@fougere/calls`' `servedModel` (which had its own `declared:` and its
 own `hostOf`), and `fougere graph`, which now prints the frond altitude above the entity one.
 Putting the two side by side found its first disagreement the same day: a frond whose code
@@ -1288,7 +1284,7 @@ runs code from a CDN. The page is the first answer that is not JSON
 (`ResponseResult.raw`), the case the media-type work takes over. Pinned by `testing/tests/openapi.test.ts`.
 
 **An op an announcement calls has no caller** — `listens` (`wire/Emit.ts`): an op whose binding takes
-a `Fact<T>` or a `Pipe<T>`. REST serves no route to it, GraphQL no field, and `pageDoor` refuses it
+a `Fact<T>`. REST serves no route to it, GraphQL no field, and `pageDoor` refuses it
 (`PageDoorOptions.listens`, over `app.listens`, which reads the op's code when this process read it
 and its frond's card otherwise — a page's call forwarded to a frond known by its card alone leaves
 signed by this process, and the far side's peer door then trusts it); the peer door still reaches it, which is how a fact crosses, and so does
@@ -1415,36 +1411,16 @@ be honoured is refused AT BOOT: a carrier reaches whoever subscribed elsewhere a
 nothing back, so the answers would hold this process's subscribers only.
 
 A subscriber declares nothing new: `Fact<T>` answering `Promise<void>` has no opinion, any
-other return is one. The ANSWER is its own entity — shaped like the fact it would read as a
-transformation, which is a link's signature (`Pipe<T>` in, `T` out). A subscriber that does
+other return is one. The ANSWER is its own entity. A subscriber that does
 not answer REFUSES the announcement rather than shrinking it: an announcer handed the
 survivors cannot tell them from a complete answer, and its own law then reads silence as
 consent. Pinned by `tests/emit-await.test.ts` and `demos/ask-quorum`.
 
-**`Pipe<T>` finishes a fact** — the third word of the family, and the declared form of a
-position the core already held: `Announcement.stamp` realizes `created()` before anyone is
-handed anything. What it is NOT for is dropping a field: a fact is a PROJECTION
-(`Post.pick('id', 'title')` — five of them in the tree), so what should not travel is
-simply not declared. A link earns its place on what remains and must be TRANSFORMED — a
-hash `pick` cannot produce, a lookup needing a dependency the announcer should not hold. An op taking `Pipe<T>` ANSWERS the fact every subscriber then reads, so its
-output is DERIVED from the fact rather than projected (`OperationResolution.factTaken`) and it is
-handed the whole of it (`ArgumentResolver`, the `fact` branch). Several may finish one fact, and they run in
-the ORDER their fact's owner declared — `pipes: { postPublished: ['RedactHandler',
-'StampHandler'] }` in `frond.config.ts`, where the second reads what the first answered.
-Two links with no order refuse at boot naming both, a link the order does not list refuses
-too, and a frond ordering a fact it does not own refuses: ordering is a decision about the
-fact, and a decision has one owner. A link that answers NOTHING is refused, and the announcer is told: it used to reach nobody
-by crash, every subscriber handed `null`. A fact is what HAPPENED — the announcer already
-said so and `Emit` returns void, so nothing could tell it otherwise. Filtering belongs to
-whoever announces, or to each reader.
-
-A link is CALLED, so it needs an address — local, or named in `fronds:`. A carrier has no
-address, so a link can never live behind one, the same line `Emit<T, A>` draws. It is a HARD
-dependency where a subscriber is not — a subscriber that throws is
-logged and the announcer goes on, a link that throws stops the announcement, and behind
-`fronds:` that makes announcing depend on another process. Pinned by `tests/pipe.test.ts`
-and `demos/pipe-split`. `Fact` and `Pipe` are both transparent (`= T`), so the scan keeps
-them by NAME in the syntax (`TypeReader`) — the checker keeps nothing of an alias.
+**A fact is transformed before it is announced, never on its way** — by the announcer, with a service of its frond or
+a facade of another. `Pipe<T>` did it in between, unseen by who announces and by who reads, ordered by a `pipes:` of
+its own, and made announcing depend on every process a link lived in. It was taken out on 2026-12-23: one demo used it.
+A fact is public by nature, so what must be hidden never enters one. `Fact` is transparent (`= T`), so the scan keeps it
+by NAME in the syntax (`TypeReader`) — the checker keeps nothing of an alias.
 
 **`Emit<T>` / `Fact<T>`** (`core/src/wire/emit.ts`, dispatched by `module/fact/`, one `Announcement` per fact) — every
 other call names ONE recipient; an emission names a SUBJECT. Accepting a `Fact<T>` IS the

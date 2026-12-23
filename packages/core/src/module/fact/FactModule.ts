@@ -8,7 +8,7 @@ import { addressOf } from '../../wire/Facade.js';
 import { Key } from '../../wire/Key.js';
 import { Emissions } from './Emissions.js';
 
-/** `Emit<T>`, `Fact<T>` and `Pipe<T>`: who listens to each fact, read once every frond is installed — log lines among them. */
+/** `Emit<T>` and `Fact<T>`: who listens to each fact, read once every frond is installed — log lines among them. */
 export class FactModule extends Module {
   static override readonly keeps = 'fact';
 

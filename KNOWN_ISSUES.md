@@ -18,10 +18,6 @@ the page of what it is about, and a missing feature is not a problem.
   reach it and goes on, `Emit<T, A>` refuses the announcement (`FactListeners`,
   `module/fact/`). Once reached, a remote that stops is a subscriber that fails — `ERR …
   unreachable`, the announcement goes on. Nothing is queued in either case: that is a carrier's.
-- **A `Pipe<T>` link in a frond the announcer did not read is not found.** The card states the
-  `Fact<T>` an op listens to and never a link (`AppCard.operation`): a link is ordered by
-  the fact's owner and stops the announcement when it throws, which a card read late cannot
-  promise.
 - **The declared topology and an op's `reach` count the listeners read from CODE, never those
   read off a card** — `declaredTopologyOf` (`module/topology/declared.ts`) and `OperationResolution.reach`. A served frond
   reaching `mail` through its card draws no edge to it.

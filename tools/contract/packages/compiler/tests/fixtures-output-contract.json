@@ -28,13 +28,6 @@
         "message": "ListenerHandler.heardTwo listens to Fact<Account | Receipt>, and a parameter takes one fact. Write one method per fact.",
         "severity": "blocking",
         "subject": "ListenerHandler.heardTwo"
-      },
-      {
-        "code": "fact-contract-ambiguous",
-        "filePath": "<repo>/packages/compiler/tests/fixtures-output-contract/fronds/shop/handlers/ListenerHandler.ts",
-        "message": "ListenerHandler.finished listens to Pipe<Account | Receipt>, and a parameter takes one fact. Write one method per fact.",
-        "severity": "blocking",
-        "subject": "ListenerHandler.finished"
       }
     ]
   }

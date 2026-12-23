@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { Create, entity, primary, Primary, text, Update, type TypeNode } from '@fougere/schema';
 import {
-  createApp, createAppRunner, Fact, frond, InvocationContext, Invocation, ListOptions, Markers, Page, Pipe, State, type DeclaredOperation,
+  createApp, createAppRunner, Fact, frond, InvocationContext, Invocation, ListOptions, Markers, Page, State, type DeclaredOperation,
 } from '../src/index.js';
 import { WrittenOperation } from '../src/frond/WrittenOperation.js';
 import { memory } from './memory.js';
@@ -40,7 +40,6 @@ describe('a type written as a value', () => {
     expect(boundBy(State).source).toEqual({ kind: 'value', type: 'State' });
     expect(boundBy(InvocationContext).source).toEqual({ kind: 'value', type: 'InvocationContext' });
     expect(boundBy(Fact(Post)).source).toEqual({ kind: 'fact', factName: 'post' });
-    expect(boundBy(Pipe(Post)).source).toEqual({ kind: 'pipe', factName: 'post' });
   });
 
   it('answers one, several, a page or maybe none', () => {

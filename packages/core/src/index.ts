@@ -113,7 +113,6 @@ export type {
 } from './contract.js';
 export { listens, type Emit } from './wire/Emit.js';
 export { Fact } from './wire/Fact.js';
-export { Pipe } from './wire/Pipe.js';
 export { callValueOf } from './contract.js';
 export { toPublicError } from './contract.js';
 export { LineBuffer } from './builtin/LineBuffer.js';
