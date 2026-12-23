@@ -1,5 +1,14 @@
 # @fougere/observability
 
+## 0.34.0
+
+### Patch Changes
+
+- Updated dependencies [b51d610]
+- Updated dependencies [afed316]
+  - @fougere/core@0.34.0
+  - @fougere/adapter-sql@0.34.0
+
 ## 0.33.0
 
 ### Minor Changes

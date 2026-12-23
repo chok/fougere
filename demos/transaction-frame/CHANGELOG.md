@@ -1,5 +1,20 @@
 # fougere-demo-together-frame
 
+## 0.0.6
+
+### Patch Changes
+
+- Updated dependencies [b51d610]
+- Updated dependencies [afed316]
+  - @fougere/core@0.34.0
+  - @fougere/adapter-sql@0.34.0
+  - @fougere/adapter-file@0.34.0
+  - @fougere/compiler@0.34.0
+  - @fougere/defaults@0.34.0
+  - @fougere/log@0.34.0
+  - @fougere/container@0.34.0
+  - @fougere/schema@0.34.0
+
 ## 0.0.5
 
 ### Patch Changes

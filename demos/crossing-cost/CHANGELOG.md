@@ -1,5 +1,19 @@
 # fougere-demo-crossing-cost
 
+## 0.0.4
+
+### Patch Changes
+
+- Updated dependencies [b51d610]
+  - @fougere/core@0.34.0
+  - @fougere/compiler@0.34.0
+  - @fougere/defaults@0.34.0
+  - @fougere/log@0.34.0
+  - @fougere/observability@0.34.0
+  - @fougere/transport-http@0.34.0
+  - @fougere/container@0.34.0
+  - @fougere/schema@0.34.0
+
 ## 0.0.3
 
 ### Patch Changes

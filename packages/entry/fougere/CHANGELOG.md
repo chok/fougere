@@ -1,5 +1,14 @@
 # fougere
 
+## 0.34.0
+
+### Patch Changes
+
+- Updated dependencies [b51d610]
+  - @fougere/core@0.34.0
+  - @fougere/cli@0.34.0
+  - @fougere/schema@0.34.0
+
 ## 0.33.0
 
 ### Patch Changes

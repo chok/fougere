@@ -1,5 +1,13 @@
 # @fougere/svelte
 
+## 0.34.0
+
+### Patch Changes
+
+- Updated dependencies [b51d610]
+  - @fougere/core@0.34.0
+  - @fougere/app@0.34.0
+
 ## 0.33.0
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @fougere/schema
 
+## 0.34.0
+
+### Patch Changes
+
+- @fougere/error@0.34.0
+- @fougere/registry@0.34.0
+
 ## 0.33.0
 
 ### Minor Changes

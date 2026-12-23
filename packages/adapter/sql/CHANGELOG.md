@@ -1,5 +1,14 @@
 # @fougere/schema-sql
 
+## 0.34.0
+
+### Patch Changes
+
+- afed316: `createAll` keeps its word on a large page: past what one statement may bind, its inserts share a transaction, where a conflict on the last one left the first ones in the table. D1 has no transaction, so a page that large is refused there.
+- Updated dependencies [b51d610]
+  - @fougere/core@0.34.0
+  - @fougere/schema@0.34.0
+
 ## 0.33.0
 
 ### Minor Changes

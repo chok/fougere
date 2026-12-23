@@ -1,5 +1,20 @@
 # fougere-demo-crud-auto
 
+## 0.0.6
+
+### Patch Changes
+
+- Updated dependencies [b51d610]
+- Updated dependencies [afed316]
+  - @fougere/core@0.34.0
+  - @fougere/app@0.34.0
+  - @fougere/adapter-sql@0.34.0
+  - @fougere/adapter-graphql@0.34.0
+  - @fougere/adapter-rest@0.34.0
+  - @fougere/log@0.34.0
+  - @fougere/container@0.34.0
+  - @fougere/schema@0.34.0
+
 ## 0.0.5
 
 ### Patch Changes
