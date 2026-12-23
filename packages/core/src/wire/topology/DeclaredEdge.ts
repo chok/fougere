@@ -1,5 +1,7 @@
-/** One frond reaching another, read from a handler's dependencies rather than from a call. */
+/** One frond reaching another, read from what its handlers ask for and announce rather than from a call. */
 export interface DeclaredEdge {
   from: string;
   to: string;
+  /** The facts that reach it, absent when it is only called. */
+  facts?: string[];
 }

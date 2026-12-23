@@ -101,7 +101,7 @@ describe('the edges', () => {
   it('reads a crossing off an announcement, which no dependency names', async () => {
     const declared = declaredTopologyOf({ fronds: announced, remotes: {} });
 
-    expect(between(declared.edges)).toEqual(['blog → index']);
+    expect(declared.edges).toEqual([{ from: 'blog', to: 'index', facts: ['postPublished'] }]);
   });
 
   /** A delivery inside the announcer's own frond crosses nothing, and `ArchiveHandler` is one. */

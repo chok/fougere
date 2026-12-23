@@ -39,10 +39,13 @@ export default class GraphCommand {
 }
 
 function renderFronds(declared: DeclaredTopology): string {
-  const reached = new Map<string, string[]>();
-  for (const edge of declared.edges) {
-    reached.set(edge.from, [...(reached.get(edge.from) ?? []), edge.to]);
-  }
+  const reached = Map.groupBy(declared.edges, (edge) => edge.from);
+  const placeOf = new Map(declared.fronds.map((one) => [one.frond, one.at]));
+  const renderEdge = ({ from, to, facts = [] }: DeclaredTopology['edges'][number]): string => {
+    const leaving = placeOf.get(from) === placeOf.get(to) ? '' : ', to another process';
+
+    return `${pc.cyan(to)}${facts.length > 0 ? pc.dim(` (${facts.join(', ')}${leaving})`) : ''}`;
+  };
 
   const width = Math.max(0, ...declared.fronds.map((one) => one.frond.length));
 
@@ -51,7 +54,7 @@ function renderFronds(declared: DeclaredTopology): string {
     const where = one.placement === 'local' ? pc.dim('local ') : pc.yellow('remote');
     const at = one.at ? `  ${pc.dim(one.at)}` : '';
     const calls = reached.get(one.frond);
-    const out = calls ? `  ${pc.dim('→')} ${calls.map((to) => pc.cyan(to)).join(', ')}` : '';
+    const out = calls ? `  ${pc.dim('→')} ${calls.map(renderEdge).join(', ')}` : '';
 
     return `  ${name}  ${where}${at}${out}`;
   }).join('\n');
