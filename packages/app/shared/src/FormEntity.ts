@@ -103,7 +103,7 @@ export function formFieldsOf<E extends SchemaView>(entity: E, entityKey: string)
 
 /** What a form opens on: `initial`, else the declared defaults. */
 export function openingOf(fields: FormField[], initial?: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(fields.map((field) => [field.name, initial?.[field.name] ?? field.default]));
+  return Object.fromEntries(fields.map(({ name, default: value }) => [name, initial?.[name] === undefined ? value : initial[name]]));
 }
 
 const RENDER_BY_TYPE: Record<ShapeType, TableColumn['render']> = {

@@ -61,7 +61,30 @@ beforeEach(() => {
  */
 afterEach(cleanup);
 
+/** A wire that answers a query named `slow` after every other one. */
+function slowWire(answer: (text: string) => unknown) {
+  globalThis.fetch = vi.fn(async (_url: any, init: any) => {
+    const body = JSON.parse(init.body);
+    const text = JSON.stringify(body.params ?? {}).includes('slow') ? 'slow' : 'quick';
+    await new Promise((resolve) => setTimeout(resolve, text === 'slow' ? 40 : 1));
+
+    return { json: async () => ({ jsonrpc: '2.0', id: body.id, result: answer(text) }) } as any;
+  }) as any;
+}
+
+const slowAnswered = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 80)));
+
 describe('useQuery', () => {
+  it('drops an answer that arrives after a later question', async () => {
+    slowWire((text) => [{ id: text }]);
+    const { result, rerender } = renderHook(({ text }) => useQuery(posts, 'list', { query: { text } }), { initialProps: { text: 'slow' } });
+    rerender({ text: 'quick' });
+    await slowAnswered();
+
+    expect(result.current.items).toEqual([{ id: 'quick' }]);
+    expect(result.current.loading).toBe(false);
+  });
+
   it('designates by class and verb, and reads on mount', async () => {
     const calls = wire(() => [{ id: 'a', title: 'first' }]);
     const { result } = renderHook(() => useQuery(posts, 'list'));
@@ -284,5 +307,17 @@ describe('useFormFor — a reference', () => {
     await act(async () => { await result.current.search('writerId', 'Bo'); });
     expect(result.current.choices.writerId).toEqual([{ value: 'w2', label: 'Bob' }]);
     expect(calls.at(-1)!.params.query).toEqual({ limit: 21, where: { name: { contains: 'Bo' } } });
+  });
+
+  it('offers what the last search found, whichever answers last', async () => {
+    slowWire((text) => [{ id: text, name: text }]);
+    const { result } = renderHook(() => useFormFor(Note));
+    await act(async () => {
+      void result.current.search('writerId', 'slow');
+      await result.current.search('writerId', 'quick');
+    });
+    await slowAnswered();
+
+    expect(result.current.choices.writerId).toEqual([{ value: 'quick', label: 'quick' }]);
   });
 });

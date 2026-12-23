@@ -40,5 +40,6 @@ export { type FormRow, type FormValues, type FormErrors, type FormFieldName } fr
 export { type FormField, type FormReference } from '../FormField.js';
 export { type FormOptions } from '../FormOptions.js';
 export { Choices, type Choice, type Offer } from '../Choices.js';
+export { LatestRequest } from '../LatestRequest.js';
 export { type TableColumn } from '../TableColumn.js';
 export { SESSION_CALL, sessionOf, type SessionView } from '../session.js';

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Card, entity, primary, text, email, url, number, bool, date, created, oneOf, ref, many, optional, writeOnly, nullable } from '@fougere/schema';
-import { errorsByField, formFieldsOf, payloadOf, tableColumnsOf } from '../src/FormEntity.js';
+import { errorsByField, formFieldsOf, openingOf, payloadOf, tableColumnsOf } from '../src/FormEntity.js';
 
 class Author extends entity({ id: primary(), password: writeOnly(text()), name: text() }) {}
 class Tag extends entity({ code: primary(), weight: number() }) {}
@@ -245,5 +245,19 @@ describe('tableColumnsOf — the dual', () => {
     expect(Object.keys(cols)).toEqual(Object.keys(byName));
     expect(cols.authorId).toEqual({ ...byName.authorId });
     expect(cols.publishAt!.render).toBe('date');
+  });
+});
+
+describe('openingOf', () => {
+  class Ranked extends entity({ id: primary(), rank: optional(number({ default: 5 })) }) {}
+  const fields = formFieldsOf(Ranked, 'ranked');
+
+  it('opens an edited row on its `null`, never on the default', () => {
+    expect(openingOf(fields, { id: '1', rank: null })).toEqual({ rank: null });
+  });
+
+  it('opens a new row on the default', () => {
+    expect(openingOf(fields)).toEqual({ rank: 5 });
+    expect(openingOf(fields, {})).toEqual({ rank: 5 });
   });
 });

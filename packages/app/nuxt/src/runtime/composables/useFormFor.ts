@@ -3,7 +3,7 @@ import { reactive, computed, onMounted } from 'vue';
 import { useRequestFetch } from '#imports';
 import { lowerFirst, validationErrorsOf } from '@fougere/core/contract';
 import { useCommand } from './useFougereData.js';
-import { Choices, facadeOf, formFieldsOf, openingOf, payloadOf, errorsByField, type Choice, type Fetcher, type SchemaView, type FormField, type FormErrors, type FormFieldName, type FormRow, type FormValues, type FormOptions } from '@fougere/app/client';
+import { Choices, LatestRequest, facadeOf, formFieldsOf, openingOf, payloadOf, errorsByField, type Choice, type Fetcher, type SchemaView, type FormField, type FormErrors, type FormFieldName, type FormRow, type FormValues, type FormOptions } from '@fougere/app/client';
 
 export type { FormOptions };
 
@@ -18,15 +18,19 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
   const choices = reactive<Record<string, Choice[]>>({});
   const searchable = reactive<Record<string, boolean>>({});
 
+  const latest = new LatestRequest();
+
   async function search(name: FormFieldName<E>, text = ''): Promise<void> {
     const reference = fields.find((field) => field.name === name)?.reference;
     if (!reference) return;
+    const isLatest = latest.start(name);
     try {
       const offer = await Choices.of(fetcher, reference, text);
+      if (!isLatest()) return;
       choices[name] = offer.choices;
       if (!text) searchable[name] = offer.more;
     } catch (refusal) {
-      errors[name] = (refusal as Error).message;
+      if (isLatest()) errors[name] = (refusal as Error).message;
     }
   }
 

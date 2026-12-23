@@ -50,4 +50,24 @@ describe('a reload after a reconfiguration', () => {
     await reloadFougere();
     await expect(listPosts(before)).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
   });
+
+  it('keeps the new app when the one it replaced refuses afterwards', async () => {
+    const boots: string[] = [];
+    let refuse!: () => void;
+    const refusal = new Promise<void>((_, reject) => { refuse = () => reject(new Error('the old one refuses')); });
+    let reached!: () => void;
+    const booting = new Promise<void>((resolve) => { reached = resolve; });
+    configureFougere({ fronds: [blog()], extensions: [{ name: 'slow', up: () => { boots.push('old'); reached(); return refusal; } }] });
+    const refusalOfTheOld = useFougereApp().then(() => 'booted', (failure: Error) => failure.message);
+    await booting;
+
+    configureFougere({ fronds: [blog()], extensions: [{ name: 'slow', up: () => { boots.push('new'); } }] });
+    const app = await useFougereApp();
+    refuse();
+    expect(await refusalOfTheOld).toContain('the old one refuses');
+
+    expect(await useFougereApp()).toBe(app);
+    expect(boots).toEqual(['old', 'new']);
+    await expect(reloadFougere()).resolves.toBeDefined();
+  });
 });

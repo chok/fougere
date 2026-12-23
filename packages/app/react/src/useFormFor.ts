@@ -1,9 +1,10 @@
 'use client';
 /** The form contract — state, validation, submission, error mapping. */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { validationErrorsOf } from '@fougere/core/contract';
 import {
   Choices,
+  LatestRequest,
   entityKeyOf,
   errorsByField,
   facadeOf,
@@ -34,15 +35,19 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
   const [choices, setChoices] = useState<Partial<Record<FormFieldName<E>, Choice[]>>>({});
   const [searchable, setSearchable] = useState<Partial<Record<FormFieldName<E>, boolean>>>({});
 
+  const latest = useRef(new LatestRequest());
+
   const search = useCallback(async (name: FormFieldName<E>, text = '') => {
     const reference = fields.find((field) => field.name === name)?.reference;
     if (!reference) return;
+    const isLatest = latest.current.start(name);
     try {
       const offer = await Choices.of(fetcher, reference, text);
+      if (!isLatest()) return;
       setChoices((current) => ({ ...current, [name]: offer.choices }));
       if (!text) setSearchable((current) => ({ ...current, [name]: offer.more }));
     } catch (refusal) {
-      setErrors((current) => ({ ...current, [name]: (refusal as Error).message }));
+      if (isLatest()) setErrors((current) => ({ ...current, [name]: (refusal as Error).message }));
     }
   }, [fields]);
 

@@ -1,5 +1,5 @@
 import { writable, type Readable } from 'svelte/store';
-import { asFougereError, callOf, addressOf, fetcher, invocationOf, itemsOf, onRefetch, pageOf, queryKeyOf, sendCall, trackQuery, type CallInput, type Answer, type FacadeName, type Rows } from '@fougere/app/client';
+import { asFougereError, callOf, addressOf, fetcher, invocationOf, itemsOf, LatestRequest, onRefetch, pageOf, queryKeyOf, sendCall, trackQuery, type CallInput, type Answer, type FacadeName, type Rows } from '@fougere/app/client';
 import type { QueryState } from './QueryState.js';
 
 export interface QueryStore<T> extends Readable<QueryState<T>> {
@@ -29,14 +29,18 @@ export function useQuery<
     error: null,
   });
 
+  const latest = new LatestRequest();
+
   async function refresh(): Promise<void> {
+    const isLatest = latest.start();
     store.update((state) => ({ ...state, loading: true, error: null }));
     try {
       const data = (await sendCall(fetcher, callOf(facade, op), invocationOf(input))) as Answer<Handler, Op>;
+      if (!isLatest()) return;
       const page = pageOf(data);
       store.set({ data, items: itemsOf<Rows<Answer<Handler, Op>>>(data), total: page.total, hasMore: page.hasMore, loading: false, error: null });
     } catch (err) {
-      store.update((state) => ({ ...state, loading: false, error: asFougereError(err, entityKey, op) }));
+      if (isLatest()) store.update((state) => ({ ...state, loading: false, error: asFougereError(err, entityKey, op) }));
     }
   }
 

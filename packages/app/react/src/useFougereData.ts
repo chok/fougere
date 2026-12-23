@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FougereError } from '@fougere/core/contract';
 import {
   asFougereError,
@@ -7,6 +7,7 @@ import {
   addressOf,
   invocationOf,
   itemsOf,
+  LatestRequest,
   mountedKeys,
   pageOf,
   queryKeyOf,
@@ -39,15 +40,19 @@ export function useQuery<
   const [loading, setLoading] = useState(immediate);
   const [error, setError] = useState<FougereError<Refused<Address, Op>> | null>(null);
 
+  const latest = useRef(new LatestRequest());
+
   const refresh = useCallback(async (): Promise<void> => {
+    const isLatest = latest.current.start();
     setLoading(true);
     setError(null);
     try {
-      setData((await sendCall(fetcher, callOf(facade, op), invocationOf(input))) as Answered);
+      const answer = (await sendCall(fetcher, callOf(facade, op), invocationOf(input))) as Answered;
+      if (isLatest()) setData(answer);
     } catch (err) {
-      setError(asFougereError(err, entityKey, op) as FougereError<Refused<Address, Op>>);
+      if (isLatest()) setError(asFougereError(err, entityKey, op) as FougereError<Refused<Address, Op>>);
     } finally {
-      setLoading(false);
+      if (isLatest()) setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

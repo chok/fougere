@@ -2,7 +2,7 @@
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { applyConfig, createApp, Logger, migrating, loadedFronds, Topology, resolveConventions } from '@fougere/core';
-import { appRunningIn, frondAliases, loadNearestConfig, setModuleLoader, configModules } from '@fougere/core/node';
+import { appRunningIn, configFileNear, frondAliases, loadNearestConfig, setModuleLoader, configModules } from '@fougere/core/node';
 
 import type { App, AuthRuntime, CreateAppOptions, FougereConfig, Transport } from '@fougere/core';
 import { authOf } from './auth.js';
@@ -60,12 +60,15 @@ function replace() {
 
 /** What `fougere.config.ts` says, read once and without booting. */
 export function useFougereConfig(): Promise<FougereConfig> {
-  _configPromise ??= readConfig().catch((refusal: unknown) => {
-    _configPromise = null;
+  if (_configPromise) return _configPromise;
+
+  const reading = readConfig().catch((refusal: unknown) => {
+    if (_configPromise === reading) _configPromise = null;
     throw refusal;
   });
+  _configPromise = reading;
 
-  return _configPromise;
+  return reading;
 }
 
 async function readConfig(): Promise<FougereConfig> {
@@ -73,7 +76,11 @@ async function readConfig(): Promise<FougereConfig> {
 
   await installLoader();
 
-  return loadNearestConfig(process.cwd());
+  return loadNearestConfig(configFileNear(process.cwd()) === undefined ? projectRoot() : process.cwd());
+}
+
+function projectRoot(): string {
+  return process.env.FOUGERE_ROOT ?? process.cwd();
 }
 
 function reads(): boolean {
@@ -89,14 +96,16 @@ async function installLoader(alias?: Record<string, string>): Promise<void> {
 
 /** The booted app: boots on first call and keeps it; a refusal is not kept. */
 export function useFougereApp(): Promise<App> {
-  if (!_appPromise) {
-    _appPromise = boot().catch((refusal: unknown) => {
-      _appPromise = null;
-      throw refusal;
-    });
-  }
+  if (_appPromise) return _appPromise;
 
-  return _appPromise;
+  const booting = boot().catch((refusal: unknown) => {
+    if (_appPromise === booting) _appPromise = null;
+    _replaced = _replaced.filter((replaced) => replaced !== booting);
+    throw refusal;
+  });
+  _appPromise = booting;
+
+  return booting;
 }
 
 /** Turn the ring. */
@@ -109,9 +118,9 @@ export async function reloadFougere(timeoutMs?: number): Promise<App> {
     throw refusal;
   });
   for (const replaced of previous) {
-    const old = await replaced;
-    await old.drain(timeoutMs);
-    await old.dispose();
+    const old = await replaced.catch(() => undefined);
+    await old?.drain(timeoutMs);
+    await old?.dispose();
   }
 
   return next;
@@ -124,7 +133,7 @@ async function boot(): Promise<App> {
 
   log.info(`booting (${_config.host ?? 'app'})`);
 
-  const root = process.env.FOUGERE_ROOT ?? process.cwd();
+  const root = projectRoot();
   const fileConfig = await useFougereConfig();
   applyConfig(fileConfig);
 

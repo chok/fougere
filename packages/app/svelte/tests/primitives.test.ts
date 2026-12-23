@@ -273,4 +273,18 @@ describe('useFormFor — a reference', () => {
     expect(get(form.choices).writerId).toEqual([{ value: 'w2', label: 'Bob' }]);
     expect(calls.at(-1)!.params.query).toEqual({ limit: 21, where: { name: { contains: 'Bo' } } });
   });
+
+  it('offers what the last search found, whichever answers last', async () => {
+    globalThis.fetch = vi.fn(async (_url: any, init: any) => {
+      const body = JSON.parse(init.body);
+      const text = JSON.stringify(body.params ?? {}).includes('slow') ? 'slow' : 'quick';
+      await new Promise((resolve) => setTimeout(resolve, text === 'slow' ? 40 : 1));
+
+      return { json: async () => ({ jsonrpc: '2.0', id: body.id, result: [{ id: text, name: text }] }) } as any;
+    }) as any;
+    const form = useFormFor(Note);
+    await Promise.all([form.search('writerId', 'slow'), form.search('writerId', 'quick')]);
+
+    expect(get(form.choices).writerId).toEqual([{ value: 'quick', label: 'quick' }]);
+  });
 });

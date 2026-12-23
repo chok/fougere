@@ -83,6 +83,19 @@ describe('the link — which reads a command invalidates', () => {
     expect(mountedKeys('post')).not.toContain('k:gone');
   });
 
+  it('keeps a key two components read until the last one is gone', () => {
+    const leave = trackQuery('post', 'k:shared');
+    const leaveLast = trackQuery('post', 'k:shared');
+    expect(mountedKeys('post')).toEqual(['k:shared']);
+
+    leave();
+    leave();
+    expect(mountedKeys('post')).toEqual(['k:shared']);
+
+    leaveLast();
+    expect(mountedKeys('post')).toEqual([]);
+  });
+
   it('names nothing for an entity no page reads', () => {
     expect(mountedKeys('never-mounted')).toEqual([]);
   });

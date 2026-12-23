@@ -88,13 +88,21 @@ function learn(answer: unknown, endpoint: string): void {
 }
 
 function schemasOf(fetcher: Fetcher, endpoint: string): Promise<OperationsMap> {
-  const asked = schemas.get(endpoint) ?? (async (): Promise<OperationsMap> => {
-    try {
-      return schemasIn(await postCall(fetcher, { address: RPC_ADDRESS, op: 'discover' }, invocationOf(), endpoint), endpoint);
-    } catch { /* unreachable, or an app that publishes no card */ }
+  const known = schemas.get(endpoint);
+  if (known) return known;
 
-    return new Map();
-  })();
+  const asked = postCall(fetcher, { address: RPC_ADDRESS, op: 'discover' }, invocationOf(), endpoint).then(
+    (answer) => {
+      try { return schemasIn(answer, endpoint); }
+      catch { return new Map(); }
+    },
+    (failure: unknown): OperationsMap => {
+      const appAnswered = failure instanceof FougereError && !(failure instanceof ServiceUnavailableError);
+      if (!appAnswered && schemas.get(endpoint) === asked) schemas.delete(endpoint);
+
+      return new Map();
+    },
+  );
   schemas.set(endpoint, asked);
 
   return asked;
@@ -119,23 +127,24 @@ export async function sendCall(
 }
 
 
-const mounted = new Map<string, Set<string>>();
+const mounted = new Map<string, Set<{ key: string }>>();
 
 /** Register a mounted read. Returns the unregistration, for the host's scope teardown. */
 export function trackQuery(entityKey: string, key: string): () => void {
-  const keys = mounted.get(entityKey) ?? new Set<string>();
-  keys.add(key);
-  mounted.set(entityKey, keys);
+  const reads = mounted.get(entityKey) ?? new Set<{ key: string }>();
+  const read = { key };
+  reads.add(read);
+  mounted.set(entityKey, reads);
 
   return () => {
-    keys.delete(key);
-    if (keys.size === 0 && mounted.get(entityKey) === keys) mounted.delete(entityKey);
+    reads.delete(read);
+    if (reads.size === 0 && mounted.get(entityKey) === reads) mounted.delete(entityKey);
   };
 }
 
 /** The keys a successful command on this entity should revalidate. */
 export function mountedKeys(entityKey: string): string[] {
-  return [...(mounted.get(entityKey) ?? [])];
+  return [...new Set([...(mounted.get(entityKey) ?? [])].map(({ key }) => key))];
 }
 
 const refetchers = new Map<string, Set<() => void>>();

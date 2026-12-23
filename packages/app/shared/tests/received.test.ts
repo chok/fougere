@@ -90,4 +90,32 @@ describe('a page receives what its type promises', () => {
 
     expect(post.publishedAt).toBe('1970-01-01T00:00:00.000Z');
   });
+
+  it('asks for the card again when the app could not be reached the first time', async () => {
+    const { fetcher, asked } = watching({ 'rpc.discover': card, 'post.findById': row });
+    let isDown = true;
+    const flaky: Fetcher = async <T,>(url: string, options: { method: 'POST'; body: unknown }) => {
+      if (isDown && (options.body as { method: string }).method === 'rpc.discover') throw new TypeError('Failed to fetch');
+
+      return fetcher<T>(url, options);
+    };
+    const read = () => sendCall(flaky, { address: 'post', op: 'findById' },
+      { params: {}, query: {}, input: undefined, state: {} }, `/e${nth}`) as Promise<{ publishedAt: unknown }>;
+
+    expect((await read()).publishedAt).toBe('1970-01-01T00:00:00.000Z');
+    isDown = false;
+    expect((await read()).publishedAt).toBeInstanceOf(Date);
+    await read();
+    expect(asked.filter((method) => method === 'rpc.discover')).toHaveLength(1);
+  });
+
+  it('asks once an app that answers it publishes no card', async () => {
+    const { fetcher, asked } = watching({ 'rpc.discover': { nope: true }, 'post.findById': row });
+    const read = () => sendCall(fetcher, { address: 'post', op: 'findById' },
+      { params: {}, query: {}, input: undefined, state: {} }, `/f${nth}`);
+    await read();
+    await read();
+
+    expect(asked.filter((method) => method === 'rpc.discover')).toHaveLength(1);
+  });
 });

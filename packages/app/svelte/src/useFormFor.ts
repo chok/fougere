@@ -3,6 +3,7 @@ import { writable, derived, get, type Readable, type Writable } from 'svelte/sto
 import { validationErrorsOf } from '@fougere/core/contract';
 import {
   Choices,
+  LatestRequest,
   entityKeyOf,
   fetcher,
   facadeOf,
@@ -33,15 +34,19 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
   const choices = writable<Partial<Record<FormFieldName<E>, Choice[]>>>({});
   const searchable = writable<Partial<Record<FormFieldName<E>, boolean>>>({});
 
+  const latest = new LatestRequest();
+
   async function search(name: FormFieldName<E>, text = ''): Promise<void> {
     const reference = fields.find((field) => field.name === name)?.reference;
     if (!reference) return;
+    const isLatest = latest.start(name);
     try {
       const offer = await Choices.of(fetcher, reference, text);
+      if (!isLatest()) return;
       choices.update((current) => ({ ...current, [name]: offer.choices }));
       if (!text) searchable.update((current) => ({ ...current, [name]: offer.more }));
     } catch (refusal) {
-      errors.update((current) => ({ ...current, [name]: (refusal as Error).message }));
+      if (isLatest()) errors.update((current) => ({ ...current, [name]: (refusal as Error).message }));
     }
   }
 
