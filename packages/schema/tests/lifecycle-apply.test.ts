@@ -107,3 +107,14 @@ describe('applyUpdate — what the system writes at every write', () => {
       .toEqual(new Date('2020-01-01'));
   });
 });
+
+describe('a value given as undefined', () => {
+  it('is filled like one left out', () => {
+    const { fields } = { fields: entity({ id: primary(), at: created(), seen: updated() }).getFields() };
+    const row = applyCreate(fields, { id: undefined, at: undefined });
+
+    expect(row.id).toEqual(expect.any(String));
+    expect(row.at).toBeInstanceOf(Date);
+    expect(applyUpdate(fields, { seen: undefined }).seen).toBeInstanceOf(Date);
+  });
+});

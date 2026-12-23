@@ -1,14 +1,4 @@
-import {
-  date,
-  immutable,
-  InputValidator,
-  number,
-  oneOf,
-  optional,
-  readOnly,
-  text,
-  updated,
-} from '../src/index.js';
+import { date, immutable, InputValidator, number, oneOf, optional, readOnly, text, updated, entity } from '../src/index.js';
 import { describe, it, expect } from 'vitest';
 
 // Locks the 5 tricky paths of the native validator (no zod underneath anymore).
@@ -121,6 +111,16 @@ describe('validation — edge cases', () => {
       const result = InputValidator.of(fields).validate({ title: 'x', [key]: 'x' });
       expect(result.success).toBe(false);
       if (!result.success) expect(result.errors[0]).toEqual({ path: [key], message: 'Unknown field' });
+    }
+  });
+});
+
+describe('a list where a row is expected', () => {
+  it('is no object, an empty one included', () => {
+    const Note = entity({ label: optional(text()) });
+
+    for (const input of [[], [{ label: 'a' }]]) {
+      expect(Note.validate(input)).toEqual({ success: false, errors: [{ path: [], message: 'Expected an object' }] });
     }
   });
 });

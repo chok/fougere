@@ -1,18 +1,5 @@
 import { describe as group, it, expect } from 'vitest';
-import {
-  Bundle,
-  Card,
-  type Change,
-  created,
-  date,
-  entity,
-  indexed,
-  number,
-  optional,
-  primary,
-  readOnly,
-  text,
-} from '../src/index.js';
+import { Bundle, Card, type Change, created, date, entity, indexed, number, optional, primary, readOnly, text, type Fields } from '../src/index.js';
 
 /** Two shapes, as `fougere freeze` would have written them a year apart. */
 const shapeOf = (fields: Parameters<typeof entity>[0]) => Card.fromSchema(class extends entity(fields) {}, 'post');
@@ -263,5 +250,20 @@ group('the three axes a JSON Schema reader cannot see', () => {
     const frozen = Card.fromDescriptor(JSON.parse(JSON.stringify(shape.descriptor)));
 
     expect(frozen.diff(shape).changes).toEqual([]);
+  });
+});
+
+group('a field whose name was used before', () => {
+  const card = (fields: Fields) => Card.fromSchema(entity(fields));
+
+  it('is added, when the one that had it was renamed', () => {
+    const { changes } = card({ id: primary(), title: text() })
+      .diff(card({ id: primary(), name: text(), title: number() }), { renamed: { title: 'name' } });
+
+    expect(changes.map((change) => [change.kind, change.kind === 'added' ? change.field : undefined])).toEqual([['renamed', undefined], ['added', 'title']]);
+  });
+
+  it('is added, when every object already has one', () => {
+    expect(card({ id: primary() }).diff(card({ id: primary(), constructor: text() })).changes).toMatchObject([{ kind: 'added', field: 'constructor' }]);
   });
 });

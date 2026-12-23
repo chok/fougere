@@ -30,19 +30,18 @@ export class InputValidator {
 
   /** Hands on the value it PARSED, so a handler never re-checks a row. */
   validate(input: unknown): ValidationResult<Record<string, unknown>> {
-    if (typeof input !== 'object' || input === null) {
+    if (!isObject(input)) {
       return {
         success: false,
         errors: [{ path: [], message: InputRefusal.notAnObject }],
       };
     }
 
-    const data = input as Record<string, unknown>;
-    const errors: ValidationError[] = this.unknownIn(data);
+    const errors: ValidationError[] = this.unknownIn(input);
     const row: Record<string, unknown> = {};
 
     for (const [key, field] of Object.entries(this.fields)) {
-      const verdict = this.admit(field, data[key]);
+      const verdict = this.admit(field, input[key]);
       if (verdict === undefined) continue;
       if ('message' in verdict)
         errors.push({ path: [key, ...(verdict.path ?? [])], message: verdict.message });

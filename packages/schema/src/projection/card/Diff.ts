@@ -33,24 +33,25 @@ export function compare(
   const wasRequired = new Set(was.required ?? []);
   const isRequired = new Set(is.required ?? []);
 
-  const kept: Change[] = [];
+  const nameNow = (field: string): string => (Object.hasOwn(renamed, field) ? renamed[field]! : field);
+  const changed: Change[] = [];
   const removed: string[] = [];
   for (const [field, descriptor] of Object.entries(before)) {
-    const now = renamed[field] ?? field;
-    const target = after[now];
+    const now = nameNow(field);
+    const target = Object.hasOwn(after, now) ? after[now] : undefined;
     if (target === undefined) {
       removed.push(field);
       continue;
     }
-    kept.push(...movedIn(field, now, descriptor, target, wasRequired.has(field), isRequired.has(now)));
+    changed.push(...movedIn(field, now, descriptor, target, wasRequired.has(field), isRequired.has(now)));
   }
 
-  const claimed = new Set(Object.values(renamed));
-  const added = Object.keys(after).filter((field) => !(field in before) && !claimed.has(field));
+  const kept = new Set(Object.keys(before).map(nameNow));
+  const added = Object.keys(after).filter((field) => !kept.has(field));
 
   return {
     changes: [
-      ...kept,
+      ...changed,
       ...removed.map((field): Change => ({
         kind: 'removed', field, from: before[field]!, required: wasRequired.has(field),
       })),

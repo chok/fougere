@@ -248,3 +248,16 @@ describe('a chain composes before it is planned', () => {
     expect(plan.changes).toEqual([{ kind: 'dropColumn', table: 'posts', column: 'body' }]);
   });
 });
+
+describe('a name used again by a new field', () => {
+  it('renames once, and leaves the new column alone afterwards', async () => {
+    const current = { id: primary(), headline: text(), body: text(), title: optional(text()) };
+    const step = between(V1, current, { renamed: { post: { title: 'headline' } } });
+
+    expect(await database.apply(database.plan(step, appOf(current), await database.readSchema()))).toHaveLength(1);
+    await database.migrate(appOf(current));
+
+    expect(database.plan(step, appOf(current), await database.readSchema()).changes).toEqual([]);
+    expect(await db.selectFrom('posts').selectAll().executeTakeFirst()).toMatchObject({ headline: 'Hello', title: null });
+  });
+});

@@ -84,6 +84,14 @@ export class Migration {
       return !Migration.INTEGER.test(currentColumn?.type ?? '');
     }
 
-    return !current.column(change.table, change.kind === 'renameColumn' ? change.from : change.column);
+    if (change.kind === 'dropColumn') return !current.column(change.table, change.column);
+    if (!current.column(change.table, change.from)) return true;
+
+    return this.isNameReused(change.table, change.from) && current.column(change.table, change.to) !== undefined;
+  }
+
+  /** Whether another field took the name a column had, so a column is still called so once it is renamed. */
+  private isNameReused(table: string, column: string): boolean {
+    return this.tables.find(table)!.columns.some(({ name }) => name === column);
   }
 }

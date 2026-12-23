@@ -266,3 +266,16 @@ describe('derivation', () => {
 
   });
 });
+
+describe('rename() onto a name already taken', () => {
+  const Post = entity({ id: primary(), title: text(), body: text() });
+
+  it('refuses, naming both fields, where one of them was lost', () => {
+    expect(() => Post.rename({ title: 'body' })).toThrow('rename(): `title` and `body` would both be called `body`');
+    expect(() => Post.rename({ title: 'x', body: 'x' })).toThrow('`title` and `body` would both be called `x`');
+  });
+
+  it('lets two fields trade their names', () => {
+    expect(Object.keys(Post.rename({ title: 'body', body: 'title' }).getFields()).sort()).toEqual(['body', 'id', 'title']);
+  });
+});

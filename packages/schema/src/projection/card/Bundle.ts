@@ -64,7 +64,7 @@ export class Bundle {
     const after = other.descriptor.$defs ?? {};
     const entities: Record<string, Diff> = {};
     for (const [name, descriptor] of Object.entries(before)) {
-      const target = after[name];
+      const target = Object.hasOwn(after, name) ? after[name] : undefined;
       if (target === undefined) continue;
       const diff = Card.fromDescriptor(descriptor).diff(
         Card.fromDescriptor(target),
@@ -74,8 +74,8 @@ export class Bundle {
     }
 
     return {
-      entitiesAdded: Object.keys(after).filter((name) => !(name in before)),
-      entitiesRemoved: Object.keys(before).filter((name) => !(name in after)),
+      entitiesAdded: Object.keys(after).filter((name) => !Object.hasOwn(before, name)),
+      entitiesRemoved: Object.keys(before).filter((name) => !Object.hasOwn(after, name)),
       entities,
     };
   }

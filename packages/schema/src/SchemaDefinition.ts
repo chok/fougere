@@ -102,7 +102,7 @@ export class SchemaDefinition {
 
   rename(mapping: Record<string, string>, root: SchemaView): SchemaDefinition {
     this.assertKnown('rename', Object.keys(mapping));
-    const here = Object.keys(this.fields).map((key) => [key, mapping[key] ?? key] as const);
+    const here = Object.keys(this.fields).map((key) => [key, Object.hasOwn(mapping, key) ? mapping[key]! : key] as const);
 
     return this.renaming(new Map(here), root);
   }
@@ -110,8 +110,8 @@ export class SchemaDefinition {
   private renaming(kept: Renaming, root: SchemaView): SchemaDefinition {
     const fields: Fields = {};
     for (const [from, to] of kept) {
-      const field = this.fields[from];
-      if (field) fields[to] = field;
+      if (Object.hasOwn(fields, to)) this.refuseSameName(to, kept);
+      fields[to] = this.fields[from]!;
     }
     const nameOf = (key: string) => kept.get(key);
 
@@ -122,6 +122,11 @@ export class SchemaDefinition {
       derivation: this.origin(root).rename(nameOf),
       constraints: this.constraints.renamed(nameOf),
     });
+  }
+
+  private refuseSameName(name: string, names: Renaming): never {
+    const fields = [...names].filter(([, to]) => to === name).map(([from]) => `\`${from}\``);
+    throw new SchemaError(`rename(): ${fields.join(' and ')} would both be called \`${name}\`. Give one of them another name.`);
   }
 
   patched(root: SchemaView): SchemaDefinition {
