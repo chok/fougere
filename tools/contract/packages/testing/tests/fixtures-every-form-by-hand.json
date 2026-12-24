@@ -1777,9 +1777,7 @@
             "cardinality": "none",
             "collectors": [],
             "exposure": {
-              "adapters": [
-                "rest"
-              ],
+              "adapters": [],
               "surfaces": [
                 "default"
               ]

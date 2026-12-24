@@ -36,13 +36,13 @@ export default class CallCommand extends Command {
     return true;
   }
 
-  /** What a start has to say is read in `fougere dev`, and what fails is said once, here. */
+  /** One call opens no panel: what a start has to say is read in `fougere dev`, and what fails is said once, here. */
   private async withApp(use: (app: App, config: FougereConfig) => Promise<void>): Promise<void> {
     const { bootApp } = await import('@fougere/defaults');
     const level = LogThreshold.fromEnvironment();
     const root = this.projectRoot();
     setLogLevel(level ?? 'silent');
-    const app = await bootApp(root, level === undefined ? { extensions: [{ name: 'log' }] } : {});
+    const app = await bootApp(root, { extensions: [{ name: 'calls' }, ...(level === undefined ? [{ name: 'log' }] : [])] });
     setLogLevel(level ?? 'warn');
     try {
       await use(app, await loadConfig(root));

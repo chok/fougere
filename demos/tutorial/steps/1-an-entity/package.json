@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@fougere/adapter-rest": "latest",
+    "@fougere/calls": "latest",
     "@fougere/core": "latest",
     "@fougere/log": "latest",
     "@fougere/schema": "latest"

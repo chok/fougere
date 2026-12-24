@@ -1,79 +1,117 @@
-import { join } from 'node:path';
-import { createContainer } from '@fougere/container';
-import { describe, expect, it, vi } from 'vitest';
-import { Call, RouteAddress, createApp, type StorageFactory } from '@fougere/core';
-import { scannedAppOptions } from '@fougere/compiler';
-import { calls } from '../src/index.js';
+/** The panel's server: who it answers, and what stays under an open tab when the app starts again. */
+import { createServer, request as httpRequest } from 'node:http';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { App } from '@fougere/core';
+import type { PanelSnapshot } from '../src/panel/PanelSource.js';
+import { ask, shop } from './app.js';
 
-const fixtures = join(import.meta.dirname, 'fixtures');
-const storageFactory: StorageFactory = () => ({
-  list: vi.fn(async () => [{ id: '1', label: 'a first order' }]),
-  findById: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(),
-}) as never;
+const printed = vi.spyOn(console, 'error').mockImplementation(() => {});
+const apps: App[] = [];
+afterEach(async () => { for (const app of apps.splice(0)) await app.dispose(); printed.mockClear(); });
 
-/** The page's own facade — its own port, loopback only, no CORS to arrange. */
+const open = async (panel: boolean | number = true): Promise<App> => {
+  const app = await shop({ panel });
+  apps.push(app);
+
+  return app;
+};
+const urls = () => printed.mock.calls.flat().join('\n').match(/http:\/\/127\.0\.0\.1:\d+/g) ?? [];
+
+/** A port this test owned and released. */
+const free = () => new Promise<number>((given) => {
+  const server = createServer().listen(0, '127.0.0.1', () => {
+    const { port } = server.address() as { port: number };
+    server.close(() => given(port));
+  });
+});
+
+const events = async (url: string) => {
+  const reader = (await fetch(`${url}/events`)).body!.getReader();
+  let text = '';
+
+  return {
+    async until(word: string): Promise<string> {
+      while (!text.includes(word)) text += new TextDecoder().decode((await reader.read()).value);
+      const read = text;
+      text = '';
+
+      return read;
+    },
+    close: () => reader.cancel(),
+  };
+};
+
 describe('the panel', () => {
-  it('serves the page, a snapshot, and pushes a call as it settles', async () => {
-    let at = '';
-    const app = await createApp({
-      ...(await scannedAppOptions(fixtures)),
-      createContainer,
-      storageFactory,
-      extensions: [calls({ panel: { port: 0, announce: (url) => { at = url; } } })],
+  it('answers the page, and pushes a call as it begins and as it ends', async () => {
+    const app = await open();
+    const [url] = urls() as [string];
+    expect((await fetch(url)).headers.get('content-type')).toContain('text/html');
+
+    const tab = await events(url);
+    expect(await tab.until('event: app')).toContain('"fronds":["stock","shop"]');
+    const waiting = ask(app, 'wait');
+    expect(await tab.until('event: call')).toContain('"status":"running"');
+    await waiting;
+    expect(await tab.until('"ms":')).toContain('"status":"ok"');
+    await tab.close();
+  });
+
+  it('stays at its port and keeps its tabs when the app starts again', async () => {
+    const port = await free();
+    const older = await open(port);
+    await ask(older, 'refuse');
+    const tab = await events(`http://127.0.0.1:${port}`);
+    await tab.until('refuse');
+
+    const newer = await open(port);
+    await apps.splice(apps.indexOf(older), 1)[0]!.dispose();
+    await tab.until('event: app');
+    await ask(newer, 'crash');
+
+    expect(await tab.until('crash')).not.toContain('refuse');
+    expect(new Set(urls())).toEqual(new Set([`http://127.0.0.1:${port}`]));
+    await tab.close();
+  });
+
+  it('takes a free port when another process holds the one it asks', async () => {
+    const other = createServer().listen(0, '127.0.0.1');
+    await new Promise((ready) => other.once('listening', ready));
+    const { port } = other.address() as { port: number };
+    await open(port);
+
+    expect(urls()).toHaveLength(1);
+    expect(urls()[0]).not.toContain(`:${port}`);
+    other.close();
+  });
+
+  it('answers this machine by its own names, and no site that points another at it', async () => {
+    await open();
+    const { port } = new URL(urls()[0]!);
+    const statusFor = (host: string) => new Promise<number>((given) => {
+      httpRequest({ host: '127.0.0.1', port, path: '/shape.json', headers: { host } }, (response) => { response.resume(); given(response.statusCode!); }).end();
     });
 
-    try {
-      expect(at).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+    expect(await Promise.all([`127.0.0.1:${port}`, `localhost:${port}`, 'evil.example', `evil.example:${port}`].map(statusFor))).toEqual([200, 200, 403, 403]);
+  });
 
-      const html = await fetch(`${at}/`);
-      expect(html.status).toBe(200);
-      expect(html.headers.get('content-type')).toContain('text/html');
-      expect(await html.text()).toContain('in flight');
+  it('opens a tab on what the app serves and did, by the types its author wrote', async () => {
+    const app = await open();
+    await ask(app, 'refuse');
+    const tab = await events(urls()[0]!);
+    const { served, calls } = JSON.parse(/^data: (.*)$/m.exec(await tab.until('\n\n'))![1]!) as PanelSnapshot;
+    const operations = served.flatMap((frond) => frond.operations);
 
-      // The stream opens with what the ring already holds, so a late reader sees history.
-      const stream = await fetch(`${at}/events`);
-      const reader = stream.body!.getReader();
-      const hello = new TextDecoder().decode((await reader.read()).value);
-      expect(hello).toContain('event: hello');
-      expect(hello).toContain('"fronds":["shop","warehouse"]');
+    expect(calls.map(({ operation }) => operation)).toEqual(['refuse']);
+    expect(operations.find(({ name }) => name === 'order.place')).toMatchObject({ kind: 'command', parameters: [{ name: 'title', type: 'string' }] });
+    expect(operations.find(({ name }) => name === 'mail.send')).toMatchObject({ listensTo: 'placed', routes: [] });
+    await tab.close();
+  });
 
-      // Then a call, pushed as it settles.
-      await app.dispatch(new Call(new RouteAddress({ address: 'order', operation: 'list' })));
-      const pushed = new TextDecoder().decode((await reader.read()).value);
-      expect(pushed).toContain('event: call');
-      expect(pushed).toContain('"operation":"list"');
-      await reader.cancel();
+  it('closes with the last app', async () => {
+    await open();
+    const [url] = urls() as [string];
+    await apps.pop()!.dispose();
 
-      const snapshot = await (await fetch(`${at}/calls.json`)).json() as { calls: unknown[] };
-      expect(snapshot.calls).toHaveLength(1);
-
-      // What this process would answer, whether or not anything called it yet — the view
-      // that makes an untouched panel useful instead of blank.
-      const model = await (await fetch(`${at}/model.json`)).json() as {
-        fronds: {
-          name: string; declared: 'local' | 'remote'; at: string | null; entities: string[];
-          operations: { address: string; kind: string; placement: string; parameters: unknown[] }[];
-        }[];
-      };
-      expect(model.fronds.map((one) => one.name)).toEqual(['shop', 'warehouse']);
-      // Declared placement, beside what the ring observed: the config says where a call
-      // GOES, the ring says where it WENT, and they disagree when something is misconfigured.
-      expect(model.fronds.every((one) => one.declared === 'local' && one.at === null)).toBe(true);
-      const shop = model.fronds[0]!;
-      expect(shop.entities).toEqual(['order']);
-      expect(shop.operations.map((one) => one.address)).toContain('order.list');
-      expect(shop.operations.find((one) => one.address === 'order.list')).toMatchObject({
-        kind: 'query',
-        placement: 'local',
-      });
-
-      const missing = await fetch(`${at}/nope`);
-      expect(missing.status).toBe(404);
-    } finally {
-      await app.dispose();
-    }
-
-    // The facade closed with the app: the extension's `down` awaits the server.
-    await expect(fetch(`${at}/`)).rejects.toThrow();
+    await expect(fetch(url)).rejects.toThrow();
   });
 });

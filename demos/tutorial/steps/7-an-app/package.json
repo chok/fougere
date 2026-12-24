@@ -13,6 +13,7 @@
   "dependencies": {
     "@fougere/adapter-rest": "latest",
     "@fougere/adapter-sql": "latest",
+    "@fougere/calls": "latest",
     "@fougere/core": "latest",
     "@fougere/log": "latest",
     "@fougere/schema": "latest",

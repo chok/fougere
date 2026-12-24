@@ -55,7 +55,7 @@ export { ambient, call as runningCall } from './slots.js';
 export type { Ambient, Slot } from './boot/ambient-port.js';
 export { DoorRequest } from './wire/DoorRequest.js';
 export { answerAt, type Answering, type Door, type DoorCycle, type DoorOutcome } from './entry/door.js';
-export type { CallPage, CallRecord } from './contract.js';
+export type { CallPage, CallRecord, CallRefusal } from './contract.js';
 /** What a generated `fronds.ts` writes a type with, from the one package every project has. */
 export { Card, oneOf } from '@fougere/schema';
 export { Page } from './contract.js';

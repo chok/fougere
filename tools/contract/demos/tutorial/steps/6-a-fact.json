@@ -148,7 +148,8 @@
           "schema",
           "values",
           "seeds",
-          "log"
+          "log",
+          "calls"
         ],
         "by": "name",
         "point": "extension"
@@ -198,6 +199,38 @@
               "create",
               "update",
               "delete"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
+      "calls": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<KeepHandler>": [],
+          "KeepHandler": [
+            "Recording"
+          ],
+          "Logger": [],
+          "Rest": [],
+          "Rest<KeepHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": true,
+        "handlers": [
+          {
+            "address": "keep",
+            "class": "KeepHandler",
+            "deps": [
+              "Recording"
+            ],
+            "exposed": true,
+            "operations": [
+              "record"
             ]
           }
         ],
@@ -272,7 +305,8 @@
       }
     },
     "listens": [
-      "postPublished"
+      "postPublished",
+      "logLine"
     ],
     "surfaces": {
       "default": {
@@ -1262,13 +1296,58 @@
               "undefined": "absence"
             }
           },
+          "calls/default/Keep.record": {
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "KeepHandler.record",
+            "input": {
+              "fields": [
+                "level",
+                "name",
+                "message",
+                "during",
+                "args",
+                "at"
+              ],
+              "name": "LogLine"
+            },
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "factName": "logLine",
+                  "kind": "fact"
+                },
+                "name": "line",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "mail/default/Mail.onPublished": {
             "cardinality": "none",
             "collectors": [],
             "exposure": {
-              "adapters": [
-                "rest"
-              ],
+              "adapters": [],
               "surfaces": [
                 "default"
               ]

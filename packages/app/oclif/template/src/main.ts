@@ -15,7 +15,7 @@ import { serve } from '@fougere/oclif';
 setLogLevel('error');
 
 const root = projectRootOf(import.meta.dirname);
-const app = await bootApp(root, { app: appNameOf(root, import.meta.dirname) });
+const app = await bootApp(root, { app: appNameOf(root, import.meta.dirname), extensions: [{ name: 'calls' }] });
 
 await serve(app);
 await app.dispose();

@@ -50,7 +50,7 @@ export default class MigrateHandler {
       });
       if (databases.length === 0) return nothing;
 
-      const app = await bootApp(scan.root, { extensions: [{ name: 'schema' }, { name: 'seeds' }] });
+      const app = await bootApp(scan.root, { extensions: [{ name: 'schema' }, { name: 'seeds' }, { name: 'calls' }] });
       try {
         const step = await this.stepOf(versions.map((own) => own.flatMap((version) => version.step ?? [])), app.fronds.flatMap((frond) => frond.entities));
         const view = sourceViewOf(app.fronds);

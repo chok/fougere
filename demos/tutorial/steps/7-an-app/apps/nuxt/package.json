@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fougere/container": "latest",
+    "@fougere/calls": "latest",
     "@fougere/core": "latest",
     "@fougere/defaults": "latest",
     "@fougere/log": "latest",

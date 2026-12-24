@@ -2,20 +2,33 @@ import type { CallRecord } from '@fougere/core';
 import pc from 'picocolors';
 import type { CallSource, CallsView } from '../../fronds/analysis/handlers/LogsHandler.js';
 import { Command, type Typed } from '../../src/command/Command.js';
+import { CallTrees, type CallNode } from '../../src/logs/CallTrees.js';
 
-/** `fougere logs`: the call log of every running app of this project, followed. */
+/** One address that is followed: how far it was read, and the calls that are not over. */
+interface Followed extends Pick<CallSource, 'cursor' | 'run'> {
+  dropped: number;
+  trees: CallTrees;
+}
+
+/** `fougere logs`: the calls of every running app of this project, each with those it made. */
 export default class LogsCommand extends Command {
   static override readonly example: string = 'fougere logs';
 
   private static readonly EVERY_MS = 500;
 
-  private static readonly ROUTE = { local: pc.green, remote: pc.cyan, system: pc.magenta } as const;
+  /** From here a person starts to wait. */
+  private static readonly SLOW_MS = 100;
 
-  /** Where the next reading of each address starts. */
-  private readonly cursors: Record<string, Pick<CallSource, 'cursor' | 'run'>> = {};
+  /** From here a call is told before it is over. */
+  private static readonly LATE_MS = 2_000;
 
-  /** The calls each address lost before this read them. */
-  private readonly dropped: Record<string, number> = {};
+  private static readonly NAME_WIDTH = 30;
+
+  private readonly followed = new Map<string, Followed>();
+
+  private static clock(at: number): string {
+    return new Date(at).toTimeString().slice(0, 8);
+  }
 
   async run(typed: Typed): Promise<void> {
     const first = await this.view(typed);
@@ -29,7 +42,9 @@ export default class LogsCommand extends Command {
   }
 
   private view(typed: Typed): Promise<CallsView> {
-    return this.ask<CallsView>('logs', { ...typed, since: this.cursors });
+    const since = Object.fromEntries([...this.followed].map(([url, { cursor, run }]) => [url, { cursor, run }]));
+
+    return this.ask<CallsView>('logs', { ...typed, since });
   }
 
   private announce(view: CallsView): void {
@@ -43,32 +58,44 @@ export default class LogsCommand extends Command {
 
   private follow({ sources, calls }: CallsView): void {
     for (const { url, cursor, run, dropped } of sources) {
-      const lost = dropped - (run === this.cursors[url]?.run ? this.dropped[url] ?? 0 : 0);
-      if (lost > 0) this.ui.warn(`${url} missed ${lost} call(s): its buffer is too small for this traffic`);
-      this.cursors[url] = { cursor, run };
-      this.dropped[url] = dropped;
+      const known = this.followed.get(url);
+      const isSameRun = known?.run === run;
+      const trees = known?.trees ?? new CallTrees();
+      if (!isSameRun) trees.clear();
+      const lost = dropped - (isSameRun ? known?.dropped ?? 0 : 0);
+      if (lost > 0) this.ui.warn(`${url} missed ${lost} call${lost > 1 ? 's' : ''}: more came than it keeps`);
+      this.followed.set(url, { cursor, run, dropped, trees });
+
+      const source = sources.length > 1 ? new URL(url).port || url : undefined;
+      for (const node of trees.take(calls.filter((call) => call.source === url))) this.ui.line(this.lines(node, source).join('\n'));
+      for (const { address, operation } of trees.late(LogsCommand.LATE_MS)) this.ui.line(pc.dim(`${source ? `${source.padEnd(5)} ` : ''}${LogsCommand.clock(Date.now())}  ${address}.${operation} is still running`));
     }
-    for (const call of calls) this.ui.line(this.describe(call, sources.length > 1));
   }
 
-  private describe(call: CallRecord & { source: string }, isOneOfSeveral: boolean): string {
-    const { source, frond = '—', address, operation, surface, route, ms, trace } = call;
+  /** A call from outside is dated, and those it made hang under it. */
+  private lines({ call, made }: CallNode, source: string | undefined, depth = 0): string[] {
+    const clock = LogsCommand.clock(call.startedAt);
+    const lead = [...(source === undefined ? [] : [source.padEnd(5)]), depth === 0 ? clock : ' '.repeat(clock.length)].join(' ');
+    const name = `${'  '.repeat(depth)}${call.address}.${call.operation}${call.surface ? `/${call.surface}` : ''}`.padEnd(LogsCommand.NAME_WIDTH);
+    const took = `${call.ms}ms`.padStart(9);
 
     return [
-      isOneOfSeveral ? pc.dim((new URL(source).port || source).padEnd(5)) : '',
-      pc.dim(frond.padEnd(9)),
-      pc.bold(`${address}.${operation}${surface ? `/${surface}` : ''}`.padEnd(22)),
-      route ? (LogsCommand.ROUTE[route] ?? pc.dim)(route.padEnd(9)) : pc.red('unrouted'.padEnd(9)),
-      pc.dim((ms === undefined ? '' : `${ms}ms`).padStart(7)),
-      this.statusOf(call),
-      trace ? pc.dim(trace.slice(3, 11)) : '',
-    ].filter(Boolean).join(' ');
+      [pc.dim(lead), depth === 0 ? pc.bold(name) : name, call.ms! >= LogsCommand.SLOW_MS ? pc.yellow(took) : pc.dim(took), this.outcome(call, depth)].join('  ').trimEnd(),
+      ...(call.refusal?.at ? [`${' '.repeat(lead.length + LogsCommand.NAME_WIDTH + took.length + 6)}${pc.dim(`${call.refusal.at}  #${call.refusal.id}`)}`] : []),
+      ...made.flatMap((node) => this.lines(node, source, depth + 1)),
+    ];
   }
 
-  private statusOf({ status, refusal }: CallRecord): string {
-    if (status === 'failed') return pc.red(refusal?.code ?? 'failed');
-    if (status === 'refused') return pc.yellow(refusal?.code ?? 'refused');
+  private outcome({ status, refusal, statements, isAnnounced, route }: CallRecord, depth: number): string {
+    const notes = pc.dim([
+      isAnnounced ? 'announced' : '',
+      route === 'remote' ? 'in another process' : '',
+      statements ? `${statements} quer${statements > 1 ? 'ies' : 'y'}` : '',
+    ].filter(Boolean).join(', '));
+    if (!refusal) return depth === 0 ? `${pc.green('ok')}  ${notes}` : notes;
 
-    return status === 'ok' ? pc.dim('ok') : pc.cyan('running');
+    const reason = refusal.fields?.map(({ path, message }) => `${path}: ${message}`).join(', ') ?? (status === 'failed' ? `${refusal.code}: ${refusal.message}` : refusal.message);
+
+    return `${status === 'failed' ? pc.red('failed') : pc.yellow('refused')}  ${reason}`;
   }
 }

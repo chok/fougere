@@ -70,4 +70,11 @@ describe('a frond an extension brought', () => {
     const facades = AppCard.write(app).fronds.flatMap((one) => one.facades.map((facade) => facade.name));
     expect(facades).toEqual(['product']);
   });
+
+  it('is not brought by an extension another one replaces', async () => {
+    await using app = await createApp({ fronds: [], extensions: [instrumenting, { name: 'exporting' }] });
+
+    expect(app.fronds.map(({ name }) => name)).not.toContain('exporting');
+    expect(app.extensions()).toContain('exporting');
+  });
 });

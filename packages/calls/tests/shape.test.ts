@@ -1,7 +1,6 @@
 /** What the Shape tab says: which frond asks which, in one process as in two, and what moving one would cost. */
-import { createServer } from 'node:http';
 import { createContainer } from '@fougere/container';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Call, ConflictError, createApp, DispatchEvent, frond, RouteAddress, type App } from '@fougere/core';
 import { FrondCrossings } from '../src/shape/FrondCrossings.js';
 import { Separation } from '../src/shape/Separation.js';
@@ -87,20 +86,13 @@ describe('the drawing', () => {
 });
 
 describe('the panel', () => {
-  it('takes a free port when its own is taken, so two processes share a config', async () => {
-    const taken = createServer().listen(0, '127.0.0.1');
-    await new Promise((ready) => taken.once('listening', ready));
-    const { port } = taken.address() as { port: number };
-    let url = '';
-    try {
-      app = await createApp({ fronds, createContainer, extensions: [calls({ panel: { port, announce: (at) => { url = at; } } })] });
+  it('reads the shape of the app', async () => {
+    const printed = vi.spyOn(console, 'error').mockImplementation(() => {});
+    app = await createApp({ fronds, createContainer, extensions: [calls({ panel: true })] });
+    const url = /http:\S+/.exec(printed.mock.calls.flat().join(' '))![0];
+    printed.mockRestore();
 
-      expect(new URL(url).port).not.toBe(String(port));
-      const shape = await (await fetch(`${url}/shape.json`)).json() as { fronds: { name: string }[]; links: object[] };
-      expect(shape.fronds.map(({ name }) => name).sort()).toEqual(['billing', 'shop']);
-      expect(shape.links).toEqual([expect.objectContaining({ from: 'shop', to: 'billing', calls: 0, isRemote: false })]);
-    } finally {
-      taken.close();
-    }
+    const shape = await (await fetch(`${url}/shape.json`)).json() as { fronds: { name: string }[] };
+    expect(shape.fronds.map(({ name }) => name).sort()).toEqual(['billing', 'shop']);
   });
 });

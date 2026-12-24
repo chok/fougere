@@ -8,6 +8,7 @@
     "test:all": "vitest run --config tests/vitest.config.ts"
   },
   "dependencies": {
+    "@fougere/calls": "latest",
     "@fougere/core": "latest",
     "@fougere/log": "latest",
     "@fougere/schema": "latest"

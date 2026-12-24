@@ -9,7 +9,7 @@ export default class PortsHandler {
   async execute(input: Omit<Ports, 'json' | 'all'>): Promise<readonly Plugged[]> {
     const scan = await this.projectScan.at(input.root ?? undefined);
     const { bootApp } = await import('@fougere/defaults');
-    const app = await bootApp(scan.root, { extensions: [{ name: 'schema' }, { name: 'seeds' }] });
+    const app = await bootApp(scan.root, { extensions: [{ name: 'schema' }, { name: 'seeds' }, { name: 'calls' }] });
     try {
       return app.extensionPoints();
     } finally {

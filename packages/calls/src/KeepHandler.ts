@@ -1,15 +1,12 @@
-import type { Fact, LogLine } from '@fougere/core';
-import { ErrorRing } from './ErrorRing.js';
-import { LogRing } from './LogRing.js';
+import { runningCall, type Fact, type LogLine } from '@fougere/core';
+import type { Recording } from './Recording.js';
 
-/** Every line this process logged, kept for the panel. */
+/** Every line this process writes, kept with the call it was written inside. */
 export default class KeepHandler {
-  constructor(private lines: LogRing, private errors: ErrorRing) {}
+  constructor(private readonly recording: Recording) {}
 
-  /** Keep one line, and group it as a refusal when that is what it says. */
+  /** Keep one line. */
   async record(line: Fact<LogLine>): Promise<void> {
-    const record = { ...line, args: line.args ?? [], at: line.at.getTime() };
-    this.lines.record(record);
-    this.errors.fromLog(record);
+    this.recording.line({ ...line, args: line.args ?? [], at: line.at.getTime() }, runningCall.current());
   }
 }

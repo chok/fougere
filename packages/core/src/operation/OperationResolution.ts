@@ -1,3 +1,4 @@
+import { listens } from '../wire/Emit.js';
 import { Key } from '../wire/Key.js';
 import { ANONYMOUS_SCHEMA_NAME, upperFirst, type SchemaView } from '@fougere/schema';
 import { directoryOf, type Conventions } from '../config/Conventions.js';
@@ -96,7 +97,7 @@ export class OperationResolution {
       reach: this.reach(),
       exposure: {
         surfaces: frond.surfacesOf(handler).map((surface) => surface ?? 'default'),
-        adapters: handler.exposed === false && !handler.surface ? [] : [...this.context.protocols].sort(),
+        adapters: (handler.exposed === false && !handler.surface) || listens({ binding }) ? [] : [...this.context.protocols].sort(),
       },
       outputClosed: output.closed,
       semantics: EFFECTIVE_OPERATION_SEMANTICS,

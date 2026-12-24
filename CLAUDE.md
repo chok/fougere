@@ -132,7 +132,7 @@ packages/
                                                 imported only when it does not
   cli/                 @fougere/cli           commands, scaffolding, and what a command prints (src/terminal/Ui.ts)
   testing/             @fougere/testing       cases derived from an entity, doubles derived from a port
-  calls/               @fougere/calls         optional: a bounded ring of what this process dispatched, served as rpc.calls
+  calls/               @fougere/calls         optional: the dev panel — each call from outside and all it set off, served as rpc.calls
   log/                 @fougere/log           optional: lines to a FILE, one JSON object each — the console is Logger's
   lock/                @fougere/lock          optional: a write naming a row and its deletion wait for each other, across two
                                                 sources
@@ -1253,7 +1253,10 @@ choose, so a browser build fell to the Node files. Without the flag a slot holds
 what the warnings used to advise.
 Core still holds no span: it carries values whose type it never sees. Observability used to keep a
 second `#trace-context` of its own, so the runtime was asked twice and a span could not see the
-request it ran within. What rows are bound to is a slot too (`binding`, `slots.ts`), a `Transaction` or the lock of a target: there is ONE
+request it ran within. The call the code runs inside is a slot as well (`runningCall`), opened by the `Dispatcher` while somebody
+watches: it is what a line, a statement and another call are for, carrying a line being done for whoever wrote it, and
+`@fougere/calls` reads a whole tree off it (`CallTree`, `calls/src/panel/page/`). Pinned by `core/tests/running-call.test.ts`
+and `calls/tests/`. What rows are bound to is a slot too (`binding`, `slots.ts`), a `Transaction` or the lock of a target: there is ONE
 storage chain per entity, and its rows are reached where the code runs NOW (`CurrentRows`, `storage/`), where a second
 chain used to be rebuilt over every transaction. A read by any repository goes through the transaction, listed or
 not — SQLite has one connection, which the transaction holds, and such a read waited for it forever. A write goes

@@ -24,6 +24,7 @@ import { AppLifecycle, checking, closeAll } from './AppLifecycle.js';
 import type { Assembly } from './Assembly.js';
 import { AppCard } from './AppCard.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
+import type { Extension } from './Extension.js';
 import { FrondReader } from './FrondReader.js';
 import { InstalledFrond } from './InstalledFrond.js';
 import { KeyOwners } from './KeyOwners.js';
@@ -56,10 +57,10 @@ export class AppBoot {
   private readonly modules: Modules;
 
   constructor(options: CreateAppOptions, moduleTypes: readonly ModuleType[]) {
-    this.options = options.remotes ? { ...options, remotes: this.withoutPrototype(options.remotes) } : options;
+    this.options = { ...options, extensions: this.lastOfEachName(options.extensions), ...(options.remotes && { remotes: this.withoutPrototype(options.remotes) }) };
     this.modules = new Modules(moduleTypes, this.options);
     this.container = (options.createContainer ?? createContainer)();
-    this.lifecycle = new AppLifecycle().add(checking(options.pending), ...this.modules.extensions(), seeding(), ...(options.extensions ?? []));
+    this.lifecycle = new AppLifecycle().add(checking(options.pending), ...this.modules.extensions(), seeding(), ...(this.options.extensions ?? []));
     this.log = new Logger('boot:app', { lineBuffer: this.lineBuffer });
     this.findings = new Findings(this.log);
   }
@@ -296,6 +297,11 @@ export class AppBoot {
       filePath: 'fougere.config.ts',
       message: `It is in fougere.config.ts, but no class extends ${port}. Check the spelling, or remove the entry.`,
     }));
+  }
+
+  /** One replaced by its name is not there: neither what it does nor the fronds it brings. */
+  private lastOfEachName(extensions: CreateAppOptions['extensions'] = []): Extension[] {
+    return [...new Map(extensions.filter((extension) => extension !== undefined).map((extension) => [extension.name, extension])).values()];
   }
 
   /** A frond may be called `constructor`: a table without a prototype answers for its own names alone. */

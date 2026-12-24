@@ -2863,8 +2863,7 @@
           "Dispatcher": [],
           "Dispatcher<KeepHandler>": [],
           "KeepHandler": [
-            "LogRing",
-            "ErrorRing"
+            "Recording"
           ],
           "Logger": [],
           "Rest": [],
@@ -2878,8 +2877,7 @@
             "address": "keep",
             "class": "KeepHandler",
             "deps": [
-              "LogRing",
-              "ErrorRing"
+              "Recording"
             ],
             "exposed": true,
             "operations": [
@@ -6009,10 +6007,7 @@
           "calls/default/Keep.record": {
             "collectors": [],
             "exposure": {
-              "adapters": [
-                "graphql",
-                "rest"
-              ],
+              "adapters": [],
               "surfaces": [
                 "default"
               ]
@@ -6059,10 +6054,7 @@
           "observability/default/Export.record": {
             "collectors": [],
             "exposure": {
-              "adapters": [
-                "graphql",
-                "rest"
-              ],
+              "adapters": [],
               "surfaces": [
                 "default"
               ]

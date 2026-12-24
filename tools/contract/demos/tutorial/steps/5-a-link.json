@@ -148,7 +148,8 @@
           "schema",
           "values",
           "seeds",
-          "log"
+          "log",
+          "calls"
         ],
         "by": "name",
         "point": "extension"
@@ -234,9 +235,43 @@
           }
         ],
         "seeds": []
+      },
+      "calls": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<KeepHandler>": [],
+          "KeepHandler": [
+            "Recording"
+          ],
+          "Logger": [],
+          "Rest": [],
+          "Rest<KeepHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": true,
+        "handlers": [
+          {
+            "address": "keep",
+            "class": "KeepHandler",
+            "deps": [
+              "Recording"
+            ],
+            "exposed": true,
+            "operations": [
+              "record"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
       }
     },
-    "listens": [],
+    "listens": [
+      "logLine"
+    ],
     "surfaces": {
       "default": {
         "card": {
@@ -1103,6 +1138,53 @@
                   "kind": "input"
                 },
                 "name": "input",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "calls/default/Keep.record": {
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "KeepHandler.record",
+            "input": {
+              "fields": [
+                "level",
+                "name",
+                "message",
+                "during",
+                "args",
+                "at"
+              ],
+              "name": "LogLine"
+            },
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "factName": "logLine",
+                  "kind": "fact"
+                },
+                "name": "line",
                 "nullable": false,
                 "optional": false,
                 "undefinable": false

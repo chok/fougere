@@ -25,7 +25,7 @@ export { BodyReader } from './wire/BodyReader.js';
 export { RPC_ADDRESS } from './wire/RpcAnswer.js';
 export type { CallPage } from './wire/CallPage.js';
 export { Page } from './wire/Page.js';
-export type { CallRecord } from './wire/CallRecord.js';
+export type { CallRecord, CallRefusal } from './wire/CallRecord.js';
 export { driftOf, agrees, explain } from './wire/drift.js';
 export type { CardDrift } from './wire/card/CardComparison.js';
 

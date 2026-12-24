@@ -147,7 +147,8 @@
           "schema",
           "values",
           "seeds",
-          "log"
+          "log",
+          "calls"
         ],
         "by": "name",
         "point": "extension"
@@ -204,6 +205,38 @@
         "providers": [],
         "seeds": []
       },
+      "calls": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<KeepHandler>": [],
+          "KeepHandler": [
+            "Recording"
+          ],
+          "Logger": [],
+          "Rest": [],
+          "Rest<KeepHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": true,
+        "handlers": [
+          {
+            "address": "keep",
+            "class": "KeepHandler",
+            "deps": [
+              "Recording"
+            ],
+            "exposed": true,
+            "operations": [
+              "record"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
       "mail": {
         "collectors": [],
         "entities": [],
@@ -251,7 +284,8 @@
       }
     },
     "listens": [
-      "postPublished"
+      "postPublished",
+      "logLine"
     ],
     "surfaces": {
       "default": {
@@ -1185,13 +1219,58 @@
               "undefined": "absence"
             }
           },
+          "calls/default/Keep.record": {
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "KeepHandler.record",
+            "input": {
+              "fields": [
+                "level",
+                "name",
+                "message",
+                "during",
+                "args",
+                "at"
+              ],
+              "name": "LogLine"
+            },
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "factName": "logLine",
+                  "kind": "fact"
+                },
+                "name": "line",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "mail/default/Mail.onPublished": {
             "cardinality": "none",
             "collectors": [],
             "exposure": {
-              "adapters": [
-                "rest"
-              ],
+              "adapters": [],
               "surfaces": [
                 "default"
               ]
@@ -1968,13 +2047,46 @@
           "schema",
           "values",
           "seeds",
-          "log"
+          "log",
+          "calls"
         ],
         "by": "name",
         "point": "extension"
       }
     ],
     "fronds": {
+      "calls": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<KeepHandler>": [],
+          "KeepHandler": [
+            "Recording"
+          ],
+          "Logger": [],
+          "Rest": [],
+          "Rest<KeepHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": true,
+        "handlers": [
+          {
+            "address": "keep",
+            "class": "KeepHandler",
+            "deps": [
+              "Recording"
+            ],
+            "exposed": true,
+            "operations": [
+              "record"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
       "mail": {
         "collectors": [],
         "container": {
@@ -2042,7 +2154,8 @@
       }
     },
     "listens": [
-      "postPublished"
+      "postPublished",
+      "logLine"
     ],
     "surfaces": {
       "default": {
@@ -2076,13 +2189,58 @@
           "x-fougere-card": "2.3"
         },
         "operations": {
+          "calls/default/Keep.record": {
+            "collectors": [],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "KeepHandler.record",
+            "input": {
+              "fields": [
+                "level",
+                "name",
+                "message",
+                "during",
+                "args",
+                "at"
+              ],
+              "name": "LogLine"
+            },
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "factName": "logLine",
+                  "kind": "fact"
+                },
+                "name": "line",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
           "mail/default/Mail.onPublished": {
             "cardinality": "none",
             "collectors": [],
             "exposure": {
-              "adapters": [
-                "rest"
-              ],
+              "adapters": [],
               "surfaces": [
                 "default"
               ]

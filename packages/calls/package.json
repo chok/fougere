@@ -30,10 +30,10 @@
     "src"
   ],
   "scripts": {
-    "build": "rm -rf dist && tsc",
+    "build": "rm -rf dist && tsc && node scripts/embed.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json && tsc -p src/panel/page",
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
@@ -49,8 +49,11 @@
     "@fougere/compiler": "workspace:*",
     "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
+    "@fougere/log": "workspace:*",
     "@fougere/schema": "workspace:*",
     "@fougere/transport-http": "workspace:*",
+    "jsdom": "^27.0.0",
+    "vite": "^8.0.3",
     "vitest": "^4.1.0"
   },
   "publishConfig": {
