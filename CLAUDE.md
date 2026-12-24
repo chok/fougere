@@ -553,12 +553,14 @@ answered `local` for a frond every call reached over HTTP. Pinned by
 first test in that package to pin a non-empty edge at all.
 
 **A step says what it did ITSELF, and a duration cannot** — `FinishedSpan.selfMs`
-(`observability/src/index.ts`), its duration minus what its OBSERVED children account for.
+(`Step`, `observability/src/trace/`), its duration minus the time it waited for what it started, operations and statements alike,
+two that ran together being waited for once (`Waiting`). It took out the statements alone until 2026-12-24, so `cart.pay`
+read 62 ms of its own; pinned by `observability/tests/truthful.test.ts`.
 `shop:cart.checkout` in `demos/observability` reports milliseconds and almost no self: it is
 not slow, it is waiting, and a column of durations reads the two the same way. Which is why
 the subtraction and what runs UNDER an op are ONE subject and not two — a handler spending
 30 ms in SQL had no observed child, so its self time was its whole duration and the report
-named the wrong step. `tracing()` holds both doors for that reason: a statement is not
+named the wrong step. `Tracer` holds both doors for that reason: a statement is not
 dispatched, nothing wraps a middleware around a query, and both need the same table. The
 join is the STACK, not a path — a Kysely sink runs synchronously inside the async context
 the tracer opened, so it reaches the operation in flight while the app holds no source.

@@ -5,7 +5,7 @@
  * module scope sets a timer (error 10021).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { Beat } from '../src/Beat.js';
+import { Beat } from '../src/export/Beat.js';
 
 afterEach(() => { vi.useRealTimers(); });
 
@@ -16,7 +16,7 @@ describe('Beat', () => {
     const refused = vi.spyOn(globalThis, 'setInterval').mockImplementationOnce(() => {
       throw new Error('Disallowed operation called within global scope.');
     });
-    const beat = Beat.every(undefined, run);
+    const beat = new Beat(run);
 
     beat.start();
     beat.start();
@@ -30,30 +30,44 @@ describe('Beat', () => {
   it('sets no timer when the interval is zero', () => {
     vi.useFakeTimers();
     const run = vi.fn(async () => {});
-    Beat.every(0, run);
+    new Beat(run, 0);
 
     vi.advanceTimersByTime(10_000);
     expect(run).not.toHaveBeenCalled();
   });
 
-  it('runs on its own beat, and defaults to every second', () => {
+  it('runs on its own beat, and defaults to every second', async () => {
     vi.useFakeTimers();
     const run = vi.fn(async () => {});
-    Beat.every(undefined, run);
+    new Beat(run);
 
-    vi.advanceTimersByTime(3_000);
+    await vi.advanceTimersByTimeAsync(3_000);
     expect(run).toHaveBeenCalledTimes(3);
   });
 
   it('stops the timer first, then sends what is left', async () => {
     vi.useFakeTimers();
     const run = vi.fn(async () => {});
-    const beat = Beat.every(1_000, run);
+    const beat = new Beat(run, 1_000);
 
     await beat.stop();
     expect(run).toHaveBeenCalledTimes(1);
 
     vi.advanceTimersByTime(10_000);
     expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends one batch at a time, a slow one holding the next back', async () => {
+    vi.useFakeTimers();
+    let arrive = () => {};
+    const run = vi.fn(() => new Promise<void>((resolve) => { arrive = resolve; }));
+    new Beat(run, 100);
+
+    await vi.advanceTimersByTimeAsync(500);
+    expect(run).toHaveBeenCalledTimes(1);
+
+    arrive();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(run).toHaveBeenCalledTimes(2);
   });
 });

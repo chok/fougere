@@ -1,258 +1,84 @@
-import type { Bucketed } from './Bucketed.js';
 import { declaredTopologyOf, type App, type Edge, type FrondPlacement, type TopologyReport } from '@fougere/core';
-import { activeCalls, type FinishedSpan, type SpanSink } from '../index.js';
+import type { FinishedSpan, SpanSink } from '../trace/FinishedSpan.js';
+import { Step } from '../trace/Step.js';
 import type { MetricsSnapshot } from './MetricsSnapshot.js';
+import { OperationSeries } from './OperationSeries.js';
 
-const BOUNDS = [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10];
+/** What the operations of a process measured, and which frond called which. */
+export class Metrics {
+  /** In seconds, as OpenTelemetry advises for a call. */
+  private static readonly BOUNDS: readonly number[] = [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10];
 
+  /** Past this many, calls are counted together: a caller may invent names, and each would be kept. */
+  private static readonly SERIES = 2000;
 
-const SERIES = 2000;
+  private static readonly OVERFLOW = 'otel.metric.overflow';
 
-const OVERFLOW = 'otel.metric.overflow';
+  private readonly since = Date.now();
 
-export interface Metrics {
-  /** Hand to `onSpan` — it reads the same span the tracer reads. */
-  sink: SpanSink;
+  private readonly series = new Map<string, OperationSeries>();
+
+  private readonly edges = new Map<string, Edge>();
+
+  /** The fronds a call reached, wherever they run. */
+  private readonly reached = new Set<string>();
+
+  /** `app` says which fronds run here. */
+  constructor(private readonly app?: App, private readonly bounds: readonly number[] = Metrics.BOUNDS) {}
+
+  /** Hand to `onSpan` — it reads the same span the tracer hands to an exporter. */
+  readonly sink: SpanSink = (span) => {
+    if (span.kind !== 'operation') return;
+    this.seriesOf(span).observe(span);
+    if (span.frond) this.reached.add(span.frond);
+    this.countEdge(span);
+  };
+
   /** What to publish now. */
-  snapshot(): MetricsSnapshot;
-}
+  snapshot(): MetricsSnapshot {
+    return { since: this.since, series: [...this.series.values()], active: Step.active, topology: this.topology(), edges: [...this.edges.values()] };
+  }
 
-/** `app` feeds the topology: which fronds this process found, and which run elsewhere. */
-export function metrics(app?: App, bounds: readonly number[] = BOUNDS): Metrics {
-  const since = Date.now();
-  const series = new Map<string, Bucketed>();
-  const seen = new Set<string>();
-  const edges = new Map<string, Edge>();
+  /** Serves the topology on `rpc.topology` to another process, and hands it to this one as `TopologyReport`. */
+  serveTopology(app: App): void {
+    const report = (): TopologyReport => {
+      const { since, active, topology, edges } = this.snapshot();
 
-  return {
-    sink: (span: FinishedSpan) => {
-      if (span.kind !== 'operation') return;
+      return { since, active, fronds: topology, edges, declared: declaredTopologyOf(app) };
+    };
+    app.serveRpc('topology', report);
+    app.container.registerValue('TopologyReport', report);
+  }
 
-      const own = `${span.address}\0${span.operation}\0${span.outcome}\0${span.error ?? ''}`;
-      const kept = series.has(own) || series.size < SERIES;
-      const key = kept ? own : OVERFLOW;
-      let row = series.get(key);
-      if (!row) {
-        row = {
-          ...(kept
-            ? { frond: span.frond, address: span.address, operation: span.operation, outcome: span.outcome, error: span.error }
-            : { frond: undefined, address: OVERFLOW, operation: OVERFLOW, outcome: 'ok' as const, error: undefined }),
-          count: 0,
-          sum: 0,
-          buckets: new Array(bounds.length + 1).fill(0),
-          selfSum: 0,
-          selfBuckets: new Array(bounds.length + 1).fill(0),
-          statements: 0,
-        };
-        series.set(key, row);
-      }
-      if (span.frond) seen.add(span.frond);
-      if (span.callerFrond && span.frond) {
-        const key = `${span.callerFrond}\u0000${span.frond}`;
-        const edge = edges.get(key) ?? { from: span.callerFrond, to: span.frond, count: 0, errors: 0 };
-        edge.count += 1;
-        if (span.outcome === 'error') edge.errors += 1;
-        edges.set(key, edge);
-      }
-      const seconds = span.ms / 1000;
-      row.count += 1;
-      row.sum += seconds;
-      row.buckets[bucketOf(seconds, bounds)]! += 1;
+  private seriesOf(span: FinishedSpan): OperationSeries {
+    const own = OperationSeries.keyOf(span);
+    const isKept = this.series.has(own) || this.series.size < Metrics.SERIES;
+    const key = isKept ? own : Metrics.OVERFLOW;
+    const together = { frond: undefined, address: Metrics.OVERFLOW, operation: Metrics.OVERFLOW, crossing: undefined, outcome: 'ok', error: undefined } as const;
+    const series = this.series.get(key) ?? new OperationSeries(isKept ? OperationSeries.dimensionsOf(span) : together, this.bounds);
+    this.series.set(key, series);
 
-      const self = span.selfMs / 1000;
-      row.selfSum += self;
-      row.selfBuckets[bucketOf(self, bounds)]! += 1;
-      row.statements += span.statements;
-    },
-    snapshot: () => ({
-      since,
-      series: [...series.values()],
-      active: activeCalls(),
-      bounds: [...bounds],
-      topology: topologyOf(app, seen),
-      edges: [...edges.values()],
-    }),
-  };
-}
+    return series;
+  }
 
-function topologyOf(app: App | undefined, seen: Set<string>): FrondPlacement[] {
-  const local = new Map((app?.fronds ?? [])
-    .filter((frond) => !frond.fromExtension && !app?.remotes[frond.name])
-    .map((frond) => [frond.name, frond] as const));
+  private countEdge({ callerFrond: from, frond: to, outcome }: FinishedSpan): void {
+    if (!from || !to) return;
+    const key = JSON.stringify([from, to]);
+    const edge = this.edges.get(key) ?? { from, to, count: 0, errors: 0 };
+    edge.count += 1;
+    if (outcome === 'error') edge.errors += 1;
+    this.edges.set(key, edge);
+  }
 
-  const here: FrondPlacement[] = [...local.values()].map((frond) => ({
-    frond: frond.name,
-    placement: 'local' as const,
-    entities: frond.entities.length,
-    facades: frond.handlers.length,
-  }));
+  /** The app's own fronds, and those a call reached elsewhere; what an extension brought serves the process, not the app. */
+  private topology(): FrondPlacement[] {
+    const here = (this.app?.fronds ?? []).filter(({ name }) => !this.app?.remotes[name]);
+    const local = here.filter(({ fromExtension }) => !fromExtension);
+    const names = new Set(here.map(({ name }) => name));
 
-  const elsewhere: FrondPlacement[] = [...seen]
-    .filter((name) => !local.has(name))
-    .map((name) => ({ frond: name, placement: 'remote' as const, entities: 0, facades: 0 }));
-
-  return [...here, ...elsewhere];
-}
-
-function bucketOf(seconds: number, bounds: readonly number[]): number {
-  for (let i = 0; i < bounds.length; i++) if (seconds <= bounds[i]!) return i;
-
-  return bounds.length;
-}
-
-/** Serves the topology on `rpc.topology` to another process, and hands it to this one as `TopologyReport`. */
-export function serveTopology(app: App, measured: Metrics): void {
-  const report = (): TopologyReport => {
-    const { since, active, topology, edges } = measured.snapshot();
-
-    return { since, active, fronds: topology, edges, declared: declaredTopologyOf(app) };
-  };
-  app.serveRpc('topology', report);
-  app.container.registerValue('TopologyReport', report);
-}
-
-/** One snapshot, as OTLP/JSON spells metrics. Cumulative, which is what Prometheus reads. */
-export function metricsPayload(service: string, snapshot: MetricsSnapshot) {
-  const since = `${snapshot.since * 1e6}`;
-  const now = `${Date.now() * 1e6}`;
-  const attr = (key: string, value: string) => ({ key, value: { stringValue: value } });
-  const dimensions = (row: Bucketed) => [
-    ...(row.frond ? [attr('fougere.frond', row.frond)] : []),
-    attr('fougere.address', row.address),
-    attr('fougere.operation', row.operation),
-    attr('fougere.outcome', row.outcome),
-    ...(row.error ? [attr('fougere.error.code', row.error)] : []),
-  ];
-
-  return {
-    resourceMetrics: [
-      {
-        resource: { attributes: [attr('service.name', service)] },
-        scopeMetrics: [
-          {
-            scope: { name: '@fougere/observability' },
-            /** Only what has points. */
-            metrics: ([
-              {
-                name: 'fougere.operation.duration',
-                description: 'How long an operation took, by op and by verdict.',
-                unit: 's',
-                histogram: {
-                  aggregationTemporality: 2,
-                  dataPoints: snapshot.series.map((row) => ({
-                    attributes: dimensions(row),
-                    startTimeUnixNano: since,
-                    timeUnixNano: now,
-                    count: `${row.count}`,
-                    sum: row.sum,
-                    bucketCounts: row.buckets.map((n) => `${n}`),
-                    explicitBounds: snapshot.bounds,
-                  })),
-                },
-              },
-              {
-                name: 'fougere.operation.self',
-                description: 'How long an operation took on its own, with what it waited for taken out.',
-                unit: 's',
-                histogram: {
-                  aggregationTemporality: 2,
-                  dataPoints: snapshot.series.map((row) => ({
-                    attributes: dimensions(row),
-                    startTimeUnixNano: since,
-                    timeUnixNano: now,
-                    count: `${row.count}`,
-                    sum: row.selfSum,
-                    bucketCounts: row.selfBuckets.map((n) => `${n}`),
-                    explicitBounds: snapshot.bounds,
-                  })),
-                },
-              },
-              {
-                name: 'fougere.operation.statements',
-                description: 'Statements run under an operation. Against its count, statements per call.',
-                unit: '{statement}',
-                sum: {
-                  aggregationTemporality: 2,
-                  isMonotonic: true,
-                  dataPoints: snapshot.series
-                    .filter((row) => row.statements > 0)
-                    .map((row) => ({
-                      attributes: dimensions(row),
-                      startTimeUnixNano: since,
-                      timeUnixNano: now,
-                      asInt: `${row.statements}`,
-                    })),
-                },
-              },
-              {
-                name: 'fougere.operations.active',
-                description: 'Operations running right now — the saturation signal.',
-                unit: '{call}',
-                gauge: { dataPoints: [{ asInt: `${snapshot.active}`, timeUnixNano: now }] },
-              },
-              {
-                name: 'fougere.fronds',
-                description: 'Fronds this process discovered, and whether they run here.',
-                unit: '{frond}',
-                gauge: {
-                  dataPoints: snapshot.topology.map((f) => ({
-                    attributes: [
-                      attr('fougere.frond', f.frond),
-                      attr('fougere.placement', f.placement),
-                    ],
-                    asInt: '1',
-                    timeUnixNano: now,
-                  })),
-                },
-              },
-              {
-                name: 'fougere.calls',
-                description: 'One frond calling another — the edges of the service graph.',
-                unit: '{call}',
-                sum: {
-                  aggregationTemporality: 2,
-                  isMonotonic: true,
-                  dataPoints: snapshot.edges.map((e) => ({
-                    attributes: [attr('fougere.from', e.from), attr('fougere.to', e.to)],
-                    startTimeUnixNano: since,
-                    timeUnixNano: now,
-                    asInt: `${e.count}`,
-                  })),
-                },
-              },
-              {
-                name: 'fougere.calls.failed',
-                description: 'Edges that came back refused.',
-                unit: '{call}',
-                sum: {
-                  aggregationTemporality: 2,
-                  isMonotonic: true,
-                  dataPoints: snapshot.edges.map((e) => ({
-                    attributes: [attr('fougere.from', e.from), attr('fougere.to', e.to)],
-                    startTimeUnixNano: since,
-                    timeUnixNano: now,
-                    asInt: `${e.errors}`,
-                  })),
-                },
-              },
-              {
-                name: 'fougere.frond.facades',
-                description: 'How many facades a frond serves — its surface, as scanned.',
-                unit: '{facade}',
-                gauge: {
-                  dataPoints: snapshot.topology.map((f) => ({
-                    attributes: [attr('fougere.frond', f.frond)],
-                    asInt: `${f.facades}`,
-                    timeUnixNano: now,
-                  })),
-                },
-              },
-            ] as Record<string, any>[]).filter(
-              (m) => (m.histogram ?? m.gauge ?? m.sum).dataPoints.length > 0,
-            ),
-          },
-        ],
-      },
-    ],
-  };
+    return [
+      ...local.map(({ name, entities, handlers }) => ({ frond: name, placement: 'local' as const, entities: entities.length, facades: handlers.length })),
+      ...[...this.reached].filter((name) => !names.has(name)).map((name) => ({ frond: name, placement: 'remote' as const, entities: 0, facades: 0 })),
+    ];
+  }
 }

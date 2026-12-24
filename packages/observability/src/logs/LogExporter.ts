@@ -1,85 +1,24 @@
-import { Beat } from '../Beat.js';
-import { Endpoint } from '../Endpoint.js';
-import { currentSpan } from '../index.js';
-import { argumentText, type LogRecord } from '@fougere/core';
+import type { LogSink } from '@fougere/core';
+import { Endpoint } from '../export/Endpoint.js';
+import { Exporter } from '../export/Exporter.js';
+import { LogDocument } from './LogDocument.js';
+import { Step } from '../trace/Step.js';
 import type { CapturedLog } from './CapturedLog.js';
 import type { LogsOptions } from './LogsOptions.js';
 
-const SEVERITY: Record<LogRecord['level'], { number: number; text: string }> = {
-  debug: { number: 5, text: 'DEBUG' },
-  info: { number: 9, text: 'INFO' },
-  warn: { number: 13, text: 'WARN' },
-  error: { number: 17, text: 'ERROR' },
-};
+/** Sends each line with the trace of the operation it was written inside. */
+export class LogExporter extends Exporter<CapturedLog> {
+  private readonly minimum: number;
 
-export interface LogExporter {
-  /** Hand to `onLog`. */
-  sink: (record: LogRecord) => void;
-  /** Send what is buffered now. */
-  flush(): Promise<void>;
-  /** Stop the timer and send what is left. */
-  stop(): Promise<void>;
-}
-
-export function logs(options: LogsOptions): LogExporter {
-  const collector = Endpoint.at(options.url ?? 'http://localhost:4318/v1/logs', options.onError);
-  const floor = options.minimum ? SEVERITY[options.minimum].number : 0;
-  let buffer: CapturedLog[] = [];
-
-  async function flush(): Promise<void> {
-    if (buffer.length === 0) return;
-    const batch = buffer;
-    buffer = [];
-    await collector.post(payload(options.service, batch));
+  constructor({ service, url = 'http://localhost:4318/v1/logs', flushMs, onError, minimum = 'debug' }: LogsOptions) {
+    const collector = new Endpoint(url, onError);
+    super(async (lines) => { if (lines.length > 0) await collector.post(() => LogDocument.of(service, lines)); }, flushMs);
+    this.minimum = LogDocument.SEVERITY[minimum];
   }
 
-  const beat = Beat.every(options.flushMs, flush);
-
-  return {
-    sink: (record) => {
-      if (SEVERITY[record.level].number < floor) return;
-      const span = currentSpan();
-      buffer.push({ ...record, traceId: span?.traceId, spanId: span?.spanId });
-      beat.start();
-    },
-    flush,
-    stop: () => beat.stop(),
+  readonly sink: LogSink = (line) => {
+    if (LogDocument.SEVERITY[line.level] < this.minimum) return;
+    const step = Step.current;
+    this.add({ ...line, traceId: step?.traceId, spanId: step?.spanId });
   };
-}
-
-function payload(service: string, records: CapturedLog[]) {
-  const attr = (key: string, value: string) => ({ key, value: { stringValue: value } });
-
-  return {
-    resourceLogs: [
-      {
-        resource: { attributes: [attr('service.name', service)] },
-        scopeLogs: [
-          {
-            scope: { name: '@fougere/observability' },
-            logRecords: records.map((record) => {
-              const severity = SEVERITY[record.level];
-
-              return {
-                timeUnixNano: `${record.at * 1e6}`,
-                observedTimeUnixNano: `${record.at * 1e6}`,
-                severityNumber: severity.number,
-                severityText: severity.text,
-                body: { stringValue: bodyOf(record) },
-                attributes: [attr('logger.name', record.name)],
-                ...(record.traceId ? { traceId: record.traceId } : {}),
-                ...(record.spanId ? { spanId: record.spanId } : {}),
-              };
-            }),
-          },
-        ],
-      },
-    ],
-  };
-}
-
-function bodyOf(record: CapturedLog): string {
-  if (record.args.length === 0) return record.message;
-
-  return [record.message, ...record.args.map(argumentText)].join(' ');
 }

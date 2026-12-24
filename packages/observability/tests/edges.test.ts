@@ -15,7 +15,6 @@ import { createPeerRunner, createApp, createLocalRunner, Fact, frond } from '@fo
 import type { App, Emit, InvocationContext, TopologyReport } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { tracing, metrics, type Metrics, type SpanSink } from '../src/index.js';
-import { serveTopology } from '../src/metrics/Metrics.js';
 
 const fixturesDir = join(import.meta.dirname, 'fixtures-edge');
 const empty: InvocationContext = { params: {}, query: {}, input: undefined, state: {} };
@@ -89,7 +88,7 @@ describe('the edge that is declared', () => {
   it('names a frond the config moved out, address reduced to host and port', async () => {
     const { app, measured } = await watched({ catalog: 'http://carrier:hidden@127.0.0.1:4100/rpc' });
     await using held = app;
-    serveTopology(held, measured);
+    measured.serveTopology(held);
 
     const report = await topologyOf(held);
 
@@ -114,7 +113,7 @@ describe('the edge that is declared', () => {
   it('names the neighbour before any call has been made', async () => {
     const { app, measured } = await watched({ catalog: 'http://127.0.0.1:4100' });
     await using held = app;
-    serveTopology(held, measured);
+    measured.serveTopology(held);
 
     const report = await topologyOf(held);
 
@@ -126,7 +125,7 @@ describe('the edge that is declared', () => {
   it('survives JSON unchanged, like every other field of a wire document', async () => {
     const { app, measured } = await watched();
     await using held = app;
-    serveTopology(held, measured);
+    measured.serveTopology(held);
 
     const report = await topologyOf(held);
 

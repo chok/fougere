@@ -9,7 +9,7 @@ import { createPeerRunner, createApp } from '@fougere/core';
 import type { App } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { tracing, metrics, activeCalls, type Metrics, type SpanSink } from '../src/index.js';
-import { metricsPayload, serveTopology } from '../src/metrics/Metrics.js';
+import { MetricDocument } from '../src/otlp/MetricDocument.js';
 import { createStorageFactory } from './fixtures/data.js';
 
 const fixturesDir = join(import.meta.dirname, 'fixtures');
@@ -42,11 +42,11 @@ describe('rate, errors and duration come from one histogram', () => {
     await facade.findById!('p1');
 
     const { series } = measured.snapshot();
-    const list = series.find((s) => s.operation === 'list')!;
+    const list = series.find(({ dimensions }) => dimensions.operation === 'list')!.duration;
     expect(list.count).toBe(2);
     expect(list.sum).toBeGreaterThan(0);
     expect(list.buckets.reduce((a, b) => a + b, 0)).toBe(2);
-    expect(series.find((s) => s.operation === 'findById')!.count).toBe(1);
+    expect(series.find(({ dimensions }) => dimensions.operation === 'findById')!.duration.count).toBe(1);
   });
 
   it('separates a refusal into its own series, named by its code', async () => {
@@ -56,7 +56,7 @@ describe('rate, errors and duration come from one histogram', () => {
     await expect(facade.reserve!()).rejects.toThrow();
 
     const { series } = measured.snapshot();
-    expect(series.map((s) => [s.operation, s.error])).toEqual(
+    expect(series.map(({ dimensions }) => [dimensions.operation, dimensions.error])).toEqual(
       expect.arrayContaining([['list', undefined], ['reserve', 'CONFLICT']]),
     );
   });
@@ -65,7 +65,7 @@ describe('rate, errors and duration come from one histogram', () => {
     collect();
     await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
-    expect(measured.snapshot().series[0]!.frond).toBe('catalog');
+    expect(measured.snapshot().series[0]!.dimensions.frond).toBe('catalog');
   });
 
   /**
@@ -112,7 +112,7 @@ describe('saturation and topology', () => {
    */
   it('answers rpc.topology once this package is wired, and not before', async () => {
     collect();
-    serveTopology(app, measured);
+    measured.serveTopology(app);
     const run = createPeerRunner(app);
     await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
@@ -138,18 +138,21 @@ describe('saturation and topology', () => {
   });
 });
 
+const published = (service: string) =>
+  (MetricDocument.of(service, measured.snapshot()) as any).resourceMetrics[0].scopeMetrics[0].metrics as Record<string, any>[];
+
 describe('what leaves as OTLP', () => {
   it('publishes both metrics, with cumulative temporality and matching bucket counts', async () => {
     collect();
     await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
-    const body = metricsPayload('catalog', measured.snapshot());
-    const published = body.resourceMetrics[0]!.scopeMetrics[0]!.metrics;
+    const body = published('catalog');
+    const metricsSent = body;
     // No edges here — one process, one frond — and the edge metrics are therefore absent
     // rather than empty. See the emptiness test below for why that matters.
     // `fougere.operation.statements` is absent for the same reason the edges are: this app
     // ran none, and a series with no point reads as "gone" rather than "zero".
-    expect(published.map((m) => m.name)).toEqual([
+    expect(metricsSent.map((m) => m.name)).toEqual([
       'fougere.operation.duration',
       'fougere.operation.self',
       'fougere.operations.active',
@@ -157,7 +160,7 @@ describe('what leaves as OTLP', () => {
       'fougere.frond.facades',
     ]);
 
-    const histogram = published[0]!.histogram!;
+    const histogram = metricsSent[0]!.histogram!;
     expect(histogram.aggregationTemporality).toBe(2);
     const point = histogram.dataPoints[0];
     // OTLP requires exactly one more bucket than there are bounds.
@@ -176,10 +179,7 @@ describe('what leaves as OTLP', () => {
     collect();
     await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
-    const published = metricsPayload('catalog', measured.snapshot())
-      .resourceMetrics[0]!.scopeMetrics[0]!.metrics as Record<string, any>[];
-
-    for (const metric of published) {
+    for (const metric of published('catalog')) {
       const points = (metric.histogram ?? metric.gauge ?? metric.sum).dataPoints;
       expect(points.length, `${metric.name} was published empty`).toBeGreaterThan(0);
     }
@@ -188,13 +188,13 @@ describe('what leaves as OTLP', () => {
 
 describe('the names a caller invents', () => {
   it('are counted together once the kept series are many', () => {
-    const { sink, snapshot } = metrics();
+    const counted = metrics();
     for (let n = 0; n < 2500; n += 1) {
-      sink({ kind: 'operation', address: 'post', operation: `x${n}`, ms: 1, selfMs: 1, statements: 0 } as never);
+      counted.sink({ kind: 'operation', address: 'post', operation: `x${n}`, ms: 1, selfMs: 1, statements: 0 } as never);
     }
-    const { series } = snapshot();
+    const { series } = counted.snapshot();
 
     expect(series).toHaveLength(2001);
-    expect(series.at(-1)).toMatchObject({ operation: 'otel.metric.overflow', count: 500 });
+    expect(series.at(-1)).toMatchObject({ dimensions: { operation: 'otel.metric.overflow' }, duration: { count: 500 } });
   });
 });
