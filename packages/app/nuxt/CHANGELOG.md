@@ -1,5 +1,47 @@
 # @fougere/nuxt
 
+## 0.35.0
+
+### Minor Changes
+
+- 0e29cf9: **The admin panel is served by the app.** `fronds: { admin: { extends: '@fougere/admin' } }` and a class extending `Admin`, which says who may enter, are the whole of it: `/admin` answers in every host, and the project installs neither React nor a bundler. The lists have a search and filters, name a row where they printed its key, and an operation is asked every parameter it takes, on the row or above the list.
+
+  - `<FougereAdmin>` stays, from `@fougere/admin/react`: `extensions` is `resources`, `resourceComponents` is `pages`. The facets, the editorial dashboard and its widgets, the topology page, `@fougere/admin/frond` and `AdminAccess` are gone; the `Shape` tab of `@fougere/calls` draws the fronds.
+  - `fougere new --app admin` is gone with the app it wrote.
+  - **An extension may answer under a path** in every host, `mount: { path, answer }`. The sign-in of `@fougere/auth-better` is one, so `/auth` answers under `fougere dev`, Express and Vite, where only Nuxt served it.
+  - **A page's call reads its session under `fougere dev` and `serve`**, as under any other host. A process that takes signed calls only still refuses the rest.
+  - **The card a page reads holds the fronds another process runs**; it left them empty. A parameter that names a row says which, `identifies`.
+  - A request beside the calls that fails is a `500`; it stopped the process.
+  - `new FieldLabel(…).label` is `Deliver at`, not `DeliverAt`, and a form field carries its `description` and `list` when it holds several values.
+  - **A Nuxt app built with its packages bundled starts again when a frond runs elsewhere**: the build dropped the `http` transport, `Unknown transport 'http'`.
+
+### Patch Changes
+
+- 66eec30: - `new EntityForm(Product)` is the form an entity gives: `fields`, `opening(initial)`, `payload(values)`, `validate(values)` and `errorsIn(failure)` are what `formFieldsOf`, `openingOf`, `payloadOf` and `errorsByField` were. `new EntityTable(Product).columns` replaces `tableColumnsOf`.
+  - A host of your own is written with `FacadeOperation`, `mountedReads`, `ResultPage`, `Choices` and `CurrentSession`, from `@fougere/app/client`; `new AppClient(fetcher).send(call, input)` is what `sendCall` was. A facade is named by the module the scan writes, by `facade('post')` or by `facadeOf(Post)`: a hook handed the class itself, or a bare address, from JavaScript no longer answers.
+  - `useFormFor`, `useQuery`, `useCommand`, `useCurrentUser` and `configureFougere` change nothing.
+- cd585d3: - A command refreshes a list that two components show, even once one of them is gone.
+  - A form opened on a row keeps its `null`, where the field's default took its place and was saved with the rest.
+  - A page that could not read the app's card at its first call asks again at the next one, so its dates are dates without a reload.
+  - An answer that arrives after a later question is dropped: `useQuery` in React and Svelte, and the search of a reference field on the three hosts.
+  - An app that refuses to boot after `configureFougere()` replaced it no longer takes the new one with it.
+  - `fougere.config.ts` is read at the root the host names (`FOUGERE_ROOT`) when none is found from the directory the app runs in.
+- Updated dependencies [1a6fc45]
+- Updated dependencies [66eec30]
+- Updated dependencies [47fcbf1]
+- Updated dependencies [cd585d3]
+- Updated dependencies [3090439]
+- Updated dependencies [e5c43bc]
+- Updated dependencies [bf88f0c]
+- Updated dependencies [a85bc9d]
+- Updated dependencies [2e0175c]
+- Updated dependencies [0e29cf9]
+- Updated dependencies [93200b3]
+  - @fougere/defaults@0.35.0
+  - @fougere/app@0.35.0
+  - @fougere/core@0.35.0
+  - @fougere/compiler@0.35.0
+
 ## 0.34.0
 
 ### Patch Changes
@@ -804,7 +846,7 @@
 - Updated dependencies [ff3cab8]
   - @fougere/core@0.5.0
   - @fougere/defaults@0.5.0
-  - @fougere/app@1.0.0
+  - @fougere/app@0.35.0
 
 ## 0.5.0-alpha.1
 

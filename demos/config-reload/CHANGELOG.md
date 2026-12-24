@@ -1,5 +1,24 @@
 # fougere-demo-config-reload
 
+## 0.0.7
+
+### Patch Changes
+
+- Updated dependencies [1a6fc45]
+- Updated dependencies [47fcbf1]
+- Updated dependencies [3090439]
+- Updated dependencies [e5c43bc]
+- Updated dependencies [bf88f0c]
+- Updated dependencies [a85bc9d]
+- Updated dependencies [2e0175c]
+- Updated dependencies [0e29cf9]
+- Updated dependencies [93200b3]
+  - @fougere/defaults@0.35.0
+  - @fougere/core@0.35.0
+  - @fougere/compiler@0.35.0
+  - @fougere/log@0.35.0
+  - @fougere/container@0.35.0
+
 ## 0.0.6
 
 ### Patch Changes

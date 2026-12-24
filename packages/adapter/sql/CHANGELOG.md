@@ -1,5 +1,51 @@
 # @fougere/schema-sql
 
+## 0.35.0
+
+### Minor Changes
+
+- 1a6fc45: A database, a table and a migration are objects, and the engine is carried by the first: no call defaults to SQLite any more when it is left out.
+
+  `createSqliteSource` and `createKyselySource` stay as they are written, their table names under `tableName` where it was `storageFactoryOptions: { tableName }`, and they answer a `database`:
+
+  | before                                                                        | now                                                                                                  |
+  | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+  | `migrate(view, db, { dialect })`, `autoMigrate(view, sink)`                   | `source.database.migrate(view)`                                                                      |
+  | `pendingOf`, `drift`, `actualTypes`, `actualState`                            | `database.pending(view)`, `database.drift(view)`, `database.readSchema()`                            |
+  | `planStep(step, tables, { actual, dialect })`, `applyStep(plan, db, dialect)` | `database.plan(step, view, schema)`, `database.apply(migration)`                                     |
+  | `collapseChain(steps)`                                                        | `new StepChain(steps).collapse()`                                                                    |
+  | `toTable(name, entity)`, `createTableSQL(table, 'pg')`                        | `new Table(name, entity)`, `table.createSQL(dialects.pg)`                                            |
+  | `toTables(view, tableName)`, `generateSQL(view, { dialect: 'pg' })`           | `Tables.of(view, tableName).all`, `new MissingSchema(Tables.of(view).all, dialects.pg).statements()` |
+  | `toSnakeCase`, `toTableName`                                                  | `SqlName.column`, `SqlName.table`                                                                    |
+  | `createStorageFactory(db, options, dialect)`                                  | `source.storageFactory`                                                                              |
+
+  `source.dialect` and `source.sink` are gone, and `storage.dbOf` with `storage.dialectOf` is `storage.databaseOf`. Two databases holding the same entity no longer share what was read of its column types.
+
+- 3e37811: An engine is a class: `Sqlite`, `Postgres`, `MySql` and `SqlServer` each say what they do their own way, where the name was compared in the DDL, the migration, the storage and the driver. `dialects.pg` answers its class, whose `returnsRows` was `supportsReturning`; `columnTypeFor(dialect, column, keyed)` is `dialect.columnType(column, keyed)`, and `compiler(name)` is `dialects[name].compiler`.
+
+### Patch Changes
+
+- 0abcedf: `list(text(), { default: [] })` migrates: a list or an object as a default stopped `fougere migrate` with `invalid immediate value`, on every engine.
+- 78b58d3: - `diff` sees a field added under the name another one had before it was renamed, and one named like a member every object has, `constructor`. `fougere migrate` then says when it is required and has no default, and a second run no longer renames again.
+  - `rename()` refuses two fields that would carry one name, naming both, where one of them was lost.
+  - A list is refused where a row is expected: an empty one was read as a row with no field.
+  - A field given as `undefined` to `create` or `update` is filled like one left out: `create({ id: undefined })` generates its id.
+- a85bc9d: Two repairs found while `SqlStorage` was cut into its subjects:
+
+  - A value repeated in a filter, `findAllBy({ label: ['a', 'a'] })` or `findAllByKeys('label', ['a', 'a'])`, no longer brings the rows where the field is empty.
+  - On SQL Server, a transaction the engine ends in a deadlock answers `CONFLICT`, where the `ROLLBACK` sent after it failed and hid why. The row lock of `update(id, change)` is now tested on MySQL and SQL Server.
+
+  `@fougere/core` exports the type `SelectOption`.
+
+- Updated dependencies [47fcbf1]
+- Updated dependencies [e5c43bc]
+- Updated dependencies [78b58d3]
+- Updated dependencies [a85bc9d]
+- Updated dependencies [2e0175c]
+- Updated dependencies [0e29cf9]
+  - @fougere/core@0.35.0
+  - @fougere/schema@0.35.0
+
 ## 0.34.0
 
 ### Patch Changes

@@ -1,5 +1,25 @@
 # @fougere/compiler
 
+## 0.35.0
+
+### Patch Changes
+
+- 3090439: - Two classes of one name no longer share what they refuse: `PostHandler` in two fronds, or on two surfaces of one, each promise their own errors on the card and in the OpenAPI document. A refusal is found by the method that makes it, where it was found by `PostHandler.publish`.
+  - The scan reads a project through one TypeScript program per `tsconfig.json`, where it built two. Measured over seven interleaved runs: 366 ms to 205 ms on `demos/nuxt-blog`, 694 ms to 645 ms on the site.
+- bf88f0c: - Two projects scanned at once in one process no longer mix what they found: the `vocabulary/` of one was given to the other.
+  - A view a handler is built on keeps its own name, `PostPublic`, in the generated `fronds.ts`, where it was cut again from its entity as a view with none.
+  - Importing `@fougere/compiler` loads TypeScript when a function of it is called. What it exports is unchanged.
+- 93200b3: An operation may take its input apart where it receives it, `async create({ title }: { title: string })`: `fougere build` wrote a file that did not compile.
+- Updated dependencies [47fcbf1]
+- Updated dependencies [e5c43bc]
+- Updated dependencies [78b58d3]
+- Updated dependencies [a85bc9d]
+- Updated dependencies [2e0175c]
+- Updated dependencies [0e29cf9]
+  - @fougere/core@0.35.0
+  - @fougere/schema@0.35.0
+  - @fougere/container@0.35.0
+
 ## 0.34.0
 
 ### Patch Changes

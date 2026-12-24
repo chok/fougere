@@ -1,5 +1,30 @@
 # @fougere/schema
 
+## 0.35.0
+
+### Minor Changes
+
+- e5c43bc: - **Two operations at one REST address refuse the boot**, naming both and the line that gives one its own: `operations: { 'post.findById': { rest: { path: '/…' } } }`. The first used to answer for both, in silence: `list(tag)` and `findById(id)` are both `/posts/:x`.
+  - **A list is sent in the query**, `/posts/find-many?ids=a&ids=b`, where its address held one value only, `/posts/find-many/a`.
+  - `?tags=a` is a list of one, and `?rank=3` a number where the field may be `null`; both were refused.
+  - An address that cannot be decoded, `/posts/%E0%A4%A`, is a `400` where it was a `500`.
+  - `HEAD` answers what `GET` does, without the body.
+  - `prefix: 'v1'` and `'/v1/'` are `/v1` everywhere, `openapi.json` included.
+  - The OpenAPI document says `200` and the row for a removal that answers it, and puts a parameter in the query when that is where it is read.
+  - `Shapes.fromQuery(shape, value)` reads what a query string holds, a list included.
+  - The document says `201` wherever the door answers it: both read one rule.
+  - `new RouteTable(…).match(method, path)` is what `matchRoute(table, method, segmentsOf(path))` was, and `new PublishedApi(app)` what `describedAt` and `describedPaths` were: `at(method, path)` and `paths`.
+- 2e0175c: `NamedTerm.isRegistered()` is what `NamedTerm.answered()` was: whether this process has something under the name an entity writes. An app that only declares entities changes nothing.
+
+### Patch Changes
+
+- 78b58d3: - `diff` sees a field added under the name another one had before it was renamed, and one named like a member every object has, `constructor`. `fougere migrate` then says when it is required and has no default, and a second run no longer renames again.
+  - `rename()` refuses two fields that would carry one name, naming both, where one of them was lost.
+  - A list is refused where a row is expected: an empty one was read as a row with no field.
+  - A field given as `undefined` to `create` or `update` is filled like one left out: `create({ id: undefined })` generates its id.
+  - @fougere/error@0.35.0
+  - @fougere/registry@0.35.0
+
 ## 0.34.0
 
 ### Patch Changes

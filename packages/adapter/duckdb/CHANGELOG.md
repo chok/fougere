@@ -1,5 +1,39 @@
 # @fougere/adapter-duckdb
 
+## 0.35.0
+
+### Patch Changes
+
+- 1a6fc45: A database, a table and a migration are objects, and the engine is carried by the first: no call defaults to SQLite any more when it is left out.
+
+  `createSqliteSource` and `createKyselySource` stay as they are written, their table names under `tableName` where it was `storageFactoryOptions: { tableName }`, and they answer a `database`:
+
+  | before                                                                        | now                                                                                                  |
+  | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+  | `migrate(view, db, { dialect })`, `autoMigrate(view, sink)`                   | `source.database.migrate(view)`                                                                      |
+  | `pendingOf`, `drift`, `actualTypes`, `actualState`                            | `database.pending(view)`, `database.drift(view)`, `database.readSchema()`                            |
+  | `planStep(step, tables, { actual, dialect })`, `applyStep(plan, db, dialect)` | `database.plan(step, view, schema)`, `database.apply(migration)`                                     |
+  | `collapseChain(steps)`                                                        | `new StepChain(steps).collapse()`                                                                    |
+  | `toTable(name, entity)`, `createTableSQL(table, 'pg')`                        | `new Table(name, entity)`, `table.createSQL(dialects.pg)`                                            |
+  | `toTables(view, tableName)`, `generateSQL(view, { dialect: 'pg' })`           | `Tables.of(view, tableName).all`, `new MissingSchema(Tables.of(view).all, dialects.pg).statements()` |
+  | `toSnakeCase`, `toTableName`                                                  | `SqlName.column`, `SqlName.table`                                                                    |
+  | `createStorageFactory(db, options, dialect)`                                  | `source.storageFactory`                                                                              |
+
+  `source.dialect` and `source.sink` are gone, and `storage.dbOf` with `storage.dialectOf` is `storage.databaseOf`. Two databases holding the same entity no longer share what was read of its column types.
+
+- Updated dependencies [1a6fc45]
+- Updated dependencies [0abcedf]
+- Updated dependencies [47fcbf1]
+- Updated dependencies [e5c43bc]
+- Updated dependencies [78b58d3]
+- Updated dependencies [a85bc9d]
+- Updated dependencies [2e0175c]
+- Updated dependencies [0e29cf9]
+- Updated dependencies [3e37811]
+  - @fougere/adapter-sql@0.35.0
+  - @fougere/core@0.35.0
+  - @fougere/schema@0.35.0
+
 ## 0.34.0
 
 ### Patch Changes

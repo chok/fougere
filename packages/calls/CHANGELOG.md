@@ -1,5 +1,34 @@
 # @fougere/calls
 
+## 0.35.0
+
+### Minor Changes
+
+- d7d6902: The **Shape** tab draws what goes between the fronds of one process, not only what leaves it. For each frond it says how many calls its move would put on the network, what would break, and the line of `fougere.config.ts` that does it. A panel whose port is taken listens on a free one, where it stopped the app from starting.
+
+### Patch Changes
+
+- 4ecd6b7: `fougere call` reads a flag as what its field is, a repeated one as a list, and hands a list its options. A command that refuses exits 1, `serve` and `dev` finish the running calls before they stop, `sync` and `logs` sign what they ask, and every command finds the project from one of its directories. `freeze` records a field as gone (`--dropped post.title`) and refuses a version another one follows. `logs --json` gives `fronds`, a list, in place of `frond`.
+
+  What a command prints can be piped: `call` prints JSON, `keys` and `grant` lines of an `.env`, and what is said beside goes to the error output. `fougere --help` lists the commands by the moment one types them, `call post.create --help` the flags of that operation, and a mistyped command, flag or operation is answered with the nearest one. The project of `check`, `graph` and `load` is `--root`, as everywhere, and no longer a word. `ports` shows Fougere's own registries with `--all`. A project created with no app has a `dev` script.
+
+  Three commands say what they do: `build-frond` is `pack`, `devtools` is `logs`, `load` is `load-test`. `keys` typed again prints the public key it printed the first time.
+
+  `run(app)` of `@fougere/cli` is `new CommandLine(app).run()`.
+
+- Updated dependencies [1a6fc45]
+- Updated dependencies [0abcedf]
+- Updated dependencies [47fcbf1]
+- Updated dependencies [e5c43bc]
+- Updated dependencies [78b58d3]
+- Updated dependencies [a85bc9d]
+- Updated dependencies [2e0175c]
+- Updated dependencies [0e29cf9]
+- Updated dependencies [3e37811]
+  - @fougere/adapter-sql@0.35.0
+  - @fougere/core@0.35.0
+  - @fougere/schema@0.35.0
+
 ## 0.34.0
 
 ### Patch Changes

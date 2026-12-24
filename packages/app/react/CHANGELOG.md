@@ -1,5 +1,28 @@
 # @fougere/react
 
+## 0.35.0
+
+### Patch Changes
+
+- 66eec30: - `new EntityForm(Product)` is the form an entity gives: `fields`, `opening(initial)`, `payload(values)`, `validate(values)` and `errorsIn(failure)` are what `formFieldsOf`, `openingOf`, `payloadOf` and `errorsByField` were. `new EntityTable(Product).columns` replaces `tableColumnsOf`.
+  - A host of your own is written with `FacadeOperation`, `mountedReads`, `ResultPage`, `Choices` and `CurrentSession`, from `@fougere/app/client`; `new AppClient(fetcher).send(call, input)` is what `sendCall` was. A facade is named by the module the scan writes, by `facade('post')` or by `facadeOf(Post)`: a hook handed the class itself, or a bare address, from JavaScript no longer answers.
+  - `useFormFor`, `useQuery`, `useCommand`, `useCurrentUser` and `configureFougere` change nothing.
+- cd585d3: - A command refreshes a list that two components show, even once one of them is gone.
+  - A form opened on a row keeps its `null`, where the field's default took its place and was saved with the rest.
+  - A page that could not read the app's card at its first call asks again at the next one, so its dates are dates without a reload.
+  - An answer that arrives after a later question is dropped: `useQuery` in React and Svelte, and the search of a reference field on the three hosts.
+  - An app that refuses to boot after `configureFougere()` replaced it no longer takes the new one with it.
+  - `fougere.config.ts` is read at the root the host names (`FOUGERE_ROOT`) when none is found from the directory the app runs in.
+- Updated dependencies [66eec30]
+- Updated dependencies [47fcbf1]
+- Updated dependencies [cd585d3]
+- Updated dependencies [e5c43bc]
+- Updated dependencies [a85bc9d]
+- Updated dependencies [2e0175c]
+- Updated dependencies [0e29cf9]
+  - @fougere/app@0.35.0
+  - @fougere/core@0.35.0
+
 ## 0.34.0
 
 ### Patch Changes
@@ -548,7 +571,7 @@
 - Updated dependencies [934d74d]
 - Updated dependencies [ff3cab8]
   - @fougere/core@0.5.0
-  - @fougere/app@1.0.0
+  - @fougere/app@0.35.0
 
 ## 0.5.0-alpha.1
 

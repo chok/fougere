@@ -1,5 +1,30 @@
 # fougere-demo-together-frame
 
+## 0.0.7
+
+### Patch Changes
+
+- Updated dependencies [1a6fc45]
+- Updated dependencies [0abcedf]
+- Updated dependencies [47fcbf1]
+- Updated dependencies [3090439]
+- Updated dependencies [e5c43bc]
+- Updated dependencies [bf88f0c]
+- Updated dependencies [78b58d3]
+- Updated dependencies [a85bc9d]
+- Updated dependencies [2e0175c]
+- Updated dependencies [0e29cf9]
+- Updated dependencies [3e37811]
+- Updated dependencies [93200b3]
+  - @fougere/adapter-sql@0.35.0
+  - @fougere/defaults@0.35.0
+  - @fougere/core@0.35.0
+  - @fougere/compiler@0.35.0
+  - @fougere/schema@0.35.0
+  - @fougere/log@0.35.0
+  - @fougere/adapter-file@0.35.0
+  - @fougere/container@0.35.0
+
 ## 0.0.6
 
 ### Patch Changes
