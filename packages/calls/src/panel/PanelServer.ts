@@ -77,7 +77,7 @@ export class PanelServer {
     });
     this.beat = setInterval(() => this.tellVitals(), PanelServer.BEAT_MS);
     this.beat.unref();
-    console.error(`  panel  ${this.url}`);
+    console.log(`  panel  ${this.url}`);
 
     return this;
   }

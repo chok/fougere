@@ -87,7 +87,7 @@ describe('the drawing', () => {
 
 describe('the panel', () => {
   it('reads the shape of the app', async () => {
-    const printed = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const printed = vi.spyOn(console, 'log').mockImplementation(() => {});
     app = await createApp({ fronds, createContainer, extensions: [calls({ panel: true })] });
     const url = /http:\S+/.exec(printed.mock.calls.flat().join(' '))![0];
     printed.mockRestore();

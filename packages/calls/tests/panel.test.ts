@@ -5,7 +5,7 @@ import type { App } from '@fougere/core';
 import type { PanelSnapshot } from '../src/panel/PanelSource.js';
 import { ask, shop } from './app.js';
 
-const printed = vi.spyOn(console, 'error').mockImplementation(() => {});
+const printed = vi.spyOn(console, 'log').mockImplementation(() => {});
 const apps: App[] = [];
 afterEach(async () => { for (const app of apps.splice(0)) await app.dispose(); printed.mockClear(); });
 
