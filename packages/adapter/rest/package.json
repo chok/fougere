@@ -1,6 +1,6 @@
 {
   "name": "@fougere/adapter-rest",
-  "version": "0.35.1",
+  "version": "0.35.2",
   "description": "Entity → REST routes.",
   "keywords": [
     "fougere",

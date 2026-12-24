@@ -1,5 +1,22 @@
 # @fougere/cli
 
+## 0.35.2
+
+### Patch Changes
+
+- 9f2bcf9: **Two entities may name each other, `ref()` on one side and `many()` on the other**: `fougere migrate` refused them with `reference-without-source`, and other commands and hosts could say that no field pointed back. Their files import each other, and each read an object around the other's class. If you set up `jiti` yourself, use `JITI_OPTIONS` of `@fougere/core/node`.
+- Updated dependencies [9f2bcf9]
+  - @fougere/core@0.35.2
+  - @fougere/defaults@0.35.2
+  - @fougere/compiler@0.35.2
+  - @fougere/app@0.35.2
+  - @fougere/adapter-sql@0.35.2
+  - @fougere/testing@0.35.2
+  - @fougere/transport-http@0.35.2
+  - @fougere/container@0.35.2
+  - @fougere/registry@0.35.2
+  - @fougere/schema@0.35.2
+
 ## 0.35.1
 
 ### Patch Changes

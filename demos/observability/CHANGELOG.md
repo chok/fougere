@@ -1,5 +1,20 @@
 # fougere-demo-observability
 
+## 0.0.9
+
+### Patch Changes
+
+- Updated dependencies [9f2bcf9]
+  - @fougere/core@0.35.2
+  - @fougere/defaults@0.35.2
+  - @fougere/compiler@0.35.2
+  - @fougere/calls@0.35.2
+  - @fougere/log@0.35.2
+  - @fougere/observability@0.35.2
+  - @fougere/transport-http@0.35.2
+  - @fougere/container@0.35.2
+  - @fougere/schema@0.35.2
+
 ## 0.0.8
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @fougere/transport-http
 
+## 0.35.2
+
+### Patch Changes
+
+- Updated dependencies [9f2bcf9]
+  - @fougere/core@0.35.2
+
 ## 0.35.1
 
 ### Patch Changes
