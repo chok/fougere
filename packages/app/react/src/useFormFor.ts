@@ -1,10 +1,11 @@
 'use client';
 /** The form contract — state, validation, submission, error mapping. */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Choices,
   EntityForm,
   facadeOf,
+  Submission,
   fetcher,
   type Choice,
   type SchemaView,
@@ -24,13 +25,16 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
 
   const [values, setValues] = useState<FormValues<E>>(() => form.opening(options.initial));
   const [errors, setErrors] = useState<FormErrors<E>>({});
+  const filled = useRef(values);
+  filled.current = values;
+  const submission = useRef(new Submission());
   const command = useCommand(options.to ?? facadeOf(entity), options.op ?? 'create');
   const [choices, setChoices] = useState<Partial<Record<FormFieldName<E>, Choice[]>>>({});
   const [searchable, setSearchable] = useState<Partial<Record<FormFieldName<E>, boolean>>>({});
 
   const search = useCallback(async (name: FormFieldName<E>, text = '') => {
     try {
-      const offer = await references.search(name, text);
+      const offer = await references.search(name, text, filled.current[name]);
       if (!offer) return;
       setChoices((current) => ({ ...current, [name]: offer.choices }));
       if (!text) setSearchable((current) => ({ ...current, [name]: offer.more }));
@@ -54,13 +58,14 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
     return Object.keys(refused).length === 0;
   }, [form, values]);
 
-  const submit = useCallback(async (): Promise<FormRow<E> | null> => {
+  const send = useCallback(async (): Promise<FormRow<E> | null> => {
     if (!validator()) return null;
     const answer = await command.execute({ params: options.params, input: form.payload(values) });
     if (answer !== null && !options.initial) setValues(form.opening());
 
     return answer as FormRow<E> | null;
   }, [validator, command, options.params, options.initial, form, values]);
+  const submit = useCallback(() => submission.current.run(send), [send]);
 
   const shown = Object.keys(errors).length === 0 ? form.errorsIn(command.error) ?? errors : errors;
   const fieldsByName = useMemo(() => form.fieldsByName, [form]);
@@ -81,8 +86,8 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
     search,
     submit,
     loading: command.loading,
-    /** Non-validation failure of the last submit (unreachable host, conflict…). */
-    error: command.error,
+    /** What the last submit was refused for, when no field says it: a conflict, an app out of reach. */
+    error: form.errorBeside(command.error),
     valid: Object.keys(shown).length === 0,
   };
 }

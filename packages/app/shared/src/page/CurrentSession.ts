@@ -15,6 +15,11 @@ export class CurrentSession {
 
   constructor(private readonly sender: CallSender) {}
 
+  /** Whether another person is signed in, or nobody any more: what is on screen was read for the first one. */
+  static isAnother(before: SessionView, after: SessionView): boolean {
+    return JSON.stringify(before.user ?? null) !== JSON.stringify(after.user ?? null);
+  }
+
   async read(): Promise<SessionView> {
     try {
       return (await this.sender.send(CurrentSession.CALL)) as SessionView;

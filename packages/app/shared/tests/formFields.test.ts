@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { Card, entity, primary, text, email, url, number, bool, date, created, oneOf, ref, many, optional, writeOnly, nullable } from '@fougere/schema';
 import { EntityForm } from '../src/form/EntityForm.js';
+import { ConflictError, ValidationFailedError } from '@fougere/core/contract';
+import { Choices } from '../src/form/Choices.js';
+import { Submission } from '../src/form/Submission.js';
 import { EntityTable } from '../src/form/EntityTable.js';
 
 class Author extends entity({ id: primary(), password: writeOnly(text()), name: text() }) {}
@@ -200,10 +203,8 @@ describe('EntityForm.fields — what the browser enforces, under the names it kn
     expect(byName.subtitle!.attrs).toBeUndefined();
   });
 
-  it('gives a date no type: the browser would accept what the validator refuses', () => {
-    // Neither `date` nor `datetime-local` produces the RFC 3339 string a `date-time`
-    // shape validates. `control` still says `date` — the page picks the widget.
-    expect(byName.publishAt!.attrs).toEqual({ required: true });
+  it('gives a date the control of a day and an hour, whose seconds are kept', () => {
+    expect(byName.publishAt!.attrs).toEqual({ type: 'datetime-local', step: 'any', required: true });
   });
 
   it('gives a checkbox no `required`: there it would mean "must be checked"', () => {
@@ -279,5 +280,75 @@ describe('EntityForm.opening', () => {
   it('opens a new row on the default', () => {
     expect(form.opening()).toEqual({ rank: 5 });
     expect(form.opening({})).toEqual({ rank: 5 });
+  });
+});
+
+describe('a form that edits a row', () => {
+  const form = new EntityForm(Article);
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it('opens a date as its control writes it, in the zone of who reads it', () => {
+    vi.stubEnv('TZ', 'America/New_York');
+
+    expect(form.opening({ publishAt: new Date('2027-01-03T16:00:00Z') }).publishAt).toBe('2027-01-03T11:00');
+    expect(form.opening({ publishAt: '2027-01-03T16:00:00.000Z' }).publishAt).toBe('2027-01-03T11:00');
+  });
+
+  it('sends back the instant it opened on, to the millisecond', () => {
+    for (const instant of ['2027-01-03T16:00:00.000Z', '2027-07-03T16:00:12.000Z', '2027-07-03T16:00:00.250Z']) {
+      expect(form.payload(form.opening({ publishAt: new Date(instant) }))).toMatchObject({ publishAt: instant });
+    }
+  });
+
+  it('says a refusal once: under its field, or beside the form when no field is about it', () => {
+    const under = new ValidationFailedError('title: too long', { details: [{ path: ['title'], message: 'too long' }] });
+    const elsewhere = new ValidationFailedError('slug: taken', { details: [{ path: ['slug'], message: 'taken' }] });
+    const conflict = new ConflictError('already published');
+
+    expect(form.errorBeside(under)).toBeNull();
+    expect(form.errorBeside(elsewhere)).toBe(elsewhere);
+    expect(form.errorBeside(conflict)).toBe(conflict);
+  });
+});
+
+describe('Submission', () => {
+  it('sends once however often it is asked while the first is on its way', async () => {
+    const submission = new Submission();
+    const send = vi.fn(async () => 'created');
+
+    expect(await Promise.all([submission.run(send), submission.run(send)])).toEqual(['created', null]);
+    expect(await submission.run(send)).toBe('created');
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('Choices', () => {
+  const authors = Array.from({ length: 30 }, (_, index) => ({ id: `a${index}`, name: `Author ${index}` }));
+  const asked: Record<string, any>[] = [];
+  const fetcher = async (_url: string, { body }: any) => {
+    const { query } = body.params;
+    if (body.method === 'author.list') asked.push(query);
+    const rows = query?.where?.id ? authors.filter(({ id }) => id === query.where.id) : authors.slice(0, query?.limit);
+
+    return { jsonrpc: '2.0', id: body.id, result: body.method === 'author.list' ? rows : null };
+  };
+  const choicesOf = () => new Choices(fetcher as never, new EntityForm(Article).fields);
+
+  it('offers the row a field already holds, however far it is in the list', async () => {
+    const offer = await choicesOf().search('authorId', '', 'a27');
+
+    expect(offer!.choices[0]).toEqual({ value: 'a27', label: 'Author 27' });
+    expect(offer!.choices).toHaveLength(21);
+  });
+
+  it('asks nothing more when the row is among the first', async () => {
+    asked.splice(0);
+    await choicesOf().search('authorId', '', 'a3');
+
+    expect(asked).toHaveLength(1);
+  });
+
+  it('names by its key a row the app does not show', async () => {
+    expect((await choicesOf().search('authorId', '', 'gone'))!.choices[0]).toEqual({ value: 'gone', label: 'gone' });
   });
 });

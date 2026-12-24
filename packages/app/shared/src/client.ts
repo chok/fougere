@@ -15,16 +15,20 @@ export type {
   Addresses,
   Answer,
   AnyHandler,
+  CallInputOf,
   FacadeName,
   FougereHandlers,
   FougereOperations,
   HandlerOf,
+  KnownCriteria,
+  ReadOf,
   Refused,
   Rows,
 } from '@fougere/core/contract';
 
 export type { SchemaView } from '@fougere/schema';
 export { EntityForm } from './form/EntityForm.js';
+export { Submission } from './form/Submission.js';
 export { FieldLabel } from './form/FieldLabel.js';
 export { EntityTable } from './form/EntityTable.js';
 export { type FormRow, type FormValues, type FormErrors, type FormFieldName } from './form/FormRow.js';

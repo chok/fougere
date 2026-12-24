@@ -3,15 +3,13 @@ import { lowerFirst, Shapes, Visibility, type SchemaView, type Shape, type Valid
 import type { FormField } from './FormField.js';
 import type { FormErrors, FormFieldName, FormValues } from './FormRow.js';
 import { InputField } from './InputField.js';
+import { LocalDate } from './LocalDate.js';
 
 /**
  * The form an entity gives: its fields, the values it opens on, what it sends and what is refused.
  * Ex: `new EntityForm(Product).fields`.
  */
 export class EntityForm<E extends SchemaView> {
-  /** What `<input type="datetime-local">` gives. */
-  private static readonly WITHOUT_ZONE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
-
   readonly fields: FormField<FormFieldName<E>>[];
 
   constructor(private readonly entity: E, key: string = lowerFirst(entity.name)) {
@@ -23,11 +21,15 @@ export class EntityForm<E extends SchemaView> {
     return Object.fromEntries(this.fields.map((field) => [field.name, field])) as Partial<Record<FormFieldName<E>, FormField<FormFieldName<E>>>>;
   }
 
-  /** What the form opens on: `initial`, a `null` included, else the declared defaults. */
-  opening(initial: Record<string, unknown> = {}): FormValues<E> {
-    return Object.fromEntries(
-      this.fields.map((field) => [field.name, initial[field.name] === undefined ? field.default : initial[field.name]]),
-    ) as FormValues<E>;
+  /** What the form opens on: `initial`, a `null` included, else the declared defaults; a date as its control shows it. */
+  opening(row?: object | null): FormValues<E> {
+    const initial = (row ?? {}) as Record<string, unknown>;
+
+    return Object.fromEntries(this.fields.map(({ name, control, default: born }) => {
+      const value = initial[name] === undefined ? born : initial[name];
+
+      return [name, control === 'date' ? LocalDate.textOf(value) : value];
+    })) as FormValues<E>;
   }
 
   /** The body the values make: an empty control is `null` where the field admits it, else absent. */
@@ -46,10 +48,7 @@ export class EntityForm<E extends SchemaView> {
 
   /** What a control holds, as its field reads it: a day and an hour typed without a zone are those of who types them. */
   static read(shape: Shape | undefined, value: unknown): unknown {
-    if (typeof value !== 'string' || Shapes.typeOf(shape) !== 'date' || !EntityForm.WITHOUT_ZONE.test(value)) return Shapes.fromText(shape, value);
-    const instant = new Date(value);
-
-    return Number.isNaN(instant.getTime()) ? value : instant.toISOString();
+    return Shapes.typeOf(shape) === 'date' && LocalDate.isText(value) ? LocalDate.instantOf(value) : Shapes.fromText(shape, value);
   }
 
   /** What the entity refuses in these values, before anything is sent. */
@@ -64,6 +63,15 @@ export class EntityForm<E extends SchemaView> {
     const refusals = validationErrorsOf(failure);
 
     return refusals && EntityForm.errorsByField<E>(refusals);
+  }
+
+  /** The failure a form says beside its fields: nothing when each refusal is already under the field it is about. */
+  errorBeside<Failure>(failure: Failure | null): Failure | null {
+    const names = new Set<string>(this.fields.map(({ name }) => name));
+    const refusals = validationErrorsOf(failure);
+    const isUnderFields = refusals !== undefined && refusals.length > 0 && refusals.every(({ path: [field] }) => field !== undefined && names.has(field));
+
+    return isUnderFields ? null : failure;
   }
 
   /** The first message of each refused field. */

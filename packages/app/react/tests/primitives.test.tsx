@@ -16,6 +16,7 @@ import { entity, primary, text, oneOf, readOnly, created, ref } from '@fougere/s
 import { facade } from '@fougere/app/client';
 import { useQuery, useCommand } from '../src/useFougereData.js';
 import { useFormFor } from '../src/useFormFor.js';
+import { useCurrentUser } from '../src/useCurrentUser.js';
 
 class Post extends entity({
   id: primary(),
@@ -77,7 +78,7 @@ const slowAnswered = () => act(() => new Promise<void>((resolve) => setTimeout(r
 describe('useQuery', () => {
   it('drops an answer that arrives after a later question', async () => {
     slowWire((text) => [{ id: text }]);
-    const { result, rerender } = renderHook(({ text }) => useQuery(posts, 'list', { query: { text } }), { initialProps: { text: 'slow' } });
+    const { result, rerender } = renderHook(({ text }) => useQuery(posts, 'list', { query: { where: { title: text } } }), { initialProps: { text: 'slow' } });
     rerender({ text: 'quick' });
     await slowAnswered();
 
@@ -319,5 +320,45 @@ describe('useFormFor — a reference', () => {
     await slowAnswered();
 
     expect(result.current.choices.writerId).toEqual([{ value: 'quick', label: 'quick' }]);
+  });
+});
+
+describe('a form that is sent', () => {
+  it('sends once for a double click', async () => {
+    const calls = wire(() => ({ id: 'new' }));
+    const { result } = renderHook(() => useFormFor(Post));
+    act(() => { result.current.setValue('title', 'ok'); result.current.setValue('body', 'b'); });
+    await act(async () => { await Promise.all([result.current.submit(), result.current.submit()]); });
+
+    expect(calls.filter(({ method }) => method === 'post.create')).toHaveLength(1);
+  });
+
+  it('says a refused field under it, and not a second time beside the form', async () => {
+    wire(() => Object.assign(new Error('title: taken'), { data: { code: 'VALIDATION_FAILED', details: [{ path: ['title'], message: 'taken' }] } }));
+    const { result } = renderHook(() => useFormFor(Post));
+    act(() => { result.current.setValue('title', 'ok'); result.current.setValue('body', 'b'); });
+    await act(async () => { await result.current.submit(); });
+
+    expect(result.current.errors.title).toBe('taken');
+    expect(result.current.error).toBeNull();
+  });
+});
+
+describe('a session that changes', () => {
+  it('reads again what is on screen, whose rows leave with who could see them', async () => {
+    let user: { id: string } | null = { id: 'ada' };
+    wire((method) => {
+      if (method === 'session.get') return { user };
+
+      return user ? [{ id: 'mine' }] : Object.assign(new Error('Sign in.'), { data: { code: 'UNAUTHORIZED' } });
+    });
+    const { result } = renderHook(() => ({ session: useCurrentUser(), mine: useQuery(posts, 'mine' as never) }));
+    await waitFor(() => expect(result.current.mine.items).toHaveLength(1));
+    await waitFor(() => expect(result.current.session.loggedIn).toBe(true));
+
+    user = null;
+    await act(async () => { await result.current.session.refresh(); });
+    await waitFor(() => expect(result.current.mine.items).toEqual([]));
+    expect(result.current.mine.error?.code).toBe('UNAUTHORIZED');
   });
 });

@@ -12,7 +12,7 @@ const { data: post } = await useQuery(postFacade, 'findById', { params: { id } }
 const { values, errors, submit, loading, error } = useFormFor(Post, {
   op: 'update',
   params: { id },
-  initial: (post.value as Record<string, unknown> | null) ?? undefined,
+  initial: post.value,
 });
 
 const publish = useCommand(postFacade, 'publish');

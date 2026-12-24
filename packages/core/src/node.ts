@@ -9,7 +9,8 @@ export { defineFrond, frondConfigFileIn, loadFrondConfig } from './descriptor/Fr
 
 export { generateKeyPair, issueGrant } from './identity/identity-keys.js';
 export { ALIASES, frondAliases, frondNamesOf, MODULES, registerFrondAliases, REMOTES } from './project/FrondAliases.js';
-export { codesOf, emitFacade, facadeModule, type Served } from './projection/FacadeModule.js';
+export { emitFacade, facadeModule, type Served } from './projection/FacadeModule.js';
+export { OperationType } from './projection/OperationType.js';
 export { emitNames, NAMES } from './projection/NamesModule.js';
 export { FACADE } from './projection/FacadeModule.js';
 export { appOptionsIn } from './project/appOptionsIn.js';

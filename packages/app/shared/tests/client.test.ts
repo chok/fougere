@@ -53,19 +53,39 @@ describe('FacadeOperation', () => {
 describe('MountedReads', () => {
   it('names the keys shown of an address, and only those', () => {
     const reads = new MountedReads();
-    reads.add('post', { key: 'list' });
-    reads.add('post', { key: 'drafts' });
-    reads.add('author', { key: 'authors' });
+    reads.add('post', { key: () => 'list' });
+    reads.add('post', { key: () => 'drafts' });
+    reads.add('author', { key: () => 'authors' });
 
     expect(reads.keysOf('post')).toEqual(['list', 'drafts']);
     expect(reads.keysOf('author')).toEqual(['authors']);
     expect(reads.keysOf('never-shown')).toEqual([]);
   });
 
+  it('names what a read asks now, its input having changed since', () => {
+    const reads = new MountedReads();
+    let title = 'moss';
+    reads.add('post', { key: () => title });
+    title = 'oak';
+
+    expect(reads.keysOf('post')).toEqual(['oak']);
+  });
+
+  it('names and refreshes every read on screen when no address is given', () => {
+    const reads = new MountedReads();
+    const [post, author] = [vi.fn(), vi.fn()];
+    reads.add('post', { key: () => 'posts', refresh: post });
+    reads.add('author', { key: () => 'authors', refresh: author });
+    reads.refresh();
+
+    expect(reads.keysOf()).toEqual(['posts', 'authors']);
+    expect([post, author].map((refresh) => refresh.mock.calls.length)).toEqual([1, 1]);
+  });
+
   it('keeps a key two components show until the last one is gone', () => {
     const reads = new MountedReads();
-    const leave = reads.add('post', { key: 'list' });
-    const leaveLast = reads.add('post', { key: 'list' });
+    const leave = reads.add('post', { key: () => 'list' });
+    const leaveLast = reads.add('post', { key: () => 'list' });
     expect(reads.keysOf('post')).toEqual(['list']);
 
     leave();
@@ -79,9 +99,9 @@ describe('MountedReads', () => {
   it('refreshes each component still showing the address, and no other', () => {
     const reads = new MountedReads();
     const [first, second, elsewhere] = [vi.fn(), vi.fn(), vi.fn()];
-    const leave = reads.add('post', { key: 'list', refresh: first });
-    reads.add('post', { key: 'list', refresh: second });
-    reads.add('author', { key: 'authors', refresh: elsewhere });
+    const leave = reads.add('post', { key: () => 'list', refresh: first });
+    reads.add('post', { key: () => 'list', refresh: second });
+    reads.add('author', { key: () => 'authors', refresh: elsewhere });
     leave();
     reads.refresh('post');
 

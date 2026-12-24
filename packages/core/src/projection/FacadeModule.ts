@@ -1,23 +1,16 @@
 import { dirname, relative } from 'node:path';
-import { codeOf, refusalsOf, type Refusable } from '../wire/refusals.js';
+import { ANONYMOUS_SCHEMA_NAME, Card } from '@fougere/schema';
 import type { ScanResult } from '../scan.js';
+import { Collectors } from '../descriptor/Collectors.js';
 import { Fronds } from '../descriptor/Fronds.js';
+import { OperationOverrides } from '../descriptor/OperationOverrides.js';
 import type { FacadeOptions } from './FacadeOptions.js';
+import { OperationType } from './OperationType.js';
 
 function specifierOf(filePath: string, outFile: string): string {
   const path = relative(dirname(outFile), filePath).replace(/\.tsx?$/, '.js');
 
   return path.startsWith('.') ? path : `./${path}`;
-}
-
-/** A string as the module writes it — a card names operations and codes this process did not choose. */
-function literal(text: string): string {
-  return `'${JSON.stringify(text).slice(1, -1).replaceAll("'", "\\'")}'`;
-}
-
-/** The codes a call can come back refusing, as a union a page narrows on. */
-export function codesOf(contract: Refusable): string {
-  return refusalsOf(contract).map((error) => literal(codeOf(error))).join(' | ') || 'never';
 }
 
 /**
@@ -28,13 +21,24 @@ export function emitFacade(scan: ScanResult, options: FacadeOptions): string {
   const served: Served[] = [];
 
   for (const frond of Fronds.list(scan.fronds, options.remotes)) {
+    const collectors = Collectors.of(frond);
+    const overrides = OperationOverrides.of(frond);
     for (const handler of frond.handlers) {
       const remote = [frond, ...frond.reachedBy(handler.deps)].some((one) => one.isRemote());
+      const ops = [...(handler.operations ?? [])].map(([name, { binding = [], input, errors }]) => new OperationType({
+        name,
+        kind: overrides.get(handler.address, name)?.kind,
+        input,
+        errors: collectors.refusals(errors, binding),
+        remote,
+        parameters: binding.map(({ name: parameter, source }) => ({ name: parameter, from: source.kind })),
+        takesEntity: input !== undefined && Card.titleOf(input) !== ANONYMOUS_SCHEMA_NAME,
+      }));
       for (const surface of frond.surfacesOf(handler)) {
         served.push({
           at: surface ? `${surface}:${handler.address}` : handler.address,
           handler: `import('${specifierOf(handler.filePath, options.outFile)}').default`,
-          ops: [...(handler.operations ?? [])].map(([name, contract]) => ({ name, codes: codesOf({ ...contract, remote }) })),
+          ops,
         });
       }
     }
@@ -54,7 +58,7 @@ export interface Served {
    * Ex: `import('./x.js').default`.
    */
   handler: string;
-  ops: { name: string; codes: string }[];
+  ops: readonly OperationType[];
 }
 
 /** Where the facades sit, from the project's root — one file, since one scan reads every app's fronds. */
@@ -62,7 +66,7 @@ export const FACADE = '.fougere/facade.generated.ts';
 
 /** The facade module, written from a scan or from a card. */
 export function facadeModule(served: readonly Served[], header: readonly string[]): string {
-  const rows = served.flatMap((one) => one.ops.map((op) => `  ${literal(`${one.at}.${op.name}`)}: { errors: ${op.codes} };`));
+  const rows = served.flatMap((one) => one.ops.map((op) => `  ${OperationType.literal(`${one.at}.${op.name}`)}: ${op.text};`));
   const handlers = new Map(served.map((one) => [one.at, one.handler]));
 
   const facades = [...handlers].filter(([at]) => !at.includes(':')).sort();
@@ -73,14 +77,14 @@ export function facadeModule(served: readonly Served[], header: readonly string[
     "import type { FacadeName } from '@fougere/core/contract';",
     '',
     "declare module '@fougere/core/contract' {",
-    '  /** Every facade this app serves, and what each one refuses beyond what `kind` implies. */',
+    '  /** Every facade this app serves, and what each one refuses, and which argument of its handler each part of a call is. */',
     '  interface FougereOperations {',
     ...(rows.length > 0 ? rows.sort().map((row) => `  ${row}`) : ['    // This app serves no facade.']),
     '  }',
     '',
     '  /** The class that answers at each address — its operations, and what each one answers. */',
     '  interface FougereHandlers {',
-    ...[...handlers].sort().map(([at, type]) => `    ${literal(at)}: ${type};`),
+    ...[...handlers].sort().map(([at, type]) => `    ${OperationType.literal(at)}: ${type};`),
     '  }',
     '}',
     '',
@@ -92,7 +96,7 @@ export function facadeModule(served: readonly Served[], header: readonly string[
     "// it `PostHandler` would be a value claiming to be a class it is not. A page whose rows are",
     '// already called `post` aliases it on the import, the way any other collision is settled.',
     ...facades.map(([at, type]) =>
-      `export const ${at}: FacadeName<${type}, ${literal(at)}> = { address: ${literal(at)} };`),
+      `export const ${at}: FacadeName<${type}, ${OperationType.literal(at)}> = { address: ${OperationType.literal(at)} };`),
     '',
   ].join('\n');
 }

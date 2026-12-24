@@ -4,6 +4,7 @@ import {
   Choices,
   EntityForm,
   facadeOf,
+  Submission,
   fetcher,
   type Choice,
   type SchemaView,
@@ -23,13 +24,14 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
 
   const values: Writable<FormValues<E>> = writable(form.opening(options.initial));
   const errors = writable<FormErrors<E>>({});
+  const submission = new Submission();
   const command = useCommand(options.to ?? facadeOf(entity), options.op ?? 'create');
   const choices = writable<Partial<Record<FormFieldName<E>, Choice[]>>>({});
   const searchable = writable<Partial<Record<FormFieldName<E>, boolean>>>({});
 
   async function search(name: FormFieldName<E>, text = ''): Promise<void> {
     try {
-      const offer = await references.search(name, text);
+      const offer = await references.search(name, text, get(values)[name]);
       if (!offer) return;
       choices.update((current) => ({ ...current, [name]: offer.choices }));
       if (!text) searchable.update((current) => ({ ...current, [name]: offer.more }));
@@ -49,7 +51,9 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
     return Object.keys(refused).length === 0;
   }
 
-  async function submit(): Promise<FormRow<E> | null> {
+  const submit = (): Promise<FormRow<E> | null> => submission.run(send);
+
+  async function send(): Promise<FormRow<E> | null> {
     if (!validator()) return null;
     const answer = await command.execute({ params: options.params, input: form.payload(get(values)) });
     const refused = form.errorsIn(get(command).error);
@@ -77,7 +81,7 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
     submit,
     validator,
     valid,
-    /** `{ loading, error }` of the underlying command. */
-    command,
+    /** `{ loading, error }` of the last submit; `error` is what no field says, a conflict or an app out of reach. */
+    command: derived(command, ($command) => ({ ...$command, error: form.errorBeside($command.error) })),
   };
 }

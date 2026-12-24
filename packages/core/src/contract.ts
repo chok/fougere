@@ -39,6 +39,7 @@ export type { FougereHandlers } from './wire/FougereHandlers.js';
 export type { FougereOperations } from './wire/FougereOperations.js';
 export type { HandlerOf } from './wire/HandlerOf.js';
 export type { Refused } from './wire/Refused.js';
+export type { CallInputOf, KnownCriteria, ReadOf } from './projection/CallInputOf.js';
 export type { Rows } from './wire/Rows.js';
 export type { CardParam } from './wire/card/CardParam.js';
 export type { CardOp } from './wire/card/CardOp.js';

@@ -52,14 +52,14 @@ describe('the facades file', () => {
   it('carries the framework half for an op that declares none of its own', async () => {
     const written = emitFacade(await scanProject(at('fixtures-refusals')), { outFile: at('fixtures-refusals/.fougere/facades.ts') });
 
-    expect(written).toContain("'order.quote': { errors: 'SERVICE_UNAVAILABLE' };");
+    expect(written).toContain("'order.quote': { errors: 'SERVICE_UNAVAILABLE'; params: {} };");
   }, 30_000);
 
   it('names what an op can refuse, walked through the helpers beside it', async () => {
     const written = emitFacade(await scanProject(at('fixtures-refusals')), { outFile: at('fixtures-refusals/.fougere/facades.ts') });
 
     expect(written).toContain(
-      "'order.ship': { errors: 'CONFLICT' | 'GONE' | 'PRECONDITION_FAILED' | 'SERVICE_UNAVAILABLE' };",
+      "'order.ship': { errors: 'BAD_REQUEST' | 'CONFLICT' | 'GONE' | 'PRECONDITION_FAILED' | 'SERVICE_UNAVAILABLE';",
     );
   }, 30_000);
 
@@ -117,7 +117,7 @@ describe('the facades file', () => {
   it('says an op can come back unanswered when it answers elsewhere, or calls a frond that does', async () => {
     const root = join(import.meta.dirname, '../../../demos/crossing-cost');
     const scan = await scanProject(root);
-    const errorsOf = (written: string, op: string) => new RegExp(`'${op.replace('.', '\\.')}': \\{ errors: ([^}]*) \\}`).exec(written)?.[1] ?? '';
+    const errorsOf = (written: string, op: string) => new RegExp(`'${op.replace('.', '\\.')}': \\{ errors: ([^;]*);`).exec(written)?.[1] ?? '';
 
     const together = emitFacade(scan, { outFile: join(root, '.fougere/facade.ts') });
     const pricingApart = emitFacade(scan, { outFile: join(root, '.fougere/facade.ts'), remotes: { pricing: 'http://127.0.0.1:4610' } });
@@ -126,5 +126,21 @@ describe('the facades file', () => {
     expect(errorsOf(pricingApart, 'cart.checkout')).toContain("'GATEWAY_TIMEOUT'");
     expect(errorsOf(pricingApart, 'price.total')).toContain("'BAD_GATEWAY'");
     expect(errorsOf(pricingApart, 'product.list')).not.toContain('GATEWAY_TIMEOUT');
+  }, 30_000);
+
+  it('says which argument of the handler each part of a call is, and what changes something', async () => {
+    const written = emitFacade(await scanProject(at('fixtures-crud')), { outFile: at('fixtures-crud/.fougere/facade.ts') });
+    const typeOf = (op: string) => written.split('\n').find((line) => line.includes(`.${op}':`))?.replace(/^[^{]*/, '').replace(/errors: [^;]*; /, '');
+
+    expect(typeOf('list')).toBe('{ params: {}; list: true };');
+    expect(typeOf('findById')).toBe("{ params: { 'id': 0 } };");
+    expect(typeOf('update')).toBe("{ params: { 'id': 0 }; input: 1; writes: true };");
+    expect(typeOf('delete')).toBe("{ params: { 'id': 0 }; writes: true };");
+  }, 30_000);
+
+  it('names what the collectors of an operation refuse with what it refuses itself', async () => {
+    const written = emitFacade(await scanProject(at('fixtures-collector-refuses')), { outFile: at('fixtures-collector-refuses/.fougere/facade.ts') });
+
+    expect(written).toContain("'UNAUTHORIZED'");
   }, 30_000);
 });

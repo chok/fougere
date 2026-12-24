@@ -3,18 +3,18 @@
 import type { FacadeName } from '@fougere/core/contract';
 
 declare module '@fougere/core/contract' {
-  /** Every facade this app serves, and what each one refuses beyond what `kind` implies. */
+  /** Every facade this app serves, and what each one refuses, and which argument of its handler each part of a call is. */
   interface FougereOperations {
-    'author.create': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' | 'VALIDATION_FAILED' };
-    'author.delete': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' };
-    'author.findById': { errors: 'BAD_GATEWAY' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' };
-    'author.list': { errors: 'BAD_GATEWAY' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' };
-    'author.update': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' | 'VALIDATION_FAILED' };
-    'post.create': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' | 'VALIDATION_FAILED' };
-    'post.delete': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' };
-    'post.findById': { errors: 'BAD_GATEWAY' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' };
-    'post.list': { errors: 'BAD_GATEWAY' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' };
-    'post.update': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' | 'VALIDATION_FAILED' };
+    'author.create': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' | 'VALIDATION_FAILED'; params: {}; input: 0; writes: true };
+    'author.delete': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE'; params: { 'id': 0 }; writes: true };
+    'author.findById': { errors: 'BAD_GATEWAY' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE'; params: { 'id': 0 } };
+    'author.list': { errors: 'BAD_GATEWAY' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE'; params: {}; list: true };
+    'author.update': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' | 'VALIDATION_FAILED'; params: { 'id': 0 }; input: 1; writes: true };
+    'post.create': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' | 'VALIDATION_FAILED'; params: {}; input: 0; writes: true };
+    'post.delete': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE'; params: { 'id': 0 }; writes: true };
+    'post.findById': { errors: 'BAD_GATEWAY' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE'; params: { 'id': 0 } };
+    'post.list': { errors: 'BAD_GATEWAY' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE'; params: {}; list: true };
+    'post.update': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' | 'VALIDATION_FAILED'; params: { 'id': 0 }; input: 1; writes: true };
   }
 
   /** The class that answers at each address — its operations, and what each one answers. */

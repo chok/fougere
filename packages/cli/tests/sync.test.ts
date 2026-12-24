@@ -230,7 +230,7 @@ describe('remote frond sync', () => {
 
       expect(written).toContain(
         "'post.publish': { errors: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFLICT' | 'FORBIDDEN'"
-        + " | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' | 'SOLD_OUT' | 'it\\'s' };",
+        + " | 'GATEWAY_TIMEOUT' | 'SERVICE_UNAVAILABLE' | 'SOLD_OUT' | 'it\\'s'; params: {} };",
       );
       // The synthetic interface is a NAMED export, not a default: the module must reach it
       // the way the file actually exports it, or `keyof Handler` is empty and no op compiles.

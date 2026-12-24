@@ -12,9 +12,10 @@ import { useQuery, useCommand } from '../src/useFougereData.js';
 
 interface PostHandler {
   list(): Promise<{ id: string; title: string }[]>;
-  findById(): Promise<{ id: string; slug: string } | undefined>;
+  findById(id?: string): Promise<{ id: string; slug: string } | undefined>;
   publish(): Promise<{ id: string; slug: string }>;
   delete(): Promise<boolean>;
+  update(id: string, change: { title?: string; publishAt?: Date }): Promise<{ id: string }>;
 }
 
 interface AuthorHandler {
@@ -23,9 +24,11 @@ interface AuthorHandler {
 
 declare module '@fougere/core/contract' {
   interface FougereOperations {
-    'post.list': { kind: 'query'; errors: never };
-    'post.publish': { kind: 'command'; errors: 'CONFLICT' | 'FORBIDDEN' };
-    'author.list': { kind: 'query'; errors: never };
+    'post.list': { errors: never; params: {}; list: true };
+    'post.findById': { errors: 'NOT_FOUND'; params: { id: 0 } };
+    'post.update': { errors: never; params: { id: 0 }; input: 1; writes: true };
+    'post.publish': { errors: 'CONFLICT' | 'FORBIDDEN' };
+    'author.list': { errors: never };
   }
   interface FougereHandlers {
     post: PostHandler;
@@ -59,6 +62,19 @@ export function pinned(): void {
 
   // @ts-expect-error — `publsh` is not an operation of PostHandler.
   useQuery(posts, 'publsh');
+
+  useQuery(posts, 'list', { query: { limit: 5, orderBy: 'title', where: { title: { contains: 'oak' } } } });
+  // @ts-expect-error — a post has no `titel` to filter by.
+  useQuery(posts, 'list', { query: { where: { titel: 'oak' } } });
+  // @ts-expect-error — nor to order by.
+  useQuery(posts, 'list', { query: { orderBy: 'titel' } });
+  // @ts-expect-error — the parameter is `id`.
+  useQuery(posts, 'findById', { params: { ide: 'a' } });
+  // @ts-expect-error — a page that reads by updating would write each time it is shown.
+  useQuery(posts, 'update', { params: { id: 'a' }, input: {} });
+  void useCommand(posts, 'update').execute({ params: { id: 'a' }, input: { publishAt: '2027-01-03T11:00:00Z' } });
+  // @ts-expect-error — a change names the fields of the row.
+  void useCommand(posts, 'update').execute({ params: { id: 'a' }, input: { titel: 'b' } });
 
   // @ts-expect-error — no facade of this app answers at 'ledger'.
   facade('ledger');

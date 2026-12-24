@@ -7,7 +7,8 @@ import {
   LatestRequest,
   mountedReads,
   ResultPage,
-  type CallInput,
+  type CallInputOf,
+  type ReadOf,
   type Answer,
   type Refused,
   type FacadeName,
@@ -17,11 +18,11 @@ import {
 export function useQuery<
   Handler,
   Address extends string,
-  Op extends keyof Handler & string,
+  Op extends ReadOf<Handler, Address>,
 >(
   facade: FacadeName<Handler, Address>,
   op: Op,
-  input?: CallInput,
+  input?: CallInputOf<Handler, Address, Op>,
   opts?: { immediate?: boolean },
 ) {
   type Answered = Answer<Handler, Op>;
@@ -44,7 +45,9 @@ export function useQuery<
       const answer = await operation.send(fetcher, input);
       if (isLatest()) setData(answer);
     } catch (err) {
-      if (isLatest()) setError(err as FougereError<Refused<Address, Op>>);
+      if (!isLatest()) return;
+      setData(null);
+      setError(err as FougereError<Refused<Address, Op>>);
     } finally {
       if (isLatest()) setLoading(false);
     }
@@ -52,7 +55,7 @@ export function useQuery<
   }, [key]);
 
   useEffect(() => {
-    const unmount = mountedReads.add(address, { key, refresh: () => void refresh() });
+    const unmount = mountedReads.add(address, { key: () => key, refresh: () => void refresh() });
     if (immediate) void refresh();
 
     return unmount;
@@ -83,7 +86,7 @@ export function useCommand<
   const [error, setError] = useState<FougereError<Refused<Address, Op>> | null>(null);
 
   const execute = useCallback(
-    async (input?: CallInput): Promise<Answered | null> => {
+    async (input?: CallInputOf<Handler, Address, Op>): Promise<Answered | null> => {
       setLoading(true);
       setError(null);
       try {

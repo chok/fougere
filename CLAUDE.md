@@ -666,7 +666,10 @@ across this tree before it, five of them incompatible versions of one Post. The 
 travel as a LITERAL for `address.op` to be looked up, and that is why it is a generated value
 rather than `facade<PostHandler>('post')`: TypeScript infers nothing once a type argument is
 written by hand, and every call site writes its row type. `useFormFor(Post)` keeps the entity,
-which is the line — a form IS a set of fields, a call is a facade. An absent module fails to
+which is the line — a form IS a set of fields, a call is a facade. What a call may carry is typed too: the scan writes
+which argument of the handler each part of a call is (`OperationType`, `core/src/projection/`), and `CallInputOf` reads its
+type there, so a filter on `titel` does not compile. `useQuery` refuses what changes something for sure (a removal, an op
+handed a row) and not every command, since `post.mine` is one by its name alone. An absent module fails to
 resolve, loudly; a STALE one is the silent case, which `fougere check` reports as
 `facade-stale`. Pinned by `compiler/tests/facade.test.ts` and `app/react/tests/facade.test.ts`.
 
@@ -1526,7 +1529,9 @@ from under two of them. Both failed at their first run, the day after a green su
 
 **Nuxt primitives** — `useQuery`/`useCommand` (a command on X revalidates mounted queries on
 X), `useFormFor` (contract, not rendering; local validator = remote validator), `useCurrentUser`,
-`invoke` (server dual, state via async context). Metadata is the imported entity class.
+`invoke` (server dual, state via async context). The key of a query follows its input: computed once, it had two
+searches that began alike share their rows. A refusal crosses what Nuxt keeps of an error (`ReadFailure`), and a `NotFoundError`
+makes the page a 404. Metadata is the imported entity class.
 
 **Validation** — `@cfworker/json-schema` (edge-safe). `Entity.validate(input)` →
 `{ success, data }` | `{ success: false, errors: [{path, message}] }`.

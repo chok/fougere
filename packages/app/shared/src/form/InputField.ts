@@ -18,7 +18,12 @@ const CONTROL_BY_TYPE: Record<Exclude<ShapeType, 'text'>, FormField['control']> 
   array: 'text',
 };
 
-const INPUT_TYPES = new Set<FormField['control']>(['email', 'url', 'number']);
+const INPUT_TYPES: Partial<Record<FormField['control'], NonNullable<FormField['attrs']>['type']>> = {
+  email: 'email',
+  url: 'url',
+  number: 'number',
+  date: 'datetime-local',
+};
 
 /** A field of an entity, read as the control a form shows for it. */
 export class InputField {
@@ -96,7 +101,8 @@ export class InputField {
     const text = base?.type === 'string' ? base : undefined;
     const number = base?.type === 'number' || base?.type === 'integer' ? base : undefined;
     const attributes = {
-      type: INPUT_TYPES.has(control) ? control : undefined,
+      type: INPUT_TYPES[control],
+      step: control === 'date' ? 'any' : undefined,
       required: (this.isRequired() && control !== 'boolean') || undefined,
       minLength: text?.minLength,
       maxLength: text?.maxLength,

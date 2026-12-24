@@ -9,7 +9,7 @@ const { data: post } = await useQuery(postFacade, 'findById', { params: { id } }
 const { fieldsByName, values, errors, submit, loading, error } = useFormFor(Post, {
   op: 'update',
   params: { id },
-  initial: post.value ?? undefined,
+  initial: post.value,
 });
 
 async function onSubmit() {

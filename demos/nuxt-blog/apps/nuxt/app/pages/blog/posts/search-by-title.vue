@@ -8,7 +8,7 @@ import { post as postFacade } from '@fronds/facade';
 
 const { items: results, loading } = await useQuery(postFacade,
   'searchByTitle',
-  () => ({ body: { title: submitted.value } }),
+  () => ({ input: { title: submitted.value } }),
   { immediate: false },
 );
 

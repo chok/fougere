@@ -27,7 +27,9 @@ export interface FormField<Name extends string = string> {
   reference?: FormReference;
   /** What the browser enforces, under the names it knows; spread this on the input. */
   attrs?: {
-    type?: 'email' | 'url' | 'number';
+    type?: 'email' | 'url' | 'number' | 'datetime-local';
+    /** `any` on a date, so the browser keeps the seconds a row has. */
+    step?: 'any';
     required?: boolean;
     minLength?: number;
     maxLength?: number;

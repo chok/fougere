@@ -2,7 +2,7 @@
 import { reactive, computed, onMounted } from 'vue';
 import { useRequestFetch } from '#imports';
 import { useCommand } from './useFougereData.js';
-import { Choices, EntityForm, facadeOf, type Choice, type Fetcher, type SchemaView, type FormErrors, type FormFieldName, type FormRow, type FormValues, type FormOptions } from '@fougere/app/client';
+import { Choices, EntityForm, facadeOf, Submission, type Choice, type Fetcher, type SchemaView, type FormErrors, type FormFieldName, type FormRow, type FormValues, type FormOptions } from '@fougere/app/client';
 
 export type { FormOptions };
 
@@ -12,13 +12,14 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
 
   const values = reactive<Record<string, unknown>>(form.opening(options.initial));
   const errors = reactive<Record<string, string>>({});
+  const submission = new Submission();
   const command = useCommand(options.to ?? facadeOf(entity), options.op ?? 'create');
   const choices = reactive<Record<string, Choice[]>>({});
   const searchable = reactive<Record<string, boolean>>({});
 
   async function search(name: FormFieldName<E>, text = ''): Promise<void> {
     try {
-      const offer = await references.search(name, text);
+      const offer = await references.search(name, text, values[name]);
       if (!offer) return;
       choices[name] = offer.choices;
       if (!text) searchable[name] = offer.more;
@@ -42,7 +43,9 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
     return Object.keys(errors).length === 0;
   }
 
-  async function submit(): Promise<FormRow<E> | null> {
+  const submit = (): Promise<FormRow<E> | null> => submission.run(send);
+
+  async function send(): Promise<FormRow<E> | null> {
     if (!validator()) return null;
     const answer = await command.execute({ params: options.params, input: form.payload(values) });
     Object.assign(errors, form.errorsIn(command.error.value));
@@ -66,8 +69,8 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
     search,
     submit,
     loading: command.loading,
-    /** Non-validation failure of the last submit (unreachable host, conflict…). */
-    error: command.error,
+    /** What the last submit was refused for, when no field says it: a conflict, an app out of reach. */
+    error: computed(() => form.errorBeside(command.error.value)),
     valid: computed(() => Object.keys(errors).length === 0),
   };
 }

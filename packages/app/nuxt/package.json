@@ -40,6 +40,7 @@
   "dependencies": {
     "@fougere/app": "workspace:*",
     "@fougere/defaults": "workspace:*",
+    "@fougere/http": "workspace:*",
     "@nuxt/kit": "^4.5.1",
     "jiti": "^2.6.1"
   },

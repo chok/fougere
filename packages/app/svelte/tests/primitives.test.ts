@@ -15,6 +15,7 @@ import { facade } from '@fougere/app/client';
 import { useCommand } from '../src/useFougereData/CommandStore.js';
 import { useQuery } from '../src/useFougereData/QueryStore.js';
 import { useFormFor } from '../src/useFormFor.js';
+import { hydrateSession, refreshSession } from '../src/useCurrentUser.js';
 
 class Post extends entity({
   id: primary(),
@@ -302,5 +303,45 @@ describe('useFormFor — a reference', () => {
     await Promise.all([form.search('writerId', 'slow'), form.search('writerId', 'quick')]);
 
     expect(get(form.choices).writerId).toEqual([{ value: 'quick', label: 'quick' }]);
+  });
+});
+
+describe('a form that is sent', () => {
+  it('sends once for a double click', async () => {
+    const calls = wire(() => ({ id: 'new' }));
+    const form = useFormFor(Post);
+    form.values.set({ title: 'ok', body: 'b' });
+    await Promise.all([form.submit(), form.submit()]);
+
+    expect(calls.filter(({ method }) => method === 'post.create')).toHaveLength(1);
+  });
+
+  it('says a refused field under it, and not a second time beside the form', async () => {
+    wire(() => Object.assign(new Error('title: taken'), { data: { code: 'VALIDATION_FAILED', details: [{ path: ['title'], message: 'taken' }] } }));
+    const form = useFormFor(Post);
+    form.values.set({ title: 'ok', body: 'b' });
+    await form.submit();
+
+    expect(get(form.errors).title).toBe('taken');
+    expect(get(form.command).error).toBeNull();
+  });
+});
+
+describe('a session that changes', () => {
+  it('reads again what is on screen, whose rows leave with who could see them', async () => {
+    let user: { id: string } | null = { id: 'ada' };
+    wire((method) => {
+      if (method === 'session.get') return { user };
+
+      return user ? [{ id: 'mine' }] : Object.assign(new Error('Sign in.'), { data: { code: 'UNAUTHORIZED' } });
+    });
+    hydrateSession({ user });
+    const mine = track(useQuery(posts, 'mine' as never));
+    await vi.waitFor(() => expect(get(mine).items).toHaveLength(1));
+
+    user = null;
+    await refreshSession();
+    await vi.waitFor(() => expect(get(mine).items).toEqual([]));
+    expect(get(mine).error?.code).toBe('UNAUTHORIZED');
   });
 });

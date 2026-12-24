@@ -1,4 +1,4 @@
-import type { Answer, FacadeName, FrondCall } from '@fougere/core/contract';
+import type { Answer, CallInputOf, FacadeName, FrondCall } from '@fougere/core/contract';
 import { AppClient } from './AppClient.js';
 import type { CallInput } from './CallInput.js';
 import type { Fetcher } from './Fetcher.js';
@@ -16,11 +16,11 @@ export class FacadeOperation<Handler, Address extends string, Op extends keyof H
   }
 
   /** The key of this read: two components asking the same thing share it. */
-  key(input: CallInput = {}): string {
-    return `fougere:${this.address}.${this.op}:${JSON.stringify(input)}`;
+  key(input?: CallInputOf<Handler, Address, Op>): string {
+    return `fougere:${this.address}.${this.op}:${JSON.stringify(input ?? {})}`;
   }
 
-  async send(fetcher: Fetcher, input?: CallInput): Promise<Answer<Handler, Op>> {
-    return (await new AppClient(fetcher).send(this.call, input)) as Answer<Handler, Op>;
+  async send(fetcher: Fetcher, input?: CallInputOf<Handler, Address, Op>): Promise<Answer<Handler, Op>> {
+    return (await new AppClient(fetcher).send(this.call, input as CallInput | undefined)) as Answer<Handler, Op>;
   }
 }

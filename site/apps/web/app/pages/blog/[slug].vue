@@ -7,7 +7,7 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 const slug = route.params.slug as string;
 
-const { data: post, error } = await useQuery(postFacade, 'findBySlug', { body: { slug } });
+const { data: post, error } = await useQuery(postFacade, 'findBySlug', { input: { slug } });
 
 const md = new MarkdownIt({ linkify: true });
 const rendered = computed(() => (post.value?.body ? md.render(post.value.body) : ''));
