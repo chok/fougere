@@ -7,6 +7,7 @@ export * from '@fougere/error';
 export { validationErrorsOf } from './wire/validationErrorsOf.js';
 export { comparisonOf, comparisonsIn } from './storage/Comparison.js';
 export type { Comparison } from './storage/Comparison.js';
+export { UnnamedRowError } from './storage/UnnamedRowError.js';
 export { BrokenReferenceError } from './storage/BrokenReferenceError.js';
 export { isChange } from './storage/Change.js';
 export { Turns } from './storage/Turns.js';

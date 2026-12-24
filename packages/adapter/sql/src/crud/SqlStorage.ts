@@ -110,6 +110,7 @@ export class SqlStorage {
 
   /** Reads a set of rows by key, as few statements as they take. */
   async findByKeys(ids: readonly string[], options?: SelectOption): Promise<Map<string, Values>> {
+    this.key.refuseUnnamed();
     this.key.refuseComposite('findByKeys', 'read them one by one, or filter with `findAllBy`');
     if (ids.length === 0) return new Map();
     const selectFields = this.fieldSelector(options);
@@ -146,6 +147,7 @@ export class SqlStorage {
 
   /** Write the row, or make the existing one look like this — one statement. */
   async upsert(input: Values, options?: SelectOption): Promise<Values> {
+    this.key.refuseUnnamed();
     this.upsertStatement.refuseUnsupported('upsert', 'Use findById, then create or update (the two steps are not atomic).');
     const data = applyCreate(this.rows.fields, applyUpdate(this.rows.fields, input));
     await this.upsertStatement.one(this.db, data, input);
@@ -155,6 +157,7 @@ export class SqlStorage {
 
   /** Upsert a whole page in one statement — what an import writes through. */
   async upsertAll(inputs: readonly Values[], _options?: SelectOption): Promise<number> {
+    this.key.refuseUnnamed();
     this.upsertStatement.refuseUnsupported('upsertAll', 'Write the rows one by one with create or update (not atomic).');
 
     return this.upsertStatement.all(this.db, inputs);
@@ -171,6 +174,7 @@ export class SqlStorage {
 
   /** `update(id, change)` over a set: every row held by one statement, in key order, before any is written. */
   async updateByKeys(ids: readonly string[], change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
+    this.key.refuseUnnamed();
     this.key.refuseComposite('updateByKeys', 'update them one by one');
 
     return ids.length === 0 ? new Map() : this.updateLocked([...new Set(ids)].sort(), change, options);
@@ -234,6 +238,7 @@ export class SqlStorage {
     }
 
     const writtenRows = (await this.translateErrors(() => insert.returningAll().execute())).map((row) => this.rows.fromRow(row));
+    if (this.key.fields.length === 0) return rows.length === 1 ? writtenRows : rows;
     const byKey = new Map(writtenRows.map((data) => [this.key.textOfRow(data), data]));
 
     return rows.map((data) => byKey.get(this.key.textOfRow(data)) ?? data);

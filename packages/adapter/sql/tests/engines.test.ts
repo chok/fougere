@@ -6,6 +6,7 @@
  */
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
+import { UnnamedRowError } from '@fougere/core/contract';
 import { Bundle, entity, indexed, list, number, primary, optional, ref, text, unique, type Entity, type Fields } from '@fougere/schema';
 import { createKyselySource, createSqliteSource, type SqlSource } from '../src/index.js';
 import { dialects } from '../src/dialect/dialects.js';
@@ -38,6 +39,9 @@ class Shelf extends entity({
   tags: list(text(), { default: ['new', "l'été"] }),
 }) {}
 
+/** Nothing names one of its rows. */
+class Visit extends entity({ page: text(), rank: number() }) {}
+
 class Author extends entity({ id: primary(), name: text() }) {}
 class Genre extends entity({ slug: primary(text({ max: 40 })) }) {}
 class Shop extends entity({ number: primary(number({ integer: true })) }) {}
@@ -47,7 +51,25 @@ const viewOf = (name: string, type: unknown) => ({ entities: new Map([[name, typ
 
 describe.each(sources)('%s', (name, source) => {
   beforeEach(async () => {
-    for (const table of ['books', 'authors', 'genres', 'shops', 'gauges', 'weights', 'racks']) await sql`drop table if exists ${sql.table(table)}`.execute(source.db);
+    for (const table of ['books', 'authors', 'genres', 'shops', 'gauges', 'weights', 'racks', 'visits']) await sql`drop table if exists ${sql.table(table)}`.execute(source.db);
+  });
+
+  it('keeps rows nothing names, and never takes one for all of them', async () => {
+    await source.migrate!(viewOf('visit', Visit));
+    const visits = source.storageFactory(Visit as never, 'visit');
+    await visits.create({ page: '/a', rank: 1 });
+    expect(await visits.createAll([{ page: '/a', rank: 2 }, { page: '/b', rank: 3 }])).toEqual([{ page: '/a', rank: 2 }, { page: '/b', rank: 3 }]);
+
+    for (const gesture of [
+      () => visits.findById('x'), () => visits.update('x', { page: '/c' }), () => visits.update('x', (row) => row), () => visits.delete('x'),
+      () => visits.findByKeys(['x']), () => visits.updateByKeys(['x'], (row) => row), () => visits.upsert({ page: '/c' }), () => visits.upsertAll([{ page: '/c' }]),
+      () => visits.list({ after: 'x', limit: 1 }),
+    ]) await expect(gesture()).rejects.toThrow(UnnamedRowError);
+
+    const page = await visits.list({ limit: 2, count: true });
+    expect([page.length, page.total, page.hasMore, page.endCursor]).toEqual([2, 3, true, undefined]);
+    expect((await visits.list({ orderBy: 'rank' })).map(({ page: read, rank }) => `${read} ${rank}`)).toEqual(['/a 1', '/a 2', '/b 3']);
+    expect(await visits.findAllBy({ page: '/a' })).toHaveLength(2);
   });
 
   const gauges = async () => {

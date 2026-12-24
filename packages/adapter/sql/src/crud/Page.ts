@@ -21,8 +21,9 @@ export class Page {
   apply(query: any): any {
     const { after, orderBy, order, limit, page, offset = 0 } = this.options;
     const [key] = this.key.columns;
+    if (after !== undefined) this.key.refuseUnnamed();
     let pageQuery = after ? query.where(key, '>', after) : query;
-    if (pagesByKey(this.options)) pageQuery = pageQuery.orderBy(key, 'asc');
+    if (this.isByKey()) pageQuery = pageQuery.orderBy(key, 'asc');
     if (orderBy) pageQuery = pageQuery.orderBy(this.rows.column(orderBy), order === 'desc' ? 'desc' : 'asc');
     const skippedRows = page !== undefined && limit !== undefined ? (page - 1) * limit : offset;
 
@@ -36,9 +37,13 @@ export class Page {
     const list: ListResult<Record<string, unknown>> = hasMore ? read.slice(0, limit) : read;
     const last = list.at(-1);
     list.hasMore = hasMore;
-    if (last && pagesByKey(this.options)) list.endCursor = String(last[this.key.fields[0]!] ?? '');
+    if (last && this.isByKey()) list.endCursor = String(last[this.key.fields[0]!] ?? '');
 
     return list;
+  }
+
+  private isByKey(): boolean {
+    return this.key.fields.length > 0 && pagesByKey(this.options);
   }
 
   /** `count` rows of a query past the first `offset`, the way the engine says it. */

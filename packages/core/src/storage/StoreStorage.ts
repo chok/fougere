@@ -1,5 +1,5 @@
 import { ConflictError, NotFoundError } from '@fougere/error';
-import { applyCreate, applyUpdate, Role, type Fields, type SchemaView } from '@fougere/schema';
+import { applyCreate, applyUpdate, Generators, Role, type Fields, type SchemaView } from '@fougere/schema';
 import { isChange, type Change } from './Change.js';
 import { pagesByKey, type ListOptions } from './ListOptions.js';
 import type { ListResult } from './ListResult.js';
@@ -8,6 +8,7 @@ import { RowOrder } from './RowOrder.js';
 import type { Storage } from './Storage.js';
 import type { Store } from './Store.js';
 import { Turns } from './Turns.js';
+import { UnnamedRowError } from './UnnamedRowError.js';
 import type { Values } from './Values.js';
 
 /** The storage of an entity over a store that only keeps rows by key: every gesture is derived from its five. */
@@ -17,7 +18,8 @@ export class StoreStorage implements Storage {
 
   private readonly fields: Fields;
 
-  private readonly primary: string;
+  /** Absent when nothing names a row: each is then kept under a key of the store's own. */
+  private readonly primary: string | undefined;
 
   private readonly unique: readonly (readonly string[])[];
 
@@ -33,10 +35,10 @@ export class StoreStorage implements Storage {
     private readonly shown: ReadonlySet<string> = new Set(Object.keys(entity.getFields())),
   ) {
     this.fields = entity.getFields();
-    this.primary = Object.entries(this.fields).find(([, field]) => Role.of(field).isPrimary())?.[0] ?? 'id';
+    this.primary = Object.entries(this.fields).find(([, field]) => Role.of(field).isPrimary())?.[0];
     this.unique = this.uniqueGroups();
     this.turns = Turns.of(store);
-    this.order = new RowOrder(this.primary);
+    this.order = new RowOrder(this.primary ?? '');
   }
 
   client(): unknown {
@@ -50,13 +52,15 @@ export class StoreStorage implements Storage {
 
   async list(options: ListOptions = {}): Promise<ListResult<Values>> {
     const { where, orderBy, order } = options;
+    if (options.after !== undefined) this.refuseUnnamed();
     const matching = where ? await this.matching(where) : await this.store.all();
     const sorted = orderBy ? this.order.byField(matching, orderBy, order) : matching;
 
-    return this.pageOf(pagesByKey(options) ? this.order.byKey(sorted) : sorted, options);
+    return this.pageOf(this.pagesByKey(options) ? this.order.byKey(sorted) : sorted, options);
   }
 
   async findById(id: string): Promise<Values | undefined> {
+    this.refuseUnnamed();
     const row = await this.store.get(String(id));
 
     return row && this.show(row);
@@ -73,6 +77,7 @@ export class StoreStorage implements Storage {
   }
 
   async findByKeys(ids: readonly string[]): Promise<Map<string, Values>> {
+    this.refuseUnnamed();
     const found = new Map<string, Values>();
     for (const id of ids) {
       const row = await this.store.get(String(id));
@@ -122,7 +127,8 @@ export class StoreStorage implements Storage {
     return inputs.length;
   }
 
-  update(id: string, input: Partial<Values> | Change<Values>): Promise<Values> {
+  async update(id: string, input: Partial<Values> | Change<Values>): Promise<Values> {
+    this.refuseUnnamed();
     const key = String(id);
 
     return this.turns.take(key, async () => {
@@ -133,7 +139,8 @@ export class StoreStorage implements Storage {
     });
   }
 
-  updateByKeys(ids: readonly string[], change: Change<Values>): Promise<Map<string, Values>> {
+  async updateByKeys(ids: readonly string[], change: Change<Values>): Promise<Map<string, Values>> {
+    this.refuseUnnamed();
     const keys = [...new Set(ids.map(String))].sort();
 
     return this.turns.takeAll(keys, async () => {
@@ -146,13 +153,17 @@ export class StoreStorage implements Storage {
   }
 
   async delete(id: string): Promise<boolean> {
+    this.refuseUnnamed();
+
     return this.store.delete(String(id));
   }
 
-  private put(input: Partial<Values>): Promise<Values> {
+  private async put(input: Partial<Values>): Promise<Values> {
+    const primary = this.refuseUnnamed();
+
     return this.keepingUnique(async () => {
       const created = applyCreate(this.fields, applyUpdate(this.fields, input));
-      if (created[this.primary] === undefined) throw new Error(`${this.name}.upsert() needs a ${this.primary}.`);
+      if (created[primary] === undefined) throw new Error(`${this.name}.upsert() needs a ${primary}.`);
 
       const known = await this.store.get(this.keyOf(created));
       const row = known ? { ...known, ...applyUpdate(this.fields, input) } : created;
@@ -164,7 +175,8 @@ export class StoreStorage implements Storage {
   }
 
   private change(row: Values, patch: Partial<Values>): Promise<Values> {
-    const changed = { ...row, ...applyUpdate(this.fields, patch), [this.primary]: row[this.primary] };
+    const primary = this.refuseUnnamed();
+    const changed = { ...row, ...applyUpdate(this.fields, patch), [primary]: row[primary] };
 
     return this.keepingUnique(async () => {
       await this.refuseTaken(changed);
@@ -176,6 +188,7 @@ export class StoreStorage implements Storage {
 
   private async newRow(input: Partial<Values>): Promise<Values> {
     const row = applyCreate(this.fields, input);
+    if (this.primary === undefined) return row;
     const id = row[this.primary];
     if (id === undefined) throw new Error(`${this.name}.create() needs a ${this.primary}: nothing generates it. Pass one.`);
     if (await this.store.has(this.keyOf(row))) {
@@ -185,12 +198,23 @@ export class StoreStorage implements Storage {
     return row;
   }
 
+  private pagesByKey(options: ListOptions): boolean {
+    return this.primary !== undefined && pagesByKey(options);
+  }
+
   private keep(row: Values): Promise<void> {
     return this.store.set(this.keyOf(row), row);
   }
 
   private keyOf(row: Values): string {
-    return String(row[this.primary]);
+    return this.primary === undefined ? Generators.resolve('uuidv7')() : String(row[this.primary]);
+  }
+
+  /** The field that names a row, or a refusal when none does. */
+  private refuseUnnamed(): string {
+    if (this.primary === undefined) throw new UnnamedRowError(this.name);
+
+    return this.primary;
   }
 
   private show(row: Values): Values {
@@ -212,7 +236,7 @@ export class StoreStorage implements Storage {
 
     const result = pageRows.map((row) => this.show(row)) as ListResult<Values>;
     result.hasMore = limit !== undefined && following.length > limit;
-    if (last && pagesByKey(options)) result.endCursor = String(last[this.primary] ?? '');
+    if (last && this.pagesByKey(options)) result.endCursor = String(last[this.primary!] ?? '');
     if (count) result.total = rows.length;
 
     return result;

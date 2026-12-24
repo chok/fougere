@@ -1,3 +1,4 @@
+import { UnnamedRowError } from '@fougere/core/contract';
 import { Role } from '@fougere/schema';
 import type { FilterableQuery } from './Criteria.js';
 import type { RowMapping } from './RowMapping.js';
@@ -38,13 +39,21 @@ export class PrimaryKey {
     return this.toText(this.idOf(data) ?? 'undefined');
   }
 
+  /** Refuses to look for a row by a key the entity does not have: the statement would be about every row. */
+  refuseUnnamed(): void {
+    if (this.fields.length === 0) throw new UnnamedRowError(this.rows.table.name);
+  }
+
   where<Query extends FilterableQuery<Query>>(query: Query, id: Id): Query {
+    this.refuseUnnamed();
+
     return this.fields.reduce((narrowed, field) =>
       narrowed.where(this.rows.column(field), '=', this.rows.filterValue(field, this.valueIn(id, field))), query);
   }
 
   /** The rows holding one of these keys. */
   whereAny<Query extends FilterableQuery<Query>>(query: Query, ids: readonly Id[]): Query {
+    this.refuseUnnamed();
     const [field] = this.fields;
     if (ids.length === 1) return this.where(query, ids[0]!);
 

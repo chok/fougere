@@ -27,6 +27,16 @@ const open = () => {
 };
 
 describe('rows as files', () => {
+  it('writes a file for each row nothing names', async () => {
+    class Visit extends entity({ page: text() }) {}
+    const { path, source } = open();
+    const visits = source.storageFactory(Visit as never, 'visit');
+    await visits.createAll([{ page: '/a' }, { page: '/a' }]);
+
+    expect(await readdir(join(path, 'visit'))).toHaveLength(2);
+    expect([...await visits.list()]).toEqual([{ page: '/a' }, { page: '/a' }]);
+  });
+
   it('writes one file per row, and answers it back', async () => {
     const { path, source } = open();
     const rows = source.storageFactory(Snapshot as never, 'snapshot');
