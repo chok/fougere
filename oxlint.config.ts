@@ -69,6 +69,11 @@ export default defineConfig({
       rules: { "no-unused-vars": ["error", { args: "none" }] },
     },
     {
+      // `checkDoors` registers the tests that run its methods.
+      files: ["packages/testing/src/check/DoorsCheck.ts"],
+      rules: { "vitest/no-standalone-expect": "off" },
+    },
+    {
       // The panel's page is a script in a string: running it is what the test is for.
       files: ["packages/calls/tests/page.test.ts"],
       rules: { "typescript/no-implied-eval": "off" },

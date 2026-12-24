@@ -10,14 +10,13 @@ import { join } from 'node:path';
 import { createLocalRunner } from '@fougere/core';
 import { Invocation } from '@fougere/core/contract';
 import { testApp, stubOf } from '../src/index.js';
-import { methodsOf } from '../src/stub/Stub.js';
 import Payment from './fixtures/fronds/billing/services/Payment.js';
 
 const root = join(import.meta.dirname, 'fixtures');
 
 describe('a double', () => {
   it('carries every method the port declares', () => {
-    expect(methodsOf(Payment).sort()).toEqual(['charge', 'refund']);
+    expect(Object.keys(stubOf<Payment>(Payment)).sort()).toEqual(['charge', 'refund']);
   });
 
   it('answers on all of them, and returns nothing until told', () => {

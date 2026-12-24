@@ -29,7 +29,7 @@ export default class LoadTestHandler {
     return {
       file,
       facade: facade ?? 'http://127.0.0.1:3000/_fougere/call',
-      operations: reachableOps({ fronds }, {}, remotes).map((one) => one.method),
+      operations: reachableOps({ fronds }, { remotes }).map((one) => one.method),
       script,
     };
   }

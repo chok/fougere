@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { createLocalRunner, Invocation } from '@fougere/core';
 import { tableOf } from '@fougere/adapter-rest';
 import { answer } from '@fougere/app/answer';
-import { executeOn, schemaOf } from '@fougere/adapter-graphql';
+import { executeOn, rootFieldOf, schemaOf } from '@fougere/adapter-graphql';
 import { testApp } from '../src/index.js';
-import { at, mutationFor } from '../src/gql.js';
+import { GraphQLDocument } from '../src/door/GraphQLDocument.js';
 import Article from './fixtures/fronds/press/entities/Article.js';
 
 const app = await testApp({ root: join(import.meta.dirname, 'fixtures'), fronds: ['press'] });
@@ -44,12 +44,11 @@ async function viaRest(id: string): Promise<unknown> {
 }
 
 async function viaGraphql(id: string): Promise<unknown> {
-  const built = mutationFor(schemaOf(app as never) as never, Article, 'publish', { id });
-  if (!built) throw new Error('GraphQL serves no article.publish');
-  const answered = await executeOn(app as never, { query: built.query, state: {} });
+  const document = GraphQLDocument.of(schemaOf(app) as never, rootFieldOf(app, { address: 'article', op: 'publish' })!, Article)!;
+  const answered = await executeOn(app, { query: document.text({ id }), state: {} });
   if (answered.errors?.length) throw new Error(answered.errors[0]!.message);
 
-  return at(answered.data, built.at);
+  return document.answerIn(answered.data);
 }
 
 describe('an operation the handler writes itself answers the same at every door', () => {
@@ -60,5 +59,11 @@ describe('an operation the handler writes itself answers the same at every door'
     expect(rpc).toEqual({ id: first, title: draft.title, status: 'published' });
     expect(compared(await viaRest(second))).toEqual({ ...rpc, id: second });
     expect(compared(await viaGraphql(third))).toEqual({ ...rpc, id: third });
+  });
+
+  it('one that answers nothing, through GraphQL', async () => {
+    const id = await created();
+
+    expect(await executeOn(app, { query: `mutation { remind(id: "${id}") }` })).toEqual({ data: { remind: null } });
   });
 });

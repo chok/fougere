@@ -5,8 +5,6 @@ import { boot, resolveStorage } from '@fougere/defaults';
 import { answer } from '@fougere/app/answer';
 import { schemaOf } from '@fougere/adapter-graphql';
 import { testApp } from '../src/index.js';
-import { listQuery } from '../src/gql.js';
-import Article from './fixtures/fronds/press/entities/Article.js';
 
 const root = join(import.meta.dirname, 'fixtures');
 
@@ -52,8 +50,8 @@ describe('a frond served by another process — the caller’s doors agree with 
   });
 
   it('builds the GraphQL schema of the calling process, and leaves out the frond it does not host', async () => {
-    expect(listQuery(schemaOf(near as never) as never, Article)).toBeUndefined();
-    expect(listQuery(schemaOf(far as never) as never, Article)).toBeDefined();
+    expect(schemaOf(near).getQueryType()?.getFields()).not.toHaveProperty('articles');
+    expect(schemaOf(far).getQueryType()?.getFields()).toHaveProperty('articles');
   });
 
   it('refuses the same input with the same code, wherever it is asked', async () => {

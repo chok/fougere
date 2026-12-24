@@ -18,7 +18,7 @@ describe('an op an announcement calls', () => {
   it('has no REST route and no GraphQL field, where its frond\'s other ops do', async () => {
     await using app = await testApp({ root });
     const routes = generateRoutes(app).filter((route) => route.address === 'indexed').map((route) => route.operationName);
-    const mutations = Object.keys(schemaOf(app as never).getMutationType()!.getFields());
+    const mutations = Object.keys(schemaOf(app).getMutationType()!.getFields());
 
     expect(routes).toContain('create');
     expect(routes).not.toContain('reindex');

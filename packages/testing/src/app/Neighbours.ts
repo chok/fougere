@@ -1,15 +1,19 @@
 import { RPC_ADDRESS, type CardOp, type IdentityCard, type Transport } from '@fougere/core';
 import { Card, type SchemaDescriptor } from '@fougere/schema';
-import { sampleOutput } from '../sample.js';
+import { Sample } from '../sample/Sample.js';
+import type { Surroundings } from './Surroundings.js';
 
 /** What a test fixes for an operation of a frond it does not mount, keyed `address.op`. */
 export type Answers = Readonly<Record<string, unknown>>;
 
-/** Where a frond the test does not mount is placed, and the transport answering for it from its card. */
-export class Neighbours {
-  static readonly scheme = 'neighbour://';
-  static readonly rows = 3;
-  static readonly holdingNoRows: Readonly<Record<string, unknown>> = {
+/** The fronds a test does not mount, each answering from its card. */
+export class Neighbours implements Surroundings {
+  private static readonly SCHEME = 'neighbour://';
+
+  private static readonly ROWS = 3;
+
+  /** What a process holding no row answers to another about its rows. */
+  private static readonly NO_ROWS: Readonly<Record<string, unknown>> = {
     holds: { missing: [] },
     dependents: [],
     refuses: { leaving: [] },
@@ -17,38 +21,44 @@ export class Neighbours {
     release: { released: true },
   };
 
-  constructor(private card: () => Promise<IdentityCard>, private answers: Answers) {}
+  readonly remotes: Readonly<Record<string, string>>;
 
-  /** The url a frond the test does not mount answers at. */
-  static urlOf(frond: string): string {
-    return `${Neighbours.scheme}${frond}`;
+  constructor(
+    readonly mounted: readonly string[],
+    names: readonly string[],
+    private readonly card: () => Promise<IdentityCard>,
+    private readonly answers: Answers,
+  ) {
+    this.remotes = Object.fromEntries(names.map((name) => [name, `${Neighbours.SCHEME}${name}`]));
   }
 
-  /** The transport a remote facade reaches a neighbour through. */
   transport(url: string): Transport {
-    const frondName = url.slice(Neighbours.scheme.length);
+    const name = url.slice(Neighbours.SCHEME.length);
 
-    return async (call) => {
-      const frond = (await this.card()).fronds.find((one) => one.name === frondName);
-      if (call.address === RPC_ADDRESS && call.op === 'discover') return { fronds: frond ? [frond] : [] };
-      if (call.address === RPC_ADDRESS) return Neighbours.holdingNoRows[call.op];
+    return async ({ address, op }) => {
+      const frond = (await this.card()).fronds.find((candidate) => candidate.name === name);
+      if (address === RPC_ADDRESS) return op === 'discover' ? { fronds: frond ? [frond] : [] } : Neighbours.NO_ROWS[op];
 
-      const key = `${call.address}.${call.op}`;
-      if (key in this.answers) return this.answers[key];
+      const key = `${address}.${op}`;
+      if (Object.hasOwn(this.answers, key)) return this.answers[key];
 
-      const operation = frond?.facades.find((facade) => facade.name === call.address)?.ops.find((op) => op.name === call.op);
-      if (!operation?.output) {
-        throw new Error(`[neighbour] '${key}' answers a value its card does not describe. Give it: testApp({ stub: { '${key}': … } }).`);
+      const operation = frond?.facades.find((facade) => facade.name === address)?.ops.find((candidate) => candidate.name === op);
+      if (!operation?.output || operation.cardinality === 'none') {
+        throw new Error(`[neighbour] '${key}' answers a value its card does not describe. Give it: testApp({ stub: { '${key}': … } }), null if it answers nothing.`);
       }
 
-      return Neighbours.sampled(operation.output, operation.cardinality);
+      return Neighbours.generated(operation.output, operation.cardinality);
     };
   }
 
-  private static sampled(output: SchemaDescriptor, cardinality: CardOp['cardinality']): unknown {
+  private static generated(output: SchemaDescriptor, cardinality: CardOp['cardinality']): unknown {
     const entity = Card.fromDescriptor(output).toSchema();
-    const rows = Array.from({ length: Neighbours.rows }, (_, nth) => sampleOutput(entity, { seed: nth + 1 }));
+    const rows = Array.from({ length: Neighbours.ROWS }, (_, nth) => new Sample(entity, { seed: nth + 1 }).output());
 
-    return cardinality === 'many' || cardinality === 'page' ? rows : rows[0];
+    switch (cardinality) {
+      case 'page': return { items: rows, hasMore: false };
+      case 'many': return rows;
+      default: return rows[0];
+    }
   }
 }

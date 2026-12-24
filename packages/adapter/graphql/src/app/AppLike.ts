@@ -2,8 +2,7 @@ import type { EntityEntry, HandlerEntry, ProviderEntry } from '@fougere/core';
 import type { OperationMeta } from '../operation/OperationMeta.js';
 
 export interface FrondHandler extends Pick<HandlerEntry, 'address' | 'surface' | 'exposed'> {
-  operations: Map<string, OperationMeta>;
-  ctor?: { name?: string };
+  ctor?: HandlerEntry['ctor'];
 }
 
 interface PresenterFieldMeta {

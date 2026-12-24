@@ -22,6 +22,6 @@ describe('an operation called by its name', () => {
   it('says how to write a name that names no operation', async () => {
     await using app = await testApp({ root });
 
-    expect(() => app.call('post')).toThrow(/write it 'address.op'/);
+    await expect(app.call('post')).rejects.toThrow(/write it 'address.op'/);
   });
 });

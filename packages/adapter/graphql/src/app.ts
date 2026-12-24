@@ -1,10 +1,12 @@
-import type { App } from '@fougere/core';
+import type { App, FrondCall } from '@fougere/core';
+import { upperFirst } from '@fougere/schema';
 import { responseOf } from '@fougere/http';
 import type { ExecutionResult, GraphQLSchema } from 'graphql';
 import type { AppLike } from './app/AppLike.js';
 import { AppSchema, type RegisterAllOptions } from './app/AppSchema.js';
 import { AppSchemas } from './app/AppSchemas.js';
 import { SchemaDraft, type PothosBuilder } from './draft/SchemaDraft.js';
+import { ServedOperation } from './operation/ServedOperation.js';
 import { GraphQLDoor } from './request/GraphQLDoor.js';
 import { GraphQLRequest } from './request/GraphQLRequest.js';
 import { GraphQLRun } from './request/GraphQLRun.js';
@@ -28,6 +30,16 @@ export function registerAll(builder: PothosBuilder, app: AppLike, options?: Regi
 /** The schema of a surface the app declares, derived and kept; any other name is refused. */
 export function schemaOf(app: AppLike, surface?: string): GraphQLSchema {
   return AppSchemas.of(app).at(surface);
+}
+
+/**
+ * The root field an operation answers to, `undefined` when the app serves no such operation.
+ * Ex: `rootFieldOf(app, { address: 'post', op: 'list' })` is `posts`.
+ */
+export function rootFieldOf(app: AppLike, { address, op }: FrondCall, surface?: string): string | undefined {
+  const served = app.operationsFor(address, surface)?.get(op);
+
+  return served && ServedOperation.rootFieldOf(op, upperFirst(address), served);
 }
 
 /** Execute a query against the app's own operations. */

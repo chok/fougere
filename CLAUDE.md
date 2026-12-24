@@ -1195,7 +1195,10 @@ LEVEL from where the file sits. `checkDoors` compares REST against GraphQL; `dri
 compares two `rpc.discover` cards through `Card.diff`. What an op CALLS is judged by watching,
 never published: `app.called('comment.list')` is read off the `received` dispatches and the
 `operation` slot they are made inside, the dual of `app.announced(fact)`, and a call to a frond
-answered elsewhere is a dispatch here too. The card keeps no such list, for the reason it keeps
+answered elsewhere is a dispatch here too. What a test mounts and what stands around it are two objects
+(`TestBoot`, `Surroundings`, `testing/src/app/`): neighbours answering from their card, or the processes started beside it. They
+know which operations a call leaves for, so a fault or an answer no call would meet refuses the test (`OutsideOperations`), pinned
+by `testing/tests/unreached.test.ts`. The card keeps no such list, for the reason it keeps
 no `reach`. Pinned by `testing/tests/called.test.ts`.
 
 **A frond names where its op answers, on every surface** — `operations: { 'post.list': { graphql:

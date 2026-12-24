@@ -19,9 +19,9 @@ const memory = () => storageOver(() => {
 
 const boot = (...fronds: unknown[]) => createApp({ fronds, storageFactory: memory(), protocols: { graphql: {} } } as never);
 type App = Awaited<ReturnType<typeof boot>>;
-const ask = async (app: App, query: string) => JSON.parse(JSON.stringify(await executeOn(app as never, { query })));
+const ask = async (app: App, query: string) => JSON.parse(JSON.stringify(await executeOn(app, { query })));
 const rootField = (app: App, name: string) => {
-  const schema = schemaOf(app as never);
+  const schema = schemaOf(app);
 
   return schema.getMutationType()?.getFields()[name] ?? schema.getQueryType()!.getFields()[name]!;
 };
@@ -88,7 +88,7 @@ describe('a field of an answer', () => {
     class PostHandler { async read() { return null; } async preview() { return null; } }
     const operations = { read: { params: {}, output: Post }, preview: { params: {}, output: PostDraft } };
     await using app = await boot(frond('blog', { entities: [Post], handlers: [{ ctor: PostHandler, operations }] as never }));
-    const typesOf = (name: string) => Object.fromEntries(Object.entries((schemaOf(app as never).getType(name) as any).getFields())
+    const typesOf = (name: string) => Object.fromEntries(Object.entries((schemaOf(app).getType(name) as any).getFields())
       .map(([field, { type }]: any) => [field, String(type)]));
 
     expect(typesOf('BlogPost')).toEqual({
@@ -184,11 +184,11 @@ describe('what an operation takes', () => {
 
   it('asks of a change only what is changed, whatever its operation is called', async () => {
     await using served = await app();
-    const typeOf = (input: string, field: string) => String((schemaOf(served as never).getType(input) as any).getFields()[field].type);
+    const typeOf = (input: string, field: string) => String((schemaOf(served).getType(input) as any).getFields()[field].type);
 
     expect(typeOf('AmendBlogPostInput', 'title')).toBe('String');
     expect(typeOf('ReplaceBlogPostInput', 'title')).toBe('String!');
-    expect(Object.keys((schemaOf(served as never).getType('AmendBlogPostInput') as any).getFields())).toEqual(['body', 'rank', 'title']);
+    expect(Object.keys((schemaOf(served).getType('AmendBlogPostInput') as any).getFields())).toEqual(['body', 'rank', 'title']);
     expect(await ask(served, 'mutation { amend(id: "1", input: { title: "t" }) }')).toEqual({ data: { amend: 'title' } });
   });
 });

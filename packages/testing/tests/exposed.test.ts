@@ -31,7 +31,7 @@ describe('an entity withdrawn from the public contract', () => {
     await using app = await testApp({ root });
     const { schemaOf } = await import('@fougere/adapter-graphql');
 
-    const fields = Object.keys(schemaOf(app as never).getQueryType()?.getFields() ?? {});
+    const fields = Object.keys(schemaOf(app).getQueryType()?.getFields() ?? {});
 
     expect(fields).not.toContain('secret');
     expect(fields).not.toContain('secrets');

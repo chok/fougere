@@ -1,4 +1,4 @@
-import { type ErrorCode, errorFrom, type FrondCall, type Transport, ServiceUnavailableError } from '@fougere/core';
+import { errorFrom, type Family, type FougereError, type FrondCall, type Transport, ServiceUnavailableError } from '@fougere/core';
 
 /** What happens to one operation on its way to another process, in place of the line that works. */
 export type Fault = (call: FrondCall, answer: () => Promise<unknown>) => Promise<unknown>;
@@ -30,10 +30,14 @@ export function flaky(times: number): Fault {
   return (call, answer) => (failed++ < times ? unreachable(call, answer) : answer());
 }
 
-/** The process answers with a refusal. */
-export function refused(code: ErrorCode): Fault {
-  return async (call) => {
-    throw errorFrom({ code, message: `${call.address}.${call.op} refused ${code}`, address: call.address, operation: call.op });
+/**
+ * The process answers with a refusal: a family by its code, or an error of your own.
+ * Ex: `refused('FORBIDDEN')`, `refused(new SoldOut('No seat left'))`.
+ */
+export function refused(refusal: Family | FougereError): Fault {
+  return async ({ address, op }) => {
+    if (typeof refusal !== 'string') throw errorFrom({ ...refusal.toJSON(), address, operation: op });
+    throw errorFrom({ code: refusal, message: `${address}.${op} refused ${refusal}`, address, operation: op });
   };
 }
 

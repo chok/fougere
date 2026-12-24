@@ -43,7 +43,7 @@ describe('an accidental error, at every door', () => {
   });
 
   it('reads Internal error on GraphQL', async () => {
-    const answer = await executeOn(app as never, { query: 'mutation { boom { id } }' });
+    const answer = await executeOn(app, { query: 'mutation { boom { id } }' });
     expect(JSON.stringify(answer)).not.toContain(SECRET);
     expect(answer.errors?.map((error) => [error.message, error.extensions?.code])).toEqual([['Internal error', 'INTERNAL_ERROR']]);
   });

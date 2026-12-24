@@ -5,20 +5,38 @@ import { check } from 'k6';
 
 const DOOR = "http://127.0.0.1:4300/_fougere/call";
 
-// Every operation the app serves. A weight of 0 takes one out, visibly.
+// Every operation the app serves. A weight of 0 takes one out, visibly: an operation about
+// one row starts there, until you write the id of a row that exists in place of its null.
 const OPS = [
   {
+    "method": "product.quote",
+    "params": {},
+    "input": {
+      "sku": "gDXv8gBIU",
+      "name": "MCNJHiFxGrbDH",
+      "cents": 750868,
+      "status": "draft"
+    },
+    "hops": 0,
+    "weight": 1
+  },
+  {
     "method": "product.list",
+    "params": {},
     "hops": 0,
     "weight": 1
   },
   {
     "method": "product.findById",
+    "params": {
+      "id": null
+    },
     "hops": 0,
-    "weight": 1
+    "weight": 0
   },
   {
     "method": "product.create",
+    "params": {},
     "input": {
       "sku": "gDXv8gBIU",
       "name": "MCNJHiFxGrbDH",
@@ -30,6 +48,9 @@ const OPS = [
   },
   {
     "method": "product.update",
+    "params": {
+      "id": null
+    },
     "input": {
       "sku": "LKJ66",
       "name": "HpiCnX3geczfAAEpYaVsuxZNyUigJfBw2kpP",
@@ -37,36 +58,33 @@ const OPS = [
       "status": "listed"
     },
     "hops": 0,
-    "weight": 1
+    "weight": 0
   },
   {
     "method": "product.delete",
-    "hops": 0,
-    "weight": 1
-  },
-  {
-    "method": "product.quote",
-    "input": {
-      "sku": "gDXv8gBIU",
-      "name": "MCNJHiFxGrbDH",
-      "cents": 750868,
-      "status": "draft"
+    "params": {
+      "id": null
     },
     "hops": 0,
-    "weight": 1
+    "weight": 0
   },
   {
     "method": "order.list",
+    "params": {},
     "hops": 0,
     "weight": 1
   },
   {
     "method": "order.findById",
+    "params": {
+      "id": null
+    },
     "hops": 0,
-    "weight": 1
+    "weight": 0
   },
   {
     "method": "order.create",
+    "params": {},
     "input": {
       "sku": "GZA",
       "quantity": 68
@@ -76,17 +94,23 @@ const OPS = [
   },
   {
     "method": "order.update",
+    "params": {
+      "id": null
+    },
     "input": {
       "sku": "LKJ66",
       "quantity": 59
     },
     "hops": 0,
-    "weight": 1
+    "weight": 0
   },
   {
     "method": "order.delete",
+    "params": {
+      "id": null
+    },
     "hops": 0,
-    "weight": 1
+    "weight": 0
   }
 ];
 
@@ -109,6 +133,7 @@ export const options = {
   // below is tagged with the op it made.
   thresholds: {
     http_req_failed: ['rate<0.01'],
+    checks: ['rate>0.99'],
     ...Object.fromEntries(OPS.map((op) => [
       `http_req_duration{op:${op.method}}`,
       [`p(95)<${BUDGET.base + op.hops * BUDGET.perHop}`],
@@ -131,8 +156,9 @@ export default function () {
   const payload = {"jsonrpc":"2.0"};
   const response = http.post(
     DOOR,
-    JSON.stringify({ ...payload, id: ++id, method: op.method, params: { params: {}, query: {}, input: op.input, state: {} } }),
+    JSON.stringify({ ...payload, id: ++id, method: op.method, params: { params: op.params, query: {}, input: op.input, state: {} } }),
     { headers: { 'content-type': 'application/json' }, tags: { op: op.method } },
   );
-  check(response, { 'answered': (r) => r.status === 200 });
+  // A refusal travels in a 200: what the operation answered is in the body.
+  check(response, { 'answered': (r) => r.status === 200 && r.json('error') === undefined });
 }

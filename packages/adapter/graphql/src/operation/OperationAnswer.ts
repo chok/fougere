@@ -15,7 +15,7 @@ export class OperationAnswer {
     const isList = returnType?.array === true || cardinality === 'many';
     const scalar = SCALARS[returnType?.name ?? ''];
     if (scalar) return new OperationAnswer(returnType?.array ? [scalar] : scalar, isAbsent);
-    if (returnType?.name === 'void') return new OperationAnswer('Boolean', true);
+    if (returnType?.name === 'void' || (!returnType && cardinality === 'none')) return new OperationAnswer('Boolean', true, () => null);
 
     const view = output && config.viewType?.(output, name);
     if (cardinality === 'page') return new OperationAnswer(pageOf(view ?? config.type), false, (answer) => Page.of(answer as Page<unknown>));

@@ -13,7 +13,7 @@ afterAll(() => app.dispose());
 
 describe('a GraphQL document through its door', () => {
   it('makes one call per root field, all within one request', async () => {
-    const schema = schemaOf(app as never);
+    const schema = schemaOf(app);
     const fields = Object.values(schema.getQueryType()!.getFields());
     const paged = (type: unknown) => schema.getType(String(type).replace(/[![\]]/g, '')) as { getFields?: () => object } | undefined;
     const listing = fields.find((field) => 'items' in (paged(field.type)?.getFields?.() ?? {}))!.name;
@@ -35,7 +35,7 @@ describe('a GraphQL document through its door', () => {
   });
 
   it('refuses a document with no query before the engine runs, in its own shape', async () => {
-    const answered = await app.answer(graphqlDoor(schemaOf(app as never)), { document: async () => undefined, state: {} });
+    const answered = await app.answer(graphqlDoor(schemaOf(app)), { document: async () => undefined, state: {} });
 
     expect(answered).toEqual({ status: 400, data: { errors: [{ message: 'Missing query', extensions: { code: 'BAD_REQUEST' } }] } });
   });

@@ -13,6 +13,7 @@ const operations = new Map<string, any>([
   op('labels', { name: 'string', array: true }),
   op('total', { name: 'number' }),
   op('touch', { name: 'void', undefined: true }),
+  ['remind', { kind: 'command', cardinality: 'none', output: Post, signature: { name: 'remind', params: [] } }],
   op('report', { name: '{ ok: boolean; }' }),
   op('reports', { name: '{ ok: boolean; }', array: true }),
 ]);
@@ -22,6 +23,7 @@ const facade = {
   labels: async () => ['x', 'y'],
   total: async () => 2.5,
   touch: async () => undefined,
+  remind: async () => undefined,
   report: async () => ({ ok: true }),
   reports: async () => [{ ok: true }],
 };
@@ -45,6 +47,7 @@ describe('an answer no schema states', () => {
         labels: '[String!]!',
         total: 'Float!',
         touch: 'Boolean',
+        remind: 'Boolean',
         report: 'String!',
         reports: '[String!]!',
       });
@@ -60,6 +63,7 @@ describe('an answer no schema states', () => {
     expect(await answerOf('total')).toBe(2.5);
     expect(await answerOf('report')).toBe('{"ok":true}');
     expect(await answerOf('reports')).toEqual(['{"ok":true}']);
-    expect(await answerOf('touch') ?? null).toBeNull();
+    expect(await answerOf('touch')).toBeNull();
+    expect(await answerOf('remind')).toBeNull();
   });
 });

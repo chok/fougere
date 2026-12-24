@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { listens } from '@fougere/core';
 import { testApp, loadScript } from '../src/index.js';
 import { reachableOps } from '../src/load.js';
 
@@ -32,6 +33,43 @@ describe('the operations a load run reaches', () => {
     expect(ops.get('article.delete')).toBeUndefined();
   });
 });
+
+describe('what a call of a load run sends', () => {
+  it('names a row with the id it is given, and leaves the operation out until then', async () => {
+    await using app = await testApp({ root });
+    const about = (given?: Record<string, Record<string, unknown>>) => reachableOps(app, { given }).find((op) => op.method === 'article.publish')!.params;
+
+    expect(about()).toEqual({ id: null });
+    expect(about({ article: { id: 'a1' } })).toEqual({ id: 'a1' });
+    expect(weightsIn(loadScript(app))).toMatchObject({ 'article.publish': 0, 'article.create': 1 });
+    expect(weightsIn(loadScript(app, { given: { article: { id: 'a1' } } }))).toMatchObject({ 'article.publish': 1 });
+  });
+
+  it('is never an operation an announcement calls', async () => {
+    await using app = await testApp({ root: join(import.meta.dirname, 'fixtures-emit') });
+    const listeners = app.fronds.flatMap(({ handlers }) => handlers.flatMap(({ address, operations }) =>
+      [...operations].filter(([, contract]) => listens(contract)).map(([op]) => `${address}.${op}`)));
+
+    expect(listeners).not.toEqual([]);
+    expect(reachableOps(app).map((op) => op.method)).not.toEqual(expect.arrayContaining(listeners));
+  });
+
+  it('counts a refusal as a failure, though it travels in a 200', async () => {
+    await using app = await testApp({ root });
+    const [, isAnswered] = /'answered': (.*) \}\);/.exec(loadScript(app))!;
+    const { default: judge } = await import(`data:text/javascript,export default ${encodeURIComponent(isAnswered!)}`) as { default: (response: unknown) => boolean };
+    const response = (body: Record<string, unknown>) => ({ status: 200, json: (key: string) => body[key] });
+
+    expect(judge(response({ result: null }))).toBe(true);
+    expect(judge(response({ error: { code: -32000 } }))).toBe(false);
+  });
+});
+
+function weightsIn(script: string): Record<string, number> {
+  const [, operations] = /const OPS = (\[[\s\S]*?\n\]);/.exec(script)!;
+
+  return Object.fromEntries((JSON.parse(operations!) as { method: string; weight: number }[]).map(({ method, weight }) => [method, weight]));
+}
 
 describe('the generated script', () => {
   it('is valid JavaScript that k6 can parse', async () => {
