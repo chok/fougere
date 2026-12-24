@@ -52,7 +52,7 @@ export function ActionDialog({ action, resource, row, onClose }: { action: Admin
         <DialogContent>
           {answer ? <Structured value={typeof answer.value === 'object' ? answer.value : [answer.value]} /> : (
             <>
-              {row && <RowHeadline resource={resource} row={row} isRecalled />}
+              {row && <RowHeadline resource={resource} row={row} isCompact />}
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{action.confirm ?? action.description}</Typography>
               {action.fields.map((field) => (
                 <FormInput key={field.name} field={field} label={translate(field.labelKey, { _: field.label })} isLong={action.isLong(field)} />

@@ -38,7 +38,7 @@ export class AdminModel {
   }
 
   private isReadUnderAnother(resource: AdminResource): boolean {
-    return !resource.isNamed() && resource.columns.some(({ to }) => to !== undefined && to !== resource.name && this.serves(to) && resource.referencesTo(to).length > 0);
+    return !resource.isNamed() && resource.list.all.some(({ to }) => to !== undefined && to !== resource.name && this.serves(to) && resource.referencesTo(to).length > 0);
   }
 
   private readonly resolve = (name: string): Entity | undefined => this.entities.get(lowerFirst(name));

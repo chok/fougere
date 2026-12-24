@@ -70,7 +70,7 @@ export function DeleteDialog({ resource, row, onClose }: { resource: AdminResour
   const notify = useNotify();
   const redirect = useRedirect();
   const words = useWords();
-  const title = String(row[resource.title] ?? row.id);
+  const title = resource.nameOf(row);
 
   const confirm = () => remove(resource.name, { id: row.id, previousData: row }, {
     onSuccess: () => { notify(words('row.deleted', `${title} is deleted`, { title }), { type: 'success' }); onClose(); redirect('list', resource.name); },

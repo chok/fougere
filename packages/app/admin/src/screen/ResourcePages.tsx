@@ -15,8 +15,7 @@ import { RowHeadline } from './RowHeadline.js';
 /** One row: what it is and what can be done to it, its fields, then the rows that name it. */
 export function ResourceShow({ resource }: { resource: AdminResource }): ReactElement {
   const { model } = useAdmin();
-  const told = new Set([resource.title, resource.primary, ...resource.headline.map(({ name }) => name)]);
-  const values = useFieldValues(resource, resource.details.filter(({ name }) => !told.has(name)));
+  const values = useFieldValues(resource, resource.page.details());
 
   return (
     <Show title={<PageTitle resource={resource} />} actions={false} component="div">
@@ -75,8 +74,7 @@ function RelatedRows({ parent, resource, target }: { parent: AdminResource; reso
   const row = useRecordContext();
   const path = useCreatePath();
   const words = useWords();
-  const names = resource.defaultColumns.filter((name) => name !== target).slice(0, 5);
-  const values = useFieldValues(resource, names.map((name) => resource.columns.find((column) => column.name === name)!));
+  const values = useFieldValues(resource, resource.list.main.filter(({ name }) => name !== target).slice(0, 5));
 
   return (
     <Box sx={{ mt: 3 }}>
@@ -90,7 +88,7 @@ function RelatedRows({ parent, resource, target }: { parent: AdminResource; reso
         )}
       </Box>
       <Card sx={{ overflowX: 'auto' }}>
-        <ReferenceManyField reference={resource.name} target={target} perPage={10} sort={resource.order} pagination={<Pagination rowsPerPageOptions={[]} />}>
+        <ReferenceManyField reference={resource.name} target={target} perPage={10} sort={resource.list.order()} pagination={<Pagination rowsPerPageOptions={[]} />}>
           <Datagrid bulkActionButtons={false} rowClick={resource.serves('findById') ? 'show' : false}>{values}</Datagrid>
         </ReferenceManyField>
       </Card>

@@ -10,3 +10,5 @@
 - Rows are added from the row they belong to, and lead back to it. Those with no text of their own leave the menu: `hidden: false` puts them back.
 - Names are plural, choices are in words, amounts line up, and a day has no hour.
 - A form left with changes asks first, a phone shows whose each row is, and the dark theme is dark everywhere.
+
+For whoever draws a field with `renderers`: what a resource shows is `resource.list` and `resource.page`, their columns under `all`, where it was `columns` and `details`.

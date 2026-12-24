@@ -19,7 +19,7 @@ export function ResourceList({ resource }: { resource: AdminResource }): ReactEl
       title={<PageTitle resource={resource} />}
       filters={filters}
       actions={<ListActions resource={resource} hasFilters={filters.some(({ props }) => !(props as { alwaysOn?: boolean }).alwaysOn)} />}
-      sort={resource.order}
+      sort={resource.list.order()}
       perPage={25}
       error={<ListRefusal />}
       empty={false}
@@ -43,16 +43,9 @@ function ListActions({ resource, hasFilters }: { resource: AdminResource; hasFil
 
 function Rows({ resource }: { resource: AdminResource }): ReactElement {
   const isNarrow = useIsNarrow();
-  const names = new Set(resource.defaultColumns);
-  const ordered = [...resource.columns].sort((one, other) => rankOf(one.name) - rankOf(other.name));
-  const values = useFieldValues(resource, ordered);
+  const { list } = resource;
+  const values = useFieldValues(resource, [...list.main, ...list.extra()]);
   const rowClick = resource.serves('findById') ? 'show' : resource.serves('update') ? 'edit' : false;
-
-  function rankOf(name: string): number {
-    const index = resource.defaultColumns.indexOf(name);
-
-    return index === -1 ? names.size : index;
-  }
 
   if (isNarrow) {
     return (
@@ -67,7 +60,7 @@ function Rows({ resource }: { resource: AdminResource }): ReactElement {
   return (
     <DatagridConfigurable
       rowClick={rowClick}
-      omit={resource.columns.map(({ name }) => name).filter((name) => !names.has(name))}
+      omit={list.extra().map(({ name }) => name)}
       bulkActionButtons={resource.serves('delete') ? <DeleteSelected /> : false}
       sx={{ '& .column-__actions': { textAlign: 'right', width: 48 } }}
     >
@@ -78,13 +71,14 @@ function Rows({ resource }: { resource: AdminResource }): ReactElement {
 
 /** A row on a phone: its name over whose it is, how much over where it stands. */
 function NarrowRow({ resource, row }: { resource: AdminResource; row: RaRecord }): ReactElement {
-  const values = useFieldValues(resource, resource.headline);
-  const isAside = (index: number) => resource.headline[index]!.to === undefined;
+  const { headline } = resource.list;
+  const owner = useFieldValues(resource, headline.filter(({ to }) => to !== undefined));
+  const state = useFieldValues(resource, headline.filter(({ to }) => to === undefined));
 
   return (
     <Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, '& a': { pointerEvents: 'none', color: 'text.secondary', textDecoration: 'none' } }}>
-      <Box component="span" sx={{ minWidth: 0 }}><Box component="strong" sx={{ display: 'block' }}>{String(row[resource.title] ?? row.id)}</Box>{values.filter((_, index) => !isAside(index))}</Box>
-      <Box component="span" sx={{ display: 'flex', flexDirection: 'column-reverse', alignItems: 'flex-end', gap: 0.5 }}>{values.filter((_, index) => isAside(index))}</Box>
+      <Box component="span" sx={{ minWidth: 0 }}><Box component="strong" sx={{ display: 'block' }}>{resource.nameOf(row)}</Box>{owner}</Box>
+      <Box component="span" sx={{ display: 'flex', flexDirection: 'column-reverse', alignItems: 'flex-end', gap: 0.5 }}>{state}</Box>
     </Box>
   );
 }
@@ -116,7 +110,7 @@ function useFilters(resource: AdminResource): ReactElement[] {
       case 'search': return [<SearchInput key={name} source={`${name}.contains`} alwaysOn placeholder={words('list.search', `Search by ${label.toLowerCase()}`, { field: label })} />];
       case 'select': return [<SelectInput key={name} source={name} label={label} alwaysOn={isWide} choices={filter.options.map((id) => ({ id, name: FieldLabel.words(String(id)) }))} translateChoice={false} />];
       case 'boolean': return [<NullableBooleanInput key={name} source={name} label={label} />];
-      case 'reference': return model.serves(filter.to) ? [<ReferenceChoice key={name} source={name} to={filter.to} title={model.find(filter.to).title} label={label} alwaysOn={isWide} />] : [];
+      case 'reference': return model.serves(filter.to) ? [<ReferenceChoice key={name} source={name} to={filter.to} title={model.find(filter.to).choiceField()} label={label} alwaysOn={isWide} />] : [];
     }
   });
 }

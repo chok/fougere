@@ -77,7 +77,7 @@ function resourceElement(resource: AdminResource, pages: Partial<Record<Page, Co
       key={resource.name}
       name={resource.name}
       options={{ label: resource.plural }}
-      recordRepresentation={resource.title}
+      recordRepresentation={(row: Record<string, unknown>) => resource.nameOf(row)}
       list={pages.list ?? (resource.serves('list') ? <ResourceList resource={resource} /> : undefined)}
       show={pages.show ?? (resource.serves('findById') ? <ResourceShow resource={resource} /> : undefined)}
       create={pages.create ?? (resource.createForm ? <ResourceCreate resource={resource} /> : undefined)}

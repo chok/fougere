@@ -19,9 +19,9 @@ describe('a resource', () => {
   it('shows the name first, and neither the key nor a text too long for a cell', () => {
     const order = model.find('order');
 
-    expect(order.title).toBe('reference');
-    expect(order.defaultColumns).toEqual(['reference', 'customerId', 'status', 'total', 'deliverAt', 'createdAt']);
-    expect(order.columns.find(({ name }) => name === 'customerId')).toMatchObject({ label: 'Customer', to: 'customer' });
+    expect(order.list.title?.name).toBe('reference');
+    expect(order.list.main.map(({ name }) => name)).toEqual(['reference', 'customerId', 'status', 'total', 'deliverAt', 'createdAt']);
+    expect(order.list.all.find(({ name }) => name === 'customerId')).toMatchObject({ label: 'Customer', to: 'customer' });
   });
 
   it('is searched by its name and filtered by what holds a few values', () => {
@@ -39,15 +39,15 @@ describe('a resource', () => {
   it('says what the project says otherwise', () => {
     const order = model.find('order');
 
-    expect(order.columns.map(({ name }) => name)).not.toContain('note');
-    expect(order.columns.find(({ name }) => name === 'total')!.label).toBe('Amount');
+    expect(order.list.all.map(({ name }) => name)).not.toContain('note');
+    expect(order.list.all.find(({ name }) => name === 'total')!.label).toBe('Amount');
     expect(order.rowActions[1]!.confirm).toBe('Sure?');
   });
 
   it('asks a form for what the operation takes, when its list answers less', () => {
     const coupon = model.find('coupon');
 
-    expect(coupon.columns.map(({ name }) => name)).toEqual(['id', 'code']);
+    expect(coupon.list.all.map(({ name }) => name)).toEqual(['id', 'code']);
     expect(coupon.createForm!.fields.map(({ name }) => name)).toEqual(['code', 'percent']);
   });
 
@@ -57,12 +57,12 @@ describe('a resource', () => {
   });
 
   it('reads the newest first where its rows say when they were created', () => {
-    expect(model.find('order').order).toEqual({ field: 'createdAt', order: 'DESC' });
-    expect(model.find('ticket').order).toEqual({ field: 'id', order: 'DESC' });
+    expect(model.find('order').list.order()).toEqual({ field: 'createdAt', order: 'DESC' });
+    expect(model.find('ticket').list.order()).toEqual({ field: 'id', order: 'DESC' });
   });
 
   it('tells a row by whose it is, where it stands and how much', () => {
-    expect(model.find('order').headline.map(({ name }) => name)).toEqual(['customerId', 'status', 'total']);
+    expect(model.find('order').page.headline.map(({ name }) => name)).toEqual(['customerId', 'status', 'total']);
   });
 
   it('leaves out of the menu the rows nothing names, which are read under another', async () => {

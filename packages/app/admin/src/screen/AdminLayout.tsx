@@ -30,7 +30,7 @@ function AdminMenu(): ReactElement {
         ? (
           <Box key={frond} component="section" aria-label={FieldLabel.words(frond)} sx={{ mt: 2.5, ml: 2.5 }}>
             <Typography component="h2" noWrap sx={{ mb: 0.5, fontSize: 14, fontWeight: 650 }}>{FieldLabel.words(frond)}</Typography>
-            <Box sx={HANGING}>
+            <Box sx={LINE}>
               {resources.map(({ name, plural }) => <Menu.Item key={name} to={`/${name}`} primaryText={plural} />)}
             </Box>
           </Box>
@@ -41,7 +41,7 @@ function AdminMenu(): ReactElement {
 }
 
 /** A thin line down the resources of a frond, green beside the one that is open. */
-const HANGING = {
+const LINE = {
   borderLeft: 1,
   borderColor: 'divider',
   '& .MuiMenuItem-root': { ml: '-1px', py: 0.5, pl: 1.75, borderLeft: 2, borderColor: 'transparent' },
