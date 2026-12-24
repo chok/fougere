@@ -69,7 +69,7 @@ export function ResourceCreate({ resource }: { resource: AdminResource }): React
 }
 
 export function ResourceEdit({ resource }: { resource: AdminResource }): ReactElement {
-  const inputs = useFormInputs(resource.updateForm!, resource);
+  const inputs = useFormInputs(resource.updateForm!, resource, { isEdited: true });
 
   return (
     <Edit mutationMode="pessimistic" title={<RowTitle resource={resource} />} redirect={resource.serves('findById') ? 'show' : 'list'}>

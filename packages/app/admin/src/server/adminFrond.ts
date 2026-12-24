@@ -1,7 +1,8 @@
-import { frond, type FrondDescriptor } from '@fougere/core';
+import { frond, type App, type FrondDescriptor } from '@fougere/core';
 import { Admin } from './Admin.js';
 import { AdminHandler } from './AdminHandler.js';
 import { AdminPages } from './AdminPages.js';
+import { SettingsCheck } from './SettingsCheck.js';
 
 /**
  * The admin panel as a frond, extended by the project to say who may enter.
@@ -21,6 +22,6 @@ export default function adminFrond(): FrondDescriptor {
         open: { cardinality: 'none', binding: [{ name: 'call', optional: false, source: { kind: 'value', type: 'InvocationContext' } }] },
       },
     }],
-    extensions: [{ name: 'admin', mount: new AdminPages(name) }],
+    extensions: [{ name: 'admin', mount: new AdminPages(name), up: (app: App) => { SettingsCheck.of(app, name)?.refuse(); } }],
   });
 }

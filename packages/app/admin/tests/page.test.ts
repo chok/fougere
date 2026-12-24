@@ -1,8 +1,10 @@
 /** `/admin`, as a browser asks it: a page that holds no data, and one operation that says who may enter. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { answer } from '@fougere/app/answer';
-import { createApp, createLocalRunner, Invocation } from '@fougere/core';
-import adminFrond from '../src/index.js';
+import { createMemorySource } from '@fougere/adapter-memory';
+import { type BootError, createApp, createLocalRunner, Crud, crud, frond, Invocation } from '@fougere/core';
+import { entity, number, primary } from '@fougere/schema';
+import adminFrond, { Admin } from '../src/index.js';
 import { shop } from './shop.js';
 
 let running: Awaited<ReturnType<typeof shop>>;
@@ -63,5 +65,48 @@ describe('who enters', () => {
 
   it('is said by the project, or the app does not start', async () => {
     await expect(createApp({ fronds: [adminFrond()], under: { '@fougere/admin': {} } })).rejects.toThrow(/Admin/);
+    await expect(createApp({ fronds: [adminFrond()], under: { backoffice: { extends: '@fougere/admin' } } }))
+      .rejects.toThrow("'@fougere/admin' asks for a class of yours that extends Admin. Write it in fronds/backoffice/services/.");
+  });
+});
+
+describe('the words a project changes', () => {
+  class Order extends entity({ id: primary(), total: number() }) {}
+  class OrderHandler extends Crud<Order> { async refund(_id: string) { return true; } }
+  const boot = (resources: Admin['resources'], remotes?: Record<string, string>) => {
+    class ShopAdmin extends Admin {
+      override resources = resources;
+
+      check() {}
+    }
+
+    return createApp({
+      fronds: [
+        adminFrond(),
+        frond('shop', { entities: [Order], handlers: [crud(OrderHandler, Order, { operations: { refund: { params: { id: [Order, 'id'] } } } })] }),
+        frond('backoffice', { providers: [ShopAdmin] }),
+      ],
+      under: { backoffice: { extends: '@fougere/admin' } },
+      storageFactory: createMemorySource().storageFactory,
+      remotes,
+      remoteTransport: () => () => Promise.reject(new Error('unreachable')),
+    });
+  };
+
+  it('are names the app knows, or it does not start', async () => {
+    const refused = await boot({ orders: { label: 'Sales' }, order: { fields: { totl: { hidden: true } }, operations: { refnd: { confirm: 'Sure?' } } } })
+      .catch((error: BootError) => error) as BootError;
+
+    expect(refused.reasons.map(({ code, message }) => `${code} ${message}`)).toEqual([
+      "admin-name-unknown 'orders' names no resource of this app. It has: order.",
+      "admin-name-unknown 'order.totl' names no field of this app. It has: id, total.",
+      expect.stringMatching(/^admin-name-unknown 'order\.refnd' names no operation of this app\. It has: .*refund/),
+    ]);
+  });
+
+  it('may be about what another process serves', async () => {
+    const app = await boot({ parcel: { label: 'Parcels' }, order: { operations: { refund: { label: 'Pay back' } } } }, { shipping: 'http://localhost:4999' });
+
+    await app.dispose();
   });
 });

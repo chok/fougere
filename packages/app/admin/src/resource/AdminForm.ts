@@ -1,5 +1,5 @@
 import { EntityForm, type FormField } from '@fougere/app/client';
-import { Shapes, type Entity } from '@fougere/schema';
+import { Boundary, Shapes, type Entity } from '@fougere/schema';
 import type { ResourceSettings } from './ResourceSettings.js';
 
 /** The fields an operation asks for, and the body their values make. */
@@ -19,13 +19,20 @@ export class AdminForm {
     return (attrs?.maxLength ?? 0) >= AdminForm.LONG_TEXT;
   }
 
+  /** Whether its value never comes back, so a row being edited shows it empty. */
+  isConcealed({ name }: FormField): boolean {
+    const field = this.entity.getFields()[name];
+
+    return field !== undefined && Boundary.of(field).writeOnly();
+  }
+
   /** Each value read as its field is, a list one by one. One left empty is not sent; one emptied by `isEdited` is, so the app refuses it where it must be filled. */
   payload(values: Record<string, unknown>, { isEdited = false } = {}): Record<string, unknown> {
     const fields = this.entity.getFields();
 
     return Object.fromEntries(Object.entries(values).flatMap(([name, value]) => {
       const shape = fields[name]?.shape;
-      if (value !== undefined && value !== '' && value !== null) return [[name, Shapes.fromQuery(shape, value)]];
+      if (value !== undefined && value !== '' && value !== null) return [[name, Shapes.fromQuery(shape, EntityForm.read(shape, value))]];
 
       return isEdited || Shapes.of(shape).nullable ? [[name, null]] : [];
     }));

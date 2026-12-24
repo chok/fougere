@@ -1,7 +1,7 @@
 import { Alert, useMediaQuery, type Theme } from '@mui/material';
 import type { ReactElement } from 'react';
 import {
-  CreateButton, DatagridConfigurable, ExportButton, FilterButton, List, NullableBooleanInput, SearchInput, SelectColumnsButton, SelectInput, SimpleList, TopToolbar, useListContext, WrapperField,
+  BulkDeleteWithConfirmButton, CreateButton, DatagridConfigurable, ExportButton, FilterButton, List, NullableBooleanInput, SearchInput, SelectColumnsButton, SelectInput, SimpleList, TopToolbar, useListContext, useRefresh, WrapperField,
 } from 'react-admin';
 import type { AdminResource } from '../resource/AdminResource.js';
 import { useAdmin, useWords } from './AdminContext.js';
@@ -70,11 +70,22 @@ function Rows({ resource }: { resource: AdminResource }): ReactElement {
     <DatagridConfigurable
       rowClick={rowClick}
       omit={resource.columns.map(({ name }) => name).filter((name) => !names.has(name))}
-      bulkActionButtons={resource.serves('delete') ? undefined : false}
+      bulkActionButtons={resource.serves('delete') ? <DeleteSelected /> : false}
       sx={{ '& .column-__actions': { textAlign: 'right', width: 48 } }}
     >
       {[...values, <WrapperField key="__actions" label=" " source="__actions" sortable={false}><RowMenu resource={resource} /></WrapperField>]}
     </DatagridConfigurable>
+  );
+}
+
+/** Asks first, waits for the answer, and reads the list again: some may be gone and others refused. */
+function DeleteSelected(): ReactElement {
+  const refresh = useRefresh();
+  const words = useWords();
+
+  return (
+    <BulkDeleteWithConfirmButton mutationMode="pessimistic" mutationOptions={{ onSettled: () => refresh() }}
+      confirmContent={words('list.deleteWarning', 'They cannot be brought back.')} />
   );
 }
 

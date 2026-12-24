@@ -2,14 +2,17 @@
 import { createContainer } from '@fougere/container';
 import { createMemoryStorage } from '@fougere/adapter-memory';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createApp, type App } from '@fougere/core';
-import { betterAuth } from '../src/index.js';
+import { createApp, frond, type App } from '@fougere/core';
+import { date, oneOf, optional } from '@fougere/schema';
+import { AuthUser, betterAuth } from '../src/index.js';
 
 const origin = 'http://localhost:4000';
+class Member extends AuthUser.extend({ role: optional(oneOf('admin', 'reader')), since: optional(date()) }).anchor() {}
+
 let app: App;
 beforeAll(async () => {
   app = await createApp({
-    fronds: [betterAuth({ secret: 'x'.repeat(32), baseUrl: origin, basePath: '/auth', providers: { credential: { minPasswordLength: 6, autoSignIn: true } } })],
+    fronds: [frond('user', { entities: [Member] }), betterAuth({ user: Member, secret: 'x'.repeat(32), baseUrl: origin, basePath: '/auth', providers: { credential: { minPasswordLength: 6, autoSignIn: true } } })],
     storageFactory: createMemoryStorage,
     createContainer,
   });
@@ -34,5 +37,19 @@ describe('the sign-in of an app', () => {
 
   it('refuses a wrong password', async () => {
     expect((await ask('/sign-in/email', post({ email: 'ada@example.com', password: 'mechanical' }))).status).toBe(401);
+  });
+
+  it('gives back what the project adds to its user, which nobody signs up with', async () => {
+    const claimed = await ask('/sign-up/email', post({ name: 'Eve', email: 'eve@example.com', password: 'analytical', role: 'admin' }));
+    const members = app.storageFor<{ id: string; email: string; role?: string }>('member')!;
+    const eve = await members.findBy({ email: 'eve@example.com' });
+    expect(claimed.status === 200 ? eve?.role ?? null : null).toBeNull();
+
+    const ada = (await members.findBy({ email: 'ada@example.com' }))!;
+    await members.update(ada.id, { role: 'admin' });
+    const signedIn = await ask('/sign-in/email', post({ email: 'ada@example.com', password: 'analytical' }));
+    const cookie = signedIn.headers.getSetCookie().map((set) => set.split(';')[0]).join('; ');
+
+    expect(await (await ask('/get-session', { headers: { cookie } })).json()).toMatchObject({ user: { name: 'Ada', role: 'admin' } });
   });
 });

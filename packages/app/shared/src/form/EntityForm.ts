@@ -1,5 +1,5 @@
 import { validationErrorsOf } from '@fougere/core/contract';
-import { lowerFirst, Shapes, Visibility, type SchemaView, type ValidationError } from '@fougere/schema';
+import { lowerFirst, Shapes, Visibility, type SchemaView, type Shape, type ValidationError } from '@fougere/schema';
 import type { FormField } from './FormField.js';
 import type { FormErrors, FormFieldName, FormValues } from './FormRow.js';
 import { InputField } from './InputField.js';
@@ -9,6 +9,9 @@ import { InputField } from './InputField.js';
  * Ex: `new EntityForm(Product).fields`.
  */
 export class EntityForm<E extends SchemaView> {
+  /** What `<input type="datetime-local">` gives. */
+  private static readonly WITHOUT_ZONE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
+
   readonly fields: FormField<FormFieldName<E>>[];
 
   constructor(private readonly entity: E, key: string = lowerFirst(entity.name)) {
@@ -36,9 +39,17 @@ export class EntityForm<E extends SchemaView> {
         const shape = fields[name]?.shape;
         if (value === undefined || value === '') return Shapes.of(shape).nullable ? [[name, null]] : [];
 
-        return [[name, Shapes.fromText(shape, value)]];
+        return [[name, EntityForm.read(shape, value)]];
       }),
     );
+  }
+
+  /** What a control holds, as its field reads it: a day and an hour typed without a zone are those of who types them. */
+  static read(shape: Shape | undefined, value: unknown): unknown {
+    if (typeof value !== 'string' || Shapes.typeOf(shape) !== 'date' || !EntityForm.WITHOUT_ZONE.test(value)) return Shapes.fromText(shape, value);
+    const instant = new Date(value);
+
+    return Number.isNaN(instant.getTime()) ? value : instant.toISOString();
   }
 
   /** What the entity refuses in these values, before anything is sent. */

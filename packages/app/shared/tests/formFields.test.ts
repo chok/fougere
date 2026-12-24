@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { Card, entity, primary, text, email, url, number, bool, date, created, oneOf, ref, many, optional, writeOnly, nullable } from '@fougere/schema';
 import { EntityForm } from '../src/form/EntityForm.js';
 import { EntityTable } from '../src/form/EntityTable.js';
@@ -100,6 +100,25 @@ describe('EntityForm.payload — an empty control is an absent value', () => {
   it('leaves what does not read as a number for the judge to refuse by name', () => {
     expect(new EntityForm(Article).payload({ views: 'abc' })).toEqual({ views: 'abc' });
     expect(Article.validate({ ...new EntityForm(Article).payload({ views: 'abc' }) }).success).toBe(false);
+  });
+});
+
+describe('a day and an hour typed without a zone', () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it('are those of who types them, and reach the judge as an instant', () => {
+    vi.stubEnv('TZ', 'America/New_York');
+    const payload = new EntityForm(Article).payload({ publishAt: '2026-12-24T09:30' });
+
+    expect(payload).toEqual({ publishAt: '2026-12-24T14:30:00.000Z' });
+    expect(Article.pick('publishAt').validate(payload).success).toBe(true);
+  });
+
+  it('leave alone what already names its zone, a text field, and a day that does not exist', () => {
+    const values = { publishAt: '2026-12-24T09:30:00.000Z', title: '2026-12-24T09:30' };
+
+    expect(new EntityForm(Article).payload(values)).toEqual(values);
+    expect(new EntityForm(Article).payload({ publishAt: '2026-19-24T09:30' })).toEqual({ publishAt: '2026-19-24T09:30' });
   });
 });
 

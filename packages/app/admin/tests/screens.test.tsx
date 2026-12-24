@@ -56,4 +56,24 @@ describe('the screens of a shop', () => {
 
     await waitFor(() => expect(screen.getByText('CMD-0026')).toBeTruthy());
   });
+  it('ask before deleting a group, and say what refused it', async () => {
+    open('/customer');
+    await screen.findByText('Alice Martin');
+    fireEvent.click(screen.getAllByRole('checkbox')[0]!);
+    fireEvent.click(await screen.findByRole('button', { name: /Delete/ }));
+    const dialog = await screen.findByRole('dialog');
+    expect(await running.app.storageFor('customer')!.findById('customer-1')).toMatchObject({ name: 'Alice Martin' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+
+    expect(await screen.findByText(/^0 deleted, \d+ refused\./)).toBeTruthy();
+    expect(screen.getByText('Alice Martin')).toBeTruthy();
+  });
+  it('say that a value kept from every answer is there, where it would be replaced', async () => {
+    open('/ticket/T-1');
+    expect(await screen.findByText('For the team. Its value is not shown. What you write here replaces it.')).toBeTruthy();
+    cleanup();
+
+    open('/ticket/create');
+    expect(await screen.findByText('For the team.')).toBeTruthy();
+  });
 });

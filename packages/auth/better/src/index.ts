@@ -6,6 +6,7 @@ import { AuthUser } from './entity/AuthUser.js';
 import { AuthVerification } from './entity/AuthVerification.js';
 import { authEntities } from './entity/authEntities.js';
 import { fougereAdapter, type StorageMap } from './adapter.js';
+import { ownFields } from './entity/ownFields.js';
 import { sessionOperation } from './session.js';
 import { translateCredential, translatePlugins, translateSocial, type FougereProviders } from './FougereProviders.js';
 
@@ -61,6 +62,7 @@ export function betterAuth(opts: BetterAuthOptions): FrondDescriptor {
           emailAndPassword: translateCredential(providers),
           socialProviders: translateSocial(providers),
           plugins: translatePlugins(providers),
+          user: { additionalFields: ownFields(user) },
         });
         const runtime: AuthRuntime = { handler: engine.handler, api: engine.api as Record<string, unknown>, basePath };
 

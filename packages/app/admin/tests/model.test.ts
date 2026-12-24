@@ -88,6 +88,21 @@ describe('what React Admin asks', () => {
     expect((await provider().getMany('customer', { ids: ['customer-1', 'gone'] })).data.map(({ name }) => name)).toEqual(['Alice Martin']);
   });
 
+  it('saves a date as the browser types it', async () => {
+    const values = model.find('order').createForm!.payload({ reference: 'DATE-1', customerId: 'customer-1', total: 5, deliverAt: '2026-12-24T09:30' });
+    const { data } = await provider().create('order', { data: values });
+
+    expect(new Date(data.deliverAt as string)).toEqual(new Date(2026, 11, 24, 9, 30));
+  });
+
+  it('deletes what it may of a group, and says how many were refused and why', async () => {
+    const { data } = await provider().create('customer', { data: { name: 'Nobody', email: 'nobody@example.com' } });
+    const ids = [String(data.id), 'customer-1'];
+
+    await expect(provider().deleteMany('customer', { ids })).rejects.toThrow(/^1 deleted, 1 refused\. 5 order row/);
+    expect((await provider().getMany('customer', { ids })).data.map(({ id }) => id)).toEqual(['customer-1']);
+  });
+
   it('sends a list as a list, and an emptied field so the app refuses it', async () => {
     const { data } = await provider().create('order', { data: { reference: 'NEW-1', customerId: 'customer-1', total: 5, tags: ['web', 'gift'] } });
     expect(data).toMatchObject({ tags: ['web', 'gift'], status: 'pending' });

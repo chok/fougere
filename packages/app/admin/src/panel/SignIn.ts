@@ -13,7 +13,17 @@ export class SignIn {
   }
 
   async leave(): Promise<void> {
+    if (!this.exists()) return;
     await this.post('sign-out', {});
+  }
+
+  /** The address of who is signed in, `undefined` when nobody is. */
+  async email(): Promise<string | undefined> {
+    if (!this.exists()) return undefined;
+    const response = await fetch(`${this.path}/get-session`).catch(() => undefined);
+    const session = response?.ok ? await response.json() as { user?: { email?: string } } | null : undefined;
+
+    return session?.user?.email;
   }
 
   private async post(action: string, body: object): Promise<void> {

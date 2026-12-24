@@ -5,17 +5,21 @@ import {
 import { Choices, type FormField } from '@fougere/app/client';
 import type { AdminForm } from '../resource/AdminForm.js';
 import type { AdminResource } from '../resource/AdminResource.js';
-import { useAdmin } from './AdminContext.js';
+import { useAdmin, useWords } from './AdminContext.js';
 
 /** The inputs a form asks for, each with the sentence its field declares under it. */
-export function useFormInputs(form: AdminForm, resource?: AdminResource): ReactElement[] {
+export function useFormInputs(form: AdminForm, resource: AdminResource, { isEdited = false } = {}): ReactElement[] {
   const { renderers } = useAdmin();
+  const words = useWords();
   const translate = useTranslate();
 
-  return form.fields.map((field) => {
+  const concealed = words('form.concealed', 'Its value is not shown. What you write here replaces it.');
+
+  return form.fields.map((read) => {
+    const field = isEdited && form.isConcealed(read) ? { ...read, description: [read.description, concealed].filter(Boolean).join(' ') } : read;
     const label = translate(field.labelKey, { _: field.label });
     const defaultRender = () => <FormInput field={field} label={label} isLong={form.isLong(field)} />;
-    const renderer = resource && renderers.inputs?.[`${resource.name}.${field.name}`];
+    const renderer = renderers.inputs?.[`${resource.name}.${field.name}`];
 
     return cloneElement(renderer ? renderer({ resource, field, defaultRender }) : defaultRender(), { key: field.name });
   });

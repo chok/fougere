@@ -42,7 +42,11 @@ export class AdminDataProvider {
         return { data: ids };
       },
       deleteMany: async (name, { ids }) => {
-        await Promise.all(ids.map((id) => this.call(this.model.find(name), 'delete', { params: { id: String(id) } })));
+        const outcomes = await Promise.allSettled(ids.map((id) => this.call(this.model.find(name), 'delete', { params: { id: String(id) } })));
+        const refusals = outcomes.filter((outcome) => outcome.status === 'rejected').map(({ reason }) => reason as Error & { code?: string });
+        if (refusals.length > 0) {
+          throw Object.assign(new Error(`${ids.length - refusals.length} deleted, ${refusals.length} refused. ${refusals[0]!.message}`), { code: refusals[0]!.code });
+        }
 
         return { data: ids };
       },
