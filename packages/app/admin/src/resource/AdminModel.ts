@@ -27,14 +27,18 @@ export class AdminModel {
     return this.resources.some((one) => one.name === name && one.serves('findById'));
   }
 
-  /** The resources of the menu, by the frond that holds them. */
+  /** The resources of the menu, by the frond that holds them: rows nothing names are read under the ones they belong to. */
   byFrond(): [string, AdminResource[]][] {
-    return [...Map.groupBy(this.resources.filter(({ isHidden }) => !isHidden), ({ frond }) => frond)];
+    return [...Map.groupBy(this.resources.filter((resource) => !(resource.isHidden ?? this.isReadUnderAnother(resource))), ({ frond }) => frond)];
   }
 
   /** Every list whose rows name one of this resource: the orders of a customer. */
   relatedTo({ name }: AdminResource): { resource: AdminResource; target: string }[] {
     return this.resources.flatMap((resource) => resource.referencesTo(name).map((column) => ({ resource, target: column.name })));
+  }
+
+  private isReadUnderAnother(resource: AdminResource): boolean {
+    return !resource.isNamed() && resource.columns.some(({ to }) => to !== undefined && to !== resource.name && this.serves(to) && resource.referencesTo(to).length > 0);
   }
 
   private readonly resolve = (name: string): Entity | undefined => this.entities.get(lowerFirst(name));

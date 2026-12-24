@@ -1,7 +1,7 @@
 import { Box, Chip } from '@mui/material';
 import { cloneElement, type ReactElement } from 'react';
-import { BooleanField, DateField, FunctionField, NumberField, ReferenceField, TextField, useTranslate } from 'react-admin';
-import type { TableColumn } from '@fougere/app/client';
+import { BooleanField, FunctionField, NumberField, ReferenceField, TextField, useTranslate } from 'react-admin';
+import { FieldLabel, type TableColumn } from '@fougere/app/client';
 import type { AdminResource } from '../resource/AdminResource.js';
 import { useAdmin } from './AdminContext.js';
 
@@ -12,22 +12,43 @@ export function useFieldValues(resource: AdminResource, columns: readonly TableC
 
   return columns.map((column) => {
     const label = translate(column.labelKey, { _: column.label });
-    const defaultRender = () => valueOf(column, label, model.serves(column.to ?? ''));
+    const defaultRender = () => valueOf(resource, column, label, model.serves(column.to ?? ''));
     const renderer = renderers.fields?.[`${resource.name}.${column.name}`];
 
     return cloneElement(renderer ? renderer({ resource, column, defaultRender }) : defaultRender(), { key: column.name });
   });
 }
 
-function valueOf({ name, render, to }: TableColumn, label: string, isServed: boolean): ReactElement {
+function valueOf(resource: AdminResource, { name, render, to }: TableColumn, label: string, isServed: boolean): ReactElement {
   const common = { source: name, label, emptyText: '—' };
-  if (to && isServed) return <ReferenceField {...common} reference={to} link="show" />;
-  if (render === 'number') return <NumberField {...common} />;
+  const type = resource.typeOf(name);
+  if (to && isServed) return <ReferenceField {...common} reference={to} link="show" sortable={false} />;
+  if (render === 'number') return <NumberField {...common} options={type === 'integer' ? undefined : AMOUNT} />;
   if (render === 'boolean') return <BooleanField {...common} />;
-  if (render === 'date') return <DateField {...common} showTime />;
-  if (render === 'json') return <FunctionField {...common} sortable={false} render={(row: Record<string, unknown>) => <Structured value={row[name]} />} />;
+  if (render === 'date') return <FunctionField {...common} render={(row: Row) => <Instant value={row[name]} />} />;
+  if (render === 'json') return <FunctionField {...common} sortable={false} render={(row: Row) => <Structured value={row[name]} />} />;
+  if (type === 'choice') return <FunctionField {...common} render={(row: Row) => <Choice value={row[name]} />} />;
 
   return <TextField {...common} />;
+}
+
+type Row = Record<string, unknown>;
+
+/** So the figures of a column line up. */
+const AMOUNT: Intl.NumberFormatOptions = { minimumFractionDigits: 2 };
+
+/** One value among some, in words. */
+export function Choice({ value }: { value: unknown }): ReactElement | null {
+  return value === null || value === undefined ? null : <Chip size="small" label={FieldLabel.words(String(value))} />;
+}
+
+/** A day where only a day was written, a day and its minute otherwise. */
+export function Instant({ value }: { value: unknown }): ReactElement {
+  const instant = new Date(value as string | Date);
+  if (value === null || value === undefined || Number.isNaN(instant.getTime())) return <>—</>;
+  const isDay = instant.getTime() % 86_400_000 === 0;
+
+  return <time dateTime={instant.toISOString()}>{isDay ? instant.toLocaleDateString(undefined, { timeZone: 'UTC' }) : instant.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}</time>;
 }
 
 /** A list as its values side by side, an object as JSON. */

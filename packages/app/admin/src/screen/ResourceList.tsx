@@ -1,24 +1,25 @@
-import { Alert, useMediaQuery, type Theme } from '@mui/material';
+import { Alert, Box, useMediaQuery, type Theme } from '@mui/material';
 import type { ReactElement } from 'react';
 import {
-  BulkDeleteWithConfirmButton, CreateButton, DatagridConfigurable, ExportButton, FilterButton, List, NullableBooleanInput, SearchInput, SelectColumnsButton, SelectInput, SimpleList, TopToolbar, useListContext, useRefresh, WrapperField,
+  BulkDeleteWithConfirmButton, CreateButton, DatagridConfigurable, ExportButton, FilterButton, List, NullableBooleanInput, SearchInput, SelectColumnsButton, SelectInput, SimpleList, TopToolbar, useListContext, useRefresh, WrapperField, type RaRecord,
 } from 'react-admin';
+import { FieldLabel } from '@fougere/app/client';
 import type { AdminResource } from '../resource/AdminResource.js';
 import { useAdmin, useWords } from './AdminContext.js';
 import { useFieldValues } from './FieldValue.js';
 import { ReferenceChoice } from './FormInput.js';
+import { PageTitle } from './PageTitle.js';
 import { ActionButtons, RowMenu } from './RowActions.js';
 
 export function ResourceList({ resource }: { resource: AdminResource }): ReactElement {
   const filters = useFilters(resource);
-  const { title, primary, isPaged } = resource;
 
   return (
     <List
-      title={resource.label}
+      title={<PageTitle resource={resource} />}
       filters={filters}
-      actions={<ListActions resource={resource} hasFilters={filters.length > 0} />}
-      sort={isPaged && title !== primary ? { field: 'id', order: 'DESC' } : { field: 'id', order: 'ASC' }}
+      actions={<ListActions resource={resource} hasFilters={filters.some(({ props }) => !(props as { alwaysOn?: boolean }).alwaysOn)} />}
+      sort={resource.order}
       perPage={25}
       error={<ListRefusal />}
       empty={false}
@@ -31,7 +32,7 @@ export function ResourceList({ resource }: { resource: AdminResource }): ReactEl
 function ListActions({ resource, hasFilters }: { resource: AdminResource; hasFilters: boolean }): ReactElement {
   return (
     <TopToolbar>
-      <ActionButtons actions={resource.pageActions} />
+      <ActionButtons resource={resource} actions={resource.pageActions} />
       {hasFilters && <FilterButton />}
       <SelectColumnsButton />
       {resource.serves('create') && <CreateButton />}
@@ -41,9 +42,7 @@ function ListActions({ resource, hasFilters }: { resource: AdminResource; hasFil
 }
 
 function Rows({ resource }: { resource: AdminResource }): ReactElement {
-  const isNarrow = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'));
-  const [title] = resource.defaultColumns;
-  const compared = resource.columns.filter(({ name, render }) => name !== title && resource.defaultColumns.includes(name) && (render === 'text' || render === 'number')).map(({ name }) => name);
+  const isNarrow = useIsNarrow();
   const names = new Set(resource.defaultColumns);
   const ordered = [...resource.columns].sort((one, other) => rankOf(one.name) - rankOf(other.name));
   const values = useFieldValues(resource, ordered);
@@ -59,9 +58,8 @@ function Rows({ resource }: { resource: AdminResource }): ReactElement {
     return (
       <SimpleList
         rowClick={rowClick}
-        primaryText={(row) => String(row[title!] ?? row.id)}
-        secondaryText={(row) => compared.map((name) => row[name]).filter((value) => value !== null && value !== undefined && value !== '').slice(0, 2).join(' · ')}
-        tertiaryText={() => <RowMenu resource={resource} />}
+        primaryText={(row) => <NarrowRow resource={resource} row={row} />}
+        rightIcon={(row) => <RowMenu resource={resource} label={String(row.id)} />}
       />
     );
   }
@@ -78,6 +76,19 @@ function Rows({ resource }: { resource: AdminResource }): ReactElement {
   );
 }
 
+/** A row on a phone: its name over whose it is, how much over where it stands. */
+function NarrowRow({ resource, row }: { resource: AdminResource; row: RaRecord }): ReactElement {
+  const values = useFieldValues(resource, resource.headline);
+  const isAside = (index: number) => resource.headline[index]!.to === undefined;
+
+  return (
+    <Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, '& a': { pointerEvents: 'none', color: 'text.secondary', textDecoration: 'none' } }}>
+      <Box component="span" sx={{ minWidth: 0 }}><Box component="strong" sx={{ display: 'block' }}>{String(row[resource.title] ?? row.id)}</Box>{values.filter((_, index) => !isAside(index))}</Box>
+      <Box component="span" sx={{ display: 'flex', flexDirection: 'column-reverse', alignItems: 'flex-end', gap: 0.5 }}>{values.filter((_, index) => isAside(index))}</Box>
+    </Box>
+  );
+}
+
 /** Asks first, waits for the answer, and reads the list again: some may be gone and others refused. */
 function DeleteSelected(): ReactElement {
   const refresh = useRefresh();
@@ -89,17 +100,23 @@ function DeleteSelected(): ReactElement {
   );
 }
 
+/** A phone, where the search stays and the other filters wait behind their button. */
+function useIsNarrow(): boolean {
+  return useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'));
+}
+
 function useFilters(resource: AdminResource): ReactElement[] {
   const { model } = useAdmin();
   const words = useWords();
+  const isWide = !useIsNarrow();
 
   return resource.filters.flatMap((filter) => {
     const { name, label } = filter;
     switch (filter.kind) {
       case 'search': return [<SearchInput key={name} source={`${name}.contains`} alwaysOn placeholder={words('list.search', `Search by ${label.toLowerCase()}`, { field: label })} />];
-      case 'select': return [<SelectInput key={name} source={name} label={label} alwaysOn choices={filter.options.map((id) => ({ id, name: String(id) }))} translateChoice={false} />];
+      case 'select': return [<SelectInput key={name} source={name} label={label} alwaysOn={isWide} choices={filter.options.map((id) => ({ id, name: FieldLabel.words(String(id)) }))} translateChoice={false} />];
       case 'boolean': return [<NullableBooleanInput key={name} source={name} label={label} />];
-      case 'reference': return model.serves(filter.to) ? [<ReferenceChoice key={name} source={name} to={filter.to} title={model.find(filter.to).title} label={label} />] : [];
+      case 'reference': return model.serves(filter.to) ? [<ReferenceChoice key={name} source={name} to={filter.to} title={model.find(filter.to).title} label={label} alwaysOn={isWide} />] : [];
     }
   });
 }

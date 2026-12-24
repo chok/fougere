@@ -2,6 +2,7 @@
 import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { FougereAdmin } from '../src/react.js';
+import { Instant } from '../src/screen/FieldValue.js';
 import { shop } from './shop.js';
 
 configure({ asyncUtilTimeout: 10_000 });
@@ -75,5 +76,44 @@ describe('the screens of a shop', () => {
 
     open('/ticket/create');
     expect(await screen.findByText('For the team.')).toBeTruthy();
+  });
+  it('set each frond apart, in the menu and on the home page', async () => {
+    open('/');
+    const [menu, home] = await screen.findAllByRole('region', { name: 'Shop' });
+
+    expect(within(menu!).getByText('Orders')).toBeTruthy();
+    expect(within(menu!).queryByText('Requests')).toBeNull();
+    expect(within(home!).getByText('Coupons')).toBeTruthy();
+    cleanup();
+
+    open('/order');
+    expect(await screen.findByText('Shop / Orders')).toBeTruthy();
+  });
+
+  it('recall the row an action is about', async () => {
+    open('/order/order-10/show');
+    fireEvent.click(await screen.findByRole('button', { name: 'Refund' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(within(dialog).getByText('CMD-0010')).toBeTruthy();
+    expect(within(dialog).getByText('Paid')).toBeTruthy();
+    expect(within(dialog).getByText('175.00')).toBeTruthy();
+  });
+
+  it('add a line from its order, and go back to it', async () => {
+    open('/order/order-11/show');
+    fireEvent.click(await screen.findByRole('link', { name: 'Add: Order line' }));
+    fireEvent.change(await screen.findByLabelText(/Quantity/), { target: { value: '3' } });
+    await waitFor(() => expect((screen.getByLabelText(/Order/) as HTMLInputElement).value).toBe('CMD-0011'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('heading', { name: 'CMD-0011' })).toBeTruthy();
+    expect(await screen.findByRole('cell', { name: '3' })).toBeTruthy();
+  });
+
+  it('write a day as a day, and an hour without its seconds', () => {
+    const { container } = render(<><Instant value="2026-12-30T00:00:00.000Z" />|<Instant value={new Date(2026, 11, 23, 20, 5, 9)} />|<Instant value={null} /></>);
+
+    expect(container.textContent).toMatch(/^12\/30\/2026\|12\/23\/26, 8:05.PM\|—$/);
   });
 });

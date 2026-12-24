@@ -4,12 +4,14 @@ import { Form, useAuthProvider, useNotify, useRefresh, useTranslate, type RaReco
 import { EntityForm } from '@fougere/app/client';
 import { validationErrorsOf } from '@fougere/core/contract';
 import type { AdminAction } from '../resource/AdminAction.js';
+import type { AdminResource } from '../resource/AdminResource.js';
 import { useAdmin, useWords } from './AdminContext.js';
 import { Structured } from './FieldValue.js';
 import { FormInput } from './FormInput.js';
+import { RowHeadline } from './RowHeadline.js';
 
 /** What an action asks, what it refused and what it answered, in one place; it closes alone when there is nothing to read. */
-export function ActionDialog({ action, row, onClose }: { action: AdminAction; row?: RaRecord; onClose: () => void }): ReactElement {
+export function ActionDialog({ action, resource, row, onClose }: { action: AdminAction; resource: AdminResource; row?: RaRecord; onClose: () => void }): ReactElement {
   const { client } = useAdmin();
   const translate = useTranslate();
   const words = useWords();
@@ -50,6 +52,7 @@ export function ActionDialog({ action, row, onClose }: { action: AdminAction; ro
         <DialogContent>
           {answer ? <Structured value={typeof answer.value === 'object' ? answer.value : [answer.value]} /> : (
             <>
+              {row && <RowHeadline resource={resource} row={row} isRecalled />}
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{action.confirm ?? action.description}</Typography>
               {action.fields.map((field) => (
                 <FormInput key={field.name} field={field} label={translate(field.labelKey, { _: field.label })} isLong={action.isLong(field)} />

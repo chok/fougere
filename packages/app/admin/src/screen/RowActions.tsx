@@ -46,21 +46,21 @@ export function RowMenu({ resource }: { resource: AdminResource; label?: string 
           </MenuItem>
         )}
       </Menu>
-      {action && <ActionDialog action={action} row={row} onClose={() => setAction(undefined)} />}
+      {action && <ActionDialog action={action} resource={resource} row={row} onClose={() => setAction(undefined)} />}
       {isDeleting && <DeleteDialog resource={resource} row={row} onClose={() => setDeleting(false)} />}
     </Box>
   );
 }
 
 /** The same actions as buttons, at the top of the page of a row or of a list. */
-export function ActionButtons({ actions }: { actions: readonly AdminAction[] }): ReactElement {
+export function ActionButtons({ resource, actions }: { resource: AdminResource; actions: readonly AdminAction[] }): ReactElement {
   const row = useRecordContext();
   const [action, setAction] = useState<AdminAction>();
 
   return (
     <>
-      {actions.map((one) => <Button key={one.name} size="small" onClick={() => setAction(one)}>{one.label}</Button>)}
-      {action && <ActionDialog action={action} row={row} onClose={() => setAction(undefined)} />}
+      {actions.map((one) => <Button key={one.name} size="small" variant="outlined" onClick={() => setAction(one)}>{one.label}</Button>)}
+      {action && <ActionDialog action={action} resource={resource} row={row} onClose={() => setAction(undefined)} />}
     </>
   );
 }

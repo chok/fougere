@@ -20,7 +20,7 @@ describe('a resource', () => {
     const order = model.find('order');
 
     expect(order.title).toBe('reference');
-    expect(order.defaultColumns).toEqual(['reference', 'customerId', 'total', 'status', 'deliverAt', 'createdAt']);
+    expect(order.defaultColumns).toEqual(['reference', 'customerId', 'status', 'total', 'deliverAt', 'createdAt']);
     expect(order.columns.find(({ name }) => name === 'customerId')).toMatchObject({ label: 'Customer', to: 'customer' });
   });
 
@@ -51,12 +51,35 @@ describe('a resource', () => {
     expect(coupon.createForm!.fields.map(({ name }) => name)).toEqual(['code', 'percent']);
   });
 
+  it('is called by its plural, or by what the project says', async () => {
+    expect([model.find('order').plural, model.find('order').label]).toEqual(['Orders', 'Order']);
+    expect((await running.model({ order: { label: 'Sales' } })).find('order').plural).toBe('Sales');
+  });
+
+  it('reads the newest first where its rows say when they were created', () => {
+    expect(model.find('order').order).toEqual({ field: 'createdAt', order: 'DESC' });
+    expect(model.find('ticket').order).toEqual({ field: 'id', order: 'DESC' });
+  });
+
+  it('tells a row by whose it is, where it stands and how much', () => {
+    expect(model.find('order').headline.map(({ name }) => name)).toEqual(['customerId', 'status', 'total']);
+  });
+
+  it('leaves out of the menu the rows nothing names, which are read under another', async () => {
+    const namesOf = ({ byFrond }: { byFrond: () => [string, { name: string }[]][] }) => byFrond().flatMap(([, resources]) => resources.map(({ name }) => name));
+    const shown = await running.model({ orderLine: { hidden: false } });
+
+    expect(model.relatedTo(model.find('order')).map(({ resource }) => resource.name)).toEqual(['orderLine']);
+    expect(namesOf({ byFrond: () => model.byFrond() })).not.toContain('orderLine');
+    expect(namesOf({ byFrond: () => shown.byFrond() })).toContain('orderLine');
+  });
+
   it('finds the lists that name it', () => {
     expect(model.relatedTo(model.find('customer')).map(({ resource, target }) => `${resource.name}.${target}`)).toEqual(['order.customerId']);
   });
 
   it('leaves out an address that holds no rows', () => {
-    expect(model.resources.map(({ name }) => name).sort()).toEqual(['coupon', 'customer', 'order', 'ticket']);
+    expect(model.resources.map(({ name }) => name).sort()).toEqual(['coupon', 'customer', 'order', 'orderLine', 'ticket']);
   });
 });
 

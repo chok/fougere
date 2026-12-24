@@ -2,7 +2,7 @@
 export interface ResourceSettings {
   /** What the menu calls it. */
   label?: string;
-  /** Leaves it out of the menu and of the home page. */
+  /** Leaves it out of the menu and of the home page, or keeps it there when it is read under another row. */
   hidden?: boolean;
   fields?: Record<string, { label?: string; hidden?: boolean }>;
   /** `confirm` is the sentence asked before the operation runs. */

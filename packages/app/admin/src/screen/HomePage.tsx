@@ -17,9 +17,9 @@ export function HomePage(): ReactElement {
       <Title title={words('home.title', 'Home')} />
       {fronds.length === 0 && <Typography color="text.secondary">{words('home.empty', 'This app serves no rows yet: an entity shows here once a handler lists it.')}</Typography>}
       {fronds.map(([frond, resources]) => (
-        <Box key={frond} sx={{ mb: 4 }}>
-          {fronds.length > 1 && <Typography variant="overline" color="text.secondary">{FieldLabel.words(frond)}</Typography>}
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+        <Box key={frond} component="section" aria-label={FieldLabel.words(frond)} sx={{ mb: 3, ...(fronds.length > 1 && { border: 1, borderColor: 'divider', borderRadius: 1, overflow: 'hidden' }) }}>
+          {fronds.length > 1 && <Typography component="h2" sx={{ px: 2, py: 1, borderBottom: 1, borderColor: 'divider', bgcolor: 'action.selected', fontSize: 15, fontWeight: 700 }}>{FieldLabel.words(frond)}</Typography>}
+          <Box sx={{ ...(fronds.length > 1 && { p: 2 }), display: 'grid', gap: 2, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
             {resources.filter((resource) => resource.serves('list')).map((resource) => <ResourceCard key={resource.name} resource={resource} />)}
           </Box>
         </Box>
@@ -36,7 +36,7 @@ function ResourceCard({ resource }: { resource: AdminResource }): ReactElement {
   return (
     <Card>
       <CardActionArea component={Link} to={path({ resource: resource.name, type: 'list' })} sx={{ p: 2 }}>
-        <Typography variant="body2" color="text.secondary">{resource.label}</Typography>
+        <Typography variant="body2" color="text.secondary">{resource.plural}</Typography>
         {error
           ? <Typography variant="body2" color="error">{words('home.refused', 'Could not be read')}</Typography>
           : <Typography variant="h5">{isPending ? '…' : total ?? '—'}</Typography>}

@@ -82,7 +82,8 @@ export class AdminDataProvider {
     const rows = items.map((row) => this.identified(row, resource));
     if (sort?.field) {
       const direction = sort.order === 'DESC' ? -1 : 1;
-      rows.sort((one, other) => direction * String(one[sort.field] ?? '').localeCompare(String(other[sort.field] ?? ''), undefined, { numeric: true }));
+      const text = (row: RaRecord): string => (row[sort.field] instanceof Date ? (row[sort.field] as Date).toISOString() : String(row[sort.field] ?? ''));
+      rows.sort((one, other) => direction * text(one).localeCompare(text(other), undefined, { numeric: true }));
     }
 
     return { data: rows.slice(offset, offset + limit), total: rows.length };
