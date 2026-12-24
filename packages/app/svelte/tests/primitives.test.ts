@@ -81,6 +81,22 @@ describe('useQuery', () => {
     expect(get(rows).loading).toBe(false);
   });
 
+  it('drops an answer that arrives after a later question', async () => {
+    let asked = 0;
+    globalThis.fetch = vi.fn(async (_url: any, init: any) => {
+      const { id } = JSON.parse(init.body);
+      const nth = ++asked;
+      await new Promise((resolve) => setTimeout(resolve, nth === 1 ? 30 : 1));
+
+      return { json: async () => ({ jsonrpc: '2.0', id, result: [{ id: nth === 1 ? 'slow' : 'quick' }] }) } as any;
+    }) as any;
+    const query = track(useQuery(posts, 'list'));
+    void query.refresh();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+
+    expect(get(query).items).toEqual([{ id: 'quick' }]);
+  });
+
   it('reads the page facts out of an envelope', async () => {
     wire(() => ({ items: [{ id: 'a' }], total: 7, hasMore: true }));
     const rows = track(useQuery(posts, 'list'));

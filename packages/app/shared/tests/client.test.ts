@@ -3,7 +3,9 @@
  * command refreshes, how an answer reads as a page, and what a failure becomes.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { entity, primary, text } from '@fougere/schema';
+import { CARD_FORMAT } from '@fougere/core/contract';
+import { Card, date, entity, primary, text } from '@fougere/schema';
+import { FieldLabel } from '../src/form/FieldLabel.js';
 import { AppClient } from '../src/page/AppClient.js';
 import { facadeOf } from '../src/page/facade.js';
 import { FacadeOperation } from '../src/page/FacadeOperation.js';
@@ -12,6 +14,7 @@ import { MountedReads } from '../src/page/MountedReads.js';
 import { ResultPage } from '../src/page/ResultPage.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
+class Dated extends entity({ at: date() }) {}
 class BlogPost extends entity({ id: primary(), title: text() }) {}
 
 const posts = facadeOf(Post);
@@ -127,5 +130,32 @@ describe('AppClient', () => {
     await expect(new AppClient(unreachable, '/down').send(call)).rejects.toMatchObject({
       code: 'SERVICE_UNAVAILABLE', message: 'Failed to fetch', address: 'post', operation: 'create',
     });
+  });
+});
+
+describe('the card a page reads its answers by', () => {
+  it('is asked again after a first call that found the app out of reach', async () => {
+    const card = {
+      'x-fougere-card': CARD_FORMAT,
+      fronds: [{ name: 'blog', entities: [], facts: [], facades: [{ name: 'post', ops: [{ name: 'find', kind: 'query', params: [], output: Card.fromSchema(Dated, 'dated').descriptor, cardinality: 'one' }] }] }],
+    };
+    let isReachable = false;
+    const fetcher: Fetcher = async <T,>(_url: string, { body }: { body: unknown }) => {
+      const { method, id } = body as { method: string; id: number };
+      if (method === 'rpc.discover' && !isReachable) throw new TypeError('Failed to fetch');
+
+      return { jsonrpc: '2.0', id, result: method === 'rpc.discover' ? card : { at: '2026-12-24T00:00:00.000Z' } } as T;
+    };
+    const find = () => new AppClient(fetcher, '/again').send({ address: 'post', op: 'find' });
+
+    expect(await find()).toEqual({ at: '2026-12-24T00:00:00.000Z' });
+    isReachable = true;
+    expect(await find()).toEqual({ at: new Date('2026-12-24T00:00:00.000Z') });
+  });
+});
+
+describe('the label of a field', () => {
+  it('is its name in words', () => {
+    expect(['deliverAt', 'sku', 'unit_price'].map((name) => FieldLabel.words(name))).toEqual(['Deliver at', 'Sku', 'Unit price']);
   });
 });

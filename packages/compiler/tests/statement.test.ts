@@ -61,6 +61,13 @@ describe('a statement written from the scan', () => {
     expect(opsOf(written).get('archive')?.kind).toBe('command');
   }, 30_000);
 
+  it('names the view a handler is built on, and never cuts it again from its entity', async () => {
+    const { statement } = await stated('fixtures-generic-base');
+
+    expect(statement).toMatch(/extends: \[\w+_Archive, \w+_BookCard\]/);
+    expect(statement).not.toContain('.pick(');
+  });
+
   it('exports the terms of vocabulary/ for the whole process, beside the fronds', async () => {
     const scan = await scanProject(join(import.meta.dirname, 'fixtures-conventions'));
     const statement = emitAppOptions(scan);

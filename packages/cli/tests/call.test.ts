@@ -47,6 +47,25 @@ describe('fougere call', () => {
   });
 });
 
+describe('a command typed below the root of the project', () => {
+  it('finds the project it is in', async () => {
+    const { code, stdout } = await fougere(join(root, 'fronds'), ['call', 'post.list', '--json']);
+
+    expect(JSON.parse(stdout)).toEqual({ items: [], hasMore: false });
+    expect(code).toBe(0);
+  });
+});
+
+describe('fougere ports', () => {
+  it('shows the registries of Fougere itself with `--all` alone', async () => {
+    const [chosen, all] = [await fougere(root, ['ports']), await fougere(root, ['ports', '--all'])];
+
+    expect(chosen.stdout).not.toContain('boundary alias');
+    expect(chosen.stderr).toContain('Every registry: fougere ports --all');
+    expect(all.stdout).toContain('boundary alias');
+  });
+});
+
 describe('what a pipe receives', () => {
   it('is the JSON of a call and nothing else', async () => {
     const { stdout } = await fougere(root, ['call', 'post.list', '--json']);

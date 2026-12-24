@@ -149,3 +149,18 @@ describe('the verbs this facade promised', () => {
     expect(match('PATCH', 'blog/posts')).toMatchObject({ kind: 'method-not-allowed' });
   });
 });
+
+describe('two operations at one address', () => {
+  it('refuse the boot, naming both and the line that parts them', () => {
+    const app = { protocols: { rest: {} }, fronds: [{ name: 'blog', handlers: [{ address: 'post' }], presenters: [] }], facadeFor: () => facade,
+      operationsFor: () => new Map([
+        ['list', { kind: 'query', binding: [{ name: 'tag', source: { kind: 'param', name: 'tag' }, optional: false }] }],
+        ['findById', { kind: 'query', binding: byId }],
+      ]) } as never;
+    const [reason] = RouteTable.of(app).conflicts();
+
+    expect(reason).toMatchObject({ code: 'rest-route-taken' });
+    expect(reason!.message).toContain('post.list and post.findById answer the same REST address');
+    expect(reason!.message).toContain("operations: { 'post.findById': { rest: { path: '/…' } } }");
+  });
+});
