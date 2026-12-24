@@ -1,6 +1,6 @@
-import { answerAt, Protocols, ServiceUnavailableError, type App, type BootError } from '@fougere/core';
-import { PageDoor } from '@fougere/transport-http/receive';
+import { Protocols, ServiceUnavailableError, type App, type BootError } from '@fougere/core';
 import { PageEnvelope } from './PageEnvelope.js';
+import { PageRefusal } from './PageRefusal.js';
 
 /** What a caller is told when no door of the app takes its request. */
 export class FallbackResponse {
@@ -16,9 +16,7 @@ export class FallbackResponse {
     const message = process.env.NODE_ENV === 'production' ? 'The app refused to start.' : refusal.message;
     if (!new PageEnvelope(this.request).isAddressed()) return Response.json({ message }, { status: 503 });
 
-    const door = new PageDoor(async () => { throw new ServiceUnavailableError(message); }, { state: {} });
-
-    return Response.json(await answerAt(door, await this.request.json().catch(() => ({}))));
+    return new PageRefusal(new ServiceUnavailableError(message)).answer(this.request);
   }
 
   notFound(app: App): Response {

@@ -67,7 +67,7 @@ export class Migration {
     switch (change.kind) {
       case 'renameColumn': return dialect.renameColumn(change.table, change.from, change.to);
       case 'dropColumn': return dialect.compiler.schema.alterTable(change.table).dropColumn(change.column).compile().sql;
-      case 'widenColumn': return dialect.widenColumn(change.table, this.findColumn(change));
+      case 'widenColumn': return dialect.retypeColumn(change.table, this.findColumn(change));
     }
   }
 

@@ -1,6 +1,6 @@
 /** The sign-in answers under its own path, whatever host the request came through. */
 import { createContainer } from '@fougere/container';
-import { createMemoryStorage } from '@fougere/adapter-memory';
+import { createMemorySource } from '@fougere/adapter-memory';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp, frond, type App } from '@fougere/core';
 import { date, oneOf, optional } from '@fougere/schema';
@@ -13,7 +13,7 @@ let app: App;
 beforeAll(async () => {
   app = await createApp({
     fronds: [frond('user', { entities: [Member] }), betterAuth({ user: Member, secret: 'x'.repeat(32), baseUrl: origin, basePath: '/auth', providers: { credential: { minPasswordLength: 6, autoSignIn: true } } })],
-    storageFactory: createMemoryStorage,
+    storageFactory: createMemorySource().storageFactory,
     createContainer,
   });
 });

@@ -44,17 +44,24 @@ export class SqlServer extends Server {
     return new Set(rows.map((row) => row.name));
   }
 
+  override async longTextsOf(db: Kysely<any>): Promise<ReadonlySet<string>> {
+    const { rows } = await sql<{ name: string }>`
+      select object_name(object_id) + '.' + name as name from sys.columns where max_length = -1 and objectproperty(object_id, 'IsUserTable') = 1`.execute(db);
+
+    return new Set(rows.map((row) => row.name));
+  }
+
   override renameColumn(table: string, from: string, to: string): string {
     return `exec sp_rename '${table}.${from}', '${to}', 'COLUMN'`;
   }
 
-  override widenColumn(table: string, column: ColumnDefinition): string {
-    return `alter table "${table}" alter column "${column.name}" ${this.columnType(column, false)}${column.nullable ? '' : ' not null'}`;
+  override retypeColumn(table: string, column: ColumnDefinition, isKey = false): string {
+    return `alter table "${table}" alter column "${column.name}" ${this.columnType(column, isKey)}${column.nullable ? '' : ' not null'}`;
   }
 
   override widenRefusal(isRead: boolean): string | undefined {
     return isRead
-      ? 'SQL Server alters no column a default, a CHECK or an index reads — drop it, widen the column, put it back'
+      ? 'SQL Server alters no column a default, a CHECK or an index reads — drop it, change the column, put it back'
       : undefined;
   }
 

@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import BetterSqlite from 'better-sqlite3';
 import { Kysely, SqliteDialect, sql } from 'kysely';
-import { Bundle, entity, primary, text, number, optional, type Fields, type SetDiffOptions } from '@fougere/schema';
+import { Bundle, entity, primary, text, number, optional, unique, type Fields, type SetDiffOptions } from '@fougere/schema';
 import { Database } from '../src/database/Database.js';
 import { dialects } from '../src/dialect/dialects.js';
 import { DatabaseSchema } from '../src/schema/DatabaseSchema.js';
@@ -259,5 +259,23 @@ describe('a name used again by a new field', () => {
 
     expect(database.plan(step, appOf(current), await database.readSchema()).changes).toEqual([]);
     expect(await db.selectFrom('posts').selectAll().executeTakeFirst()).toMatchObject({ headline: 'Hello', title: null });
+  });
+});
+
+describe('a field that becomes unique', () => {
+  const V2 = { ...V1, title: unique(text()) };
+
+  it('is no obstacle to a step: the index comes with what the database lacks', () => {
+    expect(database.plan(between(V1, V2), appOf(V2)).refusals).toEqual([]);
+  });
+
+  it('is refused with another field, which only the creation of a table writes', () => {
+    const grouped = Bundle.fromSchemas({ post: class extends entity(V1, { unique: [['title', 'body']] }) {} });
+
+    expect(database.plan(bundle(V1).diff(grouped), appOf(V1)).refusals).toMatchObject([{ field: 'title' }, { field: 'body' }]);
+  });
+
+  it('is refused the other way, since nothing here drops an index', () => {
+    expect(database.plan(between(V2, V1), appOf(V1)).refusals).toMatchObject([{ entity: 'post', field: 'title', reason: expect.stringContaining('no longer unique') }]);
   });
 });

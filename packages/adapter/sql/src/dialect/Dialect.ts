@@ -120,6 +120,11 @@ export abstract class Dialect {
     return new Set();
   }
 
+  /** The texts too long to be in a key, `users.email`, on an engine that bounds one: they are made shorter before an index reads them. */
+  async longTextsOf(_db: Kysely<any>): Promise<ReadonlySet<string>> {
+    return new Set();
+  }
+
   renameColumn(table: string, from: string, to: string): string {
     return this.compiler.schema.alterTable(table).renameColumn(from, to).compile().sql;
   }
@@ -130,9 +135,9 @@ export abstract class Dialect {
   }
 
   /** Gives a column its declared type, `undefined` where it already takes the wider values. */
-  widenColumn(table: string, column: ColumnDefinition): string | undefined {
+  retypeColumn(table: string, column: ColumnDefinition, isKey = false): string | undefined {
     return this.compiler.schema.alterTable(table)
-      .alterColumn(column.name, (altered) => altered.setDataType(sql.raw(this.columnType(column, false))))
+      .alterColumn(column.name, (altered) => altered.setDataType(sql.raw(this.columnType(column, isKey))))
       .compile().sql;
   }
 

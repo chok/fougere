@@ -3,9 +3,11 @@ import { Shapes, entity, primary, text, bool, optional, } from '@fougere/schema'
 import { dialects, Table } from '@fougere/adapter-sql';
 import { AuthUser } from '../src/entity/AuthUser.js';
 import { AuthVerification } from '../src/entity/AuthVerification.js';
-import { authEntities } from '../src/entity/authEntities.js';
+import { accountOf } from '../src/entity/AuthAccount.js';
+import { sessionOf } from '../src/entity/AuthSession.js';
 
-const { AuthSession, AuthAccount } = authEntities(AuthUser);
+const AuthSession = sessionOf(AuthUser);
+const AuthAccount = accountOf(AuthUser);
 
 describe('AuthUser', () => {
   it('matches better-auth user shape', () => {
@@ -64,7 +66,7 @@ describe('AuthVerification', () => {
   });
 });
 
-// ─── authEntities — the FK follows the resolved User, not AuthUser ─────────
+// ─── sessionOf, accountOf — the FK follows the resolved User, not AuthUser ─────────
 //
 // `ref()` fixes its target at field-declaration time (packages/adapter/sql's
 // `referenceFor` reads `target.name` to derive the FK table when the target
@@ -80,23 +82,22 @@ class Member extends entity({
   image: optional(text()),
 }) {}
 
-describe('authEntities — FK target', () => {
+describe('sessionOf, accountOf — FK target', () => {
   it("session.user_id references the app's own User table when one is provided", () => {
-    const { AuthSession } = authEntities(Member);
+    const AuthSession = sessionOf(Member);
     const sql = new Table('sessions', AuthSession).createSQL(dialects.pg);
     expect(sql).toContain('references "members" ("id")');
     expect(sql).not.toContain('"users"');
   });
 
   it("account.user_id references the app's own User table when one is provided", () => {
-    const { AuthAccount } = authEntities(Member);
+    const AuthAccount = accountOf(Member);
     const sql = new Table('accounts', AuthAccount).createSQL(dialects.pg);
     expect(sql).toContain('references "members" ("id")');
     expect(sql).not.toContain('"users"');
   });
 
   it('falls back to the default user, named for the model better-auth writes', () => {
-    const { AuthSession, AuthAccount } = authEntities(AuthUser);
     expect(new Table('sessions', AuthSession).createSQL(dialects.pg)).toContain('references "users" ("id")');
     expect(new Table('accounts', AuthAccount).createSQL(dialects.pg)).toContain('references "users" ("id")');
   });

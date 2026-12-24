@@ -29,7 +29,7 @@ export class Sqlite extends Dialect {
     from sqlite_master m, pragma_foreign_key_list(m.name) k, pragma_foreign_keys e where m.type = 'table' and e.foreign_keys = 1`;
 
   /** A value keeps its own type, so an `integer` column already takes 1.5. */
-  override widenColumn(): undefined {
+  override retypeColumn(): undefined {
     return undefined;
   }
 

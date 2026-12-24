@@ -1,13 +1,13 @@
-import { entity, primary, text, bool, created, optional } from '@fougere/schema';
+import { bool, created, entity, optional, primary, text, unique, updated } from '@fougere/schema';
 
 class User extends entity({
   id: primary(),
   name: text(),
-  email: text(),
+  email: unique(text()),
   emailVerified: bool(),
   image: optional(text()),
   createdAt: created(),
-  updatedAt: created(),
+  updatedAt: updated(),
 }) {}
 
 export { User as AuthUser };

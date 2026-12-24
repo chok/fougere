@@ -463,7 +463,11 @@ used to start wherever the config was read. A MODULE key (`'@fougere/…'`) coul
 it: `import()` resolves from the file calling it, and core's default loader looked for the
 package from `core/dist` — `ERR_MODULE_NOT_FOUND`, measured 2026-09-23. Under Nuxt the plugin
 imports the config file and hands its `fronds` over as written, since JSON drops a class.
-Pinned by `core/tests/stated-modules.test.ts` and `auth/better/tests/state.test.ts`.
+better-auth reads and writes through
+`AuthAdapter`, a sign-up inside a `Transaction` a class of the frond asks for (`AuthRows`). Who calls is read once per request
+by `Visit` (`app/shared/src/server/`), which sends the cookie again when the session was extended; a session nothing can read is
+an outage, never nobody. Pinned by `core/tests/stated-modules.test.ts`, `auth/better/tests/state.test.ts`, `caller.test.ts`
+and `providers.test.ts`, a whole sign-in through a provider on this machine.
 
 **What carries a line writes none** — `CARRIES_LINE` (`core/src/builtin/LogLine.ts`), a
 set the BOOT fills from `Emissions.facadesFor('logLine')`, read by `@fougere/log`'s `callLines`,

@@ -1,6 +1,7 @@
 import { createAppRunner, maxBodyBytes, type App, type FrondCall } from '@fougere/core';
 import { HttpExchange, PageDoor } from '@fougere/transport-http/receive';
 import { CALL_PATH } from '@fougere/transport-http/client';
+import { PageRefusal } from './PageRefusal.js';
 
 /** A call a page sends, on the one route it knows: `/_fougere/call`, or the one of a page that brings its own. */
 export class PageEnvelope {
@@ -24,8 +25,11 @@ export class PageEnvelope {
   }
 
   /** `admit` is asked before each call, and throws to refuse it. */
-  async answer(app: App, state: Record<string, unknown>, admit?: (call: FrondCall) => Promise<void>): Promise<Response> {
+  async answer(app: App, stateOf: () => Promise<Record<string, unknown>>, admit?: (call: FrondCall) => Promise<void>): Promise<Response> {
     const { surface } = this;
+    const state = await stateOf().catch((failure: unknown) => new PageRefusal(failure));
+    if (state instanceof PageRefusal) return state.answer(this.request);
+
     const headers = new Headers();
     const run = createAppRunner(app, surface);
     const door = new PageDoor(async (call, invocation) => {

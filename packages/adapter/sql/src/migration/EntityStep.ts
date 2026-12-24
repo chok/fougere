@@ -76,12 +76,23 @@ export class EntityStep {
 
     const { from = {}, to = {} } = change;
     if (from.primary !== to.primary) return this.refuse(field, 'primary moved — a key is not something a step may take from live rows');
-    if (!dequal(from.unique, to.unique)) {
-      return this.refuse(field, 'unique group moved — rows already stored may contradict it, so it is declared and applied by hand');
+    if (this.gainsGroup(from.unique, to.unique)) {
+      return this.refuse(field, 'unique with another field from now on — rows already stored may contradict it, so it is declared and applied by hand');
     }
+    if (!this.isKept(from.unique, to.unique)) return this.refuse(field, 'no longer unique — nothing drops an index today, so the table still refuses a second row');
     if (!dequal(from.relation, to.relation)) return this.refuse(field, 'relation moved — a foreign key is a constraint, and nothing here alters one');
 
     return from.index && !to.index ? this.refuse(field, 'index gone — nothing drops an index today, so the table keeps it') : undefined;
+  }
+
+  /** Several fields unique together are a constraint of the table, which only its creation writes. */
+  private gainsGroup(from: readonly (readonly unknown[])[] = [], to: readonly (readonly unknown[])[] = []): boolean {
+    return to.some((group) => group.length > 1 && !from.some((one) => dequal(one, group)));
+  }
+
+  /** Whether what was unique still is; what becomes so is an index to create, refused then if the rows contradict it. */
+  private isKept(from: readonly unknown[] = [], to: readonly unknown[] = []): boolean {
+    return from.every((group) => to.some((one) => dequal(one, group)));
   }
 
   /** Every value the column holds is still one, null included. */

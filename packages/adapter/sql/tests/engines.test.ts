@@ -123,6 +123,21 @@ describe.each(sources)('%s', (name, source) => {
     expect(await source.storageFactory(Named as never, 'gauge').findById(id(1))).toMatchObject({ label: 'a' });
   });
 
+  it('makes a field unique under live rows, and refuses it naming the value two of them share', async () => {
+    class Loose extends entity({ id: primary(), code: text() }) {}
+    class Strict extends entity({ id: primary(), code: unique(text()) }) {}
+    await source.migrate!(viewOf('gauge', Loose));
+    const gauges = source.storageFactory(Loose as never, 'gauge');
+    await gauges.createAll([{ id: id(1), code: 'a' }, { id: id(2), code: 'a' }] as never);
+
+    expect(await source.database.refusals(viewOf('gauge', Strict))).toEqual([{ entity: 'gauges', field: 'code', reason: expect.stringContaining("2 rows hold 'a'") }]);
+    await expect(source.migrate!(viewOf('gauge', Strict))).rejects.toThrow('[unique-value-shared] gauges.code');
+
+    await gauges.update(id(2), { code: 'b' } as never);
+    await source.migrate!(viewOf('gauge', Strict));
+    await expect(gauges.create({ id: id(3), code: 'b' } as never)).rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+
   it('creates each index once, and migrating again changes nothing', async () => {
     const changes = await source.database.migrate(viewOf('gauge', Gauge));
 

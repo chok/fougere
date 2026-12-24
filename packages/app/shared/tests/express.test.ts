@@ -9,11 +9,12 @@
 import { afterAll, beforeAll, describe, it, expect } from 'vitest';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { entity, json, primary, text } from '@fougere/schema';
-import { Collect, frond, type InvocationContext } from '@fougere/core';
+import { AUTH, Collect, frond, type App, type InvocationContext } from '@fougere/core';
 import { fougere } from '../src/express.js';
 import { configureFougere, useFougereApp } from '../src/server/boot.js';
 
 class Member extends entity({ id: primary(), name: text() }) {}
+class Visit extends entity({ userId: text() }) {}
 class MemberCollector extends Collect<Member> {
   async collect(context: InvocationContext) { return context.state.user as Member | undefined; }
 }
@@ -22,7 +23,18 @@ class CallerHandler {
 }
 /** What an auth package declares a signed-in call carries — `betterAuth()` does the same. */
 const desk = frond('desk', {
-  extensions: [{ name: 'members', state: { user: json(Member) } }],
+  extensions: [{
+    name: 'members',
+    state: { user: json(Member), session: json(Visit) },
+    up: (app: App) => app.container.registerValue(AUTH, {
+      api: {
+        getSession: async ({ headers }: { headers: Headers }) => ({
+          headers: new Headers({ 'set-cookie': `${headers.get('cookie')}; Max-Age=60` }),
+          response: { user: { id: 'u1', name: 'Ada' }, session: { userId: 'u1' } },
+        }),
+      },
+    }),
+  }],
   collectors: [{ ctor: MemberCollector, extends: [Collect, Member] }],
   handlers: [{ ctor: CallerHandler, operations: { who: { params: { member: { type: Member, optional: true } }, output: Member } } }],
 });
@@ -67,6 +79,19 @@ describe('who the caller is', () => {
     method: 'POST',
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'caller.who', params: {} }),
   })).json() as { result: unknown }).result;
+
+  it('is read off the cookie when no middleware of the host said it', async () => {
+    before = () => {};
+    const signedIn = await fetch(`${base}/_fougere/call`, {
+      method: 'POST',
+      headers: { cookie: 'session=ada' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'caller.who', params: {} }),
+    });
+
+    expect(await signedIn.json()).toMatchObject({ result: { id: 'u1', name: 'Ada' } });
+    expect(signedIn.headers.getSetCookie()).toEqual(['session=ada; Max-Age=60']);
+    expect(await who()).toBeNull();
+  });
 
   it('is what an auth middleware put on the request', async () => {
     before = (req) => { req.user = { id: 'u1', name: 'Ada' }; };

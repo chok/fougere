@@ -16,10 +16,11 @@ export interface ExpressRequest {
 export class ExpressCall {
   constructor(private readonly received: ExpressRequest, private readonly response: unknown) {}
 
-  get state(): Record<string, unknown> {
+  /** What an auth middleware of the host resolved; without one, the app reads the cookie itself. */
+  get state(): Record<string, unknown> | undefined {
     const { fougereState, user } = this.received;
 
-    return fougereState ?? (user ? { user } : {});
+    return fougereState ?? (user ? { user } : undefined);
   }
 
   get request(): Request {

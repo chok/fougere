@@ -10,7 +10,16 @@ export type Addition =
   | { kind: 'createTable'; table: Table; deferred?: ReadonlySet<string> }
   | { kind: 'addColumn'; table: Table; column: Column }
   | { kind: 'addReference'; table: Table; column: Column }
+  | { kind: 'boundText'; table: Table; column: Column }
   | { kind: 'createIndex'; table: Table; index: Index };
+
+/** What of its keys a database holds, on an engine that has to be asked. */
+export interface KeysHeld {
+  /** The indexes already there, where creating one again is refused. */
+  indexes?: ReadonlySet<string>;
+  /** The texts too long to be in a key, `users.email`. */
+  longTexts?: ReadonlySet<string>;
+}
 
 /** What a database lacks of its tables, in the order its engine takes it; nothing it holds is touched. */
 export class MissingSchema {
@@ -21,12 +30,11 @@ export class MissingSchema {
     private readonly dialect: Dialect,
     /** What it holds already, nothing for a new one. */
     private readonly current = new DatabaseSchema(),
-    /** The indexes already there, on an engine that cannot skip one. */
-    private readonly indexes: ReadonlySet<string> = new Set(),
+    private readonly keys: KeysHeld = {},
     /** The empty tables made again, for want of taking a column. */
     private readonly remade: readonly string[] = [],
   ) {
-    this.all = [...this.missingTables(), ...this.missingColumns(), ...this.missingIndexes()];
+    this.all = [...this.missingTables(), ...this.missingColumns(), ...this.longTexts(), ...this.missingIndexes()];
   }
 
   /** One statement each, since no driver here takes several. */
@@ -38,6 +46,22 @@ export class MissingSchema {
   unfillable(): { table: Table; column: Column }[] {
     return this.all.flatMap((addition) => (addition.kind === 'addColumn' && !addition.column.nullable && addition.column.default === undefined
       ? [{ table: addition.table, column: addition.column }] : []));
+  }
+
+  /** The unique indexes to create over columns that hold rows already, which may contradict them. */
+  contradictable(): { table: Table; index: Index }[] {
+    return this.all.flatMap((addition) => (addition.kind === 'createIndex' && addition.index.unique
+      && addition.index.columns.every((column) => this.current.column(addition.table.name, column))
+      ? [{ table: addition.table, index: addition.index }] : []));
+  }
+
+  /** The texts to shorten that this engine leaves alone while something else reads them, and why. */
+  unshortenable(): { table: Table; column: Column; reason: string }[] {
+    return this.all.flatMap((addition) => {
+      const reason = addition.kind === 'boundText' ? this.dialect.widenRefusal(addition.column.default !== undefined || addition.column.bounds !== undefined) : undefined;
+
+      return addition.kind === 'boundText' && reason ? [{ table: addition.table, column: addition.column, reason }] : [];
+    });
   }
 
   /** The tables and columns missing, as a boot says them. */
@@ -69,9 +93,18 @@ export class MissingSchema {
       ]));
   }
 
+  /** The columns an index is about to read, which hold a text longer than a key may be. */
+  private longTexts(): Addition[] {
+    const asked = this.missingIndexes().flatMap((addition) => (addition.kind === 'createIndex' ? addition.index.columns.map((column) => `${addition.table.name}.${column}`) : []));
+
+    return this.tables.flatMap((table) => table.columns
+      .filter(({ name }) => asked.includes(`${table.name}.${name}`) && this.keys.longTexts?.has(`${table.name}.${name}`))
+      .map((column) => ({ kind: 'boundText' as const, table, column })));
+  }
+
   private missingIndexes(): Addition[] {
     return this.tables.flatMap((table) => table.indexes()
-      .filter((index) => !this.indexes.has(index.name))
+      .filter((index) => !this.keys.indexes?.has(index.name))
       .map((index) => ({ kind: 'createIndex' as const, table, index })));
   }
 
@@ -81,6 +114,7 @@ export class MissingSchema {
       case 'createTable': return addition.table.createSQL(dialect, addition.deferred);
       case 'addColumn': return addition.table.addColumnSQL(addition.column, dialect);
       case 'addReference': return addition.table.addReferenceSQL(addition.column, dialect);
+      case 'boundText': return dialect.retypeColumn(addition.table.name, addition.column, true)!;
       case 'createIndex': return addition.table.createIndexSQL(addition.index, dialect);
     }
   }

@@ -42,10 +42,17 @@ export class MySql extends Server {
     return new Set(rows.map((row) => row.name));
   }
 
+  override async longTextsOf(db: Kysely<any>): Promise<ReadonlySet<string>> {
+    const { rows } = await sql<{ name: string }>`
+      select concat(table_name, '.', column_name) as name from information_schema.columns where table_schema = database() and data_type like '%text'`.execute(db);
+
+    return new Set(rows.map((row) => row.name));
+  }
+
   /** It takes the whole column again; what is not restated is lost. */
-  override widenColumn(table: string, column: ColumnDefinition): string {
+  override retypeColumn(table: string, column: ColumnDefinition, isKey = false): string {
     return this.compiler.schema.alterTable(table)
-      .modifyColumn(column.name, sql.raw(this.columnType(column, false)), (builder) => {
+      .modifyColumn(column.name, sql.raw(this.columnType(column, isKey)), (builder) => {
         const withDefault = column.default === undefined ? builder : builder.defaultTo(this.defaultOf(column));
 
         return column.nullable ? withDefault : withDefault.notNull();
