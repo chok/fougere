@@ -1,5 +1,47 @@
 # @fougere/schema
 
+## 0.36.0
+
+### Minor Changes
+
+- efde83b: **A `ref()` is kept by the database or by Fougere, and never by nobody.**
+
+  - **On MySQL no reference was kept**: a row could name one that does not exist, and `onDelete` did nothing. On SQL Server, a table with a `ref()` could not be created. The column now has the type of the key it names, and MySQL is given a constraint.
+  - The boot reads what the tables really keep. A reference added to a table that was there, or one whose table says something else of a deletion, is checked and carried out by Fougere, and the boot says which: `reference-not-in-database`. **This holds for the MySQL databases you already have.**
+  - What a foreign key refuses is told as anywhere else, `customerId "nope" — no customer holds it`, on its field, or `2 order row(s) still point to this one`. It was an `Internal error`.
+
+  **An entity with no `primary()` keeps its rows everywhere, and none of them is ever named.** On SQL, `delete('x')` of such an entity deleted **every row** and `update('x', …)` changed them all, the statement having no `where`. Both are now refused, `row-unnamed`, as is all that names one row, and a list may be read by page. In memory and in files, such a row could not be created; it can.
+
+  `Source` may state `references(view)`, what its tables keep; without it, `enforces` is still believed.
+
+  **What the server writes is not a caller's.** A `created()` or `updated()` field sent by a caller is refused, `Read-only`, as the docs, the types and the OpenAPI document say; it was written as sent. Code still writes it, through a repository or a fact. `Create<Post>` and `Update<Post>` no longer offer them.
+
+  **An editor proposes the options of a word**, `text({ min, max, pattern })`, and `tsc` refuses one it does not take: `text({ mx: 3 })` compiled.
+
+  **`fougere migrate` refuses a required field the rows already there cannot hold**, before it runs anything and in the plan too, naming the field and what to write: the engine's own words sent back to the same command, in a loop. On an empty table it is added, on SQLite as elsewhere.
+
+- 1bc0272: **`fougere check` says everything the app would refuse to start on.** It said `Nothing to report` of a project `fougere dev` refused. It starts nothing and opens no database, so it runs in a CI with no variable set. Expect it to report on projects where it was silent. `bootRefusals(options)` is the same reading for a boot of your own.
+
+  **The admin panel, for whoever uses it a whole week:**
+
+  - A date typed in a form is saved. It was refused for having no zone; it is now the one of whoever types, here and in `useFormFor`.
+  - What a project adds to its `User`, a `role`, comes back with the session, so the `check` of the docs lets an administrator in. A sign-up may never send it.
+  - Somebody signed in who may not enter reads who they are signed in as, and may sign in as someone else. The form stayed there, without a word.
+  - A session that ends while somebody types opens the sign-in over the page, and what was typed is kept.
+  - Deleting several rows asks first, then says how many were refused and why.
+  - A `writeOnly()` field says, where it is edited, that its value is not shown and would be replaced.
+  - **A name in `resources` that the app does not have refuses the start**, `admin-name-unknown`. It changed nothing, in silence.
+  - Without a class that extends `Admin`, the start says which one to write and where.
+
+  **`fougere call order.create --help` lists the references**, `--customer-id`: they were required and unnamed.
+
+  **A word that admits nothing is refused**: `text({ min: 120, max: 1 })`.
+
+### Patch Changes
+
+- @fougere/error@0.36.0
+- @fougere/registry@0.36.0
+
 ## 0.35.2
 
 ### Patch Changes

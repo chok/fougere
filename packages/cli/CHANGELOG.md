@@ -1,5 +1,56 @@
 # @fougere/cli
 
+## 0.36.0
+
+### Minor Changes
+
+- 1bc0272: **`fougere check` says everything the app would refuse to start on.** It said `Nothing to report` of a project `fougere dev` refused. It starts nothing and opens no database, so it runs in a CI with no variable set. Expect it to report on projects where it was silent. `bootRefusals(options)` is the same reading for a boot of your own.
+
+  **The admin panel, for whoever uses it a whole week:**
+
+  - A date typed in a form is saved. It was refused for having no zone; it is now the one of whoever types, here and in `useFormFor`.
+  - What a project adds to its `User`, a `role`, comes back with the session, so the `check` of the docs lets an administrator in. A sign-up may never send it.
+  - Somebody signed in who may not enter reads who they are signed in as, and may sign in as someone else. The form stayed there, without a word.
+  - A session that ends while somebody types opens the sign-in over the page, and what was typed is kept.
+  - Deleting several rows asks first, then says how many were refused and why.
+  - A `writeOnly()` field says, where it is edited, that its value is not shown and would be replaced.
+  - **A name in `resources` that the app does not have refuses the start**, `admin-name-unknown`. It changed nothing, in silence.
+  - Without a class that extends `Admin`, the start says which one to write and where.
+
+  **`fougere call order.create --help` lists the references**, `--customer-id`: they were required and unnamed.
+
+  **A word that admits nothing is refused**: `text({ min: 120, max: 1 })`.
+
+### Patch Changes
+
+- 8f65bbc: **A test that passes has proved something.**
+
+  - A fault, or an answer given for an operation, that no call would meet refuses the test as it starts: `faults: { 'price.total': down() }` did nothing when `price` ran in the same process, or when the name was mistyped. **A test that relied on it in silence now fails, naming the operation.**
+  - A load test counts a refusal as a failure: it travels in a `200`, which was all the script looked at. It sends the parameters an operation requires, leaves out one about a row until you write its id, and no longer calls what an announcement calls.
+  - `fougereTest()` runs the tests of the fronds where `conventions:` puts them, and keeps an `alias`, a `provide` and a `reporters` of yours beside its own.
+
+  `checkAll`, `checkContract`, `checkOutput` and `checkDoors` no longer fail an entity that holds: one with a unique or an immutable field, a key not named `id`, a `json(Line)`, a name ending like another's (`AltAuthor`, `Author`), or an operation that refuses with an error of its own.
+
+  - A neighbour answers a page as a page, and asks for the answer of an operation that gives no row, where it made one up.
+  - `refused(new SoldOut('No seat left'))` sends an error of your own; `refused('SOLD_OUT')` became an `INTERNAL_ERROR`, and no longer compiles.
+  - `reachableOps(app, given, remotes)` is `reachableOps(app, { given, remotes })`; `at` and `frondOf` are no longer exported.
+  - **GraphQL answers an operation returning `Promise<void>`**: it was published as always answering a row of its entity, so each call failed. `rootFieldOf(app, { address: 'post', op: 'list' })` names the root field of an operation, and `schemaOf(app)` takes an app without a cast.
+
+- Updated dependencies [bdf1e82]
+- Updated dependencies [8f65bbc]
+- Updated dependencies [efde83b]
+- Updated dependencies [1bc0272]
+  - @fougere/core@0.36.0
+  - @fougere/defaults@0.36.0
+  - @fougere/app@0.36.0
+  - @fougere/testing@0.36.0
+  - @fougere/adapter-sql@0.36.0
+  - @fougere/schema@0.36.0
+  - @fougere/compiler@0.36.0
+  - @fougere/transport-http@0.36.0
+  - @fougere/container@0.36.0
+  - @fougere/registry@0.36.0
+
 ## 0.35.2
 
 ### Patch Changes

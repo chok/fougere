@@ -1,6 +1,6 @@
 {
   "name": "@fougere/container",
-  "version": "0.35.2",
+  "version": "0.36.0",
   "description": "Fougere's DI container: resolution by type, wired from the AST scan. No dependency outside Fougere.",
   "keywords": [
     "fougere",

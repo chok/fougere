@@ -1,6 +1,6 @@
 {
   "name": "@fougere/oclif",
-  "version": "0.35.2",
+  "version": "0.36.0",
   "description": "A frond's operations, as a terminal: topics, flags and help derived from what it declares.",
   "keywords": [
     "fougere",

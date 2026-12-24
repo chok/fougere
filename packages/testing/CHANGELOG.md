@@ -1,5 +1,64 @@
 # @fougere/testing
 
+## 0.36.0
+
+### Minor Changes
+
+- 8f65bbc: **A test that passes has proved something.**
+
+  - A fault, or an answer given for an operation, that no call would meet refuses the test as it starts: `faults: { 'price.total': down() }` did nothing when `price` ran in the same process, or when the name was mistyped. **A test that relied on it in silence now fails, naming the operation.**
+  - A load test counts a refusal as a failure: it travels in a `200`, which was all the script looked at. It sends the parameters an operation requires, leaves out one about a row until you write its id, and no longer calls what an announcement calls.
+  - `fougereTest()` runs the tests of the fronds where `conventions:` puts them, and keeps an `alias`, a `provide` and a `reporters` of yours beside its own.
+
+  `checkAll`, `checkContract`, `checkOutput` and `checkDoors` no longer fail an entity that holds: one with a unique or an immutable field, a key not named `id`, a `json(Line)`, a name ending like another's (`AltAuthor`, `Author`), or an operation that refuses with an error of its own.
+
+  - A neighbour answers a page as a page, and asks for the answer of an operation that gives no row, where it made one up.
+  - `refused(new SoldOut('No seat left'))` sends an error of your own; `refused('SOLD_OUT')` became an `INTERNAL_ERROR`, and no longer compiles.
+  - `reachableOps(app, given, remotes)` is `reachableOps(app, { given, remotes })`; `at` and `frondOf` are no longer exported.
+  - **GraphQL answers an operation returning `Promise<void>`**: it was published as always answering a row of its entity, so each call failed. `rootFieldOf(app, { address: 'post', op: 'list' })` names the root field of an operation, and `schemaOf(app)` takes an app without a cast.
+
+### Patch Changes
+
+- bdf1e82: **`observability()` is the whole of it**: where it sends is the environment's, by the variables OpenTelemetry names.
+
+  ```bash
+  OTEL_EXPORTER_OTLP_ENDPOINT=https://ingest.eu.signoz.cloud
+  OTEL_EXPORTER_OTLP_HEADERS=signoz-ingestion-key=…
+  ```
+
+  - `service`, `otlp`, `onError` and `flushMs` are gone. A collector that asks for a key can be reached, which none could; each process is called by its own name, where every one was `fougere`; and a collector that is lost is told once, with what to check, then once when it is back.
+  - The order of `platform:` says nothing any more: with `log()` first, as the docs wrote it, the lines of a call lost their trace.
+  - A trace carries the message and the stack of what broke, and `fougere.self_ms`; a log line carries them too. The code of an error is `fougere.error.code` in a trace as in a metric.
+
+  **The figures it is read for were wrong, and it could hold up the app it watches.**
+
+  - **`selfMs` leaves out the operations an operation called**, and not its statements alone: one that only waits for others now reads almost none, and two calls made together are waited for once. `fougere.operation.self` drops on a dashboard you already have.
+  - **`sample` sends what it keeps.** Every trace left, whatever the share. The metrics still count every call.
+  - **A call between two processes tells its two ends apart**, `fougere.crossing` being `sent` or `received`: both counted it, so a total over processes was too high. Leave `sent` out of it.
+  - A release no longer waits for a collector that never answers, beyond 5 seconds, and a batch is not sent while the one before is on its way.
+  - Two apps of one process no longer receive each other's statements, and a frond an extension brought is no longer reported as running elsewhere.
+
+  `tracing`, `metrics`, `otlp`, `logs`, `currentSpan` and `registerFlush` are no longer exported. A package that measures finds `Tracer` under `@fougere/observability/tracing`.
+
+  `@fougere/core`: `app.within(context)` runs every call inside what an extension opens, whatever the order of the others, and `app.name` is what a process is called, given by its host (`createApp({ name })`).
+
+- Updated dependencies [bdf1e82]
+- Updated dependencies [8f65bbc]
+- Updated dependencies [efde83b]
+- Updated dependencies [1bc0272]
+  - @fougere/observability@0.36.0
+  - @fougere/core@0.36.0
+  - @fougere/defaults@0.36.0
+  - @fougere/app@0.36.0
+  - @fougere/adapter-graphql@0.36.0
+  - @fougere/adapter-sql@0.36.0
+  - @fougere/schema@0.36.0
+  - @fougere/adapter-memory@0.36.0
+  - @fougere/adapter-rest@0.36.0
+  - @fougere/compiler@0.36.0
+  - @fougere/transport-http@0.36.0
+  - @fougere/container@0.36.0
+
 ## 0.35.2
 
 ### Patch Changes

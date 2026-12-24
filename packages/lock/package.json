@@ -1,6 +1,6 @@
 {
   "name": "@fougere/lock",
-  "version": "0.35.2",
+  "version": "0.36.0",
   "description": "A write naming a row and the deletion of that row wait for each other, when two databases hold them.",
   "keywords": [
     "fougere",

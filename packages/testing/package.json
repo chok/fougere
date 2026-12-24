@@ -1,6 +1,6 @@
 {
   "name": "@fougere/testing",
-  "version": "0.35.2",
+  "version": "0.36.0",
   "description": "Tests derived from the declaration — cases, stubs and a gradient of realities.",
   "keywords": [
     "fougere",

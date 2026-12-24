@@ -1,5 +1,17 @@
 # @fougere/nuxt
 
+## 0.36.0
+
+### Patch Changes
+
+- Updated dependencies [bdf1e82]
+- Updated dependencies [efde83b]
+- Updated dependencies [1bc0272]
+  - @fougere/core@0.36.0
+  - @fougere/defaults@0.36.0
+  - @fougere/app@0.36.0
+  - @fougere/compiler@0.36.0
+
 ## 0.35.2
 
 ### Patch Changes

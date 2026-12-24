@@ -1,5 +1,64 @@
 # @fougere/app
 
+## 0.36.0
+
+### Minor Changes
+
+- 1bc0272: **`fougere check` says everything the app would refuse to start on.** It said `Nothing to report` of a project `fougere dev` refused. It starts nothing and opens no database, so it runs in a CI with no variable set. Expect it to report on projects where it was silent. `bootRefusals(options)` is the same reading for a boot of your own.
+
+  **The admin panel, for whoever uses it a whole week:**
+
+  - A date typed in a form is saved. It was refused for having no zone; it is now the one of whoever types, here and in `useFormFor`.
+  - What a project adds to its `User`, a `role`, comes back with the session, so the `check` of the docs lets an administrator in. A sign-up may never send it.
+  - Somebody signed in who may not enter reads who they are signed in as, and may sign in as someone else. The form stayed there, without a word.
+  - A session that ends while somebody types opens the sign-in over the page, and what was typed is kept.
+  - Deleting several rows asks first, then says how many were refused and why.
+  - A `writeOnly()` field says, where it is edited, that its value is not shown and would be replaced.
+  - **A name in `resources` that the app does not have refuses the start**, `admin-name-unknown`. It changed nothing, in silence.
+  - Without a class that extends `Admin`, the start says which one to write and where.
+
+  **`fougere call order.create --help` lists the references**, `--customer-id`: they were required and unnamed.
+
+  **A word that admits nothing is refused**: `text({ min: 120, max: 1 })`.
+
+### Patch Changes
+
+- bdf1e82: **`observability()` is the whole of it**: where it sends is the environment's, by the variables OpenTelemetry names.
+
+  ```bash
+  OTEL_EXPORTER_OTLP_ENDPOINT=https://ingest.eu.signoz.cloud
+  OTEL_EXPORTER_OTLP_HEADERS=signoz-ingestion-key=…
+  ```
+
+  - `service`, `otlp`, `onError` and `flushMs` are gone. A collector that asks for a key can be reached, which none could; each process is called by its own name, where every one was `fougere`; and a collector that is lost is told once, with what to check, then once when it is back.
+  - The order of `platform:` says nothing any more: with `log()` first, as the docs wrote it, the lines of a call lost their trace.
+  - A trace carries the message and the stack of what broke, and `fougere.self_ms`; a log line carries them too. The code of an error is `fougere.error.code` in a trace as in a metric.
+
+  **The figures it is read for were wrong, and it could hold up the app it watches.**
+
+  - **`selfMs` leaves out the operations an operation called**, and not its statements alone: one that only waits for others now reads almost none, and two calls made together are waited for once. `fougere.operation.self` drops on a dashboard you already have.
+  - **`sample` sends what it keeps.** Every trace left, whatever the share. The metrics still count every call.
+  - **A call between two processes tells its two ends apart**, `fougere.crossing` being `sent` or `received`: both counted it, so a total over processes was too high. Leave `sent` out of it.
+  - A release no longer waits for a collector that never answers, beyond 5 seconds, and a batch is not sent while the one before is on its way.
+  - Two apps of one process no longer receive each other's statements, and a frond an extension brought is no longer reported as running elsewhere.
+
+  `tracing`, `metrics`, `otlp`, `logs`, `currentSpan` and `registerFlush` are no longer exported. A package that measures finds `Tracer` under `@fougere/observability/tracing`.
+
+  `@fougere/core`: `app.within(context)` runs every call inside what an extension opens, whatever the order of the others, and `app.name` is what a process is called, given by its host (`createApp({ name })`).
+
+- Updated dependencies [bdf1e82]
+- Updated dependencies [8f65bbc]
+- Updated dependencies [efde83b]
+- Updated dependencies [1bc0272]
+  - @fougere/core@0.36.0
+  - @fougere/defaults@0.36.0
+  - @fougere/adapter-graphql@0.36.0
+  - @fougere/schema@0.36.0
+  - @fougere/adapter-memory@0.36.0
+  - @fougere/compiler@0.36.0
+  - @fougere/transport-http@0.36.0
+  - @fougere/container@0.36.0
+
 ## 0.35.2
 
 ### Patch Changes
