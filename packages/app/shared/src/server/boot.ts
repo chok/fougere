@@ -33,6 +33,11 @@ export function reloadFougere(timeoutMs?: number): Promise<App> {
   return apps.reload(timeoutMs);
 }
 
+/** Releases what the app holds once its calls are done, when the server closes. */
+export function releaseFougere(timeoutMs?: number): Promise<void> {
+  return apps.release(timeoutMs);
+}
+
 /** Get the auth runtime resolved at boot. Throws when no process-local frond brought one. */
 export async function useFougereAuth(): Promise<AuthRuntime> {
   const auth = authOf(await useFougereApp());

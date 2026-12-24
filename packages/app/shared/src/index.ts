@@ -5,6 +5,7 @@ export {
   useFougereApp,
   useFougereConfig,
   reloadFougere,
+  releaseFougere,
   useFougereAuth,
   type FougereServerConfig,
 } from './server/boot.js';

@@ -35,14 +35,24 @@ export async function answerCall(
 
 /** What an extension answers under its own path, or `undefined` when the request is under none. */
 export async function mounted(app: App, request: Request, options: AnswerOptions = {}): Promise<Response | undefined> {
-  const { pathname } = new URL(request.url);
   const state = async () => options.state ?? stateFor(request.headers, app);
-  for (const mount of app.mounts) {
-    const path = mount.path(app);
-    if (pathname !== path && !pathname.startsWith(`${path}/`)) continue;
+  for (const mount of mountsAt(app, new URL(request.url).pathname)) {
     const response = await mount.answer(app, request, state);
     if (response) return response;
   }
 
   return undefined;
+}
+
+/** Whether an extension answers at this path, for a host that hands a request over only then. */
+export function isMounted(app: App, pathname: string): boolean {
+  return mountsAt(app, pathname).length > 0;
+}
+
+function mountsAt(app: App, pathname: string): App['mounts'][number][] {
+  return app.mounts.filter((mount) => {
+    const path = mount.path(app);
+
+    return pathname === path || pathname.startsWith(`${path}/`);
+  });
 }

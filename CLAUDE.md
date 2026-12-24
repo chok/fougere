@@ -885,7 +885,7 @@ may not be placed at an address (`frond-parent-remote`), and may not declare row
 in every process holding one of its children. A frond a PACKAGE brings is named by the package
 (`statesPackage`, `project/ConfigModules.ts`), and `mail: { extends: '@acme/mail' }` alone imports it:
 `namedModules` (`config/KeyedFrondEntry.ts`) lists every module key and every package an `extends`
-names, each once, and the three importers read it — `configModules`, Nuxt's `generateBootPlugin` and
+names, each once, and the three importers read it — `configModules`, Nuxt's `BootFile` and
 `compileProject` — since one of them left out is a package Nuxt or `fougere build` never imports.
 Options stay on the package's own entry; on a frond they refuse. Two children of one package refuse
 (`frond-key-taken`) until each answers under its own name, a package listed in `fronds.ts` and imported

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { crud, Crud, createLocalRunner, frond, Invocation, type App } from '@fougere/core';
-import { configureFougere, reloadFougere, useFougereApp } from '../src/server/boot.js';
+import { configureFougere, releaseFougere, reloadFougere, useFougereApp } from '../src/server/boot.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
 class User extends entity({ id: primary(), name: text() }) {}
@@ -69,5 +69,26 @@ describe('a reload after a reconfiguration', () => {
     expect(await useFougereApp()).toBe(app);
     expect(boots).toEqual(['old', 'new']);
     await expect(reloadFougere()).resolves.toBeDefined();
+  });
+});
+
+describe('a server that closes', () => {
+  it('releases the app and those it replaced', async () => {
+    configureFougere({ fronds: [blog()] });
+    const replaced = await useFougereApp();
+    configureFougere({ fronds: [blog()] });
+    const current = await useFougereApp();
+    await releaseFougere();
+
+    await expect(listPosts(replaced)).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+    await expect(listPosts(current)).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+  });
+
+  it('boots nothing to release an app nobody asked for', async () => {
+    const boots: string[] = [];
+    configureFougere({ fronds: [blog()], extensions: [{ name: 'witness', up: () => { boots.push('up'); } }] });
+    await releaseFougere();
+
+    expect(boots).toEqual([]);
   });
 });

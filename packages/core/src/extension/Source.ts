@@ -1,5 +1,6 @@
 import { Registry } from '@fougere/registry';
 import { Role, type Format, type OnDelete, type SchemaView } from '@fougere/schema';
+import { BootError } from '../BootError.js';
 import { ConfigEntry } from '../ConfigEntry.js';
 import type { StorageFactory } from '../storage/StorageFactory.js';
 import type { Constraint } from './Constraint.js';
@@ -59,7 +60,13 @@ class SourceRegistry extends Registry<SourceType> {
     const type = this.typeOf(entry, path);
     new ConfigEntry(path).judge(entry, type.format);
 
-    return type.open(entry);
+    try {
+      return type.open(entry);
+    } catch (cause) {
+      if (cause instanceof BootError) throw cause;
+
+      return new ConfigEntry(path).refuse('source-unopened', `It could not be opened: ${(cause as Error).message}`, cause);
+    }
   }
 
   /** The type an entry names, or the boot stops there. */

@@ -1,7 +1,7 @@
 import { dirname, join } from 'node:path';
 import { realpathSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { RegisteringFiles } from '../src/RegisteringFiles.js';
+import { RegisteringFiles } from '../src/build/RegisteringFiles.js';
 
 const transport = join(dirname(realpathSync(join(import.meta.dirname, '../../../transport/http/package.json'))), 'dist');
 

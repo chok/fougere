@@ -25,6 +25,12 @@ export class HostedApps {
     return app;
   }
 
+  /** Releases the app and every one it replaced; one that never started holds nothing. */
+  async release(timeoutMs?: number): Promise<void> {
+    const started = [...this.replaced.splice(0), this.current].filter((app) => app.hasStarted());
+    for (const app of started) await app.release(timeoutMs);
+  }
+
   private replaceBy(next: HostedApp): void {
     if (this.current.hasStarted()) this.replaced.push(this.current);
     this.current = next;

@@ -1,11 +1,15 @@
 /** What the extensions of the app answer under a path of their own; any other request goes on to Nuxt. */
 import { defineEventHandler, getRequestURL, sendWebResponse, toWebRequest } from 'h3';
-import { mountedPage } from '@fougere/app/web';
-import { stateOf } from './stateOf.js';
+import { useFougereApp } from '@fougere/app';
+import { isMounted, mounted } from '@fougere/app/answer';
 
 export default defineEventHandler(async (event) => {
-  if (/^\/(_|__|auth\/)/.test(getRequestURL(event).pathname)) return;
+  const { pathname } = getRequestURL(event);
+  if (pathname.startsWith('/_')) return;
 
-  const response = await mountedPage(toWebRequest(event), { state: stateOf(event) });
+  const app = await useFougereApp().catch(() => undefined);
+  if (!app || !isMounted(app, pathname)) return;
+
+  const response = await mounted(app, toWebRequest(event));
   if (response) return sendWebResponse(event, response);
 });
