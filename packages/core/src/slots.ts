@@ -1,6 +1,7 @@
 import { ambient as realized } from '#ambient';
 import type { SchemaView } from '@fougere/schema';
 import type { Ambient } from './boot/ambient-port.js';
+import type { Call } from './wire/Call.js';
 import type { DoorRequest } from './wire/DoorRequest.js';
 import type { Storage } from './storage/Storage.js';
 
@@ -12,6 +13,9 @@ export const operation = ambient.slot<string>('operation');
 
 /** The request at a door every call it makes answers within. */
 export const request = ambient.slot<DoorRequest>('request');
+
+/** The call the code runs inside, the one a line, a statement or another call is made for. */
+export const call = ambient.slot<Call>('call');
 
 /** Where an entity's rows are reached for as long as something runs: bound to a transaction, or to a lock. */
 export interface BoundRows {

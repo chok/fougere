@@ -5,6 +5,7 @@ import type { Page } from './Page.js';
 export type Answer<Handler, Op extends keyof Handler> =
   Handler[Op] extends (...args: never[]) => infer Returned ? Crossed<Awaited<Returned>> : never;
 
-type Crossed<Answered> = typeof listed extends keyof Answered
+/** What crosses a facade: a storage's list is a page there, in this process as in another. */
+export type Crossed<Answered> = typeof listed extends keyof Answered
   ? (Answered extends readonly (infer Row)[] ? Page<Row> : Answered)
   : Answered;

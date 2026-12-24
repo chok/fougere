@@ -2,8 +2,12 @@ import type { RouteKind } from './RouteKind.js';
 
 /** What crosses the facade. */
 export interface CallRecord {
-  /** Monotonic, and the whole cursor protocol: a reader asks for what is above its own. */
+  /** Moves each time the call does, so a reader asking for what is above its own cursor hears how it ended. */
   seq: number;
+  /** Which call it is, for as long as the process runs. */
+  id: number;
+  /** The call it was made inside. */
+  parent?: number;
   frond?: string;
   address: string;
   operation: string;
@@ -17,6 +21,7 @@ export interface CallRecord {
   startedAt: number;
   /** Known at `settled`. */
   ms?: number;
-  status: 'running' | 'ok' | 'failed';
+  /** `refused` is an answer its caller may read, `failed` a bug or an outage. */
+  status: 'running' | 'ok' | 'refused' | 'failed';
   refusal?: { code?: string; message: string; id?: string };
 }

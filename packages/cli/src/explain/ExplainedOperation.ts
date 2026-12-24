@@ -1,6 +1,5 @@
 import { relative } from 'node:path';
-import type { EffectiveOperation } from '@fougere/core';
-import { ANONYMOUS_SCHEMA_NAME, type SchemaView } from '@fougere/schema';
+import { OperationTypes, type EffectiveOperation } from '@fougere/core';
 import type { ExplainResult } from './Explained.js';
 
 /** One operation of the model, as `fougere explain` prints it: paths from the root, types by name. */
@@ -20,7 +19,7 @@ export class ExplainedOperation {
       },
       kind,
       description: description ?? null,
-      input: this.input(),
+      input: new OperationTypes(this.operation).input() ?? null,
       output: this.output(),
       parameters: parameters.map(({ name, type, optional, nullable, undefinable, binding }) =>
         ({ name, type, optional, nullable, undefinable, binding: { ...binding.source } })),
@@ -34,22 +33,10 @@ export class ExplainedOperation {
     };
   }
 
-  private input(): string | null {
-    const body = this.operation.parameters.find(({ binding }) => binding.source.kind === 'input');
-
-    return body?.type ?? this.nameOf(this.operation.input) ?? null;
-  }
-
   private output(): ExplainResult['output'] {
-    const written = this.operation.signature?.returnType?.raw;
-    const type = this.nameOf(this.operation.output) ?? written?.replace(/^Promise<(.*)>$/s, '$1');
+    const type = new OperationTypes(this.operation).output();
+    const { cardinality } = this.operation;
 
-    return type ? { type, cardinality: this.operation.cardinality ?? null } : null;
-  }
-
-  private nameOf(schema: SchemaView | undefined): string | undefined {
-    if (schema?.name && schema.name !== ANONYMOUS_SCHEMA_NAME) return schema.name;
-
-    return schema?.derivation?.sourceName;
+    return type ? { type, cardinality: cardinality === 'none' ? null : cardinality ?? null } : null;
   }
 }

@@ -29,6 +29,12 @@ describe('explain', () => {
     expect(ExplainCommand.describe(result)).toContain('PostHandler.publish');
   });
 
+  it('names what an operation answers when that is no row', async () => {
+    const result = await explain().execute({ operation: 'Post.readingTime', root: fixture });
+
+    expect(result.output).toEqual({ type: 'string', cardinality: null });
+  });
+
   it('emits stable, parsable JSON with the agent-facing keys', async () => {
     const result = await explain().execute({ operation: 'Post.publish', root: fixture });
     const parsed = JSON.parse(Ui.jsonOf(result));

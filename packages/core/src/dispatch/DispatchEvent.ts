@@ -12,12 +12,14 @@ export class DispatchEvent {
     readonly error?: unknown,
     /** The request at a door this call was made within — absent for a call no door received. */
     readonly request?: DoorRequest,
+    /** The call it was made inside, known when it is received. */
+    readonly parent?: Call,
   ) {
     Object.freeze(this);
   }
 
-  static received(call: Call, request?: DoorRequest): DispatchEvent {
-    return new DispatchEvent('received', call, undefined, undefined, request);
+  static received(call: Call, request?: DoorRequest, parent?: Call): DispatchEvent {
+    return new DispatchEvent('received', call, undefined, undefined, request, parent);
   }
 
   static resolved(call: Call, routeKind: RouteKind, request?: DoorRequest): DispatchEvent {

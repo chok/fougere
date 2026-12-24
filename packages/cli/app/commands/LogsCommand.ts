@@ -1,6 +1,6 @@
 import type { CallRecord } from '@fougere/core';
 import pc from 'picocolors';
-import type { CallsView } from '../../fronds/analysis/handlers/LogsHandler.js';
+import type { CallSource, CallsView } from '../../fronds/analysis/handlers/LogsHandler.js';
 import { Command, type Typed } from '../../src/command/Command.js';
 
 /** `fougere logs`: the call log of every running app of this project, followed. */
@@ -12,7 +12,7 @@ export default class LogsCommand extends Command {
   private static readonly ROUTE = { local: pc.green, remote: pc.cyan, system: pc.magenta } as const;
 
   /** Where the next reading of each address starts. */
-  private readonly cursors: Record<string, number> = {};
+  private readonly cursors: Record<string, Pick<CallSource, 'cursor' | 'run'>> = {};
 
   /** The calls each address lost before this read them. */
   private readonly dropped: Record<string, number> = {};
@@ -42,11 +42,11 @@ export default class LogsCommand extends Command {
   }
 
   private follow({ sources, calls }: CallsView): void {
-    for (const { url, cursor, dropped } of sources) {
-      const lost = dropped - (this.dropped[url] ?? 0);
+    for (const { url, cursor, run, dropped } of sources) {
+      const lost = dropped - (run === this.cursors[url]?.run ? this.dropped[url] ?? 0 : 0);
       if (lost > 0) this.ui.warn(`${url} missed ${lost} call(s): its buffer is too small for this traffic`);
-      this.cursors[url] = cursor;
-      this.dropped[url] = Math.max(dropped, this.dropped[url] ?? 0);
+      this.cursors[url] = { cursor, run };
+      this.dropped[url] = dropped;
     }
     for (const call of calls) this.ui.line(this.describe(call, sources.length > 1));
   }
@@ -67,7 +67,8 @@ export default class LogsCommand extends Command {
 
   private statusOf({ status, refusal }: CallRecord): string {
     if (status === 'failed') return pc.red(refusal?.code ?? 'failed');
+    if (status === 'refused') return pc.yellow(refusal?.code ?? 'refused');
 
-    return status === 'ok' ? pc.dim('ok') : pc.yellow('running');
+    return status === 'ok' ? pc.dim('ok') : pc.cyan('running');
   }
 }

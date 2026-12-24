@@ -6,4 +6,9 @@ export default class PostHandler {
   async publish(input: Post, user?: User): Promise<Post> {
     return { ...input, title: user ? input.title : input.title } as Post;
   }
+
+  /** How long it takes to read, in words. */
+  async readingTime(): Promise<string> {
+    return 'a minute';
+  }
 }

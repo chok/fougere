@@ -9,6 +9,8 @@ export interface CallSource {
   /** The fronds `processes:` runs at this address, when that is where it came from. */
   fronds?: string[];
   cursor: number;
+  /** Which start of the app the cursor is of. */
+  run?: string;
   inFlight: number;
   dropped: number;
   /** Present instead of the numbers when the address did not answer, or serves no log. */
@@ -26,7 +28,7 @@ export default class LogsHandler {
   constructor(private projectScan: ProjectScan) {}
 
   /** Follow the calls of the running apps. */
-  async execute(input: { url?: string; root?: string; since?: Record<string, number> }): Promise<CallsView> {
+  async execute(input: { url?: string; root?: string; since?: Record<string, { cursor: number; run?: string }> }): Promise<CallsView> {
     const asked = input.url ? [{ url: this.trimmed(input.url) }] : await this.addresses(input.root);
     const since = input.since ?? {};
     const identity = await identityFromEnv();
@@ -35,12 +37,12 @@ export default class LogsHandler {
       try {
         const page = await createHttpTransport(one.url, identity)(
           { address: 'rpc', op: 'calls' },
-          { params: {}, query: {}, input: { since: since[one.url] ?? 0 }, state: {} },
+          { params: {}, query: {}, input: { since: since[one.url]?.cursor ?? 0, run: since[one.url]?.run }, state: {} },
         ) as CallPage;
 
-        return { ...one, cursor: page.cursor, inFlight: page.inFlight, dropped: page.dropped, calls: page.calls };
+        return { ...one, cursor: page.cursor, run: page.run, inFlight: page.inFlight, dropped: page.dropped, calls: page.calls };
       } catch (refusal) {
-        return { ...one, cursor: since[one.url] ?? 0, inFlight: 0, dropped: 0, calls: [], refusal: this.reasonOf(refusal as Error) };
+        return { ...one, cursor: 0, ...since[one.url], inFlight: 0, dropped: 0, calls: [], refusal: this.reasonOf(refusal as Error) };
       }
     }));
 

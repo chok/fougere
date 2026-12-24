@@ -1,3 +1,5 @@
+import { CARRIES_LINE } from '../builtin/LogLine.js';
+import { call as running } from '../slots.js';
 import type { Call } from '../wire/Call.js';
 import { DispatchEvent } from './DispatchEvent.js';
 import { DispatchLifecycle } from './DispatchLifecycle.js';
@@ -52,6 +54,13 @@ export class Dispatcher<H = never> implements DispatchPort {
     return undefined;
   }
 
+  /** What it does is done for it; carrying a line is done for whoever wrote the line. */
+  private running(call: Call, route: Route): Promise<unknown> {
+    const owner = CARRIES_LINE.has(call.address.address) ? running.current() : call;
+
+    return owner ? running.within(owner, async () => route.execute(call)) : Promise.resolve(route.execute(call));
+  }
+
   async dispatch(call: Call): Promise<unknown> {
     const { runAt } = call.invocation;
     if (runAt !== undefined) return this.keep(call, runAt);
@@ -60,14 +69,14 @@ export class Dispatcher<H = never> implements DispatchPort {
     let release: (() => void) | undefined;
     const watched = this.lifecycle.observed();
     const request = watched ? this.lifecycle.request() : undefined;
-    if (watched) this.lifecycle.publish(DispatchEvent.received(call, request));
+    if (watched) this.lifecycle.publish(DispatchEvent.received(call, request, running.current()));
 
     try {
       release = this.inFlight.enter(call.address.address, call.address.operation);
       route = await this.routeFor(call);
 
       if (watched) this.lifecycle.publish(DispatchEvent.resolved(call, route.kind, request));
-      const result = await route.execute(call);
+      const result = await (watched ? this.running(call, route) : route.execute(call));
       if (watched) this.lifecycle.publish(DispatchEvent.completed(call, route.kind, request));
 
       return result;
