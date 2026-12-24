@@ -18,6 +18,13 @@ describe('the options of a word', () => {
     expect(() => list(text(), { mx: 1 })).toThrow('mx');
   });
 
+  it('leave something to admit', () => {
+    expect(() => text({ min: 120, max: 1 })).toThrow('text(): min 120 is above max 1');
+    expect(() => number({ min: 2, max: 1 })).toThrow('number()');
+    expect(() => list(text(), { min: 2, max: 1 })).toThrow('list()');
+    expect(number({ min: 1, max: 1 }).shape).toMatchObject({ minimum: 1, maximum: 1 });
+  });
+
   it('are listed by the type of the parameter, which is what an editor reads', () => {
     expectTypeOf<keyof NonNullable<Parameters<typeof text>[0]>>().toEqualTypeOf<'min' | 'max' | 'pattern' | 'format' | 'default' | 'description'>();
     expectTypeOf<keyof NonNullable<Parameters<typeof url>[0]>>().toEqualTypeOf<'min' | 'max' | 'pattern' | 'default' | 'description'>();

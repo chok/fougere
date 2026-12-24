@@ -1,5 +1,5 @@
 /** What a consumer writes, and nothing else. */
-export { createApp } from './boot/bootstrap.js';
+export { bootRefusals, createApp } from './boot/bootstrap.js';
 export { orderSeeds, runSeeds, seeding } from './boot/seed.js';
 export { AppLifecycle, checking, migrating } from './boot/AppLifecycle.js';
 export type { Extension } from './boot/Extension.js';

@@ -2,9 +2,10 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import safeRegex from 'safe-regex';
 import { adaptersOf, crossFrondImports, handlerDeclarations, outsideConventions, testsReachingCode } from '@fougere/compiler';
-import { EffectiveOperationModel, resolveConventions, Topology, type Diagnostic, type FougereConfig, type ScanResult } from '@fougere/core';
-import { FACADE } from '@fougere/core/node';
+import { EffectiveOperationModel, logLevel, resolveConventions, setLogLevel, Topology, type Diagnostic } from '@fougere/core';
+import { appOptionsFileIn, appOptionsIn, FACADE } from '@fougere/core/node';
 import { Shapes } from '@fougere/schema';
+import type { ScannedProject } from '../ScannedProject.js';
 import { EntityGraph } from '../graph/EntityGraph.js';
 import { FrondsFile } from './FrondsFile.js';
 
@@ -17,7 +18,7 @@ export class ProjectCheck {
 
   private static readonly WORKER_FILES = ['wrangler.jsonc', 'wrangler.json', 'wrangler.toml'];
 
-  constructor(private readonly project: ScanResult & { root: string; config: FougereConfig }) {}
+  constructor(private readonly project: ScannedProject) {}
 
   async findings(): Promise<Diagnostic[]> {
     const warnings = [
@@ -30,7 +31,28 @@ export class ProjectCheck {
       ...await new FrondsFile(this.project).missing(),
     ];
 
-    return [...this.operations(), ...warnings.map((warning): Diagnostic => ({ severity: 'warning', ...warning }))];
+    const operations = this.operations();
+
+    return [
+      ...operations,
+      ...(await this.startRefusals()).filter((refusal) => !operations.some(({ code, subject }) => code === refusal.code && subject === refusal.subject)),
+      ...warnings.map((warning): Diagnostic => ({ severity: 'warning', ...warning })),
+    ];
+  }
+
+  /** What `fougere dev` would refuse to start on. */
+  private async startRefusals(): Promise<Diagnostic[]> {
+    const { root, config, written, vocabulary = [] } = this.project;
+    const file = appOptionsFileIn(root);
+    const read = file ? await appOptionsIn(file) : { fronds: written, vocabulary: vocabulary.map(({ term }) => term) };
+    const { refusalsOf } = await import('@fougere/defaults');
+    const level = logLevel();
+    setLogLevel('error');
+    try {
+      return (await refusalsOf(root, config, read)).map((reason) => ({ severity: 'blocking', ...reason }));
+    } finally {
+      setLogLevel(level);
+    }
   }
 
   private operations(): readonly Diagnostic[] {

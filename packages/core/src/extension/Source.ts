@@ -56,14 +56,17 @@ class SourceRegistry extends Registry<SourceType> {
 
   /** The place an entry stands for, once its type's format has judged it. */
   open(entry: { type?: string }, path: string): Source {
-    const written = new ConfigEntry(path);
-    if (entry.type === undefined) {
-      return written.refuse('source-type-missing', `It has no \`type\`. This process answers ${this.names.join(', ') || 'none — import an adapter'}.`);
-    }
-    const type = new ConfigEntry(`${path}.type`).named(this, entry.type);
-    written.judge(entry, type.format);
+    const type = this.typeOf(entry, path);
+    new ConfigEntry(path).judge(entry, type.format);
 
     return type.open(entry);
+  }
+
+  /** The type an entry names, or the boot stops there. */
+  typeOf(entry: { type?: string }, path: string): SourceType {
+    if (entry.type !== undefined) return new ConfigEntry(`${path}.type`).named(this, entry.type);
+
+    return new ConfigEntry(path).refuse('source-type-missing', `It has no \`type\`. This process answers ${this.names.join(', ') || 'none — import an adapter'}.`);
   }
 }
 

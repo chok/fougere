@@ -14,8 +14,12 @@ export class Findings {
     this.found.push(...diagnostics);
   }
 
+  blocking(): Diagnostic[] {
+    return this.found.filter((one) => one.severity === 'blocking');
+  }
+
   isBlocking(): boolean {
-    return this.found.some((one) => one.severity === 'blocking');
+    return this.blocking().length > 0;
   }
 
   /** To call where what follows needs everything so far to hold. */

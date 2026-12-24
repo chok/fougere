@@ -1,7 +1,7 @@
 import { Findings } from '../Findings.js';
 import { createContainer, type Container } from '@fougere/container';
 import { Registry } from '@fougere/registry';
-import { Boundary, type SchemaView } from '@fougere/schema';
+import { Boundary, lowerFirst, type SchemaView } from '@fougere/schema';
 import { LineBuffer } from '../builtin/LineBuffer.js';
 import { Logger } from '../builtin/Logger.js';
 import LogLine, { LOG_LINE } from '../builtin/LogLine.js';
@@ -11,6 +11,7 @@ import type { Fronds } from '../descriptor/Fronds.js';
 import { tablesOf, type Contradiction } from '../descriptor/tables.js';
 import { BootError } from '../BootError.js';
 import type { Diagnostic } from '../diagnostic.js';
+import type { Reason } from '../Reason.js';
 import { answerAt, type DoorCycle } from '../entry/door.js';
 import { operation, request } from '../slots.js';
 import type { Storage } from '../storage/Storage.js';
@@ -74,6 +75,29 @@ export class AppBoot {
     } catch (cause) {
       return this.abandon(cause);
     }
+  }
+
+  /** Why it would not start, without starting: no extension rises, nothing is opened, sent or written. */
+  async refusals(): Promise<readonly Reason[]> {
+    try {
+      const assembly = await this.assemble();
+      await this.install(assembly);
+      this.findings.push(...this.scopeRefusals(assembly));
+
+      return this.findings.blocking();
+    } catch (cause) {
+      if (cause instanceof BootError) return cause.reasons;
+      throw cause;
+    } finally {
+      await this.release();
+    }
+  }
+
+  /** A value is read as the app rises, so whoever asks for one is not missing it yet. */
+  private scopeRefusals({ container, fronds, remotes }: Assembly): Diagnostic[] {
+    const checks = new ScopeChecks(container, fronds, remotes, resolveConventions(this.options.conventions), (key) => this.modules.holds(lowerFirst(key)));
+
+    return [...checks.cycles(), ...checks.missingDependencies()];
   }
 
   /** Everything the fronds are installed into. */

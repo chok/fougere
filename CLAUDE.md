@@ -651,7 +651,9 @@ one refusal of a boot apart from another. What a config names or says is found a
 (`new ConfigEntry('sources.main')`), for the registries that each did it in their own words. It extends
 `FougereError` and not `PublicError`, so a visitor reads `The app refused to start.`, and it carries no stack, since a
 reason already says where. The codes page of the site is read off the reasons and the `refuse(…)` that raise
-them (`site/apps/web/modules/reference.ts`). A file of the project is imported by `ProjectFile`, which names the line that
+them (`site/apps/web/modules/reference.ts`). `bootRefusals` (`core/src/boot/bootstrap.ts`)
+goes through the same boot without rising, which is how `fougere check` says all a start would refuse, its sources standing in memory
+(`refusalsOf`, `defaults/src/refusals.ts`). A file of the project is imported by `ProjectFile`, which names the line that
 failed. Pinned by `core/tests/boot-error.test.ts`, `findings.test.ts` and `compiler/tests/file-not-loaded.test.ts`.
 
 **A page IMPORTS its facade, and the module is written by the scan** — `@fronds/facade`, one

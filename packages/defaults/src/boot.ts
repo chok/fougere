@@ -92,7 +92,7 @@ export async function boot(options: BootOptions): Promise<App> {
   return app;
 }
 
-function fromProject(root: string, built?: string): ModuleLoader {
+export function fromProject(root: string, built?: string): ModuleLoader {
   type Imports = (id: string) => Promise<Record<string, unknown>>;
   let project: Promise<Imports> | undefined;
   const imports = (): Promise<Imports> => project ??= built

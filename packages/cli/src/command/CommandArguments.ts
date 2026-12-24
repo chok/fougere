@@ -13,7 +13,7 @@ export class CommandArguments {
   private readonly fieldOf: ReadonlyMap<string, string>;
 
   constructor(private readonly fields: Fields, positional?: readonly string[]) {
-    const written = Object.entries(this.written()).filter(([, field]) => !Role.of(field).isRelation());
+    const written = Object.entries(this.written()).filter(([, field]) => !Role.of(field).isCollection());
     const byPosition = positional ?? written.filter(([name, field]) => this.canBePositional(name, field)).slice(0, 1).map(([name]) => name);
 
     this.fieldOf = new Map(Object.keys(fields).map((name) => [kebabOf(name), name]));

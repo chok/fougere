@@ -6,6 +6,7 @@ import { resolveStorage, type ResolvedStorage } from './storage/ResolvedStorage.
 import '@fougere/transport-http';
 
 export { boot, appOptionsOf } from './boot.js';
+export { refusalsOf } from './refusals.js';
 export { declaresStorage } from './storage/DeclaredStorage.js';
 export { layerOf, resolveStorage, storageFrom } from './storage/ResolvedStorage.js';
 export type { SourceEntities } from './storage/SourceEntities.js';

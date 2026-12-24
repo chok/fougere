@@ -1,4 +1,4 @@
-import { frondPackage, resolveConventions, type Conventions } from '../config/Conventions.js';
+import { directoryOf, frondPackage, resolveConventions, type Conventions } from '../config/Conventions.js';
 import { statesModule, type FrondEntries } from '../config/FrondEntries.js';
 import { keyedFrondEntries, type KeyedFrondEntry } from '../config/KeyedFrondEntry.js';
 import type { Frond } from '../descriptor/Frond.js';
@@ -111,7 +111,7 @@ export class FrondTree {
       const frond = this.fronds.named(entry.key);
       if (!frond) {
         if (this.isExpectedAbsent(entry)) continue;
-        this.refuse('frond-unknown', 'fougere.config.ts', entry.path, `No frond is named '${entry.path}'. This project has: ${names}.`);
+        this.refuse('frond-unknown', 'fougere.config.ts', entry.path, this.absent(entry, names));
         continue;
       }
 
@@ -119,6 +119,14 @@ export class FrondTree {
       this.refuse('frond-extends-unknown', frond.source.path, entry.path,
         `The frond '${entry.key}' extends '${entry.extends}', and no frond is named so. This project has: ${names}.`, frond.name);
     }
+  }
+
+  /** A frond that only extends a package has a directory of its own as soon as the package asks it for a class. */
+  private absent({ key, path, extends: extended }: KeyedFrondEntry, names: string): string {
+    const asked = this.fronds.named(extended ?? '')?.providers.filter(({ abstract }) => abstract).map(({ ctor }) => ctor.name) ?? [];
+    if (asked.length === 0) return `No frond is named '${path}'. This project has: ${names}.`;
+
+    return `'${extended}' asks for a class of yours that extends ${asked.join(', ')}. Write it in ${directoryOf(key, 'services', this.conventions)}.`;
   }
 
   private isExpectedAbsent({ key }: KeyedFrondEntry): boolean {

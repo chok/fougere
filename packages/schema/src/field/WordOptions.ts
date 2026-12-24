@@ -30,5 +30,8 @@ export class WordOptions {
 
     const refusal = JsonSchemaValidator.of(this.format.schema as JsonSchema).refusalOf(options, [`${this.word}()`]);
     if (refusal) throw new SchemaError(`${dotted(refusal.path)}: ${refusal.message}`);
+
+    const { min, max } = options as { min?: number; max?: number };
+    if (min !== undefined && max !== undefined && min > max) throw new SchemaError(`${this.word}(): min ${min} is above max ${max}, so it admits nothing.`);
   }
 }

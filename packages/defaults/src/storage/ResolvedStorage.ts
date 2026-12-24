@@ -27,14 +27,28 @@ export function resolveStorage(
   /** Where a relative `path:` is counted from: the directory of the config that named it. */
   root?: string,
 ): ResolvedStorage {
-  const opened = Object.fromEntries(Object.entries(sources ?? {}).map(([name, entry]) => {
+  return storageFrom(entitiesBySource(sources, (entry, path) => Sources.open(anchored(entry, root), path)));
+}
+
+/** The same routing with no source opened, each one's rows standing in memory. */
+export function storageUnopened(sources: Record<string, SourceConfig> | undefined): ResolvedStorage {
+  return storageFrom(entitiesBySource(sources, (entry, path) => {
+    Sources.typeOf(entry, path);
+
+    return createMemorySource();
+  }));
+}
+
+function entitiesBySource(
+  sources: Record<string, SourceConfig> | undefined,
+  open: (entry: Record<string, unknown>, path: string) => Source,
+): Record<string, SourceEntities> {
+  return Object.fromEntries(Object.entries(sources ?? {}).map(([name, entry]) => {
     const { rows, values, ...rest } = entry as { rows?: string[]; values?: string[] } & Record<string, unknown>;
     const readOnly = typeof rest.type === 'string' ? Sources.find(rest.type)?.readOnly : undefined;
 
-    return [name, { source: Sources.open(anchored(rest, root), `sources.${name}`), rows, values, ...(readOnly && { readOnly }) }];
+    return [name, { source: open(rest, `sources.${name}`), rows, values, ...(readOnly && { readOnly }) }];
   }));
-
-  return storageFrom(opened);
 }
 
 function anchored(entry: Record<string, unknown>, root?: string): Record<string, unknown> {

@@ -17,6 +17,8 @@ export class ScopeChecks {
     private readonly fronds: Fronds,
     private readonly remotes: Remotes | undefined,
     private readonly conventions: Conventions,
+    /** What the rest of the boot will bring. */
+    private readonly isExpected: (key: string) => boolean = () => false,
   ) {}
 
   /** What a constructor asks for that nothing in its frond's scope answers. */
@@ -56,7 +58,7 @@ export class ScopeChecks {
   }
 
   private isRegistered(key: string, scope: Container): boolean {
-    return scope.has(key) || FrondPorts.HOST_PORTS.has(key) || this.remotes?.servesFacade(key) === true;
+    return scope.has(key) || this.isExpected(key) || FrondPorts.HOST_PORTS.has(key) || this.remotes?.servesFacade(key) === true;
   }
 
   private refusalOf({ ctor, filePath }: Subject, asked: string, frond: Frond, scope: Container): Diagnostic {

@@ -64,15 +64,13 @@ describe('the arguments of a command', () => {
       note: { required: false, type: 'string' },
       force: { required: true, type: 'boolean' },
       'long-name': { required: true, type: 'string' },
+      owner: { required: true, type: 'string' },
     });
   });
 
   it('leaves out what the server writes and what a flag cannot carry', () => {
-    // `id` and `createdAt` are the storage's; `owner`/`posts` are relations, which the CLI
-    // skips even though the axes admit a `ref` at ingress.
     expect(Object.keys(args)).not.toContain('id');
     expect(Object.keys(args)).not.toContain('createdAt');
-    expect(Object.keys(args)).not.toContain('owner');
     expect(Object.keys(args)).not.toContain('posts');
   });
 

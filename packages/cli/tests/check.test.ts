@@ -1,15 +1,13 @@
 /**
- * `fougere check` — ce qui ne tient pas dans une app, dérivé de ses déclarations.
- *
- * Le handler ne boote pas la cible : il la scanne (`ProjectScan`). Un boot lancerait
- * ses migrations et ses seeds, donc un « contrôle » qui écrirait dans la base qu'il
- * inspecte. Ce test appelle le handler directement, sans CLI et sans processus.
+ * `fougere check` — what does not hold in a project, read from its declarations and never by starting it:
+ * a check that opened the database it looks at could write to it.
  */
 import { describe, it, expect } from 'vitest';
 import { existsSync, mkdirSync, utimesSync, writeFileSync } from 'node:fs';
-import { cp, mkdtemp } from 'node:fs/promises';
+import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import '@fougere/adapter-sql';
 import CheckHandler from '../fronds/analysis/handlers/CheckHandler.js';
 import ProjectScan from '../fronds/analysis/services/ProjectScan.js';
 
@@ -126,6 +124,29 @@ describe('check', () => {
     ]);
     expect(found.every((f) => f.severity === 'blocking')).toBe(true);
     expect(found[0]!.message).toMatch(/source: Account|destination: Ledger/);
+  });
+});
+
+describe('check, on a project that would not start', () => {
+  const cases = join(repoRoot, 'demos', 'boot-refusals', 'cases');
+  const blocking = async (root: string) => (await check().execute({ root })).findings.filter(({ severity }) => severity === 'blocking').map(({ code }) => code);
+
+  it.each(['port-implemented-twice', 'aggregate-storage-reached', 'transaction-entity-unknown', 'frond-key-taken'])('says %s, as the start does', async (code) => {
+    expect(await blocking(join(cases, code))).toEqual([code]);
+  });
+
+  it('opens no source and asks for no variable of the environment', async () => {
+    const root = await mkdtemp(join(repoRoot, 'packages', 'cli', 'tests', 'tmp-check-'));
+    try {
+      await cp(join(cases, 'port-implemented-twice'), root, { recursive: true });
+      writeFileSync(join(root, 'fougere.config.ts'), "import '@fougere/adapter-sql';\n"
+        + "export default { sources: { main: { type: 'sqlite', path: 'shop.db' }, stats: { type: 'pg', url: process.env.NO_SUCH_URL, rows: [] } } };\n");
+
+      expect(await blocking(root)).toEqual(['port-implemented-twice']);
+      expect(existsSync(join(root, 'shop.db'))).toBe(false);
+    } finally {
+      await rm(root, { recursive: true });
+    }
   });
 });
 
