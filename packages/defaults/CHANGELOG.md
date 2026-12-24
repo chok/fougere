@@ -1,5 +1,16 @@
 # @fougere/runtime
 
+## 0.35.1
+
+### Patch Changes
+
+- Updated dependencies [93fa8b3]
+  - @fougere/transport-http@0.35.1
+  - @fougere/core@0.35.1
+  - @fougere/adapter-memory@0.35.1
+  - @fougere/compiler@0.35.1
+  - @fougere/container@0.35.1
+
 ## 0.35.0
 
 ### Minor Changes

@@ -1,5 +1,19 @@
 # fougere-demo-mirror-catalog
 
+## 0.0.8
+
+### Patch Changes
+
+- Updated dependencies [93fa8b3]
+  - @fougere/core@0.35.1
+  - @fougere/defaults@0.35.1
+  - @fougere/log@0.35.1
+  - @fougere/adapter-env@0.35.1
+  - @fougere/adapter-sql@0.35.1
+  - @fougere/compiler@0.35.1
+  - @fougere/container@0.35.1
+  - @fougere/schema@0.35.1
+
 ## 0.0.7
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @fougere/next
 
+## 0.35.1
+
+### Patch Changes
+
+- Updated dependencies [93fa8b3]
+  - @fougere/core@0.35.1
+  - @fougere/app@0.35.1
+  - @fougere/compiler@0.35.1
+
 ## 0.35.0
 
 ### Patch Changes
