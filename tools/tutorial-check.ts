@@ -92,6 +92,22 @@ function stopped(running: Running | undefined): undefined {
   return undefined;
 }
 
+/** A server on its way out still answers, and would be taken for the one started after it. */
+async function gone(running: Running | undefined): Promise<void> {
+  if (!running) return;
+  const deadline = Date.now() + WAIT_MS;
+  while (Date.now() < deadline) {
+    try {
+      process.kill(-running.child.pid!, 0);
+    } catch {
+      return;
+    }
+    await new Promise((wake) => setTimeout(wake, 100));
+  }
+
+  throw new Error(`The server did not stop:\n${running.printed()}`);
+}
+
 async function until<T>(what: string, attempt: () => Promise<T | undefined>, running?: Running): Promise<T> {
   const deadline = Date.now() + WAIT_MS;
   while (Date.now() < deadline) {
@@ -219,6 +235,7 @@ async function walked(name: PackageManager['name'], tarball: Record<string, stri
       start = page.start?.[name] ?? start;
       if (start) {
         stopped(server);
+        await gone(server);
         server = started(start, project);
       }
 
