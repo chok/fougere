@@ -22,10 +22,19 @@ describe('the page', () => {
   it('serves the files of its build and no other', async () => {
     const [script] = /\/backoffice\/assets\/[^"]+\.js/.exec(await (await get('/backoffice'))!.text())!;
 
-    expect((await get(script))!.headers.get('cache-control')).toContain('immutable');
+    const answered = (await get(script))!;
+    expect(answered.headers.get('cache-control')).toContain('immutable');
     expect(await get('/backoffice/../package.json')).toBeUndefined();
     expect(await get('/backoffice/%2e%2e/package.json')).toBeUndefined();
     expect(await get('/backoffice/assets/nope.js')).toBeUndefined();
+  });
+
+  it('sends a file as it reads: Next drops the encoding a route states, and compresses again', async () => {
+    const [script] = /\/backoffice\/assets\/[^"]+\.js/.exec(await (await get('/backoffice'))!.text())!;
+    const answered = (await get(script))!;
+
+    expect(answered.headers.has('content-encoding')).toBe(false);
+    expect(await answered.text()).toMatch(/^[\x20-\x7e]{200}/);
   });
 });
 

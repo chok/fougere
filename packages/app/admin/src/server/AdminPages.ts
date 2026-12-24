@@ -39,15 +39,16 @@ export class AdminPages implements Mount<App> {
     });
   }
 
-  /** A file of the build, by the name its content gave it, so a browser keeps it for good. */
+  /** A file of the build, by the name its content gave it, so a browser keeps it for good. Compressing it is the host's. */
   private async asset(file: string): Promise<Response | undefined> {
     const { assets } = await import('./panelFiles.js');
     if (!Object.hasOwn(assets, file)) return undefined;
 
-    return new Response(Uint8Array.from(atob(assets[file]!), (character) => character.charCodeAt(0)), {
+    const compressed = new Blob([Uint8Array.from(atob(assets[file]!), (character) => character.charCodeAt(0))]);
+
+    return new Response(compressed.stream().pipeThrough(new DecompressionStream('gzip')), {
       headers: {
         'content-type': AdminPages.TYPES[file.split('.').at(-1)!] ?? 'application/octet-stream',
-        'content-encoding': 'gzip',
         'cache-control': 'public, max-age=31536000, immutable',
       },
     });

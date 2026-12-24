@@ -25,15 +25,15 @@ export class AdminAction {
   private readonly parameters: AdminForm;
 
   constructor(private readonly address: string, operation: CardOp, resolve: Resolve, settings: ResourceSettings = {}) {
-    const stated = settings.operations?.[operation.name];
+    const setting = settings.operations?.[operation.name];
     const parameters = operation.params.filter(({ from }) => from === 'param');
     const row = parameters.find(({ identifies }) => identifies !== undefined);
     const asked = parameters.filter((parameter) => parameter !== row);
 
     this.name = operation.name;
-    this.label = stated?.label ?? FieldLabel.words(operation.name);
+    this.label = setting?.label ?? FieldLabel.words(operation.name);
     this.description = operation.description;
-    this.confirm = stated?.confirm;
+    this.confirm = setting?.confirm;
     this.rowParameter = row?.name;
     this.body = operation.input && new AdminForm(Card.fromDescriptor(operation.input).toSchema(resolve), operation.name);
     this.parameters = new AdminForm(AdminAction.entityOf(asked.map(({ name, schema, optional }) => ({ name, schema, isRequired: !optional }))), operation.name);
