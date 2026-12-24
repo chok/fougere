@@ -1,5 +1,20 @@
 # @fougere/demo-sveltekit-blog
 
+## 0.0.11
+
+### Patch Changes
+
+- Updated dependencies [c8cb3a3]
+- Updated dependencies [cc5b6f5]
+  - @fougere/core@0.37.0
+  - @fougere/adapter-sql@0.37.0
+  - @fougere/adapter-rest@0.37.0
+  - @fougere/app@0.37.0
+  - @fougere/svelte@0.37.0
+  - @fougere/vite@0.37.0
+  - @fougere/log@0.37.0
+  - @fougere/schema@0.37.0
+
 ## 0.0.10
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @fougere/react
 
+## 0.37.0
+
+### Patch Changes
+
+- Updated dependencies [c8cb3a3]
+- Updated dependencies [cc5b6f5]
+  - @fougere/core@0.37.0
+  - @fougere/app@0.37.0
+
 ## 0.36.0
 
 ### Patch Changes

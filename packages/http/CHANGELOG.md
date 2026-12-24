@@ -1,5 +1,11 @@
 # @fougere/http
 
+## 0.37.0
+
+### Patch Changes
+
+- @fougere/error@0.37.0
+
 ## 0.36.0
 
 ### Patch Changes

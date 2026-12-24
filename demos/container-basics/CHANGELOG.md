@@ -1,5 +1,11 @@
 # fougere-demo-container-basics
 
+## 0.0.11
+
+### Patch Changes
+
+- @fougere/container@0.37.0
+
 ## 0.0.10
 
 ### Patch Changes

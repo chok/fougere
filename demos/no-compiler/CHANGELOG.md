@@ -1,5 +1,15 @@
 # fougere-demo-no-compiler
 
+## 0.0.9
+
+### Patch Changes
+
+- Updated dependencies [c8cb3a3]
+- Updated dependencies [cc5b6f5]
+  - @fougere/core@0.37.0
+  - @fougere/defaults@0.37.0
+  - @fougere/schema@0.37.0
+
 ## 0.0.8
 
 ### Patch Changes
