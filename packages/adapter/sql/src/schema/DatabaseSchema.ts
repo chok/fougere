@@ -22,6 +22,10 @@ export class DatabaseSchema {
     return this.tables.has(table);
   }
 
+  without(names: readonly string[]): DatabaseSchema {
+    return new DatabaseSchema(new Map([...this.tables].filter(([name]) => !names.includes(name))));
+  }
+
   column(table: string, column: string): DatabaseColumn | undefined {
     return this.tables.get(table)?.get(column);
   }

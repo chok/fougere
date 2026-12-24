@@ -14,7 +14,7 @@ export default class MigrateCommand extends ReportCommand<MigrationPlan> {
     if (plan.refusals.length > 0) {
       const chain = plan.chain.length > 0 ? ` (${plan.chain.join(' → ')})` : '';
       const reasons = plan.refusals.map(({ entity, field, reason }) => `${pc.bold(`${entity}.${field}`)} — ${reason}`);
-      throw new Error([`This migration cannot run as it is${chain}:`, ...reasons].join('\n'));
+      throw new Error([`This migration cannot run as it is${chain}:`, ...reasons, ...plan.warnings].join('\n'));
     }
 
     for (const change of plan.changes) this.ui.step(`${change.table}: ${this.describe(change)}`);

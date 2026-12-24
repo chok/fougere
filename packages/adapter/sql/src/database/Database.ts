@@ -1,4 +1,4 @@
-import type { SourceView } from '@fougere/core';
+import { BootError, type SourceView } from '@fougere/core';
 import type { OnDelete, SchemaView, SetDiff } from '@fougere/schema';
 import { sql, type Kysely } from 'kysely';
 import { SqlStorage } from '../crud/SqlStorage.js';
@@ -7,6 +7,7 @@ import { Drift } from '../schema/Drift.js';
 import { DatabaseSchema } from '../schema/DatabaseSchema.js';
 import { MissingSchema, type Addition } from '../schema/MissingSchema.js';
 import { Migration } from '../migration/Migration.js';
+import { requiredWithoutValue, type Refusal } from '../migration/Refusal.js';
 import { SqlName } from '../SqlName.js';
 import { Tables } from '../table/Tables.js';
 
@@ -45,12 +46,28 @@ export class Database {
     const current = await this.readSchema();
     const indexes = tables.some((table) => current.has(table.name)) ? await this.dialect.indexesOf(this.db) : undefined;
 
-    return new MissingSchema(tables, this.dialect, current, indexes);
+    const missing = new MissingSchema(tables, this.dialect, current, indexes);
+    if (this.dialect.addsRequiredColumns) return missing;
+    const remade = [...await this.rowsWithout(missing)].filter(([, rows]) => rows === 0).map(([{ table }]) => table.name);
+
+    return remade.length === 0 ? missing : new MissingSchema(tables, this.dialect, current.without(remade), indexes, [...new Set(remade)]);
+  }
+
+  /** What cannot be added: a required column its table has rows for, and nothing to put in them. */
+  async refusals(view: SourceView): Promise<Refusal[]> {
+    return this.refusalsIn(await this.missing(view));
+  }
+
+  private async refusalsIn(missing: MissingSchema): Promise<Refusal[]> {
+    return [...await this.rowsWithout(missing)].filter(([, rows]) => rows > 0)
+      .map(([{ table, column }, rows]) => ({ entity: table.name, field: column.name, reason: requiredWithoutValue(rows) }));
   }
 
   /** Creates what it lacks of these entities, and answers what that was. */
   async migrate(view: SourceView): Promise<readonly Addition[]> {
     const missingSchema = await this.missing(view);
+    const [refusal] = await this.refusalsIn(missingSchema);
+    if (refusal) throw new BootError({ code: 'column-without-value', subject: `${refusal.entity}.${refusal.field}`, message: refusal.reason });
     await this.run(missingSchema.statements());
 
     return missingSchema.all;
@@ -101,6 +118,17 @@ export class Database {
 
   private async run(statements: readonly string[]): Promise<void> {
     for (const statement of statements) await sql.raw(statement).execute(this.db);
+  }
+
+  /** How many rows are in the table of each column none of them can hold. */
+  private async rowsWithout(missing: MissingSchema): Promise<Map<ReturnType<MissingSchema['unfillable']>[number], number>> {
+    const counted = await Promise.all(missing.unfillable().map(async (one) => {
+      const { rows } = await this.db.selectFrom(one.table.name).select(({ fn }) => fn.countAll().as('rows')).executeTakeFirstOrThrow();
+
+      return [one, Number(rows)] as const;
+    }));
+
+    return new Map(counted);
   }
 
   private untypedUuids(tables: Tables['all'], current: DatabaseSchema): string[] {

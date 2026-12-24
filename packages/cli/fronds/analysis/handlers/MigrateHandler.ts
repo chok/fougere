@@ -62,7 +62,7 @@ export default class MigrateHandler {
           ...nothing,
           changes,
           added: (await storage.pending?.(app) ?? []).filter((line) => !renamed.has(line)),
-          refusals: migrations.flatMap(({ plan }) => plan.refusals),
+          refusals: migrations.flatMap((migration) => migration.refusals()),
           warnings: migrations.flatMap((migration) => migration.warnings()),
           checked: migrations.map((migration) => migration.checked()),
         };

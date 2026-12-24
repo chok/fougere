@@ -13,6 +13,8 @@ export class Sqlite extends Dialect {
 
   override readonly referencesLaterTables = true;
 
+  override readonly addsRequiredColumns = false;
+
   protected readonly parts = { adapter: SqliteAdapter, compiler: SqliteQueryCompiler, introspector: SqliteIntrospector };
 
   protected readonly uniqueViolation = /UNIQUE constraint failed/i;

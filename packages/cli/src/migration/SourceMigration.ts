@@ -10,13 +10,21 @@ export class SourceMigration {
     readonly plan: Migration,
     private readonly schema: DatabaseSchema,
     private readonly tables: readonly Table[],
+    private readonly unfillable: Migration['refusals'],
   ) {}
 
   static async read(source: string, database: Database, step: SetDiff, view: SourceView): Promise<SourceMigration> {
     const schema = await database.readSchema();
     const tables = database.tables(view).all.filter((table) => schema.has(table.name));
 
-    return new SourceMigration(source, database, database.plan(step, view, schema), schema, tables);
+    return new SourceMigration(source, database, database.plan(step, view, schema), schema, tables, await database.refusals(view));
+  }
+
+  /** What the step may not decide, and the columns the rows already there cannot hold; one a rename brings is no addition. */
+  refusals(): Migration['refusals'] {
+    const renamed = new Set(this.plan.changes.flatMap((change) => (change.kind === 'renameColumn' ? [`${change.table}.${change.to}`] : [])));
+
+    return [...this.plan.refusals, ...this.unfillable.filter(({ entity, field }) => !renamed.has(`${entity}.${field}`))];
   }
 
   checked(): { source: string; tables: string[] } {

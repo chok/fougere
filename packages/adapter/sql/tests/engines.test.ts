@@ -47,7 +47,7 @@ const viewOf = (name: string, type: unknown) => ({ entities: new Map([[name, typ
 
 describe.each(sources)('%s', (name, source) => {
   beforeEach(async () => {
-    for (const table of ['books', 'authors', 'genres', 'shops', 'gauges', 'weights', 'shelves', 'shelfs']) await sql`drop table if exists ${sql.table(table)}${sql.raw(name === 'pg' ? ' cascade' : '')}`.execute(source.db);
+    for (const table of ['books', 'authors', 'genres', 'shops', 'gauges', 'weights', 'racks']) await sql`drop table if exists ${sql.table(table)}`.execute(source.db);
   });
 
   const gauges = async () => {
@@ -86,6 +86,21 @@ describe.each(sources)('%s', (name, source) => {
     expect(await source.references!({ entities: new Map<string, unknown>([['author', Author], ['book', Signed]]) } as never)).toEqual(new Map([['book.authorId', 'cascade']]));
   });
 
+  it('adds a required column to an empty table, and refuses it where rows are there, naming how many', async () => {
+    class Bare extends entity({ id: primary() }) {}
+    class Named extends entity({ id: primary(), label: text() }) {}
+    class Priced extends entity({ id: primary(), label: text(), price: number() }) {}
+    await source.migrate!(viewOf('gauge', Bare));
+    await source.migrate!(viewOf('gauge', Named));
+    await source.storageFactory(Named as never, 'gauge').create({ id: id(1), label: 'a' });
+
+    expect(await source.database.refusals(viewOf('gauge', Priced))).toEqual([
+      { entity: 'gauges', field: 'price', reason: expect.stringMatching(/^required, and 1 row is already there .*optional\(text\(\)\)\.$/) },
+    ]);
+    await expect(source.migrate!(viewOf('gauge', Priced))).rejects.toThrow('[column-without-value] gauges.price');
+    expect(await source.storageFactory(Named as never, 'gauge').findById(id(1))).toMatchObject({ label: 'a' });
+  });
+
   it('creates each index once, and migrating again changes nothing', async () => {
     const changes = await source.database.migrate(viewOf('gauge', Gauge));
 
@@ -95,8 +110,8 @@ describe.each(sources)('%s', (name, source) => {
   });
 
   it('creates a table whose list has a default, and gives it to a row that states none', async () => {
-    await source.migrate!(viewOf('shelf', Shelf));
-    const shelves = source.storageFactory(Shelf as never, 'shelf');
+    await source.migrate!(viewOf('rack', Shelf));
+    const shelves = source.storageFactory(Shelf as never, 'rack');
     const { id: key } = await shelves.create({ name: 'top' }) as { id: string };
 
     expect(await shelves.findById(key)).toMatchObject({ tags: ['new', "l'été"] });

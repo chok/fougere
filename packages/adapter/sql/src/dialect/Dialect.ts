@@ -57,6 +57,9 @@ export abstract class Dialect {
   /** Whether it keeps a reference written beside its column; one that does not ignores it without a word. */
   readonly readsColumnReferences: boolean = true;
 
+  /** Whether an empty table takes a required column; one that never does is made again instead. */
+  readonly addsRequiredColumns: boolean = true;
+
   /** Whether a table may reference one that is created after it. */
   readonly referencesLaterTables: boolean = false;
 

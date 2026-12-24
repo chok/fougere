@@ -93,6 +93,24 @@ export default class Post extends entity({ id: primary(), content: text() }) {}
     expect(plan.warnings).toEqual([
       "posts keeps body, which no field declares, while content is added — if one replaces the other, declare it on the entity: previous: { content: 'body' }",
     ]);
+    expect(plan.refusals).toMatchObject([{ entity: 'posts', field: 'content' }]);
+  });
+
+  it('refuses a required field the rows there cannot hold, before running anything, and says what to write', async () => {
+    await tableOfYesterday();
+    await entityNow(`import { entity, primary, text } from '@fougere/schema';
+export default class Post extends entity({ id: primary(), body: text(), summary: text(), note: text({ default: '' }) }) {}
+`);
+    for (const isApplied of [false, true]) {
+      const plan = await migrate(isApplied);
+
+      expect(plan.refusals).toEqual([{
+        entity: 'posts', field: 'summary',
+        reason: "required, and 1 row is already there with nothing to put in it. Say what they get, text({ default: '…' }), or let it be absent, optional(text()).",
+      }]);
+      expect(plan.ran).toEqual([]);
+    }
+    expect(await rows()).toEqual([{ id: 'p1', body: 'hello' }]);
   });
 });
 

@@ -23,13 +23,21 @@ export class MissingSchema {
     private readonly current = new DatabaseSchema(),
     /** The indexes already there, on an engine that cannot skip one. */
     private readonly indexes: ReadonlySet<string> = new Set(),
+    /** The empty tables made again, for want of taking a column. */
+    private readonly remade: readonly string[] = [],
   ) {
     this.all = [...this.missingTables(), ...this.missingColumns(), ...this.missingIndexes()];
   }
 
   /** One statement each, since no driver here takes several. */
   statements(): string[] {
-    return this.all.map((addition) => this.sqlOf(addition));
+    return [...this.remade.map((table) => this.dialect.compiler.schema.dropTable(table).compile().sql), ...this.all.map((addition) => this.sqlOf(addition))];
+  }
+
+  /** The columns to add that a row cannot do without, and no default gives it. */
+  unfillable(): { table: Table; column: Column }[] {
+    return this.all.flatMap((addition) => (addition.kind === 'addColumn' && !addition.column.nullable && addition.column.default === undefined
+      ? [{ table: addition.table, column: addition.column }] : []));
   }
 
   /** The tables and columns missing, as a boot says them. */
