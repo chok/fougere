@@ -3,7 +3,7 @@ import { Alert, Box, Button } from '@mui/material';
 import { useEffect, useMemo, useState, type ComponentType, type ReactElement } from 'react';
 import { Admin, CustomRoutes, Resource, type AdminProps } from 'react-admin';
 import { Route } from 'react-router-dom';
-import { AppClient, CALL_ENDPOINT, fetcher as browserFetcher, type Fetcher } from '@fougere/app/client';
+import { AppClient, CALL_PATH, fetcher as browserFetcher, type Fetcher } from '@fougere/app/client';
 import type { IdentityCard } from '@fougere/core/contract';
 import { AdminDataProvider } from '../provider/AdminDataProvider.js';
 import { AdminModel } from '../resource/AdminModel.js';
@@ -40,7 +40,7 @@ const NOTHING = {};
  * Documented: [an admin panel](https://fougere.dev/docs/serve/admin).
  */
 export function FougereAdmin({
-  title = 'Admin', endpoint = CALL_ENDPOINT, fetcher = browserFetcher, resources = NOTHING, renderers = NOTHING, pages = NOTHING, ...props
+  title = 'Admin', endpoint = CALL_PATH, fetcher = browserFetcher, resources = NOTHING, renderers = NOTHING, pages = NOTHING, ...props
 }: FougereAdminProps): ReactElement {
   const [attempt, setAttempt] = useState(0);
   const client = useMemo(() => new AppClient(fetcher, endpoint), [fetcher, endpoint, attempt]);

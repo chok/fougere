@@ -155,14 +155,13 @@ describe('what the deployment injected', () => {
   });
 
   it('trusting a root IS asking to refuse — no second flag says so', async () => {
-    expect((await identityFromEnv({ FOUGERE_ROOT_KEY: packed(root.publicKey) })).requireIdentity).toBe(true);
-    expect((await identityFromEnv({})).requireIdentity).toBe(false);
+    expect((await identityFromEnv({ FOUGERE_ROOT_KEY: packed(root.publicKey) })).verify).toBeDefined();
   });
 
   it('answers with neither half when nothing was injected', async () => {
     // A laptop: no key to sign with, no root to trust. `serve()`'s loopback default
     // is what stands, and it is the whole of what stands.
-    expect(await identityFromEnv({})).toEqual({ requireIdentity: false });
+    expect(await identityFromEnv({})).toEqual({});
   });
 
   it('a frond that only ANSWERS holds no key, and that is not an error', async () => {

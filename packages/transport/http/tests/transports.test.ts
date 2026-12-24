@@ -8,14 +8,14 @@ import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, Transports } from '@fougere/core';
 import { Invocation } from '@fougere/core/contract';
 import { serve } from '../src/index.js';
-import { bindingOver } from '../src/transports.js';
+import { WorkerBindings } from '../src/WorkerBindings.js';
 import { createStorageFactory, PRODUCTS } from './fixtures/data.js';
 
 const answered = { jsonrpc: '2.0', id: 1, result: ['p1'] };
 
 const reached: string[] = [];
 
-const worker = bindingOver(async () => ({
+const worker = new WorkerBindings(async () => ({
   CATALOG: {
     fetch: async (request: Request) => {
       reached.push(request.url);
@@ -52,14 +52,14 @@ describe('the schemes this package answers', () => {
   });
 
   it('carries a binding:// call through the service binding of that name', async () => {
-    const transport = worker.open(new URL('binding://CATALOG'), { requireIdentity: false });
+    const transport = worker.open(new URL('binding://CATALOG'), {});
 
     expect(await transport({ address: 'product', op: 'list' }, Invocation.empty)).toEqual(['p1']);
     expect(reached).toEqual(['https://catalog/_fougere/call']);
   });
 
   it('answers unreachable for a binding the Worker does not have, and names it underneath', async () => {
-    const transport = worker.open(new URL('binding://SEARCH'), { requireIdentity: false });
+    const transport = worker.open(new URL('binding://SEARCH'), {});
     const refused = await transport({ address: 'post', op: 'list' }, Invocation.empty).catch((error: Error) => error);
 
     expect((refused as Error).message).toMatch(/post\.list: the process serving it is unreachable/);

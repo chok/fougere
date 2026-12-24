@@ -1,12 +1,12 @@
-import { BodyReader, createAppRunner, FougereError, maxBodyBytes, type App, type FrondCall } from '@fougere/core';
-import { PARSE_ERROR, pageDoor } from '@fougere/transport-http/receive';
-import { CALL_ENDPOINT } from '../page/endpoint.js';
+import { createAppRunner, maxBodyBytes, type App, type FrondCall } from '@fougere/core';
+import { HttpExchange, PageDoor } from '@fougere/transport-http/receive';
+import { CALL_PATH } from '@fougere/transport-http/client';
 
 /** A call a page sends, on the one route it knows: `/_fougere/call`, or the one of a page that brings its own. */
 export class PageEnvelope {
   private readonly path: string;
 
-  constructor(private readonly request: Request, private readonly endpoint: string = CALL_ENDPOINT) {
+  constructor(private readonly request: Request, private readonly endpoint: string = CALL_PATH) {
     this.path = new URL(request.url).pathname;
   }
 
@@ -27,15 +27,8 @@ export class PageEnvelope {
   async answer(app: App, state: Record<string, unknown>, admit?: (call: FrondCall) => Promise<void>): Promise<Response> {
     const { surface } = this;
     const headers = new Headers();
-    let body: unknown;
-    try {
-      body = JSON.parse(await new BodyReader(maxBodyBytes()).textOf(this.request));
-    } catch (failure) {
-      return PageEnvelope.unreadable(failure);
-    }
-
     const run = createAppRunner(app, surface);
-    const door = pageDoor(async (call, invocation) => {
+    const door = new PageDoor(async (call, invocation) => {
       await admit?.(call);
 
       return run(call, invocation);
@@ -45,12 +38,6 @@ export class PageEnvelope {
       listens: (address, op) => app.listens(address, op, surface),
     });
 
-    return Response.json(await app.answer(door, body), { headers });
-  }
-
-  private static unreadable(failure: unknown): Response {
-    if (failure instanceof FougereError) return Response.json({ message: 'Payload too large' }, { status: 413 });
-
-    return Response.json({ jsonrpc: '2.0', id: null, error: { code: PARSE_ERROR, message: 'Parse error' } });
+    return new HttpExchange(maxBodyBytes(), (message) => app.answer(door, message)).respond(this.request, headers);
   }
 }

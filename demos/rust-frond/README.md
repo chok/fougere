@@ -14,7 +14,7 @@ pnpm dlx tsx consumer.ts     # the TS consumer, in another terminal
 The frond honours two contracts, and both are JSON:
 
 1. **the wire** — `POST /_fougere/call`, JSON-RPC 2.0, `method = "address.op"`,
-   `params` = the InvocationContext. See `packages/transport/http/src/jsonrpc.ts`.
+   `params` = the InvocationContext. See `packages/transport/http/src/jsonrpc/`.
 2. **the map** — `rpc.discover` returns what it hosts, schemas included.
    See `RPC_ADDRESS` in `packages/core/src/wire/call.ts`.
 

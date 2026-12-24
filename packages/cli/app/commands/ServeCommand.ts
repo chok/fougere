@@ -88,7 +88,7 @@ export default class ServeCommand extends Command {
 
   /** `app` is read at each request, since a change replaces it. */
   private async listen(app: () => App, root: string, host: string, port: number): Promise<RunningReceiver> {
-    const { verify, requireIdentity } = await identityFromEnv();
+    const { verify } = await identityFromEnv();
     const { use } = (await loadConfig(root)).server ?? {};
 
     return serve((call, invocation) => createLocalRunner(app())(call, invocation), {
@@ -96,7 +96,6 @@ export default class ServeCommand extends Command {
       host,
       hosts: [host],
       verify,
-      requireIdentity,
       beside: (request) => webAnswer(app(), request),
       answer: (door, received) => app().answer(door, received),
       use,

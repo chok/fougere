@@ -1,6 +1,7 @@
-import { handleRpc, type ReceiveOptions } from './server.js';
-import { maxFrameBytes, CALL_PATH, parseError, tooLarge } from './policy.js';
-import { BodyReader, PayloadTooLargeError, type Transport } from '@fougere/core/contract';
+import { maxFrameBytes, type Transport } from '@fougere/core/contract';
+import { CALL_PATH } from './callPath.js';
+import { handleRpc, type ReceiveOptions } from './handleRpc.js';
+import { HttpExchange } from './jsonrpc/HttpExchange.js';
 
 export interface ReceiveHttpOptions extends ReceiveOptions {
   /** The path this facade answers. Default: `/_fougere/call`. */
@@ -9,47 +10,25 @@ export interface ReceiveHttpOptions extends ReceiveOptions {
   allowUnsigned?: boolean;
 }
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-
+/** Answers the calls of other processes from a Web-standard `Request`, a Worker's for one. */
 export function receive(
   runner: Transport,
-  options: ReceiveHttpOptions = {},
+  { path = CALL_PATH, allowUnsigned, ...options }: ReceiveHttpOptions = {},
 ): (request: Request) => Promise<Response> {
-  if (!options.verify && !options.allowUnsigned) {
+  if (!options.verify && !allowUnsigned) {
     throw new Error(
       'This receiver would trust any caller. Pass `verify` (see `CallEnvelope.verify`, `fougere keys`, `fougere grant`),\n'
       + '  or `allowUnsigned: true` for local development or behind a proxy that already checks callers.',
     );
   }
 
-  const path = options.path ?? CALL_PATH;
-
   return async (request) => {
-    if (request.method !== 'POST' || new URL(request.url).pathname !== path) {
-      return new Response(null, { status: 404 });
-    }
+    if (request.method !== 'POST' || new URL(request.url).pathname !== path) return new Response(null, { status: 404 });
 
-    let raw: string;
-    try {
-      raw = await new BodyReader(maxFrameBytes()).textOf(request);
-    } catch (refused) {
-      if (!(refused instanceof PayloadTooLargeError)) throw refused;
-
-      return json(tooLarge(), 413);
-    }
-
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      return json(parseError());
-    }
-
-    return json(await handleRpc(runner, parsed, options));
+    return new HttpExchange(maxFrameBytes(), (message) => handleRpc(runner, message, options)).respond(request);
   };
 }
 
-export { pageDoor } from './server.js';
-export type { PageDoorOptions } from './PageDoorOptions.js';
-export { PARSE_ERROR } from './jsonrpc/RpcErrorShape.js';
+export { HttpExchange } from './jsonrpc/HttpExchange.js';
+export { PageDoor } from './door/PageDoor.js';
+export type { PageDoorOptions } from './door/PageDoorOptions.js';

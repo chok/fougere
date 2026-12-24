@@ -2,7 +2,7 @@ export { type EntityClass } from './page/EntityClass.js';
 export { type CallInput } from './page/CallInput.js';
 export { type Fetcher } from './page/Fetcher.js';
 export { fetcher } from './page/browserFetcher.js';
-export { CALL_ENDPOINT } from './page/endpoint.js';
+export { CALL_PATH } from '@fougere/transport-http/client';
 export { facade, facadeOf } from './page/facade.js';
 export { AppClient } from './page/AppClient.js';
 export { FacadeOperation } from './page/FacadeOperation.js';

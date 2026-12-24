@@ -4,7 +4,7 @@ export { useQuery } from './useFougereData/QueryStore.js';
 export { facade, facadeOf } from '@fougere/app/client';
 export { useFormFor, type FormOptions } from './useFormFor.js';
 export { useCurrentUser } from './useCurrentUser.js';
-export { fetcher, CALL_ENDPOINT } from '@fougere/app/client';
+export { fetcher, CALL_PATH } from '@fougere/app/client';
 
 export type {
   CallInput,

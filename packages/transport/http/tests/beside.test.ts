@@ -78,7 +78,7 @@ describe('a call of a page', () => {
   });
 
   it('is refused like any unsigned one where calls are signed', async () => {
-    const receiver = await serve(runner, { beside, requireIdentity: true, verify: async () => { throw new Error('unsigned'); } });
+    const receiver = await serve(runner, { beside, verify: async () => { throw new Error('unsigned'); } });
     try {
       expect((await call(receiver.port, { cookie: 'session=1' })).error!.message).toContain('signed calls only');
     } finally {

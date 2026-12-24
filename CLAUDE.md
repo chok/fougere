@@ -438,7 +438,7 @@ address and judges it, `LinkedCall` (`dispatch/`), whether this process answers 
 (`boot/RemoteFacade.ts`): two copies of it had drifted, and a middleware rewriting `context.invocation` was heard
 across a process and ignored in this one (`core/tests/linked-call.test.ts`). It judges unless the
 invocation is `fromAnotherProcess`, which only the transport receiver writes and a caller may not send
-(`transport/http/src/server.ts`, `SENT`). After the middlewares, what they WROTE is judged, since
+(`SentInvocation`, `transport/http/src/jsonrpc/`). After the middlewares, what they WROTE is judged, since
 that is where it entered. A receiver declares nothing: the envelope proves which process wrote the
 state, and judging it again made every receiver know declarations that are not its own — the blog
 process of `demos/nuxt-blog` has no auth and refused `state.user`. What a handler READS is read by
@@ -753,7 +753,7 @@ is `/backoffice`. The panel is React Admin, built with the package and embedded 
 a bundler; a class extending `Admin` says who enters, and `check` runs before every call of `/admin/call`, which reads the
 session on every host. What the screens show is `AdminModel` and `AdminResource` (`app/admin/src/resource/`), read off the
 card whole: the row an operation names is `CardParam.identifies`, and a page's card holds the fronds another process runs
-(`AppCard.forPage`). Under `fougere serve` a call that carries a cookie or an origin is a page's (`isPageCall`), unless calls
+(`AppCard.forPage`). Under `fougere serve` a call that carries a cookie or an origin is a page's (`CallServer.isOfPage`), unless calls
 are signed. Pinned by `app/admin/tests/`, against a real app, `app/shared/tests/mount.test.ts` and
 `core/tests/page-card.test.ts`.
 
@@ -1250,9 +1250,11 @@ document makes several. It announces `DoorEvent`s (`received`, `decoded`, `encod
 the same observer as the calls, and makes a refusal public by `toPublicError` before the door says
 it. The door's `name` is the package's word and core never switches on it, the way `Protocols`
 knows no protocol. Pinned by `core/tests/door.test.ts`, with a door of no real kind. The call
-envelope is two doors over one wire (`transport/http/src/server.ts`): `peerDoor` marks a call
+envelope is two doors over one wire (`transport/http/src/door/`): `PeerDoor` marks a call
 `fromAnotherProcess`, since the sending process judged it, and takes the state `verify` establishes;
-`pageDoor` takes the state the host resolved and refuses `args`. A page's call used to come out of
+`PageDoor` takes the state the host resolved and refuses `args`. A receiver given `verify` refuses a call nobody
+signed, with no second option to forget, and one object reads a body and writes the answer whatever the host, `HttpExchange`:
+it was written three times, and the copy that forgot a caller leaving halfway let it stop the process (`transport/http/tests/hostile.test.ts`). A page's call used to come out of
 `handleRpc` marked `fromAnotherProcess` too, so the receiver skipped judging the state of a caller outside the
 topology. Measured 2026-10-19: the cycle adds 83 ns to a request nobody watches, 217 ns watched.
 Pinned by `transport/http/tests/doors.test.ts`.
@@ -1322,7 +1324,7 @@ runs code from a CDN. The page is the first answer that is not JSON
 (`ResponseResult.raw`), the case the media-type work takes over. Pinned by `testing/tests/openapi.test.ts`.
 
 **An op an announcement calls has no caller** — `listens` (`wire/Emit.ts`): an op whose binding takes
-a `Fact<T>`. REST serves no route to it, GraphQL no field, and `pageDoor` refuses it
+a `Fact<T>`. REST serves no route to it, GraphQL no field, and `PageDoor` refuses it
 (`PageDoorOptions.listens`, over `app.listens`, which reads the op's code when this process read it
 and its frond's card otherwise — a page's call forwarded to a frond known by its card alone leaves
 signed by this process, and the far side's peer door then trusts it); the peer door still reaches it, which is how a fact crosses, and so does
@@ -1370,7 +1372,7 @@ resolved the caller itself hands `{ state }`. The module loads no boot, which is
 import it. Fougere ships no router: an engine is one, and its middleware stands around the app.
 Measured 2026-10-27 on an app behind six mounts: srvx's `Request` costs 5–7 % against Fastify reading
 natively, where a call costs ~22 µs off the engine on a `GET`. The peer envelope stays read off the
-Node stream (`transport/http/src/serve/RunningReceiver.ts`): through a `Request` the same call answered
+Node stream (`transport/http/src/serve/CallServer.ts`): through a `Request` the same call answered
 29 % less. `server: { use }` (`core/src/config/ServerConfig.ts`) stands srvx middlewares around what `fougere
 serve` answers beside it, outside in, and around nothing else: it is the one host where Fougere is the
 server, and every other host has middlewares of its own. Who is signed in is not a door but the auth frond's op, `session.get`. Pinned by

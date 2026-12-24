@@ -1,7 +1,7 @@
 'use client';
 /** `@fougere/react` — the four primitives, in React, for any host that renders it. */
 export { useQuery, useCommand } from './useFougereData.js';
-export { facade, facadeOf, fetcher, CALL_ENDPOINT } from '@fougere/app/client';
+export { facade, facadeOf, fetcher, CALL_PATH } from '@fougere/app/client';
 export { useFormFor, type FormOptions } from './useFormFor.js';
 export { useCurrentUser, FougereSession } from './useCurrentUser.js';
 

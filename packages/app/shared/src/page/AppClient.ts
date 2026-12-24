@@ -1,8 +1,7 @@
 import { decoded, FougereError, RPC_ADDRESS, ServiceUnavailableError, type FrondCall } from '@fougere/core/contract';
-import { frameCall, unframeResponse, type RpcResponse } from '@fougere/transport-http/client';
+import { CALL_PATH, frameCall, unframeResponse, type RpcResponse } from '@fougere/transport-http/client';
 import { AnswerSchemas } from './AnswerSchemas.js';
 import type { CallInput } from './CallInput.js';
-import { CALL_ENDPOINT } from './endpoint.js';
 import type { Fetcher } from './Fetcher.js';
 
 const DISCOVER: FrondCall = { address: RPC_ADDRESS, op: 'discover' };
@@ -16,7 +15,7 @@ export class AppClient {
 
   private readonly schemas: AnswerSchemas;
 
-  constructor(private readonly fetcher: Fetcher, private readonly endpoint: string = CALL_ENDPOINT) {
+  constructor(private readonly fetcher: Fetcher, private readonly endpoint: string = CALL_PATH) {
     this.schemas = AnswerSchemas.at(endpoint);
   }
 

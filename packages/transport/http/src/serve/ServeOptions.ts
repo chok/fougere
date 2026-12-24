@@ -1,5 +1,5 @@
 import type { ServerMiddleware } from '@fougere/core';
-import type { ReceiveOptions } from '../server.js';
+import type { ReceiveOptions } from '../handleRpc.js';
 
 export interface ServeOptions extends ReceiveOptions {
   /** Port to listen on. 0 (default) picks a free one. */

@@ -40,7 +40,6 @@ beforeAll(async () => {
   receiver = await serve(runner, {
     // The receiver holds the root public key and nothing else — no list of callers.
     verify: (identity, presented) => CallEnvelope.verify(identity, root.publicKey, presented),
-    requireIdentity: true,
   });
   base = `http://127.0.0.1:${receiver.port}`;
 });
