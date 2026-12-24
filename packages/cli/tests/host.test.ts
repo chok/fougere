@@ -53,7 +53,7 @@ it('answers a signed caller, and finishes a running call before it stops', async
   expect(synced).toMatchObject({ code: 0 });
   expect(synced.stdout).toContain('Letter');
   expect(unsigned.code).toBe(1);
-  expect(read.stdout).toContain("Unknown rpc operation 'calls'");
+  expect(read.stdout).toContain('it keeps no calls: add calls() of @fougere/calls to platform:');
 
   const remote = createHttpTransport(url, await identityFromEnv(signed));
   const running = remote({ address: 'letter', op: 'slow' }, { params: {}, query: {}, input: undefined, state: {} });
@@ -92,3 +92,26 @@ it('dev starts two entities that name each other, and answers what a file says o
     await rm(root, { recursive: true, force: true });
   }
 }, 30_000);
+
+it('boots again when the config changes, and once a migration brings the database up to date', async () => {
+  const root = await copyOf('fixtures-migrate');
+  try {
+    const entity = (fields: string) => writeFile(join(root, 'fronds/blog/entities/Post.ts'),
+      `import { entity, primary, text } from '@fougere/schema';\nexport default class Post extends entity({ id: primary(), ${fields} }) {}\n`);
+    await entity('body: text()');
+    await fougere(root, ['migrate', '--latest', '--apply']);
+    const { printed } = await serving({}, ['dev'], root);
+
+    await writeFile(join(root, 'fougere.config.ts'), `${await readFile(join(root, 'fougere.config.ts'), 'utf8')}\n// changed\n`);
+    await vi.waitFor(() => expect(printed()).toContain('reloaded in'), 10_000);
+
+    await entity("body: text(), kind: text({ default: 'news' })");
+    await vi.waitFor(() => expect(printed()).toContain('schema-behind'), 10_000);
+    await fougere(root, ['migrate', '--latest', '--apply']);
+    await vi.waitFor(() => expect(printed().match(/reloaded in/g)).toHaveLength(2), 10_000);
+    expect(printed().match(/reload refused/g)).toHaveLength(1);
+  } finally {
+    host?.kill('SIGKILL');
+    await rm(root, { recursive: true, force: true });
+  }
+}, 40_000);

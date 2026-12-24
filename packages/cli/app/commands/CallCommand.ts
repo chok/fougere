@@ -1,18 +1,31 @@
-import { createAppRunner, FougereError, type App } from '@fougere/core';
+import { createAppRunner, LogThreshold, setLogLevel, type App, type FougereConfig } from '@fougere/core';
+import { loadConfig } from '@fougere/core/node';
+import { CallFailure } from '../../src/command/CallFailure.js';
 import { Command, type Typed } from '../../src/command/Command.js';
 import { TypedCall } from '../../src/command/TypedCall.js';
 import { TypedFlags } from '../../src/command/TypedFlags.js';
 
 /** Drives one operation on the project's app and prints its answer as JSON, wherever `processes:` places it. */
 export default class CallCommand extends Command {
+  static override readonly example: string = 'fougere call post.create --title Hi';
+
   static override readonly readsFlags = true;
 
+  /** What holds no row, or holds it for as long as the process lives. */
+  private static readonly PASSING_SOURCES: ReadonlySet<unknown> = new Set(['memory', 'env']);
+
   async run(typed: Typed): Promise<void> {
-    await this.withApp(async (app) => {
+    await this.withApp(async (app, config) => {
       const call = new TypedCall(app, String(typed.operation));
-      const answer = await createAppRunner(app)(call.address, call.invocation(new TypedFlags(process.argv.slice(2))))
-        .catch((refusal: unknown) => { throw this.withUsage(refusal, call); });
+      const invocation = call.invocation(new TypedFlags(process.argv.slice(2)));
+      const answer = await createAppRunner(app)(call.address, invocation).catch((cause: unknown) => {
+        throw new Error(new CallFailure(cause, { app, config, root: this.projectRoot() }).message(call.usage()), { cause });
+      });
+
       this.ui.json(answer);
+      if (call.writesHere() && this.forgetsRows(config)) {
+        this.ui.caution('Nothing of this is kept: the project has no sources:.\nTo keep rows: https://fougere.dev/docs/data/storage');
+      }
     });
   }
 
@@ -23,17 +36,22 @@ export default class CallCommand extends Command {
     return true;
   }
 
-  private async withApp(use: (app: App) => Promise<void>): Promise<void> {
+  /** What a start has to say is read in `fougere dev`, and what fails is said once, here. */
+  private async withApp(use: (app: App, config: FougereConfig) => Promise<void>): Promise<void> {
     const { bootApp } = await import('@fougere/defaults');
-    const app = await bootApp(this.projectRoot(), {});
+    const level = LogThreshold.fromEnvironment();
+    const root = this.projectRoot();
+    setLogLevel(level ?? 'silent');
+    const app = await bootApp(root, level === undefined ? { extensions: [{ name: 'log' }] } : {});
+    setLogLevel(level ?? 'warn');
     try {
-      await use(app);
+      await use(app, await loadConfig(root));
     } finally {
       await app.dispose();
     }
   }
 
-  private withUsage(refusal: unknown, call: TypedCall): unknown {
-    return refusal instanceof FougereError && refusal.code === 'VALIDATION_FAILED' ? new Error(`${refusal.message}\n${call.usage()}`) : refusal;
+  private forgetsRows({ sources = {} }: FougereConfig): boolean {
+    return Object.values(sources).every((source) => CallCommand.PASSING_SOURCES.has((source as { type?: string }).type));
   }
 }

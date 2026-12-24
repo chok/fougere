@@ -32,6 +32,15 @@ export class ProjectPlan implements Plan {
     return new ProjectPlan({ name, fronds: ProjectPlan.piecesOf(frond), apps: ProjectPlan.piecesOf(app) });
   }
 
+  /** Throws when no directory of a project could be called so. */
+  static refusePiece(kind: Kind, name: string): void {
+    if (!ProjectPlan.PIECE.test(name)) throw new Error(ProjectPlan.misnamed(kind, name));
+  }
+
+  private static misnamed(kind: Kind, name: string): string {
+    return `'${name}' is not ${kind === 'fronds' ? 'a frond' : 'an app'} name: a lowercase letter, then letters, digits and '-'.`;
+  }
+
   private static piecesOf(flag: string): Piece[] {
     return flag.split(',').map((piece) => piece.trim()).filter(Boolean).map((piece) => {
       const [template = piece, name = template, ...rest] = piece.split(':');
@@ -97,7 +106,7 @@ export class ProjectPlan implements Plan {
 
     return this[kind].flatMap(({ template, name }, index) => [
       ...(templates.includes(template) ? [] : [`No ${kind} template '${template}' — available: ${templates.join(', ') || '(none)'}.`]),
-      ...(ProjectPlan.PIECE.test(name) ? [] : [`'${name}' is not a ${kind === 'fronds' ? 'frond' : 'app'} name: a lowercase letter, then letters, digits and '-'.`]),
+      ...(ProjectPlan.PIECE.test(name) ? [] : [ProjectPlan.misnamed(kind, name)]),
       ...(names.indexOf(name) === index ? [] : [`Two ${kind} are called '${name}' — rename one.`]),
     ]);
   }

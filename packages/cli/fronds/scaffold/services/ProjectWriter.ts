@@ -72,6 +72,21 @@ export default class ProjectWriter {
     workspace.holdApps();
   }
 
+  /** One more app in a project that exists: its files stay as they are, and nothing is left of an app that could not be written. */
+  async addTo(workspace: Workspace, host: string, name: string, manager: PackageManager, progress: (step: string) => void = () => {}): Promise<void> {
+    const directory = join(workspace.directory, 'apps', name);
+    try {
+      await this.addApp(workspace, host, name, manager, progress);
+    } catch (error) {
+      rmSync(directory, { recursive: true, force: true });
+      throw error;
+    }
+    workspace.addScripts([name], manager);
+    workspace.admitApps(manager);
+    if (workspace.isLinked()) new LocalPackages().link(workspace);
+    else workspace.pinVersions();
+  }
+
   private async fill(directory: string, plan: Plan, manager: PackageManager, progress: (step: string) => void): Promise<void> {
     progress('Writing the workspace');
     const workspace = this.createWorkspace(directory, plan.name, manager);

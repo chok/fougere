@@ -159,6 +159,18 @@ export default class Post extends entity({ id: primary(), content: text() }, { p
     expect(await rows()).toEqual([{ id: 'p1', content: 'hello' }]);
   });
 
+  it('counts the rows a dropped column takes something from', async () => {
+    await tableOfYesterday();
+    await frozenYesterday();
+    await entityNow(`import { entity, primary } from '@fougere/schema';
+export default class Post extends entity({ id: primary() }) {}
+`);
+    await freeze('v2');
+
+    expect((await shared()).losses).toEqual([{ table: 'posts', column: 'body', rows: 1 }]);
+    expect(await rows()).toEqual([{ id: 'p1', body: 'hello' }]);
+  });
+
   it('lets a whole number become any number', async () => {
     const post = (views: string) => `import { entity, number, primary } from '@fougere/schema';
 export default class Post extends entity({ id: primary(), views: ${views} }) {}

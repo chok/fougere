@@ -1,5 +1,6 @@
 import { createHttpTransport } from '@fougere/transport-http/client';
 import { identityFromEnv, Topology, type CallPage, type CallRecord } from '@fougere/core';
+import { AppAddress } from '../../../src/AppAddress.js';
 import ProjectScan from '../services/ProjectScan.js';
 
 /** One address that was asked, and what came back from it. */
@@ -22,9 +23,6 @@ export interface CallsView {
 }
 
 export default class LogsHandler {
-  /** Where Nuxt, Next and the others serve an app, whose port no project states. */
-  private static readonly LOCAL = 'http://127.0.0.1:3000';
-
   constructor(private projectScan: ProjectScan) {}
 
   /** Follow the calls of the running apps. */
@@ -42,7 +40,7 @@ export default class LogsHandler {
 
         return { ...one, cursor: page.cursor, inFlight: page.inFlight, dropped: page.dropped, calls: page.calls };
       } catch (refusal) {
-        return { ...one, cursor: since[one.url] ?? 0, inFlight: 0, dropped: 0, calls: [], refusal: (refusal as Error).message };
+        return { ...one, cursor: since[one.url] ?? 0, inFlight: 0, dropped: 0, calls: [], refusal: this.reasonOf(refusal as Error) };
       }
     }));
 
@@ -55,12 +53,16 @@ export default class LogsHandler {
   }
 
   private async addresses(root?: string): Promise<{ url: string; fronds?: string[] }[]> {
-    const { config } = await this.projectScan.at(root);
-    const here = this.trimmed(process.env.FOUGERE_URL || LogsHandler.LOCAL);
+    const { config, root: project } = await this.projectScan.at(root);
+    const here = AppAddress.of(project);
     const byUrl = Map.groupBy(Object.entries(Topology.of(config).addresses()), ([, url]) => this.trimmed(url));
     const remotes = [...byUrl].map(([url, placed]) => ({ url, fronds: placed.map(([frond]) => frond) }));
 
     return [{ url: here }, ...remotes.filter((one) => one.url !== here)];
+  }
+
+  private reasonOf({ message }: Error): string {
+    return message.includes("Unknown rpc operation 'calls'") ? 'it keeps no calls: add calls() of @fougere/calls to platform:' : message;
   }
 
   /** The address as it is compared, with no slash at its end. */

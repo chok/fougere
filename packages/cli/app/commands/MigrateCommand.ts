@@ -4,6 +4,8 @@ import { ReportCommand } from '../../src/command/ReportCommand.js';
 
 /** Prints the migration, and runs it with `--apply`. */
 export default class MigrateCommand extends ReportCommand<MigrationPlan> {
+  static override readonly example: string = 'fougere migrate --latest --apply';
+
   protected readonly address = 'migrate';
 
   protected override isRefusal({ refusals }: MigrationPlan): boolean {
@@ -17,8 +19,11 @@ export default class MigrateCommand extends ReportCommand<MigrationPlan> {
       throw new Error([`This migration cannot run as it is${chain}:`, ...reasons, ...plan.warnings].join('\n'));
     }
 
-    for (const change of plan.changes) this.ui.step(`${change.table}: ${this.describe(change)}`);
+    const losses = plan.losses.filter(({ rows }) => rows > 0);
+    const isLoss = (change: MigrationPlan['changes'][number]) => change.kind === 'dropColumn' && losses.some(({ table, column }) => table === change.table && column === change.column);
+    for (const change of plan.changes.filter((one) => !isLoss(one))) this.ui.step(`${change.table}: ${this.describe(change)}`);
     for (const line of plan.added) this.ui.step(`create ${line.replace(/ — no (table|column)$/, '')}`);
+    for (const { table, column, rows } of losses) this.ui.warn(`${table}: drop ${pc.bold(column)}, and what ${rows} row${rows === 1 ? '' : 's'} hold${rows === 1 ? 's' : ''} in it`);
     for (const warning of plan.warnings) this.ui.warn(warning);
 
     const planned = plan.changes.length + plan.added.length;
@@ -39,11 +44,12 @@ export default class MigrateCommand extends ReportCommand<MigrationPlan> {
       return;
     }
     if (plan.ran.length === 0) {
-      this.ui.info(`${planned} change(s) — run again with ${pc.bold('--apply')} to make it so.`);
+      const lost = losses.length === 0 ? '' : `, ${losses.length} of them losing data`;
+      this.ui.info(`${planned} change${planned === 1 ? '' : 's'}${lost} — run again with ${pc.bold('--apply')} to make it so.`);
 
       return;
     }
-    this.ui.success(`${planned} change(s) applied.`);
+    this.ui.success(`${planned} change${planned === 1 ? '' : 's'} applied.`);
   }
 
   private describe(change: MigrationPlan['changes'][number]): string {

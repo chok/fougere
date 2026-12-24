@@ -49,8 +49,12 @@ export class LocalPackages {
     }
 
     const path = join(workspace.directory, 'pnpm-workspace.yaml');
+    const text = readFileSync(path, 'utf8').trimEnd();
     const overrides = [...shared].map(([name, directory]) => `  ${name.includes('/') ? `'${name}'` : name}: link:${directory}`);
-    writeFileSync(path, `${readFileSync(path, 'utf8').trimEnd()}\n\noverrides:\n${overrides.join('\n')}\n`);
+    const added = overrides.filter((line) => !text.includes(`\n${line.slice(0, line.indexOf(': '))}: `));
+    writeFileSync(path, /^overrides:$/m.test(text)
+      ? `${text.replace(/^overrides:$/m, ['overrides:', ...added].join('\n'))}\n`
+      : `${text}\n\noverrides:\n${overrides.join('\n')}\n`);
   }
 
   private copyIn({ directory }: Manifest, name: string): Manifest | undefined {

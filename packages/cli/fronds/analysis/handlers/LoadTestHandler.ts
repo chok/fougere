@@ -1,6 +1,7 @@
 import { loadScript, reachableOps } from '@fougere/testing/load';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { AppAddress } from '../../../src/AppAddress.js';
 import ProjectScan from '../services/ProjectScan.js';
 import { Topology } from '@fougere/core';
 
@@ -17,18 +18,18 @@ export default class LoadTestHandler {
   constructor(private projectScan: ProjectScan) {}
 
   /** Write a k6 load test of every operation. */
-  async execute(input: { root?: string; facade?: string; out?: string; force?: boolean }): Promise<LoadScenario> {
+  async execute(input: { root?: string; facade?: string; out?: string; force?: boolean; json?: boolean }): Promise<LoadScenario> {
     const { root, fronds, config } = await this.projectScan.at(input.root);
-    const facade = input.facade?.trim() || undefined;
+    const facade = input.facade?.trim() || `${AppAddress.of(root)}/_fougere/call`;
     const remotes = Topology.of(config).addresses();
-    const script = loadScript({ fronds }, { ...(facade ? { facade } : {}), remotes });
+    const script = loadScript({ fronds }, { facade, remotes });
 
-    const file = input.out === undefined ? join(root, 'load.js') : input.out || null;
+    const file = input.out === undefined ? (input.json ? null : join(root, 'load.js')) : input.out || null;
     if (file) await this.write(file, script, input.force);
 
     return {
       file,
-      facade: facade ?? 'http://127.0.0.1:3000/_fougere/call',
+      facade,
       operations: reachableOps({ fronds }, { remotes }).map((one) => one.method),
       script,
     };

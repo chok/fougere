@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
+import { isProject, projectRootOf } from '@fougere/core/node';
 import ProjectWriter from '../../fronds/scaffold/services/ProjectWriter.js';
 import { Command, type Typed } from '../../src/command/Command.js';
 import { Composer } from '../../src/composer/Composer.js';
@@ -14,6 +15,12 @@ interface Decision { plan: ProjectPlan; replace: boolean }
 
 /** A plan, from the flags or the composer, then one write. */
 export default class NewCommand extends Command {
+  static override readonly example: string = 'fougere new shop --frond blog --app nuxt';
+
+  static override readonly readsProject = false;
+
+  static override readonly hidden = ['local'];
+
   private readonly cwd = process.cwd();
 
   private readonly catalog = { fronds: Starters.fronds, apps: Starters.hosts };
@@ -21,6 +28,10 @@ export default class NewCommand extends Command {
   private readonly hasTerminal = Boolean(process.stdin.isTTY);
 
   async run(typed: Typed): Promise<void> {
+    const around = projectRootOf(this.cwd);
+    if (isProject(around)) {
+      throw new Error(`You are inside the project ${basename(around)}.\nTo add to it: fougere add frond ${typed.name || 'billing'} --entity Invoice, or fougere add app next`);
+    }
     this.ui.intro();
     const named = typed.local ? new PackageManager('pnpm') : await writtenFor(typed.packageManager as string | undefined, this.cwd);
     const planned = ProjectPlan.of(typed);

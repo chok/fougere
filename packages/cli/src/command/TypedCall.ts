@@ -1,11 +1,11 @@
 import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES, type App, type FrondCall, type InvocationContext, type Binding } from '@fougere/core';
-import { lowerFirst } from '@fougere/core/contract';
 import type { OperationContract } from '@fougere/core/descriptor';
 import { Shapes, type Shape } from '@fougere/schema';
 import type { ArgDef } from 'citty';
-import pc from 'picocolors';
 import { CommandArguments } from './CommandArguments.js';
+import { FlagTable } from './FlagTable.js';
 import { kebabOf } from './kebabOf.js';
+import { ServedNames } from './ServedNames.js';
 import type { TypedFlags } from './TypedFlags.js';
 
 /**
@@ -19,12 +19,20 @@ export class TypedCall {
 
   private readonly sources: readonly Binding['source'][];
 
-  constructor(app: App, private readonly target: string) {
-    const [, address = '', op = ''] = /^(.+)\.([^.]+)$/.exec(target) ?? [];
-    this.address = { address: lowerFirst(address), op };
+  constructor(private readonly app: App, private readonly target: string) {
+    this.address = new ServedNames(app).callOf(target);
+    const { address, op } = this.address;
     this.contract = app.fronds.flatMap((frond) => frond.handlers)
-      .find((handler) => handler.address === this.address.address)?.operations.get(op);
+      .find((handler) => handler.address === address && handler.operations.has(op))?.operations.get(op);
     this.sources = (this.contract?.binding ?? []).map(({ source }) => source);
+  }
+
+  /** Whether it may write, and in this process. */
+  writesHere(): boolean {
+    const { address, op } = this.address;
+    const operation = this.app.operationsFor(address)?.get(op);
+
+    return operation?.kind === 'command' && operation.placement !== 'remote';
   }
 
   invocation(flags: TypedFlags): InvocationContext {
@@ -62,23 +70,21 @@ export class TypedCall {
 
   /** What the operation does, then its flags, one a line. */
   help(): string {
-    if (!this.contract) throw new Error(`This project has no operation '${this.target}'. \`fougere explain\` lists them.`);
+    if (!this.contract) throw new Error(`The code of ${this.target} is in another project, so its flags are not known here.`);
 
-    const flags = this.flags();
-    const width = Math.max(0, ...flags.map(({ name, type }) => name.length + type.length));
+    const lines = new FlagTable(this.flags().map((flag) => ({ ...flag, name: `--${flag.name}` }))).lines();
 
     return [
       ...(this.contract.description ? [this.contract.description, ''] : []),
       this.usage(),
-      ...(flags.length > 0 ? [''] : []),
-      ...flags.map(({ name, type, isRequired, description }) =>
-        `  --${pc.cyan(name)} ${pc.dim(type)}${' '.repeat(width - name.length - type.length)}  ${[isRequired ? 'required' : '', description].filter(Boolean).join(' — ')}`.trimEnd()),
+      ...(lines.length > 0 ? ['', ...lines] : []),
     ].join('\n');
   }
 
   /** The word for what a flag holds, a list being the flag given several times. */
   private typeOf(shape: Shape | undefined): string {
     const type = Shapes.typeOf(shape) ?? 'text';
+    if (type === 'choice') return Shapes.of(shape).base!.enum!.filter((value) => value !== null).join('|');
 
     return type === 'array' ? 'list' : type;
   }

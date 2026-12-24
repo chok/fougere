@@ -5,6 +5,8 @@ import ServeCommand, { type Hosting } from './ServeCommand.js';
 
 /** `fougere serve` from the sources, booted again when one changes. */
 export default class DevCommand extends ServeCommand {
+  static override readonly example: string = 'fougere dev';
+
   static override readonly runsBuild = false;
 
   /** Its reader wants the address, where a deployment reads how it started. */
@@ -20,6 +22,6 @@ export default class DevCommand extends ServeCommand {
       return bootApp(root, { process: running });
     };
 
-    return { boot, watched: [resolve(root, conventions.fronds), resolve(root, REMOTES)] };
+    return { boot, watched: [resolve(root, conventions.fronds), resolve(root, REMOTES)], isRootFile: (name) => /^(fougere\.config|fronds)\.m?[jt]s$/.test(name) };
   }
 }

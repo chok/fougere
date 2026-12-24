@@ -82,6 +82,11 @@ export function projectRootOf(dir: string): string {
   return up((at) => existsSync(join(at, DEFAULT_CONVENTIONS.fronds))) ?? up((at) => configFileIn(at) !== undefined) ?? resolve(dir);
 }
 
+/** Whether a directory is a project: it holds the fronds or a config file. */
+export function isProject(dir: string): boolean {
+  return existsSync(join(dir, DEFAULT_CONVENTIONS.fronds)) || configFileIn(dir) !== undefined;
+}
+
 async function loadConfigFrom(dir: string, fresh?: boolean): Promise<FougereConfig> {
   const path = configFileIn(dir);
   if (!path) return {};

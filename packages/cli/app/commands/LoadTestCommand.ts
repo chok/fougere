@@ -3,6 +3,8 @@ import { ReportCommand } from '../../src/command/ReportCommand.js';
 
 /** Writes the load scenario the project describes; the weights, stages and thresholds are yours. */
 export default class LoadTestCommand extends ReportCommand<LoadScenario> {
+  static override readonly example: string = 'fougere load-test --out load.js';
+
   protected readonly address = 'loadTest';
 
   protected show({ operations, file, script, facade }: LoadScenario): void {

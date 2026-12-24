@@ -7,6 +7,8 @@ import { RootKey } from '../../src/RootKey.js';
 
 /** Binds one frond's name to a fresh key signed by the root; the key is printed as lines of an `.env`, never stored. */
 export default class GrantCommand extends Command {
+  static override readonly example: string = 'fougere grant billing';
+
   async run(typed: Typed): Promise<void> {
     const frond = String(typed.frond);
     const { key, grant } = await new RootKey(this.projectRoot()).grant(frond);

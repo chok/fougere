@@ -3,6 +3,8 @@ import { ReportCommand } from '../../src/command/ReportCommand.js';
 
 /** `fougere build`, reporting what it wrote. */
 export default class BuildCommand extends ReportCommand<BuildReport> {
+  static override readonly example: string = 'fougere build';
+
   protected readonly address = 'build';
 
   protected show({ fronds, entities, handlers, built, files, diagnostics }: BuildReport): void {

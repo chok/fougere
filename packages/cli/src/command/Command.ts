@@ -12,6 +12,15 @@ export abstract class Command {
   /** Whether its flags are those of what it runs, which it reads itself. */
   static readonly readsFlags: boolean = false;
 
+  /** Whether it is about a project, and refuses outside one. */
+  static readonly readsProject: boolean = true;
+
+  /** The command as one would type it, for its help. */
+  static readonly example: string | undefined = undefined;
+
+  /** What a person has no use for, left out of its help. */
+  static readonly hidden: readonly string[] = [];
+
   constructor(protected readonly app: App, protected readonly ui: Ui) {}
 
   /** Throwing is how a command refuses: the message is printed and the process exits 1. */

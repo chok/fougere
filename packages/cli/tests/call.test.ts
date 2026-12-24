@@ -1,6 +1,7 @@
 /** `fougere call`: a flag is text, and each parameter reads it as what it is. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { TypedFlags } from '../src/command/TypedFlags.js';
 import { copyOf, fougere } from './terminal.js';
@@ -44,6 +45,42 @@ describe('fougere call', () => {
 
     expect(names).toContain('post.read');
     expect((await fougere(root, ['call', 'post.list'])).code).toBe(0);
+  });
+});
+
+describe('what a call says beside its answer', () => {
+  it('is that nothing is kept, once something was written, and nothing of it on the output', async () => {
+    const [written, read] = await Promise.all([fougere(root, ['call', 'post.create', '--title', 'Hi', '--tags', 'news']), fougere(root, ['call', 'post.list'])]);
+
+    expect(written.stderr).toContain('Nothing of this is kept: the project has no sources:.');
+    expect(JSON.parse(written.stdout)).toMatchObject({ title: 'Hi' });
+    expect(read.stderr).toBe('');
+  });
+
+  it.each([
+    [['post'], 'Which operation of post? It serves '],
+    [['pst'], "'pst' names no operation. Did you mean 'post'?"],
+    [['post.lst'], "post has no lst. Did you mean 'post.list'?"],
+  ])('%j says what to type', async (typed, said) => {
+    const { code, stderr } = await fougere(root, ['call', ...typed]);
+
+    expect(stderr).toContain(said);
+    expect(code).toBe(1);
+  });
+});
+
+describe('a call to a process that is not started', () => {
+  it('says where it should be and how to start it, with no stack', async () => {
+    const split = await copyOf('fixtures-call');
+    try {
+      await writeFile(join(split, 'fougere.config.ts'), "export default { processes: { back: { url: 'http://127.0.0.1:9', fronds: ['blog'] } } };\n");
+      const { code, stderr } = await fougere(split, ['call', 'post.list']);
+
+      expect(stderr).toBe('■  back does not answer at http://127.0.0.1:9.\n   Start it: fougere dev back\n');
+      expect(code).toBe(1);
+    } finally {
+      await rm(split, { recursive: true, force: true });
+    }
   });
 });
 
@@ -115,8 +152,8 @@ describe('what a command says of itself', () => {
   it('gives the flags of an operation', async () => {
     const { stdout } = await fougere(root, ['call', 'post.create', '--help']);
 
-    expect(stdout).toMatch(/--title text\s+required/);
-    expect(stdout).toMatch(/--view-count number/);
+    expect(stdout).toMatch(/--title\s+text\s+required/);
+    expect(stdout).toMatch(/--view-count\s+number/);
   });
 });
 
@@ -131,5 +168,36 @@ describe('from a directory of the project', () => {
     const { stdout } = await fougere(join(root, 'fronds/blog/entities'), ['check', '--json']);
 
     expect(JSON.parse(stdout)).toMatchObject({ fronds: 2, handlers: 2 });
+  });
+});
+
+describe('a command typed outside a project', () => {
+  it('refuses, where an empty answer would read as an empty project', async () => {
+    const nowhere = await mkdtemp(join(tmpdir(), 'fougere-nowhere-'));
+    try {
+      const refused = await Promise.all([['explain'], ['check'], ['dev'], ['migrate']].map((typed) => fougere(nowhere, typed)));
+
+      for (const { code, stderr } of refused) {
+        expect(stderr).toContain('No Fougere project here, nor above.');
+        expect(code).toBe(1);
+      }
+      expect((await fougere(root, ['check', '--root', nowhere])).stderr).toContain(`No Fougere project in ${nowhere}.`);
+      expect((await fougere(nowhere, ['explain', '--help'])).code).toBe(0);
+      expect((await fougere(nowhere, ['completion', 'zsh'])).code).toBe(0);
+    } finally {
+      await rm(nowhere, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('the help of a command', () => {
+  it('names what it takes, a choice by its words, and an example', async () => {
+    const { stdout } = await fougere(root, ['new', '--help']);
+
+    expect(stdout).toContain('Usage: fougere new [name] [flags]');
+    expect(stdout).toMatch(/--package-manager\s+npm\|pnpm\|bun\|yarn/);
+    expect(stdout).toContain('Example: fougere new shop');
+    expect(stdout).not.toContain('--local');
+    expect(stdout).not.toContain('Default: )');
   });
 });

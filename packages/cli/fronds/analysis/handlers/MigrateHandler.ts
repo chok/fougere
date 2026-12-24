@@ -4,7 +4,7 @@ import type { Database, Migration, StepChange } from '@fougere/adapter-sql';
 import type { SetDiff } from '@fougere/schema';
 import { EntityShapes } from '../../../src/frozen/EntityShapes.js';
 import { FrozenFrond } from '../../../src/frozen/FrozenFrond.js';
-import { SourceMigration } from '../../../src/migration/SourceMigration.js';
+import { SourceMigration, type Loss } from '../../../src/migration/SourceMigration.js';
 import ProjectScan from '../services/ProjectScan.js';
 import type Migrate from '../entities/Migrate.js';
 
@@ -13,6 +13,8 @@ export interface MigrationPlan {
   chain: string[];
   /** What touches live data — renames and drops, from the frozen chain and from `previous:`. */
   changes: StepChange[];
+  /** Among them, the columns that go with what rows hold in them. */
+  losses: Loss[];
   /** What the additive pass creates — a table, a column. */
   added: string[];
   refusals: Migration['refusals'][number][];
@@ -33,7 +35,7 @@ export default class MigrateHandler {
     const scan = await this.projectScan.at(input.root ?? undefined);
     const fronds = FrozenFrond.among(scan.fronds, resolveConventions(scan.config.conventions).dirs.versions);
     const versions = await Promise.all(fronds.map((frond) => frond.versions.list()));
-    const nothing: MigrationPlan = { chain: this.chainOf(versions.flat()), changes: [], added: [], warnings: [], ran: [], checked: [], refusals: [] };
+    const nothing: MigrationPlan = { chain: this.chainOf(versions.flat()), changes: [], losses: [], added: [], warnings: [], ran: [], checked: [], refusals: [] };
 
     const refusals = input.latest ? [] : (await Promise.all(fronds.map((frond) => frond.refusals()))).flat();
     if (refusals.length > 0) return { ...nothing, refusals };
@@ -61,6 +63,7 @@ export default class MigrateHandler {
         const planned: MigrationPlan = {
           ...nothing,
           changes,
+          losses: (await Promise.all(migrations.map((migration) => migration.losses()))).flat(),
           added: (await storage.pending?.(app) ?? []).filter((line) => !renamed.has(line)),
           refusals: migrations.flatMap((migration) => migration.refusals()),
           warnings: migrations.flatMap((migration) => migration.warnings()),

@@ -42,9 +42,9 @@ export class ProjectCheck {
 
   /** What `fougere dev` would refuse to start on. */
   private async startRefusals(): Promise<Diagnostic[]> {
-    const { root, config, written, vocabulary = [] } = this.project;
+    const { root, config, source, vocabulary = [] } = this.project;
     const file = appOptionsFileIn(root);
-    const read = file ? await appOptionsIn(file) : { fronds: written, vocabulary: vocabulary.map(({ term }) => term) };
+    const read = file ? await appOptionsIn(file) : { fronds: source, vocabulary: vocabulary.map(({ term }) => term) };
     const { refusalsOf } = await import('@fougere/defaults');
     const level = logLevel();
     setLogLevel('error');

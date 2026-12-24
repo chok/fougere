@@ -14,6 +14,6 @@ export default class ProjectScan {
     const config = await loadConfig(target);
     const scanned = await scanProject(target, undefined, conventions);
 
-    return { config, ...scanned, written: scanned.fronds, fronds: FrondTree.nested(scanned.fronds, config.fronds) };
+    return { config, ...scanned, source: scanned.fronds, fronds: FrondTree.nested(scanned.fronds, config.fronds) };
   }
 }

@@ -5,6 +5,8 @@ import { ReportCommand } from '../../src/command/ReportCommand.js';
 
 /** What answers each port, frond by frond, then what the app is made of; every registry with `--all`. */
 export default class PortsCommand extends ReportCommand<Plugged[]> {
+  static override readonly example: string = 'fougere ports';
+
   private static readonly SHOWN = 8;
 
   /** The registries an app chooses among; the others are Fougere's own. */

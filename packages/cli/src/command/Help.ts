@@ -4,7 +4,7 @@ import type { CliCommand } from './CliCommand.js';
 /** What `fougere --help` prints: every command, by the moment one types it. */
 export class Help {
   private static readonly MOMENTS: Record<string, readonly string[]> = {
-    Start: ['new', 'dev', 'call'],
+    Start: ['new', 'add', 'dev', 'call'],
     Inspect: ['check', 'explain', 'graph', 'ports', 'logs'],
     Database: ['freeze', 'migrate'],
     Deploy: ['build', 'serve', 'keys', 'grant', 'load-test'],

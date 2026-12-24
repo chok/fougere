@@ -7,6 +7,8 @@ import pc from 'picocolors';
 
 /** `fougere graph`: where the fronds run and which reaches which, then the entities. */
 export default class GraphCommand extends ReportCommand<GraphResult> {
+  static override readonly example: string = 'fougere graph';
+
   private static readonly SPLIT_FROM = 6;
 
   protected readonly address = 'graph';

@@ -4,6 +4,10 @@ import { Command, type Typed } from '../../src/command/Command.js';
 
 /** `fougere explain`: what the project serves, or how one operation is served. */
 export default class ExplainCommand extends Command {
+  static override readonly example: string = 'fougere explain post.publish';
+
+  static override readonly hidden = ['names'];
+
   async run(typed: Typed): Promise<void> {
     if (typed.names || !typed.operation) return this.list(typed);
 

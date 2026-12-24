@@ -91,7 +91,7 @@ export class CommandArguments {
 
     const withDefault = { ...common, ...(value === undefined || CommandArguments.WITHOUT_DEFAULT.has(type) ? {} : { default: String(value) }) };
     const options = this.optionsOf(field);
-    if (options) return { ...withDefault, type: 'enum', options };
+    if (options) return isPositional ? { ...withDefault, type: 'positional', valueHint: options.join('|') } : { ...withDefault, type: 'enum', options };
 
     return { ...withDefault, type: isPositional ? 'positional' : 'string' };
   }

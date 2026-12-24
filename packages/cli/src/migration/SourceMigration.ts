@@ -2,6 +2,13 @@ import type { SourceView } from '@fougere/core';
 import type { Database, DatabaseSchema, Migration, Table } from '@fougere/adapter-sql';
 import type { SetDiff } from '@fougere/schema';
 
+/** A column about to go, and how many rows hold something in it. */
+export interface Loss {
+  table: string;
+  column: string;
+  rows: number;
+}
+
 /** What a step does to one SQL source, read against the tables it holds. */
 export class SourceMigration {
   private constructor(
@@ -37,6 +44,13 @@ export class SourceMigration {
       ...this.plan.keptColumns.map(({ table, column }) => `${table}.${column} is kept — another frond still declares it`),
       ...this.tables.flatMap((table) => this.undeclaredRename(table)),
     ];
+  }
+
+  /** The columns that go, and how many rows hold something in each. */
+  async losses(): Promise<Loss[]> {
+    const dropped = this.plan.changes.filter((change) => change.kind === 'dropColumn');
+
+    return Promise.all(dropped.map(async ({ table, column }) => ({ table, column, rows: await this.database.rowsHolding(table, column) })));
   }
 
   apply(): Promise<readonly string[]> {

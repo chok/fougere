@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_CONVENTIONS } from '@fougere/core';
 import { CliPackage } from '../CliPackage.js';
@@ -16,6 +16,22 @@ export class Workspace {
   /** The apps are its members, so they install one `@fougere/core` with the root. */
   holdApps(): void {
     this.manifest.change((content) => { content.workspaces ??= ['apps/*']; });
+  }
+
+  /** Whether its `@fougere/*` packages are those of a checkout. */
+  isLinked(): boolean {
+    const { dependencies = {} } = this.manifest.read();
+
+    return dependencies['@fougere/core']?.startsWith('link:') === true;
+  }
+
+  /** Lets pnpm see the apps, whose list is not in `package.json`; what the file says already stays. */
+  admitApps(manager: PackageManager): void {
+    const path = join(this.directory, 'pnpm-workspace.yaml');
+    if (manager.name !== 'pnpm') return;
+    const text = existsSync(path) ? readFileSync(path, 'utf8') : '';
+    if (/^\s*-\s*['"]?apps\/\*/m.test(text)) return;
+    writeFileSync(path, /^packages:/m.test(text) ? text.replace(/^packages:.*$/m, (line) => `${line}\n  - apps/*`) : `packages:\n  - apps/*\n\n${text}`);
   }
 
   /** One script per app, and `dev` for the first; with no app, `dev` runs the fronds. */

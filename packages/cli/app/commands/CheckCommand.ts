@@ -6,6 +6,8 @@ import { relative } from 'node:path';
 
 /** `fougere check`: what does not hold, and an exit code a CI reads. */
 export default class CheckCommand extends ReportCommand<CheckResult> {
+  static override readonly example: string = 'fougere check';
+
   private static readonly WIDTH = 76;
 
   protected readonly address = 'check';

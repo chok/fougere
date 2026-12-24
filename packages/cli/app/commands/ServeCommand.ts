@@ -1,21 +1,26 @@
 import { existsSync, readFileSync, watch } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type App } from '@fougere/core';
+import { BootError, createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type App } from '@fougere/core';
 import { answer as webAnswer } from '@fougere/app/answer';
 import { ALIASES, appOptionsFileIn, BUILD_DIRECTORY, loadConfig, registerFrondAliases } from '@fougere/core/node';
 import { Registry } from '@fougere/registry';
 import { LOOPBACK_HOSTS, serve, type RunningReceiver } from '@fougere/transport-http';
+import { AppAddress } from '../../src/AppAddress.js';
 import { Command, type Typed } from '../../src/command/Command.js';
 
 /** What a host boots, and the directories whose change boots it again — none for what a build wrote. */
 export interface Hosting {
   boot(): Promise<App>;
   watched: string[];
+  /** The files of the project's root that change it too. */
+  isRootFile?(name: string): boolean;
 }
 
 /** A process of the topology — the app when none is named — served over HTTP from what `fougere build` wrote. */
 export default class ServeCommand extends Command {
-  static readonly DEFAULT_PORT = 4100;
+  static override readonly example: string = 'fougere serve blog --port 4200';
+
+  static readonly DEFAULT_PORT = AppAddress.FRONDS;
 
   static override readonly runsBuild: boolean = true;
 
@@ -23,6 +28,14 @@ export default class ServeCommand extends Command {
 
   /** How long the files are left to settle before one change boots again. */
   private static readonly SETTLE_MS = 60;
+
+  /** How long before a reload the database held back is tried again. */
+  private static readonly RETRY_MS = 1_000;
+
+  private retry: NodeJS.Timeout | undefined;
+
+  /** Why the last reload was refused, said once however many times it is tried. */
+  private lastRefusal: string | undefined;
 
   /** What a boot writes at least. */
   protected readonly bootLevel: 'info' | 'warn' = 'info';
@@ -126,23 +139,33 @@ export default class ServeCommand extends Command {
   }
 
   private async reload(hosting: Hosting, replace: (next: App) => Promise<void>): Promise<void> {
+    clearTimeout(this.retry);
     const start = performance.now();
     try {
       const next = await Registry.reloading(() => this.boot(hosting), () => {});
+      this.lastRefusal = undefined;
       this.ui.step(`reloaded in ${(performance.now() - start).toFixed(0)} ms`);
       await replace(next);
     } catch (refusal) {
-      this.ui.error(`reload refused — ${(refusal as Error).message}`);
+      const { message } = refusal as Error;
+      if (message !== this.lastRefusal) this.ui.error(`reload refused — ${message}`);
+      this.lastRefusal = message;
+      if (this.isBehind(refusal)) this.retry = setTimeout(() => { void this.reload(hosting, replace); }, ServeCommand.RETRY_MS);
     }
   }
 
-  private watch({ watched }: Hosting, onChange: () => Promise<void>): void {
+  /** The database is brought up to date from another terminal, which changes no file here. */
+  private isBehind(refusal: unknown): boolean {
+    return refusal instanceof BootError && refusal.reasons.some(({ code }) => code === 'schema-behind');
+  }
+
+  private watch({ watched, isRootFile }: Hosting, onChange: () => Promise<void>): void {
     let settling: NodeJS.Timeout | undefined;
-    for (const path of watched.filter((directory) => existsSync(directory))) {
-      watch(path, { recursive: true }, () => {
-        clearTimeout(settling);
-        settling = setTimeout(() => { void onChange(); }, ServeCommand.SETTLE_MS);
-      });
-    }
+    const settle = () => {
+      clearTimeout(settling);
+      settling = setTimeout(() => { void onChange(); }, ServeCommand.SETTLE_MS);
+    };
+    for (const path of watched.filter((directory) => existsSync(directory))) watch(path, { recursive: true }, settle);
+    if (isRootFile) watch(this.projectRoot(), (_, name) => { if (name && isRootFile(name)) settle(); });
   }
 }

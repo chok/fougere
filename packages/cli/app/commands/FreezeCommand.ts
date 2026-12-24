@@ -6,6 +6,8 @@ import { ReportCommand } from '../../src/command/ReportCommand.js';
 
 /** Cuts a version: inspects, asks what only a human knows, then records. */
 export default class FreezeCommand extends ReportCommand<FreezeInspection> {
+  static override readonly example: string = 'fougere freeze v2 --dropped post.summary';
+
   protected readonly address = 'freeze';
 
   /** With `--json` nobody is asked, so a question left open is a refusal. */
@@ -80,7 +82,7 @@ export default class FreezeCommand extends ReportCommand<FreezeInspection> {
       for (const change of answer.changes) {
         if (change.kind === 'removed') {
           this.ui.warn(
-            `${entity}.${change.field} and its data are deleted at the next migrate. If it was renamed, say so on the field with previous:. `
+            `${entity}.${change.field} and its data are deleted at the next migrate. If it was renamed, say so on the entity with previous:. `
             + `To keep the column, write kept: { ${entity}: ['${change.field}'] } in the from.json of ${written.version}.`,
           );
         }

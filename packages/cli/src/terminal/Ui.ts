@@ -56,6 +56,11 @@ export class Ui {
     process.stderr.write(`${pc.dim(text)}\n`);
   }
 
+  /** The same beside the result, which a pipe does not receive. */
+  caution(text: string): void {
+    process.stderr.write(`${pc.yellow('▲')}  ${this.under(text)}\n`);
+  }
+
   error(text: string): void {
     process.stderr.write(`${pc.red('■')}  ${this.under(text)}\n`);
   }

@@ -1,18 +1,20 @@
 import { readdir } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { App } from '@fougere/core';
-import { projectRootOf } from '@fougere/core/node';
-import { defineCommand, runCommand, showUsage } from 'citty';
+import { isProject, projectRootOf } from '@fougere/core/node';
+import { defineCommand, runCommand } from 'citty';
 import { ProjectLoader } from '../ProjectLoader.js';
 import { Ui } from '../terminal/Ui.js';
 import { ClosestName } from './ClosestName.js';
 import { CliCommand } from './CliCommand.js';
 import type { Command, Typed } from './Command.js';
+import { CommandHelp } from './CommandHelp.js';
 import { Help } from './Help.js';
 import { kebabOf } from './kebabOf.js';
+import { TypedFlags } from './TypedFlags.js';
 
-type CommandClass = (new (app: App, ui: Ui) => Command) & Pick<typeof Command, 'runsBuild' | 'readsFlags'>;
+type CommandClass = (new (app: App, ui: Ui) => Command) & Pick<typeof Command, 'runsBuild' | 'readsFlags' | 'readsProject' | 'example' | 'hidden'>;
 
 const HELP: ReadonlySet<string | undefined> = new Set(['help', '--help', '-h', undefined]);
 
@@ -56,10 +58,23 @@ export class CommandLine {
       },
     });
 
+    const isHelp = words.some((word) => word === '--help' || word === '-h');
+    if (!isHelp && CommandOf.readsProject) this.refuseOutside(words);
     if (!CommandOf.runsBuild) await ProjectLoader.install(projectRootOf(process.cwd()));
-    if (!words.some((word) => word === '--help' || word === '-h')) return void await runCommand(definition, { rawArgs: [...words] });
+    if (!isHelp) return void await runCommand(definition, { rawArgs: [...words] });
+
     const word = words.find((one) => !one.startsWith('-'));
-    if (word === undefined || !await printed.help(word)) await showUsage(defineCommand({ meta, args: command.arguments.definitions }));
+    if (word === undefined || !await printed.help(word)) this.ui.line(new CommandHelp(command, CommandOf).render());
+  }
+
+  /** An empty answer outside a project would read as an empty project. */
+  private refuseOutside(words: readonly string[]): void {
+    const typed = new TypedFlags(words).entries(['root']).find(([name]) => name === 'root')?.[1];
+    if (typeof typed === 'string') {
+      if (!isProject(resolve(typed))) throw new Error(`No Fougere project in ${typed}.`);
+    } else if (!isProject(projectRootOf(process.cwd()))) {
+      throw new Error('No Fougere project here, nor above.\nGo into one, or create it: fougere new shop');
+    }
   }
 
   /** A flag or a word the command does not have would be left out in silence. */

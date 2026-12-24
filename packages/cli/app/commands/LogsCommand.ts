@@ -5,6 +5,8 @@ import { Command, type Typed } from '../../src/command/Command.js';
 
 /** `fougere logs`: the call log of every running app of this project, followed. */
 export default class LogsCommand extends Command {
+  static override readonly example: string = 'fougere logs';
+
   private static readonly EVERY_MS = 500;
 
   private static readonly ROUTE = { local: pc.green, remote: pc.cyan, system: pc.magenta } as const;

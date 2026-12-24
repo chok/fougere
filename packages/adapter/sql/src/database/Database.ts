@@ -116,6 +116,13 @@ export class Database {
     return statements;
   }
 
+  /** How many rows hold something in a column. */
+  async rowsHolding(table: string, column: string): Promise<number> {
+    const { rows } = await this.db.selectFrom(table).select(({ fn }) => fn.countAll().as('rows')).where(column, 'is not', null).executeTakeFirstOrThrow();
+
+    return Number(rows);
+  }
+
   private async run(statements: readonly string[]): Promise<void> {
     for (const statement of statements) await sql.raw(statement).execute(this.db);
   }
