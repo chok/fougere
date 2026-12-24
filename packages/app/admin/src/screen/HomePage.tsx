@@ -17,9 +17,13 @@ export function HomePage(): ReactElement {
       <Title title={words('home.title', 'Home')} />
       {fronds.length === 0 && <Typography color="text.secondary">{words('home.empty', 'This app serves no rows yet: an entity shows here once a handler lists it.')}</Typography>}
       {fronds.map(([frond, resources]) => (
-        <Box key={frond} component="section" aria-label={FieldLabel.words(frond)} sx={{ mb: 3, ...(fronds.length > 1 && { border: 1, borderColor: 'divider', borderRadius: 1, overflow: 'hidden' }) }}>
-          {fronds.length > 1 && <Typography component="h2" sx={{ px: 2, py: 1, borderBottom: 1, borderColor: 'divider', bgcolor: 'action.selected', fontSize: 15, fontWeight: 700 }}>{FieldLabel.words(frond)}</Typography>}
-          <Box sx={{ ...(fronds.length > 1 && { p: 2 }), display: 'grid', gap: 2, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+        <Box key={frond} component="section" aria-label={FieldLabel.words(frond)} sx={{ mb: 5 }}>
+          {fronds.length > 1 && (
+            <Typography component="h2" sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5, fontSize: 17, fontWeight: 650, '&::after': { content: '""', flex: 1, borderTop: 1, borderColor: 'divider' } }}>
+              {FieldLabel.words(frond)}
+            </Typography>
+          )}
+          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
             {resources.filter((resource) => resource.serves('list')).map((resource) => <ResourceCard key={resource.name} resource={resource} />)}
           </Box>
         </Box>

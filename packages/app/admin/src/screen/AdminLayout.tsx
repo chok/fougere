@@ -1,8 +1,7 @@
 import { Box, Typography } from '@mui/material';
 import type { ReactElement } from 'react';
-import { AppBar, Layout, Menu, TitlePortal, type LayoutProps } from 'react-admin';
+import { AppBar, Layout, Menu, TitlePortal, useSidebarState, type LayoutProps } from 'react-admin';
 import { FieldLabel } from '@fougere/app/client';
-import type { AdminResource } from '../resource/AdminResource.js';
 import { useAdmin, useWords } from './AdminContext.js';
 
 function AdminBar(): ReactElement {
@@ -16,31 +15,38 @@ function AdminBar(): ReactElement {
   );
 }
 
-/** Each frond is a block of its own, under its name; one alone has nothing to be told apart from. */
+/** The resources of each frond hang from its name; one alone has nothing to be told apart from. */
 function AdminMenu(): ReactElement {
   const { model } = useAdmin();
   const words = useWords();
-  const fronds = model.byFrond();
-  const itemsOf = (resources: readonly AdminResource[]) => resources.filter((resource) => resource.serves('list')).map(({ name }) => <Menu.ResourceItem key={name} name={name} />);
+  const [isOpen] = useSidebarState();
+  const fronds = model.byFrond().map(([frond, resources]) => [frond, resources.filter((resource) => resource.serves('list'))] as const);
+  const isApart = fronds.length > 1 && isOpen;
 
   return (
     <Menu>
       <Menu.DashboardItem primaryText={words('home.title', 'Home')} />
-      {fronds.length > 1
-        ? fronds.map(([frond, resources]) => (
-          <Box key={frond} component="section" aria-label={FieldLabel.words(frond)} sx={FROND_BLOCK}>
-            <Typography component="h2" sx={FROND_NAME}>{FieldLabel.words(frond)}</Typography>
-            {itemsOf(resources)}
+      {fronds.map(([frond, resources]) => (isApart
+        ? (
+          <Box key={frond} component="section" aria-label={FieldLabel.words(frond)} sx={{ mt: 2.5, ml: 2.5 }}>
+            <Typography component="h2" noWrap sx={{ mb: 0.5, fontSize: 14, fontWeight: 650 }}>{FieldLabel.words(frond)}</Typography>
+            <Box sx={HANGING}>
+              {resources.map(({ name, plural }) => <Menu.Item key={name} to={`/${name}`} primaryText={plural} />)}
+            </Box>
           </Box>
-        ))
-        : fronds.flatMap(([, resources]) => itemsOf(resources))}
+        )
+        : resources.map(({ name }) => <Menu.ResourceItem key={name} name={name} />)))}
     </Menu>
   );
 }
 
-const FROND_BLOCK = { mx: 1, mt: 1.5, pb: 0.5, border: 1, borderColor: 'divider', borderRadius: 1, bgcolor: 'background.paper', overflow: 'hidden' } as const;
-
-const FROND_NAME = { px: 1.5, py: 0.75, borderBottom: 1, borderColor: 'divider', bgcolor: 'action.selected', fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis' } as const;
+/** A thin line down the resources of a frond, green beside the one that is open. */
+const HANGING = {
+  borderLeft: 1,
+  borderColor: 'divider',
+  '& .MuiMenuItem-root': { ml: '-1px', py: 0.5, pl: 1.75, borderLeft: 2, borderColor: 'transparent' },
+  '& .RaMenuItemLink-active': { borderColor: 'primary.main', color: 'primary.main', fontWeight: 600 },
+} as const;
 
 export function AdminLayout(props: LayoutProps): ReactElement {
   return <Layout {...props} appBar={AdminBar} menu={AdminMenu} />;
