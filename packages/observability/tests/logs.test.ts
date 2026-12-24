@@ -8,7 +8,12 @@ import { join } from 'node:path';
 import { LineBuffer, createApp, Logger, setLogLevel } from '@fougere/core';
 import type { App, LogRecord } from '@fougere/core';
 import { createContainer } from '@fougere/container';
-import { tracing, logs, currentSpan, type FinishedSpan, type SpanSink } from '../src/index.js';
+import type { FinishedSpan, SpanSink } from '../src/index.js';
+import { Collector } from '../src/export/Collector.js';
+import { LogExporter } from '../src/logs/LogExporter.js';
+import { Resource } from '../src/otlp/Resource.js';
+import { Step } from '../src/trace/Step.js';
+import { Tracer } from '../src/tracing.js';
 import { createStorageFactory } from './fixtures/data.js';
 
 const fixturesDir = join(import.meta.dirname, 'fixtures');
@@ -21,7 +26,7 @@ const takers: SpanSink[] = [];
 
 beforeAll(async () => {
   app = await createApp({ ...(await scannedAppOptions(fixturesDir)), createContainer, storageFactory: createStorageFactory() });
-  app.use(tracing(takers).middleware);
+  app.use(new Tracer(takers).middleware);
 }, 30_000);
 
 afterEach(() => { while (undo.length) undo.pop()!(); takers.length = 0; vi.restoreAllMocks(); setLogLevel('info'); });
@@ -101,7 +106,7 @@ describe('a line carries the call it was written inside', () => {
     const spans: FinishedSpan[] = [];
     takers.push((span) => spans.push(span));
 
-    const exporter = logs({ service: 'catalog' });
+    const exporter = new LogExporter(new Collector('http://collector', {}, new Logger('observability')), new Resource('catalog'));
     const sent: { traceId?: string }[] = [];
     const carry = new LineBuffer();
     undo.push(carry.to((line) => { exporter.sink(line); }));
@@ -115,7 +120,7 @@ describe('a line carries the call it was written inside', () => {
     app.use('product', async (_ctx, next) => {
       if (watching) {
         log.info('about to list');
-        sent.push({ traceId: currentSpan()?.traceId });
+        sent.push({ traceId: Step.current?.traceId });
       }
 
       return next();
@@ -128,12 +133,12 @@ describe('a line carries the call it was written inside', () => {
   });
 
   it('leaves a boot line with no trace rather than a forged one', () => {
-    const exporter = logs({ service: 'catalog' });
+    const exporter = new LogExporter(new Collector('http://collector', {}, new Logger('observability')), new Resource('catalog'));
     const kept: { traceId: string | undefined }[] = [];
     const carry = new LineBuffer();
     undo.push(carry.to((line) => {
       exporter.sink(line);
-      kept.push({ traceId: currentSpan()?.traceId });
+      kept.push({ traceId: Step.current?.traceId });
     }));
     vi.spyOn(console, 'info').mockImplementation(() => {});
 

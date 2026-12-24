@@ -40,7 +40,7 @@ async function boot(options: object = {}): Promise<{ app: App; spans: FinishedSp
   const spans: FinishedSpan[] = [];
   const app = await createApp({
     fronds: [shows()], protocols: { rest: {}, graphql: {} },
-    extensions: [observability({ service: 'hall', onSpan: (span) => { spans.push(span); } })], ...options,
+    extensions: [observability({ onSpan: (span) => { spans.push(span); } })], ...options,
   } as never);
 
   return { app, spans };

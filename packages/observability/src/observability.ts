@@ -27,7 +27,7 @@ export function observability(options: ObservabilityOptions = {}): Extension {
     async up(app) {
       const watched = new ObservedApp(app, options);
       observed.set(app, watched);
-      const take: LogSink = (line) => watched.log(line);
+      const take: LogSink = (line) => watched.line(line);
       app.container.registerValue('LogExport', { take });
       await watched.watch();
     },

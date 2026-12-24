@@ -32,6 +32,9 @@ export class AppDispatch {
   /** Stays home: what this process serves, and nothing else. */
   readonly localDispatcher: Dispatcher;
 
+  /** What each opens keeps its own slot, so which is outside another says nothing. */
+  private readonly contexts: AppMiddleware[] = [];
+
   private readonly middlewares: AppMiddleware[] = [];
 
   private readonly middlewaresByAddress = new Map<string, AppMiddleware[]>();
@@ -50,7 +53,12 @@ export class AppDispatch {
 
   /** Read at each call and never at boot, so a late registration still applies. */
   middlewaresOf(address: string): AppMiddleware[] {
-    return [...this.middlewares, ...(this.middlewaresByAddress.get(address) ?? [])];
+    return [...this.contexts, ...this.middlewares, ...(this.middlewaresByAddress.get(address) ?? [])];
+  }
+
+  /** Opens a context around every call, outside every middleware. */
+  within(context: AppMiddleware): void {
+    this.contexts.push(context);
   }
 
   /** Takes a middleware on — around every address when none is named. */

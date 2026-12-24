@@ -1,5 +1,10 @@
+import { Logger } from '@fougere/core';
+import { Collector } from '../src/export/Collector.js';
+import { Metrics } from '../src/metrics/Metrics.js';
+import { Resource } from '../src/otlp/Resource.js';
+import { SpanExporter } from '../src/otlp/SpanExporter.js';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { otlp } from '../src/index.js';
+
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -11,7 +16,7 @@ describe('a span on the wire', () => {
 
       return new Response('{}');
     });
-    const exporter = otlp({ service: 'shop', url: 'http://collector/v1/traces', flushMs: 0 });
+    const exporter = new SpanExporter(new Collector('http://collector', {}, new Logger('observability')), new Resource('shop'), new Metrics());
 
     exporter.sink({
       traceId: '0'.repeat(32), spanId: '1'.repeat(16), parentId: undefined, sampled: true,
@@ -28,6 +33,9 @@ describe('a span on the wire', () => {
       'rpc.system': 'fougere',
       'rpc.service': 'product',
       'rpc.method': 'list',
+      'fougere.address': 'product',
+      'fougere.operation': 'list',
+      'fougere.self_ms': '1',
       'fougere.frond': 'catalog',
       'fougere.caller_frond': 'shop',
       'fougere.statements': '3',
@@ -42,7 +50,7 @@ describe('a span on the wire', () => {
 
       return new Response('{}');
     });
-    const exporter = otlp({ service: 'shop', url: 'http://collector/v1/traces', flushMs: 0 });
+    const exporter = new SpanExporter(new Collector('http://collector', {}, new Logger('observability')), new Resource('shop'), new Metrics());
     const span = (kind: 'operation' | 'statement', crossing: 'sent' | 'received' | undefined) => ({
       traceId: '0'.repeat(32), spanId: '1'.repeat(16), parentId: undefined, sampled: true, callerFrond: undefined,
       frond: 'catalog', kind, crossing, address: 'product', operation: 'list', startedAt: 1, ms: 2, selfMs: 1,

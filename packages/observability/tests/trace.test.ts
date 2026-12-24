@@ -15,7 +15,8 @@ import type { App, Transport } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { serve, createHttpTransport, handleRpc, frameCall, unframeResponse } from '@fougere/transport-http';
 import type { RunningReceiver, RpcResponse } from '@fougere/transport-http';
-import { tracing, type FinishedSpan, type SpanSink } from '../src/index.js';
+import type { FinishedSpan, SpanSink } from '../src/index.js';
+import { Tracer } from '../src/tracing.js';
 import { createStorageFactory } from './fixtures/data.js';
 
 const fixturesDir = join(import.meta.dirname, 'fixtures');
@@ -82,7 +83,7 @@ function halves(): [FinishedSpan, FinishedSpan] {
 
 beforeAll(async () => {
   host = await createApp({ ...(await scannedAppOptions(fixturesDir)), createContainer, storageFactory: createStorageFactory() });
-  host.use(tracing(takers).middleware);
+  host.use(new Tracer(takers).middleware);
   const runner = createLocalRunner(host);
 
   receiver = await serve(runner, { port: 0 });
@@ -94,7 +95,7 @@ beforeAll(async () => {
     remotes: { catalog: `http://127.0.0.1:${receiver.port}` },
     remoteTransport: (url) => createHttpTransport(url),
   });
-  overHttp.use(tracing(takers).middleware);
+  overHttp.use(new Tracer(takers).middleware);
 
   overSocket = await createApp({
     fronds: [],
@@ -102,7 +103,7 @@ beforeAll(async () => {
     remotes: { catalog: `tcp://127.0.0.1:${socket.port}` },
     remoteTransport: () => socketTransport(socket.port),
   });
-  overSocket.use(tracing(takers).middleware);
+  overSocket.use(new Tracer(takers).middleware);
 }, 30_000);
 
 

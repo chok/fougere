@@ -35,23 +35,17 @@ async function open() {
   // The same entry a Node app writes, opened the way `resolveStorage` opens one — which is
   // a Node package, so the one line it would run is run here.
   const storage = Sources.open(config.sources!.main!, 'sources.main');
-  // No `otlp:` — an exporter buffers and flushes on a timer, and an isolate is frozen
-  // the moment it answers. Without one the extension still measures and still serves
-  // `rpc.topology`; what it cannot do is push, and that wants `ctx.waitUntil`.
   const app: App = await createApp({
+    name: 'catalog',
     fronds,
     vocabulary: statement.vocabulary,
     protocols: config.protocols,
     createContainer,
     storageFactory: storage.storageFactory,
     extensions: [observability({
-      service: 'catalog',
-      // The collector next facade. Its exporter still buffers on a timer — which never
-      // fires here — so the flush below is what actually sends.
-      otlp: 'https://fougere-telemetry.maxime-picaud-240.workers.dev',
-      // No timer: Cloudflare refuses a deployment whose module scope sets one, and an
-      // isolate is frozen at the response anyway. `ctx.waitUntil` below is what sends.
-      flushMs: 0,
+      // A Worker with no compatibility flag has no `process.env`, so the variable is handed over.
+      // What is measured waits for a timer an isolate never reaches: `ctx.waitUntil` below sends it.
+      environment: { OTEL_EXPORTER_OTLP_ENDPOINT: 'https://fougere-telemetry.maxime-picaud-240.workers.dev' },
     })],
   });
 

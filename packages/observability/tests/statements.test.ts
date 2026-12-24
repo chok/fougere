@@ -11,7 +11,9 @@ import { join } from 'node:path';
 import { createApp } from '@fougere/core';
 import type { App } from '@fougere/core';
 import { createContainer } from '@fougere/container';
-import { tracing, metrics, type FinishedSpan, type SpanSink, type Tracer } from '../src/index.js';
+import type { FinishedSpan, SpanSink } from '../src/index.js';
+import { Tracer } from '../src/tracing.js';
+import { Metrics } from '../src/metrics/Metrics.js';
 import { createStorageFactory } from './fixtures/data.js';
 
 const fixturesDir = join(import.meta.dirname, 'fixtures');
@@ -40,7 +42,7 @@ beforeAll(async () => {
     createContainer,
     storageFactory: createStorageFactory(),
   });
-  tracer = tracing(takers, { spanPerStatement: true });
+  tracer = new Tracer(takers, { spanPerStatement: true });
   app.use(tracer.middleware);
   // Installed AFTER the tracer, so it runs INSIDE the span — where a Kysely sink runs.
   app.use(async (_ctx, next) => {
@@ -118,7 +120,7 @@ describe('what a statement took is taken out of the step that waited for it', ()
 
   it('waits once for what ran together', async () => {
     const taken: FinishedSpan[] = [];
-    const together = tracing([(span) => taken.push(span)]);
+    const together = new Tracer([(span) => taken.push(span)]);
     await together.middleware({ address: 'product', operation: 'list', kind: 'query', args: [], state: {} }, async () => {
       await Promise.all([ran(together, SLOW), ran(together, SLOW), ran(together, SLOW)]);
       const until = performance.now() + SLOW;
@@ -149,7 +151,7 @@ describe('what a statement took is taken out of the step that waited for it', ()
  */
 describe('a statement is charged upward without a span of its own', () => {
   const kept: FinishedSpan[] = [];
-  const quiet = tracing([(span) => kept.push(span)]);
+  const quiet = new Tracer([(span) => kept.push(span)]);
   const call = (each: number[]) => quiet.middleware(
     { address: 'product', operation: 'list', kind: 'query', args: [], state: {} },
     async () => {
@@ -175,7 +177,7 @@ describe('a statement is charged upward without a span of its own', () => {
 describe('the one reader that has to choose', () => {
   it('counts operations and never the statements under them', async () => {
     collect();
-    const measured = metrics(app);
+    const measured = new Metrics(app);
     takers.push(measured.sink);
     running = [5, 5, 5];
     await app.resolve<Facade>('Facade<ProductHandler>').list!();

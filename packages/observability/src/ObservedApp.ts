@@ -1,57 +1,67 @@
 import type { App, Logger, LogSink } from '@fougere/core';
+import { Collector } from './export/Collector.js';
 import type { Exporter } from './export/Exporter.js';
-import { Flushes } from './export/Flushes.js';
 import { LogExporter } from './logs/LogExporter.js';
 import { Metrics } from './metrics/Metrics.js';
 import type { ObservabilityOptions } from './ObservabilityOptions.js';
-import { OtlpExporter } from './otlp/OtlpExporter.js';
+import { Resource } from './otlp/Resource.js';
+import { SpanExporter } from './otlp/SpanExporter.js';
 import type { SpanSink } from './trace/FinishedSpan.js';
 import { statementsUnder } from './trace/statementsUnder.js';
 import { Tracer } from './trace/Tracer.js';
 
 /** One app as this package watches it, from its boot to its release. */
 export class ObservedApp {
+  private readonly log: Logger;
+
   private readonly takers: SpanSink[] = [];
 
-  private readonly exporters: Pick<Exporter<unknown>, 'flush' | 'stop'>[] = [];
+  private exporters: readonly Pick<Exporter<unknown>, 'stop'>[] = [];
 
-  /** What stops each thing that listens. */
-  private readonly listening: (() => void)[] = [];
+  private stopStatements = () => {};
 
-  constructor(private readonly app: App, private readonly options: ObservabilityOptions) {}
+  /** Where each line this app logs goes. */
+  line: LogSink = () => {};
+
+  constructor(private readonly app: App, private readonly options: ObservabilityOptions) {
+    this.log = app.container.resolve<Logger>('Logger').child('observability');
+  }
 
   async watch(): Promise<void> {
     const { onSpan, spanPerStatement, sample, bounds } = this.options;
     const tracer = new Tracer(this.takers, { spanPerStatement, sample, hopsOf: this.hops() });
-    this.app.use(tracer.middleware);
-    this.listening.push(await statementsUnder(tracer));
+    this.app.within(tracer.middleware);
+    this.stopStatements = await statementsUnder(tracer);
     this.warnWithoutParents();
 
     const metrics = new Metrics(this.app, bounds);
     metrics.serveTopology(this.app);
     this.takers.push(...(onSpan ? [onSpan] : []), metrics.sink);
-    this.export(metrics);
+    this.send(metrics);
   }
 
-  /** Where each line this app logs goes. */
-  log: LogSink = () => {};
-
   async release(): Promise<void> {
-    for (const stop of this.listening) stop();
-    this.log = () => {};
+    this.stopStatements();
+    this.line = () => {};
     await Promise.all(this.exporters.map((exporter) => exporter.stop()));
   }
 
-  private export(metrics: Metrics): void {
-    const { otlp, service = 'fougere', flushMs, onError } = this.options;
-    if (!otlp) return;
-    const base = otlp.replace(/\/$/, '');
-    const spans = new OtlpExporter({ service, url: `${base}/v1/traces`, metrics, flushMs, onError });
-    const logs = new LogExporter({ service, url: `${base}/v1/logs`, flushMs, onError });
+  private send(metrics: Metrics): void {
+    const environment = this.options.environment ?? (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+    const collector = Collector.in(environment, this.log);
+    if (!collector) {
+      this.log.info('nothing is sent: OTEL_EXPORTER_OTLP_ENDPOINT names no collector.');
+
+      return;
+    }
+
+    const resource = new Resource(environment.OTEL_SERVICE_NAME ?? this.app.name);
+    const spans = new SpanExporter(collector, resource, metrics);
+    const logs = new LogExporter(collector, resource);
     this.takers.push(spans.sink);
-    this.log = logs.sink;
-    this.exporters.push(spans, logs);
-    this.listening.push(...this.exporters.map((exporter) => Flushes.add(() => exporter.flush())));
+    this.line = logs.sink;
+    this.exporters = [spans, logs];
+    this.log.info(`traces, metrics and logs are sent to ${collector.url} as '${resource.service}'.`);
   }
 
   /** How many processes the work of each operation reaches, on whatever surface it is served. */
@@ -66,7 +76,7 @@ export class ObservedApp {
   private warnWithoutParents(): void {
     if (Tracer.findsParents) return;
 
-    this.app.container.resolve<Logger>('Logger').child(this.options.service ?? 'fougere').warn(
+    this.log.warn(
       'This runtime has no async context, so calls inside this process start their own trace instead of joining '
       + "the caller's. Add \"nodejs_compat\" to compatibility_flags to fix it.",
     );

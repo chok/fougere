@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { createApp, createAppRunner, createLocalRunner, frond, Invocation, type App, type CreateAppOptions, type Extension } from '@fougere/core';
 import { serve } from '@fougere/transport-http';
-import { flushTelemetry, observability, tracing, type FinishedSpan, type Metrics, type ObservabilityOptions } from '../src/index.js';
+import { flushTelemetry, observability, type FinishedSpan, type ObservabilityOptions } from '../src/index.js';
+import { Tracer } from '../src/tracing.js';
+import { Metrics } from '../src/metrics/Metrics.js';
 
 const pass = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms); });
 
@@ -20,8 +22,9 @@ class CartHandler {
 }
 const shop = () => frond('shop', { handlers: [{ ctor: CartHandler, deps: [['Facade', 'StockHandler']], operations: { pay: { params: {} }, payTwice: { params: {} }, close: { params: {} } } }] });
 const catalog = () => frond('catalog', { handlers: [{ ctor: StockHandler, deps: [], operations: { count: { params: {} } } }] });
+const to = () => ({ environment: { OTEL_EXPORTER_OTLP_ENDPOINT: url } });
 const appWith = (options: ObservabilityOptions, rest: Partial<CreateAppOptions> = {}, others: Extension[] = []) =>
-  createApp({ fronds: [shop(), catalog()], createContainer, extensions: [...others, observability({ flushMs: 0, ...options })], ...rest });
+  createApp({ fronds: [shop(), catalog()], createContainer, extensions: [...others, observability(options)], ...rest });
 const ask = (app: App, address: string, op: string) => createAppRunner(app)({ address, op }, Invocation.empty);
 
 let collector: Server;
@@ -63,10 +66,10 @@ describe('the time an operation took itself', () => {
 
 describe('a sampling budget', () => {
   it('sends nothing of what it drops, and still counts it', async () => {
-    await using app = await appWith({ otlp: url, sample: 0 });
+    await using app = await appWith({ ...to(), sample: 0 });
     for (let nth = 0; nth < 5; nth++) await ask(app, 'cart', 'close');
     await flushTelemetry();
-    const [duration] = received.find(({ path }) => path === '/v1/metrics')!.body.resourceMetrics[0].scopeMetrics[0].metrics;
+    const [duration] = received.findLast(({ path }) => path === '/v1/metrics')!.body.resourceMetrics[0].scopeMetrics[0].metrics;
 
     expect(spansSent()).toEqual([]);
     expect(duration.histogram.dataPoints[0].count).toBe('5');
@@ -74,7 +77,7 @@ describe('a sampling budget', () => {
 
   it('keeps an operation that leaves the process, inside one it dropped', async () => {
     const spans: FinishedSpan[] = [];
-    const tracer = tracing([(span) => spans.push(span)], { sample: 0, hopsOf: (address) => (address === 'far' ? 1 : 0) });
+    const tracer = new Tracer([(span) => spans.push(span)], { sample: 0, hopsOf: (address) => (address === 'far' ? 1 : 0) });
     const run = (address: string, inside: () => Promise<unknown>) => tracer.middleware({ address, operation: 'x', kind: 'query', args: [], state: {} }, inside);
     await run('near', () => run('far', async () => {}));
 
@@ -98,9 +101,9 @@ describe('an operation served to one audience', () => {
 
 describe('a call from one process to another', () => {
   it('is told apart at each end, so a total leaves one out', async () => {
-    const far = await createApp({ fronds: [catalog()], createContainer, extensions: [observability({ service: 'catalog', otlp: url, flushMs: 0 })] });
+    const far = await createApp({ fronds: [catalog()], createContainer, name: 'catalog', extensions: [observability(to())] });
     const receiver = await serve(createLocalRunner(far));
-    const near = await appWith({ service: 'shop', otlp: url }, { remotes: { catalog: `http://127.0.0.1:${receiver.port}` } });
+    const near = await appWith(to(), { name: 'shop', remotes: { catalog: `http://127.0.0.1:${receiver.port}` } });
     await ask(near, 'cart', 'pay');
     await flushTelemetry();
     const counted = received.filter(({ path }) => path === '/v1/metrics').flatMap(({ body: { resourceMetrics: [{ resource, scopeMetrics }] } }) =>
@@ -120,27 +123,18 @@ describe('a call from one process to another', () => {
 describe('an app that is watched', () => {
   it('is released though its collector never answers', async () => {
     vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => { const abort = new AbortController(); setTimeout(() => abort.abort(new Error('too slow')), 50); return abort.signal; });
-    const failures: unknown[] = [];
-    const app = await appWith({ otlp: url, onError: (error) => failures.push(error) });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const app = await appWith(to());
     await ask(app, 'cart', 'close');
     isAnswering = false;
 
     await expect(Promise.race([app.dispose().then(() => 'released'), pass(2_000).then(() => 'waiting')])).resolves.toBe('released');
-    expect(failures).not.toEqual([]);
-  });
-
-  it('outlives an `onError` that throws', async () => {
-    const app = await appWith({ otlp: 'http://127.0.0.1:1', onError: () => { throw new Error('mine'); } });
-    await ask(app, 'cart', 'close');
-
-    await expect(flushTelemetry()).resolves.toBeUndefined();
-    await expect(app.dispose()).resolves.toBeUndefined();
   });
 
   it('is given the statements of its own operations, never those of another app beside it', async () => {
     const mine: FinishedSpan[] = [];
     const theirs: FinishedSpan[] = [];
-    const [own, other] = [mine, theirs].map((spans) => tracing([(span) => spans.push(span)], { spanPerStatement: true }));
+    const [own, other] = [mine, theirs].map((spans) => new Tracer([(span) => spans.push(span)], { spanPerStatement: true }));
     await own!.middleware({ address: 'post', operation: 'list', kind: 'query', args: [], state: {} }, async () => {
       for (const tracer of [own!, other!]) tracer.statement({ subject: 'posts', verb: 'select', ms: 1, failed: false });
     });

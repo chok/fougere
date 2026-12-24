@@ -25,7 +25,7 @@ export class Tracer {
 
   constructor(private readonly takers: readonly SpanSink[], private readonly options: TracingOptions = {}) {}
 
-  /** Handed to `app.use`: opens nothing while nobody takes a span. */
+  /** Handed to `app.within`: opens nothing while nobody takes a span. */
   readonly middleware: AppMiddleware = async (context, next) => {
     if (this.takers.length === 0 || CARRIES_LINE.has(context.address)) return next();
 
@@ -51,7 +51,7 @@ export class Tracer {
         return answer;
       } catch (thrown) {
         const { outcome, error, id } = outcomeOf(thrown);
-        this.hand(step.finish({ ...ending, outcome, error, failure: id }));
+        this.hand(step.finish({ ...ending, outcome, error, failure: id, ...(outcome === 'error' && { thrown }) }));
         throw thrown;
       }
     });

@@ -2,6 +2,7 @@ import type { Histogram } from '../metrics/Histogram.js';
 import type { MetricsSnapshot } from '../metrics/MetricsSnapshot.js';
 import type { OperationSeries } from '../metrics/OperationSeries.js';
 import { Otlp } from './Otlp.js';
+import type { Resource } from './Resource.js';
 
 type Attributes = Readonly<Record<string, string | undefined>>;
 
@@ -32,8 +33,8 @@ export class MetricDocument {
     this.since = Otlp.nanoseconds(snapshot.since);
   }
 
-  static of(service: string, snapshot: MetricsSnapshot): object {
-    return Otlp.document('Metrics', service, { metrics: new MetricDocument(snapshot).metrics() });
+  static of(resource: Resource, snapshot: MetricsSnapshot): object {
+    return Otlp.document('Metrics', resource, { metrics: new MetricDocument(snapshot).metrics() });
   }
 
   /** Those that have a point: Prometheus answers 500 to an empty one, and drops the rest with it. */

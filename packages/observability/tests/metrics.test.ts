@@ -8,7 +8,10 @@ import { join } from 'node:path';
 import { createPeerRunner, createApp } from '@fougere/core';
 import type { App } from '@fougere/core';
 import { createContainer } from '@fougere/container';
-import { tracing, metrics, activeCalls, type Metrics, type SpanSink } from '../src/index.js';
+import { activeCalls, type SpanSink } from '../src/index.js';
+import { Tracer } from '../src/tracing.js';
+import { Metrics } from '../src/metrics/Metrics.js';
+import { Resource } from '../src/otlp/Resource.js';
 import { MetricDocument } from '../src/otlp/MetricDocument.js';
 import { createStorageFactory } from './fixtures/data.js';
 
@@ -22,14 +25,14 @@ const takers: SpanSink[] = [];
 
 beforeAll(async () => {
   app = await createApp({ ...(await scannedAppOptions(fixturesDir)), createContainer, storageFactory: createStorageFactory() });
-  app.use(tracing(takers).middleware);
+  app.use(new Tracer(takers).middleware);
 }, 30_000);
 
 afterEach(() => { takers.length = 0; });
 afterAll(async () => { await app?.dispose(); });
 
 function collect(): void {
-  measured = metrics(app);
+  measured = new Metrics(app);
   takers.push(measured.sink);
 }
 
@@ -139,7 +142,7 @@ describe('saturation and topology', () => {
 });
 
 const published = (service: string) =>
-  (MetricDocument.of(service, measured.snapshot()) as any).resourceMetrics[0].scopeMetrics[0].metrics as Record<string, any>[];
+  (MetricDocument.of(new Resource(service), measured.snapshot()) as any).resourceMetrics[0].scopeMetrics[0].metrics as Record<string, any>[];
 
 describe('what leaves as OTLP', () => {
   it('publishes both metrics, with cumulative temporality and matching bucket counts', async () => {
@@ -188,7 +191,7 @@ describe('what leaves as OTLP', () => {
 
 describe('the names a caller invents', () => {
   it('are counted together once the kept series are many', () => {
-    const counted = metrics();
+    const counted = new Metrics();
     for (let n = 0; n < 2500; n += 1) {
       counted.sink({ kind: 'operation', address: 'post', operation: `x${n}`, ms: 1, selfMs: 1, statements: 0 } as never);
     }

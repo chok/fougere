@@ -1,18 +1,20 @@
 import { argumentText, type LogRecord } from '@fougere/core';
 import type { CapturedLog } from './CapturedLog.js';
 import { Otlp } from '../otlp/Otlp.js';
+import type { Resource } from '../otlp/Resource.js';
 
 /** Lines as OTLP writes logs. */
 export class LogDocument {
   /** The number OTLP orders each level by. */
-  static readonly SEVERITY: Readonly<Record<LogRecord['level'], number>> = { debug: 5, info: 9, warn: 13, error: 17 };
+  private static readonly SEVERITY: Readonly<Record<LogRecord['level'], number>> = { debug: 5, info: 9, warn: 13, error: 17 };
 
-  static of(service: string, lines: readonly CapturedLog[]): object {
-    return Otlp.document('Logs', service, { logRecords: lines.map(LogDocument.record) });
+  static of(resource: Resource, lines: readonly CapturedLog[]): object {
+    return Otlp.document('Logs', resource, { logRecords: lines.map(LogDocument.record) });
   }
 
-  private static record(this: void, { at, level, message, args, name, traceId, spanId }: CapturedLog): object {
+  private static record(this: void, { at, level, message, args, name, during, traceId, spanId }: CapturedLog): object {
     const time = Otlp.nanoseconds(at);
+    const thrown = args.find((argument) => argument instanceof Error);
 
     return {
       timeUnixNano: time,
@@ -20,7 +22,7 @@ export class LogDocument {
       severityNumber: LogDocument.SEVERITY[level],
       severityText: level.toUpperCase(),
       body: { stringValue: [message, ...args.map(argumentText)].join(' ') },
-      attributes: Otlp.attributes({ 'logger.name': name }),
+      attributes: [...Otlp.attributes({ 'logger.name': name, 'fougere.during': during ?? undefined }), ...(thrown ? Otlp.exception(thrown) : [])],
       ...(traceId && { traceId }),
       ...(spanId && { spanId }),
     };

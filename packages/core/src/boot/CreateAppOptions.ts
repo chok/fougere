@@ -14,6 +14,8 @@ import type { StateEntry } from '../extension/FougereStates.js';
 
 /** Options for createApp(). */
 export interface CreateAppOptions extends SourceRouting {
+  /** What this process is called beside the others: a process of `processes:`, an app, or the project. Default: `app`. */
+  name?: string;
   /** The container this app resolves through; core builds its own when absent. */
   createContainer?: () => Container;
   /** Factory to auto-generate Storage for each scanned entity. */

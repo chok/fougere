@@ -15,6 +15,8 @@ import type { ProtocolConfig } from '../extension/Protocol.js';
 
 /** The App object returned by createApp(). */
 export interface App extends DispatchPort {
+  /** What this process is called beside the others. */
+  name: string;
   /** Process-only dispatch capability used by incoming transports. */
   local: DispatchPort;
   /** Root container with builtins + frond scopes. */
@@ -65,6 +67,11 @@ export interface App extends DispatchPort {
   observe(observer: DispatchObserver): () => void;
   /** Run one request through a door — the cycle every way in shares, whichever package brought it. */
   answer: Answering;
+  /**
+   * Run every call within what `context` opens, a trace for one, which each middleware then finds whatever the order of the extensions.
+   * Ex: `app.within((call, next) => slot.within(value, next))`.
+   */
+  within(context: AppMiddleware): void;
   /** Register a global app middleware (runs on every operation). */
   use(middleware: AppMiddleware): void;
   /** Register an app middleware scoped to one address. */

@@ -19,7 +19,7 @@ export default defineFougere({
   // carries across the wire, which lets the two panels show the same trace on both sides. No
   // `otlp:` — the trace exists without a collector, nothing leaves the process.
   apps: {
-    nuxt: { platform: [log(), observability({ service: 'nuxt-blog' }), calls({ panel: 4402 })] },
+    nuxt: { platform: [log(), observability(), calls({ panel: 4402 })] },
   },
   fronds: {
     // A frond like any other: the process that runs it starts its engine.
@@ -45,7 +45,7 @@ export default defineFougere({
     blog: {
       url: 'http://127.0.0.1:4100',
       fronds: ['blog'],
-      platform: [log(), observability({ service: 'blog-host' }), calls({ panel: 4400 })],
+      platform: [log(), observability(), calls({ panel: 4400 })],
     },
   },
 });

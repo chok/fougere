@@ -5,7 +5,12 @@ the invocation that it carries and never reads. An app that does not install thi
 nothing.
 
 ```ts
-extensions: [observability({ service: 'blog', otlp: 'http://localhost:4318' })],
+platform: [log(), observability()],
+```
+
+```bash
+# .env
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 ```
 
 The parent rides the **invocation**, not a header — so the trace crosses whatever the

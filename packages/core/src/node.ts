@@ -3,6 +3,7 @@ export { ProjectFile } from './ProjectFile.js';
 export { JITI_OPTIONS, setModuleLoader, getModuleLoader, type ModuleLoader } from './loader.js';
 export { BUILD_DIRECTORY, configFileIn, appOptionsFileIn, loadConfig, loadNearestConfig, configFileNear, projectRootOf } from './config/FougereConfig.js';
 export { configModules } from './project/ConfigModules.js';
+export { projectNameOf } from './project/projectName.js';
 export { appNameOf, appRunningIn, appsIn, refuseUnknownApps } from './project/Apps.js';
 export { defineFrond, frondConfigFileIn, loadFrondConfig } from './descriptor/FrondConfig.js';
 

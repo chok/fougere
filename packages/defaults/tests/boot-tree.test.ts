@@ -31,6 +31,14 @@ describe('boot, on a project whose config states a tree', () => {
     expect(app.remotes).toEqual({ blog: 'http://127.0.0.1:4321' });
   });
 
+  it('is called what it runs as: its process, or the directory of its project', async () => {
+    await using app = await boot({ root, createContainer, remoteTransport });
+    const processes = { stock: { url: 'http://127.0.0.1:4322', fronds: ['shop'] } };
+    await using apart = await boot({ root, createContainer, remoteTransport, config: { processes }, process: 'stock' });
+
+    expect([app.name, apart.name]).toEqual(['fixtures-boot-tree', 'stock']);
+  });
+
   it('runs, as the app, every frond the topology places nowhere else', async () => {
     await using app = await boot({ root, createContainer, remoteTransport });
 

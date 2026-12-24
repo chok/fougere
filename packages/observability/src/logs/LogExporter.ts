@@ -1,23 +1,20 @@
-import type { LogSink } from '@fougere/core';
-import { Endpoint } from '../export/Endpoint.js';
+import { logLevel, type LogSink } from '@fougere/core';
+import type { Collector } from '../export/Collector.js';
 import { Exporter } from '../export/Exporter.js';
-import { LogDocument } from './LogDocument.js';
+import type { Resource } from '../otlp/Resource.js';
 import { Step } from '../trace/Step.js';
 import type { CapturedLog } from './CapturedLog.js';
-import type { LogsOptions } from './LogsOptions.js';
+import { LogDocument } from './LogDocument.js';
 
 /** Sends each line with the trace of the operation it was written inside. */
 export class LogExporter extends Exporter<CapturedLog> {
-  private readonly minimum: number;
-
-  constructor({ service, url = 'http://localhost:4318/v1/logs', flushMs, onError, minimum = 'debug' }: LogsOptions) {
-    const collector = new Endpoint(url, onError);
-    super(async (lines) => { if (lines.length > 0) await collector.post(() => LogDocument.of(service, lines)); }, flushMs);
-    this.minimum = LogDocument.SEVERITY[minimum];
+  constructor(collector: Collector, resource: Resource) {
+    super(async (lines) => { if (lines.length > 0) await collector.send('logs', () => LogDocument.of(resource, lines)); });
   }
 
+  /** A `debug` line leaves only from a process started to write them. */
   readonly sink: LogSink = (line) => {
-    if (LogDocument.SEVERITY[line.level] < this.minimum) return;
+    if (line.level === 'debug' && logLevel() !== 'debug') return;
     const step = Step.current;
     this.add({ ...line, traceId: step?.traceId, spanId: step?.spanId });
   };

@@ -1,7 +1,7 @@
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { applyConfig, createApp, loadedFronds, Logger, migrating, resolveConventions, Topology } from '@fougere/core';
-import { JITI_OPTIONS, appRunningIn, configFileNear, configModules, frondAliases, loadNearestConfig, setModuleLoader } from '@fougere/core/node';
+import { JITI_OPTIONS, appRunningIn, configFileNear, configModules, frondAliases, loadNearestConfig, projectNameOf, setModuleLoader } from '@fougere/core/node';
 import { appOptionsOf, layerOf, resolveStorage, type ResolvedStorage } from '@fougere/defaults';
 import type { App, CreateAppOptions, FougereConfig } from '@fougere/core';
 import { Attempt } from './Attempt.js';
@@ -71,10 +71,12 @@ export class HostedApp {
   }
 
   private async appOptions(config: FougereConfig): Promise<CreateAppOptions> {
-    const { only, remotes, platform } = Topology.of(config).placement(undefined, this.options.app ?? appRunningIn(this.directory));
+    const name = this.options.app ?? appRunningIn(this.directory);
+    const { only, remotes, platform } = Topology.of(config).placement(undefined, name);
     const storage = this.options.storage ?? resolveStorage(config.sources, this.root);
 
     return {
+      name: name ?? projectNameOf(this.root),
       ...await this.fronds(config, only),
       ...layerOf(storage),
       protocols: config.protocols,

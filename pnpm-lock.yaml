@@ -2548,6 +2548,9 @@ importers:
       '@fougere/defaults':
         specifier: workspace:*
         version: link:../defaults
+      '@fougere/observability':
+        specifier: workspace:*
+        version: link:../observability
       '@fougere/schema':
         specifier: workspace:*
         version: link:../schema

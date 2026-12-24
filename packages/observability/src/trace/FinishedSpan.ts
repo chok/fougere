@@ -33,6 +33,8 @@ export interface FinishedSpan extends SpanContext {
   error: string | undefined;
   /** What the logs name its failure by, in every process it went through. */
   failure: string | undefined;
+  /** What was thrown, when it is a failure: a refusal is an answer. */
+  thrown?: unknown;
 }
 
 export type SpanSink = (span: FinishedSpan) => void;

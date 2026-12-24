@@ -14,7 +14,9 @@ import { join } from 'node:path';
 import { createPeerRunner, createApp, createLocalRunner, Fact, frond } from '@fougere/core';
 import type { App, Emit, InvocationContext, TopologyReport } from '@fougere/core';
 import { createContainer } from '@fougere/container';
-import { tracing, metrics, type Metrics, type SpanSink } from '../src/index.js';
+import type { SpanSink } from '../src/index.js';
+import { Tracer } from '../src/tracing.js';
+import { Metrics } from '../src/metrics/Metrics.js';
 
 const fixturesDir = join(import.meta.dirname, 'fixtures-edge');
 const empty: InvocationContext = { params: {}, query: {}, input: undefined, state: {} };
@@ -26,9 +28,9 @@ async function watched(remotes?: Record<string, string>): Promise<{ app: App; me
     createContainer,
     ...(remotes ? { remotes, remoteTransport: () => (async () => 3) } : {}),
   });
-  const measured = metrics(app);
+  const measured = new Metrics(app);
   const takers: SpanSink[] = [measured.sink];
-  app.use(tracing(takers).middleware);
+  app.use(new Tracer(takers).middleware);
 
   return { app, measured };
 }
@@ -76,8 +78,8 @@ describe('a fact handed to a process whose code was never read', () => {
       remotes: { mail: 'mem://mail' },
       remoteTransport: () => createPeerRunner(mail),
     });
-    const measured = metrics(app);
-    app.use(tracing([measured.sink]).middleware);
+    const measured = new Metrics(app);
+    app.use(new Tracer([measured.sink]).middleware);
     await createLocalRunner(app)({ address: 'post', op: 'publish' }, empty);
 
     await vi.waitFor(() => { expect(measured.snapshot().edges).toEqual([{ from: 'blog', to: 'mail', count: 1, errors: 0 }]); });

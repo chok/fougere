@@ -569,6 +569,14 @@ the tracer opened, so it reaches the operation in flight while the app holds no 
 children under one `Promise.all` outlast their parent, and what is measured is the time
 nothing else accounts for.
 
+**An extension opens a context with `app.within`, and acts on a call with `app.use`** — two facts, so the order of `platform:`
+decides neither. A trace is opened around the call and read by whoever writes during it: with both in one list, `[log(),
+observability()]` wrote its lines outside their trace, and that was the order the docs gave. Contexts are outside every
+middleware and say nothing of one another, since each keeps its own slot (`ambient.slot`); a weight would have had two packages
+pick a number without knowing each other. Pinned by `core/tests/within.test.ts`. Where a trace is SENT is the environment's, by
+OpenTelemetry's own variables (`Collector`, `observability/src/export/`), and the name it is sent under is `app.name`: the process of
+`processes:`, the app, or the project. Pinned by `observability/tests/sent.test.ts`.
+
 **The count DETECTS and the detail EXPLAINS, which is why `spanPerStatement` is OFF** — the
 charge to the parent happens either way, so `selfMs` and `statements` are the same in both
 modes and a dashboard reads one span instead of forty. What the option adds is WHICH queries

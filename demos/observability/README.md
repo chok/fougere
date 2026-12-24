@@ -25,8 +25,8 @@ constructor(
 No address, no client, no span, no metric. Comment out `remotes:` in `src/main.ts` and the
 same file runs against local Fronds — one span instead of three, and nothing else changes.
 
-The whole wiring is `src/observe.ts`, the same eleven lines in each process, differing only
-by a service name. `shipping` carries **no entity at all**: operations about no stored row
+The whole wiring is `observability()` in each process, the same three times: the name a dashboard
+groups by is the process's own. `shipping` carries **no entity at all**: operations about no stored row
 are ordinary, and its identity card publishes a facade with no schema.
 
 ## What comes out
@@ -42,7 +42,7 @@ shop:cart.checkout
 The caller's span **contains** the receiver's, so the difference between the two is what
 the wire cost — a number neither process can measure alone. That subtraction is now the
 span's own: `selfMs` is its duration minus what its observed children account for, so
-`shop:cart.checkout` reports several milliseconds and almost no self. It is not slow. It is
+`shop:cart.checkout` reports several milliseconds and almost no self, `fougere.self_ms` in the collector. It is not slow. It is
 waiting, and a column of durations cannot tell the two apart.
 
 Every operation also says how many statements ran under it, and their time is taken out of
@@ -111,6 +111,6 @@ curl -fsSL https://signoz.io/foundry.sh | bash
 
 Jaeger, Tempo, Datadog, Honeycomb all take the same payload. Switching between two of them
 while this demo was being written changed **two URL strings** — no instrumentation, no span
-field, no metric. Point `OTLP_URL` at yours.
+field, no metric. Point `OTEL_EXPORTER_OTLP_ENDPOINT` at yours.
 
 Without a collector the demo still runs; it says so once and carries on.

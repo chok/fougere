@@ -161,6 +161,7 @@ export class AppBoot {
     };
 
     return {
+      name: options.name ?? 'app',
       container,
       fronds,
       protocols: options.protocols ?? {},
@@ -197,6 +198,7 @@ export class AppBoot {
       extensions: () => lifecycle.names(),
       observe: (observer) => dispatch.lifecycle.add(observer),
       answer: (door, received) => answerAt(door, received, cycle),
+      within: (context) => dispatch.within(context),
       use: (...args: [AppMiddleware] | [string, AppMiddleware]) => (args.length === 1
         ? dispatch.use(args[0])
         : dispatch.use(args[1], args[0])),

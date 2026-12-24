@@ -20,10 +20,12 @@ import { serve } from '@fougere/transport-http';
 import { createJiti } from 'jiti';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { activeCalls } from '@fougere/observability';
-import { observed } from './observe.js';
+import { activeCalls, observability } from '@fougere/observability';
 import { log } from '@fougere/log';
 import { calls } from '@fougere/calls';
+
+/** Where an OTLP collector listens by convention: SigNoz, Jaeger and Tempo all do. */
+process.env.OTEL_EXPORTER_OTLP_ENDPOINT ??= 'http://localhost:4318';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -68,12 +70,12 @@ const deepest = () => { peak = Math.max(peak, activeCalls()); };
 // ── catalog — holds Product, answers about it ───
 // Observing is declared with the app, not wired onto it after the fact — so `dispose()`
 // flushes the telemetry and this file no longer owes a `stop()` it could forget.
-const catalog = await createApp({ ...(await appOptionsOf(join(root, 'catalog'))), createContainer, storageFactory: memoryStorage, extensions: [observed('catalog', deepest), log(), calls()] });
+const catalog = await createApp({ name: 'catalog', ...(await appOptionsOf(join(root, 'catalog'))), createContainer, storageFactory: memoryStorage, extensions: [observability({ onSpan: deepest, spanPerStatement: process.env.SPAN_PER_STATEMENT === '1' }), log(), calls()] });
 const catalogReceiver = await serve(createLocalRunner(catalog), { port: CATALOG });
 stopping.push(async () => { await catalogReceiver.close(); await catalog.dispose(); });
 
 // ── shipping — a Frond with no entity at all ────
-const shipping = await createApp({ ...(await appOptionsOf(join(root, 'shipping'))), createContainer, extensions: [observed('shipping', deepest), log(), calls()] });
+const shipping = await createApp({ name: 'shipping', ...(await appOptionsOf(join(root, 'shipping'))), createContainer, extensions: [observability({ onSpan: deepest, spanPerStatement: process.env.SPAN_PER_STATEMENT === '1' }), log(), calls()] });
 const shippingReceiver = await serve(createLocalRunner(shipping), { port: SHIPPING });
 stopping.push(async () => { await shippingReceiver.close(); await shipping.dispose(); });
 
@@ -81,13 +83,14 @@ stopping.push(async () => { await shippingReceiver.close(); await shipping.dispo
 // This is the entire topology statement. Comment it out and the same CartHandler runs
 // against local Fronds, with one span instead of three.
 const shop = await createApp({
+  name: 'shop',
   ...(await appOptionsOf(join(root, 'shop'))),
   createContainer,
   remotes: {
     catalog: `http://127.0.0.1:${CATALOG}`,
     shipping: `http://127.0.0.1:${SHIPPING}`,
   },
-  extensions: [observed('shop', deepest), log(), calls({ panel: 4401 })],
+  extensions: [observability({ onSpan: deepest, spanPerStatement: process.env.SPAN_PER_STATEMENT === '1' }), log(), calls({ panel: 4401 })],
 });
 const shopReceiver = await serve(createLocalRunner(shop), { port: SHOP });
 stopping.push(async () => { await shopReceiver.close(); await shop.dispose(); });

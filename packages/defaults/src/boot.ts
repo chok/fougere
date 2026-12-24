@@ -1,6 +1,6 @@
 import { BootError, Findings, Logger, WITHOUT_GLOBAL_INSTALL, applyConfig, createApp, loadedFronds, Topology, type App, type CreateAppOptions, type Extension, type FougereConfig, type Transport } from '@fougere/core';
 import { layerOf, type ResolvedStorage } from './storage/ResolvedStorage.js';
-import { JITI_OPTIONS, getModuleLoader, loadConfig, MODULES, configModules, refuseUnknownApps, appOptionsFileIn, appOptionsIn, type ModuleLoader } from '@fougere/core/node';
+import { JITI_OPTIONS, getModuleLoader, loadConfig, MODULES, configModules, projectNameOf, refuseUnknownApps, appOptionsFileIn, appOptionsIn, type ModuleLoader } from '@fougere/core/node';
 import { join, resolve, sep } from 'node:path';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -66,6 +66,7 @@ export async function boot(options: BootOptions): Promise<App> {
 
   log.debug('creating app');
   const app = await createApp({
+    name: options.process ?? options.app ?? projectNameOf(root),
     fronds: hosted,
     vocabulary: statement.vocabulary,
     createContainer: options.createContainer,
