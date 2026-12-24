@@ -13,7 +13,7 @@ import {
 } from '@nuxt/kit';
 import type { Nuxt } from '@nuxt/schema';
 import { BootError, Fronds, Protocols, Topology, WITHOUT_GLOBAL_INSTALL, orderSeeds, type ScanResult, frondPackage, resolveConventions, namedModules, type Conventions, type FougereConfig, type SeedEntry } from '@fougere/core';
-import { emitFacade, emitNames, frondAliases, frondNamesOf, NAMES, REMOTES, appOptionsFileIn, appOptionsIn, setModuleLoader, loadNearestConfig, configFileNear, projectRootOf, appNameOf, refuseUnknownApps } from '@fougere/core/node';
+import { JITI_OPTIONS, emitFacade, emitNames, frondAliases, frondNamesOf, NAMES, REMOTES, appOptionsFileIn, appOptionsIn, setModuleLoader, loadNearestConfig, configFileNear, projectRootOf, appNameOf, refuseUnknownApps } from '@fougere/core/node';
 import { declaresStorage } from '@fougere/defaults';
 import { createJiti } from 'jiti';
 import { dirname, resolve, relative, join } from 'node:path';
@@ -68,7 +68,7 @@ const module = defineNuxtModule<FougereModuleOptions>({
     });
 
     const installLoader = (alias?: Record<string, string>): void => {
-      const jiti = createJiti(import.meta.url, { interopDefault: true, ...(alias ? { alias } : {}) });
+      const jiti = createJiti(import.meta.url, { ...JITI_OPTIONS, ...(alias ? { alias } : {}) });
       setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);
     };
     installLoader();

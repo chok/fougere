@@ -3,7 +3,7 @@ import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createJiti } from 'jiti';
 import { resolveConventions, Topology, type ConventionsInput, type ScanResult } from '@fougere/core';
-import { emitFacade, emitNames, FACADE, frondAliases, loadConfig, NAMES, setModuleLoader } from '@fougere/core/node';
+import { JITI_OPTIONS, emitFacade, emitNames, FACADE, frondAliases, loadConfig, NAMES, setModuleLoader } from '@fougere/core/node';
 import { Scan } from '../scan/Scan.js';
 import { Statement } from './Statement.js';
 
@@ -46,7 +46,7 @@ export class GeneratedFiles {
   }
 
   private static loadWith(alias: Record<string, string>): void {
-    const jiti = createJiti(import.meta.url, { interopDefault: true, alias });
+    const jiti = createJiti(import.meta.url, { ...JITI_OPTIONS, alias });
     setModuleLoader((filePath: string) => jiti.import(filePath) as Promise<Record<string, unknown>>);
   }
 }

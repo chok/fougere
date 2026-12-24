@@ -32,9 +32,9 @@ process.exit(0);
 
 async function installLoader(): Promise<void> {
   const project = pathToFileURL(root + sep).href;
-  coreNode.setModuleLoader((file: string) => createJiti(project, { interopDefault: true }).import(file));
+  coreNode.setModuleLoader((file: string) => createJiti(project, { interopDefault: false }).import(file));
   const conventions = core.resolveConventions((await coreNode.loadConfig(root)).conventions);
-  const jiti = createJiti(project, { interopDefault: true, alias: await coreNode.frondAliases(root, conventions) });
+  const jiti = createJiti(project, { interopDefault: false, alias: await coreNode.frondAliases(root, conventions) });
   coreNode.setModuleLoader((file: string) => jiti.import(file));
 }
 

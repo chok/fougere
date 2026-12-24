@@ -1,7 +1,7 @@
 /** What a build reads of the project around it, and writes into it. */
 import { createJiti } from 'jiti';
 import { resolveConventions, type Conventions } from '@fougere/core';
-import { configFileIn } from '@fougere/core/node';
+import { JITI_OPTIONS, configFileIn } from '@fougere/core/node';
 
 /** The project a host builds. */
 export class HostedProject {
@@ -12,7 +12,7 @@ export class HostedProject {
     const file = configFileIn(this.root);
     if (file === undefined) return resolveConventions();
 
-    const config = await createJiti(import.meta.url, { interopDefault: true }).import<{ default?: Config } & Config>(file);
+    const config = await createJiti(import.meta.url, JITI_OPTIONS).import<{ default?: Config } & Config>(file);
 
     return resolveConventions((config.default ?? config).conventions);
   }

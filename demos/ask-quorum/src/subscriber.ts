@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const [name, port] = process.argv.slice(2);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const jiti = createJiti(import.meta.url, { interopDefault: true, alias: await frondAliases(root) });
+const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await frondAliases(root) });
 setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);
 
 const app = await createApp({ ...(await appOptionsOf(root, { only: [name!] })), createContainer });

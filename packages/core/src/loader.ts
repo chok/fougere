@@ -15,6 +15,12 @@ const defaultLoader: ModuleLoader = async (filePath, options) => {
 
 let activeLoader: ModuleLoader = defaultLoader;
 
+/**
+ * How `jiti` imports the files of a project. With `interopDefault`, two files that import each other each see an object
+ * around the other's class, and `ref(() => Order)` names no entity.
+ */
+export const JITI_OPTIONS = { interopDefault: false };
+
 /** Override the module loader used by the scanner (e.g. for jiti/tsx support). */
 export function setModuleLoader(loader: ModuleLoader): void {
   activeLoader = loader;

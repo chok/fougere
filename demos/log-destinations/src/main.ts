@@ -21,7 +21,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const jiti = createJiti(import.meta.url, { interopDefault: true, alias: await frondAliases(root) });
+const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await frondAliases(root) });
 setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);
 
 /** Rows in a Map: this demo is about where a LINE goes, not where a row lives. */

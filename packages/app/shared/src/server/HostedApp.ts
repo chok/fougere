@@ -1,7 +1,7 @@
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { applyConfig, createApp, loadedFronds, Logger, migrating, resolveConventions, Topology } from '@fougere/core';
-import { appRunningIn, configFileNear, configModules, frondAliases, loadNearestConfig, setModuleLoader } from '@fougere/core/node';
+import { JITI_OPTIONS, appRunningIn, configFileNear, configModules, frondAliases, loadNearestConfig, setModuleLoader } from '@fougere/core/node';
 import { appOptionsOf, layerOf, resolveStorage, type ResolvedStorage } from '@fougere/defaults';
 import type { App, CreateAppOptions, FougereConfig } from '@fougere/core';
 import { Attempt } from './Attempt.js';
@@ -114,7 +114,7 @@ export class HostedApp {
     if (!this.readsSources()) return;
 
     const { createJiti } = await import('jiti');
-    const jiti = createJiti(pathToFileURL(resolve(this.directory) + sep).href, { interopDefault: true, ...(alias ? { alias } : {}) });
+    const jiti = createJiti(pathToFileURL(resolve(this.directory) + sep).href, { ...JITI_OPTIONS, ...(alias ? { alias } : {}) });
     setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);
   }
 }

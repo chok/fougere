@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createJiti } from 'jiti';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const jiti = createJiti(import.meta.url, { interopDefault: true });
+const jiti = createJiti(import.meta.url, { interopDefault: false });
 
 const { default: ProjectScan } = await jiti.import<{ default: new () => object }>('../fronds/analysis/services/ProjectScan.ts');
 const { default: BuildHandler } = await jiti.import<{ default: new (scan: object) => { execute(input: { root: string }): Promise<unknown> } }>(

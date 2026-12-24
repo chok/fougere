@@ -15,7 +15,7 @@ import { serve } from '../../dist/index.js';
 import { createStorageFactory } from './data.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const jiti = createJiti(import.meta.url, { interopDefault: true });
+const jiti = createJiti(import.meta.url, { interopDefault: false });
 setModuleLoader((filePath: string) => jiti.import(filePath) as Promise<Record<string, unknown>>);
 
 const app = await createApp({ ...(await scannedAppOptions(here)), createContainer, storageFactory: createStorageFactory() });

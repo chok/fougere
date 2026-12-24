@@ -41,7 +41,7 @@ async function seenBy(app: App, name: string): Promise<string> {
 async function main() {
   const { createJiti } = await import('jiti');
   const jiti = createJiti(import.meta.url, {
-    interopDefault: true,
+    interopDefault: false,
     alias: await frondAliases(import.meta.dirname),
   });
   setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);

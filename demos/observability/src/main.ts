@@ -33,7 +33,7 @@ const SHOP = 4200;
 const SHIPPING = 4300;
 
 const jiti = createJiti(import.meta.url, {
-  interopDefault: true,
+  interopDefault: false,
   alias: await frondAliases(root),
 });
 setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);

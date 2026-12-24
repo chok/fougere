@@ -20,7 +20,7 @@ import { MissingSchema, dialects, Tables } from '@fougere/adapter-sql';
 import { createJiti } from 'jiti';
 
 const root = new URL('..', import.meta.url).pathname;
-const jiti = createJiti(import.meta.url, { interopDefault: true, alias: await frondAliases(root) });
+const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await frondAliases(root) });
 setModuleLoader((filePath) => jiti.import(filePath));
 
 // No storage: generating DDL reads the entities and nothing else, so the app never

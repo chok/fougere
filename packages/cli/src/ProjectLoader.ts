@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { resolveConventions, type Conventions } from '@fougere/core';
-import { frondAliases, loadConfig, setModuleLoader } from '@fougere/core/node';
+import { JITI_OPTIONS, frondAliases, loadConfig, setModuleLoader } from '@fougere/core/node';
 
 /** How the TypeScript of a project is imported: by jiti, `@fronds/<name>` included. */
 export class ProjectLoader {
@@ -14,7 +14,7 @@ export class ProjectLoader {
   static async install(root: string, { from = pathToFileURL(resolve(root) + sep).href } = {}): Promise<Conventions> {
     const { createJiti } = await import('jiti');
     const use = (options: Parameters<typeof createJiti>[1]): void => {
-      const jiti = createJiti(from, { interopDefault: true, ...options });
+      const jiti = createJiti(from, { ...JITI_OPTIONS, ...options });
       setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
     };
 
