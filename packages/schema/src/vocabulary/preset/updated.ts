@@ -4,8 +4,8 @@ import { WordOptions } from '../../field/WordOptions.js';
 
 const OPTIONS = new WordOptions('updated', {}, WordOptions.DESCRIPTION);
 
-export function updated(opts?: Described): Field<Date, 'filled'> {
+export function updated(opts?: Described): Field<Date, 'filled' | 'readOnly'> {
   OPTIONS.check(opts);
 
-  return date(opts).with<Date, 'filled'>({ lifecycle: { create: 'now', update: 'now' } });
+  return date(opts).with<Date, 'filled' | 'readOnly'>({ lifecycle: { create: 'now', update: 'now' } });
 }

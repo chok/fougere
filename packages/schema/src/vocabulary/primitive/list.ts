@@ -1,4 +1,4 @@
-import { Field, type Defaulted, type Shared } from '../../field/Field.js';
+import { Field, type Described, type Shared } from '../../field/Field.js';
 import { SchemaError } from '../../SchemaError.js';
 import { Format } from '../../lib/Format.js';
 import type { OptionsIn } from '../../field/Word.js';
@@ -9,11 +9,14 @@ const OPTIONS = new WordOptions('list', KEYS);
 
 export type ListOptions<T = unknown> = OptionsIn<typeof KEYS> & Shared<T[]>;
 
+export function list<T>(field: Field<T>, opts: OptionsIn<typeof KEYS> & Described & { default: T[] }): Field<T[], 'filled'>;
+export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[]>;
+
 /**
  * A list of values of one shape.
  * Ex: `list(text(), { max: 5 })`.
  */
-export function list<T, O extends ListOptions<T> = never>(field: Field<T>, opts?: O): Field<T[], Defaulted<O>> {
+export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[], any> {
   OPTIONS.check(opts);
   if (field.hasAxes())
     throw new SchemaError(

@@ -28,6 +28,12 @@ export class SqlServer extends Server {
 
   protected readonly contention = /\b1205\b|deadlocked/i;
 
+  protected readonly referenceViolation = /\b(FOREIGN KEY|REFERENCE|SAME TABLE REFERENCE) constraint/i;
+
+  protected readonly foreignKeys = sql<{ table: string; column: string; rule: string }>`
+    select object_name(c.parent_object_id) as [table], col_name(c.parent_object_id, c.parent_column_id) as [column], k.delete_referential_action_desc as [rule]
+    from sys.foreign_key_columns c join sys.foreign_keys k on k.object_id = c.constraint_object_id where k.is_disabled = 0`;
+
   override textLength(column: Expression<unknown>): Expression<number> {
     return sql<number>`datalength(${column}) / 2`;
   }

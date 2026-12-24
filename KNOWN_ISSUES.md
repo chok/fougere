@@ -29,17 +29,10 @@ the page of what it is about, and a missing feature is not a problem.
 - **A field that changes nature has nowhere to be converted** — `EntityStep.retyped`
   (`adapter/sql/src/migration/`). What `'abc'` becomes under `text` → `number` belongs to whoever owns the rows, and a frozen version has no
   place to say it: the ALTER is run by hand against the engine. `integer` → `number` is widened. Stated 2026-10-04.
-- **A `ref()` added to a table that already exists gets no foreign key, and the boot believes
-  it has one.** The additive pass (`MissingSchema`, `adapter/sql/src/schema/`) adds none, and `Relations.checksOf` reads
-  what the source PROMISES, not what the live table holds, so it reads nothing either. Measured
-  2026-09-14 on `site/.data/site.db`: the same dangling insert passes there and is refused on a
-  fresh database. `onDelete` widens it rather than adding a second hole: `Relations.isKeyed` answers from
-  what the source PROMISES, so the guard steps aside for a key the live table never got, and a
-  cascade declared on an old table is carried out by nobody. A LIMIT and not a defect to chase:
-  the pass is additive by design, a key cannot be added to a table holding rows that already
-  break it, and `drift` is where it would be said — it reads nullability today and the engine's
-  introspection carries no foreign key (`ColumnMetadata`, measured 2026-09-14). The fix is one
-  statement by hand, or a fresh table. `fougere migrate` does not add it either.
+- **A `ref()` added to a table that already exists gets no foreign key on SQLite, Postgres or SQL Server.** The boot reads what the
+  database keeps, says it (`reference-not-in-database`) and Fougere stands in for it: a read before each write, and the deletion
+  carried out by the guard. Creating the key by hand spares the read; `fougere migrate` does not. Before 0.36, a MySQL database
+  kept none at all, its columns being typed otherwise than the keys they name.
 - **A write inside `Transaction`, and an `update` handed a function, take no mark** — they read their
   targets and a delete at the same time still passes. A frame's transaction is already open, and such
   an update decides its keys inside its own.

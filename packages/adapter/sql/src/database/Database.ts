@@ -1,5 +1,5 @@
 import type { SourceView } from '@fougere/core';
-import type { SchemaView, SetDiff } from '@fougere/schema';
+import type { OnDelete, SchemaView, SetDiff } from '@fougere/schema';
 import { sql, type Kysely } from 'kysely';
 import { SqlStorage } from '../crud/SqlStorage.js';
 import type { Dialect } from '../dialect/Dialect.js';
@@ -62,6 +62,24 @@ export class Database {
     const current = await this.readSchema();
 
     return [...new MissingSchema(all, this.dialect, current).lines(), ...this.untypedUuids(all, current)];
+  }
+
+  /** The references its tables keep, `order.customerId`, and what each does when its target goes; a table it lacks is made with its own. */
+  async references({ entities }: SourceView): Promise<ReadonlyMap<string, OnDelete>> {
+    const kept = await this.dialect.foreignKeysOf(this.db);
+    const current = await this.readSchema();
+    const tables = this.tables({ entities }).all;
+
+    return new Map([...entities.keys()].flatMap((entity) => {
+      const table = tables.find(({ name }) => name === this.tableName(entity));
+
+      return (table?.columns ?? []).flatMap(({ name, field, references }) => {
+        const willKeep = references && !current.has(table!.name) ? references.onDelete ?? 'restrict' : undefined;
+        const onDelete = kept.get(`${table!.name}.${name}`) ?? willKeep;
+
+        return onDelete ? [[`${entity}.${field}`, onDelete] as const] : [];
+      });
+    }));
   }
 
   async drift(view: SourceView): Promise<Drift> {

@@ -43,8 +43,8 @@ type Required<T> = { [K in Named<T>]-?: object extends Pick<T, K> ? never : K }[
 type Optional<T> = Exclude<Named<T>, Required<T>>;
 
 const CREATE_REQUIRED = ['url', 'owner', 'author'] as const;
-const CREATE_OPTIONAL = ['note', 'status', 'createdAt', 'updatedAt'] as const;
-const UPDATE_ACCEPTED = ['url', 'note', 'status', 'author', 'updatedAt'] as const;
+const CREATE_OPTIONAL = ['note', 'status'] as const;
+const UPDATE_ACCEPTED = ['url', 'note', 'status', 'author'] as const;
 
 const SAMPLE: Record<string, unknown> = {
   code: 'c', url: 'https://fougere.dev', note: 'n', views: 1, owner: 'o', status: 's', stage: 'draft', author: 'a',

@@ -1,5 +1,7 @@
 import type { Graph } from '@fougere/graph';
-import type { SchemaView } from '@fougere/schema';
+import type { OnDelete, SchemaView } from '@fougere/schema';
+import { sourceViewOf } from '../../boot/sourceViewOf.js';
+import { binding } from '../../slots.js';
 import type { Fronds } from '../../descriptor/Fronds.js';
 import type { Constraint } from '../../extension/Constraint.js';
 import type { TargetLock } from '../../extension/TargetLock.js';
@@ -34,6 +36,11 @@ export class AppRowHosts implements RowHosts {
 
   private graph: Graph | undefined;
 
+  private reading: Promise<void> | undefined;
+
+  /** By source, what its tables keep of a reference: `order.customerId` is `cascade`. */
+  private readonly kept = new Map<string, ReadonlyMap<string, OnDelete>>();
+
   /** The other processes, by the address each answers at. */
   private readonly peers: ReadonlyMap<string, Peer>;
 
@@ -61,6 +68,31 @@ export class AppRowHosts implements RowHosts {
 
   enforces(source: string, constraint: Constraint): boolean {
     return this.app.options.enforces?.(source, constraint) ?? false;
+  }
+
+  /**
+   * Not from within a transaction, which may hold the one connection the reading needs. A database out of reach is read at the
+   * next write: a Worker reaches none while its module loads.
+   */
+  async readReferences(): Promise<void> {
+    if (!this.reading && binding.current()) return;
+    await (this.reading ??= this.readEach().catch(() => { this.reading = undefined; }));
+  }
+
+  keepsReference(entity: string, field: string, onDelete: OnDelete): boolean {
+    const kept = this.kept.get(this.sourceOf(entity) ?? '');
+
+    return kept === undefined || kept.get(`${entity}.${field}`) === onDelete;
+  }
+
+  private async readEach(): Promise<void> {
+    const { references } = this.app.options;
+    const sources = new Set([...this.entities().keys()].map((name) => this.sourceOf(name)).filter((source) => source !== undefined));
+    if (!references) return;
+    for (const source of sources) {
+      const kept = await references(source, sourceViewOf(this.app.fronds, (name) => this.sourceOf(name) === source));
+      if (kept) this.kept.set(source, kept);
+    }
   }
 
   storageOf(entity: string, field?: string): Storage | undefined {

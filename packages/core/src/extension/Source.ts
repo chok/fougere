@@ -1,5 +1,5 @@
 import { Registry } from '@fougere/registry';
-import { Role, type Format, type SchemaView } from '@fougere/schema';
+import { Role, type Format, type OnDelete, type SchemaView } from '@fougere/schema';
 import { ConfigEntry } from '../ConfigEntry.js';
 import type { StorageFactory } from '../storage/StorageFactory.js';
 import type { Constraint } from './Constraint.js';
@@ -29,6 +29,8 @@ export interface Source {
   transacted?<R>(fn: (factory: StorageFactory) => Promise<R>): Promise<R>;
   /** What it refuses at the rows themselves. Absent leaves the judge alone with it. */
   enforces?: readonly Constraint[];
+  /** The references its tables keep as they stand, `order.customerId`, and what each does of a deletion; absent, `enforces` is taken at its word. */
+  references?(view: SourceView): Promise<ReadonlyMap<string, OnDelete>>;
   close?(): Promise<void>;
   /** What distinguishes it when a query is reported. */
   name?: string;

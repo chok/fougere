@@ -6,7 +6,7 @@
  */
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
-import { Bundle, entity, indexed, list, number, primary, text, unique, type Entity, type Fields } from '@fougere/schema';
+import { Bundle, entity, indexed, list, number, primary, optional, ref, text, unique, type Entity, type Fields } from '@fougere/schema';
 import { createKyselySource, createSqliteSource, type SqlSource } from '../src/index.js';
 import { dialects } from '../src/dialect/dialects.js';
 
@@ -38,11 +38,16 @@ class Shelf extends entity({
   tags: list(text(), { default: ['new', "l'été"] }),
 }) {}
 
+class Author extends entity({ id: primary(), name: text() }) {}
+class Genre extends entity({ slug: primary(text({ max: 40 })) }) {}
+class Shop extends entity({ number: primary(number({ integer: true })) }) {}
+class Book extends entity({ id: primary(), authorId: ref(Author), genre: optional(ref(Genre)), shop: optional(ref(Shop, { onDelete: 'cascade' })) }) {}
+
 const viewOf = (name: string, type: unknown) => ({ entities: new Map([[name, type]]) }) as never;
 
 describe.each(sources)('%s', (name, source) => {
   beforeEach(async () => {
-    for (const table of ['gauges', 'weights', 'shelves', 'shelfs']) await sql`drop table if exists ${sql.table(table)}`.execute(source.db);
+    for (const table of ['books', 'authors', 'genres', 'shops', 'gauges', 'weights', 'shelves', 'shelfs']) await sql`drop table if exists ${sql.table(table)}${sql.raw(name === 'pg' ? ' cascade' : '')}`.execute(source.db);
   });
 
   const gauges = async () => {
@@ -50,6 +55,36 @@ describe.each(sources)('%s', (name, source) => {
 
     return source.storageFactory(Gauge as never, 'gauge');
   };
+
+  it('refuses a key that names no row, and a row still named to go, as a broken reference', async () => {
+    const view = { entities: new Map<string, unknown>([['author', Author], ['genre', Genre], ['shop', Shop], ['book', Book]]) } as never;
+    await source.migrate!(view);
+    const [authors, books] = [source.storageFactory(Author as never, 'author'), source.storageFactory(Book as never, 'book')];
+    const broken = { name: 'ConflictError', message: expect.stringContaining('names one that does not exist, or is still named by another') };
+
+    expect([...await source.references!(view)].sort()).toEqual([['book.authorId', 'restrict'], ['book.genre', 'restrict'], ['book.shop', 'cascade']]);
+    await expect(books.create({ authorId: id(1) })).rejects.toMatchObject(broken);
+    await authors.create({ id: id(1), name: 'Ada' });
+    const book = await books.create({ authorId: id(1) }) as { id: string };
+    await expect(books.update(book.id, { authorId: id(2) })).rejects.toMatchObject(broken);
+    await expect(authors.delete(id(1))).rejects.toMatchObject(broken);
+    await expect(books.update(book.id, { genre: 'nope' })).rejects.toMatchObject(broken);
+    await expect(books.update(book.id, { shop: 7 })).rejects.toMatchObject(broken);
+  });
+
+  it('keeps a reference added to a table that was there', async () => {
+    class Draft extends entity({ id: primary() }) {}
+    class Signed extends entity({ id: primary(), authorId: optional(ref(Author, { onDelete: 'cascade' })) }) {}
+    await source.migrate!({ entities: new Map<string, unknown>([['author', Author], ['book', Draft]]) } as never);
+    await source.migrate!({ entities: new Map<string, unknown>([['author', Author], ['book', Signed]]) } as never);
+    const [authors, books] = [source.storageFactory(Author as never, 'author'), source.storageFactory(Signed as never, 'book')];
+    await authors.create({ id: id(1), name: 'Ada' });
+    const { id: signed } = await books.create({ authorId: id(1) }) as { id: string };
+    await authors.delete(id(1));
+
+    expect(await books.findById(signed)).toBeUndefined();
+    expect(await source.references!({ entities: new Map<string, unknown>([['author', Author], ['book', Signed]]) } as never)).toEqual(new Map([['book.authorId', 'cascade']]));
+  });
 
   it('creates each index once, and migrating again changes nothing', async () => {
     const changes = await source.database.migrate(viewOf('gauge', Gauge));

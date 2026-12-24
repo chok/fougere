@@ -41,7 +41,7 @@ describe('the DDL of one source', () => {
       (name) => `${name}s`,
     ).all;
 
-    expect(fkOf(tables, 'loans', 'reader_id')).toEqual({ table: 'readers', column: 'id' });
+    expect(fkOf(tables, 'loans', 'reader_id')).toMatchObject({ table: 'readers', column: 'id' });
     expect(fkOf(tables, 'loans', 'book_id')).toBeUndefined();
     // The column itself is never dropped: the relation survives, only the pretence goes.
     expect(tables.find((t) => t.name === 'loans')!.columns.map((c) => c.name)).toContain('book_id');
@@ -59,8 +59,8 @@ describe('the DDL of one source', () => {
   it('keeps every constraint when nothing is declared elsewhere', () => {
     // One database, no `sources:` — the behaviour an existing app must keep.
     const tables = Tables.of(sourceViewOf(app.fronds), (name) => `${name}s`).all;
-    expect(fkOf(tables, 'loans', 'book_id')).toEqual({ table: 'books', column: 'id' });
-    expect(fkOf(tables, 'loans', 'reader_id')).toEqual({ table: 'readers', column: 'id' });
+    expect(fkOf(tables, 'loans', 'book_id')).toMatchObject({ table: 'books', column: 'id' });
+    expect(fkOf(tables, 'loans', 'reader_id')).toMatchObject({ table: 'readers', column: 'id' });
   });
 });
 
@@ -262,7 +262,7 @@ describe('the same entity reached as two class objects', () => {
       inOtherSources: [],
     }, (name) => `${name}s`).all;
 
-    expect(fkOf(tables, 'visits', 'reader_id')).toEqual({ table: 'readers', column: 'id' });
+    expect(fkOf(tables, 'visits', 'reader_id')).toMatchObject({ table: 'readers', column: 'id' });
   });
 });
 

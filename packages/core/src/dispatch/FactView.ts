@@ -4,8 +4,11 @@ import type { SchemaView } from '@fougere/schema';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import { InputView } from './InputView.js';
 
-/** A fact as its listener reads it: a field its copy does not declare is left out and said once, the rest judged like any input. */
+/** A fact as its listener reads it: a field its copy does not declare is left out and said once, the rest judged as what code writes. */
 export class FactView extends InputView {
+  /** A fact is announced by code, which writes what no caller may. */
+  protected override readonly isWrittenByCode = true;
+
   private readonly said = new Set<string>();
 
   /** `subject` names the listener, ex: `postPublished → index.reindex`. */

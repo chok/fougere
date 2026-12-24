@@ -1097,7 +1097,12 @@ Nothing at the door judges `unique`: the place rows live keeps it or nobody does
 `core/src/storage/`), its writes on one entity taking turns in the process; memory states it, files do
 not, since two processes writing one directory still see the same absence. The boot names the
 entities a source that states nothing costs, rather than refusing them. Pinned by
-`core/tests/enforced.test.ts` and `adapter/memory/tests/unique.test.ts`.
+`core/tests/enforced.test.ts` and `adapter/memory/tests/unique.test.ts`. For a `ref()` the promise is not taken at its word:
+`Source.references` reads what the TABLES keep, and what each does of a deletion, once the app has risen
+(`AppRowHosts.readReferences`), and the guard stands in for the rest. One constant had said it of the four engines, and MySQL kept no
+key at all, a reference written beside its column being ignored there without a word: nobody checked, the guard having stepped aside
+on the promise. What a key refuses is told in the guard's words, read once it has refused (`BrokenReferenceError`). Pinned by
+`defaults/tests/broken-reference.test.ts` and `adapter/sql/tests/engines.test.ts`.
 
 **A `ref()` is held by a key, read by the guard, or named at boot** — `module/relation/Relations.ts`,
 `checksOf`. `relation` is the second member of `Constraint`, and the PAIR decides, never the

@@ -55,7 +55,10 @@ export class MissingSchema {
   private missingColumns(): Addition[] {
     return this.tables.filter((table) => this.current.has(table.name)).flatMap((table) => table.columns
       .filter((column) => !this.current.column(table.name, column.name))
-      .map((column) => ({ kind: 'addColumn' as const, table, column })));
+      .flatMap((column) => [
+        { kind: 'addColumn' as const, table, column },
+        ...(column.references && !this.dialect.readsColumnReferences ? [{ kind: 'addReference' as const, table, column }] : []),
+      ]));
   }
 
   private missingIndexes(): Addition[] {

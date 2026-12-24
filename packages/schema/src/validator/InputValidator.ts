@@ -62,7 +62,7 @@ export class InputValidator {
   private admit(field: Field, value: unknown): Verdict | undefined {
     if (value === undefined) return this.whenAbsent(field);
 
-    if (!this.options.byServer && Boundary.of(field).readOnly()) return { message: InputRefusal.readOnly };
+    if (!this.options.byServer && this.isWrittenByServer(field)) return { message: InputRefusal.readOnly };
     const path = this.options.byServer ? undefined : this.readOnlyPath(field.shape, value);
     if (path) return { message: InputRefusal.readOnly, path };
     if (Role.of(field).isCollection()) return { message: InputRefusal.readOnly };
@@ -70,6 +70,11 @@ export class InputValidator {
       return { message: InputRefusal.immutable };
 
     return FieldValueValidator.of(field).parse(value);
+  }
+
+  /** What `readOnly()` says, and the dates the server stamps. */
+  private isWrittenByServer(field: Field): boolean {
+    return Boundary.of(field).readOnly() || Lifecycle.of(field).stampedAtCreate();
   }
 
   private whenAbsent(field: Field): Verdict | undefined {

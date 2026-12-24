@@ -74,8 +74,8 @@ export class Modules {
     return Object.assign({}, ...this.modules.map((module) => module.answers())) as Partial<App>;
   }
 
-  risen(): void {
-    for (const module of this.modules) module.risen();
+  async risen(): Promise<void> {
+    for (const module of this.modules) await module.risen();
   }
 
   release(): void {

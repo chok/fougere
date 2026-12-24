@@ -1,4 +1,4 @@
-import { Field, type Defaulted, type Shared } from '../../field/Field.js';
+import { Field, type Described, type Shared } from '../../field/Field.js';
 import type { Entity } from '../../entity/Entity.js';
 import { Boundary } from '../../axis/boundary/Boundary.js';
 import { InputValidator } from '../../validator/InputValidator.js';
@@ -7,18 +7,16 @@ import { WordOptions } from '../../field/WordOptions.js';
 
 const OPTIONS = new WordOptions('json');
 
-
-export function json<T = unknown, O extends Shared<T> = never>(opts?: O): Field<T, Defaulted<O>>;
-export function json<E extends Entity, O extends Shared<InstanceType<E>> = never>(
-  of: E,
-  opts?: O,
-): Field<InstanceType<E>, Defaulted<O>>;
+export function json<E extends Entity>(of: E, opts: Described & { default: InstanceType<E> }): Field<InstanceType<E>, 'filled'>;
+export function json<E extends Entity>(of: E, opts?: Shared<InstanceType<E>>): Field<InstanceType<E>>;
+export function json<T = unknown>(opts: Described & { default: T }): Field<T, 'filled'>;
+export function json<T = unknown>(opts?: Shared<T>): Field<T>;
 
 /** A JSON value; `json(Address)` admits the fields of `Address` and no other key. */
 export function json(
   of?: Entity | Shared<unknown>,
   opts?: Shared<unknown>,
-): Field<unknown> {
+): Field<any, any> {
   const [schema, shared] = typeof of === 'function' ? [of, opts] : [undefined, of];
   OPTIONS.check(shared);
 

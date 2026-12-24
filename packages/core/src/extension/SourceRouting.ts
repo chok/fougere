@@ -1,3 +1,5 @@
+import type { OnDelete } from '@fougere/schema';
+import type { SourceView } from './SourceView.js';
 import type { Constraint } from './Constraint.js';
 import type { StorageFactory } from '../storage/StorageFactory.js';
 
@@ -11,6 +13,8 @@ export interface SourceRouting {
   transacts?: (source: string) => boolean;
   /** Whether that source refuses a constraint at the rows. */
   enforces?: (source: string, constraint: Constraint) => boolean;
+  /** The references the tables of that source keep, `undefined` when it cannot say. */
+  references?: (source: string, view: SourceView) => Promise<ReadonlyMap<string, OnDelete> | undefined>;
   /** Runs `fn` inside one transaction of that source, with a storage factory bound to it. */
   transacted?: <R>(source: string, fn: (storageFactory: StorageFactory) => Promise<R>) => Promise<R>;
 }

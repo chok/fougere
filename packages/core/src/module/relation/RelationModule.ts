@@ -48,7 +48,7 @@ export class RelationModule extends Module {
 
     findings.push(
       ...stored.flatMap((entity) => Relations.unwritableNulls(entity)),
-      ...this.relations.uncheckedReferences(stored.flatMap(({ name, entityClass }) => this.relations.checksOf(name, entityClass))),
+      ...this.relations.uncheckedReferences(stored.flatMap(({ name, entityClass }) => this.relations.checksOf(name, entityClass).filter(({ isKept }) => !isKept?.()))),
       ...this.relations.referencesWithoutPeer(fronds.flatMap((frond) => frond.entities)),
     );
   }
@@ -59,6 +59,14 @@ export class RelationModule extends Module {
 
     container.registerValue('Releasing', this.relations);
     new RelationReadings(this.relations, (entity) => membership.storageFor(entity)).serve(app.serveRpc);
+  }
+
+  /** The tables are what they will be, and no transaction holds the connection yet. */
+  override async risen(): Promise<void> {
+    await this.relations.ready();
+    const { findings } = this.assembly;
+    findings.push(...this.relations.brokenPromises());
+    findings.settle();
   }
 
   private storedHere(): EntityEntry[] {

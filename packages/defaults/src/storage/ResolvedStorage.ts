@@ -196,6 +196,7 @@ export function storageFrom(sources: Record<string, SourceEntities>): ResolvedSt
     sources: named,
     transacts: (source) => engineOf(source)?.transacted !== undefined,
     enforces: (source, constraint) => engineOf(source)?.enforces?.includes(constraint) ?? false,
+    references: async (source, view) => engineOf(source)?.references?.(view),
     transacted: async (source, fn) => {
       const engine = engineOf(source);
       if (!engine) throw new Error(`No source named '${source}'. Sources: ${named().join(', ')}.`);
@@ -237,6 +238,7 @@ export function layerOf(storage: ResolvedStorage) {
     factoryIn: storage.factoryIn,
     transacts: storage.transacts,
     enforces: storage.enforces,
+    references: storage.references,
     transacted: storage.transacted as never,
     pending: storage.pending,
     values: storage.values,

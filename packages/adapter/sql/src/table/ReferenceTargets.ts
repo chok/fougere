@@ -1,6 +1,7 @@
 import { BootError, type SourceView } from '@fougere/core';
 import { Lifecycle, lowerFirst, Role, UUID_GENERATORS, type Field, type SchemaView } from '@fougere/schema';
 import { SqlName } from '../SqlName.js';
+import { Column } from './Column.js';
 import type { ColumnReference } from './ColumnReference.js';
 
 type Target = Partial<SchemaView> & { name?: string };
@@ -31,7 +32,14 @@ export class ReferenceTargets {
     const table = this.tables.get(target as SchemaView) ?? this.resolveTableName(target);
     if (table === undefined) return undefined;
 
-    return { table, column: SqlName.column(this.keyOf(target)?.[0] ?? 'id'), ...(role.onDelete && { onDelete: role.onDelete }) };
+    const [name, key] = this.keyOf(target) ?? ['id'];
+
+    return {
+      table,
+      column: SqlName.column(name),
+      ...(key && key !== field && { key: new Column(name, key, this, target.getAdapters?.().sql?.[name]) }),
+      ...(role.onDelete && { onDelete: role.onDelete }),
+    };
   }
 
   /** Whether the values are UUIDs: generated as such, or those of a key that is. */

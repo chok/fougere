@@ -234,7 +234,7 @@ describe('the crossing goes both ways', () => {
     const world = await bench({ apart: true });
 
     await expect(world.posts.create({ id: 'p1', title: 'One', authorId: 'nobody' }))
-      .rejects.toThrow(/FOREIGN KEY/);
+      .rejects.toThrow(/authorId "nobody" — no user holds it/);
 
     await world.users.create({ id: 'ada', name: 'Ada' });
     await expect(world.posts.create({ id: 'p1', title: 'One', authorId: 'ada' })).resolves.toBeDefined();

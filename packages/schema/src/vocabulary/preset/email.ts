@@ -1,6 +1,5 @@
 import { text, type TextOptions } from '../primitive/text.js';
-import type { Defaulted, Field } from '../../field/Field.js';
+import type { Word } from '../../field/Word.js';
 
-export function email<O extends Omit<TextOptions, 'format'> = never>(opts?: O): Field<string, Defaulted<O>> {
-  return text({ ...opts, format: 'email' });
-}
+/** `email({ max: 120 })` → `{ type: 'string', format: 'email', maxLength: 120 }` */
+export const email: Word<string, Omit<TextOptions, 'format' | 'default' | 'description'>> = (opts?: Omit<TextOptions, 'format'>) => text({ ...opts, format: 'email' }) as any;

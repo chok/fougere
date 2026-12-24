@@ -79,7 +79,7 @@ export abstract class Module {
   }
 
   /** Starts what waits for the extensions to have risen. */
-  risen(): void {}
+  risen(): void | Promise<void> {}
 
   /** Stops what it started. */
   release(): void {}

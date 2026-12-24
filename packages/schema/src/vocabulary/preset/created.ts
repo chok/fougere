@@ -4,7 +4,7 @@ import { WordOptions } from '../../field/WordOptions.js';
 
 const OPTIONS = new WordOptions('created', {}, WordOptions.DESCRIPTION);
 
-export function created(opts?: Described): Field<Date, 'filled' | 'immutable'> {
+export function created(opts?: Described): Field<Date, 'filled' | 'readOnly' | 'immutable'> {
   OPTIONS.check(opts);
 
   return date(opts).with({

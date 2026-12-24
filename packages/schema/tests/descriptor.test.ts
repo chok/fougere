@@ -6,6 +6,7 @@ import {
   email,
   entity,
   Field,
+  InputValidator,
   json,
   list,
   many,
@@ -119,7 +120,7 @@ group('Card.toSchema — card to working schema', () => {
   });
 
   it('validates and re-derives the date codec from format (string → Date)', () => {
-    const result = Remote.validate({
+    const result = InputValidator.of(Remote.getFields(), { byServer: true }).validate({
       id: 'p1', title: 'Hi', views: 3, author: 'a1',
       createdAt: '2026-06-01T10:00:00.000Z',
     });

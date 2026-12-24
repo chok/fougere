@@ -213,7 +213,7 @@ describe('foreign keys, enforced', () => {
     const productStorage = setup.storageFactory(Product, 'product');
     await expect(
       productStorage.create({ categoryId: 'does-not-exist', name: 'Fern' }),
-    ).rejects.toThrow(/FOREIGN KEY constraint failed/);
+    ).rejects.toThrow(/names one that does not exist/);
   });
 
   it('a valid reference still inserts fine', async () => {

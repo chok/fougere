@@ -43,8 +43,11 @@ export class Table {
     return primary || unique || index || [this.compositePrimary, ...this.indexGroups, ...this.uniqueGroups].some((group) => group.includes(name));
   }
 
+  /** A reference is of the type of the key it holds, unless the entity states its own. */
   typeOf(column: Column, dialect: Dialect): string {
-    return dialect.columnType(column, this.isKeyed(column));
+    const key = column.configuration?.columnType?.[dialect.name] === undefined ? column.references?.key : undefined;
+
+    return dialect.columnType(key ?? column, key !== undefined || this.isKeyed(column));
   }
 
   /** Every index it asks for, a `unique()` field having one of its own. */
@@ -69,8 +72,12 @@ export class Table {
         const withNullability = column.nullable ? withKey : withKey.notNull();
         const withDefault = column.default === undefined ? withNullability : withNullability.defaultTo(dialect.defaultOf(column));
 
-        return deferred.has(column.name) ? withDefault : this.withReference(withDefault, column);
+        return deferred.has(column.name) || !dialect.readsColumnReferences ? withDefault : this.withReference(withDefault, column);
       });
+    }
+    for (const { name: own, references } of dialect.readsColumnReferences ? [] : columns.filter((column) => column.references && !deferred.has(column.name))) {
+      const { table: target, column, onDelete } = references!;
+      table = table.addForeignKeyConstraint(this.referenceName(own), [own as never], target, [column], (constraint) => (onDelete ? constraint.onDelete(onDelete) : constraint));
     }
     if (compositePrimary.length > 0) table = table.addPrimaryKeyConstraint(`${name}_pk`, compositePrimary as never);
     for (const group of uniqueGroups) table = table.addUniqueConstraint(`${name}_${group.join('_')}_unique`, group as never);
@@ -87,7 +94,7 @@ export class Table {
       .addColumn(column.name, sql.raw(this.typeOf(column, dialect)) as never, (builder) => {
         const withDefault = column.default === undefined ? builder : builder.defaultTo(dialect.defaultOf(column));
         const withNullability = column.nullable ? withDefault : withDefault.notNull();
-        const withForeignKey = this.withReference(withNullability, column);
+        const withForeignKey = dialect.readsColumnReferences ? this.withReference(withNullability, column) : withNullability;
         const check = column.check(dialect);
 
         return check ? withForeignKey.check(check) : withForeignKey;
@@ -107,9 +114,13 @@ export class Table {
   addReferenceSQL({ name, references }: Column, dialect: Dialect): string {
     const { table, column, onDelete } = references!;
     const constraint = dialect.compiler.schema.alterTable(this.name)
-      .addForeignKeyConstraint(`${this.name}_${name}_fk`, [name], table, [column]);
+      .addForeignKeyConstraint(this.referenceName(name), [name], table, [column]);
 
     return (onDelete ? constraint.onDelete(onDelete) : constraint).compile().sql;
+  }
+
+  private referenceName(column: string): string {
+    return `${this.name}_${column}_fk`;
   }
 
   private withReference(builder: ColumnDefinitionBuilder, { references }: Column): ColumnDefinitionBuilder {

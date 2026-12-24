@@ -145,7 +145,7 @@ export class AppBoot {
     BootError.refuse(checks.missingDependencies());
     BootError.refuse(checks.cycles());
     new ServedProtocols(options.protocols).build(app);
-    this.modules.risen();
+    await this.modules.risen();
     if (!this.lineBuffer.isTaken()) this.lineBuffer.drop();
   }
 

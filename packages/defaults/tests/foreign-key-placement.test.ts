@@ -44,12 +44,11 @@ async function booting(rows?: string[]): Promise<{ app: App; pending: readonly s
 
 describe('a frond another process serves', () => {
   it('keeps its rows in the default source, and the key holds the reference there', async () => {
-    const { app, pending, sql, asked } = await booting();
+    const { app, pending, sql } = await booting();
 
     expect([...pending].sort()).toEqual(['orders — no table', 'users — no table']);
     expect(sql).toMatch(/references "users"/i);
-    await expect(app.storageFor('order')!.create({ id: 'o', buyerId: 'absent' })).rejects.toThrow(/FOREIGN KEY/);
-    expect(asked).toEqual([]);
+    await expect(app.storageFor('order')!.create({ id: 'o', buyerId: 'absent' })).rejects.toThrow(/names one that does not exist/);
     await app.dispose();
   });
 

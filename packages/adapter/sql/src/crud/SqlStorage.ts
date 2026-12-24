@@ -1,5 +1,5 @@
 import type { ListOptions, ListResult, QueriedTable, SelectOption } from '@fougere/core';
-import { ConflictError, isChange, NotFoundError, type Change } from '@fougere/core/contract';
+import { BrokenReferenceError, ConflictError, isChange, NotFoundError, type Change } from '@fougere/core/contract';
 import { applyCreate, applyUpdate, type SchemaView } from '@fougere/schema';
 import type { Kysely } from 'kysely';
 import type { Dialect } from '../dialect/Dialect.js';
@@ -178,7 +178,7 @@ export class SqlStorage {
 
   async delete(id: Id): Promise<boolean> {
     if (!await this.findById(id)) return false;
-    await this.key.where(this.db.deleteFrom(this.table.name) as any, id).execute();
+    await this.translateErrors(() => this.key.where(this.db.deleteFrom(this.table.name) as any, id).execute());
 
     return true;
   }
@@ -310,6 +310,7 @@ export class SqlStorage {
       if (this.dialect.isContention(cause)) {
         throw new ConflictError(`Another write held these rows of ${this.table.name}; try again.`, { cause });
       }
+      if (this.dialect.isReferenceViolation(cause)) throw new BrokenReferenceError(this.table.name, { cause });
       if (!this.dialect.isUniqueViolation(cause)) throw cause;
       throw new ConflictError(`A row with these values already exists in ${this.table.name}.`, { cause });
     }

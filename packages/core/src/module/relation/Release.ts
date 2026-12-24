@@ -2,7 +2,8 @@ import { ConflictError, LockedError } from '@fougere/error';
 import { FieldSet, type SchemaView } from '@fougere/schema';
 import type { Dependent } from './Dependent.js';
 import type { Journal } from '../../wire/Journal.js';
-import { ambient } from '../../slots.js';
+import { ambient, binding } from '../../slots.js';
+import { BrokenReferenceError } from '../../storage/BrokenReferenceError.js';
 import { targetOf } from './targetOf.js';
 
 /** The gestures a release reaches a dependent's rows through. */
@@ -22,6 +23,8 @@ export interface ReleasePeer {
 
 /** What the guard hands a release: who depends on an entity, and how to reach their rows. */
 export interface Releasing {
+  /** Resolves once what the databases keep themselves is known. */
+  ready?(): Promise<void>;
   dependentsOf(entity: string): readonly Dependent[];
   namersOf(entity: string): readonly Dependent[];
   /** Through the view of the entity that declares `field`, when several fronds share its table. */
@@ -81,6 +84,7 @@ export class Release {
 
   /** Releases what names the row, then runs `deleteRow`, which takes out the row itself. */
   async run(deleteRow?: () => Promise<unknown>): Promise<void> {
+    await this.relations.ready?.();
     if (!this.isAskedAgain && !await this.isOneStatement()) await this.refuse();
     const journal = await this.openJournal();
 
@@ -97,16 +101,32 @@ export class Release {
     try {
       await deleteRow?.();
     } catch (stopped) {
-      await journal?.leave(this.entity, String(this.key));
-      throw stopped;
+      const refusal = await this.explained(stopped);
+      if (this.isDecided(refusal)) await journal?.close(this.entity, String(this.key));
+      else await journal?.leave(this.entity, String(this.key));
+      throw refusal;
     }
 
     await this.clearLeavingMarks();
     await journal?.close(this.entity, String(this.key));
   }
 
+  /** A foreign key refuses without a name: what still names the row is read, outside the transaction it ended. */
+  private async explained(stopped: unknown): Promise<unknown> {
+    if (!(stopped instanceof BrokenReferenceError) || binding.current()) return stopped;
+    try {
+      await this.refuse();
+      await this.clearLeavingMarks();
+
+      return stopped;
+    } catch (refusal) {
+      return this.isDecided(refusal) ? refusal : stopped;
+    }
+  }
+
   /** Asks the whole tree and every peer what would refuse it while nothing moves; answers the rows leaving from then on. */
   async refuse(): Promise<readonly string[]> {
+    await this.relations.ready?.();
     this.seen = new Set(this.trail);
 
     try {

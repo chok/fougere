@@ -15,11 +15,21 @@ export class MySql extends Server {
 
   override readonly skipsExistingIndex = false;
 
+  override readonly readsColumnReferences = false;
+
   protected readonly parts = { adapter: MysqlAdapter, compiler: MysqlQueryCompiler, introspector: MysqlIntrospector };
 
   protected readonly uniqueViolation = /ER_DUP_ENTRY|Duplicate entry/i;
 
   protected readonly contention = /ER_LOCK_DEADLOCK|ER_LOCK_WAIT_TIMEOUT/;
+
+  protected readonly referenceViolation = /foreign key constraint fails/i;
+
+  protected readonly foreignKeys = sql<{ table: string; column: string; rule: string }>`
+    select k.table_name as \`table\`, k.column_name as \`column\`, r.delete_rule as \`rule\`
+    from information_schema.key_column_usage k join information_schema.referential_constraints r
+    on r.constraint_schema = k.constraint_schema and r.constraint_name = k.constraint_name
+    where k.table_schema = database() and k.referenced_table_name is not null`;
 
   override textLength(column: Expression<unknown>): Expression<number> {
     return sql<number>`char_length(${column})`;

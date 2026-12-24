@@ -1,5 +1,5 @@
 import type { Graph } from '@fougere/graph';
-import type { SchemaView } from '@fougere/schema';
+import type { OnDelete, SchemaView } from '@fougere/schema';
 import type { Constraint } from '../../extension/Constraint.js';
 import type { TargetLock } from '../../extension/TargetLock.js';
 import type { Peer } from './Peer.js';
@@ -19,6 +19,10 @@ export interface RowHosts {
   /** What makes a write and a release wait for each other in a source, absent where this process cannot reach its rows by its name. */
   lockIn(source: string): TargetLock | undefined;
   enforces(source: string, constraint: Constraint): boolean;
+  /** Reads once, of each source, the references its tables keep. */
+  readReferences(): Promise<void>;
+  /** Whether the table of an entity keeps this reference, and does this of a deletion; true of a source nobody has read. */
+  keepsReference(entity: string, field: string, onDelete: OnDelete): boolean;
   /** Resolved through a frond that declares the entity — the one whose view holds `field`, when it is named. */
   storageOf(entity: string, field?: string): Storage | undefined;
   /** Every entity of every frond — a row is named from wherever its namer was declared. */

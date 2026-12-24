@@ -1,6 +1,5 @@
 import { text, type TextOptions } from '../primitive/text.js';
-import type { Defaulted, Field } from '../../field/Field.js';
+import type { Word } from '../../field/Word.js';
 
-export function url<O extends Omit<TextOptions, 'format'> = never>(opts?: O): Field<string, Defaulted<O>> {
-  return text({ ...opts, format: 'uri' });
-}
+/** `url({ max: 120 })` → `{ type: 'string', format: 'uri', maxLength: 120 }` */
+export const url: Word<string, Omit<TextOptions, 'format' | 'default' | 'description'>> = (opts?: Omit<TextOptions, 'format'>) => text({ ...opts, format: 'uri' }) as any;

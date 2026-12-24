@@ -102,14 +102,14 @@ describe('references', () => {
   it('resolves the target via the identity map when the target is part of the same batch', () => {
     const tableNameOf = new Map<any, string>([[Category, 'categories']]);
     const table = new Table('products', Product, new ReferenceTargets((n) => `custom_${n}`, tableNameOf));
-    expect(column(table, 'categoryId').references).toEqual({ table: 'categories', column: 'id' });
+    expect(column(table, 'categoryId').references).toMatchObject({ table: 'categories', column: 'id' });
   });
 
   it('falls back to deriving the name from the class when there is no identity map', () => {
     // No `relations` option — the default resolver (camelCase → snake_case + 's')
     // applied to the class name is all that's left.
     const table = new Table('products', Product);
-    expect(column(table, 'categoryId').references).toEqual({ table: 'categories', column: 'id' });
+    expect(column(table, 'categoryId').references).toMatchObject({ table: 'categories', column: 'id' });
   });
 
   it('an identity map miss still derives a name, even off a custom resolver', () => {
@@ -123,7 +123,7 @@ describe('references', () => {
     class Tag extends entity({ slug: primary(), label: text({ min: 1 }) }) {}
     class Post extends entity({ id: primary(), tagSlug: ref(Tag) }) {}
     const table = new Table('posts', Post, new ReferenceTargets((n) => `${n}s`, new Map<any, string>([[Tag, 'tags']])));
-    expect(column(table, 'tagSlug').references).toEqual({ table: 'tags', column: 'slug' });
+    expect(column(table, 'tagSlug').references).toMatchObject({ table: 'tags', column: 'slug' });
   });
 
   it('carries onDelete only when the field declares it', () => {
@@ -147,7 +147,7 @@ describe('references', () => {
     };
     const Post = Card.fromDescriptor(card as any).toSchema();
     const table = new Table('posts', Post, new ReferenceTargets((n) => `${n}s`));
-    expect(column(table, 'tagSlug').references).toEqual({ table: 'tags', column: 'id' });
+    expect(column(table, 'tagSlug').references).toMatchObject({ table: 'tags', column: 'id' });
   });
 
   it('a many relation owns no column, so it carries no reference either', () => {

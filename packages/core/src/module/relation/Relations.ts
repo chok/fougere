@@ -39,22 +39,39 @@ export class Relations implements Releasing {
       }));
   }
 
-  /** The references of an entity a foreign key cannot hold, each as a read the guard makes before the write. */
+  /** Every `ref()` of an entity, each knowing whether the database keeps it. */
   checksOf(name: string, schema: SchemaView): RelationCheck[] {
     return Object.entries(schema.getFields()).flatMap(([field, declared]) => {
       const role = Role.of(declared);
-      if (!role.isReference() || !role.target?.name) return [];
 
-      const target = lowerFirst(role.target.name);
-
-      return this.isKeyed(name, target) ? [] : [this.checkOf(name, field, target)];
+      return role.isReference() && role.target?.name ? [this.checkOf({ entity: name, field, role }, lowerFirst(role.target.name))] : [];
     });
+  }
+
+  ready(): Promise<void> {
+    return this.rowHosts.readReferences();
+  }
+
+  /** The references a source promises to keep and whose table does not: read before each write instead. */
+  brokenPromises(): Diagnostic[] {
+    const missing = [...this.rowHosts.entities()].filter(([name]) => this.rowHosts.hostedHere(name)).flatMap(([name, schema]) =>
+      this.checksOf(name, schema).filter(({ field, target }) => this.isPromised(name, target) && !this.hasForeignKey(this.referenceOf(name, field), target))
+        .map(({ field, target }) => `${name}.${field} → ${target}`));
+    if (missing.length === 0) return [];
+
+    return [{
+      severity: 'warning',
+      code: 'reference-not-in-database',
+      subject: missing.join(', '),
+      message: 'The table was there before the reference, or says something else of a deletion, so the database does not keep it as the entity states. '
+        + 'Fougere does, with a read before each write. Create the foreign key by hand to spare it.',
+    }];
   }
 
   /** The rows that name an entity's and that no foreign key takes care of, with what becomes of them. */
   dependentsOf(target: string): Dependent[] {
     return this.referencesTo(target)
-      .filter(({ entity }) => !this.isKeyed(entity, target))
+      .filter((reference) => !this.isKeyed(reference, target))
       .map((reference) => this.dependentOf(reference));
   }
 
@@ -136,12 +153,15 @@ export class Relations implements Releasing {
     ];
   }
 
-  private checkOf(name: string, field: string, target: string): RelationCheck {
+  private checkOf(reference: Reference, target: string): RelationCheck {
+    const { entity: name, field } = reference;
+
     return {
       field,
       target,
       inAnotherSource: this.rowHosts.sourceOf(name) !== this.rowHosts.sourceOf(target),
       isLocked: this.lockBetween(name, target) !== undefined,
+      isKept: () => this.isKeyed(reference, target),
       missing: (keys) => this.missing(target, keys),
     };
   }
@@ -156,19 +176,28 @@ export class Relations implements Releasing {
   }
 
   /** Whether a foreign key holds the pair, and every pair below it: an engine's cascade never passes through the guard. */
-  private isKeyed(namer: string, target: string, seen = new Set<string>()): boolean {
-    const isHeld = this.hasForeignKey(namer, target);
-    if (!isHeld || seen.has(namer)) return isHeld;
-    seen.add(namer);
+  private isKeyed(reference: Reference, target: string, seen = new Set<string>()): boolean {
+    const isHeld = this.hasForeignKey(reference, target);
+    if (!isHeld || seen.has(reference.entity)) return isHeld;
+    seen.add(reference.entity);
 
-    return this.referencesTo(namer).every(({ entity }) => this.isKeyed(entity, namer, seen));
+    return this.referencesTo(reference.entity).every((below) => this.isKeyed(below, reference.entity, seen));
   }
 
-  /** Whether one source holds both rows and keeps the relation between them. */
-  private hasForeignKey(namer: string, target: string): boolean {
+  /** Whether the database keeps it, and does of a deletion what the entity says. */
+  private hasForeignKey({ entity, field, role }: Reference, target: string): boolean {
+    return this.isPromised(entity, target) && this.rowHosts.keepsReference(entity, field, role.onDelete ?? 'restrict');
+  }
+
+  /** Whether one source holds both rows and says it keeps the relation between them. */
+  private isPromised(namer: string, target: string): boolean {
     const source = this.rowHosts.sourceOf(namer);
 
     return source !== undefined && source === this.rowHosts.sourceOf(target) && this.rowHosts.enforces(source, 'relation');
+  }
+
+  private referenceOf(entity: string, field: string): Reference {
+    return { entity, field, role: Role.of(this.schemaOf(entity)!.getFields()[field]!) };
   }
 
   private isPaired(name: string, target: string): boolean {

@@ -32,7 +32,7 @@ export class FieldCases {
 
   private notForTheCaller(): ValidationCase[] {
     return [
-      ...(Boundary.of(this.field).readOnly() ? [this.caseWith('supplied although read-only', this.wrongType())] : []),
+      ...(Boundary.of(this.field).readOnly() || Lifecycle.of(this.field).stampedAtCreate() ? [this.caseWith('supplied although read-only', this.wrongType())] : []),
       ...(Role.of(this.field).isCollection() ? [this.caseWith('supplied although the other side carries it', [])] : []),
     ];
   }

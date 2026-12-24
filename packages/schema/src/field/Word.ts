@@ -1,7 +1,7 @@
 import type { Shape } from '../axis/shape/Shape.js';
 import type { Accepted, Format } from '../lib/Format.js';
 import { WordOptions } from './WordOptions.js';
-import { Field, type Defaulted, type Shared } from './Field.js';
+import { Field, type Described, type Shared } from './Field.js';
 
 /** One option of a word: the JSON Schema keyword it writes, the format of its value, and how it writes it. */
 export type WordOption = readonly [keyword: string, format: Format<any>, write?: (value: any) => unknown];
@@ -12,15 +12,21 @@ export type OptionsOf<Table extends Record<string, WordOption>> = { [K in keyof 
 /** The same, for a word whose keys write no keyword — read off the formats of its keys. */
 export type OptionsIn<Keys extends Record<string, Format<any>>> = { [K in keyof Keys]?: Accepted<Keys[K]> };
 
+/** A word that shapes a value, its options written in full so an editor proposes them; a `default` fills the field for whoever creates a row. */
+export interface Word<T, Options> {
+  (opts: Options & Described & { default: T }): Field<T, 'filled'>;
+  (opts?: Options & Shared<T>): Field<T>;
+}
+
 /**
  * Declares a word as a table: its base shape, and the keyword each option writes.
  * Ex: `word<string>()('text', { type: 'string' }, { max: ['maxLength', Format.count] })`.
  */
 export function word<T>() {
-  return <Table extends Record<string, WordOption>>(name: string, base: Shape, table: Table) => {
+  return <Table extends Record<string, WordOption>>(name: string, base: Shape, table: Table): Word<T, OptionsOf<Table>> => {
     const options = new WordOptions(name, Object.fromEntries(Object.entries(table).map(([key, [, format]]) => [key, format])));
 
-    return <O extends OptionsOf<Table> & Shared<T> = never>(opts?: O): Field<T, Defaulted<O>> => {
+    return (opts?: OptionsOf<Table> & Shared<T>): Field<T, any> => {
       options.check(opts);
 
       const keywords = Object.entries(table)

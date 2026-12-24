@@ -1,4 +1,5 @@
-import { DummyDriver, Kysely, sql, type DatabaseIntrospector, type DialectAdapter, type Expression, type QueryCompiler } from 'kysely';
+import { DummyDriver, Kysely, sql, type DatabaseIntrospector, type DialectAdapter, type Expression, type QueryCompiler, type RawBuilder } from 'kysely';
+import type { OnDelete } from '@fougere/schema';
 import type { DialectName } from './DialectName.js';
 import type { ColumnValues, ColumnDefinition } from './ColumnDefinition.js';
 
@@ -30,6 +31,12 @@ export abstract class Dialect {
   /** What it answers when it gave a transaction up for another one. */
   protected abstract readonly contention: RegExp;
 
+  /** What its message says of a foreign key that does not hold. */
+  protected abstract readonly referenceViolation: RegExp;
+
+  /** Reads its foreign keys, off what it says of itself. */
+  protected abstract readonly foreignKeys: RawBuilder<{ table: string; column: string; rule: string }>;
+
   /** Whether `INSERT … RETURNING` works; otherwise an insert is followed by a select. */
   readonly returnsRows: boolean = true;
 
@@ -46,6 +53,9 @@ export abstract class Dialect {
 
   /** Whether `CREATE INDEX IF NOT EXISTS` works; otherwise the live indexes are read first. */
   readonly skipsExistingIndex: boolean = true;
+
+  /** Whether it keeps a reference written beside its column; one that does not ignores it without a word. */
+  readonly readsColumnReferences: boolean = true;
 
   /** Whether a table may reference one that is created after it. */
   readonly referencesLaterTables: boolean = false;
@@ -68,8 +78,20 @@ export abstract class Dialect {
     return sql<number>`length(${column})`;
   }
 
+  /** Each column a foreign key is on now, `orders.customer_id`, and what it does of a deletion. */
+  async foreignKeysOf(db: Kysely<any>): Promise<ReadonlyMap<string, OnDelete>> {
+    const { rows } = await this.foreignKeys.execute(db);
+
+    return new Map(rows.map(({ table, column, rule }) => [`${table}.${column}`, Dialect.onDeleteOf(rule)]));
+  }
+
   isUniqueViolation(error: unknown): boolean {
     return this.uniqueViolation.test(Dialect.messageOf(error));
+  }
+
+  /** A key names no row, or a row still named was to go; an engine says which of the two in words of its own. */
+  isReferenceViolation(error: unknown): boolean {
+    return this.referenceViolation.test(Dialect.messageOf(error));
   }
 
   isContention(error: unknown): boolean {
@@ -123,6 +145,13 @@ export abstract class Dialect {
   }
 
   /** The messages and codes of an error and of what caused it, on one line. */
+  /** `NO ACTION` refuses like `RESTRICT`, a moment later. */
+  private static onDeleteOf(rule: string): OnDelete {
+    const action = rule.toLowerCase().replace('_', ' ');
+
+    return action === 'cascade' || action === 'set null' ? action : 'restrict';
+  }
+
   private static messageOf(error: unknown): string {
     const { message, code, cause } = (error ?? {}) as { message?: unknown; code?: unknown; cause?: unknown };
     const own = [message, code].filter((part) => typeof part === 'string').join(' ');

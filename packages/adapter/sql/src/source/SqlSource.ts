@@ -34,6 +34,7 @@ export function createKyselySource(dialect: KyselyDialect, engine: DialectName, 
     database,
     db,
     enforces: ['unique', 'relation'],
+    references: (view) => database.references(view),
     storageFactory: storagesOn(db),
     pending: (view) => database.pending(view),
     migrate: async (view) => {
