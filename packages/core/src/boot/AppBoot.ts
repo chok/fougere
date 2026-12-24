@@ -7,7 +7,7 @@ import { Logger } from '../builtin/Logger.js';
 import LogLine, { LOG_LINE } from '../builtin/LogLine.js';
 import { resolveConventions } from '../config/Conventions.js';
 import type { Frond } from '../descriptor/Frond.js';
-import type { Fronds } from '../descriptor/Fronds.js';
+import { Fronds } from '../descriptor/Fronds.js';
 import { tablesOf, type Contradiction } from '../descriptor/tables.js';
 import { BootError } from '../BootError.js';
 import type { Diagnostic } from '../diagnostic.js';
@@ -93,9 +93,9 @@ export class AppBoot {
     }
   }
 
-  /** A value is read as the app rises, so whoever asks for one is not missing it yet. */
+  /** What an extension's own frond asks for, and a value, come as the app rises: neither is missing yet. */
   private scopeRefusals({ container, fronds, remotes }: Assembly): Diagnostic[] {
-    const checks = new ScopeChecks(container, fronds, remotes, resolveConventions(this.options.conventions), (key) => this.modules.holds(lowerFirst(key)));
+    const checks = new ScopeChecks(container, Fronds.list(fronds.filter((frond) => !frond.fromExtension)), remotes, resolveConventions(this.options.conventions), (key) => this.modules.holds(lowerFirst(key)));
 
     return [...checks.cycles(), ...checks.missingDependencies()];
   }

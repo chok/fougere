@@ -65,7 +65,6 @@ export default class ServeCommand extends Command {
       throw refusal.code === 'EADDRINUSE' ? new Error(`Port ${port} is taken. Use --port for another one.`) : refusal;
     });
 
-    this.announce(app, running ?? 'app', `http://${host.includes(':') ? `[${host}]` : host}:${receiver.port}`);
     this.stopOnSignal(receiver, () => app);
     this.watch(hosting, () => this.reload(hosting, async (next) => {
       const previous = app;
@@ -73,6 +72,7 @@ export default class ServeCommand extends Command {
       await previous.drain(ServeCommand.DRAIN_MS).catch((late: Error) => this.ui.warn(late.message));
       await previous.dispose();
     }));
+    this.announce(app, running ?? 'app', `http://${host.includes(':') ? `[${host}]` : host}:${receiver.port}`);
   }
 
   /** The project `fougere build` wrote, booted by Node: `@fronds/<name>` resolves through the table it left. */

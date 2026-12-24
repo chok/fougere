@@ -135,6 +135,27 @@ describe('check, on a project that would not start', () => {
     expect(await blocking(join(cases, code))).toEqual([code]);
   });
 
+  it('misses nothing an extension registers as the app rises', async () => {
+    const root = await mkdtemp(join(repoRoot, 'packages', 'cli', 'tests', 'tmp-check-'));
+    try {
+      await cp(fixture, root, { recursive: true });
+      writeFileSync(join(root, 'fougere.config.ts'), `
+import { frond, LogLine } from '@fougere/core';
+class KeepHandler { constructor(lines) { this.lines = lines; } async record() {} }
+const binding = [{ name: 'line', optional: false, source: { kind: 'fact', factName: 'logLine' } }];
+export default { platform: [{
+  name: 'keep',
+  fronds: [frond('keep', { handlers: [{ ctor: KeepHandler, deps: ['Lines'], operations: { record: { input: LogLine, binding } } }] })],
+  up: (app) => { app.container.registerValue('Lines', []); },
+}] };
+`);
+
+      expect(await blocking(root)).toEqual([]);
+    } finally {
+      await rm(root, { recursive: true });
+    }
+  });
+
   it('opens no source and asks for no variable of the environment', async () => {
     const root = await mkdtemp(join(repoRoot, 'packages', 'cli', 'tests', 'tmp-check-'));
     try {
