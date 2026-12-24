@@ -175,6 +175,9 @@
           }
         ],
         "container": {
+          "AuthRows": [
+            "Transaction<[User, Session, Account, Verification]>"
+          ],
           "Collect<User>": [],
           "Collect<User>:collected": [],
           "Dispatcher": [],
@@ -189,7 +192,8 @@
           "SessionHandler": [],
           "Storage<Account>": [],
           "Storage<Session>": [],
-          "Storage<Verification>": []
+          "Storage<Verification>": [],
+          "Transaction<[User, Session, Account, Verification]>": []
         },
         "entities": [
           "session",
@@ -212,7 +216,15 @@
           }
         ],
         "presenters": [],
-        "providers": [],
+        "providers": [
+          {
+            "class": "AuthRows",
+            "deps": [
+              "Transaction<[User, Session, Account, Verification]>"
+            ],
+            "name": "AuthRows"
+          }
+        ],
         "seeds": []
       },
       "blog": {

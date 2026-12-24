@@ -1,11 +1,12 @@
 import '@fougere/adapter-sql';
-import { defineFougere } from '@fougere/core';
+import { defineFougere, frond } from '@fougere/core';
 import { betterAuth } from '@fougere/auth-better';
-import { User } from './src/entities.js';
+import { Note, User } from './src/entities.js';
 
 export default defineFougere({
   sources: { main: { type: 'sqlite', path: 'fougere.db' } },
   fronds: {
+    notes: frond('notes', { entities: [User, Note] }),
     // A frond like any other: the process that runs it starts its engine.
     auth: betterAuth({
       user: User,

@@ -1,11 +1,526 @@
 {
   "(app)": {
-    "refused": [
+    "extensionPoints": [
       {
-        "code": "auth-entity-missing",
-        "message": "better-auth writes user into user, and no frond in this process has that entity.",
-        "subject": "user"
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Fact"
+        ],
+        "by": "name",
+        "point": "marker"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [
+          "memory",
+          "sqlite",
+          "pg",
+          "mysql",
+          "mssql",
+          "d1"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "SessionCollector"
+        ],
+        "by": "type",
+        "frond": "auth",
+        "point": "Collect<User>"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds",
+          "auth"
+        ],
+        "by": "name",
+        "point": "extension"
       }
-    ]
+    ],
+    "fronds": {
+      "auth": {
+        "collectors": [
+          {
+            "class": "SessionCollector",
+            "deps": [],
+            "typeName": "user"
+          }
+        ],
+        "container": {
+          "AuthRows": [
+            "Transaction<[User, Session, Account, Verification]>"
+          ],
+          "Collect<User>": [],
+          "Collect<User>:collected": [],
+          "Dispatcher": [],
+          "Dispatcher<SessionHandler>": [],
+          "Logger": [],
+          "Repository<Account>": [],
+          "Repository<Session>": [],
+          "Repository<Verification>": [],
+          "Rest": [],
+          "Rest<SessionHandler>": [],
+          "SessionCollector": [],
+          "SessionHandler": [],
+          "Storage<Account>": [],
+          "Storage<Session>": [],
+          "Storage<Verification>": [],
+          "Transaction<[User, Session, Account, Verification]>": []
+        },
+        "entities": [
+          "session",
+          "account",
+          "verification"
+        ],
+        "extensions": [
+          "auth"
+        ],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "session",
+            "class": "SessionHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "get"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [
+          {
+            "class": "AuthRows",
+            "deps": [
+              "Transaction<[User, Session, Account, Verification]>"
+            ],
+            "name": "AuthRows"
+          }
+        ],
+        "seeds": []
+      },
+      "notes": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Logger": [],
+          "Repository<Note>": [],
+          "Repository<User>": [],
+          "Rest": [],
+          "Storage<Note>": [],
+          "Storage<User>": []
+        },
+        "entities": [
+          "user",
+          "note"
+        ],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "notes"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "session",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "get",
+                      "output": {
+                        "properties": {
+                          "user": {
+                            "properties": {
+                              "createdAt": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "emailVerified": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "image": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "role": {
+                                "enum": [
+                                  "admin",
+                                  "user",
+                                  null
+                                ],
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "updatedAt": {
+                                "format": "date-time",
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name",
+                                "email",
+                                "emailVerified",
+                                "image",
+                                "createdAt",
+                                "updatedAt",
+                                "role"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "email",
+                              "emailVerified"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "user"
+                        ],
+                        "title": "get",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "collector",
+                          "name": "signedIn",
+                          "optional": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "auth"
+            }
+          ],
+          "x-fougere-card": "2.3"
+        },
+        "operations": {
+          "auth/default/Session.get": {
+            "cardinality": "one",
+            "collectors": [
+              {
+                "className": "SessionCollector",
+                "filePath": "",
+                "frond": "auth",
+                "parameter": "signedIn",
+                "typeName": "user"
+              }
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "SessionHandler.get",
+            "kind": "query",
+            "output": {
+              "fields": [
+                "user"
+              ],
+              "name": "Session"
+            },
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "collector",
+                  "typeName": "user"
+                },
+                "name": "signedIn",
+                "nullable": false,
+                "optional": true,
+                "undefinable": true
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "facades": [],
+              "facts": [],
+              "name": "notes"
+            },
+            {
+              "entities": [],
+              "facades": [
+                {
+                  "name": "session",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "kind": "query",
+                      "name": "get",
+                      "output": {
+                        "properties": {
+                          "user": {
+                            "properties": {
+                              "createdAt": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "emailVerified": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "image": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "role": {
+                                "enum": [
+                                  "admin",
+                                  "user",
+                                  null
+                                ],
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "updatedAt": {
+                                "format": "date-time",
+                                "type": "string"
+                              }
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "id",
+                                "name",
+                                "email",
+                                "emailVerified",
+                                "image",
+                                "createdAt",
+                                "updatedAt",
+                                "role"
+                              ],
+                              "type": "string"
+                            },
+                            "required": [
+                              "name",
+                              "email",
+                              "emailVerified"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "user"
+                        ],
+                        "title": "get",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "collector",
+                          "name": "signedIn",
+                          "optional": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "facts": [],
+              "name": "auth"
+            }
+          ],
+          "x-fougere-card": "2.3"
+        },
+        "routes": [
+          {
+            "cardinality": "one",
+            "creates": false,
+            "operation": "session.get",
+            "route": "GET /api/auth/sessions/get"
+          }
+        ]
+      }
+    }
   }
 }

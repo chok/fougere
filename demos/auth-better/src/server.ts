@@ -7,12 +7,12 @@
  */
 import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
-import { AUTH, createApp, frond, type AuthRuntime } from '@fougere/core';
+import { AUTH, createApp, type AuthRuntime } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import { configModules } from '@fougere/core/node';
 import { log } from '@fougere/log';
 import { storageFactory } from './db.js';
-import { Note, CreateNote, User } from './entities.js';
+import { Note, CreateNote } from './entities.js';
 import config from '../fougere.config.js';
 
 // ─── Boot Fougere ──────────────────────────────────
@@ -20,8 +20,7 @@ import config from '../fougere.config.js';
 const app = await createApp({
   createContainer,
   storageFactory,
-  // The config's module keys, the auth among them — imported here, since core resolves no specifier.
-  fronds: [frond('notes', { entities: [User, Note] }), ...(await configModules(config.fronds)).fronds],
+  fronds: (await configModules(config.fronds)).fronds,
   extensions: [log()],
 });
 
@@ -147,7 +146,7 @@ const HOME_PAGE = `<!DOCTYPE html>
 </head><body>
 <h1>Fougere Auth Better Demo</h1>
 <p>Single config in <code>fougere.config.ts</code> — no Nitro plugin, no <code>configureAuth()</code>.</p>
-<p><code>auth: { provider: 'better', user: User, ... }</code> wires better-auth through Fougere Storage.</p>
+<p><code>fronds: { auth: betterAuth({ user: User, … }) }</code> wires better-auth through Fougere Storage.</p>
 
 <div class="card">
   <h2>Sign up</h2>
