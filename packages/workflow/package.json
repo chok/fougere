@@ -41,6 +41,7 @@
     "@fougere/schema": "workspace:*"
   },
   "devDependencies": {
+    "@fougere/adapter-memory": "workspace:*",
     "@fougere/adapter-sql": "workspace:*",
     "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",

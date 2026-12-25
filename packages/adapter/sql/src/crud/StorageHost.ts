@@ -5,5 +5,7 @@ import type { Dialect } from '../dialect/Dialect.js';
 export interface StorageHost {
   db: Kysely<any>;
   dialect: Dialect;
+  /** Whether it opens a transaction; D1 has none. */
+  transacts: boolean;
   tableName(entity: string): string;
 }

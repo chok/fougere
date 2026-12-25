@@ -65,7 +65,7 @@ class BoundDialect implements Dialect {
 }
 
 export function createD1Source(binding: string): Omit<SqlSource, 'transacted'> {
-  const { transacted: _refusedByD1, ...source } = createKyselySource(new BoundDialect(binding), 'sqlite', { name: binding });
+  const { transacted: _refusedByD1, ...source } = createKyselySource(new BoundDialect(binding), 'sqlite', { name: binding, transacts: false });
 
   return source;
 }

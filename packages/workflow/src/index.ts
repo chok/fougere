@@ -1,5 +1,5 @@
-import type { Container } from '@fougere/container';
-import { Call, frond, JOURNAL, RouteAddress, type App, type Extension } from '@fougere/core';
+import { frond, JOURNAL, type Extension } from '@fougere/core';
+import { Beat } from './Beat.js';
 import Later from './Later.js';
 import LaterRepository from './LaterRepository.js';
 import Run from './Run.js';
@@ -21,8 +21,12 @@ export interface WorkflowOptions {
   sweepMs?: number;
 }
 
+/**
+ * Finishes the releases a stopped process left, and makes a call kept for later at its hour.
+ * Ex: `platform: [workflow()]`.
+ */
 export function workflow({ sweepMs = SWEEP_MS }: WorkflowOptions = {}): Extension {
-  let beat: ReturnType<typeof setInterval> | undefined;
+  let beat: Beat | undefined;
 
   return {
     name: 'workflow',
@@ -33,31 +37,14 @@ export function workflow({ sweepMs = SWEEP_MS }: WorkflowOptions = {}): Extensio
         { ctor: LaterRepository, deps: ['Storage<Later>'] },
         { ctor: RunJournal, deps: ['RunRepository', 'LaterRepository'], name: JOURNAL },
       ],
-      handlers: [{
-        ctor: RunHandler,
-        deps: ['RunRepository', 'Releasing'],
-        operations: { sweep: { binding: [] } },
-      }],
+      handlers: [{ ctor: RunHandler, deps: ['RunRepository', 'Releasing'], operations: { sweep: { binding: [] } } }],
       operationsOverrides: { 'run.sweep': { kind: 'command', binding: [] } },
     })],
-    up: (app: App) => {
+    up: (app) => {
       if (sweepMs <= 0) return;
-      const scope = app.container.resolve<Container>('frond:workflow');
-      const later = scope.resolve<LaterRepository>('LaterRepository');
-
-      const beatOnce = async () => {
-        await app.dispatch(new Call(new RouteAddress({ address: 'run', operation: 'sweep' })))
-          .catch(() => undefined);
-
-        for (const row of await later.due()) {
-          if (await later.take(row.id) === 'busy') continue;
-          await app.dispatch(later.callOf(row)).then(() => later.done(row.id), () => undefined);
-        }
-      };
-
-      beat = setInterval(() => { void beatOnce().catch(() => undefined); }, sweepMs);
-      beat.unref?.();
+      beat = new Beat(app);
+      beat.start(sweepMs);
     },
-    down: () => { if (beat) clearInterval(beat); },
+    down: () => beat?.stop(),
   };
 }

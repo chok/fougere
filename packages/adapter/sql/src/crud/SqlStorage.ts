@@ -9,6 +9,7 @@ import { Criteria } from './Criteria.js';
 import { Page } from './Page.js';
 import { PrimaryKey, type Id } from './PrimaryKey.js';
 import { RowLocks } from './RowLocks.js';
+import { RowSwap } from './RowSwap.js';
 import { RowMapping } from './RowMapping.js';
 import { Slices } from './Slices.js';
 import type { StorageHost } from './StorageHost.js';
@@ -33,6 +34,8 @@ export class SqlStorage {
 
   private readonly batchUpdate: UpdateFromValues;
 
+  private readonly swap: RowSwap;
+
   /** The connection it runs on: the database's, or a transaction of it. */
   private db: Kysely<any>;
 
@@ -49,6 +52,7 @@ export class SqlStorage {
     this.locks = new RowLocks(this.rows, this.key, dialect);
     this.upsertStatement = new Upsert(this.rows, this.key, dialect);
     this.batchUpdate = new UpdateFromValues(this.rows, this.key);
+    this.swap = new RowSwap(this.rows, this.key);
   }
 
   /** The same storage on another connection, a transaction most often. */
@@ -252,7 +256,18 @@ export class SqlStorage {
   }
 
   /** Each row held, then written with what `change` computes from it. */
+  /** One row changed from what it is, on an engine that holds none between a read and a write. */
+  private async updateSwapped(id: Id, change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
+    const selectView = this.fieldSelector();
+    const written = await this.translateErrors(() => this.swap.run(this.db, id, async (data) => this.rows.toRow(applyUpdate(this.rows.fields, await change(selectView(data))))));
+    if (written === 'missing') return this.refuseMissing(id);
+    if (written === 'contended') throw new ConflictError(`Other writes kept changing this row of ${this.table.name}; try again.`);
+
+    return new Map([[this.key.toText(id), this.fieldSelector(options)(written)]]);
+  }
+
   private async updateLocked(ids: readonly Id[], change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
+    if (!this.db.isTransaction && !this.host.transacts && ids.length === 1) return this.updateSwapped(ids[0]!, change, options);
     if (!this.db.isTransaction) return this.inTransaction((storage) => storage.updateLocked(ids, change, options));
 
     const lockedRows = await this.translateErrors(() => this.locks.acquire(this.db, ids));

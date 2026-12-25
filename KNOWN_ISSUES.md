@@ -41,10 +41,8 @@ the page of what it is about, and a missing feature is not a problem.
   inherits from has none of its own and reaches the union, every field optional. Stated 2026-12-14.
 - **A caller replacing a `json(Line)` field loses what the server wrote in it** — a `readOnly` field inside is
   refused, and a patch replaces the value whole. Stated 2026-12-14.
-- **`update(id, change)` cannot run on D1** — `SqlStorage.updateLocked` (`adapter/sql/src/crud/SqlStorage.ts`)
-  opens a transaction when none is open, and `kysely-d1` refuses every one: `Transactions are not
-  supported yet.`, read in its source 2026-11-02. A value computed from the row there needs a single
-  conditional statement, which no gesture names yet.
+- **`updateByKeys(ids, change)` over several rows cannot run on D1**, which has no transaction to change them all or none in. One row,
+  `update(id, change)`, is written if it is still what was read, and read again otherwise.
 
 ## Tools
 

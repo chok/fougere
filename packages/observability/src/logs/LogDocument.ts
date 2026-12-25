@@ -1,4 +1,4 @@
-import { argumentText, type LogRecord } from '@fougere/core';
+import { argumentText, LineData, type LogRecord } from '@fougere/core';
 import type { CapturedLog } from './CapturedLog.js';
 import { Otlp } from '../otlp/Otlp.js';
 import type { Resource } from '../otlp/Resource.js';
@@ -14,7 +14,7 @@ export class LogDocument {
 
   private static record(this: void, { at, level, message, args, name, during, traceId, spanId }: CapturedLog): object {
     const time = Otlp.nanoseconds(at);
-    const thrown = args.find((argument) => argument instanceof Error);
+    const thrown = args.find(LineData.isError);
 
     return {
       timeUnixNano: time,

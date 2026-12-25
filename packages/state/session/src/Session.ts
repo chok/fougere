@@ -18,7 +18,8 @@ export class Session {
     private readonly carrier: unknown,
     private readonly rows: Storage<StateSession>,
     private readonly storageFor: StorageFor,
-    private readonly maxAge: number | undefined,
+    /** How long the caller may stay away, in seconds. */
+    private readonly maxAge: number,
     private readonly row: StateSession | undefined,
   ) {}
 
@@ -30,8 +31,8 @@ export class Session {
     const cookies = await States.resolve('cookie').read(carrier, [{ name: Session.REFERENCE, options: {} }], storageFor);
     const reference = cookies.get(Session.REFERENCE);
     const found = reference === undefined ? undefined : await rows.findById(reference);
-    const stated = names.flatMap(({ options }) => (options.maxAge === undefined ? [] : [options.maxAge]));
-    const maxAge = stated.length > 0 ? Math.max(...stated) : undefined;
+    const ages = names.flatMap(({ options }) => (options.maxAge === undefined ? [] : [options.maxAge]));
+    const maxAge = ages.length > 0 ? Math.max(...ages) : Session.MAX_AGE;
     const row = found?.expiresAt && found.expiresAt.getTime() <= Date.now() ? undefined : found;
     const session = new Session(carrier, rows, storageFor, maxAge, row);
     await session.renew();
@@ -48,14 +49,10 @@ export class Session {
 
   /** Keeps what the calls wrote; with no name left, the row and the cookie go. */
   async write(written: readonly WrittenName<SessionOptions>[]): Promise<void> {
-    const values = { ...this.row?.values };
-    for (const { name, token } of written) {
-      if (token === undefined) delete values[name];
-      else values[name] = token;
-    }
-    if (Object.keys(values).length === 0) return this.forget();
+    if (this.row && await this.rewrite(this.row.id, written)) return;
 
-    if (this.row && await this.rewrite(this.row.id, values)) return;
+    const values = Session.changed({}, written);
+    if (Object.keys(values).length === 0) return;
 
     const id = this.newReference();
     await this.rows.create({ id, values, expiresAt: this.expiry() });
@@ -63,10 +60,11 @@ export class Session {
     await this.sweep();
   }
 
-  /** False when another request of the same caller emptied the session meanwhile. */
-  private async rewrite(id: string, values: Record<string, string>): Promise<boolean> {
+  /** Over what the row holds now, which another request of the same caller may have written since; false when one emptied it. */
+  private async rewrite(id: string, written: readonly WrittenName<SessionOptions>[]): Promise<boolean> {
     try {
-      await this.rows.update(id, { values, expiresAt: this.expiry() });
+      const { values } = await this.rows.update(id, (row) => ({ values: Session.changed(row.values, written), expiresAt: this.expiry() }));
+      if (Object.keys(values).length === 0) await this.forget();
 
       return true;
     } catch (cause) {
@@ -82,7 +80,17 @@ export class Session {
     if (left > this.lifetime() / 2) return;
 
     await this.rows.update(this.row.id, { expiresAt: this.expiry() });
-    if (this.maxAge !== undefined) await this.refer(this.row.id);
+    await this.refer(this.row.id);
+  }
+
+  private static changed(values: Record<string, string>, written: readonly WrittenName<SessionOptions>[]): Record<string, string> {
+    const next = { ...values };
+    for (const { name, token } of written) {
+      if (token === undefined) delete next[name];
+      else next[name] = token;
+    }
+
+    return next;
   }
 
   private async forget(): Promise<void> {
@@ -97,8 +105,7 @@ export class Session {
   }
 
   private async refer(token: string | undefined): Promise<void> {
-    const options = this.maxAge === undefined ? {} : { maxAge: this.maxAge };
-    await States.resolve('cookie').write(this.carrier, [{ name: Session.REFERENCE, token, options }], this.storageFor);
+    await States.resolve('cookie').write(this.carrier, [{ name: Session.REFERENCE, token, options: { maxAge: this.maxAge } }], this.storageFor);
   }
 
   private expiry(): Date {
@@ -106,7 +113,7 @@ export class Session {
   }
 
   private lifetime(): number {
-    return (this.maxAge ?? Session.MAX_AGE) * 1_000;
+    return this.maxAge * 1_000;
   }
 
   private newReference(): string {

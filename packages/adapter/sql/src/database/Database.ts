@@ -20,6 +20,7 @@ export class Database {
     readonly dialect: Dialect,
     /** What an entity's table is called, ex: `order_items`. */
     readonly tableName: (entity: string) => string = SqlName.table,
+    readonly transacts = true,
   ) {}
 
   tables(view: SourceView): Tables {

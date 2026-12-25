@@ -1,26 +1,56 @@
 import { CARRIES_LINE, Failure, outcomeOf, type AppMiddleware, type Logger } from '@fougere/core';
 
+type Context = Parameters<AppMiddleware>[0];
+
+/** The two lines of one call, that it began and what it cost, under the frond that answers. */
+class CallLine {
+  private readonly start = performance.now();
+
+  private readonly name: string;
+
+  private readonly caller: string;
+
+  private readonly log: Logger;
+
+  constructor({ frond, handler, address, operation, invocation }: Context, logger: Logger) {
+    this.log = frond ? logger.child(frond) : logger;
+    this.name = `${handler ?? address}.${operation}`;
+    this.caller = invocation?.caller ? ` ← ${invocation.caller}` : '';
+  }
+
+  began(): void {
+    this.log.info(`${this.name}${this.caller}`);
+  }
+
+  answered(): void {
+    this.log.info(`${this.name} ${this.cost}`);
+  }
+
+  failed(error: unknown): void {
+    const { outcome, error: code } = outcomeOf(error);
+    if (outcome === 'refused') this.log.info(`${this.name} refused ${code}: ${(error as Error).message} ${this.cost}`);
+    else Failure.of(error).write(`${this.name} ${this.cost}`, error, (text, ...args) => this.log.error(text, ...args));
+  }
+
+  private get cost(): string {
+    return `(${(performance.now() - this.start).toFixed(1)}ms)${this.caller}`;
+  }
+}
+
 /** Two lines a call, that it began and what it cost, under the frond that answers. */
 export function callLines(logger: Logger): AppMiddleware {
   return async (context, next) => {
     if (CARRIES_LINE.has(context.address)) return next();
 
-    const log = context.frond ? logger.child(context.frond) : logger;
-    const call = `${context.handler ?? context.address}.${context.operation}`;
-    const from = context.invocation?.caller ? ` ← ${context.invocation.caller}` : '';
-    const start = performance.now();
-    const cost = () => `(${(performance.now() - start).toFixed(1)}ms)`;
-
-    log.info(`${call}${from}`);
+    const line = new CallLine(context, logger);
+    line.began();
     try {
-      const result = await next();
-      log.info(`${call} ${cost()}${from}`);
+      const answer = await next();
+      line.answered();
 
-      return result;
+      return answer;
     } catch (error) {
-      const ended = outcomeOf(error);
-      if (ended.outcome === 'refused') log.info(`${call} refused ${ended.error}: ${(error as Error).message} ${cost()}${from}`);
-      else Failure.of(error).write(`${call} ${cost()}${from}`, error, (text, ...args) => log.error(text, ...args));
+      line.failed(error);
       throw error;
     }
   };

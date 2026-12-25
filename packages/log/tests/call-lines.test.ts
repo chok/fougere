@@ -99,15 +99,16 @@ describe('a call writes two lines', () => {
 
   it('writes no call line when only the file is carried', async () => {
     const lines = printed();
+    const path = join(mkdtempSync(join(tmpdir(), 'fougere-log-')), 'lines.jsonl');
     await using app = await createApp({
       ...(await scannedAppOptions(join(here, 'fixtures-app'))),
       createContainer,
-      extensions: [file(join(mkdtempSync(join(tmpdir(), 'fougere-log-')), 'lines.jsonl'))],
+      extensions: [file(path)],
     });
 
     await createLocalRunner(app)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: '8' } });
 
-    expect(app.extensions()).toContain('file');
+    expect(app.extensions()).toContain(`file ${path}`);
     expect(lines.some((line) => line.includes('OrderHandler.create'))).toBe(false);
   });
 

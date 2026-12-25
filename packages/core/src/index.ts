@@ -122,6 +122,7 @@ export { LineBuffer } from './builtin/LineBuffer.js';
 export { Logger, logLevel, setLogLevel } from './builtin/Logger.js';
 export { LineFormat } from './builtin/LineFormat.js';
 export { LogThreshold } from './builtin/LogThreshold.js';
+export { LineData } from './builtin/LineData.js';
 export { argumentText, type LogRecord } from './builtin/LogRecord.js';
 export type { LogSink } from './builtin/LogSink.js';
 export type { Rendered } from './builtin/Rendered.js';

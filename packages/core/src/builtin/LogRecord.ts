@@ -1,3 +1,4 @@
+import { LineData } from './LineData.js';
 import type { LogLevel } from './LogLevel.js';
 
 /** One line, before it was formatted for a terminal. */
@@ -16,7 +17,7 @@ export interface LogRecord {
 /** An argument of a log line, as text. */
 export function argumentText(value: unknown): string {
   if (typeof value === 'string') return value;
-  if (value instanceof Error) return `${value.name}: ${value.message}`;
+  if (LineData.isError(value)) return `${value.name}: ${value.message}`;
   try {
     return JSON.stringify(value) ?? String(value);
   } catch {

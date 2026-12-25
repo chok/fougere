@@ -147,7 +147,9 @@ describe('what a call leaves behind', () => {
 
     expect(span.status).toEqual({ code: 2, message: 'rows is not iterable' });
     expect(valuesOf(span.events[0].attributes)).toEqual(exception);
-    expect(valuesOf(linesSent().find(({ body }) => body.stringValue.includes('rows is not'))!.attributes)).toMatchObject(exception);
+    const line = linesSent().find(({ body }) => body.stringValue.includes('rows is not'))!;
+    expect(line.body.stringValue).toBe('CartHandler.crash TypeError: rows is not iterable');
+    expect(valuesOf(line.attributes)).toMatchObject(exception);
   });
 
   it('leaves its `debug` lines at home, unless the process writes them', async () => {

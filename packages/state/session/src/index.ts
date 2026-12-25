@@ -20,7 +20,7 @@ declare module '@fougere/core' {
   }
 }
 
-const held = new WeakMap<object, Session>();
+const sessions = new WeakMap<object, Session>();
 
 States.register('session', {
   over: 'http',
@@ -28,11 +28,11 @@ States.register('session', {
   fronds: [frond('session', { entities: [StateSession] })],
   read: async (carrier, names, storageFor) => {
     const session = await Session.of(carrier, names as Names, storageFor);
-    held.set(carrier as object, session);
+    sessions.set(carrier as object, session);
 
     return session.tokens(names as Names);
   },
   write: async (carrier, written) => {
-    await held.get(carrier as object)!.write(written as readonly WrittenName<SessionOptions>[]);
+    await sessions.get(carrier as object)!.write(written as readonly WrittenName<SessionOptions>[]);
   },
 });

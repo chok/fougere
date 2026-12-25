@@ -7,7 +7,7 @@
  * the terminal shows.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { LineBuffer, Logger } from '../src/index.js';
+import { argumentText, LineBuffer, Logger } from '../src/index.js';
 import type { LogRecord } from '../src/builtin/LogRecord.js';
 
 afterEach(() => { vi.restoreAllMocks(); });
@@ -37,5 +37,14 @@ describe('a scalar handed to a logger', () => {
     log.info('cache miss', 42);
 
     expect(printed.mock.calls[0]).toContain(42);
+  });
+
+  it('is read as the error it was, once kept', () => {
+    const { log, lines } = announced();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    log.error('cart.pay', new TypeError('rows is not iterable'));
+
+    expect(lines[0]!.args.map(argumentText)).toEqual(['TypeError: rows is not iterable']);
   });
 });

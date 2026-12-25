@@ -1,8 +1,6 @@
-import { JOURNAL, type Call, type Journal } from '@fougere/core';
+import type { Call, Journal } from '@fougere/core';
 import LaterRepository from './LaterRepository.js';
 import RunRepository from './RunRepository.js';
-
-export { JOURNAL };
 
 /** The journal core asks for, answered by a row. */
 export default class RunJournal implements Journal {
@@ -25,5 +23,5 @@ export default class RunJournal implements Journal {
   }
 }
 
-/** What this process calls itself while it drives a run — enough to tell it from another. */
-export const DRIVER = `${process.pid}`;
+/** What this process calls itself while it drives a run: a process id is 1 in every container. */
+const DRIVER = crypto.randomUUID();

@@ -1,4 +1,5 @@
 import type { LineBuffer } from './LineBuffer.js';
+import { LineData } from './LineData.js';
 import { LineFormat } from './LineFormat.js';
 import type { LoggerOptions } from './LoggerOptions.js';
 import type { LogLevel } from './LogLevel.js';
@@ -60,15 +61,10 @@ export class Logger {
 
     const during = this.during?.();
     const record: LogRecord = { level, name: this.name, message, args, at: Date.now(), ...(during ? { during } : {}) };
-    this.lineBuffer?.push({ ...record, args: args.map((arg) => this.asObject(arg)) });
+    this.lineBuffer?.push({ ...record, args: args.map((arg) => LineData.of(arg)) });
     if (!isPrinted) return;
 
     const { method, text } = new LineFormat(this.color).format(record);
     console[method](...text);
-  }
-
-  /** A line is kept as data, where an argument is an object. */
-  private asObject(arg: unknown): object {
-    return typeof arg === 'object' && arg !== null && !Array.isArray(arg) ? arg : { value: arg };
   }
 }

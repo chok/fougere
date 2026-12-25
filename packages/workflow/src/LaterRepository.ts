@@ -1,16 +1,16 @@
-import { Call, Repository, RouteAddress, type Storage } from '@fougere/core';
+import { Call, NotFoundError, Repository, RouteAddress, type Storage } from '@fougere/core';
 import Later from './Later.js';
-
-const TAKE_MS = 30_000;
 
 /** The calls waiting for their hour, and the take that says one process is making them. */
 export default class LaterRepository extends Repository<Later> {
+  private static readonly TAKE_MS = 30_000;
+
   constructor(storage: Storage<Later>, private now: () => number = Date.now) {
     super(storage);
   }
 
   async keep(call: Call, runAt: number): Promise<void> {
-    const { runAt: _dropped, ...invocation } = call.invocation;
+    const { runAt: _hour, ...invocation } = call.invocation;
     await this.create({
       id: crypto.randomUUID(),
       address: call.address.address,
@@ -28,15 +28,20 @@ export default class LaterRepository extends Repository<Later> {
     return rows.filter((row) => row.runAt <= now && (row.takenUntil ?? 0) <= now);
   }
 
-  /** Hold this one, or say another process already has it — the read and the write are two. */
+  /** Hold this one, or say another process already has it, or made it since. */
   async take(id: string): Promise<'taken' | 'busy'> {
-    const held = await this.findById(id);
-    if (!held) return 'busy';
-    if ((held.takenUntil ?? 0) > this.now()) return 'busy';
+    let answer: 'taken' | 'busy' = 'busy';
+    try {
+      await this.storages[0].update(id, ({ takenUntil }) => {
+        answer = (takenUntil ?? 0) > this.now() ? 'busy' : 'taken';
 
-    await this.update(id, { takenUntil: this.now() + TAKE_MS });
+        return answer === 'taken' ? { takenUntil: this.now() + LaterRepository.TAKE_MS } : {};
+      });
+    } catch (refusal) {
+      if (!(refusal instanceof NotFoundError)) throw refusal;
+    }
 
-    return 'taken';
+    return answer;
   }
 
   async done(id: string): Promise<void> {

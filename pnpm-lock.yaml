@@ -2770,6 +2770,9 @@ importers:
 
   packages/workflow:
     devDependencies:
+      '@fougere/adapter-memory':
+        specifier: workspace:*
+        version: link:../adapter/memory
       '@fougere/adapter-sql':
         specifier: workspace:*
         version: link:../adapter/sql

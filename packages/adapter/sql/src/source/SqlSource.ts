@@ -24,9 +24,9 @@ export interface SqlSource extends Source {
 }
 
 /** Wrap any Kysely dialect, `engine` naming the SQL it speaks. */
-export function createKyselySource(dialect: KyselyDialect, engine: DialectName, { name = engine, tableName }: SqlSourceOptions = {}): SqlSource {
+export function createKyselySource(dialect: KyselyDialect, engine: DialectName, { name = engine, tableName, transacts }: SqlSourceOptions = {}): SqlSource {
   const db = new Kysely<any>({ dialect, log: logQueries(name) });
-  const database = new Database(db, dialects[engine], tableName);
+  const database = new Database(db, dialects[engine], tableName, transacts);
   const storagesOn = (connection: Kysely<any>): Storages => (entity, entityName) => database.storageOf(entity, entityName, connection);
 
   return {

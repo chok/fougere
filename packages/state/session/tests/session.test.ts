@@ -27,7 +27,7 @@ describe('a session-kept state', () => {
 
     const [reference] = on.response.getSetCookie();
     const id = reference!.split(';')[0]!.split('=')[1]!;
-    expect(reference).toMatch(/^session=[\w-]{43}; Path=\/; SameSite=Lax; HttpOnly$/);
+    expect(reference).toMatch(/^session=[\w-]{43}; Path=\/; SameSite=Lax; HttpOnly; Max-Age=2592000$/);
     expect((await rows.findById(id))!.values).toEqual({ cart: 'c.sig', draft: 'd.sig' });
     expect(await session.read(carrier(`session=${id}`), names, storageFor)).toEqual(new Map([['cart', 'c.sig'], ['draft', 'd.sig']]));
   });
@@ -59,7 +59,18 @@ describe('a session-kept state', () => {
     expect(await rows.findById('other')).toBeDefined();
   });
 
-  it('is renewed by a visit past half its life, and its cookie with it when `maxAge` is stated', async () => {
+  it('loses nothing two requests of one caller write at the same time', async () => {
+    const { rows, storageFor, ready } = rowsOf([{ id: 's1', values: { cart: 'old.sig' }, expiresAt: new Date(Date.now() + 29 * DAY) }]);
+    await ready;
+    const [one, other] = [carrier('session=s1'), carrier('session=s1')];
+    for (const on of [one, other]) await session.read(on, names, storageFor);
+    await session.write(one, [{ name: 'cart', token: 'c.sig', options: {} }], storageFor);
+    await session.write(other, [{ name: 'draft', token: 'd.sig', options: {} }], storageFor);
+
+    expect((await rows.findById('s1'))!.values).toEqual({ cart: 'c.sig', draft: 'd.sig' });
+  });
+
+  it('is renewed by a visit past half its life, and its cookie with it', async () => {
     const { rows, storageFor, ready } = rowsOf([{ id: 's1', values: { cart: 'c.sig' }, expiresAt: new Date(Date.now() + DAY) }]);
     await ready;
     const on = carrier('session=s1');
