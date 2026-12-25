@@ -156,7 +156,7 @@ describe('a refused read option leaves as BAD_REQUEST, its message kept', () => 
     const { guarded } = guardedStorage();
     await expect(guarded.list({ limit: Number('abc') })).rejects.toMatchObject({
       code: 'BAD_REQUEST',
-      message: expect.stringMatching(/`limit` is NaN, not a whole number/),
+      message: expect.stringMatching(/`limit` is NaN; it takes a whole number, 0 or more/),
     });
     await expect(guarded.list({ offset: -1 })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
   });

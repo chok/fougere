@@ -5,8 +5,9 @@ import { AppClient, CurrentSession, fetcher, mountedReads, type SessionView } fr
 
 const SessionContext = createContext<SessionView | null>(null);
 
-export function FougereSession({ value, children }: { value: SessionView; children: ReactNode }) {
-  return createElement(SessionContext.Provider, { value }, children);
+/** Gives the page the session its server read, so it shows its user at once; `value` is what `getSession()` answers. */
+export function FougereSession({ value, children }: { value: SessionView<object>; children: ReactNode }) {
+  return createElement(SessionContext.Provider, { value: value as SessionView }, children);
 }
 
 export function useCurrentUser<TUser = Record<string, unknown>>() {

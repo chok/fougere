@@ -1553,7 +1553,8 @@ from under two of them. Both failed at their first run, the day after a green su
 
 **Nuxt primitives** — `useQuery`/`useCommand` (a command on X revalidates mounted queries on
 X), `useFormFor` (contract, not rendering; local validator = remote validator), `useCurrentUser`,
-`invoke` (server dual, state via async context). The key of a query follows its input: computed once, it had two
+`invoke` (server dual, state via async context; one type for every host, `Invoke` in `app/shared/src/server/`, and the answer
+read back into the types its schema promises). The key of a query follows its input: computed once, it had two
 searches that began alike share their rows. A refusal crosses what Nuxt keeps of an error (`ReadFailure`), and a `NotFoundError`
 makes the page a 404. Metadata is the imported entity class.
 

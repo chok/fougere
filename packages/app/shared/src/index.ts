@@ -13,7 +13,7 @@ export {
 export { authOf } from './server/auth.js';
 export { Caller } from './server/Caller.js';
 export { stateFor } from './server/state.js';
-export { invokeOn } from './server/invoke.js';
+export { invokeOn, type CallTarget, type Invoke } from './server/invoke.js';
 
 export { CurrentSession, type CallSender, type SessionView } from './page/CurrentSession.js';
 

@@ -86,4 +86,11 @@ describe('an operation that takes no entity', () => {
     expect(shape.invocation({ tags: ['["a","b"]'] }).input).toEqual({ tags: ['a', 'b'] });
     expect(shape.invocation({ tags: ['a'] }).input).toEqual({ tags: ['a'] });
   });
+
+  it('says what to type after a flag', () => {
+    const { flags } = new CommandShape(taking(Product));
+
+    expect(flags['unit-price']).toMatchObject({ helpValue: '<number>' });
+    expect(flags.tags).toMatchObject({ helpValue: '<text>' });
+  });
 });

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { bool, entity, list, number, oneOf, primary, readOnly, ref, text } from '@fougere/schema';
 import { createContainer } from '@fougere/container';
 import { memory } from './memory.js';
+import { ListQuery } from '../src/dispatch/ListQuery.js';
 import { CallFields, createApp, Crud, crud, frond } from '../src/index.js';
 
 class Author extends entity({ id: primary(), name: text() }) {}
@@ -61,5 +62,10 @@ describe('the call it makes', () => {
 
   it('gives a list its options and no body', async () => {
     expect((await fieldsOf('list')).invocation({ limit: '2', status: 'draft' })).toMatchObject({ query: { limit: '2', status: 'draft' }, input: undefined });
+  });
+
+  it('filters by a yes or no, whether a door read it or sent its text', () => {
+    expect(ListQuery.read({ isOpen: true }, Post)).toEqual({ where: { isOpen: true } });
+    expect(ListQuery.read({ isOpen: 'true' }, Post)).toEqual({ where: { isOpen: true } });
   });
 });

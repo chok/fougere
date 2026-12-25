@@ -551,6 +551,7 @@
                     },
                     {
                       "cardinality": "maybe",
+                      "description": "The row of this key, nothing when there is none.",
                       "kind": "query",
                       "name": "findById",
                       "output": {
@@ -642,6 +643,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Adds a row.",
                       "input": {
                         "properties": {
                           "body": {
@@ -805,6 +807,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Changes the fields given and leaves the others.",
                       "input": {
                         "properties": {
                           "body": {
@@ -983,6 +986,7 @@
                     },
                     {
                       "cardinality": "none",
+                      "description": "Removes the row of this key, and says whether there was one.",
                       "kind": "command",
                       "name": "delete",
                       "output": {
@@ -1085,6 +1089,7 @@
           "blog/default/Post.create": {
             "cardinality": "one",
             "collectors": [],
+            "description": "Adds a row.",
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1146,6 +1151,7 @@
           "blog/default/Post.delete": {
             "cardinality": "none",
             "collectors": [],
+            "description": "Removes the row of this key, and says whether there was one.",
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1205,6 +1211,7 @@
           "blog/default/Post.findById": {
             "cardinality": "maybe",
             "collectors": [],
+            "description": "The row of this key, nothing when there is none.",
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1410,6 +1417,7 @@
           "blog/default/Post.update": {
             "cardinality": "one",
             "collectors": [],
+            "description": "Changes the fields given and leaves the others.",
             "exposure": {
               "adapters": [
                 "graphql",
@@ -1839,6 +1847,7 @@
                     },
                     {
                       "cardinality": "maybe",
+                      "description": "The row of this key, nothing when there is none.",
                       "kind": "query",
                       "name": "findById",
                       "output": {
@@ -1930,6 +1939,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Adds a row.",
                       "input": {
                         "properties": {
                           "body": {
@@ -2093,6 +2103,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Changes the fields given and leaves the others.",
                       "input": {
                         "properties": {
                           "body": {
@@ -2271,6 +2282,7 @@
                     },
                     {
                       "cardinality": "none",
+                      "description": "Removes the row of this key, and says whether there was one.",
                       "kind": "command",
                       "name": "delete",
                       "output": {

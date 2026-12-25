@@ -43,7 +43,7 @@ export function assertListOptions(
   for (const count of COUNTS) {
     const value = (options as Record<string, unknown>)[count];
     if (value !== undefined && !(typeof value === 'number' && Number.isInteger(value) && value >= 0)) {
-      refuse(`${entity}.list(): \`${count}\` is ${typeof value === 'number' ? value : JSON.stringify(value)}, not a whole number.`);
+      refuse(`${entity}.list(): \`${count}\` is ${typeof value === 'number' ? value : JSON.stringify(value)}; it takes a whole number, 0 or more.`);
     }
   }
 

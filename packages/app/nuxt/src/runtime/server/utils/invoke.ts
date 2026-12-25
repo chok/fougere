@@ -1,20 +1,10 @@
-/** The server dual of the couple — same designation (class + verb), same return, same errors. */
+/** The server dual of the couple — same designation (facade or class, then verb), same return, same errors. */
 import { useEvent } from 'nitropack/runtime';
-import { invokeOn, useFougereApp } from '@fougere/app';
-import type { FrondCall, InvocationContext } from '@fougere/core';
+import { invokeOn, useFougereApp, type CallTarget, type Invoke } from '@fougere/app';
+import type { InvocationContext } from '@fougere/core';
 import { stateOfRequest } from '../stateOf.js';
 
-type EntityClass = { name: string };
 type CallInput = Partial<InvocationContext>;
 
-export async function invoke<T = unknown>(entity: EntityClass, op: string, input?: CallInput): Promise<T>;
-export async function invoke<T = unknown>(call: FrondCall, input?: CallInput): Promise<T>;
-export async function invoke<T = unknown>(
-  target: EntityClass | FrondCall,
-  opOrInput?: string | CallInput,
-  input?: CallInput,
-): Promise<T> {
-  const app = await useFougereApp();
-
-  return invokeOn<T>(app, target, opOrInput, input, stateOfRequest(useEvent));
-}
+export const invoke: Invoke = async (target: CallTarget, opOrInput?: string | CallInput, input?: CallInput): Promise<never> =>
+  invokeOn<never>(await useFougereApp(), target, opOrInput, input, stateOfRequest(useEvent));

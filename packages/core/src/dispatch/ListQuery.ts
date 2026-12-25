@@ -66,7 +66,7 @@ export class ListQuery {
     const where: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(query)) {
       const shape = LIST_OPTION_KEYS.includes(key) ? undefined : seen?.[key];
-      if (shape && typeof value === 'string') where[key] = Shapes.fromText(shape, value);
+      if (shape && typeof value !== 'object') where[key] = Shapes.fromText(shape, value);
       else options[key] = Shapes.fromText(LIST_OPTION_SHAPES[key], value);
     }
     const converted = Object.entries((options.where ?? {}) as Record<string, unknown>)

@@ -500,6 +500,7 @@
                   "ops": [
                     {
                       "cardinality": "page",
+                      "description": "The rows, a page at a time.",
                       "kind": "query",
                       "name": "list",
                       "output": {
@@ -540,6 +541,7 @@
                     },
                     {
                       "cardinality": "maybe",
+                      "description": "The row of this key, nothing when there is none.",
                       "kind": "query",
                       "name": "findById",
                       "output": {
@@ -583,6 +585,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Adds a row.",
                       "input": {
                         "properties": {
                           "id": {
@@ -650,6 +653,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Changes the fields given and leaves the others.",
                       "input": {
                         "properties": {
                           "id": {
@@ -729,6 +733,7 @@
                     },
                     {
                       "cardinality": "none",
+                      "description": "Removes the row of this key, and says whether there was one.",
                       "kind": "command",
                       "name": "delete",
                       "output": {
@@ -891,6 +896,7 @@
                   "ops": [
                     {
                       "cardinality": "page",
+                      "description": "The rows, a page at a time.",
                       "kind": "query",
                       "name": "list",
                       "output": {
@@ -931,6 +937,7 @@
                     },
                     {
                       "cardinality": "maybe",
+                      "description": "The row of this key, nothing when there is none.",
                       "kind": "query",
                       "name": "findById",
                       "output": {
@@ -974,6 +981,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Adds a row.",
                       "input": {
                         "properties": {
                           "email": {
@@ -1041,6 +1049,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Changes the fields given and leaves the others.",
                       "input": {
                         "properties": {
                           "email": {
@@ -1120,6 +1129,7 @@
                     },
                     {
                       "cardinality": "none",
+                      "description": "Removes the row of this key, and says whether there was one.",
                       "kind": "command",
                       "name": "delete",
                       "output": {
@@ -2006,6 +2016,7 @@
           "notes/default/Note.create": {
             "cardinality": "one",
             "collectors": [],
+            "description": "Adds a row.",
             "exposure": {
               "adapters": [
                 "rest"
@@ -2058,6 +2069,7 @@
           "notes/default/Note.delete": {
             "cardinality": "none",
             "collectors": [],
+            "description": "Removes the row of this key, and says whether there was one.",
             "exposure": {
               "adapters": [
                 "rest"
@@ -2112,6 +2124,7 @@
           "notes/default/Note.findById": {
             "cardinality": "maybe",
             "collectors": [],
+            "description": "The row of this key, nothing when there is none.",
             "exposure": {
               "adapters": [
                 "rest"
@@ -2166,6 +2179,7 @@
           "notes/default/Note.list": {
             "cardinality": "page",
             "collectors": [],
+            "description": "The rows, a page at a time.",
             "exposure": {
               "adapters": [
                 "rest"
@@ -2358,6 +2372,7 @@
           "notes/default/Note.update": {
             "cardinality": "one",
             "collectors": [],
+            "description": "Changes the fields given and leaves the others.",
             "exposure": {
               "adapters": [
                 "rest"
@@ -2456,6 +2471,7 @@
           "notes/default/User.create": {
             "cardinality": "one",
             "collectors": [],
+            "description": "Adds a row.",
             "exposure": {
               "adapters": [
                 "rest"
@@ -2508,6 +2524,7 @@
           "notes/default/User.delete": {
             "cardinality": "none",
             "collectors": [],
+            "description": "Removes the row of this key, and says whether there was one.",
             "exposure": {
               "adapters": [
                 "rest"
@@ -2562,6 +2579,7 @@
           "notes/default/User.findById": {
             "cardinality": "maybe",
             "collectors": [],
+            "description": "The row of this key, nothing when there is none.",
             "exposure": {
               "adapters": [
                 "rest"
@@ -2616,6 +2634,7 @@
           "notes/default/User.list": {
             "cardinality": "page",
             "collectors": [],
+            "description": "The rows, a page at a time.",
             "exposure": {
               "adapters": [
                 "rest"
@@ -2661,6 +2680,7 @@
           "notes/default/User.update": {
             "cardinality": "one",
             "collectors": [],
+            "description": "Changes the fields given and leaves the others.",
             "exposure": {
               "adapters": [
                 "rest"
@@ -2840,6 +2860,7 @@
                   "ops": [
                     {
                       "cardinality": "page",
+                      "description": "The rows, a page at a time.",
                       "kind": "query",
                       "name": "list",
                       "output": {
@@ -2880,6 +2901,7 @@
                     },
                     {
                       "cardinality": "maybe",
+                      "description": "The row of this key, nothing when there is none.",
                       "kind": "query",
                       "name": "findById",
                       "output": {
@@ -2923,6 +2945,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Adds a row.",
                       "input": {
                         "properties": {
                           "id": {
@@ -2990,6 +3013,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Changes the fields given and leaves the others.",
                       "input": {
                         "properties": {
                           "id": {
@@ -3069,6 +3093,7 @@
                     },
                     {
                       "cardinality": "none",
+                      "description": "Removes the row of this key, and says whether there was one.",
                       "kind": "command",
                       "name": "delete",
                       "output": {
@@ -3231,6 +3256,7 @@
                   "ops": [
                     {
                       "cardinality": "page",
+                      "description": "The rows, a page at a time.",
                       "kind": "query",
                       "name": "list",
                       "output": {
@@ -3271,6 +3297,7 @@
                     },
                     {
                       "cardinality": "maybe",
+                      "description": "The row of this key, nothing when there is none.",
                       "kind": "query",
                       "name": "findById",
                       "output": {
@@ -3314,6 +3341,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Adds a row.",
                       "input": {
                         "properties": {
                           "email": {
@@ -3381,6 +3409,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Changes the fields given and leaves the others.",
                       "input": {
                         "properties": {
                           "email": {
@@ -3460,6 +3489,7 @@
                     },
                     {
                       "cardinality": "none",
+                      "description": "Removes the row of this key, and says whether there was one.",
                       "kind": "command",
                       "name": "delete",
                       "output": {

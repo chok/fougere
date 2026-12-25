@@ -45,9 +45,20 @@ export class CommandShape {
     const type = Shapes.typeOf(shape);
     const common = { description, required: isRequired };
     if (type === 'boolean') return Flags.boolean({ ...common, allowNo: true, default: value as boolean | undefined });
-    if (type === 'array') return Flags.string({ ...common, multiple: true, multipleNonGreedy: true });
+    if (type === 'array') return Flags.string({ ...common, helpValue: `<${CommandShape.itemOf(shape)}>`, multiple: true, multipleNonGreedy: true });
 
-    return Flags.string({ ...common, options: CommandShape.wordsOf(shape), default: CommandShape.textOf(value) });
+    return Flags.string({ ...common, helpValue: type === 'choice' ? undefined : `<${CommandShape.kindOf(type)}>`, options: CommandShape.wordsOf(shape), default: CommandShape.textOf(value) });
+  }
+
+  private static itemOf(shape: CallField['shape']): string {
+    return CommandShape.kindOf(Shapes.typeOf(Shapes.of(shape).base?.items as CallField['shape']));
+  }
+
+  /** What to type, a date being written whole. */
+  private static kindOf(type: ReturnType<typeof Shapes.typeOf>): string {
+    if (type === 'date') return new Date(0).toISOString().replace('1970', '2027');
+
+    return type === 'object' ? 'json' : type ?? 'text';
   }
 
   /** The values a closed set admits, as they are typed. */

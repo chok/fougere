@@ -9,6 +9,7 @@ import { beforeAll, describe, it, expect } from 'vitest';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
@@ -35,7 +36,7 @@ describe('a frond as a terminal', () => {
     const help = await fougere('product', '--help');
 
     for (const op of ['create', 'list', 'find-by-id', 'update', 'delete']) {
-      expect(help).toContain(`product:${op}`);
+      expect(help).toContain(`product ${op}`);
     }
   }, 60_000);
 
@@ -55,7 +56,7 @@ describe('a frond as a terminal', () => {
   }, 60_000);
 
   it('names a row for an op whose parameter is a bare string', async () => {
-    expect(await fougere('product:find-by-id', '--help')).toContain('product:find-by-id ID');
+    expect(await fougere('product:find-by-id', '--help')).toContain('product find-by-id ID');
   }, 60_000);
 
   // Two refusals stood between this line and a row: `Flags.integer` turned `12.5` away for a
@@ -80,4 +81,14 @@ describe('a frond as a terminal', () => {
 
     expect(await fougere('product:list', '--sku', 'SKU-3')).toMatch(/"name": "Stool",\s+"cents": 950/);
   }, 90_000);
+
+  it('takes a space for a colon, and is run from any directory', async () => {
+    const { stdout } = await run(join(root, 'node_modules/.bin/tsx'), [join(root, 'src/main.ts'), 'product', 'list', '--limit', '1', '--json'], { cwd: tmpdir() });
+
+    expect(JSON.parse(stdout)).toHaveProperty('items');
+  }, 60_000);
+
+  it('refuses a command it does not have', async () => {
+    await expect(run('npx', ['tsx', 'src/main.ts', 'product', 'creat', 'SKU-1'], { cwd: root })).rejects.toMatchObject({ code: 2 });
+  }, 60_000);
 });

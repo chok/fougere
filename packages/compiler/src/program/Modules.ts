@@ -22,8 +22,9 @@ export class Modules {
 
     const filePath = declaredIn.replace(/\.d\.([cm]?)ts$/, '.$1js');
     const exports = await this.load(filePath).catch((): Exports => ({}));
-    const value = exports[name] ?? Object.values(exports).find((one) => typeof one === 'function' && one.name === name);
-    if (value !== null && (typeof value === 'object' || typeof value === 'function')) Origin.recordExport(value, name, filePath);
+    const [exportName, value] = Object.entries(exports).find(([one]) => one === name)
+      ?? Object.entries(exports).find(([, one]) => typeof one === 'function' && one.name === name) ?? [name, undefined];
+    if (value !== null && (typeof value === 'object' || typeof value === 'function')) Origin.recordExport(value, exportName, filePath);
 
     return value;
   }

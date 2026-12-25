@@ -1,7 +1,7 @@
 import { NotFoundError, type FrondCall } from '@fougere/core/contract';
 
-export interface SessionView {
-  user: Record<string, unknown> | null;
+export interface SessionView<User = Record<string, unknown>> {
+  user: User | null;
 }
 
 /** What sends a call: `AppClient` from a page, the app itself from a server. */
@@ -20,9 +20,9 @@ export class CurrentSession {
     return JSON.stringify(before.user ?? null) !== JSON.stringify(after.user ?? null);
   }
 
-  async read(): Promise<SessionView> {
+  async read<User = Record<string, unknown>>(): Promise<SessionView<User>> {
     try {
-      return (await this.sender.send(CurrentSession.CALL)) as SessionView;
+      return (await this.sender.send(CurrentSession.CALL)) as SessionView<User>;
     } catch (failure) {
       if (failure instanceof NotFoundError) return { user: null };
       throw failure;

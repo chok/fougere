@@ -18,11 +18,11 @@ type Viewed = SchemaView & { name: string; partial(): SchemaView; derivation?: {
  */
 export function crud<C>(ctor: C, entity: Viewed, stated: Stated = {}) {
   const served: Record<string, DeclaredOperation> = {
-    list: { params: { options: { type: ListOptions, optional: true } }, output: ListResult(entity) },
-    findById: { params: { id: Primary(entity) }, output: { type: entity, optional: true } },
-    create: { params: { input: Create(entity) }, output: entity },
-    update: { params: { id: Primary(entity), input: Update(entity) }, output: entity },
-    delete: { params: { id: Primary(entity) }, output: 'boolean' },
+    list: { params: { options: { type: ListOptions, optional: true } }, output: ListResult(entity), description: 'The rows, a page at a time.' },
+    findById: { params: { id: Primary(entity) }, output: { type: entity, optional: true }, description: 'The row of this key, nothing when there is none.' },
+    create: { params: { input: Create(entity) }, output: entity, description: 'Adds a row.' },
+    update: { params: { id: Primary(entity), input: Update(entity) }, output: entity, description: 'Changes the fields given and leaves the others.' },
+    delete: { params: { id: Primary(entity) }, output: 'boolean', description: 'Removes the row of this key, and says whether there was one.' },
   };
 
   return {

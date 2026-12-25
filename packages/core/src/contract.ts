@@ -68,17 +68,17 @@ export interface CallValue {
 }
 
 /**
- * The call value, from a class and a verb or from a raw address.
+ * The call value, from a facade or a class and a verb, or from a raw address.
  * Ex: `callValueOf(Post, 'list', { query })`.
  */
 export function callValueOf(
-  target: { name: string } | FrondCall,
+  target: { name: string } | { address: string } | FrondCall,
   opOrInput?: string | Partial<InvocationContext>,
   input?: Partial<InvocationContext>,
 ): CallValue {
   const [call, given] =
     typeof opOrInput === 'string'
-      ? [{ address: lowerFirst((target as { name: string }).name), op: opOrInput }, input]
+      ? [{ address: 'address' in target ? target.address : lowerFirst(target.name), op: opOrInput }, input]
       : [target as FrondCall, opOrInput];
 
   return { call, invocation: Invocation.from(given) };

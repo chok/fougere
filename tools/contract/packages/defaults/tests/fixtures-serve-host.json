@@ -207,6 +207,7 @@
           "notes/default/Note.create": {
             "cardinality": "one",
             "collectors": [],
+            "description": "Adds a row.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -257,6 +258,7 @@
           "notes/default/Note.delete": {
             "cardinality": "none",
             "collectors": [],
+            "description": "Removes the row of this key, and says whether there was one.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -309,6 +311,7 @@
           "notes/default/Note.findById": {
             "cardinality": "maybe",
             "collectors": [],
+            "description": "The row of this key, nothing when there is none.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -361,6 +364,7 @@
           "notes/default/Note.list": {
             "cardinality": "page",
             "collectors": [],
+            "description": "The rows, a page at a time.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -404,6 +408,7 @@
           "notes/default/Note.update": {
             "cardinality": "one",
             "collectors": [],
+            "description": "Changes the fields given and leaves the others.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -724,6 +729,7 @@
                   "ops": [
                     {
                       "cardinality": "page",
+                      "description": "The rows, a page at a time.",
                       "kind": "query",
                       "name": "list",
                       "output": {
@@ -764,6 +770,7 @@
                     },
                     {
                       "cardinality": "maybe",
+                      "description": "The row of this key, nothing when there is none.",
                       "kind": "query",
                       "name": "findById",
                       "output": {
@@ -807,6 +814,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Adds a row.",
                       "input": {
                         "properties": {
                           "id": {
@@ -874,6 +882,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Changes the fields given and leaves the others.",
                       "input": {
                         "properties": {
                           "id": {
@@ -953,6 +962,7 @@
                     },
                     {
                       "cardinality": "none",
+                      "description": "Removes the row of this key, and says whether there was one.",
                       "kind": "command",
                       "name": "delete",
                       "output": {
@@ -1007,6 +1017,7 @@
           "notes/default/Note.create": {
             "cardinality": "one",
             "collectors": [],
+            "description": "Adds a row.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1057,6 +1068,7 @@
           "notes/default/Note.delete": {
             "cardinality": "none",
             "collectors": [],
+            "description": "Removes the row of this key, and says whether there was one.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1109,6 +1121,7 @@
           "notes/default/Note.findById": {
             "cardinality": "maybe",
             "collectors": [],
+            "description": "The row of this key, nothing when there is none.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1161,6 +1174,7 @@
           "notes/default/Note.list": {
             "cardinality": "page",
             "collectors": [],
+            "description": "The rows, a page at a time.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1204,6 +1218,7 @@
           "notes/default/Note.update": {
             "cardinality": "one",
             "collectors": [],
+            "description": "Changes the fields given and leaves the others.",
             "exposure": {
               "adapters": [],
               "surfaces": [
@@ -1312,6 +1327,7 @@
                   "ops": [
                     {
                       "cardinality": "page",
+                      "description": "The rows, a page at a time.",
                       "kind": "query",
                       "name": "list",
                       "output": {
@@ -1352,6 +1368,7 @@
                     },
                     {
                       "cardinality": "maybe",
+                      "description": "The row of this key, nothing when there is none.",
                       "kind": "query",
                       "name": "findById",
                       "output": {
@@ -1395,6 +1412,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Adds a row.",
                       "input": {
                         "properties": {
                           "id": {
@@ -1462,6 +1480,7 @@
                     },
                     {
                       "cardinality": "one",
+                      "description": "Changes the fields given and leaves the others.",
                       "input": {
                         "properties": {
                           "id": {
@@ -1541,6 +1560,7 @@
                     },
                     {
                       "cardinality": "none",
+                      "description": "Removes the row of this key, and says whether there was one.",
                       "kind": "command",
                       "name": "delete",
                       "output": {

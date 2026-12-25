@@ -1,4 +1,4 @@
-import { kebabOf, type App, type Door, type DoorOutcome, type FrondDescriptor } from '@fougere/core';
+import { FougereError, kebabOf, type App, type Door, type DoorOutcome, type FrondDescriptor } from '@fougere/core';
 import type { HandlerEntry, OperationContract } from '@fougere/core/descriptor';
 import { Command } from '@oclif/core';
 import { CommandShape } from './CommandShape.js';
@@ -56,9 +56,16 @@ export class OperationCommand {
       async run(): Promise<void> {
         const { args, flags } = await this.parse(this.ctor);
         const outcome = await answer({ ...args, ...flags });
-        if ('refused' in outcome) throw outcome.refused;
+        if ('refused' in outcome) this.refuse(outcome.refused);
 
         this.write(outcome.answered);
+      }
+
+      /** What the operation refused is said in its words; anything else is an accident, and keeps its stack. */
+      private refuse(refusal: unknown): never {
+        if (!(refusal instanceof FougereError) || this.jsonEnabled()) throw refusal;
+
+        return this.error(refusal.message, { code: refusal.code, exit: 1 });
       }
 
       /** A text is written as it is, and as JSON when that is what was asked for. */
