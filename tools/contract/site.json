@@ -180,6 +180,7 @@
           }
         ],
         "container": {
+          "AuthMailer": [],
           "AuthRows": [
             "Transaction<[User, Session, Account, Verification]>"
           ],
@@ -228,6 +229,12 @@
               "Transaction<[User, Session, Account, Verification]>"
             ],
             "name": "AuthRows"
+          },
+          {
+            "abstract": true,
+            "class": "AuthMailer",
+            "deps": [],
+            "name": "AuthMailer"
           }
         ],
         "seeds": []

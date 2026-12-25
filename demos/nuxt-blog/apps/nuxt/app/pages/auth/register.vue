@@ -52,10 +52,6 @@ async function register() {
         <UButton type="submit" label="Register" block />
       </form>
 
-      <USeparator label="or" class="my-6" />
-
-      <UButton to="/auth/oidc/test-idp" external label="Sign up with Test IdP" icon="i-lucide-key-round" variant="outline" block />
-
       <p class="mt-4 text-sm text-muted text-center">
         Already have an account? <NuxtLink to="/auth/login" class="text-primary">Login</NuxtLink>
       </p>

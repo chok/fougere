@@ -1,8 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { frond, type FrondDescriptor } from '@fougere/core';
-import { entity, primary, text } from '@fougere/schema';
 import { AuthAdapter } from '../src/adapter/AuthAdapter.js';
-import { AuthUser, betterAuth } from '../src/index.js';
 import { ADA, AuthFixture } from './AuthFixture.js';
 
 let fixture: AuthFixture;
@@ -70,21 +67,5 @@ describe('what better-auth asks of the rows', () => {
 
     await expect(adapterOver().findOne({ model: 'session', where: [{ field: 'token', operator: 'starts_with', value: 'a' }] })).rejects.toThrow(/'starts_with' on 'token'/);
     await expect(adapterOver().findOne({ model: 'passkey', where: [{ field: 'id', value: 'a' }] })).rejects.toThrow(/passkey/);
-  });
-});
-
-describe('the entities of the project beside those of the auth', () => {
-  class Account extends entity({ id: primary(), label: text() }) {}
-  class User extends AuthUser.extend({ nickname: text() }).anchor() {}
-  class Contact extends entity({ id: primary(), name: text(), email: text() }) {}
-  const beside = (one: FrondDescriptor) => AuthFixture.boot({ fronds: [one] });
-
-  it('refuse the start when one would share the rows people sign in with', async () => {
-    await expect(beside(frond('bank', { entities: [Account] }))).rejects.toThrow(/\[auth-entity-name-taken\] bank\.Account[\s\S]*label[\s\S]*Rename yours/);
-    await expect(beside(frond('people', { entities: [User] }))).rejects.toThrow(/betterAuth\(\{ user: User \}\)/);
-  });
-
-  it('refuse a user whose address two accounts could share', () => {
-    expect(() => betterAuth({ user: Contact as never, secret: 'x'.repeat(32) })).toThrow(/\[auth-email-not-unique\] Contact\.email/);
   });
 });

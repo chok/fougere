@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { date, entity, json, primary, text } from '@fougere/schema';
+import { date, entity, json, optional, primary, readOnly, text } from '@fougere/schema';
 import { Collect, createApp, createLocalRunner, frond, Invocation, type Extension } from '../src/index.js';
 
 class Member extends entity({ id: primary(), since: date() }) {}
@@ -40,6 +40,15 @@ describe('the state of a call', () => {
     await read(app, { user: { id: 'u1', since: '2026-09-23T00:00:00.000Z' } });
 
     expect(seen[0]?.user).toEqual({ id: 'u1', since: new Date('2026-09-23T00:00:00.000Z') });
+  });
+
+  it('holds what an entity keeps callers from writing, since the server wrote it', async () => {
+    class Ranked extends entity({ id: primary(), rank: readOnly(optional(text())) }) {}
+    await using app = await built([{ name: 'session', state: { user: json(Ranked) } }]);
+    seen.length = 0;
+
+    await read(app, { user: { id: 'u1', rank: 'admin' } });
+    expect(seen[0]!.user).toEqual({ id: 'u1', rank: 'admin' });
   });
 
   it('refuses a member nobody declares, naming it and what is declared', async () => {

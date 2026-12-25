@@ -1,5 +1,5 @@
 export interface OIDCProviderConfig {
-  /** Provider id used in the URL (e.g. /auth/oauth2/{id}/callback). Defaults to the dict key. */
+  /** Provider id used in the URL (e.g. /auth/callback/{id}). Defaults to the dict key. */
   id?: string;
   /** OIDC issuer URL — used to derive the discovery URL. */
   issuer: string;

@@ -5,15 +5,17 @@ import { IdentityProvider } from './IdentityProvider.js';
 
 let provider: IdentityProvider;
 beforeAll(async () => {
-  provider = await IdentityProvider.start({ sub: 's1', id: 's1', email: 'ada@corp.example', email_verified: true, name: 'Ada' });
+  provider = await IdentityProvider.start({ sub: 's1', email: 'ada@corp.example', email_verified: true, name: 'Ada' });
 });
 afterAll(() => provider.stop());
 
 async function comeBack(fixture: AuthFixture): Promise<Response> {
-  const start = await fixture.ask('/sign-in/oauth2', { body: { providerId: 'corp', callbackURL: `${ORIGIN}/home` } });
+  const start = await fixture.ask('/sign-in/social', { body: { provider: 'corp', callbackURL: `${ORIGIN}/home` } });
   const { url } = await start.json() as { url: string };
+  const allowed = await fetch(url, { redirect: 'manual' });
+  const { pathname, search } = new URL(allowed.headers.get('location')!);
 
-  return fixture.ask(`/oauth2/callback/corp?code=x&state=${new URL(url).searchParams.get('state')}`, { cookie: AuthFixture.cookieOf(start) });
+  return fixture.ask(`${pathname.replace('/auth', '')}${search}`, { cookie: AuthFixture.cookieOf(start) });
 }
 
 describe('a sign-in through a provider', () => {

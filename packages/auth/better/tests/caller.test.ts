@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Caller, stateFor } from '@fougere/app';
+import { frond } from '@fougere/core';
+import { oneOf, optional, readOnly } from '@fougere/schema';
+import { AuthUser } from '../src/index.js';
 import { answer } from '@fougere/app/answer';
 import { AuthFixture, ORIGIN } from './AuthFixture.js';
 
@@ -48,5 +51,17 @@ describe('who a request comes from', () => {
 
     await expect(Caller.of(fixture.app, new Headers({ cookie }))).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
     expect(await (await answer(fixture.app, call(cookie)))!.json()).toMatchObject({ error: { data: { code: 'SERVICE_UNAVAILABLE' } } });
+  });
+});
+
+describe('a field of the user callers may not write', () => {
+  it('travels with whoever is signed in', async () => {
+    class User extends AuthUser.extend({ role: readOnly(optional(oneOf('admin', 'reader'))) }).anchor() {}
+    fixture = await AuthFixture.boot({ user: User as never, fronds: [frond('user', { entities: [User] })] });
+    const cookie = await fixture.signUp();
+    const [user] = await fixture.rows('user');
+    await fixture.app.storageFor('user')!.update(user!.id, { role: 'admin' });
+
+    expect(await (await answer(fixture.app, call(cookie)))!.json()).toMatchObject({ result: { user: { role: 'admin' } } });
   });
 });

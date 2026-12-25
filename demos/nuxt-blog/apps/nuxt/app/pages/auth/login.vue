@@ -47,10 +47,6 @@ async function login() {
         <UButton type="submit" label="Login" block />
       </form>
 
-      <USeparator label="or" class="my-6" />
-
-      <UButton to="/auth/oidc/test-idp" external label="Sign in with Test IdP" icon="i-lucide-key-round" variant="outline" block />
-
       <p class="mt-4 text-sm text-muted text-center">
         No account? <NuxtLink to="/auth/register" class="text-primary">Register</NuxtLink>
       </p>
