@@ -19,7 +19,7 @@ import { createContainer } from '@fougere/container';
 import { entity, optional, primary, ref, text } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { crud, Crud, createApp, createPeerRunner, frond, migrating, type App, type Storage, type Transport } from '@fougere/core';
-import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
+import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
 
 class User extends entity({ id: primary(text()), name: text() }) {}
 class Post extends entity({

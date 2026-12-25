@@ -7,7 +7,7 @@ import { createContainer } from '@fougere/container';
 import { entity, primary, ref, text } from '@fougere/schema';
 import { crud, Crud, createApp, frond, type App } from '@fougere/core';
 import { createSqliteSource } from '@fougere/adapter-sql';
-import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
+import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
 
 class User extends entity({ id: primary(text()) }) {}
 class Order extends entity({ id: primary(text()), buyerId: ref(User) }) {}

@@ -10,7 +10,7 @@ import { createContainer } from '@fougere/container';
 import { entity, oneOf, primary, readOnly, ref, text } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { crud, Crud, createApp, frond, migrating, Page } from '@fougere/core';
-import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
+import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
 
 class Author extends entity({ id: primary(), name: text() }) {}
 class Post extends entity({

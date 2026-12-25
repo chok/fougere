@@ -15,7 +15,7 @@ import { Tables, createKyselySource, createSqliteSource, type Database as SqlDat
 import { SqliteDialect } from 'kysely';
 import Database from 'better-sqlite3';
 import { sourceViewOf } from '@fougere/core';
-import { resolveStorage, storageFrom } from '../src/storage/ResolvedStorage.js';
+import { resolveStorage, storageFrom } from '../src/storage/resolveStorage.js';
 
 class Reader extends entity({ id: primary(), name: text() }) {}
 class Book extends entity({ id: primary(), title: text() }) {}

@@ -7,7 +7,7 @@ import { entity, text, url } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createContainer, type Container } from '@fougere/container';
 import { createApp, frond, FougereValue, FOUGERE_VALUE } from '@fougere/core';
-import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
+import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
 
 class Meili extends entity({ url: url(), key: text() }) {}
 class Book extends entity({ title: text() }) {}

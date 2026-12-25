@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
 import { createContainer } from '@fougere/container';
 import { createLocalRunner, Invocation } from '@fougere/core';
-import { boot } from '../src/boot.js';
+import { boot } from '../src/boot/boot.js';
 
 const root = join(import.meta.dirname, 'fixtures-boot-tree');
 

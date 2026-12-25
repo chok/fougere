@@ -7,7 +7,7 @@ import { createContainer } from '@fougere/container';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { entity, primary, text } from '@fougere/schema';
 import { describe, expect, it } from 'vitest';
-import { storageFrom } from '../src/storage/ResolvedStorage.js';
+import { storageFrom } from '../src/storage/resolveStorage.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
 class PostTitle extends Post.pick('title') {}

@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { createContainer } from '@fougere/container';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createApp, migrating, Page } from '@fougere/core';
-import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
+import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
 import { notes, SEEDED } from './fixtures-replicas/notes.js';
 
 const replica = join(import.meta.dirname, 'fixtures-replicas', 'replica.ts');

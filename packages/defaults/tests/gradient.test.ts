@@ -20,7 +20,7 @@ import {
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createMemorySource } from '@fougere/adapter-memory';
 import { crud, Crud, Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, frond, Invocation, migrating, Present, type App, type Call, type Dispatcher, type Storage, type Transport, Key } from '@fougere/core';
-import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
+import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
 
 class Author extends entity({
   /** Generated, so nothing in this bench chooses a key — the placement is the only variable. */

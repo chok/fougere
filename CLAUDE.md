@@ -496,13 +496,14 @@ booting the app with the schema check and the seeds left out. Pinned by
 
 **The ascent is ORDERED BY CORE, and a host hands over a gesture** — `createApp` puts
 `checking(options.pending)`, `valuing(values)` and `seeding()` before whatever `extensions:` carries. Four
-hosts assembled those two members themselves (`defaults/src/boot.ts`,
+hosts assembled those two members themselves (`defaults/src/boot/`,
 `app/shared/src/server/HostedApp.ts`, the Nuxt codegen as a STRING, and a demo), and eight demos wrote
 nothing. Rows before a checked schema is not a host's preference to hold. `Source.pending` is
-declared once and travels whole: `layerOf(storage)` (`defaults/src/storage/ResolvedStorage.ts`) is
+declared once and travels whole: `layerOf(storage)` (`defaults/src/storage/resolveStorage.ts`) is
 the ONE place that spreads the data layer into what `createApp` takes, so a host names no member
 of it — naming a few is how `transacted` and `close` were left behind once, under Nuxt only.
-Pinned by `tests/lifecycle.test.ts`.
+What a config gives `createApp` is
+written once too, `ProcessOptions` (`defaults/src/boot/`), for the terminal, a host and `fougere check`. Pinned by `tests/lifecycle.test.ts`.
 
 **The boot READS the schema and never writes it** — the `schema` member, `checking(pending)`
 (`boot/AppLifecycle.ts`), refuses a boot whose database is behind the entities, naming each
@@ -659,7 +660,7 @@ one refusal of a boot apart from another. What a config names or says is found a
 reason already says where. The codes page of the site is read off the reasons and the `refuse(…)` that raise
 them (`site/apps/web/modules/reference.ts`). `bootRefusals` (`core/src/boot/bootstrap.ts`)
 goes through the same boot without rising, which is how `fougere check` says all a start would refuse, its sources standing in memory
-(`refusalsOf`, `defaults/src/refusals.ts`). A file of the project is imported by `ProjectFile`, which names the line that
+(`refusalsOf`, `defaults/src/boot/`). A file of the project is imported by `ProjectFile`, which names the line that
 failed. Pinned by `core/tests/boot-error.test.ts`, `findings.test.ts` and `compiler/tests/file-not-loaded.test.ts`.
 
 **A page IMPORTS its facade, and the module is written by the scan** — `@fronds/facade`, one
@@ -1050,7 +1051,7 @@ a `Format` declared ONCE: the editor reads it as a type (`Accepted<typeof …>`)
 its `rows:` and its `values:`, the writable entry listing no `rows:` is the default (a type states
 `readOnly`, so `env` never is), two refuse naming both, and with none an entity left out of every
 list refuses the boot (`source-missing`, `boot/FrondStorages.ts`) — memory only when no source holds rows,
-with a warning (`defaults/src/storage/ResolvedStorage.ts`, `defaultOf`). A type per engine, written on every entry (`sqlite`, `pg`, `mysql`, `mssql`, `d1`, `file`, `memory`), so a server's `url` is
+with a warning (`SourceHomes`, `defaults/src/storage/`). A type per engine, written on every entry (`sqlite`, `pg`, `mysql`, `mssql`, `d1`, `file`, `memory`), so a server's `url` is
 required by the format itself. NOTHING is imported for the app: a config imports
 `@fougere/adapter-sql`, and with no import no entry is a word the editor admits nor a type the
 boot answers. That entry loads on any runtime — an engine reads `node:fs`/`node:module` through

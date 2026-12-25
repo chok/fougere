@@ -15,7 +15,7 @@ import { createApp, createLocalRunner, Key } from '@fougere/core';
 import { Invocation } from '@fougere/core/contract';
 import { createContainer } from '@fougere/container';
 import { createSqliteSource } from '@fougere/adapter-sql';
-import { storageFrom } from '../src/storage/ResolvedStorage.js';
+import { storageFrom } from '../src/storage/resolveStorage.js';
 
 const root = join(import.meta.dirname, 'fixtures-transaction');
 

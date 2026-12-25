@@ -5,7 +5,7 @@ import { createApp, frond, migrating, type App } from '@fougere/core';
 import { date, entity, number, optional, primary, text } from '@fougere/schema';
 import { createMemorySource } from '@fougere/adapter-memory';
 import { createSqliteSource } from '@fougere/adapter-sql';
-import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
+import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
 
 class Item extends entity({ id: primary(text()), name: optional(text()), size: optional(number()), at: optional(date()) }) {}
 

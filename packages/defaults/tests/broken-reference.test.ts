@@ -5,7 +5,7 @@ import { createMemoryStorage } from '@fougere/adapter-memory';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createApp, createLocalRunner, crud, Crud, frond, Invocation, validationErrorsOf, type App } from '@fougere/core';
 import { entity, primary, ref, text } from '@fougere/schema';
-import { layerOf, storageFrom } from '../src/storage/ResolvedStorage.js';
+import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
 
 class Customer extends entity({ id: primary(text()), name: text() }) {}
 class Order extends entity({ id: primary(text()), customerId: ref(Customer) }) {}

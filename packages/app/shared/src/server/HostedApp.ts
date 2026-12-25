@@ -1,8 +1,8 @@
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { applyConfig, createApp, loadedFronds, Logger, migrating, resolveConventions, Topology } from '@fougere/core';
+import { applyConfig, createApp, Logger, migrating, resolveConventions, Topology } from '@fougere/core';
 import { JITI_OPTIONS, appRunningIn, configFileNear, configModules, frondAliases, loadNearestConfig, projectNameOf, setModuleLoader } from '@fougere/core/node';
-import { appOptionsOf, layerOf, resolveStorage, type ResolvedStorage } from '@fougere/defaults';
+import { appOptionsOf, ProcessOptions, resolveStorage, type ResolvedStorage } from '@fougere/defaults';
 import type { App, CreateAppOptions, FougereConfig } from '@fougere/core';
 import { Attempt } from './Attempt.js';
 import type { FougereServerConfig } from './FougereServerConfig.js';
@@ -71,37 +71,24 @@ export class HostedApp {
   }
 
   private async appOptions(config: FougereConfig): Promise<CreateAppOptions> {
-    const name = this.options.app ?? appRunningIn(this.directory);
-    const { only, remotes, platform } = Topology.of(config).placement(undefined, name);
-    const storage = this.options.storage ?? resolveStorage(config.sources, this.root);
+    const { app, remoteTransport, extensions = [], storage: given } = this.options;
+    const name = app ?? appRunningIn(this.directory);
+    const placement = Topology.of(config).placement(undefined, name);
+    const { fronds: fromConfig } = await configModules(config.fronds);
+    const { fronds = [], vocabulary } = this.options.fronds ? this.options : await appOptionsOf(this.root, { conventions: config.conventions });
+    const storage = given ?? resolveStorage(config.sources, this.root);
 
-    return {
+    return new ProcessOptions({
       name: name ?? projectNameOf(this.root),
-      ...await this.fronds(config, only),
-      ...layerOf(storage),
-      protocols: config.protocols,
-      state: config.state,
-      ports: config.ports,
-      conventions: config.conventions,
-      remotes,
-      narrowed: only !== undefined,
-      under: config.fronds,
-      remoteTransport: this.options.remoteTransport,
-      extensions: [...this.migration(storage), ...platform, ...(this.options.extensions ?? [])],
-      onDispose: this.options.storage ? undefined : storage.close,
-    };
-  }
-
-  private async fronds(config: FougereConfig, only: Parameters<typeof loadedFronds>[1]): Promise<Pick<CreateAppOptions, 'fronds' | 'vocabulary'>> {
-    const imported = await configModules(config.fronds);
-    const { fronds, vocabulary } = this.options.fronds
-      ? this.options
-      : await appOptionsOf(this.root, { conventions: config.conventions });
-
-    return {
-      ...(fronds || imported.fronds.length > 0 ? { fronds: loadedFronds([...(fronds ?? []), ...imported.fronds], only, config.fronds) } : {}),
-      ...(vocabulary ? { vocabulary } : {}),
-    };
+      config,
+      placement,
+      fronds: [...fronds, ...fromConfig],
+      vocabulary,
+      remoteTransport,
+      extensions: [...this.migration(storage), ...extensions],
+      storage,
+      closesStorage: given === undefined,
+    }).all;
   }
 
   private migration(storage: ResolvedStorage): NonNullable<CreateAppOptions['extensions']> {

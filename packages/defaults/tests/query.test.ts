@@ -4,7 +4,7 @@ import { bool, created, entity, number, primary, ref, text } from '@fougere/sche
 import { createContainer } from '@fougere/container';
 import { createApp, frond, migrating, Repository, Storage, type App, type FrondDescriptor, type SourceConfig } from '@fougere/core';
 import { into } from '@fougere/adapter-sql';
-import { resolveStorage } from '../src/storage/ResolvedStorage.js';
+import { resolveStorage } from '../src/storage/resolveStorage.js';
 
 class User extends entity({ id: primary(), email: text() }) {}
 class Author extends entity({ id: primary(), name: text() }) {}

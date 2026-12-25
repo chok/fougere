@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { resolveStorage } from '../src/storage/ResolvedStorage.js';
+import { resolveStorage } from '../src/storage/resolveStorage.js';
 
 class Note extends entity({ id: primary(), title: text() }) {}
 
