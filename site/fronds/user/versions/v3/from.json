@@ -1,0 +1,39 @@
+{
+  "previous": "v2",
+  "renamed": {},
+  "kept": {},
+  "entitiesAdded": [],
+  "entitiesRemoved": [],
+  "entities": {
+    "user": {
+      "changes": [
+        {
+          "kind": "restated",
+          "field": "email",
+          "axis": "role",
+          "to": {
+            "unique": [
+              [
+                "email"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "restated",
+          "field": "updatedAt",
+          "axis": "lifecycle",
+          "from": {
+            "create": "now",
+            "update": "forbidden"
+          },
+          "to": {
+            "create": "now",
+            "update": "now"
+          }
+        }
+      ],
+      "ambiguous": []
+    }
+  }
+}

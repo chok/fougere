@@ -36,6 +36,11 @@ jobs:
       # reads — `pages.yml` already spelled the filter for the same reason.
       - run: pnpm run build
 
+      # Pages migrates the site from its frozen versions: an entity changed and never frozen stops it there.
+      - name: the site migrates from what is frozen
+        working-directory: site
+        run: ./node_modules/.bin/fougere migrate --apply
+
       - run: pnpm -r typecheck
 
       # `-r` reaches packages, site and demos — never `tools/`, which belongs to no
