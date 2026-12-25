@@ -1,6 +1,6 @@
 {
   "name": "@fougere/admin",
-  "version": "0.37.0",
+  "version": "0.38.0",
   "description": "An admin panel read off the app: one line of config serves it at /admin.",
   "keywords": [
     "fougere",

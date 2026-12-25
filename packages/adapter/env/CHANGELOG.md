@@ -1,5 +1,15 @@
 # @fougere/adapter-env
 
+## 0.38.0
+
+### Patch Changes
+
+- Updated dependencies [02a30fd]
+- Updated dependencies [06658c0]
+- Updated dependencies [17346b8]
+  - @fougere/core@0.38.0
+  - @fougere/schema@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes

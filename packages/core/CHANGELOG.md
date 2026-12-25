@@ -1,5 +1,39 @@
 # @fougere/core
 
+## 0.38.0
+
+### Minor Changes
+
+- 02a30fd: Signing in through Google, GitHub or any OpenID Connect provider works: it always came back on an error page. So does the list of one's sessions. better-auth is 1.7: a provider under `oidc` is started at `/auth/sign-in/social` and comes back on `/auth/callback/<name>`, so its address changes where it is registered.
+
+  A forgotten password can be reset: extend `AuthMailer`, which says what to send, and hand the class to `betterAuth({ mailer })`.
+
+  An empty `secret` stops the start (`auth-secret-missing`). A field of the user marked `readOnly` travels with whoever is signed in: every call of theirs was refused.
+
+  One address is one account. `AuthUser.email` and the token of a session are unique, so `fougere migrate` creates an index, and names the rows to settle first when two share an address.
+
+  A sign-up that breaks halfway leaves nothing behind. Whoever visits stays signed in: the cookie is extended with the session. Sessions that cannot be read answer `SERVICE_UNAVAILABLE`, where the visitor used to be nobody. Under Express, the app reads the cookie itself when no middleware said who calls.
+
+- 06658c0: Under Nuxt, a sign-in served elsewhere than `/auth` and the page of an extension listed in `platform:` answer, in development and once built. `nuxt dev` starts again when `fougere.config.ts` changes or a frond is added. A page asks for the session only when somebody is signed in, and a server that closes releases its app (`releaseFougere`).
+
+  A source that does not open refuses the boot (`source-unopened`), naming its entry. A Nuxt app used to start with no rows and say so on its console alone.
+
+- 17346b8: `useQuery` under Nuxt keeps the rows of each search apart: two that began alike used to change each other, and a page could show the rows of the search made before it. It is read without `await` too. Its `error` is the `FougereError` the app wrote, with its `code` and `id`, and a row nobody finds makes the page a 404.
+
+  A call is typed by its operation: a parameter of another name, a filter on a field the rows do not have, and a query that deletes or writes a row no longer compile. The codes of an operation now hold what its collectors refuse, `UNAUTHORIZED`, and `BAD_REQUEST` for a command.
+
+  A form that edits a row opens on its date and on its reference, however many rows the target holds; `values` holds a date as the text of its control, no longer as a `Date`. A refusal shown under its field is no longer in `error` too, and a double click sends once.
+
+  When somebody else is signed in, or nobody any more, `refresh()` of `useCurrentUser` reads again what is on screen. A query that is refused no longer keeps its rows, in React and Svelte as under Nuxt.
+
+### Patch Changes
+
+- @fougere/container@0.38.0
+- @fougere/error@0.38.0
+- @fougere/graph@0.38.0
+- @fougere/registry@0.38.0
+- @fougere/schema@0.38.0
+
 ## 0.37.0
 
 ### Minor Changes

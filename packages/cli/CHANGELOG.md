@@ -1,5 +1,24 @@
 # @fougere/cli
 
+## 0.38.0
+
+### Patch Changes
+
+- Updated dependencies [02a30fd]
+- Updated dependencies [06658c0]
+- Updated dependencies [17346b8]
+- Updated dependencies [ffb6469]
+  - @fougere/app@0.38.0
+  - @fougere/adapter-sql@0.38.0
+  - @fougere/core@0.38.0
+  - @fougere/testing@0.38.0
+  - @fougere/defaults@0.38.0
+  - @fougere/compiler@0.38.0
+  - @fougere/transport-http@0.38.0
+  - @fougere/container@0.38.0
+  - @fougere/registry@0.38.0
+  - @fougere/schema@0.38.0
+
 ## 0.37.0
 
 ### Minor Changes

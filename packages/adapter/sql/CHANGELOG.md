@@ -1,5 +1,31 @@
 # @fougere/schema-sql
 
+## 0.38.0
+
+### Minor Changes
+
+- 02a30fd: Signing in through Google, GitHub or any OpenID Connect provider works: it always came back on an error page. So does the list of one's sessions. better-auth is 1.7: a provider under `oidc` is started at `/auth/sign-in/social` and comes back on `/auth/callback/<name>`, so its address changes where it is registered.
+
+  A forgotten password can be reset: extend `AuthMailer`, which says what to send, and hand the class to `betterAuth({ mailer })`.
+
+  An empty `secret` stops the start (`auth-secret-missing`). A field of the user marked `readOnly` travels with whoever is signed in: every call of theirs was refused.
+
+  One address is one account. `AuthUser.email` and the token of a session are unique, so `fougere migrate` creates an index, and names the rows to settle first when two share an address.
+
+  A sign-up that breaks halfway leaves nothing behind. Whoever visits stays signed in: the cookie is extended with the session. Sessions that cannot be read answer `SERVICE_UNAVAILABLE`, where the visitor used to be nobody. Under Express, the app reads the cookie itself when no middleware said who calls.
+
+- ffb6469: `unique` and `index` are one thing in a database, an index over one column or several, created on a table that holds rows as on a new one. Fields unique together, `unique: [['a', 'b']]`, used to be left out of a table that already existed, without a word: two rows went in where one only may.
+
+  An app does not start when its database lets in what an entity says is unique (`enrolments.student + course — not unique`): run `fougere migrate`. It names what is in the way before it touches anything: rows that share the value, or a text too long to be in an index on MySQL and SQL Server, which it shortens the column for otherwise. An index already there is recognized by its columns, whatever its name, and a frozen version may gain a `unique`.
+
+### Patch Changes
+
+- Updated dependencies [02a30fd]
+- Updated dependencies [06658c0]
+- Updated dependencies [17346b8]
+  - @fougere/core@0.38.0
+  - @fougere/schema@0.38.0
+
 ## 0.37.0
 
 ### Minor Changes
