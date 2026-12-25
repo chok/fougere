@@ -520,7 +520,7 @@ refused by name before a database is opened, and the command exits 1. That is wh
 necessary rather than advised, the way `prisma migrate deploy` reads only the migration folders.
 `--latest` is the local gesture: `previous:` read against the live table makes the database the
 baseline, and a table gaining a column while keeping one no field declares is WARNED as an
-undeclared rename. A `unique` and an `index`, of one field or several, are one object in SQL, `Index` (`adapter/sql/src/table/`): created
+undeclared rename. A `unique` and an `index`, of one field or several, are one object in SQL, `Index` (`adapter/sql/src/dialect/`): created
 apart from the table, and recognized in a database by its columns, never its name. The boot asks for a unique one like for a column,
 and for a plain one never, since a read alone suffers. `pending` reads names and indexes, never a target, so it is built without `elsewhere` and a process
 carrying one frond reads a table whose key names an entity it never saw. A process whose database

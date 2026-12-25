@@ -1,6 +1,6 @@
 import { DummyDriver, Kysely, sql, type DatabaseIntrospector, type DialectAdapter, type Expression, type QueryCompiler, type RawBuilder } from 'kysely';
 import type { OnDelete } from '@fougere/schema';
-import { Index } from '../table/Index.js';
+import { Index } from './Index.js';
 import type { DialectName } from './DialectName.js';
 import type { ColumnValues, ColumnDefinition } from './ColumnDefinition.js';
 

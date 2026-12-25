@@ -1,7 +1,7 @@
 import type { Dialect } from '../dialect/Dialect.js';
 import { DatabaseSchema } from './DatabaseSchema.js';
 import type { Column } from '../table/Column.js';
-import type { Index } from '../table/Index.js';
+import type { Index } from '../dialect/Index.js';
 import type { Table } from '../table/Table.js';
 import { TableOrder } from '../table/TableOrder.js';
 

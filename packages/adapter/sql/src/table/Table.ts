@@ -5,7 +5,7 @@ import type { Dialect } from '../dialect/Dialect.js';
 import { sqlEntries } from '../fields/SqlFields.js';
 import { SqlName } from '../SqlName.js';
 import { Column } from './Column.js';
-import { Index } from './Index.js';
+import { Index } from '../dialect/Index.js';
 import { ReferenceTargets } from './ReferenceTargets.js';
 
 /** One entity as a table, and the SQL each engine makes it with. */

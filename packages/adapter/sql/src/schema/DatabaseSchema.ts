@@ -1,6 +1,6 @@
 import type { Kysely } from 'kysely';
 import type { Dialect } from '../dialect/Dialect.js';
-import type { Index } from '../table/Index.js';
+import type { Index } from '../dialect/Index.js';
 import type { Table } from '../table/Table.js';
 
 export interface DatabaseColumn {
