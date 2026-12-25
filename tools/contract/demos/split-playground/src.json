@@ -1,7 +1,7 @@
 {
   "(app)": {
     "refused": {
-      "message": "statement.fronds is not iterable"
+      "message": "fronds is not iterable"
     }
   }
 }
