@@ -34,14 +34,13 @@ export class SqlServer extends Server {
     select object_name(c.parent_object_id) as [table], col_name(c.parent_object_id, c.parent_column_id) as [column], k.delete_referential_action_desc as [rule]
     from sys.foreign_key_columns c join sys.foreign_keys k on k.object_id = c.constraint_object_id where k.is_disabled = 0`;
 
+  protected readonly indexColumns = sql<{ table: string; name: string; column: string | null; uniqueness: unknown }>`
+    select object_name(i.object_id) as [table], i.name as name, col_name(c.object_id, c.column_id) as [column], cast(i.is_unique as int) as uniqueness
+    from sys.indexes i join sys.index_columns c on c.object_id = i.object_id and c.index_id = i.index_id
+    where objectproperty(i.object_id, 'IsUserTable') = 1 and i.has_filter = 0 and c.is_included_column = 0 order by i.object_id, i.index_id, c.key_ordinal`;
+
   override textLength(column: Expression<unknown>): Expression<number> {
     return sql<number>`datalength(${column}) / 2`;
-  }
-
-  override async indexesOf(db: Kysely<any>): Promise<ReadonlySet<string>> {
-    const { rows } = await sql<{ name: string }>`select name from sys.indexes where name is not null`.execute(db);
-
-    return new Set(rows.map((row) => row.name));
   }
 
   override async longTextsOf(db: Kysely<any>): Promise<ReadonlySet<string>> {

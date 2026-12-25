@@ -7,7 +7,7 @@ import { Drift } from '../schema/Drift.js';
 import { DatabaseSchema } from '../schema/DatabaseSchema.js';
 import { MissingSchema, type Addition } from '../schema/MissingSchema.js';
 import { Migration } from '../migration/Migration.js';
-import { requiredWithoutValue, sharedValue, type Refusal } from '../migration/Refusal.js';
+import { requiredWithoutValue, sharedValue, textTooLong, type Refusal } from '../migration/Refusal.js';
 import { SqlName } from '../SqlName.js';
 import { Tables } from '../table/Tables.js';
 
@@ -37,31 +37,40 @@ export class Database {
   }
 
   readSchema(): Promise<DatabaseSchema> {
-    return DatabaseSchema.read(this.db);
+    return DatabaseSchema.read(this.db, this.dialect);
   }
 
   /** What it lacks of these entities, read and never written. */
   async missing(view: SourceView): Promise<MissingSchema> {
     const tables = this.tables(view).all;
     const current = await this.readSchema();
-    const keys = tables.some((table) => current.has(table.name)) ? { indexes: await this.dialect.indexesOf(this.db), longTexts: await this.dialect.longTextsOf(this.db) } : {};
 
-    const missing = new MissingSchema(tables, this.dialect, current, keys);
+    const missing = new MissingSchema(tables, this.dialect, current);
     if (this.dialect.addsRequiredColumns) return missing;
     const remade = [...await this.rowsWithout(missing)].filter(([, rows]) => rows === 0).map(([{ table }]) => table.name);
 
-    return remade.length === 0 ? missing : new MissingSchema(tables, this.dialect, current.without(remade), keys, [...new Set(remade)]);
+    return remade.length === 0 ? missing : new MissingSchema(tables, this.dialect, current.without(remade), [...new Set(remade)]);
   }
 
   /** What cannot be added: a required column its table has rows for and nothing to put in them, a unique value several rows hold. */
   async refusals(view: SourceView): Promise<Refusal[]> {
     const missing = await this.missing(view);
 
-    return [...await this.unfilled(missing), ...await this.sharedValues(missing), ...this.unshortenable(missing)];
+    return [...await this.unfilled(missing), ...await this.sharedValues(missing), ...await this.unboundable(missing)];
   }
 
-  private unshortenable(missing: MissingSchema): Refusal[] {
-    return missing.unshortenable().map(({ table, column, reason }) => ({ entity: table.name, field: column.name, reason }));
+  /** The texts an index cannot take: something else reads the column, or a row holds a longer one than it may. */
+  private async unboundable(missing: MissingSchema): Promise<Refusal[]> {
+    const kept = missing.unshortenable().map(({ table, column, reason }) => ({ entity: table.name, field: column.name, reason }));
+    const long = await Promise.all(missing.bounded().map(async ({ table, column, length }) => {
+      const row = await this.db.selectFrom(table.name).select(({ fn }) => fn.countAll().as('rows_long'))
+        .where(this.dialect.textLength(sql.ref(column.name)), '>', length).executeTakeFirstOrThrow() as Record<string, unknown>;
+      const rows = Number(row.rows_long);
+
+      return rows > 0 ? [{ entity: table.name, field: column.name, reason: textTooLong(length, rows) }] : [];
+    }));
+
+    return [...kept, ...long.flat()];
   }
 
   private async unfilled(missing: MissingSchema): Promise<Refusal[]> {
@@ -88,7 +97,7 @@ export class Database {
     const missingSchema = await this.missing(view);
     this.refuse('column-without-value', await this.unfilled(missingSchema));
     this.refuse('unique-value-shared', await this.sharedValues(missingSchema));
-    this.refuse('column-type-kept', this.unshortenable(missingSchema));
+    this.refuse('column-type-kept', await this.unboundable(missingSchema));
     await this.run(missingSchema.statements());
 
     return missingSchema.all;

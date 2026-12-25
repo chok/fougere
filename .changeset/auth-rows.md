@@ -15,5 +15,3 @@ An empty `secret` stops the start (`auth-secret-missing`). A field of the user m
 One address is one account. `AuthUser.email` and the token of a session are unique, so `fougere migrate` creates an index, and names the rows to settle first when two share an address.
 
 A sign-up that breaks halfway leaves nothing behind. Whoever visits stays signed in: the cookie is extended with the session. Sessions that cannot be read answer `SERVICE_UNAVAILABLE`, where the visitor used to be nobody. Under Express, the app reads the cookie itself when no middleware said who calls.
-
-A field of a frozen version may become `unique()`: the step used to be refused for good.

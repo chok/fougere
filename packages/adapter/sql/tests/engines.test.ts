@@ -123,6 +123,65 @@ describe.each(sources)('%s', (name, source) => {
     expect(await source.storageFactory(Named as never, 'gauge').findById(id(1))).toMatchObject({ label: 'a' });
   });
 
+  describe.each([['a new table', false], ['a table that holds rows', true]])('on %s', (_case, isThere) => {
+    const fields = { id: primary(), code: text(), label: text() };
+    class Bare extends entity(fields) {}
+    const forms = {
+      'a unique field': class extends entity({ ...fields, code: unique(text()) }) {},
+      'a unique group of one': class extends entity(fields, { unique: [['code']] }) {},
+      'two fields unique together': class extends entity(fields, { unique: [['code', 'label']] }) {},
+    };
+
+    it.each(Object.entries(forms))('%s takes no second row, and is asked once', async (_form, Form) => {
+      if (isThere) {
+        await source.migrate!(viewOf('gauge', Bare));
+        await source.storageFactory(Bare as never, 'gauge').create({ id: id(1), code: 'z', label: 'z' } as never);
+        expect(await source.pending!(viewOf('gauge', Form))).toEqual([expect.stringMatching(/^gauges\.code.* — not unique$/)]);
+      }
+      await source.migrate!(viewOf('gauge', Form));
+      const gauges = source.storageFactory(Form as never, 'gauge');
+      await gauges.create({ id: id(2), code: 'a', label: 'a' } as never);
+
+      await expect(gauges.create({ id: id(3), code: 'a', label: 'a' } as never)).rejects.toMatchObject({ code: 'CONFLICT' });
+      expect(await source.pending!(viewOf('gauge', Form))).toEqual([]);
+      expect((await source.database.missing(viewOf('gauge', Form))).all).toEqual([]);
+    });
+
+    it('fields reached together have one index, asked once and never a reason to stop', async () => {
+      const Form = class extends entity(fields, { index: [['label', 'code']] }) {};
+      if (isThere) {
+        await source.migrate!(viewOf('gauge', Bare));
+        expect(await source.pending!(viewOf('gauge', Form))).toEqual([]);
+      }
+      const created = await source.database.migrate(viewOf('gauge', Form));
+
+      expect(created.filter(({ kind }) => kind === 'createIndex')).toHaveLength(1);
+      expect((await source.database.missing(viewOf('gauge', Form))).all).toEqual([]);
+    });
+  });
+
+  it('recognizes what was made unique under another name', async () => {
+    const fields = { id: primary(), code: text({ max: 40 }), label: text({ max: 40 }) };
+    await source.migrate!(viewOf('gauge', class extends entity(fields, { index: [['code', 'label']] }) {}));
+    await sql`alter table ${sql.table('gauges')} add constraint gauges_by_hand unique (${sql.ref('label')}, ${sql.ref('code')})`.execute(source.db).catch(() =>
+      sql`create unique index gauges_by_hand on ${sql.table('gauges')} (${sql.ref('label')}, ${sql.ref('code')})`.execute(source.db));
+
+    expect((await source.database.missing(viewOf('gauge', class extends entity(fields, { unique: [['code', 'label']] }) {}))).all).toEqual([]);
+  });
+
+  it('cuts no text to fit an index, and says how many are too long', async () => {
+    class Loose extends entity({ id: primary(), code: text() }) {}
+    class Strict extends entity({ id: primary(), code: unique(text()) }) {}
+    await source.migrate!(viewOf('gauge', Loose));
+    const gauges = source.storageFactory(Loose as never, 'gauge');
+    await gauges.create({ id: id(1), code: 'x'.repeat(300) } as never);
+    const bounds = name === 'mysql' || name === 'mssql';
+
+    expect(await source.database.refusals(viewOf('gauge', Strict))).toEqual(bounds ? [{ entity: 'gauges', field: 'code', reason: expect.stringContaining('255 characters at most here, and 1 row holds a longer one') }] : []);
+    if (bounds) await expect(source.migrate!(viewOf('gauge', Strict))).rejects.toThrow('[column-type-kept] gauges.code');
+    expect(await gauges.findById(id(1))).toMatchObject({ code: 'x'.repeat(300) });
+  });
+
   it('makes a field unique under live rows, and refuses it naming the value two of them share', async () => {
     class Loose extends entity({ id: primary(), code: text() }) {}
     class Strict extends entity({ id: primary(), code: unique(text()) }) {}
@@ -142,7 +201,7 @@ describe.each(sources)('%s', (name, source) => {
     const changes = await source.database.migrate(viewOf('gauge', Gauge));
 
     expect(changes.flatMap((change) => (change.kind === 'createIndex' ? [change.index.name] : [])).sort())
-      .toEqual(['gauges_code_idx', 'gauges_label_rank_idx', 'gauges_rank_idx']);
+      .toEqual(['gauges_code_unique', 'gauges_label_rank_idx', 'gauges_rank_idx']);
     await expect(source.migrate!(viewOf('gauge', Gauge))).resolves.toBeUndefined();
   });
 

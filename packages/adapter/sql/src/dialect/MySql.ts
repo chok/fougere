@@ -31,15 +31,12 @@ export class MySql extends Server {
     on r.constraint_schema = k.constraint_schema and r.constraint_name = k.constraint_name
     where k.table_schema = database() and k.referenced_table_name is not null`;
 
+  protected readonly indexColumns = sql<{ table: string; name: string; column: string | null; uniqueness: unknown }>`
+    select table_name as \`table\`, index_name as name, if(sub_part is null, column_name, null) as \`column\`, 1 - non_unique as uniqueness
+    from information_schema.statistics where table_schema = database() order by table_name, index_name, seq_in_index`;
+
   override textLength(column: Expression<unknown>): Expression<number> {
     return sql<number>`char_length(${column})`;
-  }
-
-  override async indexesOf(db: Kysely<any>): Promise<ReadonlySet<string>> {
-    const { rows } = await sql<{ name: string }>`
-      select distinct index_name as name from information_schema.statistics where table_schema = database()`.execute(db);
-
-    return new Set(rows.map((row) => row.name));
   }
 
   override async longTextsOf(db: Kysely<any>): Promise<ReadonlySet<string>> {

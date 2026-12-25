@@ -33,8 +33,6 @@ the page of what it is about, and a missing feature is not a problem.
   database keeps, says it (`reference-not-in-database`) and Fougere stands in for it: a read before each write, and the deletion
   carried out by the guard. Creating the key by hand spares the read; `fougere migrate` does not. Before 0.36, a MySQL database
   kept none at all, its columns being typed otherwise than the keys they name.
-- **Fields unique together, `unique: [['a', 'b']]`, are not added to a table that already exists** — only its creation writes the
-  constraint, and nothing says it is missing. A step of a frozen version refuses it. A field unique alone is added. Stated 2026-12-25.
 - **A write inside `Transaction`, and an `update` handed a function, take no mark** — they read their
   targets and a delete at the same time still passes. A frame's transaction is already open, and such
   an update decides its keys inside its own.

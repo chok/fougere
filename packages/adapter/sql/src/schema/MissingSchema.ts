@@ -13,14 +13,6 @@ export type Addition =
   | { kind: 'boundText'; table: Table; column: Column }
   | { kind: 'createIndex'; table: Table; index: Index };
 
-/** What of its keys a database holds, on an engine that has to be asked. */
-export interface KeysHeld {
-  /** The indexes already there, where creating one again is refused. */
-  indexes?: ReadonlySet<string>;
-  /** The texts too long to be in a key, `users.email`. */
-  longTexts?: ReadonlySet<string>;
-}
-
 /** What a database lacks of its tables, in the order its engine takes it; nothing it holds is touched. */
 export class MissingSchema {
   readonly all: readonly Addition[];
@@ -30,7 +22,6 @@ export class MissingSchema {
     private readonly dialect: Dialect,
     /** What it holds already, nothing for a new one. */
     private readonly current = new DatabaseSchema(),
-    private readonly keys: KeysHeld = {},
     /** The empty tables made again, for want of taking a column. */
     private readonly remade: readonly string[] = [],
   ) {
@@ -64,10 +55,21 @@ export class MissingSchema {
     });
   }
 
-  /** The tables and columns missing, as a boot says them. */
+  /** The texts a new index is about to bound, and how long each may be from then on. */
+  bounded(): { table: Table; column: Column; length: number }[] {
+    return this.all.flatMap((addition) => (addition.kind === 'boundText'
+      ? [{ table: addition.table, column: addition.column, length: Number(/\((\d+)\)/.exec(addition.table.typeOf(addition.column, this.dialect))?.[1] ?? Infinity) }] : []));
+  }
+
+  /** The tables and columns missing, and what is not unique yet, as a boot says them; an index only makes a read faster. */
   lines(): string[] {
     return this.all.flatMap((addition) => {
       if (addition.kind === 'createTable') return [`${addition.table.name} — no table`];
+      if (addition.kind === 'createIndex') {
+        const { table, columns, unique } = addition.index;
+
+        return unique && columns.every((column) => this.current.column(table, column)) ? [`${table}.${columns.join(' + ')} — not unique`] : [];
+      }
 
       return addition.kind === 'addColumn' ? [`${addition.table.name}.${addition.column.name} — no column`] : [];
     });
@@ -93,18 +95,18 @@ export class MissingSchema {
       ]));
   }
 
-  /** The columns an index is about to read, which hold a text longer than a key may be. */
+  /** The columns a new index is about to read, which hold a text longer than one may be. */
   private longTexts(): Addition[] {
-    const asked = this.missingIndexes().flatMap((addition) => (addition.kind === 'createIndex' ? addition.index.columns.map((column) => `${addition.table.name}.${column}`) : []));
+    const asked = this.missingIndexes().flatMap(({ index }) => index.columns.map((column) => `${index.table}.${column}`));
 
     return this.tables.flatMap((table) => table.columns
-      .filter(({ name }) => asked.includes(`${table.name}.${name}`) && this.keys.longTexts?.has(`${table.name}.${name}`))
+      .filter(({ name }) => asked.includes(`${table.name}.${name}`) && this.current.isLongText(table.name, name))
       .map((column) => ({ kind: 'boundText' as const, table, column })));
   }
 
-  private missingIndexes(): Addition[] {
+  private missingIndexes(): Extract<Addition, { kind: 'createIndex' }>[] {
     return this.tables.flatMap((table) => table.indexes()
-      .filter((index) => !this.keys.indexes?.has(index.name))
+      .filter((index) => !this.current.answers(index))
       .map((index) => ({ kind: 'createIndex' as const, table, index })));
   }
 

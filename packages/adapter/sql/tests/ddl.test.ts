@@ -317,14 +317,14 @@ describe('unique and index reach the DDL', () => {
     for (const dialect of ['sqlite', 'pg', 'mysql', 'mssql'] as const) {
       expect(table.createSQL(dialects[dialect])).not.toMatch(/unique/i);
       expect(indexesOf(table, dialect).filter((statement) => /unique/i.test(statement)))
-        .toEqual([expect.stringMatching(/create unique index .*accounts_email_idx.*email/i)]);
+        .toEqual([expect.stringMatching(/create unique index .*accounts_email_unique.*email/i)]);
     }
   });
 
   it('emits the index as its own statement, never inside CREATE TABLE', () => {
     expect(table.createSQL(dialects.sqlite)).not.toMatch(/create index/i);
     expect(indexesOf(table, 'sqlite')).toEqual([
-      expect.stringMatching(/create unique index if not exists "accounts_email_idx" on "accounts" \("email"\)/i),
+      expect.stringMatching(/create unique index if not exists "accounts_email_unique" on "accounts" \("email"\)/i),
       expect.stringMatching(/create index if not exists "accounts_city_idx" on "accounts" \("city"\)/i),
     ]);
   });

@@ -269,10 +269,10 @@ describe('a field that becomes unique', () => {
     expect(database.plan(between(V1, V2), appOf(V2)).refusals).toEqual([]);
   });
 
-  it('is refused with another field, which only the creation of a table writes', () => {
+  it('is no obstacle with another field either', () => {
     const grouped = Bundle.fromSchemas({ post: class extends entity(V1, { unique: [['title', 'body']] }) {} });
 
-    expect(database.plan(bundle(V1).diff(grouped), appOf(V1)).refusals).toMatchObject([{ field: 'title' }, { field: 'body' }]);
+    expect(database.plan(bundle(V1).diff(grouped), appOf(V1)).refusals).toEqual([]);
   });
 
   it('is refused the other way, since nothing here drops an index', () => {

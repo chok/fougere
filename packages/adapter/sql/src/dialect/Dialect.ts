@@ -1,5 +1,6 @@
 import { DummyDriver, Kysely, sql, type DatabaseIntrospector, type DialectAdapter, type Expression, type QueryCompiler, type RawBuilder } from 'kysely';
 import type { OnDelete } from '@fougere/schema';
+import { Index } from '../table/Index.js';
 import type { DialectName } from './DialectName.js';
 import type { ColumnValues, ColumnDefinition } from './ColumnDefinition.js';
 
@@ -37,6 +38,9 @@ export abstract class Dialect {
   /** Reads its foreign keys, off what it says of itself. */
   protected abstract readonly foreignKeys: RawBuilder<{ table: string; column: string; rule: string }>;
 
+  /** Reads its indexes, a row for each column of each one, in their order. */
+  protected abstract readonly indexColumns: RawBuilder<{ table: string; name: string; column: string | null; uniqueness: unknown }>;
+
   /** Whether `INSERT … RETURNING` works; otherwise an insert is followed by a select. */
   readonly returnsRows: boolean = true;
 
@@ -51,7 +55,7 @@ export abstract class Dialect {
 
   readonly skipsExistingTable: boolean = true;
 
-  /** Whether `CREATE INDEX IF NOT EXISTS` works; otherwise the live indexes are read first. */
+  /** Whether `CREATE INDEX IF NOT EXISTS` works. */
   readonly skipsExistingIndex: boolean = true;
 
   /** Whether it keeps a reference written beside its column; one that does not ignores it without a word. */
@@ -115,9 +119,16 @@ export abstract class Dialect {
     });
   }
 
-  /** The indexes already there, read where `CREATE INDEX` cannot skip one. */
-  async indexesOf(_db: Kysely<any>): Promise<ReadonlySet<string>> {
-    return new Set();
+  /** Every index it holds now, whoever created it; one that reads part of the rows, or of a value, says nothing of the columns and is left out. */
+  async indexesOf(db: Kysely<any>): Promise<Index[]> {
+    const { rows } = await this.indexColumns.execute(db);
+    const byName = Map.groupBy(rows, ({ table, name }) => `${table}.${name}`);
+
+    return [...byName.values()].flatMap((parts) => {
+      const columns = parts.flatMap(({ column }) => (column === null ? [] : [column]));
+
+      return columns.length === parts.length ? [new Index(parts[0]!.table, columns, Number(parts[0]!.uniqueness) === 1)] : [];
+    });
   }
 
   /** The texts too long to be in a key, `users.email`, on an engine that bounds one: they are made shorter before an index reads them. */

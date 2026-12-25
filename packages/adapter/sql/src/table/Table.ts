@@ -5,7 +5,7 @@ import type { Dialect } from '../dialect/Dialect.js';
 import { sqlEntries } from '../fields/SqlFields.js';
 import { SqlName } from '../SqlName.js';
 import { Column } from './Column.js';
-import type { Index } from './Index.js';
+import { Index } from './Index.js';
 import { ReferenceTargets } from './ReferenceTargets.js';
 
 /** One entity as a table, and the SQL each engine makes it with. */
@@ -50,19 +50,20 @@ export class Table {
     return dialect.columnType(key ?? column, key !== undefined || this.isKeyed(column));
   }
 
-  /** Every index it asks for, a `unique()` field having one of its own. */
+  /** Every index it asks for, of one column or several. */
   indexes(): Index[] {
-    const indexOn = (columns: readonly string[], unique: boolean): Index => ({ name: `${this.name}_${columns.join('_')}_idx`, columns, unique });
+    const indexOn = (columns: readonly string[], unique: boolean) => new Index(this.name, columns, unique);
 
     return [
       ...this.columns.filter((column) => column.index || column.unique).map((column) => indexOn([column.name], column.unique)),
+      ...this.uniqueGroups.map((group) => indexOn(group, true)),
       ...this.indexGroups.map((group) => indexOn(group, false)),
     ];
   }
 
   /** `CREATE TABLE`, leaving out the foreign keys of `deferred`, whose target comes after it. */
   createSQL(dialect: Dialect, deferred: ReadonlySet<string> = new Set()): string {
-    const { name, columns, compositePrimary, uniqueGroups } = this;
+    const { name, columns, compositePrimary } = this;
     let table = dialect.compiler.schema.createTable(name);
     if (dialect.skipsExistingTable) table = table.ifNotExists();
 
@@ -80,7 +81,6 @@ export class Table {
       table = table.addForeignKeyConstraint(this.referenceName(own), [own as never], target, [column], (constraint) => (onDelete ? constraint.onDelete(onDelete) : constraint));
     }
     if (compositePrimary.length > 0) table = table.addPrimaryKeyConstraint(`${name}_pk`, compositePrimary as never);
-    for (const group of uniqueGroups) table = table.addUniqueConstraint(`${name}_${group.join('_')}_unique`, group as never);
     for (const column of columns) {
       const check = column.check(dialect);
       if (check) table = table.addCheckConstraint(`${name}_${column.name}_check`, check);

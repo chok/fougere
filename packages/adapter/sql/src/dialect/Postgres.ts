@@ -24,6 +24,13 @@ export class Postgres extends Server {
     from pg_constraint c join pg_class r on r.oid = c.conrelid join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
     where c.contype = 'f' and cardinality(c.conkey) = 1`;
 
+  protected readonly indexColumns = sql<{ table: string; name: string; column: string | null; uniqueness: unknown }>`
+    select t.relname as "table", x.relname as "name", a.attname as "column", i.indisunique::int as "uniqueness"
+    from pg_index i join pg_class t on t.oid = i.indrelid join pg_class x on x.oid = i.indexrelid
+    join pg_namespace n on n.oid = t.relnamespace cross join lateral unnest(i.indkey) with ordinality as k(attnum, position)
+    join pg_attribute a on a.attrelid = t.oid and a.attnum = k.attnum and k.position <= i.indnkeyatts
+    where n.nspname = current_schema() and i.indpred is null and i.indexprs is null order by t.relname, x.relname, k.position`;
+
   protected connect(url: string, [pg]: any[]): PostgresDialect {
     return new PostgresDialect({ pool: new pg.Pool({ connectionString: url }) });
   }

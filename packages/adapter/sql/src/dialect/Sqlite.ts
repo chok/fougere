@@ -28,6 +28,11 @@ export class Sqlite extends Dialect {
     select m.name as "table", k."from" as "column", k.on_delete as "rule"
     from sqlite_master m, pragma_foreign_key_list(m.name) k, pragma_foreign_keys e where m.type = 'table' and e.foreign_keys = 1`;
 
+  protected readonly indexColumns = sql<{ table: string; name: string; column: string | null; uniqueness: unknown }>`
+    select m.name as "table", i.name as "name", c.name as "column", i."unique" as "uniqueness"
+    from sqlite_master m, pragma_index_list(m.name) i, pragma_index_info(i.name) c
+    where m.type = 'table' and i.partial = 0 order by m.name, i.name, c.seqno`;
+
   /** A value keeps its own type, so an `integer` column already takes 1.5. */
   override retypeColumn(): undefined {
     return undefined;
