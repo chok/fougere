@@ -1,5 +1,18 @@
 # fougere-demo-cloudflare-web
 
+## 0.0.13
+
+### Patch Changes
+
+- Updated dependencies [920b1ce]
+- Updated dependencies [2774920]
+- Updated dependencies [a61cfb5]
+  - @fougere/nuxt@0.39.0
+  - @fougere/core@0.39.0
+  - @fougere/transport-http@0.39.0
+  - @fougere/container@0.39.0
+  - @fougere/schema@0.39.0
+
 ## 0.0.12
 
 ### Patch Changes

@@ -1,5 +1,17 @@
 # @fougere/admin
 
+## 0.39.0
+
+### Patch Changes
+
+- Updated dependencies [920b1ce]
+- Updated dependencies [2774920]
+- Updated dependencies [84a1870]
+- Updated dependencies [a61cfb5]
+  - @fougere/app@0.39.0
+  - @fougere/core@0.39.0
+  - @fougere/schema@0.39.0
+
 ## 0.38.0
 
 ### Patch Changes

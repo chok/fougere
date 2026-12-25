@@ -1,5 +1,19 @@
 # fougere-demo-conventions
 
+## 0.0.11
+
+### Patch Changes
+
+- Updated dependencies [920b1ce]
+- Updated dependencies [2774920]
+- Updated dependencies [84a1870]
+- Updated dependencies [a61cfb5]
+  - @fougere/compiler@0.39.0
+  - @fougere/core@0.39.0
+  - @fougere/defaults@0.39.0
+  - @fougere/adapter-memory@0.39.0
+  - @fougere/schema@0.39.0
+
 ## 0.0.10
 
 ### Patch Changes

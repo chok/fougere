@@ -1,5 +1,16 @@
 # @fougere/adapter-duckdb
 
+## 0.39.0
+
+### Patch Changes
+
+- Updated dependencies [920b1ce]
+- Updated dependencies [2774920]
+- Updated dependencies [a61cfb5]
+  - @fougere/core@0.39.0
+  - @fougere/adapter-sql@0.39.0
+  - @fougere/schema@0.39.0
+
 ## 0.38.0
 
 ### Patch Changes

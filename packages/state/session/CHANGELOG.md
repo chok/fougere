@@ -1,5 +1,26 @@
 # @fougere/state-session
 
+## 0.39.0
+
+### Minor Changes
+
+- a61cfb5: `file()` listed twice writes to both files, where the last one alone was written. Lines are in the order they were written, and an error in a line keeps its message, its stack and its cause, where it was `{}`.
+
+  Two requests of one visitor that write at the same time both keep what they wrote in the session. Its cookie lasts as long as the session, 30 days when nothing says, where it went with the browser.
+
+  A call kept for later that fails says so, and one process alone makes it. Two containers no longer drive the same release, both being process 1.
+
+  `update(id, change)` runs on D1: the row is written if it is still what was read, and read again otherwise.
+
+### Patch Changes
+
+- Updated dependencies [920b1ce]
+- Updated dependencies [2774920]
+- Updated dependencies [a61cfb5]
+  - @fougere/core@0.39.0
+  - @fougere/state-cookie@0.39.0
+  - @fougere/schema@0.39.0
+
 ## 0.38.0
 
 ### Patch Changes

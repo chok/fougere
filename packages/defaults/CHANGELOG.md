@@ -1,5 +1,24 @@
 # @fougere/runtime
 
+## 0.39.0
+
+### Minor Changes
+
+- 84a1870: Sources that opened are closed when another does not, and when one refuses to close the others still do: a host retrying its start at each request no longer leaves a connection behind each time.
+
+  The terminal, the hosts and `fougere check` hand `createApp` the same options, written once (`ProcessOptions`). `declaresStorage` is gone, nothing called it.
+
+### Patch Changes
+
+- Updated dependencies [920b1ce]
+- Updated dependencies [2774920]
+- Updated dependencies [a61cfb5]
+  - @fougere/compiler@0.39.0
+  - @fougere/core@0.39.0
+  - @fougere/transport-http@0.39.0
+  - @fougere/adapter-memory@0.39.0
+  - @fougere/container@0.39.0
+
 ## 0.38.0
 
 ### Patch Changes

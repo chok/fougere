@@ -1,5 +1,38 @@
 # @fougere/core
 
+## 0.39.0
+
+### Minor Changes
+
+- 920b1ce: `invoke` takes a facade, like `useQuery`: `invoke(post, 'list')`, whose operations, input and answer are checked. A date it answers is a `Date`, where it was a text under a type that said otherwise. `getSession<User>()` types who is signed in.
+
+  An app that asks for `Collect<AuthUser>`, the user Fougere brings, starts: a class a package exports under another name is imported by that name.
+
+  A list is filtered by a yes or no from the terminal, `product list --open`. The terminal takes a space for the colon, runs from any directory, refuses a command it does not have, and says what each flag holds, `--cents=<number>`. A refusal is said in its own words. The five operations of `Crud` say what they do, in the terminal, in OpenAPI and in GraphQL.
+
+- 2774920: Next 16: a production page that uses a form loads, and its form submits. The first failed on `canonicalRecord is not defined`, the second called `cX.create`, the name the build had given to `Post`. `next build` passes with a page that calls `invoke`, which runs for each visitor. A session nothing can read is refused as an outage, where the visitor was taken for nobody. Next 15 finds the fronds of the project in development.
+
+  In development, Next, React, SvelteKit and every host on Vite serve what a changed file says and a frond written since, without a restart. A React app on Vite alone answers REST and GraphQL there.
+
+  The terminal of `@fougere/oclif` updates a row (`product:update <id> --cents 950`), prints an operation that answers a text, takes a parameter named `user`, a list (`--tags a --tags b`), a `--no-` for what is on by default, a reference, and how a list is paged, sorted and filtered. `fougere call --help` shows these too. A choice is now a flag: `item:sort --by date`.
+
+  `entityNamesIn` of `@fougere/vite` is gone: `new HostedProject(root).entityNames(conventions)` of `@fougere/app/project`. `nextConfigOf` of `@fougere/next/config` is gone too.
+
+### Patch Changes
+
+- a61cfb5: `file()` listed twice writes to both files, where the last one alone was written. Lines are in the order they were written, and an error in a line keeps its message, its stack and its cause, where it was `{}`.
+
+  Two requests of one visitor that write at the same time both keep what they wrote in the session. Its cookie lasts as long as the session, 30 days when nothing says, where it went with the browser.
+
+  A call kept for later that fails says so, and one process alone makes it. Two containers no longer drive the same release, both being process 1.
+
+  `update(id, change)` runs on D1: the row is written if it is still what was read, and read again otherwise.
+  - @fougere/container@0.39.0
+  - @fougere/error@0.39.0
+  - @fougere/graph@0.39.0
+  - @fougere/registry@0.39.0
+  - @fougere/schema@0.39.0
+
 ## 0.38.0
 
 ### Minor Changes

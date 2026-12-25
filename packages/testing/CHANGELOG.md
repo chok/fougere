@@ -1,5 +1,26 @@
 # @fougere/testing
 
+## 0.39.0
+
+### Patch Changes
+
+- Updated dependencies [920b1ce]
+- Updated dependencies [2774920]
+- Updated dependencies [84a1870]
+- Updated dependencies [a61cfb5]
+  - @fougere/app@0.39.0
+  - @fougere/compiler@0.39.0
+  - @fougere/core@0.39.0
+  - @fougere/adapter-rest@0.39.0
+  - @fougere/defaults@0.39.0
+  - @fougere/adapter-sql@0.39.0
+  - @fougere/observability@0.39.0
+  - @fougere/transport-http@0.39.0
+  - @fougere/adapter-graphql@0.39.0
+  - @fougere/adapter-memory@0.39.0
+  - @fougere/container@0.39.0
+  - @fougere/schema@0.39.0
+
 ## 0.38.0
 
 ### Patch Changes
