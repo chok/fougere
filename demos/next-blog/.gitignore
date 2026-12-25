@@ -4,3 +4,5 @@ next-env.d.ts
 *.db
 *.db-shm
 *.db-wal
+# written by `next dev` for coding agents
+apps/next/AGENTS.md
