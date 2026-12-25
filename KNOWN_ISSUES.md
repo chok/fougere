@@ -69,7 +69,7 @@ the page of what it is about, and a missing feature is not a problem.
   `moduleCache: false` both report the real error. `fougere serve` loads
   natively, so `dev`, `check`, `call` and `migrate` under Bun are where it shows. Turning the cache off
   for the scan is not the fix: an entity class is compared by identity across the modules that import it.
-- **`demos/next-blog` does not build for production INSIDE this monorepo** — a `@fougere/*` package here is
+- **`demos/next-blog` builds, and does not start in production, INSIDE this monorepo** — a `@fougere/*` package here is
   a link to `packages/…`, whose real path holds no `node_modules`, so Next bundles it whatever
   `serverExternalPackages` says, and `adapter-sql`, loaded outside the bundle, registers `sqlite` in
   another `@fougere/core`: `sources.main: no type … no adapter claims the conventional one`. Identical at

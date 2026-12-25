@@ -1,4 +1,4 @@
-import { RouteAddress, wordsOf, type ProtocolConfig } from '@fougere/core';
+import { kebabOf, RouteAddress, wordsOf, type ProtocolConfig } from '@fougere/core';
 import type { HttpMethod } from '@fougere/http';
 import { pluralOf, Shapes } from '@fougere/schema';
 import type { RestRoute } from '../RestProtocol.js';
@@ -67,7 +67,7 @@ export class OperationAddress {
     const required = (this.meta.binding ?? []).flatMap(({ source, optional }) =>
       (source.kind === 'param' && !optional && !inBody.includes(source.name) && Shapes.of(source.shape).base?.type !== 'array' ? [source] : []));
     const segments = (parameters: typeof required) => parameters.map(({ name }) => `:${name}`);
-    const verb = CRUD.has(this.operation) ? [] : [this.operation.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)];
+    const verb = CRUD.has(this.operation) ? [] : [kebabOf(this.operation)];
 
     return [
       pluralOf(this.address),

@@ -35,6 +35,7 @@ export { Collect } from './prefab/collector.js';
 export { Repository } from './prefab/Repository.js';
 export { Crud } from './prefab/Crud.js';
 export { Invocation } from './contract.js';
+export { kebabOf } from './contract.js';
 export { InvocationContext } from './wire/InvocationContext.js';
 export { Call } from './contract.js';
 export { RouteAddress } from './contract.js';
@@ -100,6 +101,7 @@ export type { CallInputOf, KnownCriteria, ReadOf } from './projection/CallInputO
 export type { Rows } from './wire/Rows.js';
 export { addressOf, type Facade } from './wire/Facade.js';
 export { criteriaOf } from './dispatch/ListQuery.js';
+export { CallFields, type CallField } from './dispatch/CallFields.js';
 export { anchorOf } from './wire/anchorOf.js';
 export type {
   FrondCall,

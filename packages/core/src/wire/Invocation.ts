@@ -1,40 +1,5 @@
+import { Frozen } from './Frozen.js';
 import type { InvocationContext } from './InvocationContext.js';
-
-const canonical = new WeakSet<object>();
-const EMPTY: Record<string, unknown> = Object.freeze({});
-canonical.add(EMPTY);
-
-function canonicalValue(value: unknown): unknown {
-  if (value === null || value === undefined || typeof value !== 'object') return value;
-  if (canonical.has(value)) return value;
-  if (Array.isArray(value)) {
-    const list = Object.freeze(value.map(canonicalValue));
-    canonical.add(list);
-
-    return list;
-  }
-
-  const prototype = Object.getPrototypeOf(value);
-  if (prototype !== Object.prototype && prototype !== null) return value;
-
-  return canonicalRecord(value);
-}
-
-function canonicalRecord(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return EMPTY;
-  if (canonical.has(value)) return value as Record<string, unknown>;
-
-  const entries = Object.entries(value);
-  if (entries.length === 0) return EMPTY;
-  const result: Record<string, unknown> = {};
-  for (const [key, member] of entries) {
-    if (member !== undefined) result[key] = canonicalValue(member);
-  }
-  Object.freeze(result);
-  canonical.add(result);
-
-  return result;
-}
 
 /** Canonical invocation shared by every entry and transport. */
 export class Invocation implements InvocationContext {
@@ -52,10 +17,10 @@ export class Invocation implements InvocationContext {
   readonly fromAnotherProcess?: true;
 
   private constructor(context: Partial<InvocationContext>) {
-    this.params = canonicalRecord(context.params);
-    this.query = canonicalRecord(context.query);
-    this.input = canonicalValue(context.input);
-    if (context.args !== undefined) this.args = canonicalValue(context.args) as readonly unknown[];
+    this.params = Frozen.record(context.params);
+    this.query = Frozen.record(context.query);
+    this.input = Frozen.value(context.input);
+    if (context.args !== undefined) this.args = Frozen.value(context.args) as readonly unknown[];
     this.state = context.state ?? {};
     if (context.trace !== undefined) this.trace = context.trace;
     if (context.identity !== undefined) this.identity = context.identity;

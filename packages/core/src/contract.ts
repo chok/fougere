@@ -59,6 +59,7 @@ export { decoded } from './dispatch/decoded.js';
 
 /** The key a class name is filed under — 'Post' → 'post'. */
 export { lowerFirst } from '@fougere/schema';
+export { kebabOf } from './wire/kebabOf.js';
 
 /** A call, fully fabricated: the designation and its completed invocation. */
 export interface CallValue {

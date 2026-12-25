@@ -1,5 +1,3 @@
-import { realpathSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { resolveConventions, type Conventions } from '@fougere/core';
@@ -23,15 +21,5 @@ export class ProjectLoader {
     use({ alias: await frondAliases(root, conventions) });
 
     return conventions;
-  }
-
-  /** The files of the project are read again at their next import, each one once: two entities naming each other stay one class each. */
-  static forget(root: string): void {
-    const { cache } = createRequire(import.meta.url);
-    const project = realpathSync(root) + sep;
-    const installed = `${sep}node_modules${sep}`;
-    for (const path of Object.keys(cache)) {
-      if (path.startsWith(project) && !path.slice(project.length - 1).includes(installed)) delete cache[path];
-    }
   }
 }

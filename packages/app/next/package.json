@@ -47,8 +47,7 @@
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
-    "@fougere/app": "workspace:*",
-    "terser-webpack-plugin": "^5.3.14"
+    "@fougere/app": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@fougere/compiler": {
@@ -58,7 +57,7 @@
   "devDependencies": {
     "@fougere/compiler": "workspace:*",
     "@fougere/core": "workspace:*",
-    "next": "^15.5.26",
+    "next": "^16.5.3",
     "vitest": "^4.1.0"
   },
   "peerDependencies": {

@@ -25,7 +25,7 @@ export function useFougereConfig(): Promise<FougereConfig> {
 
 /** The booted app: boots on first call and keeps it; a refusal is not kept. */
 export function useFougereApp(): Promise<App> {
-  return apps.current.booted();
+  return apps.booted();
 }
 
 /** Boots the app again and releases the previous one once its calls are done. */

@@ -1,4 +1,4 @@
-import { kebabOf } from './kebabOf.js';
+import { kebabOf } from '@fougere/core/contract';
 
 /**
  * The flags of a command line, as text; a name repeated is a list.

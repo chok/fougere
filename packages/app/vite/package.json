@@ -46,6 +46,7 @@
     }
   },
   "devDependencies": {
+    "@fougere/adapter-rest": "workspace:*",
     "@fougere/compiler": "workspace:*",
     "@fougere/core": "workspace:*",
     "vite": "^8.0.0",

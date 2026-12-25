@@ -1,8 +1,7 @@
-import { RouteAddress, type App } from '@fougere/core';
+import { kebabOf, RouteAddress, type App } from '@fougere/core';
 import type { EntityEntry, FrondDescriptor, HandlerEntry } from '@fougere/core/descriptor';
 import type {} from '@fougere/oclif/positional';
 import { CommandArguments } from './CommandArguments.js';
-import { kebabOf } from './kebabOf.js';
 
 /** One command of the terminal: an entity whose handler answers `execute`. */
 export class CliCommand {

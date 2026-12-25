@@ -11,7 +11,7 @@ import { CliCommand } from './CliCommand.js';
 import type { Command, Typed } from './Command.js';
 import { CommandHelp } from './CommandHelp.js';
 import { Help } from './Help.js';
-import { kebabOf } from './kebabOf.js';
+import { kebabOf } from '@fougere/core/contract';
 import { TypedFlags } from './TypedFlags.js';
 
 type CommandClass = (new (app: App, ui: Ui) => Command) & Pick<typeof Command, 'runsBuild' | 'readsFlags' | 'readsProject' | 'example' | 'hidden'>;

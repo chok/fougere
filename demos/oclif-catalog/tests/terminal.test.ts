@@ -73,4 +73,11 @@ describe('a frond as a terminal', () => {
 
     expect(await fougere('product:list')).toContain('SKU-9');
   }, 90_000);
+
+  it('changes one field of the row it is given, and finds it by that field', async () => {
+    const { id } = JSON.parse(await fougere('product:create', 'SKU-3', '--name', 'Stool', '--cents', '900', '--json')) as { id: string };
+    await fougere('product:update', id, '--cents', '950');
+
+    expect(await fougere('product:list', '--sku', 'SKU-3')).toMatch(/"name": "Stool",\s+"cents": 950/);
+  }, 90_000);
 });

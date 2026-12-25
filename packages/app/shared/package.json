@@ -57,6 +57,7 @@
   },
   "dependencies": {
     "@fougere/defaults": "workspace:*",
+    "@fougere/registry": "workspace:*",
     "@fougere/transport-http": "workspace:*",
     "jiti": "^2.6.1",
     "@fougere/container": "workspace:*",

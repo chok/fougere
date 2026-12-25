@@ -1,19 +1,18 @@
-import { existsSync, readFileSync, watch } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { BootError, createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type App } from '@fougere/core';
 import { answer as webAnswer } from '@fougere/app/answer';
+import type { ProjectSources } from '@fougere/app/project';
 import { ALIASES, appOptionsFileIn, BUILD_DIRECTORY, loadConfig, registerFrondAliases } from '@fougere/core/node';
 import { Registry } from '@fougere/registry';
 import { LOOPBACK_HOSTS, serve, type RunningReceiver } from '@fougere/transport-http';
 import { AppAddress } from '../../src/AppAddress.js';
 import { Command, type Typed } from '../../src/command/Command.js';
 
-/** What a host boots, and the directories whose change boots it again — none for what a build wrote. */
+/** What a host boots, and the sources whose change boots it again — none for what a build wrote. */
 export interface Hosting {
   boot(): Promise<App>;
-  watched: string[];
-  /** The files of the project's root that change it too. */
-  isRootFile?(name: string): boolean;
+  sources?: ProjectSources;
 }
 
 /** A process of the topology — the app when none is named — served over HTTP from what `fougere build` wrote. */
@@ -25,9 +24,6 @@ export default class ServeCommand extends Command {
   static override readonly runsBuild: boolean = true;
 
   private static readonly DRAIN_MS = 5_000;
-
-  /** How long the files are left to settle before one change boots again. */
-  private static readonly SETTLE_MS = 60;
 
   /** How long before a reload the database held back is tried again. */
   private static readonly RETRY_MS = 1_000;
@@ -66,7 +62,7 @@ export default class ServeCommand extends Command {
     });
 
     this.stopOnSignal(receiver, () => app);
-    this.watch(hosting, () => this.reload(hosting, async (next) => {
+    hosting.sources?.watch(() => void this.reload(hosting, async (next) => {
       const previous = app;
       app = next;
       await previous.drain(ServeCommand.DRAIN_MS).catch((late: Error) => this.ui.warn(late.message));
@@ -85,7 +81,7 @@ export default class ServeCommand extends Command {
     registerFrondAliases(Object.fromEntries(Object.entries(directories).map(([alias, directory]) => [alias, join(built, directory)])));
     const { bootApp } = await import('@fougere/defaults');
 
-    return { boot: () => bootApp(root, { process: running, built }), watched: [] };
+    return { boot: () => bootApp(root, { process: running, built }) };
   }
 
   /** The lines of the calls it serves are read at `info`, whatever its boot writes. */
@@ -157,15 +153,5 @@ export default class ServeCommand extends Command {
   /** The database is brought up to date from another terminal, which changes no file here. */
   private isBehind(refusal: unknown): boolean {
     return refusal instanceof BootError && refusal.reasons.some(({ code }) => code === 'schema-behind');
-  }
-
-  private watch({ watched, isRootFile }: Hosting, onChange: () => Promise<void>): void {
-    let settling: NodeJS.Timeout | undefined;
-    const settle = () => {
-      clearTimeout(settling);
-      settling = setTimeout(() => { void onChange(); }, ServeCommand.SETTLE_MS);
-    };
-    for (const path of watched.filter((directory) => existsSync(directory))) watch(path, { recursive: true }, settle);
-    if (isRootFile) watch(this.projectRoot(), (_, name) => { if (name && isRootFile(name)) settle(); });
   }
 }

@@ -16,6 +16,13 @@ export async function fougere(request: Request, options: AnswerOptions = {}): Pr
   return (await answer(app, request, options)) ?? fallback.notFound(app);
 }
 
+/** What a door of the app answers, for a server that has none of its own and keeps the rest for its pages. */
+export async function answered(request: Request, options: AnswerOptions = {}): Promise<Response | undefined> {
+  const app = await useFougereApp().catch(() => undefined);
+
+  return app && answer(app, request, options);
+}
+
 /** What an extension of the app answers under its own path, for a host whose own routes keep the rest. */
 export async function mountedPage(request: Request, options: AnswerOptions = {}): Promise<Response | undefined> {
   const app = await useFougereApp().catch(() => undefined);

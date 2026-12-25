@@ -1,9 +1,10 @@
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { applyConfig, createApp, Logger, migrating, resolveConventions, Topology } from '@fougere/core';
-import { JITI_OPTIONS, appRunningIn, configFileNear, configModules, frondAliases, loadNearestConfig, projectNameOf, setModuleLoader } from '@fougere/core/node';
+import { JITI_OPTIONS, appRunningIn, configFileNear, configModules, frondAliases, loadNearestConfig, projectNameOf, projectRootOf, setModuleLoader } from '@fougere/core/node';
 import { appOptionsOf, ProcessOptions, resolveStorage, type ResolvedStorage } from '@fougere/defaults';
 import type { App, CreateAppOptions, FougereConfig } from '@fougere/core';
+import { HostedProject } from '../project/HostedProject.js';
 import { Attempt } from './Attempt.js';
 import type { FougereServerConfig } from './FougereServerConfig.js';
 
@@ -27,6 +28,11 @@ export class HostedApp {
     return this.app.get();
   }
 
+  /** The project it reads its fronds from, none when a host hands them over. */
+  get project(): HostedProject | undefined {
+    return this.readsSources() ? new HostedProject(this.root) : undefined;
+  }
+
   hasStarted(): boolean {
     return this.app.hasStarted();
   }
@@ -43,7 +49,7 @@ export class HostedApp {
   }
 
   private get root(): string {
-    return process.env.FOUGERE_ROOT ?? this.directory;
+    return process.env.FOUGERE_ROOT ?? projectRootOf(this.directory);
   }
 
   private async readConfig(): Promise<FougereConfig> {

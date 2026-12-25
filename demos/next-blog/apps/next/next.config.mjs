@@ -7,8 +7,8 @@ import { withFougere } from '@fougere/next/config';
  * ESM loader, which resolves it fine.
  *
  * `withFougere` sets the two things Next has to know: the packages a boot loads at
- * runtime, and a minifier that keeps class names — designation reads `Post.name`,
- * and a renamed class makes a production build ask for an entity nobody hosts.
+ * runtime, and the name of each entity, written in its file — a minifier shortens a
+ * class, and a page would then ask for an entity nobody hosts.
  *
  * Your own config goes in the object, untouched.
  */

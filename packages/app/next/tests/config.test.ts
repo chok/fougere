@@ -1,27 +1,14 @@
-/**
- * `withFougere`, pinned — and every assertion is a bug this file already had.
- *
- * It replaced the WHOLE minimizer array, which silently dropped Next's CSS
- * minifier and anything the app's own `webpack()` had added. Codex caught that by
- * reading the code; nothing here would have caught it, so now something does.
- *
- * Next's minimizers are plain functions with no readable options, so they are told
- * apart by their source — which means a test can stand in for them with functions
- * whose source says the same thing. That is the contract being pinned: the JS
- * minifier is identified by loading `minify-webpack-plugin`, and nothing else is
- * touched.
- */
+/** What Next is told, over what the app's own config says. */
 import { describe, it, expect, vi } from 'vitest';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { nextConfigOf, withFougere as hosted } from '../src/config.js';
+import { DEFAULT_CONVENTIONS } from '@fougere/core';
+import { BuildConfig } from '../src/BuildConfig.js';
+import { withFougere as hosted } from '../src/config.js';
+import entityName from '../src/entity-name.js';
 
-const withFougere = (config = {}) => nextConfigOf(config, { root: process.cwd(), app: process.cwd() });
-
-/** Stand-ins shaped like Next's real minimizers: functions naming their plugin. */
-const nextJsMinifier = () => require('./webpack/plugins/minify-webpack-plugin/src');
-const nextCssMinifier = () => require('./webpack/plugins/css-minimizer-plugin');
+const withFougere = (config = {}) => new BuildConfig(config, { root: process.cwd(), app: process.cwd(), conventions: DEFAULT_CONVENTIONS }).all;
 
 function runWebpack(config: ReturnType<typeof withFougere>, webpackConfig: any = {}) {
   const context = { isServer: true } as any;
@@ -68,65 +55,34 @@ describe('serverExternalPackages', () => {
   });
 });
 
-describe('the minimizer', () => {
-  it('replaces the JS minifier so class names survive', () => {
-    const result = runWebpack(withFougere(), {
-      optimization: { minimizer: [nextJsMinifier] },
-    });
+describe('the name of an entity', () => {
+  it('is written in its file, where no minifier shortens it', () => {
+    const source = "export default class Post extends entity({ id: primary() }) {}\n";
 
-    expect(result.optimization.minimizer).toHaveLength(1);
-    expect(result.optimization.minimizer[0]).not.toBe(nextJsMinifier);
-    // Its constructor, not its option storage: how TerserPlugin keeps what it was
-    // handed is its business, and asserting on it would pin the library's internals.
-    expect(result.optimization.minimizer[0].constructor.name).toBe('TerserPlugin');
+    expect(entityName(source)).toBe(`${source}\nObject.defineProperty(Post, 'name', { value: 'Post' });\n`);
+    expect(entityName('export const slug = 1;')).toBe('export const slug = 1;');
   });
 
-  it('keeps the CSS minifier — replacing the whole array dropped it', () => {
-    const result = runWebpack(withFougere(), {
-      optimization: { minimizer: [nextJsMinifier, nextCssMinifier] },
-    });
+  it('is written in the files of `entities/` alone, by both bundlers', () => {
+    const config = withFougere();
+    const [rule] = runWebpack(config).module.rules;
 
-    expect(result.optimization.minimizer).toContain(nextCssMinifier);
-    expect(result.optimization.minimizer).not.toContain(nextJsMinifier);
-  });
-
-  it('keeps a minimizer the app added itself', () => {
-    const mine = () => 'mine';
-    const result = runWebpack(withFougere(), {
-      optimization: { minimizer: [nextJsMinifier, mine] },
-    });
-    expect(result.optimization.minimizer).toContain(mine);
-  });
-
-  it('works on a config that declares no minimizer at all', () => {
-    const result = runWebpack(withFougere(), {});
-    expect(result.optimization.minimizer).toHaveLength(1);
+    expect(Object.keys(config.turbopack!.rules!)).toEqual(['**/entities/*.ts']);
+    expect(rule.test.test('/shop/fronds/blog/entities/Post.ts')).toBe(true);
+    expect(rule.test.test('/shop/fronds/blog/handlers/PostHandler.ts')).toBe(false);
   });
 });
 
 describe('the app\'s own webpack function', () => {
   it('runs first, and on the untouched config', () => {
     const seen: unknown[] = [];
-    const userWebpack = vi.fn((c: any) => {
-      seen.push(c.optimization?.minimizer?.length ?? 0);
+    runWebpack(withFougere({ webpack: (c: any) => { seen.push(Object.keys(c)); return c; } }), { mode: 'production' });
 
-      return c;
-    });
-
-    runWebpack(withFougere({ webpack: userWebpack }), {
-      optimization: { minimizer: [nextJsMinifier] },
-    });
-
-    expect(userWebpack).toHaveBeenCalledOnce();
-    // One minimizer, Next's own — proof it did not see ours.
-    expect(seen).toEqual([1]);
+    expect(seen).toEqual([['mode']]);
   });
 
   it('keeps what it returned', () => {
-    const result = runWebpack(
-      withFougere({ webpack: (c: any) => ({ ...c, marker: 'kept' }) }),
-      { optimization: { minimizer: [nextJsMinifier] } },
-    );
+    const result = runWebpack(withFougere({ webpack: (c: any) => ({ ...c, marker: 'kept' }) }));
     expect(result.marker).toBe('kept');
   });
 

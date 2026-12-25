@@ -1,10 +1,7 @@
-import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES, type App, type FrondCall, type InvocationContext, type Binding } from '@fougere/core';
+import { CallFields, kebabOf, type App, type FrondCall, type InvocationContext } from '@fougere/core';
 import type { OperationContract } from '@fougere/core/descriptor';
 import { Shapes, type Shape } from '@fougere/schema';
-import type { ArgDef } from 'citty';
-import { CommandArguments } from './CommandArguments.js';
-import { FlagTable } from './FlagTable.js';
-import { kebabOf } from './kebabOf.js';
+import { FlagTable, type Flag } from './FlagTable.js';
 import { ServedNames } from './ServedNames.js';
 import type { TypedFlags } from './TypedFlags.js';
 
@@ -17,14 +14,14 @@ export class TypedCall {
 
   private readonly contract: OperationContract | undefined;
 
-  private readonly sources: readonly Binding['source'][];
+  private readonly fields: CallFields;
 
   constructor(private readonly app: App, private readonly target: string) {
     this.address = new ServedNames(app).callOf(target);
     const { address, op } = this.address;
     this.contract = app.fronds.flatMap((frond) => frond.handlers)
       .find((handler) => handler.address === address && handler.operations.has(op))?.operations.get(op);
-    this.sources = (this.contract?.binding ?? []).map(({ source }) => source);
+    this.fields = new CallFields(this.contract ?? {});
   }
 
   /** Whether it may write, and in this process. */
@@ -36,27 +33,17 @@ export class TypedCall {
   }
 
   invocation(flags: TypedFlags): InvocationContext {
-    const fields = this.contract?.input?.getFields() ?? {};
-    const parameters = new Set(this.sources.flatMap((source) => (source.kind === 'param' ? [source.name] : [])));
-    const names = [...parameters, ...Object.keys(fields)];
+    const names = this.fields.all.map(({ name }) => name);
     const typed = flags.entries(names).filter(([name]) => name !== 'json' || names.includes(name));
-    const given = Object.fromEntries(typed.filter(([name]) => parameters.has(name)));
-    const others = typed.filter(([name]) => !parameters.has(name));
+    const unknown = typed.find(([name]) => !names.includes(name));
+    if (unknown) this.refuseUnknown(unknown[0]);
 
-    if (this.takesOptions()) return { params: {}, query: { ...given, ...Object.fromEntries(others) }, input: undefined, state: {} };
-    if (others.length > 0) this.refuseUnknown(others[0]![0]);
-    const input = Object.fromEntries(others.map(([name, value]) => [name, Shapes.fromQuery(fields[name]?.shape, value)]));
-
-    return { params: {}, query: given, input, state: {} };
+    return this.fields.invocation(Object.fromEntries(typed));
   }
 
-  private takesOptions(): boolean {
-    return this.sources.some(({ kind }) => kind === 'query');
-  }
-
-  /** An operation with a body judges its own fields; one without would leave the flag out in silence. */
+  /** An operation with a body or a list judges its own names; another would leave the flag out in silence. */
   private refuseUnknown(name: string): void {
-    if (!this.contract || this.sources.some(({ kind }) => kind === 'input' || kind === 'fact')) return;
+    if (!this.contract || this.fields.takesBody || this.fields.takesList) return;
 
     throw new Error(`${this.target} has no --${name}.\n${this.usage()}`);
   }
@@ -89,19 +76,9 @@ export class TypedCall {
     return type === 'array' ? 'list' : type;
   }
 
-  private flags(): { name: string; type: string; isRequired: boolean; description?: string }[] {
-    const fields = this.contract?.input?.getFields() ?? {};
-    const inputs = Object.entries(new CommandArguments(fields, []).definitions as Record<string, ArgDef>).map(([name, { required, description }]) => {
-      const field = Object.entries(fields).find(([one]) => kebabOf(one) === name)![1];
-
-      return { name, type: this.typeOf(field.shape), isRequired: required === true, description };
-    });
-    const parameters = (this.contract?.binding ?? []).flatMap(({ source, optional }) =>
-      (source.kind === 'param' ? [{ name: kebabOf(source.name), type: this.typeOf(source.shape), isRequired: !optional }] : []));
-    const options = this.takesOptions()
-      ? LIST_OPTION_KEYS.filter((key) => key !== 'where').map((key) => ({ name: kebabOf(key), type: this.typeOf(LIST_OPTION_SHAPES[key]), isRequired: false }))
-      : [];
-
-    return [...parameters, ...inputs, ...options].sort((one, other) => Number(other.isRequired) - Number(one.isRequired));
+  private flags(): Flag[] {
+    return this.fields.all
+      .map(({ name, shape, isRequired, description }) => ({ name: kebabOf(name), type: this.typeOf(shape), isRequired, description }))
+      .sort((one, other) => Number(other.isRequired) - Number(one.isRequired));
   }
 }

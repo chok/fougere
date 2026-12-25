@@ -787,6 +787,23 @@ boot: a boot migrates and seeds, which describing a project may not do — `load
 the entity's own fields, and the envelope from `frameCall`; what it marks as the operator's is the
 weights, the stages and the thresholds, in the file where they sit. Pinned by `cli/tests/load.test.ts`.
 
+**What a caller gives an operation is read once** — `CallFields` (`core/src/dispatch/`): the parameters, the fields of the
+body, then how a list is paged, sorted and filtered, each with its shape and whether it is required, a patch requiring none.
+`fougere call` and `@fougere/oclif` each guessed it apart, and `product:update` had no way to say which row. Pinned by
+`core/tests/call-fields.test.ts` and `app/oclif/tests/shape.test.ts`.
+
+**In development the app follows its sources, whoever hosts it** — `HostedApps.booted` starts a `Restarts`
+(`app/shared/src/server/`) when `NODE_ENV` says so and the fronds are read from the project: a change is forgotten from the
+module cache, the generated files written again, the app booted again. `ProjectSources` holds the watching and the forgetting,
+for `fougere dev` too. Nuxt hands its fronds over and restarts by itself. Pinned by `app/vite/tests/dev-server.test.ts`, on a
+real Vite server.
+
+**Next is told three things, and a page waits for its visitor** — `BuildConfig` (`app/next/src/`): what stays out of the bundle,
+where `@fronds` is, and the loader that writes an entity's name in its file, since neither bundler of Next can be told to keep one.
+`PageRequest` asks for the request before the app boots, or Next renders the call once, while it builds. Pinned by
+`app/next/tests/real-app.test.ts`, a real app built and started; the repository is on the Next a new user gets, since the 15
+it forced hid that a production page of 16 did not load.
+
 **`rpc` is a registry, not an `if`** — `wire/call.ts`, `RPC_ADDRESS`, served out of
 `dispatch/RouteRegistry.ts`. `app.serveRpc(op, answer)` is how an optional package declares
 a reading core does not hold, and a second declaration of one name is REFUSED. An app that

@@ -13,7 +13,7 @@ import { describe, it, expect } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fougere, entityNamesIn, RUNTIME_PACKAGES } from '../src/index.js';
+import { fougere, RUNTIME_PACKAGES } from '../src/index.js';
 
 /** A project tree shaped like a real one: fronds, each with its entities. */
 function projectWith(fronds: Record<string, string[]>): string {
@@ -34,28 +34,6 @@ async function resolve(plugin: ReturnType<typeof fougere>, config: Record<string
 
   return config;
 }
-
-describe('entityNamesIn', () => {
-  it('reads every entity of every frond, by file name', async () => {
-    const root = projectWith({ blog: ['Post.ts', 'Author.ts'], user: ['User.ts'] });
-    expect(entityNamesIn(root).sort()).toEqual(['Author', 'Post', 'User']);
-  });
-
-  it('accepts .tsx and ignores anything else', async () => {
-    const root = projectWith({ blog: ['Post.ts', 'Widget.tsx', 'notes.md', 'Post.js.map'] });
-    expect(entityNamesIn(root).sort()).toEqual(['Post', 'Widget']);
-  });
-
-  it('answers nothing for a project with no fronds, rather than throwing', async () => {
-    expect(entityNamesIn(mkdtempSync(join(tmpdir(), 'empty-')))).toEqual([]);
-  });
-
-  it('skips a frond that declares no entities', async () => {
-    const root = projectWith({ blog: ['Post.ts'] });
-    mkdirSync(join(root, 'fronds', 'empty'), { recursive: true });
-    expect(entityNamesIn(root)).toEqual(['Post']);
-  });
-});
 
 describe('a project that renames its directories', () => {
   it('resolves its fronds and reserves its entities where its config puts them', async () => {
@@ -84,6 +62,15 @@ describe('the plugin runs last and writes, rather than proposing', () => {
 
     expect(config.build.minify).toBe('terser');
     expect(config.build.terserOptions.mangle.reserved.sort()).toEqual(['Author', 'Post']);
+  });
+
+  it('reserves those of a frond brought from another project', async () => {
+    const root = projectWith({ blog: ['Post.ts'] });
+    mkdirSync(join(root, 'remotes/mail/entities'), { recursive: true });
+    writeFileSync(join(root, 'remotes/mail/entities/Letter.ts'), '');
+    const config = await resolve(fougere(), { root });
+
+    expect(config.build.terserOptions.mangle.reserved.sort()).toEqual(['Letter', 'Post']);
   });
 
   it('overwrites a minifier the host already chose — that is the whole point', async () => {

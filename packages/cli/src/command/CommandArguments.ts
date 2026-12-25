@@ -1,6 +1,6 @@
 import { Lifecycle, Role, Shapes, Visibility, type Field, type Fields, type ShapeType } from '@fougere/schema';
 import type { ArgDef, ArgsDef } from 'citty';
-import { kebabOf } from './kebabOf.js';
+import { kebabOf } from '@fougere/core/contract';
 
 /** The fields of an entity as a command line gives them: one word by position, the others by flag. */
 export class CommandArguments {
