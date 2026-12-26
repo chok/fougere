@@ -59,7 +59,7 @@ const rays = [
         <text x="480" y="128" text-anchor="middle" class="deriv-core-label">{{ t('diagram.core.coreLabel').toUpperCase() }}</text>
         <text x="376" y="182" class="deriv-code">entities · operations</text>
         <text x="376" y="205" class="deriv-code">its validator</text>
-        <text x="376" y="228" class="deriv-code">its facts</text>
+        <text x="376" y="228" class="deriv-code">its events</text>
         <text x="480" y="256" text-anchor="middle" class="deriv-validator">{{ t('diagram.core.coreNote') }}</text>
       </g>
     </svg>
@@ -68,7 +68,7 @@ const rays = [
     <div class="lg:hidden">
       <div class="rounded-[var(--radius-card)] border border-accented bg-default p-4">
         <p class="text-xs uppercase tracking-wider text-muted mb-2">{{ t('diagram.core.coreLabel') }}</p>
-        <p class="font-mono text-xs text-highlighted">entities · operations · its validator · its facts</p>
+        <p class="font-mono text-xs text-highlighted">entities · operations · its validator · its events</p>
         <p class="mt-2 pt-2 border-t border-default text-xs italic text-muted">{{ t('diagram.core.coreNote') }}</p>
       </div>
       <div class="mt-3 grid sm:grid-cols-2 gap-2">

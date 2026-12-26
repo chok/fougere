@@ -2,7 +2,7 @@
  * Repository B again — same fronds, same `IndexHandler`, another carrier.
  *
  * It opens the connection and says what it accepts. `app.listensTo()` is the handshake: no
- * list is written by hand, it comes off the `Fact<PostPublished>` in `IndexHandler`.
+ * list is written by hand, it comes off the `Event<PostPublished>` in `IndexHandler`.
  */
 import { connect } from 'node:net';
 import { createApp } from '@fougere/core';
@@ -39,12 +39,12 @@ async function main() {
     while ((cut = buffer.indexOf('\n')) >= 0) {
       const line = buffer.slice(0, cut);
       buffer = buffer.slice(cut + 1);
-      const { fact, payload } = JSON.parse(line) as { fact: string; payload: unknown };
+      const { event, payload } = JSON.parse(line) as { event: string; payload: unknown };
       // The same local dispatch as in-process — validator, binding and middlewares included.
       // It rejects when a listener refused; this carrier keeps nothing, so it can only
       // report. `main.ts` shows the other half: a broker that replays what was not acked.
-      void app.deliver(fact, payload)
-        .catch((cause) => console.log(`\x1b[31m[search]\x1b[0m ${fact} refused: ${(cause as Error).message}`));
+      void app.deliver(event, payload)
+        .catch((cause) => console.log(`\x1b[31m[search]\x1b[0m ${event} refused: ${(cause as Error).message}`));
     }
   });
 

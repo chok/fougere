@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -182,6 +182,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "invite",
@@ -259,11 +260,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "team"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "team/default/Invite.listRoles": {
@@ -350,6 +350,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "invite",
@@ -427,11 +428,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "team"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

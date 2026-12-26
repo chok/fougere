@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -207,8 +207,8 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "shop"
             },
             {
@@ -246,6 +246,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "cart",
@@ -289,11 +290,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "cart"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "cart/default/Cart.quote": {
@@ -335,8 +335,8 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "shop"
             },
             {
@@ -374,6 +374,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "cart",
@@ -417,11 +418,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "cart"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

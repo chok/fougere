@@ -29,13 +29,13 @@ const op = Format.of()
 
 const facade = Format.of().key('name', Format.text).key('ops', Format.listOf(op)).needs('name', 'ops').closed();
 const entity = Format.of().key('name', Format.text).key('schema', Format.anything).needs('name', 'schema').closed();
-const fact = Format.of().key('name', Format.text).key('schema', Format.anything).needs('name').closed();
+const event = Format.of().key('name', Format.text).key('schema', Format.anything).needs('name').closed();
 
 const frond = Format.of()
   .key('name', Format.text)
   .key('entities', Format.listOf(entity))
   .key('facades', Format.listOf(facade))
-  .key('facts', Format.listOf(fact))
+  .key('events', Format.listOf(event))
   .key('surfaces', Format.listOf(Format.text))
   .needs('name', 'entities', 'facades')
   .closed();
@@ -82,7 +82,7 @@ export class IdentityCardReader {
     return {
       ...this.keep(written, ['x-fougere-card', 'fronds']),
       fronds: this.each(written.fronds, (one) => ({
-        ...this.keep(one, ['name', 'entities', 'facades', 'facts', 'surfaces']),
+        ...this.keep(one, ['name', 'entities', 'facades', 'events', 'surfaces']),
         facades: this.each(one.facades, (served) => ({
           ...this.keep(served, ['name', 'ops']),
           ops: this.each(served.ops, (written) => this.knownWordsOf(written)),

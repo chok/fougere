@@ -1,7 +1,7 @@
 {
-  "name": "A fact",
+  "name": "An event",
   "title": "Move mail to its own *frond*",
-  "concept": "fact",
+  "concept": "event",
   "lede": "The blog announces that a post was published, and a second frond receives it. The mailer and its log move into that frond.",
   "todo": [
     {
@@ -31,8 +31,8 @@
       "files": [
         "fronds/mail/handlers/MailHandler.ts"
       ],
-      "do": "Create `fronds/mail/handlers/MailHandler.ts` with an `onPublished` method that takes a `Fact<PostPublished>` and sends the mail.",
-      "why": "Taking a `Fact<PostPublished>` is the whole subscription: no topic, nothing to register. Every post the blog publishes reaches this method."
+      "do": "Create `fronds/mail/handlers/MailHandler.ts` with an `onPublished` method that takes an `Event<PostPublished>` and sends the mail.",
+      "why": "Taking an `Event<PostPublished>` is the whole subscription: no topic, nothing to register. Every post the blog publishes reaches this method."
     }
   ],
   "try": {
@@ -49,8 +49,8 @@
   },
   "links": [
     {
-      "title": "Fact",
-      "path": "/docs/concepts/fact"
+      "title": "Event",
+      "path": "/docs/concepts/event"
     },
     {
       "title": "Facade",

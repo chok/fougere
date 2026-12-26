@@ -1,5 +1,5 @@
-import type { DispatchEvent } from './DispatchEvent.js';
-import type { DoorEvent } from './DoorEvent.js';
+import type { DispatchTransition } from './DispatchTransition.js';
+import type { DoorTransition } from './DoorTransition.js';
 
 /** Sees every call, and every request at a door that the calls were made within. */
-export type DispatchObserver = (event: DispatchEvent | DoorEvent) => void;
+export type DispatchObserver = (transition: DispatchTransition | DoorTransition) => void;

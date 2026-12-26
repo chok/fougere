@@ -1,5 +1,5 @@
 import { frond } from '../../src/index.js';
-import { fact, op, param } from '../contract.js';
+import { event, op, param } from '../contract.js';
 import Post from './fronds/blog/entities/Post.js';
 import PostPublished from './fronds/blog/entities/PostPublished.js';
 import PostHandler from './fronds/blog/handlers/PostHandler.js';
@@ -18,9 +18,9 @@ export const blog = frond('blog', {
 export default [
   blog,
   frond('mail', {
-    handlers: [{ ctor: DigestHandler, operations: { queue: op({ args: [fact('fact', 'postPublished')], cardinality: 'none', description: 'Queue a digest entry, badly.' }) } }],
+    handlers: [{ ctor: DigestHandler, operations: { queue: op({ args: [event('event', 'postPublished')], cardinality: 'none', description: 'Queue a digest entry, badly.' }) } }],
   }),
   frond('search', {
-    handlers: [{ ctor: IndexHandler, operations: { reindex: op({ args: [fact('fact', 'postPublished')], cardinality: 'none', description: 'Re-index a post that has just been published.' }) } }],
+    handlers: [{ ctor: IndexHandler, operations: { reindex: op({ args: [event('event', 'postPublished')], cardinality: 'none', description: 'Re-index a post that has just been published.' }) } }],
   }),
 ];

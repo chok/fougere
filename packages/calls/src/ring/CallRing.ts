@@ -1,4 +1,4 @@
-import { listens, outcomeOf, RPC_ADDRESS, validationErrorsOf, type App, type Call, type CallRecord, type DispatchEvent } from '@fougere/core';
+import { listens, outcomeOf, RPC_ADDRESS, validationErrorsOf, type App, type Call, type CallRecord, type DispatchTransition } from '@fougere/core';
 import { dotted } from '@fougere/schema';
 import { ProjectStack } from '../ProjectStack.js';
 import { Ring } from './Ring.js';
@@ -18,7 +18,7 @@ export class CallRing extends Ring<CallRecord> {
     this.frondAt = new Map(app.fronds.flatMap((frond) => frond.handlers.map(({ address }) => [address, frond.name] as const)));
   }
 
-  record({ stage, call, parent, routeKind, error, request }: DispatchEvent): void {
+  record({ stage, call, parent, routeKind, error, request }: DispatchTransition): void {
     if (call.address.address === RPC_ADDRESS) return;
     if (stage === 'received') return this.start(call, parent, request?.door);
 

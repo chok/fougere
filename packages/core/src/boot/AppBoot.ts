@@ -207,7 +207,7 @@ export class AppBoot {
 
         return route?.listening.has(op) ?? false;
       },
-      deliver: async (fact) => { throw new Error(`Nothing in this app takes facts, so ${fact} was not delivered.`); },
+      deliver: async (event) => { throw new Error(`Nothing in this app takes events, so ${event} was not delivered.`); },
       extensionPoints: () => [
         ...this.registries(),
         ...plugged,

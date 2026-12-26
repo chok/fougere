@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -273,6 +273,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "billing",
@@ -338,7 +339,7 @@
                       },
                       "params": [
                         {
-                          "from": "fact",
+                          "from": "event",
                           "name": "question"
                         }
                       ]
@@ -346,11 +347,11 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "billing"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "booking",
@@ -398,11 +399,11 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "booking"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "calendar",
@@ -468,7 +469,7 @@
                       },
                       "params": [
                         {
-                          "from": "fact",
+                          "from": "event",
                           "name": "question"
                         }
                       ]
@@ -476,11 +477,11 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "calendar"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "rooms",
@@ -546,7 +547,7 @@
                       },
                       "params": [
                         {
-                          "from": "fact",
+                          "from": "event",
                           "name": "question"
                         }
                       ]
@@ -554,11 +555,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "rooms"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "billing/default/Billing.check": {
@@ -591,8 +591,8 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "canBook",
-                  "kind": "fact"
+                  "eventName": "canBook",
+                  "kind": "event"
                 },
                 "name": "question",
                 "nullable": false,
@@ -692,8 +692,8 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "canBook",
-                  "kind": "fact"
+                  "eventName": "canBook",
+                  "kind": "event"
                 },
                 "name": "question",
                 "nullable": false,
@@ -744,8 +744,8 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "canBook",
-                  "kind": "fact"
+                  "eventName": "canBook",
+                  "kind": "event"
                 },
                 "name": "question",
                 "nullable": false,
@@ -771,12 +771,13 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "billing"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "booking",
@@ -824,23 +825,22 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "booking"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "calendar"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "rooms"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

@@ -161,7 +161,7 @@ const memberBlock = (member: Member) =>
     member.doc || '_No sentence yet in the code._', ''].join('\n');
 
 /** Forms a frond is written with, and the ports Fougere opens — which names are which is a reading, not a fact of the code. */
-const FORMS = ['Repository', 'Facade', 'Emit', 'Fact', 'Collect', 'Present', 'Transaction', 'State', 'Mirror'];
+const FORMS = ['Repository', 'Facade', 'Emit', 'Event', 'Collect', 'Present', 'Transaction', 'State', 'Mirror'];
 const PORTS = ['Dispatcher', 'Storage', 'Logger', 'Rest', 'Journal'];
 /** Written by the scan into `.fougere/`, never by hand. */
 const SCANNED = new Set(['FougereHandlers', 'FougereOperations', 'FougereNames', 'FougerePorts']);

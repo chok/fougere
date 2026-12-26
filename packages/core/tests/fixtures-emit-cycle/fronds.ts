@@ -1,5 +1,5 @@
 import { frond } from '../../src/index.js';
-import { fact, op } from '../contract.js';
+import { event, op } from '../contract.js';
 import AlphaHandler from './fronds/alpha/handlers/AlphaHandler.js';
 import BetaHandler from './fronds/beta/handlers/BetaHandler.js';
 
@@ -8,7 +8,7 @@ export default [
     handlers: [{
       ctor: AlphaHandler,
       deps: ['Emit<Beta>'],
-      operations: { onAlpha: op({ args: [fact('fact', 'alpha')], cardinality: 'none', description: 'React to alpha by announcing beta.' }) },
+      operations: { onAlpha: op({ args: [event('event', 'alpha')], cardinality: 'none', description: 'React to alpha by announcing beta.' }) },
     }],
     operationsOverrides: { 'alpha.onAlpha': { kind: 'command' } },
   }),
@@ -16,7 +16,7 @@ export default [
     handlers: [{
       ctor: BetaHandler,
       deps: ['Emit<Alpha>'],
-      operations: { onBeta: op({ args: [fact('fact', 'beta')], cardinality: 'none', description: 'React to beta by announcing alpha.' }) },
+      operations: { onBeta: op({ args: [event('event', 'beta')], cardinality: 'none', description: 'React to beta by announcing alpha.' }) },
     }],
     operationsOverrides: { 'beta.onBeta': { kind: 'command' } },
   }),

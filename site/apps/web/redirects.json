@@ -23,7 +23,7 @@
     "/docs/business/collect-and-present": "/docs/access/authentication",
     "/docs/business/errors": "/docs/concepts/handler",
     "/docs/business/seeds": "/docs/data/seeds",
-    "/docs/business/facts": "/docs/concepts/fact",
+    "/docs/business/facts": "/docs/concepts/event",
     "/docs/business/storage": "/docs/extending/source-adapter",
     "/docs/business/together": "/docs/data/transaction",
     "/docs/data/together": "/docs/data/transaction",
@@ -50,10 +50,12 @@
     "/tutorial/2-a-rule": "/tutorial/3-a-rule",
     "/tutorial/3-a-port": "/tutorial/4-a-port",
     "/tutorial/4-a-link": "/tutorial/5-a-link",
-    "/tutorial/5-a-fact": "/tutorial/6-a-fact",
+    "/tutorial/5-a-fact": "/tutorial/6-an-event",
+    "/tutorial/6-a-fact": "/tutorial/6-an-event",
+    "/docs/concepts/fact": "/docs/concepts/event",
     "/tutorial/6-split": "/tutorial/8-split",
     "/docs/adopt/existing-app": "/docs/adopt/an-app",
-    "/docs/behaviour/finish-a-fact": "/docs/concepts/fact"
+    "/docs/behaviour/finish-a-fact": "/docs/concepts/event"
   },
   "sections": {
     "/docs/business/collect-and-present#present": "/docs/data/computed-field",
@@ -61,7 +63,7 @@
     "/docs/business/collect-and-present#why-it-is-not": "/docs/data/computed-field",
     "/docs/business/collect-and-present#application-across": "/docs/data/computed-field",
     "/docs/business/collect-and-present#where-it-stops": "/docs/data/computed-field",
-    "/docs/business/facts#finishing-a-fact": "/docs/concepts/fact",
+    "/docs/business/facts#finishing-a-fact": "/docs/concepts/event",
     "/docs/business/facts#across-repositories": "/docs/adopt/another-repository",
     "/docs/infra/gradient#where-the-code-lives": "/docs/adopt/another-repository",
     "/docs/infra/gradient#the-wire-format": "/docs/extending/card-and-wire",

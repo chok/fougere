@@ -13,6 +13,6 @@ export interface CardOp extends Pick<OperationContract, 'description' | 'cardina
   kind: OperationKind;
   /** What its method takes, in order. */
   params: CardParam[];
-  /** The fact this op is handed when it is announced — its `Fact<T>`, which IS the subscription. */
+  /** The event this op is handed when it is announced — its `Event<T>`, which IS the subscription. */
   listens?: string;
 }

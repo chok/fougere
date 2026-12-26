@@ -41,20 +41,20 @@ async function main() {
   const app = await createApp({
     ...(await appOptionsOf(import.meta.dirname, { only: ['fleet', 'hub'] })),
     createContainer,
-    onEmit: (fact, payload) => {
+    onEmit: (event, payload) => {
       let reached = 0;
       for (const [socket, { topics }] of fleet) {
-        if (!topics.has(fact)) continue;
-        socket.write(`${JSON.stringify({ fact, payload })}\n`);
+        if (!topics.has(event)) continue;
+        socket.write(`${JSON.stringify({ event, payload })}\n`);
         reached += 1;
       }
-      console.log(`\x1b[32m[hub]\x1b[0m ${fact} → ${reached} device(s)`);
+      console.log(`\x1b[32m[hub]\x1b[0m ${event} → ${reached} device(s)`);
     },
   });
 
   createServer((socket) => {
     readLines(socket, (line) => {
-      const msg = JSON.parse(line) as { subscribe?: string[]; id?: string; fact?: string; payload?: unknown };
+      const msg = JSON.parse(line) as { subscribe?: string[]; id?: string; event?: string; payload?: unknown };
 
       // The handshake: a device says who it is and what it accepts, both read off its own
       // code. Nothing here ever sees that code.
@@ -69,8 +69,8 @@ async function main() {
       // reading straight back out through `onEmit` and echo it to the whole fleet.
       // `deliver` rejects when a listener refused. This tunnel holds nothing, so there
       // is nothing to redeliver — it says so and moves on. A queue would not.
-      if (msg.fact) void app.deliver(msg.fact, msg.payload)
-        .catch((cause) => console.log(`\x1b[31m[hub]\x1b[0m ${msg.fact} refused: ${(cause as Error).message}`));
+      if (msg.event) void app.deliver(msg.event, msg.payload)
+        .catch((cause) => console.log(`\x1b[31m[hub]\x1b[0m ${msg.event} refused: ${(cause as Error).message}`));
     });
 
     const bye = () => {

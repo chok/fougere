@@ -1,9 +1,9 @@
 /**
  * Repository A, standing still so its card can be read.
  *
- * `main.ts` publishes twice and exits, which is enough to show a fact crossing — but not
+ * `main.ts` publishes twice and exits, which is enough to show an event crossing — but not
  * enough for the OTHER half of the boundary. A subscriber in another repository needs the
- * fact's SHAPE, and the shape travels on `rpc.discover` like everything else.
+ * event's SHAPE, and the shape travels on `rpc.discover` like everything else.
  *
  * Nothing here is about emission. It is the same app, reachable.
  */

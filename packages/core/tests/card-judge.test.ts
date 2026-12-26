@@ -4,7 +4,7 @@ import { IdentityCardReader, CARD_FORMAT } from '../src/index.js';
 const post = { type: 'object', properties: { id: { type: 'string' } }, 'x-fougere-version': 1 };
 const cardOf = (op: Record<string, unknown>, format?: string) => ({
   ...(format && { 'x-fougere-card': format }),
-  fronds: [{ name: 'blog', entities: [], facades: [{ name: 'post', ops: [{ params: [], ...op }] }], facts: [] }],
+  fronds: [{ name: 'blog', entities: [], facades: [{ name: 'post', ops: [{ params: [], ...op }] }], events: [] }],
 });
 const judged = (op: Record<string, unknown>, format?: string) => () => IdentityCardReader.read(cardOf(op, format), 'The card');
 
@@ -42,6 +42,6 @@ describe('an op on a card is judged, whoever wrote the card', () => {
   });
 
   it('refuses a card written in another major, saying which', () => {
-    expect(judged({ name: 'find', kind: 'query' }, '1.0')).toThrow(/card format 1, and this version reads format 2/);
+    expect(judged({ name: 'find', kind: 'query' }, '2.3')).toThrow(/card format 2, and this version reads format 1/);
   });
 });

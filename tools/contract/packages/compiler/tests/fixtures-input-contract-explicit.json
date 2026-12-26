@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -215,6 +215,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "settlement",
@@ -265,11 +266,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "ledger"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "ledger/default/Settlement.settle": {
@@ -361,6 +361,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "settlement",
@@ -411,11 +412,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "ledger"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

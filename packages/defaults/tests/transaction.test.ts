@@ -189,10 +189,10 @@ describe('what a frame cannot take back', () => {
   });
 });
 
-describe('announcing a fact around a frame', () => {
+describe('announcing an event around a frame', () => {
   it('refuses from INSIDE — dispatch cannot be taken back', async () => {
-    // Announcing hands the fact to every subscriber AND to the carrier, at once. The
-    // frame's writes are still provisional, so the fact would outlive them.
+    // Announcing hands the event to every subscriber AND to the carrier, at once. The
+    // frame's writes are still provisional, so the event would outlive them.
     await using app = await boot(false);
     await expect(app.announceInside()).rejects.toThrow(/is announced inside Transaction/);
   });

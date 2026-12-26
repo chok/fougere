@@ -11,7 +11,7 @@ import { scannedAppOptions } from '@fougere/compiler';
 import { entity, primary, text } from '@fougere/schema';
 import { describe, it, expect, vi } from 'vitest';
 import { join } from 'node:path';
-import { createPeerRunner, createApp, createLocalRunner, Fact, frond } from '@fougere/core';
+import { createPeerRunner, createApp, createLocalRunner, Event, frond } from '@fougere/core';
 import type { App, Emit, InvocationContext, TopologyReport } from '@fougere/core';
 import { createContainer } from '@fougere/container';
 import type { SpanSink } from '../src/index.js';
@@ -50,7 +50,7 @@ describe('the edge that is counted', () => {
   }, 30_000);
 });
 
-describe('a fact handed to a process whose code was never read', () => {
+describe('an event handed to a process whose code was never read', () => {
   it('is an edge like a call', async () => {
     class PostPublished extends entity({ id: primary(), title: text() }) {}
     class PostHandler {
@@ -67,7 +67,7 @@ describe('a fact handed to a process whose code was never read', () => {
     }
     await using mail = await createApp({
       createContainer,
-      fronds: [frond('mail', { entities: [PostPublished], handlers: [{ ctor: MailHandler, operations: { send: { params: { post: Fact(PostPublished) } } } }] } as never)],
+      fronds: [frond('mail', { entities: [PostPublished], handlers: [{ ctor: MailHandler, operations: { send: { params: { post: Event(PostPublished) } } } }] } as never)],
     });
     await using app = await createApp({
       createContainer,

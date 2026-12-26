@@ -113,7 +113,7 @@ class AuthorJoined extends Author.pick('id', 'name') {}
 
 /** Announces, and names no recipient. */
 class JoinHandler {
-  constructor(private joined: (fact: { id: string; name: string }) => Promise<void>) {}
+  constructor(private joined: (event: { id: string; name: string }) => Promise<void>) {}
 
   async join(): Promise<{ id: string }> {
     await this.joined({ id: 'a-1', name: 'Ada' });
@@ -124,10 +124,10 @@ class JoinHandler {
 
 const welcomed: string[] = [];
 
-/** Accepting the fact is the whole subscription. */
+/** Accepting the event is the whole subscription. */
 class WelcomeHandler {
-  async welcome(fact: { id: string; name: string }): Promise<void> {
-    welcomed.push(fact.name);
+  async welcome(event: { id: string; name: string }): Promise<void> {
+    welcomed.push(event.name);
   }
 }
 
@@ -183,7 +183,7 @@ const fronds = ({ together = false, moved = false, strandCollector = false, fram
   const announcer = { ctor: JoinHandler, deps: ['Emit<AuthorJoined>'], operations: { join: { binding: [] } } };
   const listener = {
     ctor: WelcomeHandler,
-    operations: { welcome: { binding: [{ name: 'fact', optional: false, source: { kind: 'fact' as const, factName: 'authorJoined' } }] } },
+    operations: { welcome: { binding: [{ name: 'event', optional: false, source: { kind: 'event' as const, eventName: 'authorJoined' } }] } },
   };
 
   if (together) {
@@ -316,7 +316,7 @@ describe('validation — the same input, the same refusal', () => {
 });
 
 describe('Emit<T> — the listener hears it, wherever it answers', () => {
-  it.each(cases)('delivers the fact once — %s', async (_name, where) => {
+  it.each(cases)('delivers the event once — %s', async (_name, where) => {
     welcomed.length = 0;
     const one = await world(where);
 

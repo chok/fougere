@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -252,6 +252,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "order",
@@ -294,7 +295,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             },
             {
@@ -331,6 +331,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "crate",
@@ -373,11 +374,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "warehouse"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "shop/default/Order.list": {
@@ -485,6 +485,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "order",
@@ -527,7 +528,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             },
             {
@@ -564,6 +564,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "crate",
@@ -606,11 +607,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "warehouse"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

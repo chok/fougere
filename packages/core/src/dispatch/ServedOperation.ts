@@ -4,7 +4,7 @@ import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
 import type { OperationContext } from '../wire/OperationContext.js';
 import type { ArgumentResolver } from './ArgumentResolver.js';
 import type { Facade } from './Facade.js';
-import { FactView } from './FactView.js';
+import { EventView } from './EventView.js';
 import { InputView } from './InputView.js';
 import { OutputView } from './OutputView.js';
 import { UndeclaredAnswer } from './UndeclaredAnswer.js';
@@ -51,13 +51,13 @@ export class ServedOperation {
     return `${this.facade.frond}:${className}.${method}`;
   }
 
-  /** A listener reads a fact its sender may have changed since. */
+  /** A listener reads an event its sender may have changed since. */
   private inputView(): InputView {
     const { input, binding, handler, name } = this.contract;
-    const heard = binding.map(({ source }) => (source.kind === 'fact' ? source.factName : undefined)).find((fact) => fact !== undefined);
+    const heard = binding.map(({ source }) => (source.kind === 'event' ? source.eventName : undefined)).find((event) => event !== undefined);
 
     return heard && input
-      ? new FactView(input, `${heard} → ${handler.address}.${name}`, new Logger(this.facade.frond))
+      ? new EventView(input, `${heard} → ${handler.address}.${name}`, new Logger(this.facade.frond))
       : new InputView(input);
   }
 

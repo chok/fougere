@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -210,48 +210,48 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "blog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "discussion"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "people"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {},
         "pageCard": {
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "blog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "discussion"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "people"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": []
       }

@@ -206,7 +206,7 @@ describe('remote frond sync', () => {
     process.chdir(root);
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
       result: {
-        'x-fougere-card': '2.9',
+        'x-fougere-card': '1.9',
         fronds: [{
           name: 'blog',
           facades: [{
@@ -285,7 +285,7 @@ describe('remote frond sync', () => {
           name: 'blog',
           entities: names.map((name) => ({ name, schema: shape })),
           facades: names.map((name) => ({ name, ops: [{ name: 'list', kind: 'query', params: [] }] })),
-          facts: [],
+          events: [],
         }],
       },
     });
@@ -318,14 +318,14 @@ describe('remote frond sync', () => {
   /**
    * The reason a subscriber runs this command at all.
    *
-   * A fact has no operation, so it never appeared among the facades and never crossed a
+   * An event has no operation, so it never appeared among the facades and never crossed a
    * repository boundary: the listener kept a hand-written copy of the emitter's
    * declaration, and the two drifted with nothing to say so.
    *
-   * Every other test here sends no `facts` key, which is deliberate — a host older than
+   * Every other test here sends no `events` key, which is deliberate — a host older than
    * the list must still sync.
    */
-  it('writes a fact as a row class with no facade beside it', async () => {
+  it('writes an event as a row class with no facade beside it', async () => {
     const root = mkdtempSync(join(tmpdir(), 'fougere-sync-'));
     process.chdir(root);
     const shape = (properties: Record<string, unknown>) => ({
@@ -340,7 +340,7 @@ describe('remote frond sync', () => {
           name: 'blog',
           entities: [{ name: 'post', schema: shape({ id: { type: 'string' } }) }],
           facades: [{ name: 'post', ops: [{ name: 'list', kind: 'query', params: [] }] }],
-          facts: [
+          events: [
             { name: 'postPublished', schema: shape({ id: { type: 'string' }, title: { type: 'string' } }) },
             // Announced without a declared shape: legal, and nothing to write. A class
             // built from the bare name would validate everything.
@@ -358,7 +358,7 @@ describe('remote frond sync', () => {
       expect(readFileSync(join(dir, 'entities', 'PostPublished.ts'), 'utf8'))
         .toContain('class PostPublished extends Card.fromDescriptor<');
 
-      // No façade type: nobody calls a fact, it arrives.
+      // No façade type: nobody calls an event, it arrives.
       expect(() => readFileSync(join(dir, 'handlers', 'PostPublishedHandler.ts'), 'utf8')).toThrow();
       expect(() => readFileSync(join(dir, 'entities', 'CacheWarmed.ts'), 'utf8')).toThrow();
 

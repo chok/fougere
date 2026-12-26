@@ -10,7 +10,7 @@ export interface ServedOperation {
   description?: string;
   output?: string;
   parameters: { name: string; type?: string; isOptional: boolean; from: string }[];
-  /** The fact that calls it, which nobody else may. */
+  /** The event that calls it, which nobody else may. */
   listensTo?: string;
   handler: string;
   file: string;
@@ -45,7 +45,7 @@ export class ServedModel {
 
   private describe(frond: Frond, address: string, operation: EffectiveOperation): ServedOperation {
     const types = new OperationTypes(operation);
-    const fact = operation.parameters.map(({ binding: { source } }) => (source.kind === 'fact' ? source.factName : undefined)).find((name) => name !== undefined);
+    const event = operation.parameters.map(({ binding: { source } }) => (source.kind === 'event' ? source.eventName : undefined)).find((name) => name !== undefined);
 
     return {
       name: `${address}.${operation.name}`,
@@ -53,10 +53,10 @@ export class ServedModel {
       description: operation.description,
       ...(types.output() !== undefined && { output: `${types.output()}${ServedModel.CARDINALITY[operation.cardinality ?? 'one']}` }),
       parameters: operation.parameters.map(({ name, type, optional, binding }) => ({ name, type: binding.source.kind === 'input' ? this.bodyOf(operation, type) : type ?? undefined, isOptional: optional, from: binding.source.kind })),
-      ...(fact !== undefined && { listensTo: fact }),
+      ...(event !== undefined && { listensTo: event }),
       handler: `${operation.implementation.className}.${operation.implementation.method}`,
       file: operation.implementation.filePath,
-      routes: fact || operation.placement === 'remote' ? [] : this.routesOf(operation, frond),
+      routes: event || operation.placement === 'remote' ? [] : this.routesOf(operation, frond),
     };
   }
 

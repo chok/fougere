@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -261,6 +261,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "refresh",
@@ -282,11 +283,11 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "accounting"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "transfer",
@@ -391,11 +392,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "banking"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "accounting/default/Refresh.importAndFail": {
@@ -651,6 +651,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "refresh",
@@ -672,11 +673,11 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "accounting"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "transfer",
@@ -781,11 +782,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "banking"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

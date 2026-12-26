@@ -59,7 +59,7 @@ never touches your code.
   retry or a cache is a class that extends the port and asks for it,
   stacked in front by config. A test stub is derived from the port.
 - Boundaries. Code lives in modules (fronds). A frond does not touch
-  another frond's rows: it calls its operations, or announces a fact
+  another frond's rows: it calls its operations, or announces an event
   that others subscribe to by signature. Where a frond runs is config;
   the code is the same in one process or several, so a frond can run in
   its own process beside an app in another language, called over HTTP.

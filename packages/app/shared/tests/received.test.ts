@@ -23,7 +23,7 @@ const card = {
         { name: 'findById', kind: 'query', params: [], output: Card.fromSchema(Post, 'post').descriptor },
       ],
     }],
-    facts: [],
+    events: [],
   }],
 };
 

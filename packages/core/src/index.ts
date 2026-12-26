@@ -44,8 +44,8 @@ export { Dispatcher } from './dispatch/Dispatcher.js';
 export { Release, type Releasing } from './module/relation/Release.js';
 export { type Dependent } from './module/relation/Dependent.js';
 export { JOURNAL, type Journal } from './wire/Journal.js';
-export { DispatchEvent } from './dispatch/DispatchEvent.js';
-export { DoorEvent, type DoorStage } from './dispatch/DoorEvent.js';
+export { DispatchTransition } from './dispatch/DispatchTransition.js';
+export { DoorTransition, type DoorStage } from './dispatch/DoorTransition.js';
 export { State } from './wire/State.js';
 export { Markers } from './extension/Markers.js';
 export type { Marker, RequestPart } from './wire/Marker.js';
@@ -117,7 +117,7 @@ export type {
   DeclaredEdge,
 } from './contract.js';
 export { listens, type Emit } from './wire/Emit.js';
-export { Fact } from './wire/Fact.js';
+export { Event } from './wire/Event.js';
 export { callValueOf } from './contract.js';
 export { toPublicError } from './contract.js';
 export { LineBuffer } from './builtin/LineBuffer.js';

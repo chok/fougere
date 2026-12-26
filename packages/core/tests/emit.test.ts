@@ -1,10 +1,10 @@
 /**
- * Announcing a fact — one emission, N recipients, and the emitter names none of them.
+ * Announcing an event — one emission, N recipients, and the emitter names none of them.
  *
  * Every other call in Fougere names one interlocutor: `remotes` one address per frond,
  * `Facade<T>` one facade. This is the other half. What the tests hold is that nobody
  * registers anything: a handler that declares `Emit<PostPublished>` and a handler that
- * accepts `Fact<PostPublished>` find each other because the scan read their signatures.
+ * accepts `Event<PostPublished>` find each other because the scan read their signatures.
  */
 import { Key } from '../src/wire/Key.js';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -22,16 +22,16 @@ const heard = () => ((globalThis as any).__heard ?? []) as string[];
 /** Dispatch is not delivery: the emitter returns before subscribers finish. */
 const settle = () => new Promise((r) => setTimeout(r, 50));
 
-describe('the key of an emission and its fact', () => {
+describe('the key of an emission and its event', () => {
   it('undoes exactly what it does', () => {
-    expect(new Key(Key.emit('PostPublished')).emittedFact()).toBe('postPublished');
-    expect(new Key('Facade<PostHandler>').emittedFact()).toBeUndefined();
-    // Not a key, just the suffix on its own — a fact with an empty name is not one.
-    expect(new Key('Emit').emittedFact()).toBeUndefined();
+    expect(new Key(Key.emit('PostPublished')).emittedEvent()).toBe('postPublished');
+    expect(new Key('Facade<PostHandler>').emittedEvent()).toBeUndefined();
+    // Not a key, just the suffix on its own — an event with an empty name is not one.
+    expect(new Key('Emit').emittedEvent()).toBeUndefined();
   });
 });
 
-describe('a fact reaching several fronds', () => {
+describe('an event reaching several fronds', () => {
   beforeEach(() => { (globalThis as any).__heard = []; });
 
   it('reaches every handler that accepts it, in fronds that declared nothing', async () => {
@@ -60,14 +60,14 @@ describe('a fact reaching several fronds', () => {
     expect(heard()).toContain('mail:7');
   });
 
-  it('binds the fact parameter as a fact, never as the request input', async () => {
+  it('binds the event parameter as an event, never as the request input', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
     const contracts = app.container.resolve<Map<string, any>>('Facade<IndexHandler>:contracts');
 
     // `binding.ts` branch 4 would have handed this parameter whatever a caller typed.
     // The plan says what it is, and that sentence is what makes the index readable.
     expect(contracts.get('reindex')?.binding).toEqual([
-      { name: 'fact', source: { kind: 'fact', factName: 'postPublished' }, optional: false },
+      { name: 'event', source: { kind: 'event', eventName: 'postPublished' }, optional: false },
     ]);
   });
 
@@ -84,10 +84,10 @@ describe('a fact reaching several fronds', () => {
   });
 });
 
-describe('a fact is validated where it lands', () => {
+describe('an event is validated where it lands', () => {
   beforeEach(() => { (globalThis as any).__heard = []; });
 
-  it('refuses a payload the fact itself refuses, and the op is never called', async () => {
+  it('refuses a payload the event itself refuses, and the op is never called', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
     const facade = app.facadeFor('index')!;
 
@@ -99,7 +99,7 @@ describe('a fact is validated where it lands', () => {
     expect(heard()).toEqual([]);
   });
 
-  it('lets a legal fact through, decoded', async () => {
+  it('lets a legal event through, decoded', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
     const facade = app.facadeFor('index')!;
 
@@ -114,7 +114,7 @@ describe('a listener that lives in another process', () => {
     const wire: string[] = [];
 
     // A frond declared remote is SCANNED — only its hosting is elsewhere. Filling the
-    // subscriber index inside `buildFacade` alone left it empty under a split, and a fact
+    // subscriber index inside `buildFacade` alone left it empty under a split, and an event
     // announced to a remote listener reached nobody, in silence. Proven by a demo, not by
     // a test, which is why this one exists.
     await using app = await createApp({
@@ -123,7 +123,7 @@ describe('a listener that lives in another process', () => {
       remotes: { search: 'http://127.0.0.1:9' },
       remoteTransport: () => async (call) => {
         if (call.address === 'rpc') {
-          return { fronds: [{ name: 'search', entities: [], facades: [{ name: 'index', ops: [{ name: 'reindex', kind: 'command', params: [] }] }], facts: [] }] };
+          return { fronds: [{ name: 'search', entities: [], facades: [{ name: 'index', ops: [{ name: 'reindex', kind: 'command', params: [] }] }], events: [] }] };
         }
         wire.push(`${call.frond}:${call.address}.${call.op}`);
 
@@ -210,16 +210,16 @@ describe('a listener whose code this process never read', () => {
   });
 });
 
-describe('a fact on the identity card', () => {
+describe('an event on the identity card', () => {
   /**
-   * What made a fact stop at the repository boundary.
+   * What made an event stop at the repository boundary.
    *
    * `PostPublished` has no handler, so it is not a facade — and the card only published
    * facades. A subscriber in another repository had no way to obtain the shape and kept a
    * hand-written copy of it (`demos/emit-multirepo`), which is the drift the card exists
    * to prevent everywhere else.
    */
-  it('says which fact an op listens to, on the op itself', async () => {
+  it('says which event an op listens to, on the op itself', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
     const search = AppCard.write(app).fronds.find((frond) => frond.name === 'search')!;
 
@@ -232,17 +232,17 @@ describe('a fact on the identity card', () => {
 
     const blog = card.fronds.find((frond) => frond.name === 'blog')!;
     expect(blog.facades.map((facade) => facade.name)).toEqual(['post']);
-    expect(blog.facts.map((fact) => fact.name)).toEqual(['postPublished']);
+    expect(blog.events.map((event) => event.name)).toEqual(['postPublished']);
     // The shape, so `sync` can write the class the subscriber would otherwise copy.
-    expect(blog.facts[0]!.schema?.properties).toMatchObject({ title: expect.anything() });
+    expect(blog.events[0]!.schema?.properties).toMatchObject({ title: expect.anything() });
 
     // A frond that only listens announces nothing — `Emit<T>` is what puts a name here,
-    // never `Fact<T>`. What a process ACCEPTS is `app.listensTo()`, and it is not the card.
-    expect(card.fronds.find((frond) => frond.name === 'search')!.facts).toEqual([]);
+    // never `Event<T>`. What a process ACCEPTS is `app.listensTo()`, and it is not the card.
+    expect(card.fronds.find((frond) => frond.name === 'search')!.events).toEqual([]);
     expect(app.listensTo()).toContain('postPublished');
   });
 
-  it('keeps a fact out of the facades, where hosting means answering', async () => {
+  it('keeps an event out of the facades, where hosting means answering', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
     const blog = AppCard.write(app).fronds.find((frond) => frond.name === 'blog')!;
 
@@ -253,9 +253,9 @@ describe('a fact on the identity card', () => {
 });
 
 /**
- * A fact meets the same validator as everything else, and that is a DECISION.
+ * An event meets the same validator as everything else, and that is a DECISION.
  *
- * `deliver` is what a carrier calls, so these are facts off a wire — announced by a `blog`
+ * `deliver` is what a carrier calls, so these are events off a wire — announced by a `blog`
  * whose copy of `PostPublished` no longer matches the subscriber's. It was tempting to
  * tolerate a stranger key here, since the sender ships on its own schedule: a fleet, a
  * multirepo or two teams live in version skew permanently, and refusing means a rolling
@@ -268,16 +268,16 @@ describe('a fact on the identity card', () => {
  * These tests exist to keep that decision from being "fixed" later.
  */
 /**
- * An announcement is the moment a fact becomes real, so it is where the entity's own
+ * An announcement is the moment an event becomes real, so it is where the entity's own
  * `lifecycle.create` rules are realized — exactly what an insert is for a stored row.
  *
  * Nothing did it before: the validator declares an absent `created()` LEGAL and omits it
  * (`validation.ts`: filling the hole belongs to the storage, at the point of
- * persistence), and a fact has no storage. So a subscriber received a value missing a
+ * persistence), and an event has no storage. So a subscriber received a value missing a
  * field its own type says is there — a lie no compiler on either side can see.
  */
-describe('a fact stamped at the announcement', () => {
-  beforeEach(() => { (globalThis as any).__heard = []; (globalThis as any).__lastFact = undefined; });
+describe('an event stamped at the announcement', () => {
+  beforeEach(() => { (globalThis as any).__heard = []; (globalThis as any).__lastEvent = undefined; });
 
   it('fills what the entity says the system writes', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
@@ -288,21 +288,21 @@ describe('a fact stamped at the announcement', () => {
     await createLocalRunner(app)({ address: 'post', op: 'publish' }, { ...Invocation.empty, params: { id: 'z' } });
     await settle();
 
-    const arrived = (globalThis as any).__lastFact as { id: string; at: Date };
+    const arrived = (globalThis as any).__lastEvent as { id: string; at: Date };
     expect(arrived.at).toBeInstanceOf(Date);
   });
 
-  it('never re-stamps a fact that arrived from elsewhere', async () => {
+  it('never re-stamps an event that arrived from elsewhere', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
 
-    // `deliver` is the carrier's facade. The sender already stamped this fact; doing it
-    // again would give one fact two identities, one per process that relayed it.
-    // It rejects here because `mail` fails on every fact by design — what this test
+    // `deliver` is the carrier's facade. The sender already stamped this event; doing it
+    // again would give one event two identities, one per process that relayed it.
+    // It rejects here because `mail` fails on every event by design — what this test
     // watches is the value that reached `search`, not the outcome.
     const at = new Date('2020-01-01T00:00:00.000Z');
     await app.deliver('postPublished', { id: 'y', title: 'A fern', at: at.toISOString() }).catch(() => {});
 
-    expect(((globalThis as any).__lastFact as { at: Date }).at.toISOString()).toBe(at.toISOString());
+    expect(((globalThis as any).__lastEvent as { at: Date }).at.toISOString()).toBe(at.toISOString());
   });
 });
 
@@ -327,7 +327,7 @@ describe('a sender whose copy has moved ahead', () => {
 
   it('leaves the ANNOUNCEMENT untouched — a refusal reaches a log, never back up', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
-    const announce = app.container.resolve<(fact: unknown) => Promise<unknown[]>>(Key.emit('PostPublished'));
+    const announce = app.container.resolve<(event: unknown) => Promise<unknown[]>>(Key.emit('PostPublished'));
 
     // The emission path, not `deliver`: this is the rule that protects the EMITTER, and
     // an earlier version of this test asserted it through the carrier's facade, which is
@@ -338,7 +338,7 @@ describe('a sender whose copy has moved ahead', () => {
   });
 
   /** The other direction was never in question: a field that left is missing data. */
-  it('refuses a fact that lost a field it needs', async () => {
+  it('refuses an event that lost a field it needs', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
 
     await expect(app.deliver('postPublished', { id: '79' })).rejects.toThrow(/refused it/);
@@ -352,7 +352,7 @@ describe('a sender whose copy has moved ahead', () => {
  * At-least-once is retrying what failed, so a delivery that cannot report makes every
  * durability story impossible to build above it. `deliver` used to BE the announcement
  * path: it resolved before any subscriber had run and swallowed each failure into a log,
- * so a queue calling it could only ever ack blindly and lose the fact.
+ * so a queue calling it could only ever ack blindly and lose the event.
  *
  * The queue itself stays outside — `demos/emit-multirepo/broker.ts` is where retention
  * lives, and that is the position, not an omission.
@@ -363,7 +363,7 @@ describe('a carrier that must decide whether to redeliver', () => {
   it('is told which listener refused, and how many', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
 
-    // `mail` throws on every fact by design, `search` accepts this one.
+    // `mail` throws on every event by design, `search` accepts this one.
     const refused = await app.deliver('postPublished', {
       id: 'ack', title: 'A fern', at: new Date().toISOString(),
     }).catch((cause: AggregateError) => cause);
@@ -390,19 +390,19 @@ describe('a carrier that must decide whether to redeliver', () => {
   });
 });
 
-describe('a fact that would cause itself', () => {
+describe('an event that would cause itself', () => {
   it('is refused, and the message names the ring', async () => {
     (globalThis as any).__heard = [];
     await using app = await createApp({ fronds: cycle, createContainer });
 
     // alpha → beta → alpha. A chain and not a depth: a diamond (A→B→D, A→C→D) stays
-    // legal, only a fact that leads back to itself is refused.
+    // legal, only an event that leads back to itself is refused.
     const emit = app.container.resolve<(f: unknown) => Promise<void>>(Key.emit('Alpha'));
     await emit({ id: 'x' });
     await settle();
 
     const refusal = heard().find((line) => line.startsWith('refused:'));
-    expect(refusal).toMatch(/Facts announced in a loop/);
+    expect(refusal).toMatch(/Events announced in a loop/);
     expect(refusal).toMatch(/alpha → beta → alpha/);
   });
 });

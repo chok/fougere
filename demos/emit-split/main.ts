@@ -59,7 +59,7 @@ async function main() {
   console.log(await publish(split, 'p2', 'A frond is a leaf that repeats itself'));
   await settle();
 
-  console.log('\n\x1b[2m  Same emitter, two topologies. The fact found its listener both times.\x1b[0m\n');
+  console.log('\n\x1b[2m  Same emitter, two topologies. The event found its listener both times.\x1b[0m\n');
   await together[Symbol.asyncDispose]?.();
   await split[Symbol.asyncDispose]?.();
 }

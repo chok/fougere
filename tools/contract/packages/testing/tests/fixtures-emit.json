@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -292,6 +292,58 @@
                     ],
                     "title": "post",
                     "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "name": "postPublished",
+                  "schema": {
+                    "properties": {
+                      "at": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": {
+                              "generate": "uuidv7"
+                            },
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      },
+                      "title": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "title": "postPublished",
+                    "type": "object",
+                    "x-fougere-derived": {
+                      "from": "Post",
+                      "nameOf": {
+                        "id": "id",
+                        "status": null,
+                        "title": "title"
+                      }
+                    },
                     "x-fougere-vendor": "fougere",
                     "x-fougere-version": 1
                   }
@@ -785,58 +837,6 @@
                   ]
                 }
               ],
-              "facts": [
-                {
-                  "name": "postPublished",
-                  "schema": {
-                    "properties": {
-                      "at": {
-                        "format": "date-time",
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "create": "now",
-                            "update": "forbidden"
-                          }
-                        }
-                      },
-                      "id": {
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "create": {
-                              "generate": "uuidv7"
-                            },
-                            "update": "forbidden"
-                          },
-                          "role": {
-                            "primary": true
-                          }
-                        }
-                      },
-                      "title": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "title"
-                    ],
-                    "title": "postPublished",
-                    "type": "object",
-                    "x-fougere-derived": {
-                      "from": "Post",
-                      "nameOf": {
-                        "id": "id",
-                        "status": null,
-                        "title": "title"
-                      }
-                    },
-                    "x-fougere-vendor": "fougere",
-                    "x-fougere-version": 1
-                  }
-                }
-              ],
               "name": "blog"
             },
             {
@@ -879,6 +879,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "indexed",
@@ -972,8 +973,8 @@
                       },
                       "params": [
                         {
-                          "from": "fact",
-                          "name": "fact"
+                          "from": "event",
+                          "name": "event"
                         }
                       ]
                     },
@@ -1299,11 +1300,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "search"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "blog/default/Post.create": {
@@ -1874,10 +1874,10 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "postPublished",
-                  "kind": "fact"
+                  "eventName": "postPublished",
+                  "kind": "event"
                 },
-                "name": "fact",
+                "name": "event",
                 "nullable": false,
                 "optional": false,
                 "undefinable": false
@@ -2019,6 +2019,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "post",
@@ -2507,7 +2508,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "blog"
             },
             {
@@ -2550,6 +2550,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "indexed",
@@ -2876,11 +2877,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "search"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

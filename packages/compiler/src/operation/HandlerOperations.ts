@@ -41,7 +41,7 @@ export class HandlerOperations {
     const signature = await method.read();
     const isConfigured = this.frond.configuredInputs.has(this.addressOf(method));
     this.warnUncheckedInput(method, signature);
-    this.refuseTwoFacts(method, signature);
+    this.refuseTwoEvents(method, signature);
     if (!isConfigured) {
       this.refuseTwoViews(method, signature);
       await this.refuseHidden(method, signature);
@@ -137,13 +137,13 @@ export class HandlerOperations {
       + `Write one operation per type, or declare it in frond.config.ts: ${this.statementOf(method, 'output')}.`);
   }
 
-  private refuseTwoFacts(method: HandlerMethod, { params }: DeclaredOperation): void {
+  private refuseTwoEvents(method: HandlerMethod, { params }: DeclaredOperation): void {
     for (const [current, param] of Object.values(params).entries()) {
       const type = OperationSource.typeOf(param);
       if (!isTypeNode(type) || type.args.length > 0 || !Markers.find(type.of)?.listens) continue;
-      this.record(method, 'blocking', 'fact-contract-ambiguous',
-        `${this.nameOf(method)} listens to ${method.declaration.parameters[current]?.type?.getText() ?? type.of}, and a parameter takes one fact. `
-        + 'Write one method per fact.');
+      this.record(method, 'blocking', 'event-contract-ambiguous',
+        `${this.nameOf(method)} listens to ${method.declaration.parameters[current]?.type?.getText() ?? type.of}, and a parameter takes one event. `
+        + 'Write one method per event.');
     }
   }
 

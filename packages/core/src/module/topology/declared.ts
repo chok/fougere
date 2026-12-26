@@ -31,14 +31,14 @@ function crossings(fronds: Fronds): DeclaredEdge[] {
   const found = new Map<string, DeclaredEdge>();
 
   for (const frond of fronds) {
-    const announced = [...frond.announcedFacts(), ...frond.awaitedFacts()];
+    const announced = [...frond.announcedEvents(), ...frond.awaitedEvents()];
     const called = frond.handlers.flatMap((handler) => frond.reachedBy(handler.deps));
-    const hearing = fronds.filter((one) => announced.some((fact) => one.heardFacts().includes(fact)));
+    const hearing = fronds.filter((one) => announced.some((event) => one.heardEvents().includes(event)));
 
     for (const other of [...called, ...hearing]) {
       if (other.name === frond.name) continue;
-      const facts = [...new Set(announced.filter((fact) => other.heardFacts().includes(fact)))].sort();
-      found.set(`${frond.name} ${other.name}`, { from: frond.name, to: other.name, ...(facts.length > 0 && { facts }) });
+      const events = [...new Set(announced.filter((event) => other.heardEvents().includes(event)))].sort();
+      found.set(`${frond.name} ${other.name}`, { from: frond.name, to: other.name, ...(events.length > 0 && { events }) });
     }
   }
 

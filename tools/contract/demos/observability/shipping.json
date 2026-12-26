@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -177,6 +177,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "shipment",
@@ -230,11 +231,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shipping"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "shipping/default/Shipment.quote": {
@@ -309,6 +309,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "shipment",
@@ -362,11 +363,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shipping"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -208,6 +208,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "post",
@@ -221,11 +222,11 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "blog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "digest",
@@ -239,11 +240,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "digest"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "blog/default/Post.list": {
@@ -308,6 +308,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "post",
@@ -321,11 +322,11 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "blog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "digest",
@@ -339,11 +340,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "digest"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

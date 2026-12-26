@@ -3,7 +3,7 @@
  *
  * `LogLine.args` states `json()`, and a `json()` is an object — a destination refused
  * `log.info('cache miss', 42)` for it, naming a drift that had not happened. The console is
- * for a human and the fact for a machine, so the wrapping is on the way out, not on the line
+ * for a human and the event for a machine, so the wrapping is on the way out, not on the line
  * the terminal shows.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -30,7 +30,7 @@ describe('a scalar handed to a logger', () => {
     expect(lines[0]!.args).toEqual([{ value: 42 }, { ok: true }, { value: [1, 2] }, { value: null }]);
   });
 
-  it('is printed as itself — the terminal is not where the fact travels', () => {
+  it('is printed as itself — the terminal is not where the event travels', () => {
     const { log } = announced();
     const printed = vi.spyOn(console, 'info').mockImplementation(() => {});
 

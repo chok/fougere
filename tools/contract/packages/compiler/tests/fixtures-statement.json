@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -306,6 +306,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "book",
@@ -625,11 +626,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shelf"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "shelf/default/Book.create": {
@@ -951,6 +951,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "book",
@@ -1270,11 +1271,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shelf"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": []
       }

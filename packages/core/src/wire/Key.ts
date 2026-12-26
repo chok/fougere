@@ -46,8 +46,8 @@ export class Key {
   }
 
   /** Ex: `Emit<PostPublished>`, and `Emit<CanBook, Verdict>` when the announcer waits for answers. */
-  static emit(fact: string, answer?: string): string {
-    return Key.of('Emit', ...[fact, answer].filter((one) => one !== undefined).map(upperFirst));
+  static emit(event: string, answer?: string): string {
+    return Key.of('Emit', ...[event, answer].filter((one) => one !== undefined).map(upperFirst));
   }
 
   /** Ex: `Transaction<[Account, Ledger]>`. */
@@ -72,13 +72,13 @@ export class Key {
     return this.port === port ? this.subjects : undefined;
   }
 
-  /** The fact it announces without waiting. */
-  emittedFact(): string | undefined {
+  /** The event it announces without waiting. */
+  emittedEvent(): string | undefined {
     return this.port === 'Emit' && this.subjects.length === 1 ? lowerFirst(this.subjects[0]!) : undefined;
   }
 
-  /** The fact it announces and waits on. */
-  awaitedFact(): string | undefined {
+  /** The event it announces and waits on. */
+  awaitedEvent(): string | undefined {
     return this.port === 'Emit' && this.subjects.length === 2 ? lowerFirst(this.subjects[0]!) : undefined;
   }
 

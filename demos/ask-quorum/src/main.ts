@@ -10,7 +10,7 @@
  * they said. No option, no mode — which is why a boot can refuse the one case it cannot
  * honour: a carrier reaches whoever subscribed elsewhere and brings nothing back.
  *
- * A subscriber declares nothing either: `Fact<CanBook>` answering `Promise<Verdict>` has an
+ * A subscriber declares nothing either: `Event<CanBook>` answering `Promise<Verdict>` has an
  * opinion, answering `Promise<void>` has none.
  *
  *   pnpm dev                                  # all four fronds here

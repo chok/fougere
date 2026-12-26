@@ -13,8 +13,8 @@ export interface ShapeFrond extends Box {
 export interface ShapeLink extends Line {
   calls: number;
   refused: number;
-  /** The facts one announces and the other listens to. */
-  facts: string[];
+  /** The events one announces and the other listens to. */
+  events: string[];
   /** Whether it goes over the network today. */
   isRemote: boolean;
 }
@@ -47,9 +47,9 @@ export class AppShape {
       })),
       links: drawing.lines.map((line) => {
         const { calls = 0, refused = 0 } = counted.find(({ from, to }) => from === line.from && to === line.to) ?? {};
-        const facts = declared.edges.find(({ from, to }) => from === line.from && to === line.to)?.facts ?? [];
+        const events = declared.edges.find(({ from, to }) => from === line.from && to === line.to)?.events ?? [];
 
-        return { ...line, calls, refused, facts, isRemote: [line.from, line.to].some((frond) => this.app.remotes[frond] !== undefined) };
+        return { ...line, calls, refused, events, isRemote: [line.from, line.to].some((frond) => this.app.remotes[frond] !== undefined) };
       }),
     };
   }

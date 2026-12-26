@@ -19,7 +19,7 @@ export function observability(options: ObservabilityOptions = {}): Extension {
         ctor: ExportHandler,
         deps: ['LogExport'],
         operations: {
-          record: { input: LogLine, binding: [{ name: 'line', optional: false, source: { kind: 'fact', factName: 'logLine' } }] },
+          record: { input: LogLine, binding: [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }] },
         },
       }],
     })],

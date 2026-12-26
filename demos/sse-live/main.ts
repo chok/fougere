@@ -53,14 +53,14 @@ async function main() {
     createContainer,
     storageFactory: createMemoryStorage,
     extensions: [{ name: 'session', state: { user: json(User) } }],
-    // The whole wiring. The fact's own name and its own fields — nothing written by hand.
-    // `fact` is the REGISTRATION name — `postChanged`, not the class name.
-    onEmit: (fact, payload) => {
-      if (fact !== 'postChanged') return;
+    // The whole wiring. The event's own name and its own fields — nothing written by hand.
+    // `event` is the REGISTRATION name — `postChanged`, not the class name.
+    onEmit: (event, payload) => {
+      if (event !== 'postChanged') return;
       const change = payload as Change;
       const told = live.notify('post', change);
       console.log(
-        `  ${dim('carrier')}  ${fact} → ${told.length ? told.join(', ') : dim('nobody')}`
+        `  ${dim('carrier')}  ${event} → ${told.length ? told.join(', ') : dim('nobody')}`
         + dim(`   payload on the wire: { entity: 'post' }`),
       );
     },

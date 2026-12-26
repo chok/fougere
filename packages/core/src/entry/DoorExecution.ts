@@ -1,5 +1,5 @@
 import { errorFrom, FougereError, outcomeOf } from '@fougere/error';
-import { DoorEvent } from '../dispatch/DoorEvent.js';
+import { DoorTransition } from '../dispatch/DoorTransition.js';
 import { DoorRequest } from '../wire/DoorRequest.js';
 import { toPublicError } from '../wire/toPublicError.js';
 import type { Door, DoorCycle, DoorState } from './door.js';
@@ -68,7 +68,7 @@ export class DoorExecution<Received, Decoded, Answer> {
   }
 
   private refuse(failure: unknown): Answer {
-    if (this.isObserved) this.cycle.lifecycle.publish(DoorEvent.failed(this.request, failure));
+    if (this.isObserved) this.cycle.lifecycle.publish(DoorTransition.failed(this.request, failure));
 
     return this.door.encode({ refused: this.refusalOf(failure) }, this.received, this.carrier);
   }
@@ -84,6 +84,6 @@ export class DoorExecution<Received, Decoded, Answer> {
   }
 
   private publish(stage: 'received' | 'decoded' | 'encoded'): void {
-    if (this.isObserved) this.cycle.lifecycle.publish(DoorEvent[stage](this.request));
+    if (this.isObserved) this.cycle.lifecycle.publish(DoorTransition[stage](this.request));
   }
 }

@@ -89,7 +89,7 @@ describe('an operation served to one audience', () => {
   it('is kept like any other when its work leaves the process', async () => {
     const spans: FinishedSpan[] = [];
     const surfaced = frond('shop', { handlers: [{ ctor: CartHandler, surface: 'admin', deps: [['Facade', 'StockHandler']], operations: { pay: { params: {} } } }], surfaces: { admin: ['cart'] } } as never);
-    const card = { fronds: [{ name: 'catalog', entities: [], facts: [], facades: [{ name: 'stock', ops: [{ name: 'count', kind: 'query', params: [] }] }] }] };
+    const card = { fronds: [{ name: 'catalog', entities: [], events: [], facades: [{ name: 'stock', ops: [{ name: 'count', kind: 'query', params: [] }] }] }] };
     await using app = await appWith({ sample: 0, onSpan: (span) => spans.push(span) }, {
       fronds: [surfaced, catalog()], remotes: { catalog: 'http://far' }, remoteTransport: () => async ({ op }) => (op === 'discover' ? card : 1),
     });

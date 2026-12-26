@@ -1,5 +1,5 @@
 /**
- * An op that takes a `Fact<T>` is called by the announcement and by no caller: REST serves no route
+ * An op that takes an `Event<T>` is called by the announcement and by no caller: REST serves no route
  * to it, GraphQL no field, and the envelope a page calls refuses it. The announcement still reaches
  * it — through the facade, as before.
  */

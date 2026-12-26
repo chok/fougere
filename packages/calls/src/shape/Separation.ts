@@ -30,7 +30,7 @@ export class Separation {
     return {
       costs: costly.map(({ operation, runs, calls }) => ({ operation, runs, perRun: Math.round((calls / runs) * 10) / 10 })).sort((one, other) => other.perRun - one.perRun),
       free: operations.length - costly.length,
-      obstacles: this.isElsewhere(this.frond) ? [] : [...this.outOfReach(), ...this.unheardFacts()],
+      obstacles: this.isElsewhere(this.frond) ? [] : [...this.outOfReach(), ...this.unheardEvents()],
       config: this.config(),
       command: this.isElsewhere(this.frond) ? 'fougere dev' : `fougere dev ${this.frond}`,
     };
@@ -54,11 +54,11 @@ export class Separation {
       .map(({ message }) => message);
   }
 
-  /** A fact goes from a process to an address, and an app has none. */
-  private unheardFacts(): string[] {
+  /** An event goes from a process to an address, and an app has none. */
+  private unheardEvents(): string[] {
     return declaredTopologyOf(this.app).edges
-      .filter(({ from, to, facts }) => from === this.frond && facts && !this.isElsewhere(to))
-      .map(({ to, facts }) => `'${to}' listens to ${facts!.join(', ')}, and a process that has no url cannot be reached: '${to}' would hear nothing. Give it a process too.`);
+      .filter(({ from, to, events }) => from === this.frond && events && !this.isElsewhere(to))
+      .map(({ to, events }) => `'${to}' listens to ${events!.join(', ')}, and a process that has no url cannot be reached: '${to}' would hear nothing. Give it a process too.`);
   }
 
   private config(): string {

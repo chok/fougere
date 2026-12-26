@@ -13,10 +13,10 @@ export interface IdentityCard {
     facades: { name: string; ops: CardOp[] }[];
     /** The named surfaces it answers on, each with a card of its own; read by another process alone. */
     surfaces?: string[];
-    /** The facts this frond ANNOUNCES — one entry per `Emit<T>` its handlers inject. */
-    facts: { name: string; schema?: SchemaDescriptor }[];
+    /** The events this frond ANNOUNCES — one entry per `Emit<T>` its handlers inject. */
+    events: { name: string; schema?: SchemaDescriptor }[];
   }[];
 }
 
 /** The card format this version writes and judges whole: a newer minor only adds words, which a reader sets aside. */
-export const CARD_FORMAT = '2.3';
+export const CARD_FORMAT = '1.0';

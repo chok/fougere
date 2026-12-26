@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -226,8 +226,8 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "clock"
             },
             {
@@ -265,6 +265,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "note",
@@ -556,11 +557,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "clock/default/Clock.now": {
@@ -864,8 +864,8 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "clock"
             },
             {
@@ -903,6 +903,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "note",
@@ -1194,11 +1195,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {
@@ -1305,7 +1305,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -1453,6 +1453,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "clock",
@@ -1466,11 +1467,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "clock"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "calls/default/Keep.record": {
@@ -1498,8 +1498,8 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "logLine",
-                  "kind": "fact"
+                  "eventName": "logLine",
+                  "kind": "event"
                 },
                 "name": "line",
                 "nullable": false,
@@ -1551,6 +1551,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "clock",
@@ -1564,11 +1565,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "clock"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

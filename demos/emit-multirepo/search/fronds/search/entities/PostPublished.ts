@@ -1,18 +1,18 @@
 /**
- * The one line this repository writes about someone else's fact: **it accepts it**.
+ * The one line this repository writes about someone else's event: **it accepts it**.
  *
  * The SHAPE is no longer here. `fougere sync` fetched it from the blog's identity card
  * (`pnpm sync`) and wrote `remotes/blog/entities/PostPublished.ts` — generated, versioned,
  * and written again whenever the emitter changes. This file re-exports it into
  * `search`'s own `entities/`, which is what makes the validator apply: the boot validates an
- * arriving fact against an entity of a scanned frond, and a copy under `remotes/`
+ * arriving event against an entity of a scanned frond, and a copy under `remotes/`
  * is not one.
  *
  * `@fronds/blog` and not a relative path into `remotes/`: the name means the same thing
  * whether that frond is on this disk or was fetched from a card, and only the name
  * survives the folder moving.
  *
- * Until the card published facts, the fields were copied by hand right here — two
+ * Until the card published events, the fields were copied by hand right here — two
  * declarations, nothing comparing them, and a drift nobody would have seen until a
  * payload was silently refused.
  *

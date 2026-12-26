@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -204,12 +204,13 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "accounting"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "transfer",
@@ -263,11 +264,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "banking"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "banking/default/Transfer.move": {
@@ -348,12 +348,13 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "accounting"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "transfer",
@@ -407,11 +408,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "banking"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

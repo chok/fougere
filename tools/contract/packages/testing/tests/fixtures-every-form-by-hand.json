@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -494,6 +494,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "note",
@@ -1553,19 +1554,18 @@
                       "name": "heard",
                       "params": [
                         {
-                          "from": "fact",
-                          "name": "fact"
+                          "from": "event",
+                          "name": "event"
                         }
                       ]
                     }
                   ]
                 }
               ],
-              "facts": [],
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "notes/default/Form.changes": {
@@ -1804,10 +1804,10 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "noteKept",
-                  "kind": "fact"
+                  "eventName": "noteKept",
+                  "kind": "event"
                 },
-                "name": "fact",
+                "name": "event",
                 "nullable": false,
                 "optional": false,
                 "undefinable": false
@@ -2854,6 +2854,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "note",
@@ -3895,11 +3896,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

@@ -7,7 +7,7 @@ export default class ArticleHandler {
     return { id, sku: 'fern', quantity: input.quantity, by: user?.email ?? null };
   }
 
-  /** What a restock adds up to, read off the fact. */
+  /** What a restock adds up to, read off the event. */
   async record(restock: Restock): Promise<number> {
     return restock.quantity;
   }

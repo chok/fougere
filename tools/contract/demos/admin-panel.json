@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -531,6 +531,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "customer",
@@ -2388,7 +2389,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             },
             {
@@ -2431,6 +2431,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "ticket",
@@ -2757,17 +2758,17 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "support"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "@fougere/admin"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "admin",
@@ -2786,11 +2787,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "admin"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "admin/default/Admin.open": {
@@ -4114,6 +4114,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "customer",
@@ -5971,7 +5972,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             },
             {
@@ -6014,6 +6014,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "ticket",
@@ -6340,17 +6341,17 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "support"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "@fougere/admin"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "admin",
@@ -6369,11 +6370,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "admin"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

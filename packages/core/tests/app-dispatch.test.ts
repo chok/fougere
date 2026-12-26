@@ -6,7 +6,7 @@ import {
   createApp,
   createAppRunner,
   createLocalRunner,
-  DispatchEvent,
+  DispatchTransition,
   type StorageFactory,
 } from '../src/index.js';
 import fronds from './fixtures/fronds.js';
@@ -22,34 +22,34 @@ const storageFactory: StorageFactory = () => ({
 }) as never;
 
 describe('App.dispatch', () => {
-  it('builds no event while nobody watches, and sees an observer added while the app runs', async () => {
+  it('builds no transition while nobody watches, and sees an observer added while the app runs', async () => {
     await using app = await createApp({ fronds, createContainer, storageFactory });
     const call = () => app.dispatch(new Call(new RouteAddress({ address: 'product', operation: 'list' })));
     await call();
 
-    const events: string[] = [];
-    const stop = app.observe((event) => { if (event instanceof DispatchEvent) events.push(event.stage); });
+    const transitions: string[] = [];
+    const stop = app.observe((transition) => { if (transition instanceof DispatchTransition) transitions.push(transition.stage); });
     await call();
     stop();
     await call();
 
-    expect(events).toEqual(['received', 'resolved', 'completed', 'settled']);
+    expect(transitions).toEqual(['received', 'resolved', 'completed', 'settled']);
   });
 
   it('executes a local route through the transverse lifecycle', async () => {
-    const events: DispatchEvent[] = [];
+    const transitions: DispatchTransition[] = [];
     await using app = await createApp({
       fronds,
       createContainer,
       storageFactory,
     });
-    app.observe((event) => { if (event instanceof DispatchEvent) events.push(event); });
+    app.observe((transition) => { if (transition instanceof DispatchTransition) transitions.push(transition); });
     const call = new Call(new RouteAddress({ address: 'product', operation: 'list' }));
 
     await expect(app.dispatch(call)).resolves.toMatchObject([{ id: '1', name: 'Fern' }]);
-    expect(events.map(({ stage }) => stage))
+    expect(transitions.map(({ stage }) => stage))
       .toEqual(['received', 'resolved', 'completed', 'settled']);
-    expect(events.find(({ stage }) => stage === 'resolved')).toMatchObject({ routeKind: 'local' });
+    expect(transitions.find(({ stage }) => stage === 'resolved')).toMatchObject({ routeKind: 'local' });
   });
 
   it('lets a late subscriber watch, and stop watching', async () => {
@@ -61,7 +61,7 @@ describe('App.dispatch', () => {
     });
 
     // `app.use` adds a middleware this late; this is its dual — participate, or watch.
-    const stop = app.observe((event) => seen.push(event.stage));
+    const stop = app.observe((transition) => seen.push(transition.stage));
     await app.dispatch(new Call(new RouteAddress({ address: 'product', operation: 'list' })));
     expect(seen).toEqual(['received', 'resolved', 'completed', 'settled']);
 
@@ -71,35 +71,35 @@ describe('App.dispatch', () => {
   });
 
   it('makes createAppRunner an entry over the same dispatcher', async () => {
-    const events: DispatchEvent[] = [];
+    const transitions: DispatchTransition[] = [];
     await using app = await createApp({
       fronds,
       createContainer,
       storageFactory,
     });
-    app.observe((event) => { if (event instanceof DispatchEvent) events.push(event); });
+    app.observe((transition) => { if (transition instanceof DispatchTransition) transitions.push(transition); });
 
     await createAppRunner(app)({ address: 'product', op: 'list' }, Invocation.empty);
 
-    expect(events.map(({ stage }) => stage))
+    expect(transitions.map(({ stage }) => stage))
       .toEqual(['received', 'resolved', 'completed', 'settled']);
   });
 
   it('shares a system route with every surface', async () => {
-    const events: DispatchEvent[] = [];
+    const transitions: DispatchTransition[] = [];
     await using app = await createApp({
       fronds,
       createContainer,
       storageFactory,
     });
-    app.observe((event) => { if (event instanceof DispatchEvent) events.push(event); });
+    app.observe((transition) => { if (transition instanceof DispatchTransition) transitions.push(transition); });
 
     await createAppRunner(app, 'admin')(
       { address: 'rpc', op: 'discover' },
       Invocation.empty,
     );
 
-    expect(events.find(({ stage }) => stage === 'resolved')).toMatchObject({ routeKind: 'system' });
+    expect(transitions.find(({ stage }) => stage === 'resolved')).toMatchObject({ routeKind: 'system' });
   });
 
   it('keeps incoming transports local without a second dispatch engine', async () => {

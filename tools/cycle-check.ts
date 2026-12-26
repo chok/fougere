@@ -9,7 +9,7 @@
  * does not settle it: a family cycle is about PLACEMENT, and a type it erases still says
  * a thing sits in the wrong family. Measured 2026-09-01, when core went from three such
  * cycles to none: all three were type-only, and each was one misplaced thing rather than
- * two tangled families — `RouteKind` reached through `DispatchEvent`, and three functions
+ * two tangled families — `RouteKind` reached through `DispatchTransition`, and three functions
  * taking an `App` sat on the wire. A guard blind to those would have watched it happen.
  *
  * So both are reported; `(type-only)` marks the ones the emitted JS does not contain.
@@ -17,7 +17,7 @@
  * It reads PAIRS, and that is its ceiling: the same commit read as a graph is ONE
  * strongly connected component of eight directories out of ten, held by eight erased
  * edges — three of which sufficed. Three pairs and one eight-way tangle are the same
- * fact seen at two resolutions, and this file only reaches the first. It exists because
+ * event seen at two resolutions, and this file only reaches the first. It exists because
  * the tool that reads the second is not published; when it is, delete this.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';

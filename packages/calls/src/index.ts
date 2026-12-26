@@ -30,7 +30,7 @@ export function calls({ max, panel }: CallsOptions = {}): Extension {
         operations: {
           record: {
             input: LogLine,
-            binding: [{ name: 'line', optional: false, source: { kind: 'fact', factName: 'logLine' } }],
+            binding: [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }],
           },
         },
       }],

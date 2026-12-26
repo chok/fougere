@@ -17,7 +17,7 @@ const operations = new Map<string, Record<string, unknown>>([
   ['delete', { kind: 'command', binding: [designating] }],
   ['publish', { kind: 'command', binding: [designating] }],
   ['archive', { kind: 'command', binding: [designating], protocols: { rest: { method: 'PUT', path: '/posts/:id/archived' } } }],
-  ['onPublished', { kind: 'command', binding: [{ name: 'fact', source: { kind: 'fact', factName: 'postPublished' }, optional: false }] }],
+  ['onPublished', { kind: 'command', binding: [{ name: 'event', source: { kind: 'event', eventName: 'postPublished' }, optional: false }] }],
 ]);
 
 const options = { prefix: '/v1' };
@@ -51,7 +51,7 @@ describe('REST answersAt', () => {
     expect(answersAt('archive')).toBe('PUT /v1/journal/posts/:id/archived');
   });
 
-  it('answers nothing for an op a fact calls', () => {
+  it('answers nothing for an op an event calls', () => {
     expect(answersAt('onPublished')).toBeUndefined();
   });
 });

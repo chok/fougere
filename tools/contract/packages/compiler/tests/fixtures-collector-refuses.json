@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -229,6 +229,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "desk",
@@ -270,11 +271,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "desk"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "desk/default/Desk.maybe": {
@@ -383,6 +383,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "desk",
@@ -424,11 +425,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "desk"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

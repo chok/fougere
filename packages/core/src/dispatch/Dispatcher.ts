@@ -1,7 +1,7 @@
 import { CARRIES_LINE } from '../builtin/LogLine.js';
 import { call as running } from '../slots.js';
 import type { Call } from '../wire/Call.js';
-import { DispatchEvent } from './DispatchEvent.js';
+import { DispatchTransition } from './DispatchTransition.js';
 import { DispatchLifecycle } from './DispatchLifecycle.js';
 import type { DispatchPort } from './DispatchPort.js';
 import type { Route } from './Route.js';
@@ -69,22 +69,22 @@ export class Dispatcher<H = never> implements DispatchPort {
     let release: (() => void) | undefined;
     const watched = this.lifecycle.observed();
     const request = watched ? this.lifecycle.request() : undefined;
-    if (watched) this.lifecycle.publish(DispatchEvent.received(call, request, running.current()));
+    if (watched) this.lifecycle.publish(DispatchTransition.received(call, request, running.current()));
 
     try {
       release = this.inFlight.enter(call.address.address, call.address.operation);
       route = await this.routeFor(call);
 
-      if (watched) this.lifecycle.publish(DispatchEvent.resolved(call, route.kind, request));
+      if (watched) this.lifecycle.publish(DispatchTransition.resolved(call, route.kind, request));
       const result = await (watched ? this.running(call, route) : route.execute(call));
-      if (watched) this.lifecycle.publish(DispatchEvent.completed(call, route.kind, request));
+      if (watched) this.lifecycle.publish(DispatchTransition.completed(call, route.kind, request));
 
       return result;
     } catch (error) {
-      if (watched) this.lifecycle.publish(DispatchEvent.failed(call, error, route?.kind, request));
+      if (watched) this.lifecycle.publish(DispatchTransition.failed(call, error, route?.kind, request));
       throw error;
     } finally {
-      if (watched) this.lifecycle.publish(DispatchEvent.settled(call, route?.kind, request));
+      if (watched) this.lifecycle.publish(DispatchTransition.settled(call, route?.kind, request));
       release?.();
     }
   }

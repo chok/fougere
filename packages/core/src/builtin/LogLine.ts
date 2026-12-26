@@ -1,6 +1,6 @@
 import { entity, oneOf, text, json, list, optional, created } from '@fougere/schema';
 
-/** One log line, announced like any other fact. */
+/** One log line, announced like any other event. */
 export default class LogLine extends entity({
   level: oneOf('debug', 'info', 'warn', 'error'),
   /** Who wrote it — 'app', 'app:catalog'. */
@@ -13,7 +13,7 @@ export default class LogLine extends entity({
   at: created(),
 }) {}
 
-/** The fact a boot announces, spelled once. */
+/** The event a boot announces, spelled once. */
 export const LOG_LINE = 'logLine';
 
 /** The addresses whose operations carry a line; filled by the boot. */

@@ -22,7 +22,7 @@ const card = {
         { name: 'count', kind: 'query', params: [] },
       ],
     }],
-    facts: [],
+    events: [],
   }],
 };
 

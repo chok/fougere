@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -214,6 +214,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "invoice",
@@ -309,11 +310,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "billing"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "billing/default/Invoice.doubleCents": {
@@ -450,6 +450,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "invoice",
@@ -545,11 +546,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "billing"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

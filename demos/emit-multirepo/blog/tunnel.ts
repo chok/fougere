@@ -1,7 +1,7 @@
 /**
  * Repository A again — same fronds, same `PostHandler`, another carrier.
  *
- * No broker here. This process holds a socket open and pushes facts down it. What it does
+ * No broker here. This process holds a socket open and pushes events down it. What it does
  * NOT do is read anyone's code: it learns who listens to what because the listener said so
  * when it connected. That is the whole difference with `emit-split`, where the emitter knew
  * because `search/` was on its own disk.
@@ -57,14 +57,14 @@ async function main() {
   const app = await createApp({
     ...(await appOptionsOf(import.meta.dirname)),
     createContainer,
-    onEmit: (fact, payload) => {
+    onEmit: (event, payload) => {
       let reached = 0;
       for (const [socket, topics] of listeners) {
-        if (!topics.has(fact)) continue;
-        socket.write(`${JSON.stringify({ fact, payload })}\n`);
+        if (!topics.has(event)) continue;
+        socket.write(`${JSON.stringify({ event, payload })}\n`);
         reached += 1;
       }
-      console.log(`\x1b[33m[blog]\x1b[0m ${fact} → ${reached} listener(s) down the tunnel`);
+      console.log(`\x1b[33m[blog]\x1b[0m ${event} → ${reached} listener(s) down the tunnel`);
     },
   });
 

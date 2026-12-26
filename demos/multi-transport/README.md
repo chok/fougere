@@ -63,5 +63,5 @@ does not get a say.
 **Redis, MQTT, Kafka** have the same shape as `socket-transport.ts`. Redis is the shortest, because a
 per-call reply key does the pairing for you (`LPUSH fougere:calls` / `BLPOP fougere:reply:<id>`).
 
-A transport carries a call and its answer. To publish without waiting, announce a fact with
+A transport carries a call and its answer. To publish without waiting, announce an event with
 `Emit<T>`: [emit-multirepo](../emit-multirepo) puts a broker under one.

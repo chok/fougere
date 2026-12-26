@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -237,6 +237,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "reading",
@@ -519,11 +520,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "sensors"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "sensors/default/Reading.create": {
@@ -766,6 +766,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "reading",
@@ -1048,11 +1049,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "sensors"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

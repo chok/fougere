@@ -1,7 +1,7 @@
 # emit-multirepo — two repositories that never read each other
 
 `blog/` and `search/` are two separate projects. Neither contains one line of the other's
-source — `search` gets the fact's shape the way a stranger does, off the wire.
+source — `search` gets the event's shape the way a stranger does, off the wire.
 
 ```bash
 pnpm install
@@ -40,7 +40,7 @@ repositories, nothing throws and nothing warns above debug level. Step 2 adds th
 
 ## Why step 1 fails
 
-Fougere finds a fact's listeners by **reading their code**. In one project that works, even
+Fougere finds an event's listeners by **reading their code**. In one project that works, even
 across processes ([emit-split](../emit-split) shows it). Across repositories the code is not
 there, the index is empty, and the emission reaches nobody.
 
@@ -53,18 +53,18 @@ Neither side learns anything about the other. Each derives its half from its own
 they meet on **a name**:
 
 ```ts
-// blog — the name comes from the fact, never written by hand
-onEmit: async (fact, payload) => fetch(`${BROKER}/publish`, { … body: { topic: fact, payload } })
+// blog — the name comes from the event, never written by hand
+onEmit: async (event, payload) => fetch(`${BROKER}/publish`, { … body: { topic: event, payload } })
 
 // search — read off its own signatures, declared nowhere else
 const topics = app.listensTo();            // ['postPublished']
 ```
 
-`app.listensTo()` comes from the `Fact<PostPublished>` in `IndexHandler`. Delete that
+`app.listensTo()` comes from the `Event<PostPublished>` in `IndexHandler`. Delete that
 parameter and the subscription disappears with it.
 
 On arrival the payload goes through the **same local dispatch** the emitter would have used
-in-process — so the validator, the binding and the middlewares apply. A fact off a wire is
+in-process — so the validator, the binding and the middlewares apply. An event off a wire is
 validated against the entity it is.
 
 ## Where the shape comes from
@@ -74,24 +74,24 @@ The name is derived on both sides. The **shape** is not: `search` must know that
 this disk says so.
 
 It comes from the identity card, which publishes two lists per frond — the facades you may
-call, and the facts that leave:
+call, and the events that leave:
 
 ```json
 { "name": "blog",
   "facades": [{ "name": "post", "ops": [...], "schema": {...} }],
-  "facts": [{ "name": "postPublished", "schema": {...} }] }
+  "events": [{ "name": "postPublished", "schema": {...} }] }
 ```
 
 `fougere sync` turns the second into a class under `remotes/blog/`, and `search`
 re-exports it into its own `entities/` in one line — the only thing this repository states
-about someone else's fact is that it accepts it:
+about someone else's event is that it accepts it:
 
 ```ts
 // search/fronds/search/entities/PostPublished.ts
 export { default } from '@fronds/blog/entities/PostPublished.js';
 ```
 
-That re-export is not decoration: the boot validates an arriving fact against an entity of a
+That re-export is not decoration: the boot validates an arriving event against an entity of a
 **scanned** frond, and a package under `.fougere/` is not one. With it, a payload the
 emitter's own declaration refuses is refused here too:
 
@@ -101,11 +101,11 @@ emitter's own declaration refuses is refused here too:
 ```
 
 The fields used to be copied by hand into that file. Two declarations, nothing comparing
-them, and the drift would have shown up as a fact silently refused.
+them, and the drift would have shown up as an event silently refused.
 
 ## Catching up after being offline
 
-Stop `search`, publish, start it again — the fact arrives:
+Stop `search`, publish, start it again — the event arrives:
 
 ```
 [broker]  #1 postPublished → 0 online, kept in the log      ← nobody listening
@@ -115,12 +115,12 @@ Stop `search`, publish, start it again — the fact arrives:
 ```
 
 **None of that is Fougere.** Durability is three things and all three are in `broker.ts`:
-a log, a cursor per named subscriber, and an ack that only moves the cursor once the fact
+a log, a cursor per named subscriber, and an ack that only moves the cursor once the event
 was handled. `Emit` is a resolver — it answers *who* — and a resolver holds nothing.
 
 What Fougere owes a carrier is the ability to answer "did it land?", and that is
 `app.deliver()`: it resolves when every local listener is done, and rejects when one
-refused. Watch a fact the subscriber cannot read:
+refused. Watch an event the subscriber cannot read:
 
 ```
 [search]  #2 refused — not acking, it will come back
@@ -128,7 +128,7 @@ refused. Watch a fact the subscriber cannot read:
 ```
 
 Had `deliver` resolved blindly — which it did until it was made to wait — the subscriber
-would have acked a fact it never handled, and the log would have moved past it forever.
+would have acked an event it never handled, and the log would have moved past it forever.
 
 ## The same thing without a broker — a tunnel
 
@@ -156,7 +156,7 @@ The emitter still reads nobody's code. It **learns** from the handshake:
 socket.write(JSON.stringify({ subscribe: app.listensTo() }));
 ```
 
-Stop `search` and the count drops back to zero: the emitter forgets, and the facts
+Stop `search` and the count drops back to zero: the emitter forgets, and the events
 published meanwhile are gone. Nothing is held, by anyone.
 
 ### Which carrier, and why
@@ -176,5 +176,5 @@ emitter holds one connection per listener.
 - **The broker is eighty lines of stand-in.** Real deployments put NATS, Redis or Kafka
   there. Nothing about the shape changes: subscribers announce names, publishers hand a
   name and a payload.
-- **The sync is manual and one-way.** Nothing tells `search` that the blog's fact has
+- **The sync is manual and one-way.** Nothing tells `search` that the blog's event has
   changed shape; re-running `pnpm sync` is a decision someone takes.

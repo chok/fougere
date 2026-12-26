@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -177,6 +177,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "price",
@@ -190,11 +191,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "pricing/default/Price.totalPrice": {
@@ -228,6 +228,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "price",
@@ -241,11 +242,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { AppBoot } from '../src/boot/AppBoot.js';
 import type { CreateAppOptions } from '../src/boot/CreateAppOptions.js';
 import { Module, type EntityRows } from '../src/boot/Module.js';
-import { Collect, createLocalRunner, Fact, frond, Invocation, Present, Repository, type Storage } from '../src/index.js';
+import { Collect, createLocalRunner, Event, frond, Invocation, Present, Repository, type Storage } from '../src/index.js';
 import { standard } from '../src/module/standard.js';
 import { StorageWrite } from '../src/storage/StorageWrite.js';
 import { sharedMemory } from './memory.js';
@@ -35,7 +35,7 @@ const asking = {
   collector: { fronds: [frond('blog', { entities: [Note], collectors: [{ ctor: Finder, extends: [Collect, Note] }] } as never)] },
   presenter: { fronds: [frond('blog', { entities: [Note], presenters: [{ ctor: Counter, extends: [Present, Note] }] } as never)] },
   value: { fronds: [frond('blog', { entities: [Note] })], values: { sourceOf: () => 'env' } as never },
-  fact: { fronds: [frond('blog', { entities: [Note], handlers: [{ ctor: Listening, operations: { hear: { params: { note: Fact(Note) } } } }] } as never)] },
+  event: { fronds: [frond('blog', { entities: [Note], handlers: [{ ctor: Listening, operations: { hear: { params: { note: Event(Note) } } } }] } as never)] },
   state: { fronds: [frond('blog', {})], state: { cart: {} } as never },
 } satisfies Record<string, CreateAppOptions>;
 

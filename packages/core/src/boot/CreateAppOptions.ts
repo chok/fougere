@@ -56,6 +56,6 @@ export interface CreateAppOptions extends SourceRouting {
   protocols?: ProtocolConfig;
   /** How each name of the caller's state is kept — see `FougereConfig.state`. */
   state?: Record<string, StateEntry>;
-  /** Carries an announced fact out of this process — a broker, a queue, a log. */
-  onEmit?: (fact: string, payload: unknown) => void | Promise<void>;
+  /** Carries an announced event out of this process — a broker, a queue, a log. */
+  onEmit?: (event: string, payload: unknown) => void | Promise<void>;
 }

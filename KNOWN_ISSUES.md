@@ -11,9 +11,9 @@ the page of what it is about, and a missing feature is not a problem.
   scratch `shop`. Giving `search`'s process a `url`, or `blog` back in the Nuxt process, is the
   answer; a carrier is the other.
 - **A remote that never answered is a hole only `Emit<T, A>` refuses.** Asked at the first
-  announcement and unreachable, its listeners are unknown: `Emit<T>` warns that the fact did not
-  reach it and goes on, `Emit<T, A>` refuses the announcement (`FactListeners`,
-  `module/fact/`). Once reached, a remote that stops is a subscriber that fails — `ERR …
+  announcement and unreachable, its listeners are unknown: `Emit<T>` warns that the event did not
+  reach it and goes on, `Emit<T, A>` refuses the announcement (`EventListeners`,
+  `module/event/`). Once reached, a remote that stops is a subscriber that fails — `ERR …
   unreachable`, the announcement goes on. Nothing is queued in either case: that is a carrier's.
 - **Two processes on SQLite whose rows name each other can wait on each other until the call times out**
   — each holds its one connection across its call to the other, which needs that connection to answer.

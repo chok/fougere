@@ -6,15 +6,15 @@ export class DriftReport {
   constructor(private readonly drift: CardDrift) {}
 
   lines(): string[] {
-    const { frond, missingDoors, missingOps, shapes, facts } = this.drift;
+    const { frond, missingDoors, missingOps, shapes, events } = this.drift;
 
     return [
       ...missingDoors.map((facade) => `${frond}.${facade} — you call it, it is not served`),
       ...missingOps.map(({ facade, ops }) => `${frond}.${facade} — gone: ${ops.join(', ')}`),
       ...shapes.flatMap(({ facade, op, changes }) => changes.map((change) => `${frond}.${facade}.${op} — ${this.describe(change)}`)),
-      ...facts.flatMap(({ fact, changes }) => (changes === 'gone'
-        ? [`${fact} — you subscribe to it, it is no longer announced`]
-        : changes.map((change) => `${fact} — ${this.describe(change)} → ${this.orderFor(change)}`))),
+      ...events.flatMap(({ event, changes }) => (changes === 'gone'
+        ? [`${event} — you subscribe to it, it is no longer announced`]
+        : changes.map((change) => `${event} — ${this.describe(change)} → ${this.orderFor(change)}`))),
     ];
   }
 

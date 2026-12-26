@@ -6,7 +6,7 @@ import { Key } from '../wire/Key.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 
 /** What a declaration asks of a process beyond the classes of its frond. */
-export type Need = 'relation' | 'transaction' | 'collector' | 'presenter' | 'value' | 'fact' | 'state';
+export type Need = 'relation' | 'transaction' | 'collector' | 'presenter' | 'value' | 'event' | 'state';
 
 /** What the fronds and the options of an app ask for, each with who asks: a module left out would otherwise be silent. */
 export class Needs {
@@ -29,14 +29,14 @@ export class Needs {
   private read(frond: Frond, { values }: CreateAppOptions): void {
     const fields = frond.entities.flatMap(({ entityClass }) =>
       Object.entries(entityClass.getFields()).map(([field, declared]) => ({ at: `${entityClass.name}.${field}`, role: Role.of(declared) })));
-    const facts = [...frond.announcedFacts(), ...frond.awaitedFacts(), ...frond.heardFacts()];
+    const events = [...frond.announcedEvents(), ...frond.awaitedEvents(), ...frond.heardEvents()];
 
     this.note('relation', fields.filter(({ role }) => role.isReference() || role.isCollection()).map(({ at }) => `${at} names another entity`));
     this.note('transaction', frond.classes.filter(({ deps }) => deps.some((key) => new Key(key).transacted())).map(({ ctor }) => `${ctor.name} asks for a Transaction`));
     this.note('collector', frond.collectors.map(({ ctor }) => `${ctor.name} finds a parameter`));
     this.note('presenter', frond.presenters.map(({ ctor }) => `${ctor.name} computes fields`));
     this.note('value', frond.entities.filter(({ name }) => values?.sourceOf(name) !== undefined).map(({ name }) => `${name} is held as one value`));
-    this.note('fact', facts.map((fact) => `The frond '${frond.name}' announces or hears ${fact}`));
+    this.note('event', events.map((event) => `The frond '${frond.name}' announces or hears ${event}`));
   }
 
   private note(need: Need, reasons: readonly string[]): void {

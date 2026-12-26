@@ -12,8 +12,8 @@ export interface CardDrift {
   missingOps: { facade: string; ops: string[] }[];
   /** What an operation the consumer still calls answers, and how it moved. */
   shapes: { facade: string; op: string; changes: Change[] }[];
-  /** A fact the consumer subscribes to whose shape moved, or that is gone. */
-  facts: { fact: string; changes: Change[] | 'gone' }[];
+  /** An event the consumer subscribes to whose shape moved, or that is gone. */
+  events: { event: string; changes: Change[] | 'gone' }[];
 }
 
 /** One frond on two cards: the one a consumer synced, and the one its producer answers now. */
@@ -45,18 +45,18 @@ export class CardComparison {
 
         return changes.length > 0 ? [{ facade, op, changes }] : [];
       })),
-      facts: this.driftInFacts(),
+      events: this.driftInEvents(),
     };
   }
 
-  private driftInFacts(): CardDrift['facts'] {
-    const announced = new Map(this.theirs.flatMap((frond) => frond.facts ?? []).map((fact) => [fact.name, fact.schema] as const));
+  private driftInEvents(): CardDrift['events'] {
+    const announced = new Map(this.theirs.flatMap((frond) => frond.events ?? []).map((event) => [event.name, event.schema] as const));
 
-    return this.mine.flatMap((frond) => frond.facts ?? []).flatMap(({ name: fact, schema }): CardDrift['facts'] => {
-      if (!announced.has(fact)) return [{ fact, changes: 'gone' }];
-      const changes = this.changes(schema, announced.get(fact));
+    return this.mine.flatMap((frond) => frond.events ?? []).flatMap(({ name: event, schema }): CardDrift['events'] => {
+      if (!announced.has(event)) return [{ event, changes: 'gone' }];
+      const changes = this.changes(schema, announced.get(event));
 
-      return changes.length > 0 ? [{ fact, changes }] : [];
+      return changes.length > 0 ? [{ event, changes }] : [];
     });
   }
 

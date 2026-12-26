@@ -1,11 +1,11 @@
 /**
  * `Emit<T, A>` — an announcement that waits, and the second type is the whole declaration.
  *
- * `Emit<T>` hands the fact over and returns; `Emit<T, Verdict>` waits for every subscriber
+ * `Emit<T>` hands the event over and returns; `Emit<T, Verdict>` waits for every subscriber
  * and gives back what they said. No option and no mode: whether it waits is in the
  * signature, which is why a boot can refuse the one case it cannot honour.
  *
- * A subscriber says nothing new either — `Fact<T>` answering `Promise<void>` has no
+ * A subscriber says nothing new either — `Event<T>` answering `Promise<void>` has no
  * opinion, and any other return is one.
  */
 import { describe, it, expect } from 'vitest';
@@ -29,7 +29,7 @@ const subscribing = (ctor: new () => unknown) => ({
   deps: [],
   operations: {
     check: {
-      binding: [{ name: 'question', optional: false, source: { kind: 'fact' as const, factName: 'canBook' } }],
+      binding: [{ name: 'question', optional: false, source: { kind: 'event' as const, eventName: 'canBook' } }],
     },
   },
 });
@@ -73,7 +73,7 @@ const app = (...subscribers: (new () => unknown)[]) => createApp({
 });
 
 const announce = (built: Awaited<ReturnType<typeof app>>) =>
-  built.container.resolve<(fact: unknown) => Promise<Verdict[]>>('Emit<CanBook, Verdict>');
+  built.container.resolve<(event: unknown) => Promise<Verdict[]>>('Emit<CanBook, Verdict>');
 
 describe('an announcement that waits', () => {
   it('gives back what every subscriber answered', async () => {
@@ -106,9 +106,9 @@ describe('an announcement that waits', () => {
   it('does not wait when the announcement declares no answer type', async () => {
     await using built = await app(Rooms);
 
-    // The same fact, the other key: `Emit<CanBook>` hands it over and returns nothing.
+    // The same event, the other key: `Emit<CanBook>` hands it over and returns nothing.
     // Two functions, because they are two relationships to the same subject.
-    const said = built.container.resolve<(fact: unknown) => Promise<unknown[]>>('Emit<CanBook>');
+    const said = built.container.resolve<(event: unknown) => Promise<unknown[]>>('Emit<CanBook>');
     expect(await said({ room: 'library' })).toEqual([]);
   });
 
@@ -120,7 +120,7 @@ describe('an announcement that waits', () => {
       fronds: [frond('booking', { entities: [CanBook, Verdict], handlers: [booking] })],
       createContainer,
       onEmit: async () => {},
-    })).rejects.toThrow(/Emit<canBook, …> waits for answers, but this app sends facts through a carrier/);
+    })).rejects.toThrow(/Emit<canBook, …> waits for answers, but this app sends events through a carrier/);
   });
 });
 

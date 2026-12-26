@@ -15,14 +15,14 @@ interface Delivery {
   answer: Promise<unknown>;
 }
 
-/** One fact on its way, from what was announced to what each listener made of it. */
+/** One event on its way, from what was announced to what each listener made of it. */
 export class Announcement {
-  /** The facts being handed over around this one: what makes a loop visible. */
+  /** The events being handed over around this one: what makes a loop visible. */
   private static readonly chain = ambient.slot<readonly string[]>('chain');
 
   private deliveries: readonly Delivery[] = [];
 
-  constructor(private readonly fact: string, private readonly calls: FacadeCalls, private readonly log: Logger) {}
+  constructor(private readonly event: string, private readonly calls: FacadeCalls, private readonly log: Logger) {}
 
   /** Fills what the entity fills at creation, which no announcer has to know. */
   stamp(announced: unknown, shape: SchemaView | undefined): unknown {
@@ -31,15 +31,15 @@ export class Announcement {
     return shape && isRow ? applyCreate(shape.getFields(), announced as Record<string, unknown>) : announced;
   }
 
-  /** Hands the fact to every listener at once, waiting for none. */
+  /** Hands the event to every listener at once, waiting for none. */
   deliver(payload: unknown, listeners: readonly Listener[]): void {
     const chain = Announcement.chain.current() ?? [];
-    if (chain.includes(this.fact)) this.refuseLoop(chain);
-    if (listeners.length === 0) this.log.debug(`${this.fact} — nobody listens`);
+    if (chain.includes(this.event)) this.refuseLoop(chain);
+    if (listeners.length === 0) this.log.debug(`${this.event} — nobody listens`);
 
     this.deliveries = listeners.map((listener) => ({
       listener,
-      answer: Announcement.chain.within([...chain, this.fact], async () => this.call(listener, payload)),
+      answer: Announcement.chain.within([...chain, this.event], async () => this.call(listener, payload)),
     }));
   }
 
@@ -57,7 +57,7 @@ export class Announcement {
 
     if (refusals.length > 0) {
       const names = refusals.map(({ listener }) => listener).join(', ');
-      throw new AggregateError(refusals.map(({ cause }) => cause), `${this.fact} — ${refusals.length} of ${says(names, this.deliveries.length)}`);
+      throw new AggregateError(refusals.map(({ cause }) => cause), `${this.event} — ${refusals.length} of ${says(names, this.deliveries.length)}`);
     }
 
     return settled.flatMap((result) => (result.status === 'fulfilled' && result.value != null ? [result.value as unknown] : []));
@@ -65,13 +65,13 @@ export class Announcement {
 
   private async call({ facade, op }: Listener, payload: unknown): Promise<unknown> {
     const calls = this.calls(facade);
-    if (!calls) throw new Error(`${this.fact} → ${facade} could not be reached`);
+    if (!calls) throw new Error(`${this.event} → ${facade} could not be reached`);
 
     return await calls[op]!({ ...Invocation.empty, input: payload });
   }
 
   private logRefusal(listener: Listener, cause: unknown): void {
-    const line = `${this.fact} → ${listener}`;
+    const line = `${this.event} → ${listener}`;
     const shape = this.refusedShape(cause);
     if (shape) this.log.error(line, shape);
     else Failure.of(cause).write(line, cause, (text, ...args) => this.log.error(text, ...args));
@@ -83,13 +83,13 @@ export class Announcement {
     if (!errors?.length) return undefined;
 
     return `refused the shape — ${errors.map(({ path, message }) => `${dotted(path)}: ${message}`).join(', ')}.`
-      + ` If '${this.fact}' changed, this copy may be older than the sender's: re-run \`fougere sync\`. ${WITHOUT_GLOBAL_INSTALL}`;
+      + ` If '${this.event}' changed, this copy may be older than the sender's: re-run \`fougere sync\`. ${WITHOUT_GLOBAL_INSTALL}`;
   }
 
   private refuseLoop(chain: readonly string[]): never {
     throw new Error(
-      `Facts announced in a loop: ${[...chain, this.fact].join(' → ')}. `
-      + 'One of these subscribers announces a fact that leads back here. Announce it somewhere else.',
+      `Events announced in a loop: ${[...chain, this.event].join(' → ')}. `
+      + 'One of these subscribers announces an event that leads back here. Announce it somewhere else.',
     );
   }
 }

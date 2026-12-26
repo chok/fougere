@@ -25,7 +25,7 @@ export interface BootOptions {
   remotes?: Record<string, string>;
   /** Replaces the transport every address of the topology names by its scheme. */
   remoteTransport?: (url: string) => Transport;
-  /** Carries an announced fact out of this process. */
+  /** Carries an announced event out of this process. */
   onEmit?: CreateAppOptions['onEmit'];
   /** The data layer, built from the config — `boot()` called the factory, so `boot()` closes it. */
   storage?: (config: FougereConfig) => ResolvedStorage;

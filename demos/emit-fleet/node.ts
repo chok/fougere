@@ -35,7 +35,7 @@ async function main() {
     // Which device this is, read from NODE_ID as the `Node` value the handler asks for.
     ...layerOf(resolveStorage({ env: { type: 'env', values: ['Node'] } })),
     // Upward, on the very socket the device opened. A NAT lets nothing in; it lets this out.
-    onEmit: (fact, payload) => { live?.write(`${JSON.stringify({ fact, payload })}\n`); },
+    onEmit: (event, payload) => { live?.write(`${JSON.stringify({ event, payload })}\n`); },
   });
 
   /** Reconnect with a backoff that stops growing — a device may be down for hours. */
@@ -45,7 +45,7 @@ async function main() {
 
     socket.on('connect', () => {
       live = socket;
-      // The handshake, derived: `listensTo()` comes off `Fact<Recalibrate>` in the handler.
+      // The handshake, derived: `listensTo()` comes off `Event<Recalibrate>` in the handler.
       socket.write(`${JSON.stringify({ id: ME, subscribe: app.listensTo() })}\n`);
       console.log(`\x1b[36m[${ME}]\x1b[0m connected — listens to ${app.listensTo().join(', ')}`);
     });
@@ -55,10 +55,10 @@ async function main() {
       buffer += chunk;
       let cut: number;
       while ((cut = buffer.indexOf('\n')) >= 0) {
-        const { fact, payload } = JSON.parse(buffer.slice(0, cut)) as { fact: string; payload: unknown };
+        const { event, payload } = JSON.parse(buffer.slice(0, cut)) as { event: string; payload: unknown };
         buffer = buffer.slice(cut + 1);
-        void app.deliver(fact, payload)
-          .catch((cause) => console.log(`\x1b[31m[${ME}]\x1b[0m ${fact} refused: ${(cause as Error).message}`));
+        void app.deliver(event, payload)
+          .catch((cause) => console.log(`\x1b[31m[${ME}]\x1b[0m ${event} refused: ${(cause as Error).message}`));
       }
     });
 

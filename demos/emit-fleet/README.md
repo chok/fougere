@@ -46,7 +46,7 @@ and the connection is bidirectional:
 [hub] sensor-2 → 23.7°C
 ```
 
-The hub calls `app.deliver(fact, payload)` and **not** the emission value: resolving that
+The hub calls `app.deliver(event, payload)` and **not** the emission value: resolving that
 would carry the reading straight back out through `onEmit` and echo it to the whole fleet.
 Receiving and announcing are two operations; only one of them leaves.
 
@@ -61,7 +61,7 @@ Receiving and announcing are two operations; only one of them leaves.
 ```
 
 `remotes:` names a *kind* of Frond, never an instance, so the device's name travels **with
-the fact** and each one decides for itself. It works, and the cost is on the screen: three
+the event** and each one decides for itself. It works, and the cost is on the screen: three
 devices woken for an order meant for one. At five hundred it is no longer a detail.
 
 ## What to add for production

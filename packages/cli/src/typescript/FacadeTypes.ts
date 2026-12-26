@@ -53,6 +53,6 @@ export class FacadeTypes {
     if (schema) return new ValueType(schema).text();
     if (from === 'query') return 'ListOptions';
 
-    return ['input', 'fact'].includes(from) && input ? ValueType.object(input.properties, input.required) : 'unknown';
+    return ['input', 'event'].includes(from) && input ? ValueType.object(input.properties, input.required) : 'unknown';
   }
 }

@@ -9,7 +9,7 @@ class Price extends entity({ id: primary(), cents: number() }) {}
 const output = Card.fromSchema(Price, 'price').descriptor;
 const op = (name: string, cardinality: 'none' | 'one' | 'many' | 'page') => ({ name, kind: 'query' as const, params: [], cardinality, output });
 const card = {
-  fronds: [{ name: 'price', entities: [], facts: [], facades: [{ name: 'price', ops: [op('find', 'one'), op('all', 'many'), op('list', 'page'), op('touch', 'none')] }] }],
+  fronds: [{ name: 'price', entities: [], events: [], facades: [{ name: 'price', ops: [op('find', 'one'), op('all', 'many'), op('list', 'page'), op('touch', 'none')] }] }],
 } as unknown as IdentityCard;
 const neighbours = new Neighbours([], ['price'], async () => card, {});
 const ask = (name: string) => neighbours.transport(neighbours.remotes.price!)({ address: 'price', op: name }, { params: {}, query: {}, input: undefined, state: {} });

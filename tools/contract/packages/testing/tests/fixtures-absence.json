@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -262,6 +262,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "absence",
@@ -377,11 +378,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "semantics"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "semantics/default/Absence.getBaseline": {
@@ -555,6 +555,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "absence",
@@ -670,11 +671,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "semantics"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

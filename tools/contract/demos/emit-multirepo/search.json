@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -225,6 +225,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "index",
@@ -276,19 +277,18 @@
                       "name": "reindex",
                       "params": [
                         {
-                          "from": "fact",
-                          "name": "fact"
+                          "from": "event",
+                          "name": "event"
                         }
                       ]
                     }
                   ]
                 }
               ],
-              "facts": [],
               "name": "search"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "search/default/Index.reindex": {
@@ -315,10 +315,10 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "postPublished",
-                  "kind": "fact"
+                  "eventName": "postPublished",
+                  "kind": "event"
                 },
-                "name": "fact",
+                "name": "event",
                 "nullable": false,
                 "optional": false,
                 "undefinable": false
@@ -342,12 +342,12 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "search"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": []
       }

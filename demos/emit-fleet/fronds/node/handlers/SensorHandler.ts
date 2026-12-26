@@ -1,4 +1,4 @@
-import type { Emit, Fact } from '@fougere/core';
+import type { Emit, Event } from '@fougere/core';
 import type Reading from '@fronds/fleet/entities/Reading.js';
 import type Recalibrate from '@fronds/fleet/entities/Recalibrate.js';
 import type Node from '../entities/Node.js';
@@ -21,14 +21,14 @@ export default class SensorHandler {
   }
 
   /** Apply a recalibration — if it is for us. The filter is data, not addressing. */
-  async apply(fact: Fact<Recalibrate>): Promise<void> {
+  async apply(event: Event<Recalibrate>): Promise<void> {
     const me = this.node.id;
-    if (fact.node && fact.node !== me) {
-      console.log(`\x1b[2m  [${me}] recalibration for ${fact.node} — not mine\x1b[0m`);
+    if (event.node && event.node !== me) {
+      console.log(`\x1b[2m  [${me}] recalibration for ${event.node} — not mine\x1b[0m`);
 
       return;
     }
-    this.offset = fact.offset;
-    console.log(`\x1b[36m  [${me}]\x1b[0m recalibrated, offset ${fact.offset > 0 ? '+' : ''}${fact.offset}`);
+    this.offset = event.offset;
+    console.log(`\x1b[36m  [${me}]\x1b[0m recalibrated, offset ${event.offset > 0 ? '+' : ''}${event.offset}`);
   }
 }

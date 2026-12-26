@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -283,8 +283,8 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "billing"
             },
             {
@@ -327,6 +327,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "cart",
@@ -375,7 +376,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "cart"
             },
             {
@@ -418,6 +418,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "invoice",
@@ -466,11 +467,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "invoice"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "cart/default/Cart.quote": {
@@ -548,8 +548,8 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "billing"
             },
             {
@@ -592,6 +592,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "cart",
@@ -640,7 +641,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "cart"
             },
             {
@@ -683,6 +683,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "invoice",
@@ -731,11 +732,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "invoice"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

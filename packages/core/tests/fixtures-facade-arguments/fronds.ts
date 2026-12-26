@@ -1,5 +1,5 @@
 import { Collect, Present, frond } from '../../src/index.js';
-import { collected, fact, input, op, param } from '../contract.js';
+import { collected, event, input, op, param } from '../contract.js';
 import Article from './fronds/stock/entities/Article.js';
 import Restock from './fronds/stock/entities/Restock.js';
 import User from './fronds/stock/entities/User.js';
@@ -21,10 +21,10 @@ export default frond('stock', {
         description: 'Put stock back on the shelf, and say who did.',
       }),
       record: op({
-        args: [fact('restock', 'restock')],
+        args: [event('restock', 'restock')],
         input: Restock,
         cardinality: 'one',
-        description: 'What a restock adds up to, read off the fact.',
+        description: 'What a restock adds up to, read off the event.',
       }),
     },
   }],

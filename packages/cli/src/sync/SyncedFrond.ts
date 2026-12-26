@@ -37,10 +37,10 @@ export class SyncedFrond {
   }
 
   /** Writes the frond as the card says it, and takes out what an earlier sync wrote and the host no longer serves. */
-  write({ entities, facades, facts }: CardFrond): { entities: string[]; removed: string[] } {
+  write({ entities, facades, events }: CardFrond): { entities: string[]; removed: string[] } {
     for (const { name, schema } of entities) this.addRow(name, schema);
     for (const facade of facades) this.addHandler(facade, Object.fromEntries(entities.map(({ name }) => [name, SyncedFrond.classOf(name)])));
-    for (const { name, schema } of facts ?? []) if (schema !== undefined) this.addRow(name, schema as SchemaDescriptor);
+    for (const { name, schema } of events ?? []) if (schema !== undefined) this.addRow(name, schema as SchemaDescriptor);
     this.files.set('facade.ts', this.facade(facades));
     this.files.set('index.ts', this.index());
 

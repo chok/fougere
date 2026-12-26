@@ -9,9 +9,9 @@
  * Two things differ, and they are the whole demo:
  *
  *   1. **A listener is not a peer.** The tunnel's listener introduces itself by naming the
- *      facts it accepts — read off its OWN signatures, because it is a Fougere process.
+ *      events it accepts — read off its OWN signatures, because it is a Fougere process.
  *      A reader has no signatures and does not speak for the others, so the carrier has to
- *      decide who may be TOLD, and it decides from the fact.
+ *      decide who may be TOLD, and it decides from the event.
  *
  *   2. **The push carries `{ entity }` and nothing else.** Not the row, not the title, not
  *      the id. A reader learns that something moved and must ask the validating facade what it

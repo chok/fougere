@@ -52,7 +52,7 @@ export class CallTree {
     }, { calls: 0, statements: 0 });
   }
 
-  /** Nobody waits for what listens to a fact. */
+  /** Nobody waits for what listens to an event. */
   private waitOf(node: TreeNode): [from: number, to: number][] {
     if (node.kind === 'line') return [];
     if (node.kind === 'statement') return node.statements.map(({ at, ms }) => [at - ms, at]);

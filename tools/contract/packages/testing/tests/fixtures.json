@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -304,6 +304,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "order",
@@ -336,7 +337,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "billing"
             },
             {
@@ -404,6 +404,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "article",
@@ -1131,7 +1132,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "press"
             },
             {
@@ -1172,6 +1172,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "catalog",
@@ -1551,11 +1552,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "billing/default/Order.pay": {
@@ -2466,6 +2466,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "order",
@@ -2498,7 +2499,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "billing"
             },
             {
@@ -2566,6 +2566,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "article",
@@ -3293,7 +3294,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "press"
             },
             {
@@ -3334,6 +3334,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "catalog",
@@ -3713,11 +3714,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

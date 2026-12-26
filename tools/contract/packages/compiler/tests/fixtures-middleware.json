@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -296,6 +296,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "digest",
@@ -310,13 +311,12 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "mail"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "ops"
             },
             {
@@ -353,6 +353,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "note",
@@ -637,11 +638,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "mail/default/Digest.count": {
@@ -946,6 +946,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "digest",
@@ -960,13 +961,12 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "mail"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "ops"
             },
             {
@@ -1003,6 +1003,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "note",
@@ -1287,11 +1288,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

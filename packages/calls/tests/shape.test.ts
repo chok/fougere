@@ -1,7 +1,7 @@
 /** What the Shape tab says: which frond asks which, in one process as in two, and what moving one would cost. */
 import { createContainer } from '@fougere/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Call, ConflictError, createApp, DispatchEvent, frond, RouteAddress, type App } from '@fougere/core';
+import { Call, ConflictError, createApp, DispatchTransition, frond, RouteAddress, type App } from '@fougere/core';
 import { FrondCrossings } from '../src/shape/FrondCrossings.js';
 import { Separation } from '../src/shape/Separation.js';
 import { ShapeDrawing } from '../src/shape/ShapeDrawing.js';
@@ -41,7 +41,7 @@ afterEach(async () => { await app?.dispose(); app = undefined; });
 async function counting() {
   app = await createApp({ fronds, createContainer });
   const crossings = new FrondCrossings(app);
-  app.observe((event) => { if (event instanceof DispatchEvent) crossings.record(event); });
+  app.observe((transition) => { if (transition instanceof DispatchTransition) crossings.record(transition); });
   const place = (amount: number) => app!.dispatch(new Call(new RouteAddress({ address: 'order', operation: 'place' }), { params: { amount: String(amount) } }));
 
   return { app, crossings, place };
@@ -53,7 +53,7 @@ describe('what crosses from one frond to another', () => {
     await place(10);
     await expect(place(500)).rejects.toThrow('Above the limit.');
 
-    expect(crossings.between()).toEqual([{ from: 'shop', to: 'billing', calls: 4, facts: 0, refused: 1 }]);
+    expect(crossings.between()).toEqual([{ from: 'shop', to: 'billing', calls: 4, events: 0, refused: 1 }]);
   });
 });
 

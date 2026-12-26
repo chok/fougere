@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -621,6 +621,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "altAuthor",
@@ -2812,11 +2813,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "library/default/AltAuthor.create": {
@@ -4891,6 +4891,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "altAuthor",
@@ -7082,11 +7083,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

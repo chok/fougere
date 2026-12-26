@@ -46,7 +46,7 @@ describe('what a call set off', () => {
     expect(tree.counts()).toEqual({ calls: 2, statements: 3 });
   });
 
-  it('is not its own time, but for what a fact called, which nobody waits for', () => {
+  it('is not its own time, but for what an event called, which nobody waits for', () => {
     expect(tree.ownMs()).toBe(410 - 3 - 400);
   });
 

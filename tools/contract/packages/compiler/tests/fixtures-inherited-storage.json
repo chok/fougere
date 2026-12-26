@@ -5,7 +5,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where options: ListOptions & SelectOption of BookHandler.list comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where options: ListOptions & SelectOption of BookHandler.list comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.list(options)"
       },
@@ -13,7 +13,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where id: string | Primary<A> of BookHandler.findById comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where id: string | Primary<A> of BookHandler.findById comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.findById(id)"
       },
@@ -21,7 +21,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where options: SelectOption of BookHandler.findById comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where options: SelectOption of BookHandler.findById comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.findById(options)"
       },
@@ -29,7 +29,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where criteria: Partial<A> | Record<string, unknown> of BookHandler.findBy comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where criteria: Partial<A> | Record<string, unknown> of BookHandler.findBy comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.findBy(criteria)"
       },
@@ -37,7 +37,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where options: SelectOption of BookHandler.findBy comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where options: SelectOption of BookHandler.findBy comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.findBy(options)"
       },
@@ -45,7 +45,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where criteria: Partial<A> | Record<string, unknown> of BookHandler.findAllBy comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where criteria: Partial<A> | Record<string, unknown> of BookHandler.findAllBy comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.findAllBy(criteria)"
       },
@@ -53,7 +53,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where options: SelectOption of BookHandler.findAllBy comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where options: SelectOption of BookHandler.findAllBy comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.findAllBy(options)"
       },
@@ -77,7 +77,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where input: Insert<A> | Create<A> of BookHandler.create comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where input: Insert<A> | Create<A> of BookHandler.create comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.create(input)"
       },
@@ -85,7 +85,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where options: SelectOption of BookHandler.create comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where options: SelectOption of BookHandler.create comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.create(options)"
       },
@@ -93,7 +93,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where inputs: Schema[] of BookHandler.createAll comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where inputs: Schema[] of BookHandler.createAll comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.createAll(inputs)"
       },
@@ -101,7 +101,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where options: SelectOption of BookHandler.createAll comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where options: SelectOption of BookHandler.createAll comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.createAll(options)"
       },
@@ -109,7 +109,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where options: SelectOption of BookHandler.upsert comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where options: SelectOption of BookHandler.upsert comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.upsert(options)"
       },
@@ -117,7 +117,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where inputs: Schema[] of BookHandler.upsertAll comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where inputs: Schema[] of BookHandler.upsertAll comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.upsertAll(inputs)"
       },
@@ -125,7 +125,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where options: SelectOption of BookHandler.upsertAll comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where options: SelectOption of BookHandler.upsertAll comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.upsertAll(options)"
       },
@@ -133,7 +133,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where id: string | Primary<A> of BookHandler.update comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where id: string | Primary<A> of BookHandler.update comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.update(id)"
       },
@@ -141,7 +141,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where input: Partial<A> | Update<A> of BookHandler.update comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where input: Partial<A> | Update<A> of BookHandler.update comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.update(input)"
       },
@@ -149,7 +149,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where options: SelectOption of BookHandler.update comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where options: SelectOption of BookHandler.update comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.update(options)"
       },
@@ -165,7 +165,7 @@
         "code": "parameter-binding-unknown",
         "filePath": "fronds/shelf/handlers/BookHandler.ts",
         "frond": "shelf",
-        "message": "Fougere cannot tell where id: string | Primary<A> of BookHandler.delete comes from. Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.",
+        "message": "Fougere cannot tell where id: string | Primary<A> of BookHandler.delete comes from. Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.",
         "severity": "blocking",
         "subject": "BookHandler.delete(id)"
       },

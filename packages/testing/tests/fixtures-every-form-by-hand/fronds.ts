@@ -1,4 +1,4 @@
-import { Collect, crud, Crud, Fact, frond, InvocationContext, ListOptions, ListResult, Page, Present, Repository, State } from '@fougere/core';
+import { Collect, crud, Crud, Event, frond, InvocationContext, ListOptions, ListResult, Page, Present, Repository, State } from '@fougere/core';
 import { Create, entity, oneOf, optional, primary, Primary, text, Update } from '@fougere/schema';
 
 class Note extends entity({ id: primary(), title: text() }) {}
@@ -23,8 +23,8 @@ class FormHandler {
   async noted(_input: unknown) { return 'noted'; }
   async listSorted(_sort: string, _only: string[]) { return 'sorted'; }
   async context(_context: unknown) {}
-  async heard(_fact: unknown) {}
-  async finished(fact: unknown) { return fact; }
+  async heard(_event: unknown) {}
+  async finished(event: unknown) { return event; }
 }
 class NoteRepository extends Repository<Note> {}
 /** One per entity it is asked for. */
@@ -53,7 +53,7 @@ export default [
         noted: { params: { input: entity({ to: text(), tone: optional(text()) }) }, output: 'string' },
         listSorted: { params: { sort: oneOf('date', 'title'), only: ['string'] }, output: 'string' },
         context: { params: { context: InvocationContext } },
-        heard: { params: { fact: Fact(NoteKept) } },
+        heard: { params: { event: Event(NoteKept) } },
       } },
     ],
     providers: [

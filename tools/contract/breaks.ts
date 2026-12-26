@@ -15,7 +15,7 @@ const unmarked = (name: string): Break => ({ name, file: 'core/dist/extension/Ma
 
 /** Every form a project may be written with, misread once. */
 export const breaks: Break[] = [
-  unmarked('Fact'),
+  unmarked('Event'),
   unmarked('State'),
   unmarked('ListOptions'),
   unmarked('InvocationContext'),

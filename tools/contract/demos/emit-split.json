@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -217,55 +217,7 @@
           "fronds": [
             {
               "entities": [],
-              "facades": [
-                {
-                  "name": "post",
-                  "ops": [
-                    {
-                      "cardinality": "one",
-                      "description": "Publish a draft, and say so.",
-                      "kind": "command",
-                      "name": "publish",
-                      "output": {
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "status": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "status"
-                        ],
-                        "title": "publish",
-                        "type": "object",
-                        "x-fougere-vendor": "fougere",
-                        "x-fougere-version": 1
-                      },
-                      "params": [
-                        {
-                          "from": "param",
-                          "identifies": "post",
-                          "name": "id",
-                          "schema": {
-                            "type": "string"
-                          }
-                        },
-                        {
-                          "from": "param",
-                          "name": "title",
-                          "schema": {
-                            "type": "string"
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ],
-              "facts": [
+              "events": [
                 {
                   "name": "postPublished",
                   "schema": {
@@ -317,10 +269,59 @@
                   }
                 }
               ],
+              "facades": [
+                {
+                  "name": "post",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Publish a draft, and say so.",
+                      "kind": "command",
+                      "name": "publish",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "status"
+                        ],
+                        "title": "publish",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "identifies": "post",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "title",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
               "name": "blog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "index",
@@ -380,19 +381,18 @@
                       "name": "reindex",
                       "params": [
                         {
-                          "from": "fact",
-                          "name": "fact"
+                          "from": "event",
+                          "name": "event"
                         }
                       ]
                     }
                   ]
                 }
               ],
-              "facts": [],
               "name": "search"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "blog/default/Post.publish": {
@@ -485,10 +485,10 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "postPublished",
-                  "kind": "fact"
+                  "eventName": "postPublished",
+                  "kind": "event"
                 },
-                "name": "fact",
+                "name": "event",
                 "nullable": false,
                 "optional": false,
                 "undefinable": false
@@ -512,6 +512,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "post",
@@ -560,17 +561,16 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "blog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "search"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

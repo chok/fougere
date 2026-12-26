@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -246,6 +246,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "article",
@@ -342,11 +343,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "press"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "press/default/Article.ping": {
@@ -489,6 +489,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "article",
@@ -585,11 +586,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "press"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

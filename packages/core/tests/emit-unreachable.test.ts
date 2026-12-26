@@ -1,7 +1,7 @@
 /** A process that does not answer delays neither the one that announces nor those who listen here. */
 import { entity, primary, text } from '@fougere/schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createApp, createLocalRunner, type Emit, Fact, frond, Invocation, type Transport } from '../src/index.js';
+import { createApp, createLocalRunner, type Emit, Event, frond, Invocation, type Transport } from '../src/index.js';
 
 class PostPublished extends entity({ id: primary(), title: text() }) {}
 
@@ -25,7 +25,7 @@ async function boot(asked: Transport) {
   const app = await createApp({
     fronds: [
       frond('blog', { entities: [PostPublished], handlers: [{ ctor: PostHandler, deps: ['Emit<PostPublished>'], operations: { publish: { params: {}, output: 'string' } } }] } as never),
-      frond('index', { handlers: [{ ctor: IndexHandler, operations: { reindex: { params: { post: Fact(PostPublished) } } } }] } as never),
+      frond('index', { handlers: [{ ctor: IndexHandler, operations: { reindex: { params: { post: Event(PostPublished) } } } }] } as never),
     ],
     remotes: { mail: 'mem://mail' },
     remoteTransport: () => asked,
@@ -50,6 +50,6 @@ describe('announcing while a process does not answer', () => {
     const { publish } = await boot(async () => { throw new Error('refused'); });
     await publish();
 
-    await vi.waitFor(() => { expect(warn.mock.calls.flat().join(' ')).toContain('mail did not answer, so its subscribers did not receive the fact'); });
+    await vi.waitFor(() => { expect(warn.mock.calls.flat().join(' ')).toContain('mail did not answer, so its subscribers did not receive the event'); });
   });
 });

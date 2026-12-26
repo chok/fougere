@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -228,6 +228,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "feed",
@@ -476,11 +477,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "blog/default/Feed.read": {
@@ -825,6 +825,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "feed",
@@ -1073,11 +1074,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

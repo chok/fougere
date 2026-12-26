@@ -32,7 +32,7 @@ export class ArgumentResolver {
           args.push(parameters[binding.source.name]);
           break;
         }
-        case 'fact':
+        case 'event':
         case 'input': {
           if (ctx.input === undefined && !binding.optional) throw ArgumentResolver.refused(binding.name, 'Required');
           args.push(ctx.input);
@@ -68,7 +68,7 @@ export class ArgumentResolver {
       switch (binding.source.kind) {
         case 'value':
           return value ?? Markers.resolve(binding.source.type).value!(ctx);
-        case 'fact':
+        case 'event':
         case 'input':
           return new InputView(input).judge({ ...ctx, input: value }).input;
         case 'param':

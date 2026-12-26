@@ -71,7 +71,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -426,18 +426,19 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "blog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "user"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "session",
@@ -532,11 +533,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "auth/default/Session.get": {
@@ -1752,18 +1752,19 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "blog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "user"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "session",
@@ -1858,11 +1859,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {
@@ -1878,24 +1878,24 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "blog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "user"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "blog/public/Author.create": {
@@ -2487,24 +2487,24 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "blog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "user"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": []
       }
@@ -2582,7 +2582,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -3144,6 +3144,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "author",
@@ -4899,14 +4900,13 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "blog",
               "surfaces": [
                 "public"
               ]
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "blog/default/Author.create": {
@@ -6088,8 +6088,8 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "logLine",
-                  "kind": "fact"
+                  "eventName": "logLine",
+                  "kind": "event"
                 },
                 "name": "line",
                 "nullable": false,
@@ -6135,8 +6135,8 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "logLine",
-                  "kind": "fact"
+                  "eventName": "logLine",
+                  "kind": "event"
                 },
                 "name": "line",
                 "nullable": false,
@@ -6336,6 +6336,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "author",
@@ -8091,11 +8092,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {
@@ -8219,6 +8219,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "author",
@@ -9092,11 +9093,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "blog/public/Author.create": {
@@ -9688,6 +9688,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "author",
@@ -10561,11 +10562,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

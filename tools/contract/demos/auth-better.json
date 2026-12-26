@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -252,12 +252,13 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "notes"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "session",
@@ -351,11 +352,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "auth/default/Session.get": {
@@ -414,12 +414,13 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "notes"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "session",
@@ -513,11 +514,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "auth"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

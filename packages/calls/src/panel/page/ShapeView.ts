@@ -22,10 +22,10 @@ export class ShapeView {
     </div></div>`;
   }
 
-  private line({ from, to, path, label, calls, refused, facts, isRemote }: ShapeLink, picked: ShapeFrond): Markup {
+  private line({ from, to, path, label, calls, refused, events, isRemote }: ShapeLink, picked: ShapeFrond): Markup {
     const busiest = Math.max(1, ...this.shape!.links.map((link) => link.calls));
-    const said = [calls && this.count(calls, 'call'), refused && `${refused} refused`, facts.join(', ')].filter(Boolean).join(' · ') || 'no call yet';
-    const classes = ['edge', isRemote ? 'away' : 'near', !calls && facts.length === 0 && 'dead', [from, to].includes(picked.name) && 'on'].filter(Boolean).join(' ');
+    const said = [calls && this.count(calls, 'call'), refused && `${refused} refused`, events.join(', ')].filter(Boolean).join(' · ') || 'no call yet';
+    const classes = ['edge', isRemote ? 'away' : 'near', !calls && events.length === 0 && 'dead', [from, to].includes(picked.name) && 'on'].filter(Boolean).join(' ');
 
     return html`<path class="${classes}" d="${path}" stroke-width="${1.5 + Math.sqrt(calls / busiest) * 2.5}" marker-end="url(#tip)"/>
       <text class="sub ${refused > 0 && 'bad'}" x="${label.x}" y="${label.y - 8}" text-anchor="middle">${said}</text>`;
@@ -56,7 +56,7 @@ export class ShapeView {
   private neighbours(links: readonly ShapeLink[], side: 'from' | 'to'): Markup {
     if (links.length === 0) return html`<span class="soft">nobody</span>`;
 
-    return html`${links.map((link, index) => html`${index > 0 && ', '}${link[side]} <span class="soft">${link.calls || link.facts.join(', ') || 'no call yet'}</span>`)}`;
+    return html`${links.map((link, index) => html`${index > 0 && ', '}${link[side]} <span class="soft">${link.calls || link.events.join(', ') || 'no call yet'}</span>`)}`;
   }
 
   private cost({ costs, free }: ShapeFrond['separation'], isAway: boolean): Markup {

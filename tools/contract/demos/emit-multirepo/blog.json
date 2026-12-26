@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -187,54 +187,7 @@
           "fronds": [
             {
               "entities": [],
-              "facades": [
-                {
-                  "name": "post",
-                  "ops": [
-                    {
-                      "cardinality": "one",
-                      "description": "Publish a draft, and say so.",
-                      "kind": "command",
-                      "name": "publish",
-                      "output": {
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "status": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "status"
-                        ],
-                        "title": "publish",
-                        "type": "object",
-                        "x-fougere-vendor": "fougere",
-                        "x-fougere-version": 1
-                      },
-                      "params": [
-                        {
-                          "from": "param",
-                          "name": "id",
-                          "schema": {
-                            "type": "string"
-                          }
-                        },
-                        {
-                          "from": "param",
-                          "name": "title",
-                          "schema": {
-                            "type": "string"
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ],
-              "facts": [
+              "events": [
                 {
                   "name": "postPublished",
                   "schema": {
@@ -286,10 +239,57 @@
                   }
                 }
               ],
+              "facades": [
+                {
+                  "name": "post",
+                  "ops": [
+                    {
+                      "cardinality": "one",
+                      "description": "Publish a draft, and say so.",
+                      "kind": "command",
+                      "name": "publish",
+                      "output": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "status"
+                        ],
+                        "title": "publish",
+                        "type": "object",
+                        "x-fougere-vendor": "fougere",
+                        "x-fougere-version": 1
+                      },
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "id",
+                          "schema": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "from": "param",
+                          "name": "title",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "blog/default/Post.publish": {
@@ -358,6 +358,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "post",
@@ -405,11 +406,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "blog"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

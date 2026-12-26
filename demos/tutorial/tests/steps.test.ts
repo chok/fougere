@@ -139,7 +139,7 @@ describe('what the steps say beside "try it"', () => {
   });
 
   it('step 6 moves the mailer and its link into mail', async () => {
-    const app = await testApp({ root: join(STEPS, '6-a-fact') });
+    const app = await testApp({ root: join(STEPS, '6-an-event') });
     const mailer = app.extensionPoints().find((one) => one.point === 'Mailer');
 
     expect(mailer).toMatchObject({ frond: 'mail', answers: ['AuditMailer', 'ConsoleMailer'] });
@@ -153,7 +153,7 @@ describe('what the steps say beside "try it"', () => {
   });
 
   it('steps 2, 7 and 8 change no line under fronds/', () => {
-    for (const [name, before] of [['2-a-source', '1-an-entity'], ['7-an-app', '6-a-fact'], ['8-split', '7-an-app']]) {
+    for (const [name, before] of [['2-a-source', '1-an-entity'], ['7-an-app', '6-an-event'], ['8-split', '7-an-app']]) {
       expect(filesUnder(join(STEPS, name), 'fronds'), name).toEqual(filesUnder(join(STEPS, before), 'fronds'));
     }
   });

@@ -1,7 +1,7 @@
 /**
  * What an extension BRINGS instruments the app; it is not what the app serves.
  *
- * `Extension.fronds` is how an optional package accepts a fact — a subscription is a
+ * `Extension.fronds` is how an optional package accepts an event — a subscription is a
  * signature, and `up` receives an app that already exists. Such a frond is in EVERY process
  * that installed the extension, so anything reading the card as "who hosts what" sees the
  * same facade on all of them.
@@ -30,7 +30,7 @@ const instrumenting = {
       deps: [],
       operations: {
         record: {
-          binding: [{ name: 'line', optional: false, source: { kind: 'fact' as const, factName: 'logLine' } }],
+          binding: [{ name: 'line', optional: false, source: { kind: 'event' as const, eventName: 'logLine' } }],
         },
       },
     }],

@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -224,12 +224,13 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "shop"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "till",
@@ -243,11 +244,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "till"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "shop/default/Product.create": {
@@ -704,12 +704,13 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "shop"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "till",
@@ -723,11 +724,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "till"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {
@@ -810,7 +810,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -1020,6 +1020,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "product",
@@ -1907,11 +1908,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "shop/default/Product.create": {
@@ -2418,6 +2418,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "product",
@@ -3305,11 +3306,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

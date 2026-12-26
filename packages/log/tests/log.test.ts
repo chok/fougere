@@ -1,5 +1,5 @@
 /**
- * A line is an announced fact, and a destination is a handler that accepts it.
+ * A line is an announced event, and a destination is a handler that accepts it.
  *
  * What this replaces is `onLog` — a module-level array of sinks, written three more times
  * in `adapter/sql`, `observability` and again for flushes. A destination is now declared
@@ -99,7 +99,7 @@ describe('a line the frond announces', () => {
     await createLocalRunner(built)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: '9' } });
     await settle(() => said(file).includes('order 9 created') && audited().length > 0);
 
-    // Declared nowhere: `AuditHandler.record` accepts `Fact<LogLine>`, and that IS the
+    // Declared nowhere: `AuditHandler.record` accepts `Event<LogLine>`, and that IS the
     // subscription. `addTransport` is the call this shape does not need.
     expect(audited().map((line) => line.message)).toContain('order 9 created');
     expect(said(file)).toContain('order 9 created');
@@ -171,7 +171,7 @@ describe('a line the frond announces', () => {
     const refused = vi.spyOn(console, 'error').mockImplementation(() => {});
     await using built = await app(file);
 
-    // A fact is validated strictly, and announcing is DISPATCH: the refusal is reported,
+    // An event is validated strictly, and announcing is DISPATCH: the refusal is reported,
     // never handed back to the writer. The sink this replaced handed a destination whatever
     // the writer passed, so a collector downstream discovered the shape in another process.
     await built.container.resolve<(line: unknown) => Promise<void>>('Emit<LogLine>')(
@@ -206,7 +206,7 @@ describe('a line the frond announces', () => {
             deps: [],
             operations: {
               record: {
-                binding: [{ name: 'line', optional: false, source: { kind: 'fact', factName: 'logLine' } }],
+                binding: [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }],
               },
             },
           }],
@@ -261,7 +261,7 @@ describe('a line the frond announces', () => {
             deps: ['Ring'],
             operations: {
               record: {
-                binding: [{ name: 'line', optional: false, source: { kind: 'fact', factName: 'logLine' } }],
+                binding: [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }],
               },
             },
           }],

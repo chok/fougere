@@ -117,7 +117,7 @@ export class Frames {
   private refuseRemote(asked: FrameAsked, { name, frond }: FrameMember): void {
     this.refuse(asked, 'transaction-member-remote',
       `${name} belongs to the frond '${frond}', which runs in another process, so a Transaction cannot include it. `
-      + 'Run that frond here, or split the work in two and link the halves with a fact.');
+      + 'Run that frond here, or split the work in two and link the halves with an event.');
   }
 
   private refuse({ key, filePath }: FrameAsked, code: string, message: string): void {

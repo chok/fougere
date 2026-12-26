@@ -66,7 +66,7 @@ export class AppCard {
       facades: served
         .filter(({ operations }) => operations.length > 0)
         .map(({ name, operations }) => ({ name, ops: operations.map((operation) => this.operation(operation)) })),
-      facts: this.reader === 'page' ? [] : frond.announcedFacts().map((name) => this.fact(name)),
+      events: this.reader === 'page' ? [] : frond.announcedEvents().map((name) => this.event(name)),
     };
   }
 
@@ -85,7 +85,7 @@ export class AppCard {
   }
 
   private operation({ name, description, input, output, cardinality, errors, binding, kind }: EffectiveOperation): CardOp {
-    const heard = binding.map(({ source }) => (source.kind === 'fact' ? source.factName : undefined)).find((fact) => fact !== undefined);
+    const heard = binding.map(({ source }) => (source.kind === 'event' ? source.eventName : undefined)).find((event) => event !== undefined);
 
     return {
       name,
@@ -113,7 +113,7 @@ export class AppCard {
     return field && this.tables.get(lowerFirst(field.entity))?.getFields()[field.name]?.shape;
   }
 
-  private fact(name: string): CardFrond['facts'][number] {
+  private event(name: string): CardFrond['events'][number] {
     const schema = this.tables.get(name);
 
     return { name, ...(schema ? { schema: Card.fromSchema(schema, name).descriptor } : {}) };

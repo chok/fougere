@@ -8,12 +8,12 @@ import { OutputJudge } from './OutputJudge.js';
 import type { TestAppOptions } from './TestAppOptions.js';
 import { TestBoot } from './TestBoot.js';
 
-/** An app, plus the doubles standing in front of its ports and the facts it announced. */
+/** An app, plus the doubles standing in front of its ports and the events it announced. */
 export interface TestApp extends App {
   /** The double installed for a port, to state a return or read what was called. */
   stub<T>(port: abstract new (...args: never[]) => T): Stub<T>;
-  /** What was announced under a fact's name, in order. */
-  announced(fact: { name: string } | string): unknown[];
+  /** What was announced under an event's name, in order. */
+  announced(event: { name: string } | string): unknown[];
   /**
    * What an operation this process ran called, in order, wherever the one called answers.
    * Ex: `expect(app.called('comment.list')).toEqual(['post.find'])`.
@@ -29,8 +29,8 @@ export interface TestApp extends App {
 /** An app to ask questions of, wired the conventional way. */
 export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   const boot = await TestBoot.of(options);
-  const announcements: { fact: string; payload: unknown }[] = [];
-  const app = await boot.start((fact, payload) => { announcements.push({ fact: lowerFirst(fact), payload }); });
+  const announcements: { event: string; payload: unknown }[] = [];
+  const app = await boot.start((event, payload) => { announcements.push({ event: lowerFirst(event), payload }); });
   const doubles = Doubles.install(app, boot.ports);
   const calls = Calls.watch(app);
   OutputJudge.watch(app);
@@ -38,10 +38,10 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
 
   return Object.assign(app, {
     stub: <T>(port: abstract new (...args: never[]) => T): Stub<T> => doubles.of<T>(port as Port),
-    announced: (fact: { name: string } | string): unknown[] => {
-      const name = lowerFirst(typeof fact === 'string' ? fact : fact.name);
+    announced: (event: { name: string } | string): unknown[] => {
+      const name = lowerFirst(typeof event === 'string' ? event : event.name);
 
-      return announcements.filter((announcement) => announcement.fact === name).map(({ payload }) => payload);
+      return announcements.filter((announcement) => announcement.event === name).map(({ payload }) => payload);
     },
     called: (operation: Operation): string[] => calls.of(operation),
     call: async <Name extends Operation>(operation: Name, sent: Partial<InvocationContext> = {}): Promise<Answered<Name>> => {

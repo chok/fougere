@@ -71,7 +71,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -889,8 +889,8 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "desk"
             },
             {
@@ -922,6 +922,39 @@
                       "name"
                     ],
                     "title": "author",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "name": "bookLent",
+                  "schema": {
+                    "properties": {
+                      "at": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "bookId": {
+                        "type": "string"
+                      },
+                      "reader": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "bookId",
+                      "reader"
+                    ],
+                    "title": "bookLent",
                     "type": "object",
                     "x-fougere-vendor": "fougere",
                     "x-fougere-version": 1
@@ -1219,43 +1252,10 @@
                   ]
                 }
               ],
-              "facts": [
-                {
-                  "name": "bookLent",
-                  "schema": {
-                    "properties": {
-                      "at": {
-                        "format": "date-time",
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "create": "now",
-                            "update": "forbidden"
-                          }
-                        }
-                      },
-                      "bookId": {
-                        "type": "string"
-                      },
-                      "reader": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "bookId",
-                      "reader"
-                    ],
-                    "title": "bookLent",
-                    "type": "object",
-                    "x-fougere-vendor": "fougere",
-                    "x-fougere-version": 1
-                  }
-                }
-              ],
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "library/default/Author.create": {
@@ -1548,8 +1548,8 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "desk"
             },
             {
@@ -1587,6 +1587,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "author",
@@ -1878,11 +1879,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {
@@ -1954,6 +1954,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "ticket",
@@ -2055,8 +2056,8 @@
                       },
                       "params": [
                         {
-                          "from": "fact",
-                          "name": "fact"
+                          "from": "event",
+                          "name": "event"
                         }
                       ]
                     },
@@ -2106,7 +2107,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "desk"
             },
             {
@@ -2435,6 +2435,39 @@
                       "ok"
                     ],
                     "title": "verdict",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "name": "bookLent",
+                  "schema": {
+                    "properties": {
+                      "at": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "bookId": {
+                        "type": "string"
+                      },
+                      "reader": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "bookId",
+                      "reader"
+                    ],
+                    "title": "bookLent",
                     "type": "object",
                     "x-fougere-vendor": "fougere",
                     "x-fougere-version": 1
@@ -6236,7 +6269,7 @@
                       },
                       "params": [
                         {
-                          "from": "fact",
+                          "from": "event",
                           "name": "question"
                         }
                       ]
@@ -6417,39 +6450,6 @@
                   ]
                 }
               ],
-              "facts": [
-                {
-                  "name": "bookLent",
-                  "schema": {
-                    "properties": {
-                      "at": {
-                        "format": "date-time",
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "create": "now",
-                            "update": "forbidden"
-                          }
-                        }
-                      },
-                      "bookId": {
-                        "type": "string"
-                      },
-                      "reader": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "bookId",
-                      "reader"
-                    ],
-                    "title": "bookLent",
-                    "type": "object",
-                    "x-fougere-vendor": "fougere",
-                    "x-fougere-version": 1
-                  }
-                }
-              ],
               "name": "library",
               "surfaces": [
                 "admin",
@@ -6457,7 +6457,7 @@
               ]
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "desk/default/Ticket.about": {
@@ -6549,10 +6549,10 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "bookLent",
-                  "kind": "fact"
+                  "eventName": "bookLent",
+                  "kind": "event"
                 },
-                "name": "fact",
+                "name": "event",
                 "nullable": false,
                 "optional": false,
                 "undefinable": false
@@ -9139,8 +9139,8 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "canLend",
-                  "kind": "fact"
+                  "eventName": "canLend",
+                  "kind": "event"
                 },
                 "name": "question",
                 "nullable": false,
@@ -9381,6 +9381,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "ticket",
@@ -9465,7 +9466,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "desk"
             },
             {
@@ -9766,6 +9766,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "aside",
@@ -13697,11 +13698,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {
@@ -14029,8 +14029,8 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "desk"
             },
             {
@@ -14079,6 +14079,39 @@
                         "updatedAt": null
                       }
                     },
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "name": "bookLent",
+                  "schema": {
+                    "properties": {
+                      "at": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "bookId": {
+                        "type": "string"
+                      },
+                      "reader": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "bookId",
+                      "reader"
+                    ],
+                    "title": "bookLent",
+                    "type": "object",
                     "x-fougere-vendor": "fougere",
                     "x-fougere-version": 1
                   }
@@ -14480,43 +14513,10 @@
                   ]
                 }
               ],
-              "facts": [
-                {
-                  "name": "bookLent",
-                  "schema": {
-                    "properties": {
-                      "at": {
-                        "format": "date-time",
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "create": "now",
-                            "update": "forbidden"
-                          }
-                        }
-                      },
-                      "bookId": {
-                        "type": "string"
-                      },
-                      "reader": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "bookId",
-                      "reader"
-                    ],
-                    "title": "bookLent",
-                    "type": "object",
-                    "x-fougere-vendor": "fougere",
-                    "x-fougere-version": 1
-                  }
-                }
-              ],
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "library/public/Book.create": {
@@ -14804,8 +14804,8 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "desk"
             },
             {
@@ -14859,6 +14859,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "book",
@@ -15255,11 +15256,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "library"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

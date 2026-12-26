@@ -103,4 +103,4 @@ console.log('   a close method: one per frond, and the frond\'s scope closes it.
 
 console.log('\nCheckoutHandler and ProductHandler were not touched between the six.');
 console.log('A link is a CLASS this process loads, so it cannot live behind `remotes:` —');
-console.log('what crosses a wire is a fact, not a link.\n');
+console.log('what crosses a wire is an event, not a link.\n');

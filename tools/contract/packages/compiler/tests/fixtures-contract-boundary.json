@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -216,6 +216,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "event",
@@ -344,11 +345,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "calendar"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "calendar/default/Event.passthrough": {
@@ -488,6 +488,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "event",
@@ -616,11 +617,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "calendar"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

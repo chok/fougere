@@ -40,7 +40,7 @@ describe('the doors of the call envelope', () => {
     expect(await answerAt(new PeerDoor(runner), envelope({ args: ['1'] }))).toMatchObject({ result: 'ok' });
   });
 
-  it('refuses a page an op an announcement calls, which a peer delivering a fact reaches', async () => {
+  it('refuses a page an op an announcement calls, which a peer delivering an event reaches', async () => {
     const { runner, seen } = recording();
     const listens = (address: string, op: string) => `${address}.${op}` === 'post.list';
 

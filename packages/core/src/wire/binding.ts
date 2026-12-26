@@ -4,8 +4,8 @@ import type { Shape } from '@fougere/schema';
 
 export type BindingSource =
   | { kind: 'collector'; typeName: string }
-  /** `Fact<PostPublished>` — something that happened, not something a caller typed. */
-  | { kind: 'fact'; factName: string }
+  /** `Event<PostPublished>` — something that happened, not something a caller typed. */
+  | { kind: 'event'; eventName: string }
   /** `shape` is what the value must be, a text when absent; `field` is where its rules are declared; `identifies` names the entity whose row it designates. */
   | { kind: 'param'; name: string; shape?: Shape; field?: { entity: string; name: string }; identifies?: string }
   | { kind: 'input' }

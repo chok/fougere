@@ -61,7 +61,7 @@ stronger one. That is the whole point of stating it out loud.
 
 Inside `run()`, a write goes through what `run()` hands, `[rates, ledger]` here. Anything else is refused at the call,
 because the frame could not take it back: a mirror writing its pages with rows of its own (case 4), a service writing
-with its own repository, a call to another frond, an announced fact. What lands outside Fougere — a payment, an email —
+with its own repository, a call to another frond, an announced event. What lands outside Fougere — a payment, an email —
 no frame sees: do it after `run()` returns.
 
 ```ts

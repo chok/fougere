@@ -1,4 +1,4 @@
-import { Call, ConflictError, createApp, Fact, frond, RouteAddress, type App, type Emit, type Extension, type Facade, type Logger } from '@fougere/core';
+import { Call, ConflictError, createApp, Event, frond, RouteAddress, type App, type Emit, type Extension, type Facade, type Logger } from '@fougere/core';
 import { entity, text } from '@fougere/schema';
 import { calls, type CallsOptions } from '../src/index.js';
 
@@ -33,9 +33,9 @@ class OrderHandler {
   async wait(): Promise<void> { await new Promise((ready) => setTimeout(ready, 60)); }
 }
 
-class MailHandler { async send(_fact: Fact<Placed>): Promise<void> {} }
+class MailHandler { async send(_event: Event<Placed>): Promise<void> {} }
 
-/** Two fronds that call each other, a fact between them, and the package over them. */
+/** Two fronds that call each other, an event between them, and the package over them. */
 export function shop(options: CallsOptions = {}, others: readonly Extension[] = []): Promise<App> {
   return createApp({
     fronds: [
@@ -47,7 +47,7 @@ export function shop(options: CallsOptions = {}, others: readonly Extension[] = 
           deps: [['Facade', 'StockHandler'], ['Emit', Placed]],
           operations: { place: { params: { title: 'string' } }, refuse: { params: {} }, crash: { params: {} }, wait: { params: {} } },
         }, {
-          ctor: MailHandler, deps: [], operations: { send: { params: { fact: Fact(Placed) } } },
+          ctor: MailHandler, deps: [], operations: { send: { params: { event: Event(Placed) } } },
         }],
       }),
     ],

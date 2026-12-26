@@ -58,8 +58,8 @@ async function main(): Promise<void> {
       console.log(`   ${frond.name} › ${facade.name} — ops: ${facade.ops.map((o) => o.name).join(', ')}`);
     }
     // Ce frond n'annonce rien ; un qui le ferait publierait ici la forme de ses faits.
-    for (const fact of frond.facts) {
-      console.log(`   ${frond.name} ! ${fact.name} — un fait, aucune op`);
+    for (const event of frond.events) {
+      console.log(`   ${frond.name} ! ${event.name} — un fait, aucune op`);
     }
   }
 

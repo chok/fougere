@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -231,6 +231,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "secret",
@@ -522,11 +523,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "vault"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "vault/default/Secret.create": {
@@ -837,6 +837,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "secret",
@@ -1128,11 +1129,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "vault"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": []
       }

@@ -23,9 +23,9 @@
         "subject": "AccountHandler.describe"
       },
       {
-        "code": "fact-contract-ambiguous",
+        "code": "event-contract-ambiguous",
         "filePath": "<repo>/packages/compiler/tests/fixtures-output-contract/fronds/shop/handlers/ListenerHandler.ts",
-        "message": "ListenerHandler.heardTwo listens to Fact<Account | Receipt>, and a parameter takes one fact. Write one method per fact.",
+        "message": "ListenerHandler.heardTwo listens to Event<Account | Receipt>, and a parameter takes one event. Write one method per event.",
         "severity": "blocking",
         "subject": "ListenerHandler.heardTwo"
       }

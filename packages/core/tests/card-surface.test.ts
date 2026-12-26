@@ -3,7 +3,7 @@ import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { createApp, createAppRunner, createPeerRunner, frond, Invocation } from '../src/index.js';
 import { AppCard } from '../src/boot/AppCard.js';
-import { fact, op } from './contract.js';
+import { event, op } from './contract.js';
 import { memory } from './memory.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
@@ -113,7 +113,7 @@ describe('a card says what a surface answers', () => {
     const linked = [frond('blog', {
       entities: [Post],
       surfaces: { public: ['polish'] },
-      handlers: [{ ctor: PolishHandler, operations: { finish: op({ args: [fact('post', 'post')] }) } }],
+      handlers: [{ ctor: PolishHandler, operations: { finish: op({ args: [event('post', 'post')] }) } }],
     })];
     await using app = await createApp({ fronds: linked, createContainer, storageFactory: memory });
     const announced = AppCard.write(app, 'public').fronds[0]!.facades.flatMap((facade) => facade.ops.map((one) => one.name));

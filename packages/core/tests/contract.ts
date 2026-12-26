@@ -25,8 +25,8 @@ export const input = (name = 'input'): Argument => argument(name, { kind: 'input
 export const collected = (name: string, typeName: string, options: { optional?: boolean } = {}): Argument =>
   argument(name, { kind: 'collector', typeName }, options.optional);
 
-/** A fact this operation subscribes to — `Fact<PostPublished>`. */
-export const fact = (name: string, factName: string): Argument => argument(name, { kind: 'fact', factName });
+/** An event this operation subscribes to — `Event<PostPublished>`. */
+export const event = (name: string, eventName: string): Argument => argument(name, { kind: 'event', eventName });
 
 
 /** The invocation itself — `ctx: InvocationContext`. */

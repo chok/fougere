@@ -99,7 +99,7 @@ What you declared is the argument of everything Fougere hands back, in one of th
 | a value you **receive** | `constructor(posts: PostRepository, announce: Emit<PostPublished>)` |
 | a call you **write** | `useQuery(post, 'list')`, `useFormFor(Post)` |
 
-The argument is always a class of yours — an entity, a fact, a handler. Never a string: rename the
+The argument is always a class of yours — an entity, an event, a handler. Never a string: rename the
 class and the compiler follows every reader of it. And never a decorator: `extends` says the same
 thing in the language, and registers nothing behind your back.
 
@@ -108,7 +108,7 @@ thing in the language, and registers nothing behind your back.
 - The [tutorial](/tutorial/0-start) builds a blog in nine steps, from an empty project to a split.
 - The **concepts**, in order: [Entity](/docs/concepts/entity), [Handler](/docs/concepts/handler),
   [Repository](/docs/concepts/repository), [Frond](/docs/concepts/frond),
-  [Facade](/docs/concepts/facade), [Fact](/docs/concepts/fact), [Port](/docs/concepts/port),
+  [Facade](/docs/concepts/facade), [Event](/docs/concepts/event), [Port](/docs/concepts/port),
   [Configuration](/docs/concepts/configuration).
 - The **tasks** in the sidebar, grouped by need, each naming the concepts it uses.
 - The [reference](/reference): every package, every config key, every refusal.

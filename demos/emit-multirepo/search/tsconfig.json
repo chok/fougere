@@ -1,5 +1,5 @@
 {
-  // `search` accepts a fact whose SHAPE it does not hold: `pnpm sync` fetches it from the
+  // `search` accepts an event whose SHAPE it does not hold: `pnpm sync` fetches it from the
   // blog's identity card into `remotes/`, versioned so a fresh clone compiles with no peer running.
   "extends": ["@fougere/core/tsconfig", "../../../tsconfig.base.json"],
   "compilerOptions": {

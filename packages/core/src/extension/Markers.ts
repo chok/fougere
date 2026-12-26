@@ -1,5 +1,5 @@
 import { Registry } from '@fougere/registry';
-import { fact } from '../module/fact/markers.js';
+import { event } from '../module/event/markers.js';
 import { state } from '../module/state/marker.js';
 import type { Marker } from '../wire/Marker.js';
 import { create, invocationContext, listOptions, page, primary, update } from './requestMarkers.js';
@@ -12,6 +12,6 @@ export const Markers = new Registry<Marker>(
     ['Create', create], ['Update', update], ['Primary', primary], ['ListOptions', listOptions],
     ['Page', page], ['ListResult', page],
     ['State', state], ['InvocationContext', invocationContext],
-    ['Fact', fact],
+    ['Event', event],
   ],
 );

@@ -32,7 +32,7 @@ export interface CallRecord {
   caller?: string;
   /** The door its caller came through, `rest` for one; absent for a call the code made. */
   door?: string;
-  /** Called by a fact that was announced, and not by whoever asked. */
+  /** Called by an event that was announced, and not by whoever asked. */
   isAnnounced?: boolean;
   /** How many statements it waited for itself. */
   statements?: number;

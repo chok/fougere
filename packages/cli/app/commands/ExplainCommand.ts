@@ -81,7 +81,7 @@ export default class ExplainCommand extends Command {
     if (!binding) return 'unbound';
     switch (binding.kind) {
       case 'collector': return `collector:${binding.typeName}`;
-      case 'fact': return `fact:${binding.factName}`;
+      case 'event': return `event:${binding.eventName}`;
       case 'param': {
         const type = binding.shape?.type;
 

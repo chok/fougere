@@ -1,10 +1,10 @@
-import type { Fact } from '@fougere/core';
+import type { Event } from '@fougere/core';
 import type PostPublished from '../../blog/entities/PostPublished.js';
 
-/** A subscriber in another frond. Accepting the fact IS the subscription. */
+/** A subscriber in another frond. Accepting the event IS the subscription. */
 export default class IndexHandler {
   /** Re-index what was published. */
-  async reindex(fact: Fact<PostPublished>): Promise<void> {
-    void fact;
+  async reindex(event: Event<PostPublished>): Promise<void> {
+    void event;
   }
 }

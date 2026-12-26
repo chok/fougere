@@ -121,30 +121,30 @@ export class Frond {
     return [...new Set(reached)];
   }
 
-  /** The facts its handlers announce with `Emit<T>`. */
-  announcedFacts(): string[] {
-    return this.factsBehind((key) => key.emittedFact());
+  /** The events its handlers announce with `Emit<T>`. */
+  announcedEvents(): string[] {
+    return this.eventsBehind((key) => key.emittedEvent());
   }
 
-  /** The facts its handlers announce with `Emit<T, A>`, waiting for the answers. */
-  awaitedFacts(): string[] {
-    return this.factsBehind((key) => key.awaitedFact());
+  /** The events its handlers announce with `Emit<T, A>`, waiting for the answers. */
+  awaitedEvents(): string[] {
+    return this.eventsBehind((key) => key.awaitedEvent());
   }
 
   /** The keys those answers are waited under, each as its handler writes it. */
   awaitKeys(): string[] {
-    const keys = this.handlers.flatMap((handler) => handler.deps).filter((key) => new Key(key).awaitedFact() !== undefined);
+    const keys = this.handlers.flatMap((handler) => handler.deps).filter((key) => new Key(key).awaitedEvent() !== undefined);
 
     return [...new Set(keys)];
   }
 
-  /** The facts its handlers take, as `Fact<T>`. */
-  heardFacts(): string[] {
+  /** The events its handlers take, as `Event<T>`. */
+  heardEvents(): string[] {
     const bindings = this.handlers
       .flatMap((handler) => [...handler.operations.values()])
       .flatMap((contract) => contract.binding ?? []);
 
-    return [...new Set(bindings.flatMap(({ source }) => (source.kind === 'fact' ? [source.factName] : [])))];
+    return [...new Set(bindings.flatMap(({ source }) => (source.kind === 'event' ? [source.eventName] : [])))];
   }
 
   /** What its scope answers, by key, with the kind of thing answering. */
@@ -170,12 +170,12 @@ export class Frond {
     return this.handlers.some((handler) => handler.address === address && handler.surface === surface);
   }
 
-  private factsBehind(factOf: (key: Key) => string | undefined): string[] {
-    const facts = this.handlers
+  private eventsBehind(eventOf: (key: Key) => string | undefined): string[] {
+    const events = this.handlers
       .flatMap((handler) => handler.deps)
-      .map((key) => factOf(new Key(key)))
-      .filter((fact) => fact !== undefined);
+      .map((key) => eventOf(new Key(key)))
+      .filter((event) => event !== undefined);
 
-    return [...new Set(facts)];
+    return [...new Set(events)];
   }
 }

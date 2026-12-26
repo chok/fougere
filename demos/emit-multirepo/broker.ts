@@ -4,9 +4,9 @@
  * Real deployments put NATS, Redis or Kafka here. What matters is the shape, and the shape
  * has three parts, none of them inside Fougere:
  *
- *   1. a LOG   — facts are kept after they are sent;
+ *   1. a LOG   — events are kept after they are sent;
  *   2. a CURSOR per subscriber — named, so it survives the process that read it;
- *   3. an ACK  — the subscriber says it handled the fact, and only then does the cursor move.
+ *   3. an ACK  — the subscriber says it handled the event, and only then does the cursor move.
  *
  * That is the whole of at-least-once, and it is why `app.deliver()` must be able to fail:
  * a subscriber that cannot refuse can only ack blindly, and a broker that is always acked
@@ -43,7 +43,7 @@ createServer(async (req, res) => {
     res.write(': ready\n\n');
     live.set(res, { name, topics });
 
-    // The catch-up. Everything it never acked, in order, before a single live fact.
+    // The catch-up. Everything it never acked, in order, before a single live event.
     const from = cursor.get(name) ?? 0;
     const missed = log.filter((entry) => entry.seq > from && topics.has(entry.topic));
     console.log(`\x1b[35m[broker]\x1b[0m + ${name} for ${[...topics].join(', ') || '(nothing)'}`
@@ -67,15 +67,15 @@ createServer(async (req, res) => {
       reached += 1;
     }
     // Kept either way. That sentence is the difference between this and the version of
-    // this file that held nothing: `reached === 0` is no longer a fact lost.
+    // this file that held nothing: `reached === 0` is no longer an event lost.
     console.log(`\x1b[35m[broker]\x1b[0m #${entry.seq} ${topic} → ${reached} online, kept in the log`);
     res.writeHead(204).end();
 
     return;
   }
 
-  // Only a handled fact moves a cursor. A subscriber that refused simply does not call
-  // this, and gets the fact again the next time it connects.
+  // Only a handled event moves a cursor. A subscriber that refused simply does not call
+  // this, and gets the event again the next time it connects.
   if (url.pathname === '/ack' && req.method === 'POST') {
     const { name, seq } = JSON.parse(await body(req)) as { name: string; seq: number };
     if (seq > (cursor.get(name) ?? 0)) cursor.set(name, seq);

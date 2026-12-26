@@ -18,16 +18,16 @@ pnpm -C demos/sse-live dev
 
 ## Read it against `emit-multirepo/blog/tunnel.ts` first
 
-That demo already holds a connection open, keeps a `Map` of listeners, fans a fact out
+That demo already holds a connection open, keeps a `Map` of listeners, fans an event out
 over it and drops an entry on close. **None of that is what this one is about.** A socket
 is a socket, and the registry is five lines in both files.
 
 Two things differ.
 
-**A listener is not a peer.** The tunnel's listener introduces itself by naming the facts
+**A listener is not a peer.** The tunnel's listener introduces itself by naming the events
 it accepts — read off its *own signatures*, because it is a Fougere process. A reader has
 no signatures and does not speak for the others, so the carrier has to decide who may be
-**told**, and it decides from the fact. That is `mayBeTold` in `live.ts`, and it is why
+**told**, and it decides from the event. That is `mayBeTold` in `live.ts`, and it is why
 step 1 above reaches alice and not bob.
 
 **The push carries `{ entity }` and nothing else.** Not the row, not the title, not even
@@ -46,7 +46,7 @@ questions, and the asymmetry is the design:
 | `list` | what may this reader *read*? | a leaked draft |
 
 Only the second one is load-bearing. That is what buys the right to keep the first one
-this simple — and it is why the fact carries `author` and `status` but not `title`: a
+this simple — and it is why the event carries `author` and `status` but not `title`: a
 carrier needs to route, never to display.
 
 ## In a browser
@@ -58,11 +58,11 @@ is here either way: it pushes an entity name, and the client decides which of it
 reads that touches.
 
 This is live delivery: a reader that is offline when a post is published gets no catch-up. To hold
-what it missed, put a broker under the fact, as [emit-multirepo](../emit-multirepo) does.
+what it missed, put a broker under the event, as [emit-multirepo](../emit-multirepo) does.
 
 ## Files
 
-**`fronds/blog/`** — an entity, a fact, a collector, a handler. Nothing in there knows a
+**`fronds/blog/`** — an entity, an event, a collector, a handler. Nothing in there knows a
 connection is being held open, and nothing knows there is more than one reader.
 
 **`live.ts`** — the carrier: the connection registry, the permission gate, and the client

@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -240,6 +240,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "note",
@@ -398,11 +399,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "shop/default/Note.archive": {
@@ -563,6 +563,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "note",
@@ -721,11 +722,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

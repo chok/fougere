@@ -96,8 +96,8 @@ packages/
                          read by the scan. The main entry serves what an app RUNS
     src/storage/         where rows live from core's side: the port, the frame that derives its
                          thirteen gestures from four (store.ts), and what a criterion compares
-    src/module/          a SUBJECT the kernel wires but does not know — `fact/` (the emission, and
-                         the `Fact` marker), `collector/` (its binding source and its
+    src/module/          a SUBJECT the kernel wires but does not know — `event/` (the emission, and
+                         the `Event` marker), `collector/` (its binding source and its
                          realization), `presenter/` (the presentation its chain makes), `relation/` (refs and onDelete
                          under the guard, `RowHosts`, the three readings it serves across processes),
                          `frame/` (Transaction), `topology/` (the
@@ -109,7 +109,7 @@ packages/
                          it, judge a value code wrote), asked before the request's own parts, and a
                          PRESENTATION (`dispatch/Presentation.ts`, run over an answer before the view
                          projects it). What a subject puts ON THE WIRE stays in `wire/`, `storage/`
-                         and `prefab/` (`Emit`, `Fact`, `Transaction`, the `kind`s of a binding,
+                         and `prefab/` (`Emit`, `Event`, `Transaction`, the `kind`s of a binding,
                          `Present<T>`, `Collect<T>`): the scan and the card read it, and moving it
                          would tie `descriptor/` to a module. The operation model judges that
                          vocabulary and stays in the kernel
@@ -188,7 +188,7 @@ demos/
   input-in-place/      an object type in a signature, judged like an entity at every door
   cache-per-entity/    `Cache<T>` in a shared frond, one built per entity asked for
   anchor-chain/        a path with two stops — which derivations hold rows, and which say nothing
-  emit-multirepo/      two repositories, one fact, and the ~80-line carrier that is not Fougere's
+  emit-multirepo/      two repositories, one event, and the ~80-line carrier that is not Fougere's
   rust-frond/          the far side is not TypeScript, and the validator is still ours
   cloudflare-d1/       the edge rung — scan emitted, no tsc shipped
   sse-live/            live fan-out to readers who are not trusted peers
@@ -338,7 +338,7 @@ Pinned by `schema/tests/axis-registration.test.ts`.
 body, a primitive the URL, a class of a constructor what the container builds — and a marker exists only where it
 does not fit. Four members, each optional, each there because core calls it (`wire/Marker.ts`): `request` says which
 part of the request fills the parameter (`Create`, `Update`, `Primary`, `ListOptions`), `value` what it is given
-when none does (`State`, `InvocationContext`), `listens` that an announcement calls the operation (`Fact`),
+when none does (`State`, `InvocationContext`), `listens` that an announcement calls the operation (`Event`),
 `answer` what an operation answering it answers (`Page`, `ListResult`). There are no families of markers:
 core asks one question at a time and calls the member if it is there. The type has a value of the same name,
 `Create(Post)` for `Create<Post>` (`TypeNode`, `{ of: 'Create', args: [Post] }`), which a `fronds.ts` written by hand
@@ -421,7 +421,7 @@ what is left. A call arriving after the door closed gets `SERVICE_UNAVAILABLE`. 
 
 **An extension brings fronds** — `Extension.fronds`, read by `createApp` BEFORE the ascent
 and folded in beside `fronds:`. It is the only way an optional package can
-accept a fact: a subscription is a signature, and `up` receives an app that already exists.
+accept an event: a subscription is a signature, and `up` receives an app that already exists.
 The boot marks what it took as `FrondDescriptor.fromExtension`, which is how a report says what
 the app SERVES rather than what instruments it — read by `calls`' panel, by `rpc.topology`,
 and by the identity card (`boot/AppCard.ts`). The card because such a frond stands in EVERY
@@ -547,9 +547,9 @@ it is absent from it, so a system with a node down reads as a smaller healthy on
 equal to `Key.facade(address)` of an address ANOTHER frond serves, indexed FORWARD like
 `registrationsOf` (`verify.ts`) — never by reparsing a suffix — so an address nothing scanned
 resolves to nothing and is left out rather than guessed. A crossing is ALSO an announcement,
-and that one has no dep to read: a subscriber names nothing — accepting a `Fact<T>` is the
-whole subscription — so it is found from BOTH ends, the announcer's deps (`Frond.announcedFacts`)
-and the listener's binding plan (`Frond.heardFacts`), which is what `Emissions`
+and that one has no dep to read: a subscriber names nothing — accepting an `Event<T>` is the
+whole subscription — so it is found from BOTH ends, the announcer's deps (`Frond.announcedEvents`)
+and the listener's binding plan (`Frond.heardEvents`), which is what `Emissions`
 reads rather than a type name. Three readers that each held a
 piece: `rpc.topology`, `@fougere/calls`' `servedModel` (which had its own `declared:` and its
 own `hostOf`), and `fougere graph`, which now prints the frond altitude above the entity one.
@@ -640,7 +640,7 @@ and `testing/tests/own-error.test.ts`.
 **The kernel is three gestures — build a class, stand one in front of another, pass a call — and every subject is a
 module around it** — `Module` (`core/src/boot/`), an abstract class whose methods are the MOMENTS of a boot (`open`,
 `prepare`, `rows`, `provide`, `presents`, `settle`, `raise`, `risen`, `release`), each doing nothing until a subject
-has something to do at it. `RelationModule`, `TransactionModule`, `FactModule` and the four others are read whole in
+has something to do at it. `RelationModule`, `TransactionModule`, `EventModule` and the four others are read whole in
 their own directory, where each was spread over eight files of `boot/`. `Modules` asks them together: the boot says
 when, never who, and an app that asks for none of them boots on an empty list. What a module left out costs would be
 silence, since a `ref()` asks nobody for anything, so `Needs` reads what the fronds declare and the boot refuses the
@@ -905,7 +905,7 @@ the parent wrote. So `class ResendMailer extends Mailer` in the child is what th
 the parent looks for `Mailer` at home. What the child registers passes before what it took, and a
 value the parent was handed stays one object. Middlewares and host ports are not container keys, so
 both are CARRIED lists, composed outside the child's own. Nesting says nothing about placement and nothing
-about the right to CALL: two fronds still reach each other through a façade or an announced fact, and
+about the right to CALL: two fronds still reach each other through a façade or an announced event, and
 `Splittability` exempts an ancestor and no one else. A frond a family inherits from serves nothing itself,
 may not be placed at an address (`frond-parent-remote`), and may not declare rows
 (`frond-parent-entities`) — with no façade nothing can call it, so nothing can move it, and it stands
@@ -1146,7 +1146,7 @@ sees its parent and never its siblings, and the frame and the surface build thei
 the same answer as the frond's storage. Pinned by `core/tests/relations.test.ts` and
 `demos/transaction-frame`, case 5. What a placement may not change BESIDE a deletion is
 `defaults/tests/gradient.test.ts`: validation, boundary, lifecycle, `unique`, the reference,
-a presenter handed the PAGE, a collector reading what the door filled and a fact reaching its
+a presenter handed the PAGE, a collector reading what the door filled and an event reaching its
 listener once — over the same matrix, two of whose placements keep their rows in memory, where
 `unique` is named at boot rather than kept — plus the two refusals no placement may soften (a
 collector where nothing consumes it, a frame whose member answers elsewhere).
@@ -1210,7 +1210,7 @@ class** — `class TaskHandler extends Crud<Task> {}` serves `list`, `findById`,
 constructor asks for; nothing in core or the scan knows its name, and a base a project writes works the
 same (`compiler/tests/generic-base.test.ts`, a base named `Archive`). There used to be a list: a handler
 extending `Repository<Post>` served five of its thirteen gestures through `__ops` while the scan skipped
-the rest, and `ClickHandler extends Repository<Click>`, meant only to record a click a fact announced,
+the rest, and `ClickHandler extends Repository<Click>`, meant only to record a click an event announced,
 published `DELETE /clicks` to anyone — measured on a rewrite of iii's Linkly tutorial, 2026-12-11. A
 handler extending `Repository<Post>` now serves all thirteen, and the boot refuses those no request
 carries (`parameter-binding-unknown` on `findBy(criteria)`); one that only uses rows asks for them.
@@ -1238,7 +1238,7 @@ reads the axes and nothing else), the DOUBLES from a port's prototype (`stubOf`)
 LEVEL from where the file sits. `checkDoors` compares REST against GraphQL; `driftOf`
 compares two `rpc.discover` cards through `Card.diff`. What an op CALLS is judged by watching,
 never published: `app.called('comment.list')` is read off the `received` dispatches and the
-`operation` slot they are made inside, the dual of `app.announced(fact)`, and a call to a frond
+`operation` slot they are made inside, the dual of `app.announced(event)`, and a call to a frond
 answered elsewhere is a dispatch here too. What a test mounts and what stands around it are two objects
 (`TestBoot`, `Surroundings`, `testing/src/app/`): neighbours answering from their card, or the processes started beside it. They
 know which operations a call leaves for, so a fault or an answer no call would meet refuses the test (`OutsideOperations`), pinned
@@ -1268,7 +1268,7 @@ own contract. A GraphQL TYPE is built from a schema an op returns, once per enti
 
 **What runs now is carried by ONE context, and each package keeps its own slot in it** — `Ambient`
 (`core/src/boot/ambient-port.ts`), `ambient.slot<T>(name)`: core keeps `operation` and `request`
-(`boot/slots.ts`) and the fact chain, `@fougere/observability` its `span` (`traceContext.ts`), and a
+(`boot/slots.ts`) and the event chain, `@fougere/observability` its `span` (`traceContext.ts`), and a
 name answers the same slot each time it is asked. The realization is picked at RUN time, by
 what the runtime hands over (`nodeBuiltin`, `core/src/nodeBuiltin.ts`), and never by a build
 condition: `#ambient` takes `AsyncLocalStorage` where `process.getBuiltinModule` answers it — Node,
@@ -1288,15 +1288,15 @@ storage chain per entity, and its rows are reached where the code runs NOW (`Cur
 chain used to be rebuilt over every transaction. A read by any repository goes through the transaction, listed or
 not — SQLite has one connection, which the transaction holds, and such a read waited for it forever. A write goes
 through what `run()` hands and nothing else (`FrameGuard`, `module/frame/`), so who takes part is read where it is
-called; a facade refuses to call and a fact to be announced. With no async context a write cannot tell which
+called; a facade refuses to call and an event to be announced. With no async context a write cannot tell which
 transaction it belongs to, and the boot refuses the app that asks for one. Pinned by
 `defaults/tests/transaction.test.ts`, `transaction-reads.test.ts` and `core/tests/frame-writes.test.ts`.
 
 **Every way in runs ONE cycle, and core names no door** — `Door` (`core/src/entry/door.ts`), run by `DoorExecution`: a
 package brings `decode`, `run` and `encode` in its own terms, and `app.answer(door, received)` runs
 them. The cycle opens a `DoorRequest` in the async context (the `request` slot), so every call
-the request makes carries it on its `DispatchEvent` — a request is not a call, and a GraphQL
-document makes several. It announces `DoorEvent`s (`received`, `decoded`, `encoded`, `failed`) to
+the request makes carries it on its `DispatchTransition` — a request is not a call, and a GraphQL
+document makes several. It announces `DoorTransition`s (`received`, `decoded`, `encoded`, `failed`) to
 the same observer as the calls, and makes a refusal public by `toPublicError` before the door says
 it. The door's `name` is the package's word and core never switches on it, the way `Protocols`
 knows no protocol. Pinned by `core/tests/door.test.ts`, with a door of no real kind. The call
@@ -1374,10 +1374,10 @@ runs code from a CDN. The page is the first answer that is not JSON
 (`ResponseResult.raw`), the case the media-type work takes over. Pinned by `testing/tests/openapi.test.ts`.
 
 **An op an announcement calls has no caller** — `listens` (`wire/Emit.ts`): an op whose binding takes
-a `Fact<T>`. REST serves no route to it, GraphQL no field, and `PageDoor` refuses it
+an `Event<T>`. REST serves no route to it, GraphQL no field, and `PageDoor` refuses it
 (`PageDoorOptions.listens`, over `app.listens`, which reads the op's code when this process read it
 and its frond's card otherwise — a page's call forwarded to a frond known by its card alone leaves
-signed by this process, and the far side's peer door then trusts it); the peer door still reaches it, which is how a fact crosses, and so does
+signed by this process, and the far side's peer door then trusts it); the peer door still reaches it, which is how an event crosses, and so does
 the terminal, the operator replaying one. Both subscribers the extensions bring answered `POST
 /api/calls/keeps/record` and `/api/observability/exports/record` to anyone, measured on
 `demos/nuxt-blog` the day the OpenAPI document listed them. What enters from outside is a command,
@@ -1495,35 +1495,35 @@ op carrying its own output — titled with the entity's name when it IS one. Tra
 move the value, never reshape it. Browser-safe surface: `@fougere/core/contract`.
 
 **`Emit<T, A>` — the SECOND type is what makes an announcement wait.** `Emit<T>` hands the
-fact over and returns nothing; `Emit<T, Verdict>` waits for every subscriber and gives back
+event over and returns nothing; `Emit<T, Verdict>` waits for every subscriber and gives back
 what each answered. Two container keys, `…Emit` and `…Await`, because they are two
 relationships to one subject — no option and no mode, which is why the one case that cannot
 be honoured is refused AT BOOT: a carrier reaches whoever subscribed elsewhere and brings
 nothing back, so the answers would hold this process's subscribers only.
 
-A subscriber declares nothing new: `Fact<T>` answering `Promise<void>` has no opinion, any
+A subscriber declares nothing new: `Event<T>` answering `Promise<void>` has no opinion, any
 other return is one. The ANSWER is its own entity. A subscriber that does
 not answer REFUSES the announcement rather than shrinking it: an announcer handed the
 survivors cannot tell them from a complete answer, and its own law then reads silence as
 consent. Pinned by `tests/emit-await.test.ts` and `demos/ask-quorum`.
 
-**A fact is transformed before it is announced, never on its way** — by the announcer, with a service of its frond or
+**An event is transformed before it is announced, never on its way** — by the announcer, with a service of its frond or
 a facade of another. `Pipe<T>` did it in between, unseen by who announces and by who reads, ordered by a `pipes:` of
 its own, and made announcing depend on every process a link lived in. It was taken out on 2026-12-23: one demo used it.
-A fact is public by nature, so what must be hidden never enters one. `Fact` is transparent (`= T`), so the scan keeps it
+An event is public by nature, so what must be hidden never enters one. `Event` is transparent (`= T`), so the scan keeps it
 by NAME in the syntax (`TypeReader`) — the checker keeps nothing of an alias.
 
-**`Emit<T>` / `Fact<T>`** (`core/src/wire/emit.ts`, dispatched by `module/fact/`, one `Announcement` per fact) — every
-other call names ONE recipient; an emission names a SUBJECT. Accepting a `Fact<T>` IS the
+**`Emit<T>` / `Event<T>`** (`core/src/wire/emit.ts`, dispatched by `module/event/`, one `Announcement` per event) — every
+other call names ONE recipient; an emission names a SUBJECT. Accepting an `Event<T>` IS the
 subscription — no topic, no register call. It is a resolver, not a channel: nothing is
 durable, and a subscriber keeps its validator, its binding and its middlewares. That is
 also its PRICE, and it is what keeps a span from being one: measured 2026-09-11, an
 operation costs **813 ns**, its span through a plain list of takers **53 ns**, and announced
-**2408 ns** — three times the thing observed, once per operation. A fact is worth a dispatch
+**2408 ns** — three times the thing observed, once per operation. An event is worth a dispatch
 when it crosses a boundary, not when it stays in one process. A ring is
 refused, a diamond is legal. Announcing returns once every subscriber has been HANDED the
-fact; `app.deliver` waits for them all and REJECTS with an `AggregateError`. A field its
-listener does not declare is left out and said once (`FactView`, `dispatch/`), the rest refused like any input. A listener whose code this process never READ is found on its card:
+event; `app.deliver` waits for them all and REJECTS with an `AggregateError`. A field its
+listener does not declare is left out and said once (`EventView`, `dispatch/`), the rest refused like any input. A listener whose code this process never READ is found on its card:
 `CardOp.listens`, indexed by `RemoteRouter.listenersOf` and called through
 the same remote facade; a card older than 30 s is read again (`RemoteProcess`, `boot/`), so `fougere serve blog` reaches `mail` and an `Emit<T, A>` gets its
 answers back. It used to reach nobody in silence: the served process scanned `only:` its
@@ -1616,11 +1616,11 @@ makes the page a 404. Metadata is the imported entity class.
 
 A choice and what it costs, so nobody repairs it. One that a user meets is in the docs instead.
 
-- **`reach` counts a façade crossing, never a fact, and stops at the first neighbour.** `hops` is a
-  width. Counting facts would move a sampling rate and a load threshold, which are the operator's;
+- **`reach` counts a façade crossing, never an event, and stops at the first neighbour.** `hops` is a
+  width. Counting events would move a sampling rate and a load threshold, which are the operator's;
   a depth composed card by card would guess what a trace already measures.
 - **The declared topology draws no edge to a frond whose code this process never loaded** — `fougere graph` reads the
-  whole project, and the counted edges name such a frond at its first call or fact.
+  whole project, and the counted edges name such a frond at its first call or event.
 - **A surface crosses in the address, `public:post`**, so a receiver that does not know the word refuses instead of
   answering the default operations. Only a call from another process may write one.
 - **Migrating takes the whole project.** A process carrying one frond can check a table whose key

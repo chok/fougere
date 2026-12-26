@@ -9,7 +9,7 @@ import type { Transport } from '../wire/Transport.js';
 import { RemoteIndex, type RemoteRoute } from './RemoteIndex.js';
 import { RemoteProcess } from './RemoteProcess.js';
 
-/** Which process serves an address, stores an entity or listens to a fact — read off the card of each, asked once it is needed. */
+/** Which process serves an address, stores an entity or listens to an event — read off the card of each, asked once it is needed. */
 export class RemoteRouter implements RemoteListeners {
   private readonly processes: readonly RemoteProcess[];
 
@@ -57,11 +57,11 @@ export class RemoteRouter implements RemoteListeners {
     return this.index.schemas.get(entity);
   }
 
-  /** Who listens to a fact elsewhere, and which remotes could not be asked. */
-  async listenersOf(fact: string): Promise<{ listeners: RemoteListener[]; unreachable: string[] }> {
+  /** Who listens to an event elsewhere, and which remotes could not be asked. */
+  async listenersOf(event: string): Promise<{ listeners: RemoteListener[]; unreachable: string[] }> {
     await this.discover();
 
-    return { listeners: this.index.listeners.get(fact) ?? [], unreachable: this.unread().flatMap(({ fronds }) => fronds) };
+    return { listeners: this.index.listeners.get(event) ?? [], unreachable: this.unread().flatMap(({ fronds }) => fronds) };
   }
 
   /** What each frond placed elsewhere says a page may call; one that does not answer is left out. */
@@ -74,7 +74,7 @@ export class RemoteRouter implements RemoteListeners {
         name,
         entities,
         facades: facades.map((facade) => ({ ...facade, ops: facade.ops.filter(({ listens }) => listens === undefined) })).filter(({ ops }) => ops.length > 0),
-        facts: [],
+        events: [],
       }));
   }
 

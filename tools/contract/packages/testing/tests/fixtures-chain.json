@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -244,6 +244,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "cart",
@@ -276,23 +277,22 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "cart"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "catalog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "cart/default/Cart.checkout": {
@@ -410,6 +410,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "cart",
@@ -442,23 +443,22 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "cart"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "catalog"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {
@@ -541,7 +541,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -652,6 +652,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "price",
@@ -666,11 +667,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "pricing/default/Price.total": {
@@ -705,6 +705,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "price",
@@ -719,11 +720,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "pricing"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {
@@ -806,7 +806,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -959,6 +959,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "product",
@@ -1007,11 +1008,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "catalog/default/Product.list": {
@@ -1092,6 +1092,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "product",
@@ -1140,11 +1141,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

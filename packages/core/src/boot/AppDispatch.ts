@@ -4,7 +4,7 @@ import type { Logger } from '../builtin/Logger.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import { DispatchLifecycle } from '../dispatch/DispatchLifecycle.js';
 import { Dispatcher } from '../dispatch/Dispatcher.js';
-import { DoorEvent } from '../dispatch/DoorEvent.js';
+import { DoorTransition } from '../dispatch/DoorTransition.js';
 import { InFlight } from '../dispatch/InFlight.js';
 import { LocalRoutePolicy } from '../dispatch/LocalRoutePolicy.js';
 import { OperationRoute } from '../dispatch/OperationRoute.js';
@@ -43,9 +43,9 @@ export class AppDispatch {
     const { routes, inFlight } = this;
     const servedHere = new LocalRoutePolicy((surface) => fronds.servedNames(surface));
 
-    this.lifecycle = new DispatchLifecycle([], (error, event) => {
-      const subject = event instanceof DoorEvent ? event.request.door : event.call.address.toString();
-      log.error(`[dispatch-observer] ${event.stage} ${subject}`, error);
+    this.lifecycle = new DispatchLifecycle([], (error, transition) => {
+      const subject = transition instanceof DoorTransition ? transition.request.door : transition.call.address.toString();
+      log.error(`[dispatch-observer] ${transition.stage} ${subject}`, error);
     }, request.current);
     this.dispatcher = new Dispatcher(routes, inFlight, this.lifecycle, undefined, journal);
     this.localDispatcher = new Dispatcher(routes, inFlight, this.lifecycle, servedHere, journal);

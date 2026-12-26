@@ -8,8 +8,8 @@ export function driftOf(mine: IdentityCard, theirs: IdentityCard, frond: string)
 }
 
 /** Whether nothing at all separates the two cards. */
-export function agrees({ missingDoors, missingOps, shapes, facts }: CardDrift): boolean {
-  return [missingDoors, missingOps, shapes, facts].every((found) => found.length === 0);
+export function agrees({ missingDoors, missingOps, shapes, events }: CardDrift): boolean {
+  return [missingDoors, missingOps, shapes, events].every((found) => found.length === 0);
 }
 
 /** The drift, in the words a deploy needs. */

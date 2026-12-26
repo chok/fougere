@@ -37,7 +37,7 @@ export class CallFields {
   }
 
   get takesBody(): boolean {
-    return this.sources.some(({ kind }) => kind === 'input' || kind === 'fact');
+    return this.sources.some(({ kind }) => kind === 'input' || kind === 'event');
   }
 
   /** The call these values make, each text read as what its field is; a name it does not know is left to the judge. */

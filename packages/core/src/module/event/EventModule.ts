@@ -8,9 +8,9 @@ import { addressOf } from '../../wire/Facade.js';
 import { Key } from '../../wire/Key.js';
 import { Emissions } from './Emissions.js';
 
-/** `Emit<T>` and `Fact<T>`: who listens to each fact, read once every frond is installed — log lines among them. */
-export class FactModule extends Module {
-  static override readonly keeps = 'fact';
+/** `Emit<T>` and `Event<T>`: who listens to each event, read once every frond is installed — log lines among them. */
+export class EventModule extends Module {
+  static override readonly keeps = 'event';
 
   private readonly emissions: Emissions;
 
@@ -38,7 +38,7 @@ export class FactModule extends Module {
   override answers(): Partial<App> {
     return {
       listensTo: () => this.emissions.listensTo(),
-      deliver: (fact, payload) => this.emissions.deliver(fact, payload),
+      deliver: (event, payload) => this.emissions.deliver(event, payload),
     };
   }
 

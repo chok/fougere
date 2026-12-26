@@ -6,7 +6,7 @@
  * themselves. Production is where that is found today.
  *
  * The two fixtures here are the same frond at two moments: a bound that moved, an
- * operation that went away, and a required field added to a fact.
+ * operation that went away, and a required field added to an event.
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
@@ -40,10 +40,10 @@ describe('a card against the one it was copied from', () => {
     expect(drift.shapes.flatMap((one) => one.changes.map((change) => change.kind))).toContain('reshaped');
   });
 
-  it('names the required field added to a fact, which its readers leave out', async () => {
+  it('names the required field added to an event, which its readers leave out', async () => {
     const drift = driftOf(await cardOf('fixtures-drift-old'), await cardOf('fixtures-drift-new'), 'blog');
 
-    expect(drift.facts.map((one) => one.fact)).toContain('postPublished');
+    expect(drift.events.map((one) => one.event)).toContain('postPublished');
     expect(explain(drift).join('\n')).toMatch(/the readers leave it out until they re-sync/);
   });
 

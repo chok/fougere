@@ -92,7 +92,7 @@ describe.each([
     await done();
   });
 
-  it('hands a fact over as an argument, judged like an input', async () => {
+  it('hands an event over as an argument, judged like an input', async () => {
     const { app, done } = await boot();
     const articles = app.resolve<Facade<ArticleHandler>>('Facade<ArticleHandler>');
 

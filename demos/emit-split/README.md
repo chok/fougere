@@ -1,4 +1,4 @@
-# emit-split — one fact, two processes
+# emit-split — one event, two processes
 
 A post is published. Search re-indexes it. `blog` never names `search`.
 
@@ -36,10 +36,10 @@ constructor(private published: Emit<PostPublished>) {}
 await this.published({ id, title, at: new Date() });
 
 // fronds/search/handlers/IndexHandler.ts — another frond
-async reindex(fact: Fact<PostPublished>): Promise<void> { … }
+async reindex(event: Event<PostPublished>): Promise<void> { … }
 ```
 
-There is no topic, no subscription call, no listener list. **Accepting a `Fact<T>` IS the
+There is no topic, no subscription call, no listener list. **Accepting an `Event<T>` IS the
 subscription** — the scan reads the signature, and that is the whole mechanism. Adding a
 third listener does not reopen `PostHandler`.
 
@@ -50,7 +50,7 @@ only says it is not hosted here.
 ## What this demo does NOT show
 
 - **Durability.** `Emit<T>` is a resolver, not a channel: it answers *who*, then hands over
-  to the facade that already exists. Kill terminal 1 and the fact is lost — the dispatch logs
+  to the facade that already exists. Kill terminal 1 and the event is lost — the dispatch logs
   the failure and the publication succeeds anyway. At-least-once means putting a real
   channel underneath, in the transport.
 - **Discovery in the other direction.** Here the emitter declares where the listener runs.

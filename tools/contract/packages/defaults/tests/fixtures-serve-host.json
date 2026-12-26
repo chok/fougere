@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -196,12 +196,12 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "notes/default/Note.create": {
@@ -479,12 +479,12 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": []
       }
@@ -560,7 +560,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -723,6 +723,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "note",
@@ -1007,11 +1008,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "notes/default/Note.create": {
@@ -1321,6 +1321,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "note",
@@ -1605,11 +1606,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "notes"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

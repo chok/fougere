@@ -1,4 +1,4 @@
-import type { Emit, Fact } from '@fougere/core';
+import type { Emit, Event } from '@fougere/core';
 import type Recalibrate from '@fronds/fleet/entities/Recalibrate.js';
 import type Reading from '@fronds/fleet/entities/Reading.js';
 
@@ -19,7 +19,7 @@ export default class FleetHandler {
   }
 
   /** A measurement came up from a device. */
-  async record(fact: Fact<Reading>): Promise<void> {
-    console.log(`\x1b[32m  [hub]\x1b[0m ${fact.node} → ${fact.celsius}°C`);
+  async record(event: Event<Reading>): Promise<void> {
+    console.log(`\x1b[32m  [hub]\x1b[0m ${event.node} → ${event.celsius}°C`);
   }
 }

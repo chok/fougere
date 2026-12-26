@@ -4,7 +4,7 @@
  * `app.listensTo()` is what it tells the broker — derived from its own signatures, so it
  * subscribes to exactly what its code accepts, and to nothing it does not.
  *
- * It also ACKS, and only when the fact was handled. `app.deliver()` resolves when every
+ * It also ACKS, and only when the event was handled. `app.deliver()` resolves when every
  * local listener is done and rejects when one refused, so "did it land?" is a question
  * this process can actually answer — which is the whole of what a queue needs from
  * Fougere. The queue itself is in `broker.ts`, deliberately: a resolver holds nothing.
@@ -53,8 +53,8 @@ async function main() {
         // process. The validator, the binding and the middlewares apply exactly as always.
         await app.deliver(topic, payload);
       } catch {
-        // Refused. Do NOT ack — the broker replays it on the next connection. Handling a
-        // fact twice is the price of at-least-once, which is why `Fact<T>` promises to be
+        // Refused. Do NOT ack — the broker replays it on the next connection. Handling an
+        // event twice is the price of at-least-once, which is why `Event<T>` promises to be
         // replayable in the first place.
         console.log(`\x1b[31m[search]\x1b[0m #${seq} refused — not acking, it will come back`);
         continue;

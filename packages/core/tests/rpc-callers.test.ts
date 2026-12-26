@@ -57,7 +57,7 @@ describe('who may send an rpc message', () => {
     expect(await app.storageFor('post')!.list()).toHaveLength(0);
   });
 
-  it('describes the app to a page, without what only a fact calls', async () => {
+  it('describes the app to a page, without what only an event calls', async () => {
     await using app = await createApp({ fronds: emitted, createContainer });
     const discover = { address: 'rpc', op: 'discover' };
 
@@ -68,6 +68,6 @@ describe('who may send an rpc message', () => {
 
     expect(listening(byProcess).length).toBeGreaterThan(0);
     expect(listening(byPage)).toEqual([]);
-    expect(byPage.fronds.flatMap((one) => one.facts)).toEqual([]);
+    expect(byPage.fronds.flatMap((one) => one.events)).toEqual([]);
   });
 });

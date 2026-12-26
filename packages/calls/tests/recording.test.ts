@@ -29,7 +29,7 @@ describe('a call', () => {
     expect(ended!.ms).toBeGreaterThanOrEqual(50);
   });
 
-  it('names the one it was made inside, a listener of its fact included', async () => {
+  it('names the one it was made inside, a listener of its event included', async () => {
     app = await shop();
     await ask(app, 'place', { title: 'fern' });
     await vi.waitFor(async () => expect((await read()).calls).toHaveLength(3));
@@ -61,7 +61,7 @@ describe('a call', () => {
     expect(failed!.refusal).toMatchObject({ at: expect.stringMatching(/^tests\/app\.ts:\d+$/), id: expect.any(String) });
   });
 
-  it('says that a fact called it, where nobody asked', async () => {
+  it('says that an event called it, where nobody asked', async () => {
     app = await shop();
     await ask(app, 'place', { title: 'fern' });
     await vi.waitFor(async () => expect((await read()).calls).toHaveLength(3));

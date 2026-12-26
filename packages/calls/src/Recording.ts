@@ -1,4 +1,4 @@
-import { CARRIES_LINE, DispatchEvent, runningCall, Sources, type App, type Call, type CallPage, type LogRecord } from '@fougere/core';
+import { CARRIES_LINE, DispatchTransition, runningCall, Sources, type App, type Call, type CallPage, type LogRecord } from '@fougere/core';
 import { CallRing } from './ring/CallRing.js';
 import { LineRing } from './ring/LineRing.js';
 import { StatementRing } from './ring/StatementRing.js';
@@ -22,8 +22,8 @@ export class Recording {
   }
 
   async start(): Promise<void> {
-    this.releases.push(this.app.observe((event) => {
-      if (event instanceof DispatchEvent && !CARRIES_LINE.has(event.call.address.address)) this.dispatch(event);
+    this.releases.push(this.app.observe((transition) => {
+      if (transition instanceof DispatchTransition && !CARRIES_LINE.has(transition.call.address.address)) this.dispatch(transition);
     }));
     await this.readStatements();
   }
@@ -52,9 +52,9 @@ export class Recording {
     return message === name || message.startsWith(`${name} (`) || message.startsWith(`${name} refused `) || message.startsWith(`${name} ←`);
   }
 
-  private dispatch(event: DispatchEvent): void {
-    this.calls.record(event);
-    this.crossings.record(event);
+  private dispatch(transition: DispatchTransition): void {
+    this.calls.record(transition);
+    this.crossings.record(transition);
   }
 
   /**

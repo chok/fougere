@@ -2,7 +2,7 @@
  * What was announced, and what a subscriber does with what arrives.
  *
  * Two gestures with opposite rules, on purpose. Watching an announcement costs nothing —
- * `Emissions.announce` hands every fact to the carrier, so a test sits in the carrier's
+ * `Emissions.announce` hands every event to the carrier, so a test sits in the carrier's
  * seat and adds no second dispatcher. Its dual needed nothing at all: `app.deliver` is
  * already the carrier's facade.
  */
@@ -15,7 +15,7 @@ import PostPublished from './fixtures-emit/fronds/blog/entities/PostPublished.js
 
 const root = join(import.meta.dirname, 'fixtures-emit');
 
-describe('an announced fact', () => {
+describe('an announced event', () => {
   it('is visible from the test, under its own name', async () => {
     await using app = await testApp({ root });
     const run = createLocalRunner(app);
@@ -37,7 +37,7 @@ describe('an announced fact', () => {
 
     await run({ address: 'post', op: 'publish' }, { ...Invocation.empty, input: { id: post.id, title: 'Stamped' } });
 
-    // The announcement is a fact's point of persistence, so `applyCreate` runs there —
+    // The announcement is an event's point of persistence, so `applyCreate` runs there —
     // `at: created()` is filled although the handler never wrote it.
     expect((app.announced(PostPublished)[0] as { at?: unknown }).at).toBeTruthy();
   });
@@ -49,7 +49,7 @@ describe('an announced fact', () => {
   });
 });
 
-describe('its dual — a fact that arrives', () => {
+describe('its dual — an event that arrives', () => {
   it('reaches the subscriber that accepted its type', async () => {
     await using app = await testApp({ root });
 
@@ -66,7 +66,7 @@ describe('its dual — a fact that arrives', () => {
   it('is validated on arrival, and a refusal reaches the carrier', async () => {
     await using app = await testApp({ root });
 
-    // A fact is validated strictly — a reader silently ignoring a field it should have
+    // An event is validated strictly — a reader silently ignoring a field it should have
     // handled is worse than a loud refusal.
     await expect(app.deliver('postPublished', { id: 'p1' })).rejects.toThrow();
   });

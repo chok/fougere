@@ -142,7 +142,7 @@ describe('check, on a project that would not start', () => {
       writeFileSync(join(root, 'fougere.config.ts'), `
 import { frond, LogLine } from '@fougere/core';
 class KeepHandler { constructor(lines) { this.lines = lines; } async record() {} }
-const binding = [{ name: 'line', optional: false, source: { kind: 'fact', factName: 'logLine' } }];
+const binding = [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }];
 export default { platform: [{
   name: 'keep',
   fronds: [frond('keep', { handlers: [{ ctor: KeepHandler, deps: ['Lines'], operations: { record: { input: LogLine, binding } } }] })],

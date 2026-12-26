@@ -1,7 +1,7 @@
 import { entity, primary } from '@fougere/schema';
-import type { Emit, Fact } from '@fougere/core';
+import type { Emit, Event } from '@fougere/core';
 
-/** Declared here rather than in `entities/`: a fact needs no table to be announced. */
+/** Declared here rather than in `entities/`: an event needs no table to be announced. */
 export class Beta extends entity({ id: primary() }) {}
 export class Alpha extends entity({ id: primary() }) {}
 
@@ -10,7 +10,7 @@ export default class AlphaHandler {
   constructor(private beta: Emit<Beta>) {}
 
   /** React to alpha by announcing beta. */
-  async onAlpha(fact: Fact<Alpha>): Promise<void> {
-    await this.beta({ id: fact.id });
+  async onAlpha(event: Event<Alpha>): Promise<void> {
+    await this.beta({ id: event.id });
   }
 }

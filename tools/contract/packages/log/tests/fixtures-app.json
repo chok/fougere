@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -210,6 +210,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "audit",
@@ -221,7 +222,7 @@
                       "name": "record",
                       "params": [
                         {
-                          "from": "fact",
+                          "from": "event",
                           "name": "line"
                         }
                       ]
@@ -229,11 +230,15 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "audit"
             },
             {
               "entities": [],
+              "events": [
+                {
+                  "name": "logLine"
+                }
+              ],
               "facades": [
                 {
                   "name": "order",
@@ -270,15 +275,10 @@
                   ]
                 }
               ],
-              "facts": [
-                {
-                  "name": "logLine"
-                }
-              ],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "audit/default/Audit.record": {
@@ -296,8 +296,8 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "logLine",
-                  "kind": "fact"
+                  "eventName": "logLine",
+                  "kind": "event"
                 },
                 "name": "line",
                 "nullable": false,
@@ -370,12 +370,13 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [],
-              "facts": [],
               "name": "audit"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "order",
@@ -412,11 +413,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

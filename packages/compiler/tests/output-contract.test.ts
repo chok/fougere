@@ -29,16 +29,16 @@ describe('an output naming an entity beside another type', () => {
   });
 });
 
-describe('a parameter listening to several facts', () => {
+describe('a parameter listening to several events', () => {
   const refused = async () => {
     const { diagnostics } = await scanProject(root);
 
     return diagnostics
-      .filter((diagnostic) => diagnostic.code === 'fact-contract-ambiguous')
+      .filter((diagnostic) => diagnostic.code === 'event-contract-ambiguous')
       .map((diagnostic) => diagnostic.subject);
   };
 
-  it('is refused, and one fact is left alone', async () => {
+  it('is refused, and one event is left alone', async () => {
     expect((await refused()).sort()).toEqual(['ListenerHandler.heardTwo']);
   });
 });

@@ -166,7 +166,7 @@ fn identity_card(state: &AppState) -> Value {
             }],
             // Ce frond n'annonce aucun fait. Le dire vaut mieux que l'omettre : la liste
             // vide est une réponse, l'absence est un doute sur la version d'en face.
-            "facts": []
+            "events": []
         }]
     })
 }

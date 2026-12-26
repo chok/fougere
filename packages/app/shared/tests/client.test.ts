@@ -157,7 +157,7 @@ describe('the card a page reads its answers by', () => {
   it('is asked again after a first call that found the app out of reach', async () => {
     const card = {
       'x-fougere-card': CARD_FORMAT,
-      fronds: [{ name: 'blog', entities: [], facts: [], facades: [{ name: 'post', ops: [{ name: 'find', kind: 'query', params: [], output: Card.fromSchema(Dated, 'dated').descriptor, cardinality: 'one' }] }] }],
+      fronds: [{ name: 'blog', entities: [], events: [], facades: [{ name: 'post', ops: [{ name: 'find', kind: 'query', params: [], output: Card.fromSchema(Dated, 'dated').descriptor, cardinality: 'one' }] }] }],
     };
     let isReachable = false;
     const fetcher: Fetcher = async <T,>(_url: string, { body }: { body: unknown }) => {

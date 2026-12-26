@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -236,6 +236,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "keep",
@@ -248,7 +249,7 @@
                       "name": "record",
                       "params": [
                         {
-                          "from": "fact",
+                          "from": "event",
                           "name": "line"
                         }
                       ]
@@ -263,7 +264,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "keep"
             },
             {
@@ -304,6 +304,11 @@
                     "x-fougere-vendor": "fougere",
                     "x-fougere-version": 1
                   }
+                }
+              ],
+              "events": [
+                {
+                  "name": "logLine"
                 }
               ],
               "facades": [
@@ -632,15 +637,10 @@
                   ]
                 }
               ],
-              "facts": [
-                {
-                  "name": "logLine"
-                }
-              ],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "keep/default/Keep.list": {
@@ -686,8 +686,8 @@
             "parameters": [
               {
                 "binding": {
-                  "factName": "logLine",
-                  "kind": "fact"
+                  "eventName": "logLine",
+                  "kind": "event"
                 },
                 "name": "line",
                 "nullable": false,
@@ -990,6 +990,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "keep",
@@ -1004,7 +1005,6 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "keep"
             },
             {
@@ -1047,6 +1047,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "order",
@@ -1373,11 +1374,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "shop"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

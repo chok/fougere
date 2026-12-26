@@ -45,11 +45,11 @@ export class HostCard {
 
   private judge(frond: CardFrond): void {
     HostCard.assertName('frond', frond.name);
-    if (frond.facts !== undefined && !Array.isArray(frond.facts)) throw new Error(`Remote frond '${frond.name}' has no valid facts array`);
+    if (frond.events !== undefined && !Array.isArray(frond.events)) throw new Error(`Remote frond '${frond.name}' has no valid events array`);
 
     for (const entity of frond.entities) this.judgeEntry('entity', frond.name, entity);
     for (const facade of frond.facades) this.judgeEntry('facade', frond.name, facade);
-    for (const fact of frond.facts ?? []) this.judgeEntry('fact', frond.name, fact);
+    for (const event of frond.events ?? []) this.judgeEntry('event', frond.name, event);
   }
 
   private judgeEntry(kind: string, frond: string, entry: { name: string; schema?: unknown } | undefined): void {

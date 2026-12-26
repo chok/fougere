@@ -45,8 +45,8 @@ export class TestBoot {
     return new TestBoot(options, await TestProject.at(root, options.db), scope?.frond);
   }
 
-  /** `heard` receives each fact the app announces. */
-  async start(heard: (fact: string, payload: unknown) => void): Promise<App> {
+  /** `heard` receives each event the app announces. */
+  async start(heard: (event: string, payload: unknown) => void): Promise<App> {
     const surroundings = await this.surroundings();
     try {
       await this.refuseUnreached(surroundings);
@@ -58,7 +58,7 @@ export class TestBoot {
     }
   }
 
-  private boot(surroundings: Surroundings, heard: (fact: string, payload: unknown) => void): Promise<App> {
+  private boot(surroundings: Surroundings, heard: (event: string, payload: unknown) => void): Promise<App> {
     const storage = this.project.storage();
     const { mounted, remotes } = surroundings;
 

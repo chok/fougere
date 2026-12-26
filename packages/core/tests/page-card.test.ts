@@ -13,7 +13,7 @@ class DeskHandler { async open(): Promise<string> { return 'open'; } }
 
 const library = frond('library', {
   entities: [Book],
-  handlers: [{ ctor: BookHandler, operations: { list: { params: {}, output: [Book] }, onRead: { params: { read: { of: 'Fact', args: [Book] } } } } }],
+  handlers: [{ ctor: BookHandler, operations: { list: { params: {}, output: [Book] }, onRead: { params: { read: { of: 'Event', args: [Book] } } } } }],
 });
 const desk = frond('desk', { handlers: [{ ctor: DeskHandler, operations: { open: { params: {} } } }] });
 const storageFactory = (() => ({})) as never;

@@ -35,12 +35,12 @@ export interface App extends DispatchPort {
   facadeFor(address: string, surface?: string): Record<string, Function> | undefined;
   /** The resolved contracts served beside a facade. */
   operationsFor(address: string, surface?: string): Map<string, EffectiveOperation> | undefined;
-  /** The facts this app has a listener for — what a carrier must subscribe to on its behalf. */
+  /** The events this app has a listener for — what a carrier must subscribe to on its behalf. */
   listensTo(): string[];
   /** Whether an announcement calls this op. */
   listens(address: string, op: string, surface?: string): Promise<boolean>;
-  /** Hand a fact that came from OUTSIDE to the listeners in this process — and stop there. */
-  deliver(fact: string, payload: unknown): Promise<void>;
+  /** Hand an event that came from OUTSIDE to the listeners in this process — and stop there. */
+  deliver(event: string, payload: unknown): Promise<void>;
   /** The storage an entity is backed by, through its owning frond's scope. */
   storageFor<T = Record<string, unknown>>(entity: string): Storage<T> | undefined;
   /** The presenter of an entity, resolved through its owning frond's scope. */

@@ -20,7 +20,7 @@ export interface RemoteRoute {
 
 type CardFacade = IdentityCard['fronds'][number]['facades'][number];
 
-/** What the cards of the other processes say together: who serves an address, stores an entity, listens to a fact. */
+/** What the cards of the other processes say together: who serves an address, stores an entity, listens to an event. */
 export class RemoteIndex {
   readonly routes = new Map<string, RemoteRoute>();
 

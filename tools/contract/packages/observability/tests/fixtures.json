@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -224,6 +224,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "product",
@@ -436,11 +437,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "catalog/default/Product.create": {
@@ -656,6 +656,7 @@
                   }
                 }
               ],
+              "events": [],
               "facades": [
                 {
                   "name": "product",
@@ -868,11 +869,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "catalog"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

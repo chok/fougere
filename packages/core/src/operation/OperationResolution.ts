@@ -22,7 +22,7 @@ export interface ResolutionContext {
   frond: Frond;
   handler: HandlerEntry;
   collectors: Collectors;
-  /** Every entity of the app, by name — what an announced fact is judged by. */
+  /** Every entity of the app, by name — what an announced event is judged by. */
   schemas: ReadonlyMap<string, SchemaView>;
   /** The protocols this process serves. */
   protocols: readonly string[];
@@ -71,7 +71,7 @@ export class OperationResolution {
   ): EffectiveOperation {
     const { frond, handler, collectors } = this.context;
     const className = handler.ctor.name.replace(/Handler$/, '');
-    const input = this.contract.input ?? this.factTaken(binding);
+    const input = this.contract.input ?? this.eventTaken(binding);
     const output = this.output();
     const errors = collectors.refusals(this.contract.errors, binding);
 
@@ -204,15 +204,15 @@ export class OperationResolution {
   private refuseUnknown({ name, type }: EffectiveParameter): void {
     this.refuse('parameter-binding-unknown',
       `Fougere cannot tell where ${name}: ${type ?? 'unknown'} of ${this.subject} comes from. `
-      + 'Type it as an entity or a view of one, a primitive, a Fact<…>, or a type a collector of this frond provides.',
+      + 'Type it as an entity or a view of one, a primitive, an Event<…>, or a type a collector of this frond provides.',
       `${this.subject}(${name})`);
   }
 
-  /** The fact an announcement calls it with. */
-  private factTaken(binding: readonly Binding[]): SchemaView | undefined {
-    const factSource = binding.map(({ source }) => source).find((source) => source.kind === 'fact');
+  /** The event an announcement calls it with. */
+  private eventTaken(binding: readonly Binding[]): SchemaView | undefined {
+    const eventSource = binding.map(({ source }) => source).find((source) => source.kind === 'event');
 
-    return factSource && this.context.schemas.get(factSource.factName);
+    return eventSource && this.context.schemas.get(eventSource.eventName);
   }
 
   private output(): Output {

@@ -1,5 +1,5 @@
 /**
- * `LineFormat` prints a line the logger wrote and a line read back as a fact the same way — the
+ * `LineFormat` prints a line the logger wrote and a line read back as an event the same way — the
  * first stamps `at` in epoch milliseconds, the second carries the `Date` announcing filled in.
  */
 import { describe, it, expect } from 'vitest';
@@ -25,7 +25,7 @@ describe('LineFormat', () => {
     expect(String(text[0])).toMatch(/ WRN \[app:blog\] \(blog:PostHandler\.publish\)$/);
   });
 
-  it('prints a line read back as a fact exactly as the record it came from', () => {
+  it('prints a line read back as an event exactly as the record it came from', () => {
     const line = new LogLine({ ...record, at: new Date(at) });
 
     expect(new LineFormat(false).format(line)).toEqual(new LineFormat(false).format(record));

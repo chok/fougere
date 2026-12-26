@@ -5,7 +5,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { graphqlDoor, schemaOf } from '@fougere/adapter-graphql';
-import { DispatchEvent, DoorEvent } from '@fougere/core';
+import { DispatchTransition, DoorTransition } from '@fougere/core';
 import { testApp } from '../src/index.js';
 
 const app = await testApp({ root: join(import.meta.dirname, 'fixtures'), fronds: ['press'] });
@@ -17,8 +17,8 @@ describe('a GraphQL document through its door', () => {
     const fields = Object.values(schema.getQueryType()!.getFields());
     const paged = (type: unknown) => schema.getType(String(type).replace(/[![\]]/g, '')) as { getFields?: () => object } | undefined;
     const listing = fields.find((field) => 'items' in (paged(field.type)?.getFields?.() ?? {}))!.name;
-    const seen: (DispatchEvent | DoorEvent)[] = [];
-    const stop = app.observe((event) => seen.push(event));
+    const seen: (DispatchTransition | DoorTransition)[] = [];
+    const stop = app.observe((transition) => seen.push(transition));
 
     const answered = await app.answer(graphqlDoor(schema), {
       document: async () => ({ query: `{ first: ${listing} { items { id } } second: ${listing} { items { id } } }` }),
@@ -27,8 +27,8 @@ describe('a GraphQL document through its door', () => {
     stop();
 
     expect(answered).toMatchObject({ status: 200, data: { data: expect.anything() } });
-    const [request] = seen.filter((event): event is DoorEvent => event instanceof DoorEvent).map((event) => event.request);
-    const calls = seen.filter((event): event is DispatchEvent => event instanceof DispatchEvent && event.stage === 'received');
+    const [request] = seen.filter((transition): transition is DoorTransition => transition instanceof DoorTransition).map((transition) => transition.request);
+    const calls = seen.filter((transition): transition is DispatchTransition => transition instanceof DispatchTransition && transition.stage === 'received');
     expect(request!.door).toBe('graphql');
     expect(calls.length).toBeGreaterThanOrEqual(2);
     expect(calls.every((call) => call.request === request)).toBe(true);

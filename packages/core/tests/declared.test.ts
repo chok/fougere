@@ -95,13 +95,13 @@ describe('the edges', () => {
    */
   /**
    * The half no dependency spells. `IndexHandler` and `HashHandler` name neither the blog nor
-   * each other — they accept the fact, which is the whole subscription — so an edge read off
+   * each other — they accept the event, which is the whole subscription — so an edge read off
    * the deps alone reports three fronds with nothing between them.
    */
   it('reads a crossing off an announcement, which no dependency names', async () => {
     const declared = declaredTopologyOf({ fronds: announced, remotes: {} });
 
-    expect(declared.edges).toEqual([{ from: 'blog', to: 'index', facts: ['postPublished'] }]);
+    expect(declared.edges).toEqual([{ from: 'blog', to: 'index', events: ['postPublished'] }]);
   });
 
   /** A delivery inside the announcer's own frond crosses nothing, and `ArchiveHandler` is one. */

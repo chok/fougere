@@ -1,8 +1,8 @@
-/** What a process knows of another one: a listener added while it runs, a surface, a fact whose shape moved. */
+/** What a process knows of another one: a listener added while it runs, a surface, an event whose shape moved. */
 import { entity, primary, text } from '@fougere/schema';
 import { createContainer } from '@fougere/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createApp, createAppRunner, createPeerRunner, type App, type Emit, Fact, frond, Invocation, type Transport } from '../src/index.js';
+import { createApp, createAppRunner, createPeerRunner, type App, type Emit, Event, frond, Invocation, type Transport } from '../src/index.js';
 import { op } from './contract.js';
 import { memory } from './memory.js';
 
@@ -40,14 +40,14 @@ function listening(heard: string[]) {
 
   return frond('mail', {
     entities: [PostPublished],
-    handlers: [{ ctor: MailHandler, operations: { send: { params: { post: Fact(PostPublished) } } } }],
+    handlers: [{ ctor: MailHandler, operations: { send: { params: { post: Event(PostPublished) } } } }],
   } as never);
 }
 
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe('a process that is started again', () => {
-  it('is handed the facts it began to listen to, once its card is old', async () => {
+  it('is handed the events it began to listen to, once its card is old', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const heard: string[] = [];
     await using before = await createApp({ fronds: [], createContainer });
@@ -82,7 +82,7 @@ describe('a process that is started again', () => {
     await vi.waitFor(() => { expect(error.mock.calls.flat().join(' ')).toContain('postPublished → mail.send'); });
   });
 
-  it('is asked once and hears a fact once, however many fronds it runs', async () => {
+  it('is asked once and hears an event once, however many fronds it runs', async () => {
     const heard: string[] = [];
     await using mail = await createApp({ fronds: [listening(heard)], createContainer });
     const asked = vi.fn(wire(() => mail));
@@ -145,15 +145,15 @@ describe('a named surface of a frond in another process', () => {
   });
 });
 
-describe('a fact whose sender declares one field more', () => {
+describe('an event whose sender declares one field more', () => {
   it('is read without it, and says once what was left out', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const heard: string[] = [];
     await using mail = await createApp({ fronds: [listening(heard)], createContainer });
-    const fact = { id: '1', title: 'Pnin', author: 'Nabokov' };
+    const event = { id: '1', title: 'Pnin', author: 'Nabokov' };
 
-    await mail.deliver('postPublished', fact);
-    await wire(() => mail)({ address: 'mail', op: 'send' }, { ...Invocation.empty, input: fact });
+    await mail.deliver('postPublished', event);
+    await wire(() => mail)({ address: 'mail', op: 'send' }, { ...Invocation.empty, input: event });
 
     expect(heard).toEqual(['Pnin', 'Pnin']);
     const said = warn.mock.calls.flat().join(' ').match(/postPublished → mail\.send — left out 'author'/g);

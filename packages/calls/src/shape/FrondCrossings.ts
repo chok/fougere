@@ -1,12 +1,12 @@
-import { ambient, type App, type Call, type DispatchEvent, type DoorRequest } from '@fougere/core';
+import { ambient, type App, type Call, type DispatchTransition, type DoorRequest } from '@fougere/core';
 
-/** The calls and the facts that went from one frond to another. */
+/** The calls and the events that went from one frond to another. */
 export interface Crossing {
   from: string;
   to: string;
   calls: number;
   /** Announcements it received: whoever announces does not wait for them. */
-  facts: number;
+  events: number;
   refused: number;
 }
 
@@ -50,7 +50,7 @@ export class FrondCrossings {
         address,
         operation: `${address}.${operation.name}`,
         label: `${frond.name}:${operation.implementation.className}.${operation.implementation.method}`,
-        isListener: operation.parameters.some(({ binding }) => binding.source.kind === 'fact'),
+        isListener: operation.parameters.some(({ binding }) => binding.source.kind === 'event'),
       }))));
 
     this.byLabel = new Map(served.map(({ label, frond, operation }) => [label, { frond, operation }]));
@@ -58,7 +58,7 @@ export class FrondCrossings {
     this.listeners = new Set(served.filter(({ isListener }) => isListener).map(({ operation }) => operation));
   }
 
-  record({ stage, call, request }: DispatchEvent): void {
+  record({ stage, call, request }: DispatchTransition): void {
     if (stage === 'failed') this.refuse(call);
     if (stage !== 'received') return;
 
@@ -94,11 +94,11 @@ export class FrondCrossings {
 
   private cross({ frond: from, operation }: Running, to: string, call: Call, isListener: boolean, request: DoorRequest | undefined): void {
     const key = `${from} ${to}`;
-    const crossing = this.crossings.get(key) ?? { from, to, calls: 0, facts: 0, refused: 0 };
+    const crossing = this.crossings.get(key) ?? { from, to, calls: 0, events: 0, refused: 0 };
     this.crossings.set(key, crossing);
     this.crossingOf.set(call, crossing);
     if (isListener) {
-      crossing.facts++;
+      crossing.events++;
 
       return;
     }

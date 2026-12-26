@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { createContainer } from '@fougere/container';
 import { Format } from '@fougere/schema';
-import { createApp, DispatchEvent, DoorEvent, FougereError, frond, Protocols, type Door, type DoorOutcome, ForbiddenError, BadRequestError } from '../src/index.js';
+import { createApp, DispatchTransition, DoorTransition, FougereError, frond, Protocols, type Door, type DoorOutcome, ForbiddenError, BadRequestError } from '../src/index.js';
 import { op } from './contract.js';
 
 class OrderHandler {
@@ -47,14 +47,14 @@ function lineDoor(app: Awaited<ReturnType<typeof createApp>>, refuseOn?: string)
 describe('a door', () => {
   it('runs every call a request makes within that request, and says so', async () => {
     await using app = await createApp({ fronds: [shop], createContainer });
-    const seen: (DispatchEvent | DoorEvent)[] = [];
-    app.observe((event) => seen.push(event));
+    const seen: (DispatchTransition | DoorTransition)[] = [];
+    app.observe((transition) => seen.push(transition));
 
     expect(await app.answer(lineDoor(app), 'list count')).toEqual({ answered: [['a', 'b'], 2] });
     await app.answer(lineDoor(app), 'list');
 
-    const requests = seen.filter((event) => event instanceof DoorEvent && event.stage === 'received').map((event) => (event as DoorEvent).request);
-    const calls = seen.filter((event): event is DispatchEvent => event instanceof DispatchEvent && event.stage === 'received');
+    const requests = seen.filter((transition) => transition instanceof DoorTransition && transition.stage === 'received').map((transition) => (transition as DoorTransition).request);
+    const calls = seen.filter((transition): transition is DispatchTransition => transition instanceof DispatchTransition && transition.stage === 'received');
     expect(requests).toHaveLength(2);
     expect(calls.map((call) => call.request)).toEqual([requests[0], requests[0], requests[1]]);
     expect(requests[0]!.door).toBe('line');
@@ -64,7 +64,7 @@ describe('a door', () => {
   it('announces its steps around the calls, in order', async () => {
     await using app = await createApp({ fronds: [shop], createContainer });
     const steps: string[] = [];
-    app.observe((event) => steps.push(event instanceof DoorEvent ? `door:${event.stage}` : `call:${event.stage}`));
+    app.observe((transition) => steps.push(transition instanceof DoorTransition ? `door:${transition.stage}` : `call:${transition.stage}`));
 
     await app.answer(lineDoor(app), 'count');
 
@@ -96,7 +96,7 @@ describe('a door', () => {
   it('refuses a request it cannot decode before any call, and still answers it', async () => {
     await using app = await createApp({ fronds: [shop], createContainer });
     const seen: string[] = [];
-    app.observe((event) => seen.push(event instanceof DoorEvent ? `door:${event.stage}` : `call:${event.stage}`));
+    app.observe((transition) => seen.push(transition instanceof DoorTransition ? `door:${transition.stage}` : `call:${transition.stage}`));
 
     const answer = await app.answer(lineDoor(app, 'garbled'), 'garbled') as { refused: FougereError };
 
@@ -106,8 +106,8 @@ describe('a door', () => {
 
   it('leaves a call no door received without a request', async () => {
     await using app = await createApp({ fronds: [shop], createContainer });
-    const calls: DispatchEvent[] = [];
-    app.observe((event) => { if (event instanceof DispatchEvent) calls.push(event); });
+    const calls: DispatchTransition[] = [];
+    app.observe((transition) => { if (transition instanceof DispatchTransition) calls.push(transition); });
 
     await app.facadeFor('order')!.count!({});
 
@@ -197,7 +197,7 @@ describe('a link at a door', () => {
     heard.length = 0;
     await using app = await createApp({ fronds: [guarded], createContainer });
     const steps: string[] = [];
-    app.observe((event) => { if (event instanceof DoorEvent) steps.push(event.stage); });
+    app.observe((transition) => { if (transition instanceof DoorTransition) steps.push(transition.stage); });
 
     const answer = await app.answer({ ...boxedDoor(app), address: 'order' }, { line: 'forbidden' }) as { refused: FougereError };
 

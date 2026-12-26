@@ -69,7 +69,7 @@
           "ListResult",
           "State",
           "InvocationContext",
-          "Fact"
+          "Event"
         ],
         "by": "name",
         "point": "marker"
@@ -282,6 +282,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "refresh",
@@ -324,11 +325,51 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "accounting"
             },
             {
               "entities": [],
+              "events": [
+                {
+                  "name": "moved",
+                  "schema": {
+                    "properties": {
+                      "amount": {
+                        "type": "number"
+                      },
+                      "at": {
+                        "format": "date-time",
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "create": "now",
+                            "update": "forbidden"
+                          }
+                        }
+                      },
+                      "id": {
+                        "type": "string",
+                        "x-fougere": {
+                          "lifecycle": {
+                            "update": "forbidden"
+                          },
+                          "role": {
+                            "primary": true
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "amount"
+                    ],
+                    "title": "moved",
+                    "type": "object",
+                    "x-fougere-vendor": "fougere",
+                    "x-fougere-version": 1
+                  }
+                }
+              ],
               "facades": [
                 {
                   "name": "nested",
@@ -588,51 +629,10 @@
                   ]
                 }
               ],
-              "facts": [
-                {
-                  "name": "moved",
-                  "schema": {
-                    "properties": {
-                      "amount": {
-                        "type": "number"
-                      },
-                      "at": {
-                        "format": "date-time",
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "create": "now",
-                            "update": "forbidden"
-                          }
-                        }
-                      },
-                      "id": {
-                        "type": "string",
-                        "x-fougere": {
-                          "lifecycle": {
-                            "update": "forbidden"
-                          },
-                          "role": {
-                            "primary": true
-                          }
-                        }
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "amount"
-                    ],
-                    "title": "moved",
-                    "type": "object",
-                    "x-fougere-vendor": "fougere",
-                    "x-fougere-version": 1
-                  }
-                }
-              ],
               "name": "banking"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "operations": {
           "accounting/default/Refresh.importAndFail": {
@@ -1112,6 +1112,7 @@
           "fronds": [
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "refresh",
@@ -1154,11 +1155,11 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "accounting"
             },
             {
               "entities": [],
+              "events": [],
               "facades": [
                 {
                   "name": "nested",
@@ -1418,11 +1419,10 @@
                   ]
                 }
               ],
-              "facts": [],
               "name": "banking"
             }
           ],
-          "x-fougere-card": "2.3"
+          "x-fougere-card": "1.0"
         },
         "routes": [
           {

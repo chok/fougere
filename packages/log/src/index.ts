@@ -24,7 +24,7 @@ export function logFrond(path: string): FrondDescriptor {
       ctor: handler,
       deps: [],
       operations: {
-        record: { input: LogLine, binding: [{ name: 'line', optional: false, source: { kind: 'fact', factName: 'logLine' } }] },
+        record: { input: LogLine, binding: [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }] },
       },
     }],
   });

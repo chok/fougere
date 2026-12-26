@@ -1,4 +1,4 @@
-import { addressOf, ambient, DispatchEvent, type App } from '@fougere/core';
+import { addressOf, ambient, DispatchTransition, type App } from '@fougere/core';
 
 /** The operations each operation this process ran called, wherever the one called answers. */
 export class Calls {
@@ -16,8 +16,8 @@ export class Calls {
   /** Notes every call `app` makes from now on, one answered elsewhere included. */
   static watch(app: App): Calls {
     const calls = new Calls(app);
-    app.observe((event) => {
-      if (event instanceof DispatchEvent && event.stage === 'received') calls.note(event);
+    app.observe((transition) => {
+      if (transition instanceof DispatchTransition && transition.stage === 'received') calls.note(transition);
     });
 
     return calls;
@@ -28,7 +28,7 @@ export class Calls {
     return this.calls.filter(({ caller }) => caller === operation).map((call) => call.operation);
   }
 
-  private note({ call: { address: { address, operation } } }: DispatchEvent): void {
+  private note({ call: { address: { address, operation } } }: DispatchTransition): void {
     const running = Calls.running.current();
     if (running) this.calls.push({ caller: this.addressed(running), operation: `${address}.${operation}` });
   }

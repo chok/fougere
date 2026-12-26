@@ -1,4 +1,4 @@
-import type { Fact, LogLine } from '@fougere/core';
+import type { Event, LogLine } from '@fougere/core';
 import Kept from '../services/Kept.js';
 
 /**
@@ -11,7 +11,7 @@ export default class KeepHandler {
   constructor(private kept: Kept) {}
 
   /** Keep one line. */
-  async record(line: Fact<LogLine>): Promise<void> {
+  async record(line: Event<LogLine>): Promise<void> {
     this.kept.lines.push(`${line.at.toISOString()} ${line.level} ${line.message}`);
   }
 

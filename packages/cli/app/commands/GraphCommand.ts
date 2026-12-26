@@ -28,10 +28,10 @@ export default class GraphCommand extends ReportCommand<GraphResult> {
   private describeFronds(declared: DeclaredTopology): string {
     const reached = Map.groupBy(declared.edges, (edge) => edge.from);
     const placeOf = new Map(declared.fronds.map((one) => [one.frond, one.at]));
-    const renderEdge = ({ from, to, facts = [] }: DeclaredTopology['edges'][number]): string => {
+    const renderEdge = ({ from, to, events = [] }: DeclaredTopology['edges'][number]): string => {
       const leaving = placeOf.get(from) === placeOf.get(to) ? '' : ', to another process';
 
-      return `${pc.cyan(to)}${facts.length > 0 ? pc.dim(` (${facts.join(', ')}${leaving})`) : ''}`;
+      return `${pc.cyan(to)}${events.length > 0 ? pc.dim(` (${events.join(', ')}${leaving})`) : ''}`;
     };
 
     const width = Math.max(0, ...declared.fronds.map((one) => one.frond.length));

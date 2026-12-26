@@ -2,6 +2,6 @@
 export interface DeclaredEdge {
   from: string;
   to: string;
-  /** The facts that reach it, absent when it is only called. */
-  facts?: string[];
+  /** The events that reach it, absent when it is only called. */
+  events?: string[];
 }

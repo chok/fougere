@@ -1,6 +1,6 @@
 /** Which call the code runs inside: what a line, a statement or another call is made for. */
 import { describe, expect, it, vi } from 'vitest';
-import { createApp, DispatchEvent, frond, Invocation, createLocalRunner, runningCall, type App, type Facade } from '../src/index.js';
+import { createApp, DispatchTransition, frond, Invocation, createLocalRunner, runningCall, type App, type Facade } from '../src/index.js';
 
 interface Stock { reserve(): Promise<string> }
 
@@ -26,8 +26,8 @@ describe('the call that runs', () => {
   it('is its own inside each, and the one that made it is told to who watches', async () => {
     await using app = await shop();
     const received: [string, string | undefined][] = [];
-    app.observe((event) => {
-      if (event instanceof DispatchEvent && event.stage === 'received') received.push([event.call.address.toString(), event.parent?.address.toString()]);
+    app.observe((transition) => {
+      if (transition instanceof DispatchTransition && transition.stage === 'received') received.push([transition.call.address.toString(), transition.parent?.address.toString()]);
     });
 
     expect(await place(app)).toBe('stock.reserve for order.place');
