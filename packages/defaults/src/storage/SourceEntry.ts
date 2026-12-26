@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
-import { Sources, type Source, type SourceConfig } from '@fougere/core';
+import { BootError, Sources, type Reason, type Source, type SourceConfig } from '@fougere/core';
 import { createMemorySource } from '@fougere/adapter-memory';
 import type { SourceEntities } from './SourceEntities.js';
 
@@ -27,9 +27,19 @@ export class SourceEntry {
 
   /** The same entry with nothing opened, its rows standing in memory. */
   unopened(): SourceEntities {
-    Sources.typeOf(this.options, this.path);
-
     return this.with(createMemorySource());
+  }
+
+  /** Why it would not open, read from its entry and from what is installed in these directories. */
+  refusals(directories: readonly string[]): readonly Reason[] {
+    try {
+      Sources.check(this.options, this.path, directories);
+
+      return [];
+    } catch (cause) {
+      if (cause instanceof BootError) return cause.reasons;
+      throw cause;
+    }
   }
 
   private get path(): string {

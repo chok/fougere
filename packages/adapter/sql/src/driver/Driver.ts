@@ -27,16 +27,23 @@ export class Driver {
     return packages.map((name) => this.load(require, name));
   }
 
+  /** Refuses the packages none of these directories has installed, and loads none. */
+  check(directories: readonly string[]): void {
+    const installs = directories.map((directory) => this.require(directory));
+    const missing = this.engine.packages.filter((name) => !installs.some((require) => this.resolves(require, name)));
+    if (missing.length > 0) this.refuseMissing(missing);
+  }
+
   /** The first line of what an engine's package threw. */
   static messageOf(error: unknown): string {
     return error instanceof Error ? error.message.split('\n')[0]! : String(error);
   }
 
-  private require(): NodeJS.Require {
+  private require(from = this.from): NodeJS.Require {
     const { createRequire: createRequireFrom } = builtin<{ createRequire: typeof createRequire }>('node:module', this.engine.name);
     const { join: joinPath } = builtin<{ join: typeof join }>('node:path', this.engine.name);
 
-    return createRequireFrom(joinPath(this.from, 'package.json'));
+    return createRequireFrom(joinPath(from, 'package.json'));
   }
 
   private resolves(require: NodeJS.Require, name: string): boolean {

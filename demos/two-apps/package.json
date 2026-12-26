@@ -20,7 +20,8 @@
     "@fougere/log": "workspace:*",
     "@fougere/oclif": "workspace:*",
     "@fougere/schema": "workspace:*",
-    "@fougere/transport-http": "workspace:*"
+    "@fougere/transport-http": "workspace:*",
+    "better-sqlite3": "^13.0.3"
   },
   "devDependencies": {
     "tsx": "^4.0.0",

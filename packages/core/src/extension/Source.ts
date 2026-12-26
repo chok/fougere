@@ -47,6 +47,8 @@ export interface SourceType<Entry = any> {
   /** Nothing is written there — which is why it never holds the rest. */
   readonly readOnly?: true;
   open(entry: Entry): Source;
+  /** Refuses when what `open` needs is installed in none of these directories; opens nothing. */
+  check?(directories: readonly string[]): void;
 }
 
 class SourceRegistry extends Registry<SourceType> {
@@ -67,6 +69,11 @@ class SourceRegistry extends Registry<SourceType> {
 
       return new ConfigEntry(path).refuse('source-unopened', `It could not be opened: ${(cause as Error).message}`, cause);
     }
+  }
+
+  /** Refuses an entry whose type nothing answers, or lacks what it opens with; reads none of its values, which the environment may hold. */
+  check(entry: { type?: string }, path: string, directories: readonly string[]): void {
+    this.typeOf(entry, path).check?.(directories);
   }
 
   /** The type an entry names, or the boot stops there. */

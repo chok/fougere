@@ -156,6 +156,19 @@ export default { platform: [{
     }
   });
 
+  it('names the driver a database needs and nobody installed, whatever else it finds', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'fougere-check-'));
+    await cp(fixture, root, { recursive: true });
+    writeFileSync(join(root, 'fougere.config.ts'), "export default { sources: { main: { type: 'pg', url: process.env.NOWHERE } } };\n");
+    const codes = async () => (await check().execute({ root })).findings.filter(({ code }) => code === 'driver-missing').map(({ message }) => message);
+
+    expect(await codes()).toEqual([expect.stringContaining('Install it: pnpm add pg')]);
+    mkdirSync(join(root, 'apps/web/node_modules/pg'), { recursive: true });
+    writeFileSync(join(root, 'apps/web/node_modules/pg/index.js'), '');
+    expect(await codes()).toEqual([]);
+    await rm(root, { recursive: true });
+  });
+
   it('opens no source and asks for no variable of the environment', async () => {
     const root = await mkdtemp(join(repoRoot, 'packages', 'cli', 'tests', 'tmp-check-'));
     try {
@@ -163,7 +176,7 @@ export default { platform: [{
       writeFileSync(join(root, 'fougere.config.ts'), "import '@fougere/adapter-sql';\n"
         + "export default { sources: { main: { type: 'sqlite', path: 'shop.db' }, stats: { type: 'pg', url: process.env.NO_SUCH_URL, rows: [] } } };\n");
 
-      expect(await blocking(root)).toEqual(['port-implemented-twice']);
+      expect(await blocking(root)).toEqual(['driver-missing', 'port-implemented-twice']);
       expect(existsSync(join(root, 'shop.db'))).toBe(false);
     } finally {
       await rm(root, { recursive: true });

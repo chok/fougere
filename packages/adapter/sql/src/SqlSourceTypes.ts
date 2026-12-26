@@ -1,5 +1,6 @@
 import { Format, type Accepted } from '@fougere/schema';
 import { Sources } from '@fougere/core';
+import { Driver } from './driver/Driver.js';
 import { createSqliteSource } from './sqlite/SqliteSource.js';
 import { createD1Source } from './d1/D1Source.js';
 import { createKyselySource } from './source/SqlSource.js';
@@ -37,9 +38,19 @@ declare module '@fougere/core' {
   }
 }
 
-Sources.register('sqlite', { format: SQLITE, open: (entry) => createSqliteSource({ path: entry.path }) });
+const isBun = 'Bun' in globalThis;
+
+Sources.register('sqlite', {
+  format: SQLITE,
+  open: (entry) => createSqliteSource({ path: entry.path }),
+  ...(isBun ? {} : { check: (directories) => new Driver(dialects.sqlite, directories[0]).check(directories) }),
+});
 for (const [name, format] of [['pg', PG], ['mysql', MYSQL], ['mssql', MSSQL]] as const) {
-  Sources.register(name, { format, open: (entry: { url: string }) => createKyselySource(dialects[name].open(entry.url), name) });
+  Sources.register(name, {
+    format,
+    open: (entry: { url: string }) => createKyselySource(dialects[name].open(entry.url), name),
+    check: (directories) => new Driver(dialects[name], directories[0]).check(directories),
+  });
 }
 Sources.register('d1', { format: D1, open: (entry) => createD1Source(entry.binding) });
 
