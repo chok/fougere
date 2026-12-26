@@ -1,5 +1,19 @@
 # @fougere/schema-rest
 
+## 0.41.0
+
+### Patch Changes
+
+- 87b0d87: The class that stands in front of a port is called a wrapper, where it was called a link: port, realization, wrapper. Nothing changes in the code that writes one, `implements Partial<Payment>` and an `inner`.
+
+  Two refusals change their code: `link-unreached` is `wrapper-unreached`, and `door-link-unknown-op` is `door-wrapper-unknown-op`.
+
+- Updated dependencies [cf37b3c]
+- Updated dependencies [87b0d87]
+  - @fougere/core@0.41.0
+  - @fougere/http@0.41.0
+  - @fougere/schema@0.41.0
+
 ## 0.40.0
 
 ### Patch Changes

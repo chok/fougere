@@ -1,5 +1,27 @@
 # @fougere/core
 
+## 0.41.0
+
+### Minor Changes
+
+- cf37b3c: `Fact<T>` is `Event<T>`: what `Emit<T>` announces is read under the word everybody uses. Replace `Fact` by `Event` in the imports and in the signatures; a file that also imports an entity named `Event` renames one of the two at the import.
+
+  The word moves everywhere it was written: `facts` on the identity card is `events`, a binding is `{ kind: 'event', eventName }`, the refusal is `event-contract-ambiguous`. A card is written in format `1.0`, so a process of an earlier version and one of this version refuse each other: deploy them together, and run `fougere sync` again.
+
+  What `app.observe` hands over is a `DispatchTransition` or a `DoorTransition`, where it was a `DispatchEvent` or a `DoorEvent`.
+
+- 87b0d87: The class that stands in front of a port is called a wrapper, where it was called a link: port, realization, wrapper. Nothing changes in the code that writes one, `implements Partial<Payment>` and an `inner`.
+
+  Two refusals change their code: `link-unreached` is `wrapper-unreached`, and `door-link-unknown-op` is `door-wrapper-unknown-op`.
+
+### Patch Changes
+
+- @fougere/container@0.41.0
+- @fougere/error@0.41.0
+- @fougere/graph@0.41.0
+- @fougere/registry@0.41.0
+- @fougere/schema@0.41.0
+
 ## 0.40.0
 
 ### Patch Changes

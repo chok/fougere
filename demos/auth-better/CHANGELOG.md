@@ -1,5 +1,18 @@
 # fougere-demo-auth-better
 
+## 0.0.15
+
+### Patch Changes
+
+- Updated dependencies [cf37b3c]
+- Updated dependencies [87b0d87]
+  - @fougere/core@0.41.0
+  - @fougere/log@0.41.0
+  - @fougere/adapter-sql@0.41.0
+  - @fougere/auth-better@0.41.0
+  - @fougere/container@0.41.0
+  - @fougere/schema@0.41.0
+
 ## 0.0.14
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@fougere/error",
-  "version": "0.40.0",
+  "version": "0.41.0",
   "description": "Fougere's errors: one base class, the families a caller may read, and the form they cross a process in. Zero dependencies.",
   "keywords": [
     "fougere",

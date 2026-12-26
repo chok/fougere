@@ -1,5 +1,15 @@
 # @fougere/workflow
 
+## 0.41.0
+
+### Patch Changes
+
+- Updated dependencies [cf37b3c]
+- Updated dependencies [87b0d87]
+  - @fougere/core@0.41.0
+  - @fougere/container@0.41.0
+  - @fougere/schema@0.41.0
+
 ## 0.40.0
 
 ### Patch Changes

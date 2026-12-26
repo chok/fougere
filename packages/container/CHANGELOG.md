@@ -1,5 +1,11 @@
 # @fougere/container
 
+## 0.41.0
+
+### Patch Changes
+
+- @fougere/error@0.41.0
+
 ## 0.40.0
 
 ### Patch Changes
