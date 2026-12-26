@@ -1,5 +1,17 @@
 # fougere-demo-boot-refusals
 
+## 0.0.14
+
+### Patch Changes
+
+- Updated dependencies [ffa0bc2]
+- Updated dependencies [3d0fde8]
+  - @fougere/defaults@0.40.0
+  - @fougere/core@0.40.0
+  - @fougere/compiler@0.40.0
+  - @fougere/container@0.40.0
+  - @fougere/schema@0.40.0
+
 ## 0.0.13
 
 ### Patch Changes

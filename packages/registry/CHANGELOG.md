@@ -1,5 +1,11 @@
 # @fougere/registry
 
+## 0.40.0
+
+### Patch Changes
+
+- @fougere/error@0.40.0
+
 ## 0.39.0
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @fougere/state-session
 
+## 0.40.0
+
+### Patch Changes
+
+- Updated dependencies [ffa0bc2]
+  - @fougere/core@0.40.0
+  - @fougere/state-cookie@0.40.0
+  - @fougere/schema@0.40.0
+
 ## 0.39.0
 
 ### Minor Changes

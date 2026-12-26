@@ -1,5 +1,17 @@
 # @fougere/nuxt
 
+## 0.40.0
+
+### Patch Changes
+
+- Updated dependencies [ffa0bc2]
+- Updated dependencies [3d0fde8]
+  - @fougere/defaults@0.40.0
+  - @fougere/core@0.40.0
+  - @fougere/http@0.40.0
+  - @fougere/app@0.40.0
+  - @fougere/compiler@0.40.0
+
 ## 0.39.0
 
 ### Minor Changes

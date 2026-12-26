@@ -1,5 +1,13 @@
 # @fougere/lock
 
+## 0.40.0
+
+### Patch Changes
+
+- Updated dependencies [ffa0bc2]
+  - @fougere/core@0.40.0
+  - @fougere/schema@0.40.0
+
 ## 0.39.0
 
 ### Patch Changes

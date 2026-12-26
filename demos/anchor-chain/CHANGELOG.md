@@ -1,5 +1,13 @@
 # fougere-demo-anchor-chain
 
+## 0.0.14
+
+### Patch Changes
+
+- Updated dependencies [ffa0bc2]
+  - @fougere/adapter-sql@0.40.0
+  - @fougere/schema@0.40.0
+
 ## 0.0.13
 
 ### Patch Changes

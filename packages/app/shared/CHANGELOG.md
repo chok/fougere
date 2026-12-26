@@ -1,5 +1,21 @@
 # @fougere/app
 
+## 0.40.0
+
+### Patch Changes
+
+- Updated dependencies [ffa0bc2]
+- Updated dependencies [3d0fde8]
+  - @fougere/defaults@0.40.0
+  - @fougere/core@0.40.0
+  - @fougere/adapter-memory@0.40.0
+  - @fougere/adapter-graphql@0.40.0
+  - @fougere/compiler@0.40.0
+  - @fougere/transport-http@0.40.0
+  - @fougere/container@0.40.0
+  - @fougere/registry@0.40.0
+  - @fougere/schema@0.40.0
+
 ## 0.39.0
 
 ### Minor Changes

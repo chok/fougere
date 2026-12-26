@@ -1,5 +1,14 @@
 # create-fougere
 
+## 0.40.0
+
+### Patch Changes
+
+- Updated dependencies [ffa0bc2]
+  - @fougere/cli@0.40.0
+  - @fougere/core@0.40.0
+  - @fougere/schema@0.40.0
+
 ## 0.39.0
 
 ### Patch Changes

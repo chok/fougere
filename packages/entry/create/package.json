@@ -1,6 +1,6 @@
 {
   "name": "create-fougere",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "description": "Scaffold a Fougere workspace — `npm create fougere`.",
   "keywords": [
     "fougere",

@@ -1,5 +1,16 @@
 # @fougere/core
 
+## 0.40.0
+
+### Patch Changes
+
+- ffa0bc2: `fougere check` names the driver a database needs and nobody installed, where it said "Nothing to report" of a project that could not start. It still opens nothing, and asks for no variable of the environment.
+  - @fougere/container@0.40.0
+  - @fougere/error@0.40.0
+  - @fougere/graph@0.40.0
+  - @fougere/registry@0.40.0
+  - @fougere/schema@0.40.0
+
 ## 0.39.0
 
 ### Minor Changes

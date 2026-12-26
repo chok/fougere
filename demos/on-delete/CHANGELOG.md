@@ -1,5 +1,21 @@
 # fougere-demo-on-delete
 
+## 0.0.14
+
+### Patch Changes
+
+- Updated dependencies [ffa0bc2]
+- Updated dependencies [3d0fde8]
+  - @fougere/defaults@0.40.0
+  - @fougere/core@0.40.0
+  - @fougere/adapter-sql@0.40.0
+  - @fougere/lock@0.40.0
+  - @fougere/log@0.40.0
+  - @fougere/workflow@0.40.0
+  - @fougere/compiler@0.40.0
+  - @fougere/container@0.40.0
+  - @fougere/schema@0.40.0
+
 ## 0.0.13
 
 ### Patch Changes
