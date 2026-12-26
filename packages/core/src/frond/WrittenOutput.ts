@@ -25,7 +25,6 @@ export class WrittenOutput {
     return typeof type === 'object' && WrittenType.isRaw(type) ? type.notData : undefined;
   }
 
-  /** What it answers, and how many. */
   answer(): Pick<OperationContract, 'output' | 'cardinality'> {
     const { type, optional, nullable } = this.written;
     const cardinality = optional || nullable ? 'maybe' : 'one';

@@ -141,7 +141,6 @@ export class InstalledFrond {
     this.log.info(`registered — ${entities.length} entities, ${handlers.length} handlers, ${seeds.length} seeds`);
   }
 
-  /** Says how many classes of a kind were registered, and for what. */
   sayRegistered(kind: string, names: readonly string[]): void {
     if (names.length > 0) this.log.debug(`${names.length} ${kind}(s): ${names.join(', ')}`);
   }

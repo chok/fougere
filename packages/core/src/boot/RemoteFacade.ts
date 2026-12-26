@@ -16,7 +16,6 @@ export class RemoteFacade {
     private readonly surface?: string,
   ) {}
 
-  /** One call of an operation, answered by the process that serves it. */
   async execute(operation: string, sent?: Partial<InvocationContext>): Promise<unknown> {
     const { address, surface } = this;
     const router = await this.router.onSurface(surface);

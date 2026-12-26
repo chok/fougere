@@ -8,7 +8,7 @@ import LogLine, { LOG_LINE } from '../builtin/LogLine.js';
 import { resolveConventions } from '../config/Conventions.js';
 import type { Frond } from '../descriptor/Frond.js';
 import { Fronds } from '../descriptor/Fronds.js';
-import { tablesOf, type Contradiction } from '../descriptor/tables.js';
+import { SharedTables, type Contradiction } from '../descriptor/SharedTables.js';
 import { BootError } from '../BootError.js';
 import type { Diagnostic } from '../diagnostic.js';
 import type { Reason } from '../Reason.js';
@@ -101,7 +101,6 @@ export class AppBoot {
     return [...checks.cycles(), ...checks.missingDependencies()];
   }
 
-  /** Everything the fronds are installed into. */
   private async assemble(): Promise<Assembly> {
     const { options, container, log, findings } = this;
     container.registerValue('Logger', new Logger('app', { lineBuffer: this.lineBuffer, during: operation.current }));
@@ -263,9 +262,8 @@ export class AppBoot {
     throw cause;
   }
 
-  /** Each entity's table, every view of it together. */
   private tables(fronds: Fronds): Map<string, SchemaView> {
-    const { tables, contradictions } = tablesOf(fronds);
+    const { all: tables, contradictions } = new SharedTables(fronds);
     this.findings.push(...contradictions.map((contradiction) => this.contradicted(contradiction)));
     if (!tables.has(LOG_LINE)) tables.set(LOG_LINE, LogLine);
 

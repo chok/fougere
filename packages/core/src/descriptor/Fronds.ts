@@ -3,7 +3,7 @@ import type { SchemaView } from '@fougere/schema';
 import type { EntityEntry } from './EntityEntry.js';
 import { Frond } from './Frond.js';
 import type { FrondDescriptor } from './FrondDescriptor.js';
-import { tablesOf } from './tables.js';
+import { SharedTables } from './SharedTables.js';
 
 /** The fronds of an app, and where each of them runs. */
 export class Fronds extends Array<Frond> {
@@ -40,7 +40,6 @@ export class Fronds extends Array<Frond> {
     return this.isRemote(name) ? this.#urls[name] : undefined;
   }
 
-  /** Whether another process serves the frond of that name. */
   isRemote(name: string): boolean {
     return Object.hasOwn(this.#urls, name);
   }
@@ -53,7 +52,6 @@ export class Fronds extends Array<Frond> {
     return Fronds.list(this.filter((frond) => frond.isRemote()), this.#urls);
   }
 
-  /** What the app states, without the fronds its extensions bring. */
   withoutExtensions(): Fronds {
     return Fronds.list(this.filter((frond) => !frond.fromExtension), this.#urls);
   }
@@ -102,14 +100,13 @@ export class Fronds extends Array<Frond> {
     return this.#facades.get(key);
   }
 
-  /** The entity of that name, wherever it was declared. */
   entity(name: string): EntityEntry | undefined {
     return this.owner(name)?.entity(name);
   }
 
-  /** Every table, by name — the union of what the fronds declaring it say (`tablesOf`). */
+  /** Every table, by name — the union of what the fronds declaring it say. */
   schemas(): Map<string, SchemaView> {
-    return tablesOf(this).tables;
+    return new SharedTables(this).all;
   }
 
   /** Every declared entity, sorted. What is DECLARED, not what answers. */

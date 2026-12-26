@@ -41,7 +41,6 @@ export class WrittenType {
     return typeof type === 'object' && 'shape' in type;
   }
 
-  /** What gives its value to a parameter of this type. */
   source(collected: Collected): Filling {
     return this.isCollectedBy(collected) ? { kind: 'collector', typeName: lowerFirst(this.ref.name) } : this.filling;
   }

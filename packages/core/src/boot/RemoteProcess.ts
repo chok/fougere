@@ -40,7 +40,6 @@ export class RemoteProcess {
     this.card = IdentityCardReader.read(answer, `Remote '${this}' (${this.url})`);
   }
 
-  /** Its fronds, as a message names it. */
   toString(): string {
     return this.fronds.join(', ');
   }

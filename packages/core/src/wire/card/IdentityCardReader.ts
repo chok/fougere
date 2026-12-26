@@ -48,7 +48,6 @@ export class IdentityCardReader {
 
   private constructor(
     private readonly answer: unknown,
-    /** Who answered it, as a refusal names them. */
     private readonly source: string,
   ) {}
 

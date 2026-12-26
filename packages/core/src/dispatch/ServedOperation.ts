@@ -69,7 +69,6 @@ export class ServedOperation {
     return new UndeclaredAnswer(`${handler.className}.${this.contract.name}`, this.output.fields, hiding);
   }
 
-  /** Runs the handler's method. */
   call(args: readonly unknown[]): unknown {
     this.instance ??= this.scope.resolve<Instance>(this.implementationKey);
 

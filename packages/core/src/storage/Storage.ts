@@ -1,4 +1,3 @@
-import { BadRequestError } from '@fougere/error';
 import type { SchemaView, Shape } from '@fougere/schema';
 import type { ListOptions } from './ListOptions.js';
 import type { ListResult } from './ListResult.js';
@@ -22,44 +21,6 @@ export const LIST_OPTION_SHAPES: Readonly<Record<string, Shape | undefined>> = {
 
 /** The keys `list()` answers to, checked against `ListOptions` so neither can drift. */
 export const LIST_OPTION_KEYS = Object.keys(LIST_OPTION_SHAPES);
-
-const COUNTS = LIST_OPTION_KEYS.filter((key) => LIST_OPTION_SHAPES[key]?.type === 'integer');
-
-/** Refuses, as `BAD_REQUEST`, an option the port does not take, a bad count, or an order by an unknown field. */
-export function assertListOptions(
-  options: object | undefined,
-  entity: string,
-  declared: readonly string[],
-): void {
-  if (!options) return;
-  const strangers = Object.keys(options).filter((key) => !LIST_OPTION_KEYS.includes(key));
-  if (strangers.length > 0) {
-    refuse(
-      `${entity}.list(): unknown option ${strangers.map((s) => `\`${s}\``).join(', ')}. ` +
-      `Known options are ${LIST_OPTION_KEYS.join(', ')} — to filter, pass \`where: { ${strangers[0]}: … }\`.`,
-    );
-  }
-
-  for (const count of COUNTS) {
-    const value = (options as Record<string, unknown>)[count];
-    if (value !== undefined && !(typeof value === 'number' && Number.isInteger(value) && value >= 0)) {
-      refuse(`${entity}.list(): \`${count}\` is ${typeof value === 'number' ? value : JSON.stringify(value)}; it takes a whole number, 0 or more.`);
-    }
-  }
-
-  const { orderBy, after, order } = options as ListOptions;
-  if (order !== undefined && order !== 'asc' && order !== 'desc') refuse(`${entity}.list(): \`order\` is ${JSON.stringify(order)}, not 'asc' or 'desc'.`);
-  if (after !== undefined && orderBy !== undefined) {
-    refuse(`${entity}.list(): \`after\` pages by the key, so it does not follow \`orderBy\`. Page with \`page\` or \`offset\` instead.`);
-  }
-  if (orderBy === undefined || declared.includes(orderBy)) return;
-
-  refuse(`${entity}.list(): unknown orderBy \`${orderBy}\`. ${entity} declares ${declared.join(', ')}.`);
-}
-
-function refuse(message: string): never {
-  throw new BadRequestError(message);
-}
 
 /** Per-entity storage — scoped CRUD operations on a single entity type. */
 export interface Storage<T = Record<string, unknown>> {
@@ -98,9 +59,6 @@ export interface Storage<T = Record<string, unknown>> {
 
 const BEHIND = Symbol('fougere.storage.behind');
 
-const behind = <T>(wrapper: object): Storage<T> =>
-  (wrapper as Record<symbol, unknown>)[BEHIND] as Storage<T>;
-
 /**
  * A storage standing in front of another: the base a wrapper extends, forwarding what it does not override.
  * Ex: `class Audit extends Storage { constructor(private inner: Storage) { super(inner); } }`.
@@ -112,34 +70,38 @@ export abstract class Storage<T = Record<string, unknown>> {
     (this as Record<symbol, unknown>)[BEHIND] = inner;
   }
 
-  list(options?: ListOptions & SelectOption): Promise<ListResult<T>> { return behind<T>(this).list(options); }
-  findById(id: string, options?: SelectOption): Promise<T | undefined> { return behind<T>(this).findById(id, options); }
+  list(options?: ListOptions & SelectOption): Promise<ListResult<T>> { return Storage.behind<T>(this).list(options); }
+  findById(id: string, options?: SelectOption): Promise<T | undefined> { return Storage.behind<T>(this).findById(id, options); }
   findBy(criteria: Partial<T> | Record<string, unknown>, options?: SelectOption): Promise<T | undefined> {
-    return behind<T>(this).findBy(criteria, options);
+    return Storage.behind<T>(this).findBy(criteria, options);
   }
   findAllBy(criteria: Partial<T> | Record<string, unknown>, options?: SelectOption): Promise<T[]> {
-    return behind<T>(this).findAllBy(criteria, options);
+    return Storage.behind<T>(this).findAllBy(criteria, options);
   }
   findByKeys(ids: readonly string[], options?: SelectOption): Promise<Map<string, T>> {
-    return behind<T>(this).findByKeys(ids, options);
+    return Storage.behind<T>(this).findByKeys(ids, options);
   }
   findAllByKeys(field: string, keys: readonly string[], options?: SelectOption): Promise<Map<string, T[]>> {
-    return behind<T>(this).findAllByKeys(field, keys, options);
+    return Storage.behind<T>(this).findAllByKeys(field, keys, options);
   }
-  create(input: Partial<T>, options?: SelectOption): Promise<T> { return behind<T>(this).create(input, options); }
-  createAll(inputs: readonly Partial<T>[], options?: SelectOption): Promise<T[]> { return behind<T>(this).createAll(inputs, options); }
-  upsert(input: Partial<T>, options?: SelectOption): Promise<T> { return behind<T>(this).upsert(input, options); }
+  create(input: Partial<T>, options?: SelectOption): Promise<T> { return Storage.behind<T>(this).create(input, options); }
+  createAll(inputs: readonly Partial<T>[], options?: SelectOption): Promise<T[]> { return Storage.behind<T>(this).createAll(inputs, options); }
+  upsert(input: Partial<T>, options?: SelectOption): Promise<T> { return Storage.behind<T>(this).upsert(input, options); }
   upsertAll(inputs: readonly Partial<T>[], options?: SelectOption): Promise<number> {
-    return behind<T>(this).upsertAll(inputs, options);
+    return Storage.behind<T>(this).upsertAll(inputs, options);
   }
   update(id: string, input: Partial<T> | Change<T>, options?: SelectOption): Promise<T> {
-    return behind<T>(this).update(id, input, options);
+    return Storage.behind<T>(this).update(id, input, options);
   }
   updateByKeys(ids: readonly string[], change: Change<T>, options?: SelectOption): Promise<Map<string, T>> {
-    return behind<T>(this).updateByKeys(ids, change, options);
+    return Storage.behind<T>(this).updateByKeys(ids, change, options);
   }
-  delete(id: string): Promise<boolean> { return behind<T>(this).delete(id); }
-  output(schema: SchemaView): Storage<T> { return behind<T>(this).output(schema); }
+  delete(id: string): Promise<boolean> { return Storage.behind<T>(this).delete(id); }
+  output(schema: SchemaView): Storage<T> { return Storage.behind<T>(this).output(schema); }
   /** What this storage wraps — the Kysely instance for the SQL one, something else elsewhere. */
-  client(entities?: QueriedEntities): unknown { return behind<T>(this).client(entities); }
+  client(entities?: QueriedEntities): unknown { return Storage.behind<T>(this).client(entities); }
+
+  private static behind<T>(wrapper: object): Storage<T> {
+    return (wrapper as Record<symbol, unknown>)[BEHIND] as Storage<T>;
+  }
 }

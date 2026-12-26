@@ -1,4 +1,3 @@
-/** How a source file becomes a module — one registry, two readers. */
 import { pathToFileURL } from 'node:url';
 
 /** Module loader — can be swapped (e.g. */

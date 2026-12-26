@@ -87,18 +87,14 @@ export function isProject(dir: string): boolean {
   return existsSync(join(dir, DEFAULT_CONVENTIONS.fronds)) || configFileIn(dir) !== undefined;
 }
 
-async function loadConfigFrom(dir: string, fresh?: boolean): Promise<FougereConfig> {
-  const path = configFileIn(dir);
+/** The config a directory holds, empty when it holds none. */
+export async function loadConfig(root: string, { fresh }: { fresh?: boolean } = {}): Promise<FougereConfig> {
+  const path = configFileIn(root);
   if (!path) return {};
 
-  const mod = await new ProjectFile(path).load(fresh ? { fresh } : undefined);
+  const exported = await new ProjectFile(path).load(fresh ? { fresh } : undefined);
 
-  return ((mod as { default?: FougereConfig }).default ?? mod) as FougereConfig;
-}
-
-/** Load the root fougere.config.{ts,js,mjs} from the given directory. */
-export async function loadConfig(root: string, options?: { fresh?: boolean }): Promise<FougereConfig> {
-  return loadConfigFrom(root, options?.fresh);
+  return ((exported as { default?: FougereConfig }).default ?? exported) as FougereConfig;
 }
 
 /** The config an app reads: the nearest file, from `dir` up. */

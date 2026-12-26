@@ -15,7 +15,6 @@ export class ResultRows {
     return new ResultRows([answer], ([row]) => row, true);
   }
 
-  /** The same answer, holding these rows instead. */
   with(rows: unknown[]): unknown {
     return this.refill(rows);
   }

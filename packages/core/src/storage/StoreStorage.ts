@@ -31,7 +31,6 @@ export class StoreStorage implements Storage {
     private readonly entity: SchemaView,
     private readonly name: string,
     private readonly store: Store,
-    /** The fields its answers hold. */
     private readonly shown: ReadonlySet<string> = new Set(Object.keys(entity.getFields())),
   ) {
     this.fields = entity.getFields();
@@ -45,7 +44,6 @@ export class StoreStorage implements Storage {
     return this.store.client;
   }
 
-  /** The same rows, answered through the fields of `schema` alone. */
   output(schema: SchemaView): Storage {
     return new StoreStorage(this.entity, this.name, this.store, new Set(Object.keys(schema.getFields())));
   }

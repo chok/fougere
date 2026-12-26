@@ -14,7 +14,6 @@ import { ServedOperation } from './ServedOperation.js';
 
 /** The operations one handler serves at its address. */
 export class HandlerFacade {
-  /** Contracts served by this facade. */
   readonly contracts: OperationsMap;
 
   private readonly operations: ReadonlyMap<string, ServedOperation>;
@@ -35,12 +34,10 @@ export class HandlerFacade {
       [name, new ServedOperation(operation, facade, args, scope, this.implementationKeyOf(operation))] as const));
   }
 
-  /** Rich operation facts shared with check, explain and adapters. */
   get effectiveOperations(): Map<string, EffectiveOperation> {
     return this.facade.operations;
   }
 
-  /** One call of an operation, whichever route brings it. */
   async execute(name: string, sent?: Partial<InvocationContext>): Promise<unknown> {
     const operation = this.operations.get(name);
     if (!operation) {

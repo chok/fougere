@@ -99,7 +99,6 @@ export class ArgumentResolver {
     return Object.fromEntries(changed.map(({ name }) => [name, body[name]]));
   }
 
-  /** What the request carries for a parameter, a text read as what the parameter is. */
   private static sent(source: ParamSource, ctx: InvocationContext, body?: Record<string, unknown>): unknown {
     const { name, shape } = source;
     const value: unknown = [ctx.params[name], ctx.query[name], body?.[name]].find((one) => one !== undefined);

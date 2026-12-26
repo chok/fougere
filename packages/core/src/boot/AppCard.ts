@@ -15,10 +15,8 @@ type CardReader = 'process' | 'page';
 
 /** What an app says about itself to one audience — the answer to `rpc.discover`. */
 export class AppCard {
-  /** Every table, by name. */
   private readonly tables: ReadonlyMap<string, SchemaView>;
 
-  /** The name of each entity a contract may take or answer. */
   private readonly entityNames: ReadonlyMap<unknown, string>;
 
   private constructor(private readonly app: App, private readonly surface: string | undefined, private readonly reader: CardReader) {

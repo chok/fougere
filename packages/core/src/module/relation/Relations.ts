@@ -226,7 +226,6 @@ export class Relations implements Releasing {
     return source !== undefined && source !== this.rowHosts.sourceOf(target) ? this.rowHosts.lockIn(source) : undefined;
   }
 
-  /** The locks of the sources whose rows name some of another. */
   private locks(): TargetLock[] {
     const sources = [...this.rowHosts.entities()]
       .filter(([name]) => this.rowHosts.hostedHere(name))
@@ -243,7 +242,6 @@ export class Relations implements Releasing {
       .some((role) => role.isReference() && this.rowHosts.sourceOf(lowerFirst(role.target?.name ?? '')) !== source);
   }
 
-  /** The releases this process can start and not finish. */
   private unfinishable(): string[] {
     if (this.rowHosts.journal('') !== undefined) return [];
 

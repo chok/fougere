@@ -63,7 +63,6 @@ export class FrondStorages {
     log.debug(`cross-source reader over ${named.length} entit(ies)`);
   }
 
-  /** The storage and the default repository of each entity. */
   register(): void {
     const { frond, log, assembly: { modules, options } } = this.installed;
     if (!options.storageFactory) return;

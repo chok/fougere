@@ -1,6 +1,6 @@
 import { lowerFirst, Role, type SchemaView } from '@fougere/schema';
 import type { EntityEntry } from '../descriptor/EntityEntry.js';
-import { tablesOf } from '../descriptor/tables.js';
+import { SharedTables } from '../descriptor/SharedTables.js';
 import type { SourceView } from '../extension/SourceView.js';
 import type { TargetLocks } from '../extension/TargetLock.js';
 
@@ -13,7 +13,7 @@ export function sourceViewOf(
   holds?: (name: string) => boolean,
   locks?: TargetLocks,
 ): SourceView {
-  const all = tablesOf(fronds).tables;
+  const all = new SharedTables(fronds).all;
   if (!holds) return { entities: all };
 
   const entities = new Map([...all].filter(([name]) => holds(name)));

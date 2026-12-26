@@ -176,7 +176,6 @@ export class OperationResolution {
     };
   }
 
-  /** Whether every parameter gets its value from somewhere. */
   private isBound(parameters: readonly EffectiveParameter[]): boolean {
     const isAmbiguous = this.context.diagnostics.some(({ code, subject }) =>
       code === 'input-contract-ambiguous' && subject === this.subject);
@@ -208,7 +207,6 @@ export class OperationResolution {
       `${this.subject}(${name})`);
   }
 
-  /** The event an announcement calls it with. */
   private eventTaken(binding: readonly Binding[]): SchemaView | undefined {
     const eventSource = binding.map(({ source }) => source).find((source) => source.kind === 'event');
 

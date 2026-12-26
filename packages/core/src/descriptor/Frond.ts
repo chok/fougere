@@ -64,7 +64,6 @@ export class Frond {
     return this.handlers.some((handler) => handler.address === address);
   }
 
-  /** Every class it declares. */
   get classes(): Subject[] {
     return [...this.handlers, ...this.presenters, ...this.collectors, ...this.providers];
   }
@@ -77,7 +76,6 @@ export class Frond {
     return this.entity(lowerFirst(kept))?.entityClass;
   }
 
-  /** The named surfaces it answers on. */
   surfaceNames(): string[] {
     const names = this.handlers.flatMap((handler) => this.surfacesOf(handler)).filter((surface) => surface !== undefined);
 

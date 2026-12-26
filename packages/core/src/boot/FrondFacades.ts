@@ -5,7 +5,7 @@ import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import { decoded } from '../dispatch/decoded.js';
 import { HandlerFacade } from '../dispatch/HandlerFacade.js';
 import { OperationRoute } from '../dispatch/OperationRoute.js';
-import { facadeOperations } from '../entry/facade.js';
+import { OperationCalls } from '../entry/OperationCalls.js';
 import { operation } from '../slots.js';
 import { RouteAddress } from '../wire/RouteAddress.js';
 import type { InstalledFrond } from './InstalledFrond.js';
@@ -69,11 +69,11 @@ export class FrondFacades {
   private registerCalls(key: string, facade: HandlerFacade, { address, surface }: HandlerEntry): void {
     const { container, dispatch } = this.installed.assembly;
     const names = dispatch.routes.operationNames(address, surface);
-    const calls = facadeOperations(surface ? dispatch.localDispatcher : dispatch.dispatcher, address, names, surface, (name, answer) => {
+    const calls = new OperationCalls(surface ? dispatch.localDispatcher : dispatch.dispatcher, address, names, surface, (name, answer) => {
       const contract = facade.effectiveOperations.get(name);
 
       return decoded(contract?.output, answer, contract?.cardinality);
-    });
+    }).byArguments();
 
     container.registerValue(key, calls);
     this.sayFacade(key, address);

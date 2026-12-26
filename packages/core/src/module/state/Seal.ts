@@ -21,19 +21,20 @@ export class Seal {
     const payload = token.slice(0, dot);
 
     try {
-      if (!same(unb64url(token.slice(dot + 1)), await this.mac(bytesOf(payload)))) return undefined;
+      if (!Seal.isSame(unb64url(token.slice(dot + 1)), await this.mac(bytesOf(payload)))) return undefined;
 
       return JSON.parse(textOf(unb64url(payload)));
     } catch {
       return undefined;
     }
   }
-}
 
-function same(given: Uint8Array, expected: Uint8Array): boolean {
-  if (given.length !== expected.length) return false;
-  let difference = 0;
-  for (let at = 0; at < given.length; at++) difference |= given[at]! ^ expected[at]!;
+  /** Every byte is read whatever differs, so the time it takes tells nothing. */
+  private static isSame(given: Uint8Array, expected: Uint8Array): boolean {
+    if (given.length !== expected.length) return false;
+    let difference = 0;
+    for (let at = 0; at < given.length; at++) difference |= given[at]! ^ expected[at]!;
 
-  return difference === 0;
+    return difference === 0;
+  }
 }

@@ -10,14 +10,8 @@ import type { Dispatcher } from '../dispatch/Dispatcher.js';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
 import { addressOf } from '../wire/Facade.js';
 import { JOURNAL, type Journal } from '../wire/Journal.js';
-import { callOperations } from '../entry/facade.js';
+import { OperationCalls } from '../entry/OperationCalls.js';
 import { decoded } from '../dispatch/decoded.js';
-
-/** The one wording for "nobody hosts this here", with both ways out. */
-const notLoaded = (entity: string) =>
-  `The frond that serves ${entity} is not in this process.\n` +
-  `  - leave it out of processes: in fougere.config.ts, or\n` +
-  `  - give it a process of its own there`;
 
 /** What an app answers about what it serves is built from — every answer is about a SERVED entity. */
 export interface Serving {
@@ -49,7 +43,7 @@ export class Membership {
     try {
       return this.serving.container.resolve<T>(name);
     } catch (err) {
-      if (new Key(name).handler() && !this.serving.remotes) throw new Error(notLoaded(addressOf(name)), { cause: err });
+      if (new Key(name).handler() && !this.serving.remotes) throw new Error(Membership.notLoaded(addressOf(name)), { cause: err });
       throw err;
     }
   }
@@ -58,7 +52,7 @@ export class Membership {
     const { fronds, remotes } = this.serving;
     const found = fronds.entity(entity);
     if (found) return found.entityClass;
-    if (!remotes) throw new Error(notLoaded(entity));
+    if (!remotes) throw new Error(Membership.notLoaded(entity));
 
     const stored = await remotes.router.schemaOf(entity);
     if (!stored) {
@@ -82,7 +76,7 @@ export class Membership {
     if (this.answersOwn(address, surface)) return own;
 
     return this.facadeAt(Key.facade(address), false)
-      ? callOperations(localDispatcher, address, routes.operationNames(address, surface), surface)
+      ? new OperationCalls(localDispatcher, address, routes.operationNames(address, surface), surface).byInvocation()
       : undefined;
   }
 
@@ -133,6 +127,12 @@ export class Membership {
     return this.ownedBy(Key.present(entity), this.serving.fronds.owner(entity));
   }
 
+  private static notLoaded(entity: string): string {
+    return `The frond that serves ${entity} is not in this process.\n`
+      + '  - leave it out of processes: in fougere.config.ts, or\n'
+      + '  - give it a process of its own there';
+  }
+
   private ownedBy<T>(key: string, owner: Frond | undefined): T | undefined {
     const { container } = this.serving;
     const scopeKey = `frond:${owner?.name}`;
@@ -156,13 +156,13 @@ export class Membership {
   private callsAt(address: string, surface: string | undefined, through: Dispatcher): Record<string, Function> {
     const { routes } = this.serving.dispatch;
     const names = routes.operationNames(address, surface);
-    if (names.length === 0) return callOperations(through, address, undefined, surface);
+    if (names.length === 0) return new OperationCalls(through, address, undefined, surface).byInvocation();
     const effective = this.operations.get(Key.facade(address, surface));
 
-    return callOperations(through, address, names, surface, (operation, answer) => {
+    return new OperationCalls(through, address, names, surface, (operation, answer) => {
       const contract = effective?.get(operation);
 
       return decoded(contract?.output, answer, contract?.cardinality);
-    });
+    }).byInvocation();
   }
 }

@@ -83,7 +83,6 @@ export class FrondReader {
     BootError.refuse(this.missingTerms(fronds));
   }
 
-  /** The terms an entity names that nothing in this process answers. */
   private missingTerms(fronds: Fronds): Diagnostic[] {
     return fronds.flatMap((frond) => frond.entities.flatMap(({ entityClass, filePath }) =>
       NamedTerm.in(entityClass).filter((term) => !term.isRegistered()).map((term) => ({

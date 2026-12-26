@@ -28,7 +28,6 @@ export class RemoteIndex {
 
   readonly listeners = new Map<string, RemoteListener[]>();
 
-  /** The named surfaces one of them answers on. */
   readonly surfaces = new Set<string>();
 
   private readonly servedBy = new Map<string, RemoteProcess>();

@@ -113,7 +113,6 @@ export class FrondPorts {
       .filter((chain) => !chain.isEmpty());
   }
 
-  /** Registers each wrapper in front of the next one, and the outermost under the port. */
   private bind(chain: PortChain): void {
     const { scope } = this.installed;
     const { port, wrappers, realization } = chain;

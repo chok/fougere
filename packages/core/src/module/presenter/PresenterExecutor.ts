@@ -18,7 +18,7 @@ export class PresenterExecutor {
     const rows = [...answeredRows.rows];
     const values = new Map<string, unknown[]>();
     for (const name of this.fieldNames) {
-      if (rows.every((row) => carries(row, name))) continue;
+      if (rows.every((row) => PresenterExecutor.holds(row, name))) continue;
       const answer = await this.computed(name, rows, args[name] ?? []);
       if (answer) values.set(name, answer);
     }
@@ -27,7 +27,7 @@ export class PresenterExecutor {
       if (item === null || typeof item !== 'object') return item;
 
       const output = { ...(item as Record<string, unknown>) };
-      for (const [name, column] of values) if (!carries(item, name)) output[name] = column[index];
+      for (const [name, column] of values) if (!PresenterExecutor.holds(item, name)) output[name] = column[index];
 
       return output;
     });
@@ -51,7 +51,8 @@ export class PresenterExecutor {
       throw new FougereError(`Computed field '${name}' failed: ${(cause as Error)?.message ?? cause}`, { cause });
     }
   }
-}
 
-const carries = (row: unknown, name: string): boolean =>
-  row !== null && typeof row === 'object' && (row as Record<string, unknown>)[name] !== undefined;
+  private static holds(row: unknown, name: string): boolean {
+    return row !== null && typeof row === 'object' && (row as Record<string, unknown>)[name] !== undefined;
+  }
+}

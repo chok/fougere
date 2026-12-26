@@ -37,7 +37,6 @@ export class DoorExecution<Received, Decoded, Answer> {
     });
   }
 
-  /** The wrappers standing at this door, outermost first, around the request itself. */
   private throughWrappers(): Promise<Answer> {
     const { address, name } = this.door;
     const wrappers = address ? (this.cycle.middlewaresAt?.(address) ?? []).filter((wrapper) => wrapper.door === name) : [];

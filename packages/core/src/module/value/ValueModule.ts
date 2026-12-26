@@ -3,7 +3,7 @@ import type { Extension } from '../../boot/Extension.js';
 import type { InstalledFrond } from '../../boot/InstalledFrond.js';
 import { Module } from '../../boot/Module.js';
 import { Key } from '../../wire/Key.js';
-import { refuseValuesAsRows } from './refusals.js';
+import { ValueUses } from './ValueUses.js';
 import { valuing } from './valuing.js';
 
 /** An entity listed in `values:`: held as one value, read as the app rises, and handed to who asks for it. */
@@ -22,7 +22,7 @@ export class ValueModule extends Module {
     const { entityByName, findings, modules, options: { values } } = this.assembly;
     const isValue = (entity: string) => modules.holds(entity);
 
-    refuseValuesAsRows(frond, isValue, new Set(entityByName.keys()), findings);
+    findings.push(...new ValueUses(frond, new Set(entityByName.keys()), isValue).refusals());
     for (const { name, entityClass } of frond.entities.filter((entity) => isValue(entity.name))) {
       scope.registerValue(Key.of('Env', entityClass.name), { read: () => values!.read(name, entityClass) });
     }

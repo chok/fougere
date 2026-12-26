@@ -30,18 +30,15 @@ export class Invocation implements InvocationContext {
     Object.freeze(this);
   }
 
-  /** Takes a raw object or an invocation, so a caller never has to know which it holds. */
   static from(context?: Partial<InvocationContext>): Invocation {
     return context instanceof Invocation ? context : new Invocation(context ?? {});
   }
 
 
-  /** Replaces the input — how the façade hands on the value it parsed. */
   withInput(input: unknown): Invocation {
     return new Invocation({ ...this, input });
   }
 
-  /** Replaces the host-owned state, which a middleware enriches before the handler runs. */
   withState(state: Record<string, unknown>): Invocation {
     return new Invocation({ ...this, state });
   }

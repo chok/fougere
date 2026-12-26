@@ -48,7 +48,6 @@ export class TransactionFrame {
     return this.transacting === undefined ? this.compensate(work) : this.transact(this.transacting, work);
   }
 
-  /** What the boot says of it. */
   describe(): string {
     if (this.transacting !== undefined) return `${this.key} — transaction, source '${this.transacting}'`;
 

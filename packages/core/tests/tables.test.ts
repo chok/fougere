@@ -8,7 +8,7 @@ import { createContainer } from '@fougere/container';
 import { entity, number, primary, text } from '@fougere/schema';
 import { createApp, createLocalRunner, Crud, frond, Invocation } from '../src/index.js';
 import { crud } from './contract.js';
-import { tablesOf } from '../src/descriptor/tables.js';
+import { SharedTables } from '../src/descriptor/SharedTables.js';
 import { memory } from './memory.js';
 
 const named = <T extends abstract new (...args: never[]) => unknown>(ctor: T, name: string): T =>
@@ -25,7 +25,7 @@ const views = (shop: typeof ShopAuthor | typeof Contradicting) => [
 
 describe('the table two fronds declare', () => {
   it('is the union of their views, what one leaves out optional', () => {
-    const { tables, contradictions } = tablesOf(views(ShopAuthor));
+    const { all: tables, contradictions } = new SharedTables(views(ShopAuthor));
     const table = tables.get('author')!.getFields();
 
     expect(Object.keys(table).sort()).toEqual(['id', 'name', 'pen', 'vat']);

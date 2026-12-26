@@ -23,7 +23,6 @@ export class AppDispatch {
 
   readonly routes = new RouteRegistry();
 
-  /** What watches the calls and the requests at a door. */
   readonly lifecycle: DispatchLifecycle;
 
   /** Follows the topology — an operation served here and one another process serves alike. */

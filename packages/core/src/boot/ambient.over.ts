@@ -1,4 +1,3 @@
-/** The realization over an async context, whichever runtime hands it over. */
 import type { Ambient, Slot } from './ambient-port.js';
 
 /** What `AsyncLocalStorage` is to this realization — the class, never its module. */

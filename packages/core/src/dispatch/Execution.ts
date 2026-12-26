@@ -26,7 +26,6 @@ export class Execution {
     return this.isWrittenByCode() ? this.invocation : this.operation.input.judge(this.invocation);
   }
 
-  /** Finds the value of each argument of the handler: in the request, or through a port such as `Collect<User>`. */
   private bind(invocation: InvocationContext): Promise<unknown[]> | unknown[] {
     const { args, contract } = this.operation;
     if (this.isWrittenByCode()) return args.given(contract.binding, contract.input, invocation);
@@ -49,7 +48,6 @@ export class Execution {
     return presentation.present(answer, invocation, args, contract);
   }
 
-  /** The answer as its caller reads it: only the fields it may see, each in the form it leaves in. */
   private respond(answer: unknown): unknown {
     return this.operation.output.encode(answer, this.operation.contract.cardinality);
   }

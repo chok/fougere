@@ -14,7 +14,6 @@ export class CallEnvelope {
 
   constructor(private readonly call: SignedCall) {}
 
-  /** Signs one call, whole. */
   static async sign(identity: FrondIdentity, call: SignedCall): Promise<string> {
     return new CallEnvelope(call).seal(await crypto.signerOf(identity.privateKey), identity.grant);
   }

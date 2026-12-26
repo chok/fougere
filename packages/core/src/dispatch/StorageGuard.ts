@@ -1,7 +1,7 @@
 import { BadRequestError, FougereError } from '@fougere/error';
 import { dotted, FieldSet, FieldValueValidator, InputRefusal, InputValidator, type Fields, type Verdict } from '@fougere/schema';
 import { COMPARISONS, comparisonOf, unknownIn } from '../storage/Comparison.js';
-import { assertListOptions } from '../storage/Storage.js';
+import { ListOptionsCheck } from '../storage/ListOptionsCheck.js';
 import { StorageWrite } from '../storage/StorageWrite.js';
 import type { GuardReport } from './GuardReport.js';
 
@@ -9,6 +9,9 @@ type Listing = { list?(...args: unknown[]): unknown };
 
 /** Judges storage writes and list options without narrowing the storage interface. */
 export class StorageGuard {
+  /** What states a change; every other write states the whole row, as a SQL engine asks even of an upsert. */
+  private static readonly CHANGING: ReadonlySet<string> = new Set(['update', 'updateByKeys']);
+
   private readonly said = new Set<string>();
 
   constructor(
@@ -32,9 +35,10 @@ export class StorageGuard {
     if (typeof list !== 'function') return;
 
     const validation = this;
+    const check = new ListOptionsCheck(this.entity, Object.keys(this.fields));
     guarded.list = async function (...args: unknown[]) {
       const options = args[0] as { where?: Record<string, unknown> } | undefined;
-      assertListOptions(options, validation.entity, Object.keys(validation.fields));
+      check.judge(options);
       if (options?.where) args[0] = { ...options, where: validation.criteria(options.where) };
 
       return list.apply(this, args);
@@ -86,7 +90,11 @@ export class StorageGuard {
     const refused = each.find((one) => 'message' in one);
     if (refused) return refused;
 
-    return { value: Array.isArray(asked) ? each.map(unwrap) : unwrap(each[0]!) };
+    return { value: Array.isArray(asked) ? each.map(StorageGuard.valueIn) : StorageGuard.valueIn(each[0]!) };
+  }
+
+  private static valueIn(this: void, verdict: Verdict): unknown {
+    return 'value' in verdict ? verdict.value : undefined;
   }
 
   private beyondTheView(field: string): void {
@@ -108,7 +116,7 @@ export class StorageGuard {
   private validated<T>(value: T, operation: string, index?: number): T {
     if (typeof value !== 'object' || value === null) return value;
 
-    const result = InputValidator.of(this.fields, { byServer: true, patch: CHANGING.has(operation) }).validate(value);
+    const result = InputValidator.of(this.fields, { byServer: true, patch: StorageGuard.CHANGING.has(operation) }).validate(value);
     if (result.success) return result.data as T;
 
     const where = index === undefined ? '' : `${this.rowAt(value, index)} — `;
@@ -116,9 +124,3 @@ export class StorageGuard {
     throw new FougereError(`${this.entity}.${operation} was given an invalid row: ${errors.join(', ')}`, { details: errors });
   }
 }
-
-/** What states a change; every other write states the whole row, as a SQL engine asks even of an upsert. */
-const CHANGING = new Set(['update', 'updateByKeys']);
-
-const unwrap = (one: Verdict): unknown =>
-  'value' in one ? one.value : undefined;

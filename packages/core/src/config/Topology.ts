@@ -44,7 +44,6 @@ export class Topology {
 
   private constructor(private readonly statement: TopologyStatement) {}
 
-  /** The topology a config states. */
   static of(statement: TopologyStatement): Topology {
     const topology = new Topology(statement);
     topology.refuseFrondTwice();

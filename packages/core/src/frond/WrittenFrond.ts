@@ -158,7 +158,6 @@ export class WrittenFrond {
       .map((member) => [member, this.declared[member]])) as unknown as Pick<FrondDescriptor, K>;
   }
 
-  /** The file a value is declared in, empty when nothing says. */
   private fileOf(value: unknown): string {
     return this.files.get(value) ?? '';
   }

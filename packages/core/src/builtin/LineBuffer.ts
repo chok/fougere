@@ -13,7 +13,6 @@ export class LineBuffer {
     return !this.isDropped;
   }
 
-  /** Whether someone takes them. */
   isTaken(): boolean {
     return this.take !== undefined;
   }

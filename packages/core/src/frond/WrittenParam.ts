@@ -44,7 +44,6 @@ export class WrittenParam {
     return { name: this.name, source: { ...source, shape, name: this.name }, optional };
   }
 
-  /** The parameter as a signature states it. */
   signed(): Param {
     const { nullable, optional } = this.written;
 

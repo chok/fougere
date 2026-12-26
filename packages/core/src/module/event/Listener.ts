@@ -4,7 +4,6 @@ import { addressOf } from '../../wire/Facade.js';
 export class Listener {
   constructor(readonly facade: string, readonly op: string) {}
 
-  /** `search.index`, as a message names it. */
   toString(): string {
     return `${addressOf(this.facade)}.${this.op}`;
   }

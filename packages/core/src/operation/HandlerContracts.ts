@@ -52,7 +52,6 @@ export class HandlerContracts {
     });
   }
 
-  /** The operations listed that the class has no method for. */
   withoutMethod(names: Iterable<string>): Diagnostic[] {
     const { ctor } = this.handler;
     const prototype = ctor.prototype as Record<string, unknown>;

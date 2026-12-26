@@ -21,7 +21,6 @@ export class ScopeChecks {
     private readonly isExpected: (key: string) => boolean = () => false,
   ) {}
 
-  /** What a constructor asks for that nothing in its frond's scope answers. */
   missingDependencies(): Diagnostic[] {
     const refused = this.fronds.filter((frond) => !frond.isExtended()).flatMap((frond) => {
       const scope = this.scopeOf(frond);
@@ -33,7 +32,6 @@ export class ScopeChecks {
     return refused.filter(({ key }, at) => keys.indexOf(key) === at).map(({ diagnostic }) => diagnostic);
   }
 
-  /** Classes that ask for each other, so that none can be built first. */
   cycles(): Diagnostic[] {
     const ofFronds = this.fronds.flatMap((frond) => {
       const scope = this.scopeOf(frond);

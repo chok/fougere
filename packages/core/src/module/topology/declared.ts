@@ -9,48 +9,55 @@ interface Declaring {
   remotes: Readonly<Record<string, string>>;
 }
 
-/** Read from the config and the scan, never from a call, so nothing has to answer for it. */
-export function declaredTopologyOf({ fronds, remotes }: Declaring): DeclaredTopology {
-  const declaredFronds = Fronds.list(fronds, remotes).withoutExtensions();
+class TopologyDeclaration {
+  private readonly fronds: Fronds;
 
-  return { fronds: placements(declaredFronds, remotes), edges: crossings(declaredFronds) };
-}
+  constructor(private readonly declaring: Declaring) {
+    this.fronds = Fronds.list(declaring.fronds, declaring.remotes).withoutExtensions();
+  }
 
-function placements(fronds: Fronds, remotes: Readonly<Record<string, string>>): DeclaredFrond[] {
-  const localFronds = fronds
-    .filter((frond) => frond.handlers.length > 0 && !frond.isRemote())
-    .map((frond) => ({ frond: frond.name, placement: 'local' as const }));
+  get placements(): DeclaredFrond[] {
+    const local = this.fronds
+      .filter((frond) => frond.handlers.length > 0 && !frond.isRemote())
+      .map((frond) => ({ frond: frond.name, placement: 'local' as const }));
+    const remote = Object.entries(this.declaring.remotes)
+      .map(([frond, address]) => ({ frond, placement: 'remote' as const, at: TopologyDeclaration.hostOf(address) }));
 
-  const remote = Object.entries(remotes)
-    .map(([frond, address]) => ({ frond, placement: 'remote' as const, at: hostOf(address) }));
+    return [...local, ...remote];
+  }
 
-  return [...localFronds, ...remote];
-}
+  get edges(): DeclaredEdge[] {
+    const edges = new Map<string, DeclaredEdge>();
 
-function crossings(fronds: Fronds): DeclaredEdge[] {
-  const found = new Map<string, DeclaredEdge>();
+    for (const frond of this.fronds) {
+      const announced = [...frond.announcedEvents(), ...frond.awaitedEvents()];
+      const called = frond.handlers.flatMap((handler) => frond.reachedBy(handler.deps));
+      const hearing = this.fronds.filter((one) => announced.some((event) => one.heardEvents().includes(event)));
 
-  for (const frond of fronds) {
-    const announced = [...frond.announcedEvents(), ...frond.awaitedEvents()];
-    const called = frond.handlers.flatMap((handler) => frond.reachedBy(handler.deps));
-    const hearing = fronds.filter((one) => announced.some((event) => one.heardEvents().includes(event)));
+      for (const other of [...called, ...hearing]) {
+        if (other.name === frond.name) continue;
+        const events = [...new Set(announced.filter((event) => other.heardEvents().includes(event)))].sort();
+        edges.set(`${frond.name} ${other.name}`, { from: frond.name, to: other.name, ...(events.length > 0 && { events }) });
+      }
+    }
 
-    for (const other of [...called, ...hearing]) {
-      if (other.name === frond.name) continue;
-      const events = [...new Set(announced.filter((event) => other.heardEvents().includes(event)))].sort();
-      found.set(`${frond.name} ${other.name}`, { from: frond.name, to: other.name, ...(events.length > 0 && { events }) });
+    return [...edges.values()];
+  }
+
+  private static hostOf(address: string): string {
+    try {
+      const { protocol, host } = new URL(address);
+
+      return `${protocol}//${host}`;
+    } catch {
+      return address;
     }
   }
-
-  return [...found.values()];
 }
 
-function hostOf(address: string): string {
-  try {
-    const url = new URL(address);
+/** Read from the config and the scan, never from a call, so nothing has to answer for it. */
+export function declaredTopologyOf(declaring: Declaring): DeclaredTopology {
+  const { placements, edges } = new TopologyDeclaration(declaring);
 
-    return `${url.protocol}//${url.host}`;
-  } catch {
-    return address;
-  }
+  return { fronds: placements, edges };
 }

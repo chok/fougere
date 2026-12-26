@@ -41,7 +41,6 @@ export class AppRowHosts implements RowHosts {
   /** By source, what its tables keep of a reference: `order.customerId` is `cascade`. */
   private readonly kept = new Map<string, ReadonlyMap<string, OnDelete>>();
 
-  /** The other processes, by the address each answers at. */
   private readonly peers: ReadonlyMap<string, Peer>;
 
   constructor(private readonly app: HostedRows) {

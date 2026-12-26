@@ -1,6 +1,5 @@
 import type { Shape } from '@fougere/schema';
 
-/** Where each parameter of an operation gets its value, decided at boot and replayed per call. */
 
 export type BindingSource =
   | { kind: 'collector'; typeName: string }

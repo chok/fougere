@@ -3,7 +3,6 @@ import { join, relative, sep } from 'node:path';
 import { ConfigEntry } from '../ConfigEntry.js';
 import { projectRootOf, type FougereConfig } from '../config/FougereConfig.js';
 
-/** Where a project keeps its apps, one directory each. */
 const APPS = 'apps';
 
 /** The apps a project holds: the directories under `apps/`. */

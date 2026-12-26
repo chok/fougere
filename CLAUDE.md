@@ -90,8 +90,8 @@ packages/
     src/prefab/          what a user declares: Repository<…>, Present<T>, Collect<T>, Mirror
     src/builtin/         what every app has without asking: the logger
     src/crypto/          one port, two realizations — node and webcrypto
-    src/entry/           the three ways in, in two files: facade.ts holds the facade and its dynamic
-                         form, transport.ts the transport
+    src/entry/           the ways in: OperationCalls, one address's operations as code or a door calls
+                         them, transport.ts the transport, door.ts a door's cycle
     src/descriptor/index.ts  what it takes to PRODUCE a descriptor — the fourth entry, `@fougere/core/descriptor`,
                          read by the scan. The main entry serves what an app RUNS
     src/storage/         where rows live from core's side: the port, the frame that derives its
@@ -1039,7 +1039,7 @@ wrapper reads the value the door already parsed. A bare `Storage` in a signature
 default of `Storage<T = Record<string, unknown>>`, which the checker fills in, and the key
 was `RecordStorage`. Pinned by `tests/host-port.test.ts`.
 
-**One table, a view per frond** — `tablesOf` (`core/src/descriptor/tables.ts`), read by `Fronds.schemas()`
+**One table, a view per frond** — `SharedTables` (`core/src/descriptor/`), read by `Fronds.schemas()`
 and `sourceViewOf`, the one place a source learns its tables. A frond declares the fields IT cares about,
 and two fronds declaring `Author` in one source are two views of one table: its union, a column some view
 leaves out optional there, since the required is each frond's to judge on its own writes. A field two

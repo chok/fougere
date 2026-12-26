@@ -19,7 +19,6 @@ export class RowOrder {
     return rows.toSorted((one, other) => this.compareKeys(one[this.primary], other[this.primary]));
   }
 
-  /** The rows whose key comes after this one. */
   after(rows: readonly Values[], key: unknown): Values[] {
     return rows.filter((row) => this.compareKeys(row[this.primary], key) > 0);
   }

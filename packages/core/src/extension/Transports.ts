@@ -16,18 +16,18 @@ export interface TransportType {
 class TransportRegistry extends Registry<TransportType> {
   /** The transport an address stands for, refused under `path` when no package answers its scheme. */
   open(address: string, identity: CallIdentity, path: string): Transport {
-    const url = urlOf(address, path);
+    const url = TransportRegistry.urlOf(address, path);
     const scheme = url.protocol.slice(0, -1);
 
     return new ConfigEntry(path).named(this, scheme).open(url, identity);
   }
-}
 
-function urlOf(address: string, path: string): URL {
-  try {
-    return new URL(address);
-  } catch {
-    return new ConfigEntry(path).refuse('address-invalid', `'${address}' is not an address — write it with its scheme, as in 'http://127.0.0.1:4100'.`);
+  private static urlOf(address: string, path: string): URL {
+    try {
+      return new URL(address);
+    } catch {
+      return new ConfigEntry(path).refuse('address-invalid', `'${address}' is not an address — write it with its scheme, as in 'http://127.0.0.1:4100'.`);
+    }
   }
 }
 

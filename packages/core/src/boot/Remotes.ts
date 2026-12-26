@@ -2,7 +2,7 @@ import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import type { Fronds } from '../descriptor/Fronds.js';
 import { OperationRoute } from '../dispatch/OperationRoute.js';
-import { facadeOperations } from '../entry/facade.js';
+import { OperationCalls } from '../entry/OperationCalls.js';
 import { Transports, transportsOf } from '../extension/Transports.js';
 import { identityFromEnv } from '../identity/CallIdentity.js';
 import { addressOf } from '../wire/Facade.js';
@@ -42,7 +42,7 @@ export class Remotes {
     const facadeAt = ({ address, surface }: RouteAddress) =>
       new RemoteFacade(address, this.router, () => dispatch.middlewaresOf(address), state, surface);
 
-    container.setFallback((key) => (this.servesFacade(key) ? facadeOperations(dispatch.dispatcher, addressOf(key)) : undefined));
+    container.setFallback((key) => (this.servesFacade(key) ? new OperationCalls(dispatch.dispatcher, addressOf(key)).byArguments() : undefined));
     dispatch.routes.addResolver((at) => (at.surface === undefined || this.servesFacade(Key.facade(at.address))
       ? new OperationRoute('remote', at, (call) => facadeAt(at).execute(at.operation, call.invocation))
       : undefined));

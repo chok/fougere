@@ -62,7 +62,6 @@ export class Key {
     return surface ? `${surface}:${key}` : key;
   }
 
-  /** The operations behind a facade. */
   static contracts(address: string, surface?: string): string {
     return `${Key.facade(address, surface)}:contracts`;
   }
@@ -72,12 +71,10 @@ export class Key {
     return this.port === port ? this.subjects : undefined;
   }
 
-  /** The event it announces without waiting. */
   emittedEvent(): string | undefined {
     return this.port === 'Emit' && this.subjects.length === 1 ? lowerFirst(this.subjects[0]!) : undefined;
   }
 
-  /** The event it announces and waits on. */
   awaitedEvent(): string | undefined {
     return this.port === 'Emit' && this.subjects.length === 2 ? lowerFirst(this.subjects[0]!) : undefined;
   }
@@ -87,7 +84,6 @@ export class Key {
     return this.subjectsOf('Facade')?.[0];
   }
 
-  /** The entities a `Transaction` writes. */
   transacted(): string[] | undefined {
     return this.subjectsOf('Transaction')?.[0]?.replace(/^\[|\]$/g, '').split(',').map((one) => one.trim()).filter(Boolean);
   }

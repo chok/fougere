@@ -26,7 +26,6 @@ export class AggregateOwners {
     for (const entity of conflictingEntities) this.byEntity.delete(entity);
   }
 
-  /** The aggregate an entity belongs to. */
   of(entity: string): string | undefined {
     return this.byEntity.get(entity);
   }
