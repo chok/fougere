@@ -1066,7 +1066,7 @@ frame. Pinned by `defaults/tests/sources.test.ts`.
 a `Format` declared ONCE: the editor reads it as a type (`Accepted<typeof …>`) and
 `Sources.open` judges the entry by it, so `pathh` is refused in both. `db:` is gone — an entry lists
 its `rows:` and its `values:`, the writable entry listing no `rows:` is the default (a type states
-`readOnly`, so `env` never is), two refuse naming both, and with none an entity left out of every
+`readOnly`, so `env` never is; one that lists only `values:` gives way to another), two refuse naming both, and with none an entity left out of every
 list refuses the boot (`source-missing`, `boot/FrondStorages.ts`) — memory only when no source holds rows,
 with a warning (`SourceHomes`, `defaults/src/storage/`). A type per engine, written on every entry (`sqlite`, `pg`, `mysql`, `mssql`, `d1`, `file`, `memory`), so a server's `url` is
 required by the format itself. NOTHING is imported for the app: a config imports
@@ -1200,8 +1200,8 @@ an interruption leaves it open, which is what a run is for. The row goes LAST, h
 whoever owns the gesture, so a run covers the whole thing. Pinned by `workflow/tests/release.test.ts`.
 
 **The thirteen gestures derive from five** — `StoreStorage` (`core/src/storage/`), `storageOver(open)` over a
-`Store` (`get`/`has`/`set`/`delete`/`all`/`client`). `adapter/memory` is 49 lines and
-`adapter/file` 142, two formats and the values included. `transacted` is deliberately not in the frame: a unit of work belongs to
+`Store` (`get`/`has`/`set`/`delete`/`all`/`client`). `adapter/memory` hands each reader its own copy, and
+`adapter/file` writes a row beside its place and renames it, two formats and the values included. `transacted` is deliberately not in the frame: a unit of work belongs to
 an engine that has one. `all()` reading everything is what bounds a file source.
 
 **A handler serves its public methods, inherited ones included, and `Crud<E>` is an ordinary

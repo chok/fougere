@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import Database from 'better-sqlite3';
 import { entity, primary, text, number, ref } from '@fougere/schema';
@@ -135,5 +135,17 @@ describe('a source DuckDB cannot attach', () => {
       },
       reads: [Book],
     })).rejects.toThrow(/which DuckDB cannot read/);
+  });
+
+  it('opens a path with an apostrophe, beside a source that holds values alone', async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "l'app-")), 'main.db');
+    const database = new Database(path);
+    database.exec("create table books(id text primary key, title text, language text); insert into books values ('b', 'Pnin', 'en')");
+    database.close();
+    const reads = await connectSources({ sources: { main: { type: 'sqlite', path }, config: { type: 'file', path: 'config', values: ['Meili'] } }, reads: [Book] });
+
+    expect(await reads.read(Book)`select * from ${Book}`).toEqual([{ id: 'b', title: 'Pnin', language: 'en' }]);
+    await reads.close();
+    rmSync(dirname(path), { recursive: true });
   });
 });

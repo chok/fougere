@@ -1,128 +1,20 @@
 /** Files — one per instance, a directory per entity, in JSON or YAML. */
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { extname, join } from 'node:path';
-import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
-import { Format, lowerFirst, Visibility, type Accepted, type SchemaView } from '@fougere/schema';
-import {
-  Sources, storageOver,
-  type Store, type Values, type Source, type SourceView,
-} from '@fougere/core';
+import { Sources, type Source } from '@fougere/core';
+import { Format, type Accepted } from '@fougere/schema';
+import { FileFormat } from './FileFormat.js';
+import { FileSource, type FileSourceOptions } from './FileSource.js';
 
-const FORMATS = {
-  json: { extensions: ['.json'], parse: (text: string): unknown => JSON.parse(text), stringify: (values: Values) => JSON.stringify(values, null, 2) },
-  yaml: { extensions: ['.yaml', '.yml'], parse: (text: string): unknown => parseYaml(text), stringify: (values: Values) => stringifyYaml(values) },
-} as const;
+export type { FileSourceOptions };
 
-type FileFormat = keyof typeof FORMATS;
-
-const FORMAT_NAMES = Object.keys(FORMATS) as FileFormat[];
-
-function formatOf(file: string): FileFormat | undefined {
-  const extension = extname(file);
-
-  return FORMAT_NAMES.find((format) => (FORMATS[format].extensions as readonly string[]).includes(extension));
-}
-
-function nameOf(key: string): string {
-  if (key.includes('/') || key.includes('\\') || key === '.' || key === '..') {
-    throw new Error(`source 'file': the key '${key}' cannot be used as a file name.`);
-  }
-
-  return encodeURIComponent(key);
-}
-
-function fileStore(dir: string, entity: SchemaView, written: FileFormat): Store & { fileOf(key: string): string | undefined } {
-  const visibility = Visibility.of(entity.getFields());
-  const read = async (file: string): Promise<Values> =>
-    visibility.decode(FORMATS[formatOf(file)!].parse(await readFile(file, 'utf8')) as Values);
-
-  const fileOf = (key: string): string | undefined => {
-    const base = nameOf(key);
-    const found = FORMAT_NAMES
-      .flatMap((format) => FORMATS[format].extensions)
-      .map((extension) => join(dir, base + extension))
-      .filter((file) => existsSync(file));
-    if (found.length > 1) {
-      throw new Error(`source 'file': the row '${key}' is written twice — ${found.join(' and ')}. Keep one.`);
-    }
-
-    return found[0];
-  };
-
-  return {
-    client: dir,
-    fileOf,
-    get: async (key) => {
-      const file = fileOf(key);
-
-      return file === undefined ? undefined : read(file);
-    },
-    has: async (key) => fileOf(key) !== undefined,
-    set: async (key, values) => {
-      await mkdir(dir, { recursive: true });
-      const file = fileOf(key) ?? join(dir, nameOf(key) + FORMATS[written].extensions[0]);
-
-      await writeFile(file, FORMATS[formatOf(file)!].stringify(values), 'utf8');
-    },
-    delete: async (key) => {
-      const file = fileOf(key);
-      if (file === undefined) return false;
-      await rm(file);
-
-      return true;
-    },
-    all: async () => {
-      let names: string[];
-      try {
-        names = await readdir(dir);
-      } catch (error) {
-        if ((error as { code?: string }).code === 'ENOENT') return [];
-        throw error;
-      }
-      const keys = new Set(names
-        .filter((file) => formatOf(file) !== undefined)
-        .map((file) => decodeURIComponent(file.slice(0, -extname(file).length))));
-
-      return Promise.all([...keys].map((key) => read(fileOf(key)!)));
-    },
-  };
-}
-
-export interface FileSourceOptions {
-  /** The directory the entity directories sit under. */
-  path: string;
-  /** What a new row is written in — `json` when unsaid. A row already on disk keeps its own. */
-  format?: FileFormat;
-}
-
-export function createFileSource(opts: FileSourceOptions): Source {
-  const written = opts.format ?? 'json';
-  const values = (entity: SchemaView) => fileStore(opts.path, entity, written);
-
-  return {
-    storageFactory: storageOver((entity, name) => fileStore(join(opts.path, name), entity, written)),
-    name: opts.path,
-    value: (entity, name) => values(entity).get(lowerFirst(name)),
-    valueAt: (entity, name) => values(entity).fileOf(lowerFirst(name))
-      ?? `${join(opts.path, lowerFirst(name))}.${FORMAT_NAMES.join('|')}, which does not exist`,
-    migrate: async (view: SourceView) => {
-      for (const name of view.entities.keys()) {
-        await mkdir(join(opts.path, lowerFirst(name)), { recursive: true });
-      }
-    },
-    pending: async (view: SourceView) =>
-      [...view.entities.keys()]
-        .map(lowerFirst)
-        .filter((name) => !existsSync(join(opts.path, name)))
-        .map((name) => `${join(opts.path, name)} — no directory`),
-  };
+/** Rows in files, for an app that states its source in code rather than under `sources:`. */
+export function createFileSource(options: FileSourceOptions): Source {
+  return new FileSource(options);
 }
 
 const FILE = Format.of('source/file')
   .key('type', Format.tokens(['file']))
   .key('path', Format.text)
-  .key('format', Format.tokens(FORMAT_NAMES))
+  .key('format', Format.tokens(FileFormat.NAMES))
   .needs('type', 'path')
   .closed();
 
@@ -132,4 +24,4 @@ declare module '@fougere/core' {
   }
 }
 
-Sources.register('file', { format: FILE, open: (entry) => createFileSource({ path: entry.path, format: entry.format }) });
+Sources.register('file', { format: FILE, open: ({ path, format }) => new FileSource({ path, format }) });

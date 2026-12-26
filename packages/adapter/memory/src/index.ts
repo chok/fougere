@@ -1,28 +1,16 @@
-/** A Map — the source that ships no driver, in the ten lines the frame leaves. */
+/** Rows in memory — the source that ships no driver, gone with the process. */
+import { Sources, storageOver, type Source } from '@fougere/core';
 import { Format, type Accepted } from '@fougere/schema';
-import { Sources, storageOver, type Store, type Values, type Source } from '@fougere/core';
-
-function mapStore(): Store {
-  const map = new Map<string, Values>();
-
-  return {
-    client: map,
-    get: async (key) => map.get(key),
-    has: async (key) => map.has(key),
-    set: async (key, values) => { map.set(key, values); },
-    delete: async (key) => map.delete(key),
-    all: async () => [...map.values()],
-  };
-}
+import { MapStore } from './MapStore.js';
 
 /** The whole port over a Map, per entity. */
-export const createMemoryStorage = storageOver(() => mapStore());
+export const createMemoryStorage = storageOver(() => new MapStore());
 
 /** A source keeping rows in one Map per entity name. */
 export function createMemorySource(): Source {
-  const stores = new Map<string, Store>();
+  const stores = new Map<string, MapStore>();
   const storageFactory = storageOver((_entity, name) => {
-    const store = stores.get(name) ?? mapStore();
+    const store = stores.get(name) ?? new MapStore();
     stores.set(name, store);
 
     return store;

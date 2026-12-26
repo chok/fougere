@@ -1,115 +1,56 @@
 /** Read across an app's sources — one SQL query over what can be attached. */
-import { DuckDBInstance } from '@duckdb/node-api';
-import { lowerFirst, type Entity } from '@fougere/schema';
-import { rowsInto, SqlName } from '@fougere/adapter-sql';
-import { Sources } from '@fougere/core';
+import { rowsInto } from '@fougere/adapter-sql';
+import type { Entity } from '@fougere/schema';
+import { DuckDBInstance, type DuckDBConnection } from '@duckdb/node-api';
+import { EntityTables, type ConnectOptions } from './EntityTables.js';
 
+export type { ConnectOptions };
+export type { SourceEntry } from './AttachedSource.js';
 
-/** An entry of `sources:` as this reader sees it — what its own adapter declared, nothing added. */
-export interface SourceEntry {
-  type: string;
-  path?: string;
-  url?: string;
-  rows?: string[];
-}
+/** The app's sources, opened for one query to read several of them. */
+export class Reads {
+  private constructor(
+    private readonly instance: DuckDBInstance,
+    private readonly connection: DuckDBConnection,
+    private readonly tables: EntityTables,
+  ) {}
 
-export interface ConnectOptions {
-  /** The app's sources, exactly as `fougere.config.ts` states them. */
-  sources: Record<string, SourceEntry>;
-  /** What this scope may read — and therefore what gets attached at all. */
-  reads: readonly Entity[];
-  /** Same resolver the storage uses, when an app renames tables. */
-  tableName?: (name: string) => string;
-}
+  static async open(options: ConnectOptions): Promise<Reads> {
+    const tables = new EntityTables(options);
+    const instance = await DuckDBInstance.create(':memory:');
+    const reads = new Reads(instance, await instance.connect(), tables);
+    try {
+      for (const source of tables.sources) for (const statement of source.statements) await reads.connection.run(statement);
+    } catch (failure) {
+      await reads.close();
+      throw failure;
+    }
 
-/** A query's answer: the rows, projected onto the shape that was named. */
-export interface Reads {
+    return reads;
+  }
+
+  /** The attached sources, by name — what the scope actually opened. */
+  get attached(): ReadonlyMap<string, string> {
+    return new Map(this.tables.sources.map(({ name, target }) => [name, target]));
+  }
+
   /** Name the shape the answer takes, then write the query. */
-  read<E extends Entity>(shape: E): (sql: TemplateStringsArray, ...refs: unknown[]) => Promise<InstanceType<E>[]>;
-  /** The attached sources, by alias — what the scope actually opened. */
-  attached: ReadonlyMap<string, string>;
-  close(): Promise<void>;
+  read<E extends Entity>(shape: E): (sql: TemplateStringsArray, ...entities: unknown[]) => Promise<InstanceType<E>[]> {
+    return async (parts, ...entities) => {
+      const sql = parts.map((part, at) => part + (at < entities.length ? this.tables.tableOf(entities[at]) : '')).join('');
+      const rows = (await this.connection.runAndReadAll(sql)).getRowObjects();
+
+      return rowsInto(shape, rows as Record<string, unknown>[], sql) as InstanceType<E>[];
+    };
+  }
+
+  async close(): Promise<void> {
+    this.connection.closeSync();
+    this.instance.closeSync();
+  }
 }
-
-const ATTACHABLE: Record<string, { extension: string; target: (entry: SourceEntry) => string | undefined }> = {
-  sqlite: { extension: 'sqlite', target: (entry) => entry.path },
-  pg: { extension: 'postgres', target: (entry) => entry.url },
-  mysql: { extension: 'mysql', target: (entry) => entry.url },
-};
-
-const attachedAs = (source: string): string => `source_${source}`;
 
 /** Open a read-only view of the app's sources. */
-export async function connectSources(options: ConnectOptions): Promise<Reads> {
-  const resolve = options.tableName ?? SqlName.table;
-
-  const home = new Map<string, string>();
-  let fallback: string | undefined;
-  for (const [alias, entry] of Object.entries(options.sources)) {
-    if (entry.rows === undefined && !Sources.find(entry.type)?.readOnly) fallback = alias;
-    for (const entity of entry.rows ?? []) home.set(lowerFirst(entity), alias);
-  }
-
-  const wanted = new Set<string>();
-  const placed = new Map<Entity, { alias: string; table: string }>();
-  for (const shape of options.reads) {
-    const name = lowerFirst((shape as { name?: string }).name ?? '');
-    const alias = home.get(name) ?? fallback;
-    if (!alias) throw new Error(`${name} is in no source: none lists it, and none takes the rest. Add it to one in sources:.`);
-    wanted.add(alias);
-    placed.set(shape, { alias, table: resolve(name) });
-  }
-
-  const instance = await DuckDBInstance.create(':memory:');
-  const db = await instance.connect();
-  const attached = new Map<string, string>();
-
-  for (const alias of wanted) {
-    const entry = options.sources[alias];
-    if (!entry) throw new Error(`source '${alias}' is read here but missing from sources:.`);
-
-    const attachable = ATTACHABLE[entry.type];
-    if (!attachable) {
-      throw new Error(
-        `source '${alias}' is ${entry.type}, which DuckDB cannot read. It reads `
-        + `${Object.keys(ATTACHABLE).join(', ')}: copy the rows into one of those, or read them through their own repository.`,
-      );
-    }
-    const target = attachable.target(entry);
-    if (!target) {
-      throw new Error(`source '${alias}' has no path or url, so DuckDB cannot open it.`);
-    }
-    await db.run(`INSTALL ${attachable.extension}; LOAD ${attachable.extension};`);
-    await db.run(`ATTACH '${target}' AS ${quote(attachedAs(alias))} (TYPE ${attachable.extension}, READ_ONLY);`);
-    attached.set(alias, target);
-  }
-
-  return {
-    attached,
-    close: async () => { db.closeSync(); },
-    read<E extends Entity>(shape: E) {
-      return async (parts: TemplateStringsArray, ...refs: unknown[]) => {
-        const sql = parts.reduce((out, part, i) => out + part + (i < refs.length ? qualify(refs[i], placed) : ''), '');
-        const rows = (await db.runAndReadAll(sql)).getRowObjects();
-
-        return rowsInto(shape, rows as Record<string, unknown>[], sql) as InstanceType<E>[];
-      };
-    },
-  };
+export function connectSources(options: ConnectOptions): Promise<Reads> {
+  return Reads.open(options);
 }
-
-function qualify(ref: unknown, placed: Map<Entity, { alias: string; table: string }>): string {
-  const found = placed.get(ref as Entity);
-  if (found) return `${quote(attachedAs(found.alias))}.${quote(found.table)}`;
-  const name = (ref as { name?: string } | undefined)?.name;
-  if (name) {
-    throw new Error(
-      `${name} is used in a query but is not in \`reads\`. Add it to \`reads\` in frond.config.ts.`,
-    );
-  }
-  throw new Error(
-    'Only an entity can go inside ${…} in a source query. Write values in the query text, or filter the result.',
-  );
-}
-
-const quote = (identifier: string): string => `"${identifier.replace(/"/g, '""')}"`;

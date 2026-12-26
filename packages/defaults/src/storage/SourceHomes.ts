@@ -51,9 +51,11 @@ export class SourceHomes {
     return [...this.values.values()].includes(source);
   }
 
-  /** The writable source listing no rows, or memory when none lists any. */
+  /** The writable source listing no rows, one that lists only values giving way to another; memory when none lists any. */
   private fallbackOf(placed: Placed): string | undefined {
-    const unlisted = Object.entries(placed).filter(([, { rows, readOnly }]) => rows === undefined && !readOnly).map(([name]) => name);
+    const entries = Object.entries(placed).filter(([, { rows, readOnly }]) => rows === undefined && !readOnly);
+    const withoutValues = entries.filter(([, { values }]) => values === undefined);
+    const unlisted = (withoutValues.length > 0 ? withoutValues : entries).map(([name]) => name);
     if (unlisted.length > 1) {
       new ConfigEntry('sources').refuse(
         'source-default-ambiguous',
