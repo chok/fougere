@@ -118,6 +118,7 @@ describe('what REST publishes', () => {
 
     expect(page).toMatchObject({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
     expect(page.body).toContain('SwaggerUIBundle({ url: "/api/openapi.json"');
+    expect(page.body).toMatch(/<link rel="stylesheet" href="[^"]+swagger-ui\.css" integrity="sha384-/);
     expect(page.body.match(/integrity="sha384-/g)).toHaveLength(2);
   });
 
