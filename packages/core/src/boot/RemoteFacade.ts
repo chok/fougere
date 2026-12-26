@@ -1,5 +1,5 @@
 import { decoded } from '../dispatch/decoded.js';
-import { LinkedCall } from '../dispatch/LinkedCall.js';
+import { OperationCall } from '../dispatch/OperationCall.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { StateShape } from '../wire/StateShape.js';
@@ -23,7 +23,7 @@ export class RemoteFacade {
     const { frond, transport, outputs, kinds } = await router.route(address);
     const reached = { address, frond, operation, kind: kinds.get(operation) ?? 'command', toAnotherProcess: true } as const;
 
-    const answer = await LinkedCall.receive(reached, sent, this.state)
+    const answer = await OperationCall.receive(reached, sent, this.state)
       .run(this.middlewares(), (invocation) => transport({ frond, address: SurfaceAddress.write(address, surface), op: operation }, invocation));
     const contract = outputs.get(operation);
 

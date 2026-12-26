@@ -19,7 +19,7 @@ function requireOpen(closed: boolean, operation: string): void {
 export default class OrderHandler {
   constructor(private payment: Payment, private products: Facade<ProductHandler>) {}
 
-  /** Through a port: what refuses is each realization behind it, the link's own guard included. */
+  /** Through a port: what refuses is each realization behind it, the wrapper's own guard included. */
   async pay(cents: number): Promise<string> {
     return this.payment.charge(cents);
   }

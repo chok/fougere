@@ -29,7 +29,7 @@ export class PortCandidates {
     return [...declared, ...this.ancestorsOf(provider).filter((port) => !isDeclared(port))];
   }
 
-  /** The classes above it, up to the highest one something answers; a link stops at the class it asks for. */
+  /** The classes above it, up to the highest one something answers; a wrapper stops at the class it asks for. */
   private ancestorsOf(provider: ProviderEntry): string[] {
     const ownName = provider.name ?? provider.ctor.name;
     const ancestors: string[] = [];

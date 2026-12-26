@@ -88,6 +88,6 @@ console.log(`
   Change the order in that list and the behaviour changes; change no domain file at all.
 
   Line 7 is the same retry, and \`charge\` crosses ONCE: the far side answered, and a refusal
-  asked twice says the same thing twice. Only this link can tell the two apart — it holds the
+  asked twice says the same thing twice. Only this wrapper can tell the two apart — it holds the
   code a crossing failed with, which \`Payment.charge\` never sees.
 `);

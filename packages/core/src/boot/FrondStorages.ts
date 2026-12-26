@@ -18,14 +18,14 @@ import type { InstalledFrond } from './InstalledFrond.js';
 type Rows = Pick<EntityEntry, 'name'> & { schema: SchemaView };
 
 interface RowsOptions {
-  /** Where the links in front of `Storage` find their dependencies — the frond's scope when nothing says so. */
+  /** Where the wrappers in front of `Storage` find their dependencies — the frond's scope when nothing says so. */
   scope?: Container;
   report?: GuardReport;
   /** What a handler reads the entity through, when it is not whole. */
   view?: SchemaView;
 }
 
-/** The rows of a frond's entities, as its classes reach them: linked, then guarded. */
+/** The rows of a frond's entities, as its classes reach them: wrapped, then guarded. */
 export class FrondStorages {
   constructor(private readonly installed: InstalledFrond, private readonly owners: AggregateOwners) {}
 
@@ -111,7 +111,7 @@ export class FrondStorages {
     }
   }
 
-  /** An entity's rows where they are reached now, behind the frond's links, then what the modules stand there, then what judges their shape. */
+  /** An entity's rows where they are reached now, behind the frond's wrappers, then what the modules stand there, then what judges their shape. */
   rowsOf(entity: Rows, { scope = this.installed.scope, report, view }: RowsOptions = {}): Storage {
     const source = this.installed.assembly.options.storageFactory!(entity.schema, entity.name);
     const realization = new CurrentRows(entity.name, entity.schema, source).reached(view);

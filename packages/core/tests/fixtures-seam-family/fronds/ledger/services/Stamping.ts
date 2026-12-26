@@ -1,6 +1,6 @@
 import { Storage } from '@fougere/core';
 
-/** A link its frond declares for its family — `ledger` answers at no address of its own. */
+/** A wrapper its frond declares for its family — `ledger` answers at no address of its own. */
 export default class Stamping extends Storage {
   constructor(private inner: Storage) {
     super(inner);

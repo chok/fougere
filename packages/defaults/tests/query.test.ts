@@ -163,13 +163,13 @@ describe('a query, behind a class standing in front of `Storage`', () => {
       return this.inner.client(entities as never);
     }
   }
-  const boot = async (link: typeof OnlyPinned | typeof Audited) => {
+  const boot = async (wrapper: typeof OnlyPinned | typeof Audited) => {
     const storage = resolveStorage({ main: { type: 'sqlite', path: ':memory:' } });
 
     return createApp({
       createContainer, storageFactory: storage.storageFactory, sourceOf: storage.sourceOf, onDispose: storage.close,
       extensions: [migrating(storage.migrate)],
-      fronds: [frond('blog', { entities: [Post, Author], providers: [{ ctor: ArticleRepository, deps: ['Storage<Post>'] }, { ctor: link, deps: ['Storage'] }] })],
+      fronds: [frond('blog', { entities: [Post, Author], providers: [{ ctor: ArticleRepository, deps: ['Storage<Post>'] }, { ctor: wrapper, deps: ['Storage'] }] })],
     });
   };
   const articles = (app: Awaited<ReturnType<typeof boot>>) =>

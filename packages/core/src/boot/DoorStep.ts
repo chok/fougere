@@ -13,7 +13,7 @@ type StandingAtDoor = DoorAround & { at?: ReadonlySet<string> };
 
 /**
  * The step around a request at one door.
- * Ex: `Rest`, whose links stand around every REST request of their frond.
+ * Ex: `Rest`, whose wrappers stand around every REST request of their frond.
  *
  * Documented: [surfaces](https://fougere.dev/docs/serve/rest-graphql).
  */
@@ -40,17 +40,17 @@ export class DoorStep extends StepPort {
     return DoorStep.all().find((step) => step.covers(key));
   }
 
-  /** Makes a refusal of this link an answer, so the links outside it still see one. */
-  answerRefusals(link: object): void {
+  /** Makes a refusal of this wrapper an answer, so the wrappers outside it still see one. */
+  answerRefusals(wrapper: object): void {
     const step = this;
-    const { answer } = link as { answer?: (received: object) => Promise<unknown> };
+    const { answer } = wrapper as { answer?: (received: object) => Promise<unknown> };
     if (typeof answer !== 'function') return;
 
-    Object.defineProperty(link, 'answer', {
+    Object.defineProperty(wrapper, 'answer', {
       configurable: true,
       value: async (received: object) => {
         try {
-          return await answer.call(link, received);
+          return await answer.call(wrapper, received);
         } catch (failure) {
           const refused = step.refusedAt(received);
           if (!refused) throw failure;
@@ -61,8 +61,8 @@ export class DoorStep extends StepPort {
     });
   }
 
-  /** What stands at this door for a frond, once its links are chained. */
-  linksOf(frond: Frond, scope: Container, plugged: readonly Plugged[], findings: Findings): StandingAtDoor[] {
+  /** What stands at this door for a frond, once its wrappers are chained. */
+  wrappersOf(frond: Frond, scope: Container, plugged: readonly Plugged[], findings: Findings): StandingAtDoor[] {
     return this.standing(frond, plugged).map(({ key, at }) => {
       if (at) this.refuseUnknownOperations(frond, plugged, key, findings);
 
@@ -73,24 +73,24 @@ export class DoorStep extends StepPort {
   private around(scope: Container, key: string): DoorAround['around'] {
     return (received, next, refusing) => {
       if (typeof received !== 'object' || received === null) {
-        throw new Error(`The door '${this.door}' hands its links a ${typeof received}: a link is handed on by what arrived, which must be an object.`);
+        throw new Error(`The door '${this.door}' hands its wrappers a ${typeof received}: a wrapper is handed on by what arrived, which must be an object.`);
       }
 
       return this.hand(scope, key, received, next, refusing);
     };
   }
 
-  /** A link of one handler names its methods after the operations it stands around. */
+  /** A wrapper of one handler names its methods after the operations it stands around. */
   private refuseUnknownOperations(frond: Frond, plugged: readonly Plugged[], key: string, findings: Findings): void {
-    const links = plugged.find((one) => one.frond === frond.name && one.point === key)?.answers ?? [];
+    const wrappers = plugged.find((one) => one.frond === frond.name && one.point === key)?.answers ?? [];
     const handler = key.slice(key.indexOf('<') + 1, -1);
     const operations = frond.handlers.filter((one) => one.name === handler).flatMap((one) => [...one.operations.keys()]);
 
-    for (const provider of frond.providers.filter((one) => links.includes(nameOf(one)))) {
+    for (const provider of frond.providers.filter((one) => wrappers.includes(nameOf(one)))) {
       for (const method of this.methodsOf(provider).filter((name) => !operations.includes(name))) {
         findings.push({
           severity: 'blocking',
-          code: 'door-link-unknown-op',
+          code: 'door-wrapper-unknown-op',
           frond: frond.name,
           subject: `${nameOf(provider)}.${method}`,
           filePath: provider.filePath,

@@ -38,7 +38,7 @@ export type Answering = <Received, Decoded, Answer>(door: Door<Received, Decoded
 /** A door middleware as the cycle runs it: the door it stands at, and its `around`. */
 export interface DoorAround {
   door: string;
-  /** `refused` turns a failure into the door's answer — what a link at the door is handed instead of a throw. */
+  /** `refused` turns a failure into the door's answer — what a wrapper at the door is handed instead of a throw. */
   around(received: unknown, next: () => Promise<unknown>, refused: (failure: unknown) => unknown): Promise<unknown>;
 }
 

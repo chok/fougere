@@ -134,7 +134,7 @@ class WelcomeHandler {
 const audited: string[] = [];
 
 /** Stands around the calls of the frond that declares it — `people`, or `app` when they are one. */
-class AuditLink implements Partial<Dispatcher> {
+class AuditWrapper implements Partial<Dispatcher> {
   constructor(private inner: Pick<Dispatcher, 'dispatch'>) {}
 
   async dispatch(call: Call): Promise<unknown> {
@@ -144,7 +144,7 @@ class AuditLink implements Partial<Dispatcher> {
   }
 }
 
-const audit = { ctor: AuditLink, name: 'AuditLink', deps: ['Dispatcher'], implements: ['Dispatcher'] };
+const audit = { ctor: AuditWrapper, name: 'AuditWrapper', deps: ['Dispatcher'], implements: ['Dispatcher'] };
 
 interface Placement {
   /** One frond holding everything — the rung every project starts on. */
@@ -326,7 +326,7 @@ describe('Emit<T> — the listener hears it, wherever it answers', () => {
   });
 });
 
-describe('a link in front of Dispatcher — around the calls its frond serves, and no others', () => {
+describe('a wrapper in front of Dispatcher — around the calls its frond serves, and no others', () => {
   it.each(cases)('wraps people’s calls, and writing’s only when they are one frond — %s', async (_name, where) => {
     const one = await world(where);
     const ada = await ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co' }) as { id: string };

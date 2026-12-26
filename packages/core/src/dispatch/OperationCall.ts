@@ -9,7 +9,7 @@ import type { StateShape } from '../wire/StateShape.js';
 type Reached = Omit<OperationContext, 'args' | 'state' | 'invocation'>;
 
 /** One call through the classes in front of its address, the same whether this process answers it or another one does. */
-export class LinkedCall {
+export class OperationCall {
   private constructor(
     private readonly context: OperationContext & { invocation: InvocationContext },
     private readonly state: StateShape,
@@ -17,13 +17,13 @@ export class LinkedCall {
   ) {}
 
   /** Takes the call in; the process that sent it has already judged its state. */
-  static receive(reached: Reached, sent: Partial<InvocationContext> | undefined, shape: StateShape): LinkedCall {
+  static receive(reached: Reached, sent: Partial<InvocationContext> | undefined, shape: StateShape): OperationCall {
     const received = Invocation.from(sent);
     const state = received.fromAnotherProcess
       ? { ...received.state }
       : shape.judge(received.state, reached.address, reached.operation);
 
-    return new LinkedCall({ ...reached, args: [], state, invocation: received.withState(state) }, shape, { ...state });
+    return new OperationCall({ ...reached, args: [], state, invocation: received.withState(state) }, shape, { ...state });
   }
 
   /** Runs the middlewares, then `answer` with the invocation as they left it. */

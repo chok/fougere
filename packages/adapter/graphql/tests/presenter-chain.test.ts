@@ -1,6 +1,6 @@
 /**
- * A link in front of `Present<Order>` adds fields of its own, and GraphQL types the chain's: the
- * presenter's fields and the link's, read off the frond rather than off the presenter alone.
+ * A wrapper in front of `Present<Order>` adds fields of its own, and GraphQL types the chain's: the
+ * presenter's fields and the wrapper's, read off the frond rather than off the presenter alone.
  */
 import SchemaBuilder from '@pothos/core';
 import { describe, expect, it } from 'vitest';
@@ -25,7 +25,7 @@ const app = {
     providers: [{ ctor: Badges, deps: ['Present<Order>'], implements: ['Present<Order>'], filePath: 'services/Badges.ts' }],
     presenters: [{ entityName: 'order', fields: ['total_cents'] }],
   }],
-  // The chain's outermost link, as `presenterFor` hands it: its own field, and the presenter's forwarded.
+  // The chain's outermost wrapper, as `presenterFor` hands it: its own field, and the presenter's forwarded.
   presenterFor: () => new (class {
     async total_cents() { return 0; }
     async badges() { return []; }
@@ -36,7 +36,7 @@ const app = {
 } as never;
 
 describe('a Present<Order> chain', () => {
-  it('types the fields of the presenter and of the link in front of it', () => {
+  it('types the fields of the presenter and of the wrapper in front of it', () => {
     const builder = new SchemaBuilder({});
     builder.queryType({});
     builder.mutationType({});

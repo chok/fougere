@@ -21,17 +21,17 @@ export class PresentedFields {
     const port = Key.present(presenter.entityName);
     this.computedBy = new Map(presenter.fields.map((field) => [field, presenter.ctor?.name ?? 'Present'] as const));
 
-    for (const link of PortChain.linksOf(port, frond.providers ?? [])) {
-      for (const field of getPresenterFields(link.ctor)) {
+    for (const wrapper of PortChain.wrappersOf(port, frond.providers ?? [])) {
+      for (const field of getPresenterFields(wrapper.ctor)) {
         const first = this.computedBy.get(field);
-        if (first === undefined) this.computedBy.set(field, link.ctor.name);
+        if (first === undefined) this.computedBy.set(field, wrapper.ctor.name);
         else this.refusals.push({
           severity: 'blocking',
           code: 'presenter-field-twice',
           frond: frond.name,
           subject: `${port}.${field}`,
-          filePath: link.filePath,
-          message: `${first} and ${link.ctor.name} both compute ${field} for ${port}. Keep it in one of them.`,
+          filePath: wrapper.filePath,
+          message: `${first} and ${wrapper.ctor.name} both compute ${field} for ${port}. Keep it in one of them.`,
         });
       }
     }

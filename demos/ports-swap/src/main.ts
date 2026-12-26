@@ -80,8 +80,8 @@ console.log('   it extends Storage and asks for one, and nothing else declares i
   const call = createLocalRunner(app);
   // `ProductHandler` has never heard of `Recording`, and `Recording` names no entity.
   await call({ address: 'product', op: 'add' }, { ...Invocation.empty, params: { title: 'fern' } });
-  // The neighbour's rows, written the same way — and the link does not see them. The scope
-  // is the FROND, so a link goes where its frond goes; `billing` behind `remotes:` would
+  // The neighbour's rows, written the same way — and the wrapper does not see them. The scope
+  // is the FROND, so a wrapper goes where its frond goes; `billing` behind `remotes:` would
   // lose nothing its own code mentions.
   await call({ address: 'invoice', op: 'record' }, { ...Invocation.empty, params: { reference: 'INV-1' } });
   console.log('   billing wrote one too, and nothing stood in front of it.');
@@ -102,5 +102,5 @@ console.log('   a close method: one per frond, and the frond\'s scope closes it.
 }
 
 console.log('\nCheckoutHandler and ProductHandler were not touched between the six.');
-console.log('A link is a CLASS this process loads, so it cannot live behind `remotes:` —');
-console.log('what crosses a wire is an event, not a link.\n');
+console.log('A wrapper is a CLASS this process loads, so it cannot live behind `remotes:` —');
+console.log('what crosses a wire is an event, not a wrapper.\n');

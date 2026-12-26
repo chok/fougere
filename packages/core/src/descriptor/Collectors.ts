@@ -44,8 +44,8 @@ export class Collectors {
   }
 
   private chainOf(typeName: string): Pick<CollectorEntry, 'errors'>[] {
-    const links = PortChain.linksOf(Key.collect(typeName), this.frond.providersInScope);
+    const wrappers = PortChain.wrappersOf(Key.collect(typeName), this.frond.providersInScope);
 
-    return [...(this.byType.get(typeName) ?? []), ...links];
+    return [...(this.byType.get(typeName) ?? []), ...wrappers];
   }
 }

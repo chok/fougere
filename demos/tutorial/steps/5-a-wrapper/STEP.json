@@ -1,6 +1,6 @@
 {
-  "name": "A link",
-  "title": "Log every mail with a *link*",
+  "name": "A wrapper",
+  "title": "Log every mail with a *wrapper*",
   "concept": "port",
   "lede": "We log every mail without touching the handler or the mailer. A class that implements the mailer and asks for it stands in front of it.",
   "todo": [

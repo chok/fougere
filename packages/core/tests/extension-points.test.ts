@@ -27,7 +27,7 @@ class PostHandler {
 }
 
 describe('app.extensionPoints()', () => {
-  it('says what answers each point: a port, a link around the calls, a presenter, a registry and the extensions', async () => {
+  it('says what answers each point: a port, a wrapper around the calls, a presenter, a registry and the extensions', async () => {
     await using app = await createApp({
       createContainer,
       storageFactory: () => ({}) as never,

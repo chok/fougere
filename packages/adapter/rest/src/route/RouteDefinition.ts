@@ -26,7 +26,7 @@ export interface RouteDefinition {
   answersNothing?: boolean;
   /**
    * What the op may answer besides its own, as OpenAPI's `responses`.
-   * Ex: a door link's redirect.
+   * Ex: a door wrapper's redirect.
    */
   responses?: RestRoute['responses'];
   /** The operation in words — the method's own doc sentence, carried by the contract. */

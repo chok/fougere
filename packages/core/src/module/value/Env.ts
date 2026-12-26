@@ -1,5 +1,5 @@
 /**
- * Where a value is read; a link in front of it changes what a source gave.
+ * Where a value is read; a wrapper in front of it changes what a source gave.
  * Ex: `implements Partial<Env<Meili>>`.
  *
  * Documented: [values](https://fougere.dev/docs/data/values).

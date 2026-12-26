@@ -30,21 +30,21 @@ export class DoorExecution<Received, Decoded, Answer> {
     return this.cycle.enterRequest(this.request, async () => {
       this.publish('received');
       await this.state?.read();
-      const answer = await this.throughLinks();
+      const answer = await this.throughWrappers();
       this.publish('encoded');
 
       return answer;
     });
   }
 
-  /** The links standing at this door, outermost first, around the request itself. */
-  private throughLinks(): Promise<Answer> {
+  /** The wrappers standing at this door, outermost first, around the request itself. */
+  private throughWrappers(): Promise<Answer> {
     const { address, name } = this.door;
-    const links = address ? (this.cycle.middlewaresAt?.(address) ?? []).filter((link) => link.door === name) : [];
+    const wrappers = address ? (this.cycle.middlewaresAt?.(address) ?? []).filter((wrapper) => wrapper.door === name) : [];
     const refuse = (failure: unknown) => this.refuse(failure);
 
-    return links.reduceRight<() => Promise<Answer>>(
-      (next, link) => () => this.answering(async () => await link.around(this.received, next, refuse) as Answer),
+    return wrappers.reduceRight<() => Promise<Answer>>(
+      (next, wrapper) => () => this.answering(async () => await wrapper.around(this.received, next, refuse) as Answer),
       () => this.answering(() => this.answer()),
     )();
   }
@@ -58,7 +58,7 @@ export class DoorExecution<Received, Decoded, Answer> {
     return this.door.encode({ answered: result }, this.received, this.carrier);
   }
 
-  /** At a door a refusal is an answer, so the links outside it still see one. */
+  /** At a door a refusal is an answer, so the wrappers outside it still see one. */
   private async answering(step: () => Promise<Answer>): Promise<Answer> {
     try {
       return await step();

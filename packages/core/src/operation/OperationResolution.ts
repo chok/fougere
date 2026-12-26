@@ -256,10 +256,10 @@ export class OperationResolution {
     return { fronds, hops: reached.filter((frond) => frond.isRemote()).length };
   }
 
-  /** What it says to each protocol of this process, with the answers its door links declare. */
+  /** What it says to each protocol of this process, with the answers its door wrappers declare. */
   private protocols(): FougereOperationProtocols {
     const overrides = { ...this.override } as Record<string, Record<string, unknown> | undefined>;
-    for (const { door, answers } of this.linkAnswers()) {
+    for (const { door, answers } of this.wrapperAnswers()) {
       const responses = (overrides[door]?.responses ?? []) as DeclaredAnswer[];
       overrides[door] = { ...overrides[door], responses: [...responses, ...answers] };
     }
@@ -267,7 +267,7 @@ export class OperationResolution {
     return Object.fromEntries(Object.entries(overrides).filter(([key]) => Protocols.find(key))) as FougereOperationProtocols;
   }
 
-  private linkAnswers(): { door: string; answers: DeclaredAnswer[] }[] {
+  private wrapperAnswers(): { door: string; answers: DeclaredAnswer[] }[] {
     const { frond, handler } = this.context;
     const handlers = frond.handlers.filter((one) => one.address === handler.address).map((one) => one.name);
 

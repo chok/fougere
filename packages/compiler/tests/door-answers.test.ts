@@ -1,5 +1,5 @@
 /**
- * What a link at a handler's door — `Line<NoteHandler>` — may answer in an op's place, read off its return types:
+ * What a wrapper at a handler's door — `Line<NoteHandler>` — may answer in an op's place, read off its return types:
  * every member whose `status` is a literal, with its headers' keys — behind an alias too. The scan
  * fills the field a `frond()` states by hand; it never makes it exist.
  */
@@ -9,7 +9,7 @@ import { emitAppOptions, scanProject } from '../src/index.js';
 
 const root = join(import.meta.dirname, 'fixtures-door-answers');
 
-describe('a door link\'s declared answers', () => {
+describe('a door wrapper\'s declared answers', () => {
   it('are read off each method, a literal status at a time, and the answer next() hands back is not one', async () => {
     const scan = await scanProject(root);
     const gate = scan.fronds.find((frond) => frond.name === 'desk')?.providers.find((one) => one.name === 'NoteGate');

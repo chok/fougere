@@ -2,7 +2,7 @@
   "(app)": {
     "refused": [
       {
-        "code": "link-unreached",
+        "code": "wrapper-unreached",
         "filePath": "fronds/desk/services/NoteGate.ts",
         "frond": "desk",
         "message": "NoteGate stands in front of Line<NoteHandler>, and nothing in the frond 'desk' answers Line<NoteHandler>.",

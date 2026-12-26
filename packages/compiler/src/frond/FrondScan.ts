@@ -103,8 +103,8 @@ export class FrondScan {
       ...implementedPorts.filter((one) => one.isClass || one.isPartial).map((one) => one.key),
       ...(classSource.extends ? [Key.of(...classSource.extends.map((one) => one.name) as [string, ...string[]])] : []),
     ];
-    const links = ports.filter((port) => deps.includes(port));
-    const answers = links.some((link) => link.includes('<')) ? new DoorResponses(scanned).byMethod() : {};
+    const wrapped = ports.filter((port) => deps.includes(port));
+    const answers = wrapped.some((port) => port.includes('<')) ? new DoorResponses(scanned).byMethod() : {};
     const generics = scanned.generics();
 
     return {
@@ -113,9 +113,9 @@ export class FrondScan {
       ...classSource,
       ...(scanned.isAbstract() ? { abstract: true } : {}),
       ...(generics.length > 0 ? { generics } : {}),
-      ...(links.length > 0 ? { implements: links } : {}),
+      ...(wrapped.length > 0 ? { implements: wrapped } : {}),
       ...(Object.keys(answers).length > 0 ? { answers } : {}),
-      ...(links.length > 0 ? this.errorsOf(scanned) : {}),
+      ...(wrapped.length > 0 ? this.errorsOf(scanned) : {}),
     };
   }
 

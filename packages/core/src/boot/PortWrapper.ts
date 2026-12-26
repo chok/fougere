@@ -8,7 +8,7 @@ type Built = new (...args: unknown[]) => object;
 type Members = Record<PropertyKey, unknown>;
 
 /** A class standing in front of a port: what it does not write, the one behind it answers. */
-export class PortLink {
+export class PortWrapper {
   constructor(private readonly provider: ProviderEntry, private readonly port: string) {}
 
   /** The class to build, forwarding to the one behind it. */
@@ -17,16 +17,16 @@ export class PortLink {
     const wrapsLogger = this.port === 'Logger' && this.provider.deps.includes('Logger');
     if (!this.isForwarding() && !step && !wrapsLogger) return this.provider.ctor;
 
-    const link = this;
+    const wrapper = this;
     const Written = this.provider.ctor as unknown as Built;
     const Forwarding = class extends Written {
       constructor(...args: unknown[]) {
         super(...args);
-        if (wrapsLogger && !Object.hasOwn(Written.prototype as object, 'child')) link.keepChildren(this, args, Forwarding);
-        if (link.isForwarding()) {
-          const inner = args[link.provider.deps.indexOf(link.port)];
-          if (new Key(link.port).handler()) return link.forwardingAtCall(this, inner as Members);
-          link.forward(this, inner);
+        if (wrapsLogger && !Object.hasOwn(Written.prototype as object, 'child')) wrapper.keepChildren(this, args, Forwarding);
+        if (wrapper.isForwarding()) {
+          const inner = args[wrapper.provider.deps.indexOf(wrapper.port)];
+          if (new Key(wrapper.port).handler()) return wrapper.forwardingAtCall(this, inner as Members);
+          wrapper.forward(this, inner);
         }
         step?.answerRefusals(this);
       }
@@ -38,9 +38,9 @@ export class PortLink {
 
   /** Builds it in front of an instance the framework holds. */
   over<T extends object>(inner: T, resolve: (dependency: string) => unknown): T {
-    const Link = this.ctor as unknown as new (...args: unknown[]) => T;
+    const Wrapper = this.ctor as unknown as new (...args: unknown[]) => T;
 
-    return new Link(...this.provider.deps.map((dependency) => (dependency === this.port ? inner : resolve(dependency))));
+    return new Wrapper(...this.provider.deps.map((dependency) => (dependency === this.port ? inner : resolve(dependency))));
   }
 
   /** A class that extends the port hands on by itself; one that only implements it has to be completed. */
@@ -48,7 +48,7 @@ export class PortLink {
     return this.provider.implements?.includes(this.port) === true && this.provider.deps.includes(this.port);
   }
 
-  /** A facade lists its operations only once it answers, so what the link leaves out is looked up at the call. */
+  /** A facade lists its operations only once it answers, so what the wrapper leaves out is looked up at the call. */
   private forwardingAtCall(written: object, inner: Members): object {
     return new Proxy(written, {
       get: (own, name) => {

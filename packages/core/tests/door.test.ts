@@ -115,7 +115,7 @@ describe('a door', () => {
   });
 });
 
-/** What a door package declares: the port its links stand in front of. */
+/** What a door package declares: the port its wrappers stand in front of. */
 Protocols.register('line', { format: Format.of('protocol/line').closed(), port: 'Line' });
 Protocols.register('other', { format: Format.of('protocol/other').closed(), port: 'Other' });
 
@@ -166,23 +166,23 @@ class Counted implements Partial<Line> {
   }
 }
 
-/** The same door, handed what arrived as an object — what a link at a door is handed on by. */
+/** The same door, handed what arrived as an object — what a wrapper at a door is handed on by. */
 function boxedDoor(app: Awaited<ReturnType<typeof createApp>>): Door<{ line: string }, string[], DoorOutcome> {
   const line = lineDoor(app);
 
   return { name: line.name, run: line.run, decode: (received) => line.decode(received.line), encode: (outcome) => outcome };
 }
 
-const linkAt = (ctor: abstract new (...args: never[]) => unknown, port: string) =>
+const wrapperAt = (ctor: abstract new (...args: never[]) => unknown, port: string) =>
   ({ ctor, name: ctor.name, deps: [port], implements: [port] });
 
 const guarded = frond('shop', {
   handlers: [{ ctor: OrderHandler, deps: [], operations: { count: op({ cardinality: 'none' }) } }],
-  providers: [linkAt(Outer, 'Line'), linkAt(Gate, 'Line'), linkAt(Elsewhere, 'Other'), linkAt(Counted, 'Line<OrderHandler>')],
+  providers: [wrapperAt(Outer, 'Line'), wrapperAt(Gate, 'Line'), wrapperAt(Elsewhere, 'Other'), wrapperAt(Counted, 'Line<OrderHandler>')],
   ports: { Line: ['Outer', 'Gate'] },
 });
 
-describe('a link at a door', () => {
+describe('a wrapper at a door', () => {
   it('stands around a door answering for its frond\'s address, outermost first, and may rewrite the answer', async () => {
     heard.length = 0;
     await using app = await createApp({ fronds: [guarded], createContainer });
@@ -215,14 +215,14 @@ describe('a link at a door', () => {
     expect(heard).toEqual([]);
   });
 
-  it('refuses a method of a handler\'s link that names no op of it', async () => {
+  it('refuses a method of a handler\'s wrapper that names no op of it', async () => {
     class Misspelt {
       constructor(private inner: Line) {}
       async cuont(received: Line.Received) { return this.inner.answer(received); }
     }
     const typo = frond('shop', {
       handlers: [{ ctor: OrderHandler, deps: [], operations: { count: op({ cardinality: 'none' }) } }],
-      providers: [linkAt(Misspelt, 'Line<OrderHandler>')],
+      providers: [wrapperAt(Misspelt, 'Line<OrderHandler>')],
     });
 
     await expect(createApp({ fronds: [typo], createContainer })).rejects.toThrow(/Misspelt\.cuont names no operation of OrderHandler/);

@@ -4,7 +4,7 @@ import { FougereError, type Transport } from '@fougere/core';
 const UNANSWERED: ReadonlySet<string> = new Set(['BAD_GATEWAY', 'GATEWAY_TIMEOUT', 'SERVICE_UNAVAILABLE']);
 
 /**
- * A link that asks again when the crossing failed, and never when the far side answered. A refusal
+ * A wrapper that asks again when the crossing failed, and never when the far side answered. A refusal
  * is an answer: asked twice, it says the same thing twice.
  */
 export function retrying(times: number, inner: Transport): Transport {

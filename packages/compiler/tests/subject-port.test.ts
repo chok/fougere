@@ -19,7 +19,7 @@ describe('a port with a subject', () => {
     expect(named('WatchGate')).toMatchObject({ deps: ['Gate<NoteHandler>'], implements: ['Gate<NoteHandler>'] });
   }, 30_000);
 
-  it('is how a link stands in front of a collector: Collect<Reader>', async () => {
+  it('is how a wrapper stands in front of a collector: Collect<Reader>', async () => {
     const { fronds } = await scanProject(root);
     const desk = fronds.find((frond) => frond.name === 'desk')!;
 

@@ -7,7 +7,7 @@ import { lifetimeOf } from '../lifetime.js';
 import { CallStep } from './CallStep.js';
 import { DoorStep } from './DoorStep.js';
 import type { InstalledFrond } from './InstalledFrond.js';
-import { PortLink } from './PortLink.js';
+import { PortWrapper } from './PortWrapper.js';
 import { PortOrder } from './PortOrder.js';
 
 interface Registration {
@@ -44,28 +44,28 @@ export class FrondPorts {
     }
   }
 
-  /** The realization of a host port behind this frond's links, themselves behind its parent's. */
+  /** The realization of a host port behind this frond's wrappers, themselves behind its parent's. */
   inFrontOf<T extends object>(port: string, realization: T, resolve: (dependency: string) => unknown): T {
-    const own = this.ownLinks(port).reduceRight((inner, link) => new PortLink(link, port).over(inner, resolve), realization);
+    const own = this.ownWrappers(port).reduceRight((inner, wrapper) => new PortWrapper(wrapper, port).over(inner, resolve), realization);
 
     return this.parent?.inFrontOf(port, own, resolve) ?? own;
   }
 
-  /** What stands in front of a host port here, its parent's links first. */
-  linksOf(port: string): readonly ProviderEntry[] {
-    return [...this.parent?.linksOf(port) ?? [], ...this.ownLinks(port)];
+  /** What stands in front of a host port here, its parent's wrappers first. */
+  wrappersOf(port: string): readonly ProviderEntry[] {
+    return [...this.parent?.wrappersOf(port) ?? [], ...this.ownWrappers(port)];
   }
 
-  private ownLinks(port: string): readonly ProviderEntry[] {
-    return this.hostChains.filter((chain) => chain.port === port).flatMap((chain) => chain.links);
+  private ownWrappers(port: string): readonly ProviderEntry[] {
+    return this.hostChains.filter((chain) => chain.port === port).flatMap((chain) => chain.wrappers);
   }
 
   /** Each class under its own name; those in front of a host port are built with the realization. */
   private registerServices(): void {
     const { frond, scope } = this.installed;
-    const links = new Set(this.hostChains.flatMap((chain) => chain.links));
+    const wrappers = new Set(this.hostChains.flatMap((chain) => chain.wrappers));
     const names = frond.providers.map(nameOf);
-    const services = frond.providers.filter((provider, at) => !links.has(provider) && names.indexOf(nameOf(provider)) === at);
+    const services = frond.providers.filter((provider, at) => !wrappers.has(provider) && names.indexOf(nameOf(provider)) === at);
 
     for (const service of services) {
       if (service.abstract) scope.declare(nameOf(service));
@@ -79,7 +79,7 @@ export class FrondPorts {
       .filter(({ provider, port }) => port !== undefined && this.asksFor(port, provider));
     const byPort = Map.groupBy(candidates, ({ port }) => port!);
 
-    return [...byPort].map(([port, links]) => this.order.chainOf(port, links.map(({ provider }) => provider)));
+    return [...byPort].map(([port, wrappers]) => this.order.chainOf(port, wrappers.map(({ provider }) => provider)));
   }
 
   private hostPortOf(provider: ProviderEntry): string | undefined {
@@ -113,10 +113,10 @@ export class FrondPorts {
       .filter((chain) => !chain.isEmpty());
   }
 
-  /** Registers each link in front of the next one, and the outermost under the port. */
+  /** Registers each wrapper in front of the next one, and the outermost under the port. */
   private bind(chain: PortChain): void {
     const { scope } = this.installed;
-    const { port, links, realization } = chain;
+    const { port, wrappers, realization } = chain;
     if (!realization && !this.isRegistered(port)) {
       this.refuseUnreached(chain);
 
@@ -125,9 +125,9 @@ export class FrondPorts {
 
     let inner = realization ? nameOf(realization) : this.setAside(port);
     let answer = realization && this.registrationOf(realization, port, inner);
-    for (const link of links.toReversed()) {
-      answer = this.registrationOf(link, port, inner);
-      inner = nameOf(link);
+    for (const wrapper of wrappers.toReversed()) {
+      answer = this.registrationOf(wrapper, port, inner);
+      inner = nameOf(wrapper);
       scope.replace(inner, answer.ctor, answer.options);
     }
 
@@ -140,7 +140,7 @@ export class FrondPorts {
     const deps = this.installed.ownLoggers.depsOf(nameOf(provider), provider.deps);
 
     return {
-      ctor: new PortLink(provider, port).ctor,
+      ctor: new PortWrapper(provider, port).ctor,
       options: { deps: deps.map((dependency) => (dependency === port ? inner : dependency)), ...lifetimeOf(provider.ctor) },
     };
   }
@@ -157,7 +157,7 @@ export class FrondPorts {
     return options.remotes !== undefined || fronds.some((frond) => frond.handlers.some(({ ctor }) => ctor.name === handler));
   }
 
-  /** Keeps what the scope answered before a link took the port, under a key of its own. */
+  /** Keeps what the scope answered before a wrapper took the port, under a key of its own. */
   private setAside(port: string): string {
     const { scope } = this.installed;
     const key = `held:${port}`;
@@ -166,7 +166,7 @@ export class FrondPorts {
     return key;
   }
 
-  /** A facade found at the call: a link installs before the handlers it may stand in front of. */
+  /** A facade found at the call: a wrapper installs before the handlers it may stand in front of. */
   private facadeAtCall(port: string): object {
     const { container } = this.installed.assembly;
 
@@ -191,18 +191,18 @@ export class FrondPorts {
 
   private refuseUnreached({ port, providers }: PortChain): void {
     const { frond, assembly: { findings } } = this.installed;
-    const link = providers.at(-1)!;
+    const wrapper = providers.at(-1)!;
     const handler = new Key(port).handler();
 
     findings.push({
       severity: 'blocking',
-      code: 'link-unreached',
+      code: 'wrapper-unreached',
       frond: frond.name,
-      subject: nameOf(link),
-      filePath: link.filePath,
+      subject: nameOf(wrapper),
+      filePath: wrapper.filePath,
       message: handler
-        ? `${nameOf(link)} stands in front of ${port}, and no frond this process loads serves ${handler}. Check its name.`
-        : `${nameOf(link)} stands in front of ${port}, and nothing in the frond '${frond.name}' answers ${port}.`,
+        ? `${nameOf(wrapper)} stands in front of ${port}, and no frond this process loads serves ${handler}. Check its name.`
+        : `${nameOf(wrapper)} stands in front of ${port}, and nothing in the frond '${frond.name}' answers ${port}.`,
     });
   }
 }

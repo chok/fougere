@@ -1,4 +1,4 @@
-/** What stands around every call is a link in front of `Dispatcher`, read off its `implements` clause like any link. */
+/** What stands around every call is a wrapper in front of `Dispatcher`, read off its `implements` clause like any wrapper. */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
 import { scanProject } from '../src/index.js';

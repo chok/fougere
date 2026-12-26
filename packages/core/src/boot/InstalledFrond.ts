@@ -86,7 +86,7 @@ export class InstalledFrond {
     this.owners.refuseStorageReached((entity) => entityByName.has(entity) && !modules.holds(entity));
   }
 
-  /** What core answers under the keys a link stands in front of: `Dispatcher`, and each door's port. */
+  /** What core answers under the keys a wrapper stands in front of: `Dispatcher`, and each door's port. */
   private registerSteps(): void {
     for (const step of [CallStep.DISPATCHER, ...DoorStep.all()]) {
       this.registerCoreAnswer(step.port, step.rest, step.innermost);
@@ -119,7 +119,7 @@ export class InstalledFrond {
     const addresses = new Set(this.frond.handlers.map((handler) => handler.address));
     const calls = CallStep.DISPATCHER.standing(this.frond, plugged)
       .map(({ key, at }) => ({ at, around: CallStep.DISPATCHER.middleware(this.scope, key) }));
-    const doors = DoorStep.all().flatMap((step) => step.linksOf(this.frond, this.scope, plugged, findings));
+    const doors = DoorStep.all().flatMap((step) => step.wrappersOf(this.frond, this.scope, plugged, findings));
     const inheritedDoors = this.parent?.doorMiddlewares ?? [];
 
     this.middlewares = [...this.parent?.middlewares ?? [], ...calls.filter((call) => !call.at).map((call) => call.around)];

@@ -28,7 +28,7 @@ export class EntityQuery {
   }
 
   private refuseSkipped(): void {
-    const skipped = this.installed.ports.linksOf('Storage').find(({ ctor }) => !this.isAnsweringQueries(ctor));
+    const skipped = this.installed.ports.wrappersOf('Storage').find(({ ctor }) => !this.isAnsweringQueries(ctor));
     if (!skipped) return;
 
     const name = nameOf(skipped);

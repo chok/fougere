@@ -1,5 +1,5 @@
 /**
- * A link in front of a facade the frond CALLS — `implements Partial<Facade<ProductHandler>>` with
+ * A wrapper in front of a facade the frond CALLS — `implements Partial<Facade<ProductHandler>>` with
  * an `inner` — stands around that facade's operations, by method name, wherever the facade answers.
  * The handler that calls it says nothing of either.
  */
@@ -65,7 +65,7 @@ const timingOutOnce = (far: Parameters<typeof createLocalRunner>[0]): Transport 
   };
 };
 
-describe('a link in front of a facade the frond calls', () => {
+describe('a wrapper in front of a facade the frond calls', () => {
   it('stands around it in one process', async () => {
     trail.length = 0;
     await using app = await boot();

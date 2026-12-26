@@ -2,7 +2,7 @@ import type { ResponseResult } from '@fougere/http';
 import type { RestRequest } from './RestRequest.js';
 
 /**
- * The port REST's links stand in front of; a link throwing before `inner.answer` refuses the request.
+ * The port REST's wrappers stand in front of; a wrapper throwing before `inner.answer` refuses the request.
  * Ex: `implements Partial<Rest>` for a frond, `extends Rest<NoteHandler>` for a handler.
  *
  * Documented: [surfaces](https://fougere.dev/docs/serve/rest-graphql).

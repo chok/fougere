@@ -41,7 +41,7 @@ describe('the names file', () => {
     expect(written).not.toMatch(/Payment: .*'ProductHandler'/);
   });
 
-  it('names a collector and the link in front of it under Collect<Visitor>, which ports: may then choose', async () => {
+  it('names a collector and the wrapper in front of it under Collect<Visitor>, which ports: may then choose', async () => {
     const written = emitNames(await scanProject(at('fixtures-collector-refuses')));
 
     expect(written).toMatch(/'Collect<Visitor>': 'LockedVisitor' \| 'VisitorCollector';/);

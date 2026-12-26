@@ -44,10 +44,10 @@ describe('the walk', () => {
 
   /**
    * Through a PORT: the call lands on the abstract method, and what refuses is what stands behind
-   * it — a realization, and a link's guard before it hands over to `inner`. Without the edge from
+   * it — a realization, and a wrapper's guard before it hands over to `inner`. Without the edge from
    * the base to its overrides the walk stopped at the abstract method and `pay` promised nothing.
    */
-  it('crosses a port to every realization and link standing behind it', async () => {
+  it('crosses a port to every realization and wrapper standing behind it', async () => {
     const { fronds } = await scanProject(join(import.meta.dirname, 'fixtures-refusals'));
     const { operations } = EffectiveOperationModel.of(fronds, { diagnostics: [] });
 

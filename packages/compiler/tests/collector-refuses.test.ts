@@ -22,7 +22,7 @@ describe('a collector\'s missing() and collect()', () => {
     expect(errorsOf('maybe')).toEqual(['CONFLICT', 'FORBIDDEN']);
   }, 30_000);
 
-  it('are read off a link in front of the collector too, whose refusals are the chain\'s', async () => {
+  it('are read off a wrapper in front of the collector too, whose refusals are the chain\'s', async () => {
     const { fronds } = await scanProject(root);
     const desk = fronds.find((frond) => frond.name === 'desk')!;
 

@@ -1,5 +1,5 @@
 /**
- * `Collect<User>` and `Present<Post>` are ports: the collector or the presenter realizes one, a link
+ * `Collect<User>` and `Present<Post>` are ports: the collector or the presenter realizes one, a wrapper
  * stands in front of it, and two of either refuse the way two realizations of any port do.
  */
 import { describe, it, expect } from 'vitest';
@@ -34,7 +34,7 @@ const blogWith = (providers: object[], collectors: object[] = [{ ctor: CurrentUs
   handlers: [{ ctor: WhoHandler, operations: { whoOptional: asking } }],
 })];
 
-describe('a link in front of Collect<User>', () => {
+describe('a wrapper in front of Collect<User>', () => {
   it('is handed each call, and reaches the collector', async () => {
     CachedUser.asked = 0;
     await using app = await createApp({
@@ -84,14 +84,14 @@ class PostHandler {
   async list() { return [{ id: 'p1', title: 'Fern' }]; }
 }
 
-const shelf = (link: Function) => [frond('blog', {
+const shelf = (wrapper: Function) => [frond('blog', {
   entities: [Post],
-  providers: [{ ctor: link as never, deps: ['Present<Post>'], implements: ['Present<Post>'] }],
+  providers: [{ ctor: wrapper as never, deps: ['Present<Post>'], implements: ['Present<Post>'] }],
   presenters: [{ ctor: Shouting, extends: [Present, Post] }],
   handlers: [{ ctor: PostHandler, operations: { list: op({ cardinality: 'many', output: Post }) } }],
 })];
 
-describe('a link in front of Present<Post>', () => {
+describe('a wrapper in front of Present<Post>', () => {
   it('adds its fields to the presenter it stands in front of', async () => {
     await using app = await createApp({ createContainer, storageFactory: () => ({}) as never, fronds: shelf(Counting) });
 

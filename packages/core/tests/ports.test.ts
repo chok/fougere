@@ -211,7 +211,7 @@ describe('a port answered by a chain', () => {
   });
 });
 
-describe('a link that implements the port rather than extending it', () => {
+describe('a wrapper that implements the port rather than extending it', () => {
   const call = async (root: FrondDescriptor[], op: string, ports?: Record<string, string | readonly string[]>) => {
     await using app = await createApp({ fronds: root, createContainer, ...(ports ? { ports } : {}) });
 
@@ -226,7 +226,7 @@ describe('a link that implements the port rather than extending it', () => {
     expect(await call(declared.one, 'refund')).toBe('stripe refunded 4990');
   });
 
-  it('is ordered by `ports:` like any link, outside in', async () => {
+  it('is ordered by `ports:` like any wrapper, outside in', async () => {
     expect(await call(declared.two, 'pay', { Payment: ['CapPayment', 'AuditPayment', 'StripePayment'] }))
       .toBe('capped(audited(stripe charged 1000))');
     await expect(call(declared.two, 'pay')).rejects.toThrow(/both wrap Payment/);
@@ -237,7 +237,7 @@ describe('a link that implements the port rather than extending it', () => {
   });
 });
 
-describe('a logger link that implements the logger', () => {
+describe('a logger wrapper that implements the logger', () => {
   it('writes what it changes, and loses nothing it leaves out — every other method is the real logger', async () => {
     await using app = await createApp({ fronds: masked, createContainer });
     const said: string[] = [];
@@ -285,7 +285,7 @@ describe('the children of a wrapped logger', () => {
   });
 });
 
-describe('a link in front of what nothing answers', () => {
+describe('a wrapper in front of what nothing answers', () => {
   class Loud { constructor(readonly inner: unknown) {} }
   const behind = (port: string) => createApp({
     createContainer,
@@ -293,7 +293,7 @@ describe('a link in front of what nothing answers', () => {
   });
 
   it('refuses the boot naming it, a facade or any other port', async () => {
-    await expect(behind('Facade<GhostHandler>')).rejects.toThrow(/link-unreached[\s\S]*no frond this process loads serves GhostHandler/);
-    await expect(behind('Payment')).rejects.toThrow(/link-unreached[\s\S]*nothing in the frond 'blog' answers Payment/);
+    await expect(behind('Facade<GhostHandler>')).rejects.toThrow(/wrapper-unreached[\s\S]*no frond this process loads serves GhostHandler/);
+    await expect(behind('Payment')).rejects.toThrow(/wrapper-unreached[\s\S]*nothing in the frond 'blog' answers Payment/);
   });
 });

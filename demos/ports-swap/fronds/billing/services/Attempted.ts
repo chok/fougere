@@ -1,11 +1,11 @@
 import type { Call, Dispatcher } from '@fougere/core';
 
 /**
- * What a link on a port cannot see: the refusal, as the caller receives it.
+ * What a wrapper on a port cannot see: the refusal, as the caller receives it.
  *
  * `AuditingPayment` stands in front of `Payment` and sees a charge; this stands in front of the
  * DISPATCH and sees the call's answer — which is the line between the two. It holds what comes next,
- * so it may not run it and may act on what came back; a link on `Payment` answers a gesture and knows
+ * so it may not run it and may act on what came back; a wrapper on `Payment` answers a gesture and knows
  * nothing of the call that asked for it.
  */
 export default class Attempted implements Partial<Dispatcher> {

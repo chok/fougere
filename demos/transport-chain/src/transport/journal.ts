@@ -6,7 +6,7 @@ export interface Kept {
   answer: unknown;
 }
 
-/** A link that remembers an answer and refuses to ask twice — what a replay engine is made of. */
+/** A wrapper that remembers an answer and refuses to ask twice — what a replay engine is made of. */
 export function journal(kept: Kept[], inner: Transport): Transport {
   return async (call, invocation) => {
     const key = `${call.address}.${call.op}`;

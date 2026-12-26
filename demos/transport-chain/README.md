@@ -47,8 +47,8 @@ export type Transport = (call: FrondCall, invocation: InvocationContext) => Prom
 ```
 
 A call is a frozen value — `address` plus `invocation` — because it already has to survive
-JSON-RPC. Which means a link can hold it, keep the answer, and hand back the same one later.
-That is what a replay engine does, and the five links here are fifteen lines each:
+JSON-RPC. Which means a wrapper can hold it, keep the answer, and hand back the same one later.
+That is what a replay engine does, and the five wrappers here are fifteen lines each:
 `journal.ts`, `retrying.ts`, `cutting.ts`, `refusing.ts`, `memory.ts`.
 
 ## A retry belongs to the crossing
@@ -57,7 +57,7 @@ Line 7 crosses `charge` once. The far side answered, and a refusal asked twice s
 thing twice. `retrying.ts` asks again only when the call got no answer — a thrown line,
 `BAD_GATEWAY`, `GATEWAY_TIMEOUT`, `SERVICE_UNAVAILABLE` — and hands any other `FougereError`
 straight back. That line can be drawn here and nowhere else: the transport holds the code a
-crossing failed with, where a link in front of `Payment` holds an error already translated.
+crossing failed with, where a wrapper in front of `Payment` holds an error already translated.
 
 ## What is NOT induced
 

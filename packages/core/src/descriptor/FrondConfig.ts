@@ -13,7 +13,7 @@ export interface FrondConfig {
   /** Per-surface entity lists. Overrides default deduction for each named surface. */
   surfaces?: Record<string, NameOf<'entity'>[]>;
   /**
-   * The order this frond's links stand in front of a port, outside in.
+   * The order this frond's wrappers stand in front of a port, outside in.
    * Ex: `ports: { Dispatcher: ['Timing', 'Audit'] }`.
    */
   ports?: Record<string, string | readonly string[]>;

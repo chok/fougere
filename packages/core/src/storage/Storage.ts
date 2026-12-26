@@ -98,8 +98,8 @@ export interface Storage<T = Record<string, unknown>> {
 
 const BEHIND = Symbol('fougere.storage.behind');
 
-const behind = <T>(link: object): Storage<T> =>
-  (link as Record<symbol, unknown>)[BEHIND] as Storage<T>;
+const behind = <T>(wrapper: object): Storage<T> =>
+  (wrapper as Record<symbol, unknown>)[BEHIND] as Storage<T>;
 
 /**
  * A storage standing in front of another: the base a wrapper extends, forwarding what it does not override.

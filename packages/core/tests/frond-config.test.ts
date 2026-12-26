@@ -15,7 +15,7 @@ class BookPresenter extends Present<Book> {
 }
 
 describe('frond(), handed its frond.config.ts', () => {
-  it('keeps the order its links stand in front of a port, outside in', () => {
+  it('keeps the order its wrappers stand in front of a port, outside in', () => {
     const shelf = frond('shelf', { config: { ports: { Dispatcher: ['Timing', 'Audit'] } } });
 
     expect(shelf.ports).toEqual({ Dispatcher: ['Timing', 'Audit'] });

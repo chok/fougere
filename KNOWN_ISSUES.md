@@ -46,7 +46,7 @@ the page of what it is about, and a missing feature is not a problem.
 
 ## Tools
 
-- **A door link's declared answer with an open status is ignored, not refused** —
+- **A door wrapper's declared answer with an open status is ignored, not refused** —
   `DoorResponses` (`compiler/src/source/`) keeps a member whose `status` is a
   number LITERAL and skips `status: number`, which is also what `next()` hands back
   (`ResponseResult`). Telling a `RestResponse<number>` written on purpose from it would need the

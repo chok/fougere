@@ -7,7 +7,7 @@ import type { RouteDefinition } from '../route/RouteDefinition.js';
 import type { NamedSchemas } from './NamedSchemas.js';
 import type { JsonObject } from './OpenApiDocument.js';
 
-/** What a route may answer, by status: its success, what a door link answers in its place, then its refusals. */
+/** What a route may answer, by status: its success, what a door wrapper answers in its place, then its refusals. */
 export class OperationResponses {
   private static readonly PRIMITIVES = new Set(['string', 'number', 'boolean']);
 
@@ -19,7 +19,7 @@ export class OperationResponses {
   ) {}
 
   get byStatus(): Record<string, JsonObject> {
-    return { ...this.success, ...this.linkAnswers, ...this.refusals };
+    return { ...this.success, ...this.wrapperAnswers, ...this.refusals };
   }
 
   private get success(): Record<string, JsonObject> {
@@ -49,7 +49,7 @@ export class OperationResponses {
     return this.meta.cardinality === 'many' ? { type: 'array', items: row } : row;
   }
 
-  private get linkAnswers(): Record<string, JsonObject> {
+  private get wrapperAnswers(): Record<string, JsonObject> {
     return Object.fromEntries((this.route.responses ?? []).map(({ status, headers }) => [String(status), {
       description: 'Answered in the op\'s place by a door middleware.',
       ...(headers && { headers: Object.fromEntries(headers.map((name) => [name, { schema: { type: 'string' } }])) }),

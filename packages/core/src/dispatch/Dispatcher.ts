@@ -12,7 +12,7 @@ import type { InFlight } from './InFlight.js';
 import type { Journal } from '../wire/Journal.js';
 
 /**
- * Runs every call through the same lifecycle, and the port a link stands in front of.
+ * Runs every call through the same lifecycle, and the port a wrapper stands in front of.
  * Ex: `Dispatcher` for its frond, `Dispatcher<PostHandler>` for that handler.
  */
 export class Dispatcher<H = never> implements DispatchPort {

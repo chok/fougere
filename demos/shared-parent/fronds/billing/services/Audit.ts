@@ -4,7 +4,7 @@ import Money from './Money.js';
 /**
  * It names no frond and no entity, and it stands in front of every call of the family.
  *
- * `Money` comes from `billing`'s own scope: an inherited link takes its dependencies where it was
+ * `Money` comes from `billing`'s own scope: an inherited wrapper takes its dependencies where it was
  * declared, which is inheriting the code and not the context.
  */
 export default class Audit implements Partial<Dispatcher> {

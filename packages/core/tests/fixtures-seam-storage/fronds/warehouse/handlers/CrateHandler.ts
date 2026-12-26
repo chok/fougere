@@ -1,6 +1,6 @@
 import type CrateRepository from '../services/CrateRepository.js';
 
-/** A neighbour that declares no link, and whose rows go through none. */
+/** A neighbour that declares no wrapper, and whose rows go through none. */
 export default class CrateHandler {
   constructor(private crates: CrateRepository) {}
 

@@ -131,14 +131,14 @@ describe('what the steps say beside "try it"', () => {
   });
 
   it('step 5 stands AuditMailer in front of ConsoleMailer', async () => {
-    const app = await testApp({ root: join(STEPS, '5-a-link') });
+    const app = await testApp({ root: join(STEPS, '5-a-wrapper') });
     const mailer = app.extensionPoints().find((one) => one.point === 'Mailer');
 
     expect(mailer?.answers).toEqual(['AuditMailer', 'ConsoleMailer']);
     await app.dispose();
   });
 
-  it('step 6 moves the mailer and its link into mail', async () => {
+  it('step 6 moves the mailer and its wrapper into mail', async () => {
     const app = await testApp({ root: join(STEPS, '6-an-event') });
     const mailer = app.extensionPoints().find((one) => one.point === 'Mailer');
 
@@ -149,7 +149,7 @@ describe('what the steps say beside "try it"', () => {
   it('step 5 changes no handler of step 4', () => {
     const handlers = (name: string) => filesUnder(join(STEPS, name), 'fronds/blog/handlers');
 
-    expect(handlers('5-a-link')).toEqual(handlers('4-a-port'));
+    expect(handlers('5-a-wrapper')).toEqual(handlers('4-a-port'));
   });
 
   it('steps 2, 7 and 8 change no line under fronds/', () => {

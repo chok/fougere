@@ -1,5 +1,5 @@
 /**
- * A link at a frond's REST door stands around its REST requests and no other: it reads the headers
+ * A wrapper at a frond's REST door stands around its REST requests and no other: it reads the headers
  * before the body is read, refuses by throwing, and decorates the answer — and a call reaching the
  * same op through JSON-RPC never meets it.
  */

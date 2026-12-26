@@ -12,5 +12,5 @@ const handlers = [{
 
 export default [frond('ops', { providers: [{ ctor: RedactingLogger, deps: ['Logger'] }], handlers })];
 
-/** The same wrapper as a link that implements the logger: what it does not write is the real one's. */
+/** The same wrapper, which implements the logger: what it does not write is the real one's. */
 export const masked = [frond('ops', { providers: [{ ctor: MaskingLogger, deps: ['Logger'], implements: ['Logger'] }], handlers })];

@@ -14,7 +14,7 @@ export type ProtocolConfig = [keyof FougereProtocols] extends [never]
 export interface ProtocolType<Options = any, Application = any> {
   readonly format: Format<Options>;
   /**
-   * The port its door's links stand in front of.
+   * The port its door's wrappers stand in front of.
    * Ex: `'Rest'`.
    */
   readonly port?: string;

@@ -1,7 +1,7 @@
 import Payment, { type Charge } from './Payment.js';
 
 /**
- * A link, not a realization — it extends the port AND asks for it, which is the whole
+ * A wrapper, not a realization — it extends the port AND asks for it, which is the whole
  * declaration. Nothing registers it, and `CheckoutHandler` still asks for `Payment`.
  *
  * `super.charge()` would reach the abstract base, which has no body: `AuditingPayment` and

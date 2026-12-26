@@ -20,7 +20,7 @@ import ProductRepository from './fixtures-seam-storage/fronds/shop/services/Prod
 import Counting from './fixtures-seam-storage/fronds/shop/services/Counting.js';
 import { op, param } from './contract.js';
 
-/** `ledger` holds a link and answers nothing; `warehouse` declares none and sits under it. */
+/** `ledger` holds a wrapper and answers nothing; `warehouse` declares none and sits under it. */
 
 const wrote = () => ((globalThis as Record<string, unknown>).__wrote ?? []) as string[];
 
@@ -84,7 +84,7 @@ describe('a class that stands in front of a seam', () => {
   it('is never reached by a row the entity refuses', async () => {
     await using built = await app();
 
-    // The guard stands OUTSIDE the chain, so a link reads what the entity says a row is —
+    // The guard stands OUTSIDE the chain, so a wrapper reads what the entity says a row is —
     // and a refused one never gets there at all.
     await expect(
       createLocalRunner(built)({ address: 'product', op: 'add' }, { ...Invocation.empty, params: { title: '' } }),
@@ -103,9 +103,9 @@ describe('a class that stands in front of a seam', () => {
   it('leaves the neighbour\'s rows alone — the scope is the frond', async () => {
     await using built = await app();
 
-    // A link goes where its FROND goes, which is what preserves the gradient: `warehouse`
+    // A wrapper goes where its FROND goes, which is what preserves the gradient: `warehouse`
     // moved behind `remotes:` would not silently lose one its own code never mentioned. A
-    // link that must be everywhere is a frond that is everywhere (`Extension.fronds`).
+    // wrapper that must be everywhere is a frond that is everywhere (`Extension.fronds`).
     await createLocalRunner(built)({ address: 'crate', op: 'add' }, { ...Invocation.empty, params: { label: 'oak' } });
 
     expect(wrote()).toEqual([]);
@@ -117,7 +117,7 @@ describe('a class that stands in front of a seam', () => {
   });
 });
 
-describe('a link declared by the frond above', () => {
+describe('a wrapper declared by the frond above', () => {
   beforeEach(() => { (globalThis as Record<string, unknown>).__wrote = []; });
 
   const family = (under?: FrondEntries) => createApp({
@@ -133,7 +133,7 @@ describe('a link declared by the frond above', () => {
     await createLocalRunner(built)({ address: 'crate', op: 'add' }, { ...Invocation.empty, params: { label: 'oak' } });
 
     // A seam has no container key — its realization is built, not resolved — so inheriting a
-    // link is a list carried down, the same shape a middleware needed.
+    // wrapper is a list carried down, the same shape a middleware needed.
     expect(wrote()).toEqual(['stamping(oak)']);
   });
 
@@ -165,7 +165,7 @@ describe('every way a frond builds its rows', () => {
     ],
   })];
 
-  it('puts the link in front of a named surface', async () => {
+  it('puts the wrapper in front of a named surface', async () => {
     await using built = await createApp({ fronds: shopWithEveryWay, createContainer, storageFactory });
 
     await createAppRunner(built, 'admin')({ address: 'product', op: 'add' }, { ...Invocation.empty, params: { title: 'fern' } });
@@ -173,7 +173,7 @@ describe('every way a frond builds its rows', () => {
     expect(wrote()).toEqual(['counting(fern)']);
   });
 
-  it('puts the link in front of a frame', async () => {
+  it('puts the wrapper in front of a frame', async () => {
     await using built = await createApp({ fronds: shopWithEveryWay, createContainer, storageFactory });
     const frame = built.container.resolve<Container>('frond:shop')
       .resolve<{ run(fn: (storages: Storage[]) => Promise<unknown>): Promise<unknown> }>(framed);

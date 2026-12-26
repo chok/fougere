@@ -1,5 +1,5 @@
 /**
- * What stands around a frond's calls is a link in front of `Dispatcher` — `implements
+ * What stands around a frond's calls is a wrapper in front of `Dispatcher` — `implements
  * Partial<Dispatcher>` and an `inner`, handed each call as the `Call` it is. Two are ordered by the
  * frond (`ports:`), and an ancestor's stand outside its child's, the way the scope is read.
  */
@@ -14,7 +14,7 @@ class NoteHandler {
   async count() { trail.push('handler'); return 3; }
 }
 
-const link = (name: string) => class implements Partial<Dispatcher> {
+const wrapper = (name: string) => class implements Partial<Dispatcher> {
   static readonly label = name;
   constructor(private inner: Pick<Dispatcher, 'dispatch'>) {}
   async dispatch(call: Call) {
@@ -25,14 +25,14 @@ const link = (name: string) => class implements Partial<Dispatcher> {
     return answer;
   }
 };
-const Timing = link('Timing');
-const Audit = link('Audit');
-const Family = link('Family');
+const Timing = wrapper('Timing');
+const Audit = wrapper('Audit');
+const Family = wrapper('Family');
 
-const linkOf = (ctor: abstract new (...args: never[]) => unknown, name: string) =>
+const wrapperOf = (ctor: abstract new (...args: never[]) => unknown, name: string) =>
   ({ ctor, name, deps: ['Dispatcher'], implements: ['Dispatcher'] });
 
-const notes = (providers: ReturnType<typeof linkOf>[], ports?: Record<string, string[]>) => frond('notes', {
+const notes = (providers: ReturnType<typeof wrapperOf>[], ports?: Record<string, string[]>) => frond('notes', {
   handlers: [{ ctor: NoteHandler, operations: { count: op({ cardinality: 'one' }) } }],
   providers,
   ...(ports ? { ports } : {}),
@@ -46,27 +46,27 @@ const run = async (fronds: ReturnType<typeof frond>[], under?: Record<string, { 
   return { answer, trail: [...trail] };
 };
 
-describe('a link in front of the dispatch', () => {
+describe('a wrapper in front of the dispatch', () => {
   it('stands around every call of its frond, in the order the frond states', async () => {
-    const out = await run([notes([linkOf(Timing, 'Timing'), linkOf(Audit, 'Audit')], { Dispatcher: ['Timing', 'Audit'] })]);
+    const out = await run([notes([wrapperOf(Timing, 'Timing'), wrapperOf(Audit, 'Audit')], { Dispatcher: ['Timing', 'Audit'] })]);
 
     expect(out.answer).toBe(3);
     expect(out.trail).toEqual(['Timing:note.count', 'Audit:note.count', 'handler', '/Audit', '/Timing']);
   });
 
   it('refuses two with no order, naming both', async () => {
-    await expect(run([notes([linkOf(Timing, 'Timing'), linkOf(Audit, 'Audit')])])).rejects.toThrow(/Timing.*Audit|Audit.*Timing/);
+    await expect(run([notes([wrapperOf(Timing, 'Timing'), wrapperOf(Audit, 'Audit')])])).rejects.toThrow(/Timing.*Audit|Audit.*Timing/);
   });
 
   it('stands one handler\'s inside its frond\'s, around that handler\'s calls alone', async () => {
-    const Posts = link('Posts');
+    const Posts = wrapper('Posts');
     class TagHandler { async count() { trail.push('tags'); return 1; } }
     const blog = frond('notes', {
       handlers: [
         { ctor: NoteHandler, operations: { count: op({ cardinality: 'one' }) } },
         { ctor: TagHandler, operations: { count: op({ cardinality: 'one' }) } },
       ],
-      providers: [linkOf(Timing, 'Timing'), { ctor: Posts, name: 'Posts', deps: ['Dispatcher<NoteHandler>'], implements: ['Dispatcher<NoteHandler>'] }],
+      providers: [wrapperOf(Timing, 'Timing'), { ctor: Posts, name: 'Posts', deps: ['Dispatcher<NoteHandler>'], implements: ['Dispatcher<NoteHandler>'] }],
     });
     trail.length = 0;
     await using app = await createApp({ fronds: [blog], createContainer, storageFactory: () => ({}) as never });
@@ -81,8 +81,8 @@ describe('a link in front of the dispatch', () => {
   });
 
   it('stands an ancestor\'s outside its child\'s', async () => {
-    const family = frond('ops', { providers: [linkOf(Family, 'Family')] });
-    const out = await run([family, notes([linkOf(Timing, 'Timing')])], { notes: { extends: 'ops' } });
+    const family = frond('ops', { providers: [wrapperOf(Family, 'Family')] });
+    const out = await run([family, notes([wrapperOf(Timing, 'Timing')])], { notes: { extends: 'ops' } });
 
     expect(out.trail).toEqual(['Family:note.count', 'Timing:note.count', 'handler', '/Timing', '/Family']);
   });

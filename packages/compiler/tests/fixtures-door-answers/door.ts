@@ -5,7 +5,7 @@ export interface Answer<Status extends number = number, Headers extends Record<s
   data: unknown;
 }
 
-/** What a door package hands out: the port its links stand in front of, bound to a handler by its argument. */
+/** What a door package hands out: the port its wrappers stand in front of, bound to a handler by its argument. */
 export abstract class Line<H = never> {
   declare private readonly standsAt?: H;
   constructor(protected readonly inner?: Line<H>) {}

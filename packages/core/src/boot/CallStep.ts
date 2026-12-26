@@ -4,7 +4,7 @@ import { Call } from '../wire/Call.js';
 import { RouteAddress } from '../wire/RouteAddress.js';
 import { StepPort } from './StepPort.js';
 
-/** The step around a call: `Dispatcher`, whose links are handed each call as the `Call` it is. */
+/** The step around a call: `Dispatcher`, whose wrappers are handed each call as the `Call` it is. */
 export class CallStep extends StepPort {
   static readonly DISPATCHER = new CallStep('Dispatcher', 'dispatch', 'the rest of the call');
 

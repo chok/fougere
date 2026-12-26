@@ -40,7 +40,7 @@ pnpm -C demos/schema-ecommerce dev # Apollo Server on :4000
 pnpm -C demos/container-basics dev
 pnpm -C demos/core-scanner dev
 pnpm -C demos/ports-swap dev        # one handler: two PSPs, the refusal, a chain, and a host port
-pnpm -C demos/transport-chain dev  # one handler, six behaviours — the links that carry its calls
+pnpm -C demos/transport-chain dev  # one handler, six behaviours — the wrappers that carry its calls
 pnpm -C demos/config-reload dev     # one boot, a real SIGHUP, a drain — and what a re-read cannot change
 pnpm -C demos/mirror-catalog dev    # two passes over a source that only answers ?page=&since=
 pnpm -C demos/sse-live dev         # live fan-out to readers who are not trusted peers
@@ -401,10 +401,10 @@ constructor asks for is a `Dependency` (`wire/Dependency.ts`): the type by name,
 as its CLASS and anything else by name — `['Repository', PostCard]`, `['Facade', 'PostHandler']`, `'Clock'` — so core
 knows `PostCard` is cut from `Post` at whatever depth it is asked. The type's name is a text because a bundler
 mangles a class's; a handler is named because it may answer in another process. `keyOf` spells the container key (`Key`, `wire/Key.ts`, is the one place that writes and reads them),
-which is all the boot's checks read (`Subject.deps`). A link in front of `Facade<PostHandler>` stands around the calls its
+which is all the boot's checks read (`Subject.deps`). A wrapper in front of `Facade<PostHandler>` stands around the calls its
 frond MAKES to that handler, where one in front of `Dispatcher<PostHandler>` stands around every call the handler
-ANSWERS; the facade is found at the call, since a link installs before it (`FrondPorts.facadeAtCall`;
-pinned by `core/tests/facade-link.test.ts`). A handler, a presenter, a collector
+ANSWERS; the facade is found at the call, since a wrapper installs before it (`FrondPorts.facadeAtCall`;
+pinned by `core/tests/facade-wrapper.test.ts`). A handler, a presenter, a collector
 and a plain service are pointed at `<E>Repository`, and the aggregate check runs BEFORE the
 allowance, so an entity an aggregate owns refuses even the built-on case, naming the owner.
 The host is outside the rule: `app.storageFor()` and the `storageFactory` it hands in name
@@ -434,9 +434,9 @@ reach neither. `@fougere/calls` brings `KeepHandler`, `@fougere/observability`
 `Extension.state`, `{ user: json(User) }`, gathered by `AppLifecycle.state()` into a `StateShape`
 (`core/src/wire/StateShape.ts`) once the fronds are read, so a frond's own `extensions/` declares
 too, and an extension replaced by name declares nothing. One object takes a call through the classes in front of its
-address and judges it, `LinkedCall` (`dispatch/`), whether this process answers it (`Execution`) or sends it away
+address and judges it, `OperationCall` (`dispatch/`), whether this process answers it (`Execution`) or sends it away
 (`boot/RemoteFacade.ts`): two copies of it had drifted, and a middleware rewriting `context.invocation` was heard
-across a process and ignored in this one (`core/tests/linked-call.test.ts`). It judges unless the
+across a process and ignored in this one (`core/tests/operation-call.test.ts`). It judges unless the
 invocation is `fromAnotherProcess`, which only the transport receiver writes and a caller may not send
 (`SentInvocation`, `transport/http/src/jsonrpc/`). After the middlewares, what they WROTE is judged, since
 that is where it entered. A receiver declares nothing: the envelope proves which process wrote the
@@ -479,7 +479,7 @@ party's destination. A reentrancy flag cannot see it: the carry is asynchronous.
 
 **`Collect<User>` and `Present<Post>` are ports, read at their own position** — a collector or a
 presenter REALIZES the key it extends (`InstalledFrond.registerCollectors`, `registerPresenters`, handed to `FrondPorts`
-as realizations), so a link stands in front of either the way it stands in front of `Payment`:
+as realizations), so a wrapper stands in front of either the way it stands in front of `Payment`:
 `implements Partial<Collect<User>>` with `inner: Collect<User>` (a cache, an audit), or `implements
 Partial<Present<Post>>` with `inner` (fields of its own). Two realizations refuse like any port's
 (`port-implemented-twice`) and `ports:` settles them; a field two classes of one chain compute refuses,
@@ -487,10 +487,10 @@ naming both (`presenter-field-twice`, `PresentedFields`). The POSITION is each o
 resolved where the parameter is bound (the `collector` binding source), `Present<Post>` after the handler
 and before the view (`PresenterChain`, asked by `Execution.complete`). There used to be a third mechanism, the
 `install`/`steps` doors of a `ModuleExtension`, whose only user was `presenters()`. `app.extensionPoints()`
-reads what answers each point — every `Registry` by name, then per frond each port's links outside in
+reads what answers each point — every `Registry` by name, then per frond each port's wrappers outside in
 and the realization they reach (`the rest of the call`, `the rest of the request`, `the source`, said
 where no class is it), the class answering `Repository<Post>`, `Collect<User>` and `Present<Post>`, and
-`served at` for a frond another process serves, whose links stand there — and `fougere ports` prints it,
+`served at` for a frond another process serves, whose wrappers stand there — and `fougere ports` prints it,
 booting the app with the schema check and the seeds left out. Pinned by
 `core/tests/collect-present-ports.test.ts`, `core/tests/extension-points.test.ts`, `cli/tests/ports.test.ts`.
 
@@ -645,7 +645,7 @@ their own directory, where each was spread over eight files of `boot/`. `Modules
 when, never who, and an app that asks for none of them boots on an empty list. What a module left out costs would be
 silence, since a `ref()` asks nobody for anything, so `Needs` reads what the fronds declare and the boot refuses the
 one nobody keeps, naming who asks (`need-unkept`). The rows of an entity are reached through ONE chain, a call passes
-through ONE object (`LinkedCall`), here or in another process. Measured 2026-12-23: 8 326 lines load without the
+through ONE object (`OperationCall`), here or in another process. Measured 2026-12-23: 8 326 lines load without the
 modules and 11 298 with them, a call costs what it did, a boot 12 µs more, and core as a whole is 389 lines longer.
 Pinned by `core/tests/modules.test.ts`.
 
@@ -967,7 +967,7 @@ about its calls. The starters write the line. Pinned by `log/tests/call-lines.te
 **A line says who wrote it and what it was written DURING** — a class asking for `Logger` gets
 `child(<Class>)` under its own key (`OwnLoggers`, `core/src/builtin/`), a substituted
 dep like a port chain's, so the container learns nothing; a frond whose provider extends `Logger`
-keeps its class whole, since a wrapper builds itself again at each `child()` (`PortLink.keepChildren`) and may keep a state. `during` is the operation the
+keeps its class whole, since a wrapper builds itself again at each `child()` (`PortWrapper.keepChildren`) and may keep a state. `during` is the operation the
 process is running (`blog:PostHandler.publish`), read from the async context
 (the `operation` slot, `boot/slots.ts`) that `Execution` enters INSIDE the middlewares — so a call line
 carries its caller and a handler's own line carries itself. The labels are the scan's
@@ -1007,13 +1007,13 @@ host port, since nothing else it could be. It is applied where the realization i
 
 The scope is the FROND and the fronds under it, and no KEY widens it — the widening is the
 tree, and a tree is not a deployment statement. A key would break the gradient: a frond moved
-behind `fronds:` would silently leave the reach of a link its own code never mentions, and the
+behind `fronds:` would silently leave the reach of a wrapper its own code never mentions, and the
 gradient promises the USER CODE is identical. Nesting cannot do that, because a frond a family
 inherits from is REFUSED a placement of its own (`frond-parent-remote`) and serves nothing itself —
 its handlers are its children's — so with no façade, nothing can call it and nothing can move it, so it
-stands in every process that holds one of its children. Its links are carried down
+stands in every process that holds one of its children. Its wrappers are carried down
 (`FrondPorts.inFrontOf`) and composed outside the child's own, the same shape the middlewares
-needed, since a host port has no container key either. A link that must reach fronds of no common
+needed, since a host port has no container key either. A wrapper that must reach fronds of no common
 parent is still a FROND that is everywhere, which `Extension.fronds` answers.
 
 The other two candidates were MEASURED and refused, 2026-09-11, because each already has its
@@ -1028,13 +1028,13 @@ with `Storage`'s, in `site/apps/web/content/docs/1.concepts/7.port.md` and `8.ex
 middleware reaches the HTTP side.
 
 `Storage` is an interface AND an abstract class merged, so the class carries the thirteen
-gestures as a TYPE while its prototype carries them as a FORWARD — a link writes what it
+gestures as a TYPE while its prototype carries them as a FORWARD — a wrapper writes what it
 changes and nothing else. What it stands in front of is a SYMBOL on the instance, set
 through a cast: a declared member would join the interface and `storageOver`'s object
 literal would stop being a storage, a `#private` field would make the class nominal and
 refuse every realization at once, and a `WeakMap` beside the instance is not found through
 `StorageGuard.guard`'s `Object.create(storage)`. The guard stays OUTSIDE the chain, so a
-link reads the value the door already parsed. A bare `Storage` in a signature binds because
+wrapper reads the value the door already parsed. A bare `Storage` in a signature binds because
 `ConstructorDependencies.isDefault` (`compiler/src/source/`) stops reading `Record` as a subject — it is the
 default of `Storage<T = Record<string, unknown>>`, which the checker fills in, and the key
 was `RecordStorage`. Pinned by `tests/host-port.test.ts`.
@@ -1317,22 +1317,22 @@ The terminal (`@fougere/oclif`) is a door too, and the one `trusted`: its caller
 the machine, so a refusal reaches it whole where every other door reads `Internal error` — a
 property a door states, not a case core knows. oclif parses the flags before the cycle; the door
 turns what it parsed into an invocation.
-A door has a PORT, and what stands around its REQUESTS is a link in front of it — where a link in front
+A door has a PORT, and what stands around its REQUESTS is a wrapper in front of it — where a wrapper in front
 of `Dispatcher` stands around CALLS. The door's package declares the port beside its protocol
 (`Protocols.register('rest', { …, port: 'Rest' })`, `ProtocolType.port`), and core reads the name and
 knows no door: each frond's scope answers `Rest`, and `Rest<PostHandler>` for each handler, with the rest
 of the request (`boot/DoorStep.ts`). `implements Partial<Rest>` stands around every route of its frond;
 `extends Rest<PostHandler>` + `super(inner)` around that handler's alone, its base's `answer` handing a
 request to the method named after its op (`adapter/rest/src/request/`) — a method naming no op refuses the
-boot (`door-link-unknown-op`). Two are ordered by `ports: { Rest: [...] }`. A key with a subject is spelled
+boot (`door-wrapper-unknown-op`). Two are ordered by `ports: { Rest: [...] }`. A key with a subject is spelled
 as the type, `Rest<PostHandler>`: no class name holds a `<`, so none can take it, and the scan reads it the
 same on every side — a constructor asking for it, a class extending or implementing it
 (`ImplementedPort`, `Heritage`, `ConstructorDependencies`, in `compiler/src/source/`). A bare key core answers (`Dispatcher`, `Rest`)
 refuses a class of the frond named after it (`port-key-taken`). It runs when a door answers for ONE
 address (`Door.address`, a REST route), so not for a GraphQL document. At a door a refusal IS an answer:
-what a link throws leaves it as the door's answer (`DoorStep.answerRefusals`), so a link outside it still
-decorates it — measured on `testing/tests/rest-middleware.test.ts`, whose outer link put its header on
-a `413` before the move and lost it the day the throw became an exception. What a link of
+what a wrapper throws leaves it as the door's answer (`DoorStep.answerRefusals`), so a wrapper outside it still
+decorates it — measured on `testing/tests/rest-middleware.test.ts`, whose outer wrapper put its header on
+a `413` before the move and lost it the day the throw became an exception. What a wrapper of
 `Rest<PostHandler>` may answer in an op's place is `ProviderEntry.answers` (`{ find: [{ status: 301,
 headers: ['location'] }] }`), folded into the op's `protocols[door].responses` (`OperationOverrides`) and
 onto the REST route — what OpenAPI publishes; the scan fills it off each method's return type
@@ -1362,7 +1362,7 @@ door of no real kind.
 
 **What REST serves, it can publish, and only on request** — `openApiOf`
 (`OpenApi`, `adapter/rest/src/openapi/`) reads OpenAPI 3.1 off `generateRoutes` and `operationsFor`,
-never off a declaration of its own: the status `responseOf` answers, the `responses` a link at REST's door declares,
+never off a declaration of its own: the status `responseOf` answers, the `responses` a wrapper at REST's door declares,
 and `refusalsOf` at the status of its family (`statusOf`, `http/src/`), each status narrowing `Refusal.code` to its own. A schema is the card's
 descriptor — JSON Schema already — named by the entity, and a view cut from it by its use
 (`PostUpdateInput`). `protocols: { rest: { openapi: {} } }` serves it at `{prefix}/openapi.json`, and `ui`
@@ -1400,7 +1400,7 @@ and `compiler/tests/collector-refuses.test.ts`.
 (`adapter/rest/src/route/`) leaves out an op whose `placement` is `remote`, and
 `fougere serve` answers REST beside the call envelope (`ServeOptions.beside`, over `answer` in
 `app/shared/src/answer.ts`). The calling process used to project a remote frond's routes and relay each
-call over JSON-RPC, so a link at REST's door would have run where the frond's code and dependencies were
+call over JSON-RPC, so a wrapper at REST's door would have run where the frond's code and dependencies were
 not. Every host answers through ONE door, `RestDoor` (`adapter/rest/src/request/`), which reads the
 body INSIDE the cycle from the reader the host hands it — a request with no body reads as `undefined`
 on every host, where three read `{}` — and writes the status read off the contract — `201` for a `POST` on the collection answering one row, `204` for nothing or a `DELETE`
@@ -1509,7 +1509,7 @@ consent. Pinned by `tests/emit-await.test.ts` and `demos/ask-quorum`.
 
 **An event is transformed before it is announced, never on its way** — by the announcer, with a service of its frond or
 a facade of another. `Pipe<T>` did it in between, unseen by who announces and by who reads, ordered by a `pipes:` of
-its own, and made announcing depend on every process a link lived in. It was taken out on 2026-12-23: one demo used it.
+its own, and made announcing depend on every process a wrapper lived in. It was taken out on 2026-12-23: one demo used it.
 An event is public by nature, so what must be hidden never enters one. `Event` is transparent (`= T`), so the scan keeps it
 by NAME in the syntax (`TypeReader`) — the checker keeps nothing of an alias.
 

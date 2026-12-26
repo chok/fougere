@@ -1,6 +1,6 @@
 import type CrateRepository from '../services/CrateRepository.js';
 
-/** It declares no link of its own; what wraps its rows comes from the frond above it. */
+/** It declares no wrapper of its own; what wraps its rows comes from the frond above it. */
 export default class CrateHandler {
   constructor(private crates: CrateRepository) {}
 

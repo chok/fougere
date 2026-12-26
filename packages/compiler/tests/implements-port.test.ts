@@ -44,7 +44,7 @@ describe('a class implemented where it should be extended', () => {
 });
 
 describe('a class that implements part of a port', () => {
-  it('is a link when it asks for the port, carried as what it implements', async () => {
+  it('is a wrapper when it asks for the port, carried as what it implements', async () => {
     const { fronds, diagnostics } = await scanProject(project);
     const audit = fronds[0].providers.find((p) => p.name === 'AuditPayment')!;
 

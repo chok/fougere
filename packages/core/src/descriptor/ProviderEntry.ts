@@ -9,8 +9,8 @@ export interface ProviderEntry extends Subject, Pick<CollectorEntry, 'errors'> {
   abstract?: true;
   /** The type parameters it is written with, `['T']` of `Cache<T>`: one is built per type asked for. */
   generics?: string[];
-  /** The ports it implements; with the port among its `deps`, it is a link. */
+  /** The ports it implements; with the port among its `deps`, it is a wrapper. */
   implements?: string[];
-  /** What a link at a handler's door may answer in an op's place, by op. */
+  /** What a wrapper at a handler's door may answer in an op's place, by op. */
   answers?: Record<string, DeclaredAnswer[]>;
 }

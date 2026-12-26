@@ -34,7 +34,7 @@ export class StepPort {
     this.rest = {
       [gesture]: (value) => {
         const step = this.pendingSteps.get(value);
-        if (!step) throw new Error(`A link in front of ${port} handed on a value it was not given. Hand the inner what you received.`);
+        if (!step) throw new Error(`A wrapper in front of ${port} handed on a value it was not given. Hand the inner what you received.`);
 
         return step.next();
       },
@@ -46,7 +46,7 @@ export class StepPort {
     return key === this.port || key.startsWith(`${this.port}<`);
   }
 
-  /** What stands at this step for the frond once its links are chained — the frond's chain first, then each handler's. */
+  /** What stands at this step for the frond once its wrappers are chained — the frond's chain first, then each handler's. */
   standing(frond: Frond, plugged: readonly Plugged[]): Standing[] {
     const chained = (key: string) => plugged.some((one) => one.frond === frond.name && one.point === key);
     const byHandler = frond.handlerNames.flatMap((name) => {
@@ -65,7 +65,7 @@ export class StepPort {
     return scope.resolve<StepPort['rest']>(key)[this.gesture]!(value);
   }
 
-  /** How the door a value arrived at says a refusal — what a link there answers instead of throwing. */
+  /** How the door a value arrived at says a refusal — what a wrapper there answers instead of throwing. */
   refusedAt(value: object): ((failure: unknown) => unknown) | undefined {
     return this.pendingSteps.get(value)?.refused;
   }

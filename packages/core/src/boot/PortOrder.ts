@@ -11,14 +11,14 @@ export class PortOrder {
   ) {}
 
   chainOf(port: string, candidates: readonly ProviderEntry[]): PortChain {
-    const links = candidates.filter((candidate) => candidate.deps.includes(port));
+    const wrappers = candidates.filter((candidate) => candidate.deps.includes(port));
     const realizations = candidates.filter((candidate) => !candidate.deps.includes(port));
-    const providers = [...links, ...realizations];
+    const providers = [...wrappers, ...realizations];
     const declared = this.declared[port];
     if (declared !== undefined) return new PortChain(port, this.ordered(port, providers, [declared].flat()));
 
     if (realizations.length > 1) this.refuseTwoRealizations(port, realizations);
-    if (links.length > 1) this.refuseUnordered(port, links, providers);
+    if (wrappers.length > 1) this.refuseUnordered(port, wrappers, providers);
 
     return new PortChain(port, providers);
   }
@@ -45,9 +45,9 @@ export class PortOrder {
       + `ports: { ${port}: '${nameOf(first!)}' }.`);
   }
 
-  private refuseUnordered(port: string, links: readonly ProviderEntry[], providers: readonly ProviderEntry[]): void {
-    this.refuse('port-wrapped-twice', links[0]!.filePath, port,
-      `${links.map(nameOf).join(' and ')} both wrap ${port}. Give the order in fougere.config.ts, `
+  private refuseUnordered(port: string, wrappers: readonly ProviderEntry[], providers: readonly ProviderEntry[]): void {
+    this.refuse('port-wrapped-twice', wrappers[0]!.filePath, port,
+      `${wrappers.map(nameOf).join(' and ')} both wrap ${port}. Give the order in fougere.config.ts, `
       + `outermost first: ports: { ${port}: [${providers.map((one) => `'${nameOf(one)}'`).join(', ')}] }.`);
   }
 
