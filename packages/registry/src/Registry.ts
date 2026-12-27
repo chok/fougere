@@ -4,7 +4,7 @@ import { RegistryError } from './RegistryError.js';
  * Ex: `export const ulid = Generators.register('ulid', …)`, from a `vocabulary/` file.
  */
 export class Registry<T> {
-  private static readonly made = new Set<Registry<unknown>>();
+  private static readonly registries = new Set<Registry<unknown>>();
 
   private static isReloading = false;
 
@@ -16,11 +16,11 @@ export class Registry<T> {
     entries?: Iterable<readonly [string, T]>,
   ) {
     this.answers = new Map(entries);
-    Registry.made.add(this as Registry<unknown>);
+    Registry.registries.add(this as Registry<unknown>);
   }
 
   static every(): { label: string; names: string[] }[] {
-    return [...Registry.made].map(({ label, names }) => ({ label, names }));
+    return [...Registry.registries].map(({ label, names }) => ({ label, names }));
   }
 
   static async reloading<R>(reload: () => Promise<R>): Promise<R> {
