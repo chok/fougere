@@ -30,17 +30,15 @@ export class FougereError<Code extends string = string> extends Error {
     this.operation = operation;
     this.details = details;
 
-    this.id = id ?? this.forwardedId() ?? FougereError.newId();
+    this.id = id ?? this.forwardedId() ?? this.newId();
   }
 
   private forwardedId(): string | undefined {
     return this.cause instanceof FougereError ? this.cause.id : undefined;
   }
 
-  private static newId(): string {
-    return [...globalThis.crypto.getRandomValues(new Uint8Array(4))]
-      .map((byte) => byte.toString(16).padStart(2, '0'))
-      .join('');
+  private newId(): string {
+    return Math.random().toString(16).slice(2, 10);
   }
 
   static from(thrown: unknown): FougereError {
