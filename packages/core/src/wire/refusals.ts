@@ -1,8 +1,8 @@
-import type { ErrorCode } from '@fougere/error';
+import type { ErrorCode, ErrorKind } from '@fougere/error';
 import type { OperationKind } from './OperationKind.js';
 
 /** What an operation refuses: the class it throws, or what a card says of it. Ex: `ConflictError`, `'CONFLICT'`, `{ code: 'SOLD_OUT', kind: 'CONFLICT' }`. */
-export type DeclaredError = ErrorCode | { code: ErrorCode; kind: ErrorCode };
+export type DeclaredError = ErrorCode | { code: ErrorCode; kind: ErrorKind };
 
 /** The little of an operation this reads — so a card op and an effective one both fit. */
 export interface Refusable {
@@ -29,8 +29,8 @@ export const kindOf = (error: DeclaredError): ErrorCode => (typeof error === 'st
 
 /** An error as a card writes it, where its class does not go. */
 export function errorOnCard(error: DeclaredError): DeclaredError {
-  const code = codeOf(error);
-  const kind = kindOf(error);
+  if (typeof error === 'string') return error;
+  const { code, kind } = error;
 
   return code === kind ? code : { code, kind };
 }

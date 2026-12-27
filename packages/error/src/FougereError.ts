@@ -1,10 +1,8 @@
-import type { ErrorCode, ErrorKind } from './ErrorCode.js';
+import type { ErrorKind } from './ErrorCode.js';
+import type { ErrorDescriptor } from './ErrorDescriptor.js';
 import type { FougereErrorOptions } from './FougereErrorOptions.js';
 
 /**
- * What Fougere, a package or an app knew was wrong, and says; any other error is an accident.
- * Extended directly it speaks to the developer: a caller reads `Internal error`.
- *
  * Documented: [errors](https://fougere.dev/docs/behaviour/errors).
  */
 export class FougereError<Code extends string = string> extends Error {
@@ -23,9 +21,16 @@ export class FougereError<Code extends string = string> extends Error {
   /** What the logs name this failure by, on an error another process answered. */
   readonly id?: string;
 
-  constructor(message: string, { cause, details, address, operation, id }: FougereErrorOptions = {}) {
+  constructor(
+    message: string,
+    { cause, details, address, operation, id }: FougereErrorOptions = {},
+  ) {
     super(message, cause === undefined ? undefined : { cause });
-    Object.defineProperty(this, 'name', { value: new.target.name, configurable: true, writable: true });
+    Object.defineProperty(this, 'name', {
+      value: new.target.name,
+      configurable: true,
+      writable: true,
+    });
     this.address = address;
     this.operation = operation;
     this.details = details;
@@ -36,7 +41,10 @@ export class FougereError<Code extends string = string> extends Error {
   static from(thrown: unknown): FougereError {
     if (thrown instanceof FougereError) return thrown;
 
-    return new FougereError(String((thrown as { message?: unknown } | undefined)?.message ?? thrown), { cause: thrown });
+    return new FougereError(
+      String((thrown as { message?: unknown } | undefined)?.message ?? thrown),
+      { cause: thrown },
+    );
   }
 
   get code(): Code {
@@ -64,7 +72,11 @@ export class FougereError<Code extends string = string> extends Error {
   as(errorClass: abstract new (...args: never[]) => FougereError): FougereError {
     const { message, cause, details, address, operation, id } = this;
 
-    return Reflect.construct(FougereError, [message, { cause, details, address, operation, id }], errorClass) as FougereError;
+    return Reflect.construct(
+      FougereError,
+      [message, { cause, details, address, operation, id }],
+      errorClass,
+    ) as FougereError;
   }
 
   toJSON(): ErrorDescriptor {
@@ -78,17 +90,4 @@ export class FougereError<Code extends string = string> extends Error {
       ...(this.id !== undefined && { id: this.id }),
     };
   }
-}
-
-/** An error as it crosses a process or reaches a page, where its class does not. */
-export interface ErrorDescriptor {
-  code: ErrorCode;
-  /** What a reader who never heard of the code treats it as; absent when the code says it. */
-  kind?: ErrorCode;
-  message: string;
-  address?: string;
-  operation?: string;
-  details?: unknown;
-  /** What the logs name it by, when it is a failure and not a refusal. */
-  id?: string;
 }

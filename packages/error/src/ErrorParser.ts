@@ -1,5 +1,6 @@
 import type { ErrorKind } from './ErrorCode.js';
-import { FougereError, type ErrorDescriptor } from './FougereError.js';
+import type { ErrorDescriptor } from './ErrorDescriptor.js';
+import { FougereError } from './FougereError.js';
 import type { FougereErrorOptions } from './FougereErrorOptions.js';
 import { PublicError } from './PublicError.js';
 import * as publicErrors from './public/index.js';
