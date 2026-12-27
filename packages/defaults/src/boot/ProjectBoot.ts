@@ -56,7 +56,7 @@ export class ProjectBoot {
 
     const config = await this.config();
     const read = await new ProjectFronds(this.code, config.conventions).read();
-    const app = await Registry.teaching(read.vocabulary, async () => createApp(new ProcessOptions(await this.start(config, read)).all));
+    const app = await Registry.installFor(read.vocabulary, async () => createApp(new ProcessOptions(await this.start(config, read)).all));
     this.log.info(`ascent: ${app.extensions().join(' → ') || 'nothing declared'}`);
     this.log.info(`ready in ${(performance.now() - start).toFixed(0)}ms — ${app.fronds.length} frond(s)`);
 

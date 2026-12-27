@@ -71,7 +71,7 @@ export class HostedApp {
     if (this.readsSources()) await this.loadSourcesWith(await frondAliases(this.root, resolveConventions(config.conventions)));
 
     const read = this.options.fronds ? this.options : await appOptionsOf(this.root, { conventions: config.conventions });
-    const app = await Registry.teaching(read.vocabulary ?? [], async () => createApp(await this.appOptions(config, read)));
+    const app = await Registry.installFor(read.vocabulary ?? [], async () => createApp(await this.appOptions(config, read)));
     log.info(`ascent: ${app.extensions().join(' → ') || 'nothing declared'}`);
     log.info(`ready in ${(performance.now() - start).toFixed(0)}ms — ${app.fronds.length} frond(s)`);
 

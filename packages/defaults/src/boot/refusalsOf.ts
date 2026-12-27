@@ -11,7 +11,7 @@ type Read = Required<Pick<CreateAppOptions, 'fronds'>> & Pick<CreateAppOptions, 
 
 /** Why the project at `root` would not start, its fronds all in one process and no source opened. */
 export function refusalsOf(root: string, config: FougereConfig, read: Read): Promise<readonly Reason[]> {
-  return Registry.teaching(read.vocabulary ?? [], () => reasonsOf(root, config, read));
+  return Registry.installFor(read.vocabulary ?? [], () => reasonsOf(root, config, read));
 }
 
 async function reasonsOf(root: string, config: FougereConfig, { fronds, vocabulary }: Read): Promise<readonly Reason[]> {

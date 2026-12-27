@@ -7,6 +7,6 @@ export class Term<T> {
   constructor(
     readonly registry: Registry<T>,
     readonly name: string,
-    readonly answer: T,
+    readonly value: T,
   ) {}
 }

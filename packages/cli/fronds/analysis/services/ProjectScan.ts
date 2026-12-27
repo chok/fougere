@@ -15,7 +15,7 @@ export default class ProjectScan {
     const config = await loadConfig(target);
     const scanned = await scanProject(target, undefined, conventions);
 
-    Registry.teach((scanned.vocabulary ?? []).map(({ term }) => term));
+    Registry.install((scanned.vocabulary ?? []).map(({ term }) => term));
 
     return { config, ...scanned, source: scanned.fronds, fronds: FrondTree.nested(scanned.fronds, config.fronds) };
   }

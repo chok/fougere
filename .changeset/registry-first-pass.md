@@ -10,6 +10,6 @@ The words of a project are put in place together when its app starts, in place o
 
 - `fougere dev` forgets a word whose file was removed; it kept it until the next start.
 - A transport or a source type of the project goes in `vocabulary/` as a `term()`, where it is read again safely.
-- Breaking: `Registry.reloading` and the type `Replaced` are gone. `Registry.teach(terms)` puts words in place, `Registry.teaching(terms, run)` undoes it when `run` fails.
+- Breaking: `Registry.reloading` and the type `Replaced` are gone. `Registry.install(terms)` puts words in place, `Registry.installFor(terms, run)` undoes it when `run` fails.
 - Breaking: `Term.is` and `term.register()` are gone.
 - A name asked of a registry that answers nothing says Fougere may be installed twice, and the command that shows it, instead of looking for the other copy.

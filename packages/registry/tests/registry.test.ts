@@ -37,10 +37,10 @@ describe('Registry', () => {
     expect(() => point.replace('cuid', ulid)).toThrow(/No generator is named 'cuid', so it cannot be replaced/);
   });
 
-  it('teaches the words of a project together, in place of those it had', () => {
+  it('installs the terms of a project together, in place of those it had', () => {
     const point = new Registry<() => string>('generator', undefined, [['uuid', ulid]]);
-    Registry.teach([point.term('ulid', ulid), point.term('cuid', ulid)]);
-    const undo = Registry.teach([point.term('ulid', other)]);
+    Registry.install([point.term('ulid', ulid), point.term('cuid', ulid)]);
+    const undo = Registry.install([point.term('ulid', other)]);
 
     expect(point.resolve('ulid')).toBe(other);
     expect(point.names).toEqual(['uuid', 'ulid']);
@@ -50,12 +50,12 @@ describe('Registry', () => {
     expect(point.names).toEqual(['uuid', 'ulid', 'cuid']);
   });
 
-  it('teaches none when one is refused: a name a package answers, or taught twice', () => {
+  it('installs none when one is refused: a name a package has, or one stated twice', () => {
     const point = new Registry<() => string>('generator', undefined, [['uuid', ulid]]);
-    Registry.teach([point.term('ulid', ulid)]);
+    Registry.install([point.term('ulid', ulid)]);
 
-    expect(() => Registry.teach([point.term('cuid', other), point.term('uuid', other)])).toThrow(/The generator 'uuid' is registered twice/);
-    expect(() => Registry.teach([point.term('cuid', ulid), point.term('cuid', other)])).toThrow(/The generator 'cuid' is registered twice/);
+    expect(() => Registry.install([point.term('cuid', other), point.term('uuid', other)])).toThrow(/The generator 'uuid' is registered twice/);
+    expect(() => Registry.install([point.term('cuid', ulid), point.term('cuid', other)])).toThrow(/The generator 'cuid' is registered twice/);
     expect(point.names).toEqual(['uuid', 'ulid']);
   });
 
