@@ -115,3 +115,28 @@ it('boots again when the config changes, and once a migration brings the databas
     await rm(root, { recursive: true, force: true });
   }
 }, 40_000);
+
+it.each([['dev', []], ['serve', ['build']]])('%s reads the config once: it may name an entity, and register a word', async (command, before) => {
+  const root = await copyOf('fixtures-cycle');
+  try {
+    const config = await readFile(join(root, 'fougere.config.ts'), 'utf8');
+    await writeFile(join(root, 'fougere.config.ts'), `import Customer from './fronds/shop/entities/Customer.js';
+import { Transports } from '@fougere/core';
+Transports.register('tcp', { open: () => async () => Customer.name });
+console.log('config read');
+${config}`);
+    for (const one of before) expect(await fougere(root, [one])).toMatchObject({ code: 0 });
+    const { url, printed } = await serving({}, [command], root);
+
+    expect(await createHttpTransport(url)({ address: 'customer', op: 'greet' }, { params: {}, query: {}, input: undefined, state: {} })).toBe('hello');
+    expect(printed().match(/config read/g)).toHaveLength(1);
+    if (command !== 'dev') return;
+
+    await writeFile(join(root, 'fougere.config.ts'), `${await readFile(join(root, 'fougere.config.ts'), 'utf8')}\n// changed\n`);
+    await vi.waitFor(() => expect(printed()).toContain('reloaded in'), 10_000);
+    expect(printed().match(/config read/g)).toHaveLength(2);
+  } finally {
+    host?.kill('SIGKILL');
+    await rm(root, { recursive: true, force: true });
+  }
+}, 40_000);

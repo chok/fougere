@@ -1,5 +1,6 @@
 import { ProjectSources } from '@fougere/app/project';
-import { ProjectLoader } from '../../src/ProjectLoader.js';
+import { resolveConventions } from '@fougere/core';
+import { loadConfig } from '@fougere/core/node';
 import ServeCommand, { type Hosting } from './ServeCommand.js';
 
 /** `fougere serve` from the sources, booted again when one changes. */
@@ -12,15 +13,10 @@ export default class DevCommand extends ServeCommand {
   protected override readonly bootLevel = 'warn';
 
   protected override async hosting(root: string, running: string | undefined): Promise<Hosting> {
-    const sources = new ProjectSources(root, await ProjectLoader.install(root));
+    const config = await loadConfig(root);
+    const sources = new ProjectSources(root, resolveConventions(config.conventions));
     const { bootApp } = await import('@fougere/defaults');
 
-    const boot = () => {
-      sources.forget();
-
-      return bootApp(root, { process: running });
-    };
-
-    return { boot, sources };
+    return { boot: () => bootApp(root, { process: running }), sources, config };
   }
 }

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { BootError, createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type App } from '@fougere/core';
+import { BootError, createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type App, type FougereConfig } from '@fougere/core';
 import { answer as webAnswer } from '@fougere/app/answer';
 import type { ProjectSources } from '@fougere/app/project';
 import { ALIASES, appOptionsFileIn, BUILD_DIRECTORY, loadConfig, registerFrondAliases } from '@fougere/core/node';
@@ -12,6 +12,7 @@ import { Command, type Typed } from '../../src/command/Command.js';
 /** What a host boots, and the sources whose change boots it again — none for what a build wrote. */
 export interface Hosting {
   boot(): Promise<App>;
+  config: FougereConfig;
   sources?: ProjectSources;
 }
 
@@ -50,13 +51,13 @@ export default class ServeCommand extends Command {
   async run(typed: Typed): Promise<void> {
     const running = typed.process as string | undefined;
     const root = this.projectRoot();
-    const { url } = Topology.of(await loadConfig(root)).placement(running);
     const hosting = await this.hosting(root, running);
+    const { url } = Topology.of(hosting.config).placement(running);
     const host = (typed.host as string | undefined) ?? LOOPBACK_HOSTS[0]!;
     const port = typed.port == null ? ServeCommand.portOf(url) : Number(typed.port);
 
     let app = await this.boot(hosting);
-    const receiver = await this.listen(() => app, root, host, port).catch(async (refusal: NodeJS.ErrnoException) => {
+    const receiver = await this.listen(() => app, hosting.config, host, port).catch(async (refusal: NodeJS.ErrnoException) => {
       await app.dispose();
       throw refusal.code === 'EADDRINUSE' ? new Error(`Port ${port} is taken. Use --port for another one.`) : refusal;
     });
@@ -81,7 +82,7 @@ export default class ServeCommand extends Command {
     registerFrondAliases(Object.fromEntries(Object.entries(directories).map(([alias, directory]) => [alias, join(built, directory)])));
     const { bootApp } = await import('@fougere/defaults');
 
-    return { boot: () => bootApp(root, { process: running, built }) };
+    return { boot: () => bootApp(root, { process: running, built }), config: await loadConfig(built) };
   }
 
   /** The lines of the calls it serves are read at `info`, whatever its boot writes. */
@@ -96,9 +97,9 @@ export default class ServeCommand extends Command {
   }
 
   /** `app` is read at each request, since a change replaces it. */
-  private async listen(app: () => App, root: string, host: string, port: number): Promise<RunningReceiver> {
+  private async listen(app: () => App, config: FougereConfig, host: string, port: number): Promise<RunningReceiver> {
     const { verify } = await identityFromEnv();
-    const { use } = (await loadConfig(root)).server ?? {};
+    const { use } = config.server ?? {};
 
     return serve((call, invocation) => createLocalRunner(app())(call, invocation), {
       port,
@@ -137,6 +138,7 @@ export default class ServeCommand extends Command {
   private async reload(hosting: Hosting, replace: (next: App) => Promise<void>): Promise<void> {
     clearTimeout(this.retry);
     const start = performance.now();
+    hosting.sources?.forget();
     try {
       const next = await Registry.reloading(() => this.boot(hosting));
       this.lastRefusal = undefined;
