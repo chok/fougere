@@ -18,7 +18,7 @@ export class FougereError<Code extends string = string> extends Error {
 
   readonly details?: unknown;
 
-  readonly id?: string;
+  readonly id: string;
 
   constructor(
     message: string,
@@ -30,28 +30,24 @@ export class FougereError<Code extends string = string> extends Error {
     this.operation = operation;
     this.details = details;
 
-    this.id = id ?? this.forwardedId() ?? this.newId();
+    this.id = id ?? this.forwardedId() ?? FougereError.newId();
   }
 
-  /** What this one was thrown for keeps its id, so a failure has the same from where it broke to its caller. */
   private forwardedId(): string | undefined {
     return this.cause instanceof FougereError ? this.cause.id : undefined;
   }
 
-  /** None for a refusal: nothing broke, so there is nothing to look up. */
-  private newId(): string | undefined {
-    if (this.isRefusal()) return undefined;
-
+  private static newId(): string {
     return [...globalThis.crypto.getRandomValues(new Uint8Array(4))]
       .map((byte) => byte.toString(16).padStart(2, '0'))
       .join('');
   }
 
-  /** Any thrown value as a `FougereError`: itself when it is one, a bug holding it otherwise, under its name and its stack. */
   static from(thrown: unknown): FougereError {
     if (thrown instanceof FougereError) return thrown;
 
-    if (!(thrown instanceof Error)) return new FougereError(String(thrown), { cause: thrown });
+    if (!(thrown instanceof Error))
+      return new FougereError(String(thrown), { cause: thrown });
 
     const error = new FougereError(thrown.message, { cause: thrown });
     Object.defineProperty(error, 'name', { value: thrown.name });
@@ -60,14 +56,12 @@ export class FougereError<Code extends string = string> extends Error {
     return error;
   }
 
-  /** What was thrown first, when this only holds it. */
   get origin(): unknown {
     const cause = this.cause as { message?: unknown } | undefined;
 
     return cause?.message === this.message ? cause : this;
   }
 
-  /** Its code, or the one of what it holds, or its class: `SOLD_OUT`, `ENOENT`, `TypeError`. */
   get originCode(): string {
     const { code, name } = this.origin as { code?: unknown; name?: unknown };
 
@@ -86,12 +80,10 @@ export class FougereError<Code extends string = string> extends Error {
     return (this.constructor as typeof FougereError).kind;
   }
 
-  /** Whether the app said no, as it should; anything else is a failure somebody has to look at. */
   isRefusal(): boolean {
     return false;
   }
 
-  /** Writes it whole, with its stack, for whoever stops it; who lets it through names it by its id. */
   writeTo(log: { error(text: string, ...args: unknown[]): void }, line: string): void {
     log.error(`${line} #${this.id}`, this.origin);
   }
@@ -111,7 +103,7 @@ export class FougereError<Code extends string = string> extends Error {
       ...(this.address && { address: this.address }),
       ...(this.operation && { operation: this.operation }),
       ...(this.details !== undefined && { details: this.details }),
-      ...(this.id !== undefined && { id: this.id }),
+      id: this.id,
     };
   }
 }

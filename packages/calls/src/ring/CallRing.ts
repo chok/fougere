@@ -78,7 +78,7 @@ export class CallRing extends Ring<CallRecord> {
     record.refusal = {
       code: refusal.originCode,
       message: refusal.message,
-      ...(!isRefusal && { id: refusal.id }),
+      id: refusal.id,
       ...(fields.length > 0 && { fields }),
       ...(at !== undefined && { at }),
     };

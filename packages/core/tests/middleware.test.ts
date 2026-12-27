@@ -132,6 +132,7 @@ describe('FougereError', () => {
       message: 'Invalid input',
       address: 'order',
       operation: 'create',
+      id: err.id,
     });
   });
 

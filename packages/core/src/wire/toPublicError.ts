@@ -3,14 +3,11 @@ import { Logger } from '../builtin/Logger.js';
 
 const log = new Logger('error');
 
-/** What a caller may read of anything thrown: a refusal whole, a failure under the id the log names it by — its message too when it is a `PublicError`. */
+/** What a caller may read of anything thrown: all of a `PublicError`, and of any other the id the log names it by. */
 export function toPublicError(thrown: unknown): ErrorDescriptor {
   const error = FougereError.from(thrown);
-  if (error.isRefusal()) return error.toJSON();
-
   const { address, operation, id } = error;
-  error.writeTo(log, [address, operation].filter(Boolean).join('.') || 'internal');
-  const json = error instanceof PublicError ? error.toJSON() : new FougereError('Internal error', { address, operation }).toJSON();
+  if (!error.isRefusal()) error.writeTo(log, [address, operation].filter(Boolean).join('.') || 'internal');
 
-  return { ...json, id };
+  return (error instanceof PublicError ? error : new FougereError('Internal error', { address, operation, id })).toJSON();
 }

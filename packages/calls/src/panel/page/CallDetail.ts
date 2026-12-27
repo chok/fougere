@@ -64,7 +64,7 @@ export class CallDetail {
     return html`<div class="reason ${status}"><b>${refusal.code}</b> ${!refusal.fields && refusal.message}
       ${refusal.fields && html`<dl>${refusal.fields.map(({ path, message }) => html`<dt class="mono">${path}</dt><dd>${message}</dd>`)}</dl>`}
       ${refusal.at && html`<p><code>${refusal.at}</code></p>`}
-      ${refusal.id && html`<p class="soft">Its caller was told #${refusal.id}, and nothing more.</p>`}</div>`;
+      ${status === 'failed' && html`<p class="soft">Its caller was told #${refusal.id}, and nothing more.</p>`}</div>`;
   }
 
   /** A call that set nothing off says whether it even began. */

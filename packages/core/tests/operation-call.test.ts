@@ -51,7 +51,7 @@ describe.each([['this process', here], ['another process', elsewhere]])('a call 
     });
 
     await expect(say(app, 'nothing')).rejects.toThrow('nothing to say');
-    expect(seen).toEqual([['echo', 'voice', 'say'], { code: 'NOT_FOUND', message: 'nothing to say', address: 'echo', operation: 'say' }]);
+    expect(seen).toEqual([['echo', 'voice', 'say'], { code: 'NOT_FOUND', message: 'nothing to say', address: 'echo', operation: 'say', id: expect.any(String) }]);
     await app.dispose();
   });
 });

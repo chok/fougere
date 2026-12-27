@@ -14,7 +14,7 @@ describe('toPublicError', () => {
   });
 
   it('says a refusal whole', () => {
-    expect(toPublicError(new ConflictError('already published'))).toEqual({ code: 'CONFLICT', message: 'already published' });
+    expect(toPublicError(new ConflictError('already published'))).toEqual({ code: 'CONFLICT', message: 'already published', id: expect.any(String) });
   });
 
   it('does not take a foreign `code` for an error code', () => {

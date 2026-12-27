@@ -8,13 +8,13 @@ const logging = () => {
 };
 
 describe('a failure', () => {
-  it('has an id, which what wraps it keeps, and a refusal has none', () => {
+  it('has an id, which what wraps it keeps', () => {
     const bug = FougereError.from(new TypeError('no such column'));
 
     expect(bug.id).toMatch(/^[0-9a-f]{8}$/);
     expect(new FougereError('could not list', { cause: bug }).id).toBe(bug.id);
     expect(new FougereError('no such column').id).not.toBe(bug.id);
-    expect(new ConflictError('taken').id).toBeUndefined();
+    expect(new ConflictError('taken').id).toMatch(/^[0-9a-f]{8}$/);
     expect(new ConflictError('cannot book', { cause: bug }).toJSON()).toMatchObject({ code: 'CONFLICT', id: bug.id });
   });
 
