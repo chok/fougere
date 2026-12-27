@@ -5,7 +5,10 @@ import type { FougereErrorOptions } from './FougereErrorOptions.js';
 import { PublicError } from './PublicError.js';
 import * as publicErrors from './public/index.js';
 
-type ErrorConstructor = new (message: string, options?: FougereErrorOptions) => FougereError;
+type ErrorConstructor = new (
+  message: string,
+  options?: FougereErrorOptions,
+) => FougereError;
 
 type ErrorClass = ErrorConstructor & { readonly kind: ErrorKind };
 
@@ -15,7 +18,7 @@ export class ErrorParser {
     ...Object.values(publicErrors),
   ];
 
-  private static readonly byKind = new Map<string, ErrorClass>(
+  private static readonly knownErrors = new Map<string, ErrorClass>(
     ErrorParser.classes.map((Error) => [Error.kind, Error]),
   );
 
@@ -27,32 +30,46 @@ export class ErrorParser {
 
   static parse(json: unknown): FougereError {
     if (typeof json !== 'object' || json === null) {
-      return new FougereError('Received something that is not an error', { details: json });
+      return new FougereError('Received something that is not an error', {
+        details: json,
+      });
     }
 
     return new ErrorParser(json).toError();
   }
 
   private toError(): FougereError {
-    const code = this.text('code');
-    const kind = this.text('kind');
-    const known = ErrorParser.byKind.get(kind ?? code ?? '');
-    if (!known && kind === undefined) return this.unknownError(code);
+    if (this.code === undefined) return this.unknownError();
 
-    const error = new (known ?? PublicError)(this.message, this.options);
-    if (code !== undefined)
-      Object.defineProperty(error, 'code', { value: code, enumerable: true });
+    const KnownError = ErrorParser.knownErrors.get(this.kind ?? this.code);
+    if (KnownError) return this.create(KnownError);
+    if (this.kind) return this.create(PublicError);
+
+    return this.unknownError();
+  }
+
+  private create(errorClass: ErrorClass): FougereError {
+    const error = new errorClass(this.message, this.options);
+    Object.defineProperty(error, 'code', { value: this.code, enumerable: true });
 
     return error;
   }
 
-  private unknownError(code: string | undefined): FougereError {
-    const { options } = this;
+  private unknownError(): FougereError {
+    const { code, options } = this;
 
     return new FougereError(this.message, {
       ...options,
       details: { originalCode: code, details: options.details },
     });
+  }
+
+  private get code(): string | undefined {
+    return this.text('code');
+  }
+
+  private get kind(): string | undefined {
+    return this.text('kind');
   }
 
   private get message(): string {
