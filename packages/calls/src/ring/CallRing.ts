@@ -74,9 +74,9 @@ export class CallRing extends Ring<CallRecord> {
     const isRefusal = refusal.isRefusal();
     record.status = isRefusal ? 'refused' : 'failed';
     const fields = (validationErrorsOf(thrown) ?? []).map(({ path, message }) => ({ path: dotted(path), message }));
-    const at = isRefusal ? undefined : new ProjectStack(refusal.origin).place();
+    const at = isRefusal ? undefined : new ProjectStack(refusal).place();
     record.refusal = {
-      code: refusal.originCode,
+      code: refusal.code === 'INTERNAL_ERROR' ? refusal.name : refusal.code,
       message: refusal.message,
       id: refusal.id,
       ...(fields.length > 0 && { fields }),

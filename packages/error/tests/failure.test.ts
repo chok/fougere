@@ -18,13 +18,15 @@ describe('a failure', () => {
     expect(new ConflictError('cannot book', { cause: bug }).toJSON()).toMatchObject({ code: 'CONFLICT', id: bug.id });
   });
 
-  it('is written whole, as what was thrown first', () => {
+  it('is written whole, as what broke first', () => {
     const { lines, log } = logging();
     const thrown = new TypeError('no such column');
     const bug = FougereError.from(thrown);
     bug.writeTo(log, 'product.list');
 
-    expect(lines).toEqual([[`product.list #${bug.id}`, thrown]]);
+    new FougereError('could not list', { cause: bug }).writeTo(log, 'cart.list');
+
+    expect(lines).toEqual([[`product.list #${bug.id}`, thrown], [`cart.list #${bug.id}`, thrown]]);
   });
 
   it('comes from another process with its id, and no stack: the one of the parser says nothing', () => {
@@ -32,10 +34,5 @@ describe('a failure', () => {
 
     expect(received.toJSON()).toMatchObject({ id: '3fa9c1d2' });
     expect(received.stack).toBe('FougereError: Internal error');
-  });
-
-  it('is called by the code of what was thrown first, or by its class', () => {
-    expect([new FougereError('x'), new TypeError('x'), Object.assign(new Error('x'), { code: 'ENOENT' }), 'boom'].map((one) => FougereError.from(one).originCode))
-      .toEqual(['INTERNAL_ERROR', 'TypeError', 'ENOENT', 'INTERNAL_ERROR']);
   });
 });

@@ -48,22 +48,12 @@ export class FougereError<Code extends string = string> extends Error {
       return new FougereError(String(thrown), { cause: thrown });
 
     const error = new FougereError(thrown.message, { cause: thrown });
+
     Object.defineProperty(error, 'name', { value: thrown.name });
+
     error.stack = thrown.stack;
 
     return error;
-  }
-
-  get origin(): unknown {
-    const cause = this.cause as { message?: unknown } | undefined;
-
-    return cause?.message === this.message ? cause : this;
-  }
-
-  get originCode(): string {
-    const { code, name } = this.origin as { code?: unknown; name?: unknown };
-
-    return typeof code === 'string' ? code : String(name);
   }
 
   override get name(): string {
@@ -83,7 +73,14 @@ export class FougereError<Code extends string = string> extends Error {
   }
 
   writeTo(log: { error(text: string, ...args: unknown[]): void }, line: string): void {
-    log.error(`${line} #${this.id}`, this.origin);
+    log.error(`${line} #${this.id}`, this.rootCause());
+  }
+
+  /** What broke first, however many errors were thrown for it. */
+  private rootCause(): unknown {
+    return this.cause instanceof FougereError
+      ? this.cause.rootCause()
+      : (this.cause ?? this);
   }
 
   at(address: string, operation: string): this {

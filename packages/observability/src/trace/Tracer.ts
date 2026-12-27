@@ -53,7 +53,7 @@ export class Tracer {
         const error = FougereError.from(thrown);
         this.hand(step.finish(error.isRefusal()
           ? { ...ending, outcome: 'refused', error: error.code, failure: undefined }
-          : { ...ending, outcome: 'error', error: error.originCode, failure: error.id, thrown: error.origin }));
+          : { ...ending, outcome: 'error', error: error.code === 'INTERNAL_ERROR' ? error.name : error.code, failure: error.id, thrown: error }));
         throw thrown;
       }
     });
