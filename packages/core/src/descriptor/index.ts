@@ -10,7 +10,6 @@ export * from './SeedFactory.js';
 export * from './FrondSource.js';
 export * from './ExtensionEntry.js';
 export * from './VocabularyEntry.js';
-export { Term } from '@fougere/registry';
 export * from './FrondDescriptor.js';
 export { Frond } from './Frond.js';
 export { Fronds } from './Fronds.js';

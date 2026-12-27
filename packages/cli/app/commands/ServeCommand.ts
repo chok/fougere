@@ -138,7 +138,7 @@ export default class ServeCommand extends Command {
     clearTimeout(this.retry);
     const start = performance.now();
     try {
-      const next = await Registry.reloading(() => this.boot(hosting), () => {});
+      const next = await Registry.reloading(() => this.boot(hosting));
       this.lastRefusal = undefined;
       this.ui.step(`reloaded in ${(performance.now() - start).toFixed(0)} ms`);
       await replace(next);

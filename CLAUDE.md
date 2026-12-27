@@ -869,8 +869,8 @@ cold. Under Bun, `type: 'sqlite'` is realized by `bun:sqlite` (`openOnBun`, `ada
 states by its SHAPE; the eight convention directories and the import scope are the one place
 a NAME is the declaration, and the only ones a project may restate (`conventions:` in
 `fougere.config.ts`). Two of them extend the FRAMEWORK rather than declare a domain. A
-`vocabulary/` file EXPORTS a term — `export const slug = StringFormats.term('slug', …)`,
-`Verbs.term('total', 'query')` — and the statement lists it for the whole PROCESS, beside the
+`vocabulary/` file EXPORTS what it registers — `export const slug = StringFormats.register('slug', …)`,
+`Verbs.register('total', 'query')` — and the statement lists it for the whole PROCESS, beside the
 fronds (`export const vocabulary = [slug]` in `fronds.ts`, `CreateAppOptions.vocabulary`): a
 registry answers every entity, whichever frond the file sits in. An entity still names the word
 (`format: 'slug'`), which is what a card carries. It used to register at module level and be

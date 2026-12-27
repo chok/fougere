@@ -19,6 +19,6 @@ describe('a generator name has one answer', () => {
 
     expect(C.name).toBe('C');
     expect(() => entity({ id: primary({ generate: ['clashId', () => 'd'] }), name: text() }))
-      .toThrow(/Two generators are named 'clashId'/);
+      .toThrow(/The generator 'clashId' is registered twice/);
   });
 });

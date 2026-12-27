@@ -72,7 +72,7 @@ describe('a statement written from the scan', () => {
     const scan = await scanProject(join(import.meta.dirname, 'fixtures-conventions'));
     const statement = emitAppOptions(scan);
 
-    expect(scan.vocabulary?.map((entry) => entry.term.name)).toEqual(['ulid']);
+    expect(scan.vocabulary?.map((entry) => entry.name)).toEqual(['ulid']);
     expect(statement).toContain("import { ulid as _0_ulid } from '@fronds/shop/vocabulary/ulid.js';");
     expect(statement).toContain('export const vocabulary = [_0_ulid];');
   }, 30_000);

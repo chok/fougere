@@ -11,7 +11,7 @@ export type GeneratorRef = 'uuidv7' | 'uuid' | 'cuid2' | (string & {});
  */
 export const Generators = new Registry<() => string>(
   'generator',
-  'export Generators.term(name, fn) from a file in vocabulary/',
+  'export Generators.register(name, fn) from a file in vocabulary/',
   [
     ['uuidv7', uuidv7],
     ['uuid', () => globalThis.crypto.randomUUID()],

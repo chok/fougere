@@ -1,7 +1,7 @@
 import { basename, join } from 'node:path';
 import type { Conventions } from '@fougere/core';
 import {
-  addressOf, FrondConfigReading, getPresenterFields, isCollect, isExtension, isPresent, Key, keyOf, Term, viewIn, viewsOf,
+  addressOf, FrondConfigReading, getPresenterFields, isCollect, isExtension, isPresent, Key, keyOf, viewIn, viewsOf,
   type CollectorEntry, type EntityEntry, type Extended, type ExtensionEntry, type FrondDescriptor, type HandlerEntry,
   type PresenterEntry, type ProviderEntry, type SeedEntry, type VocabularyEntry,
 } from '@fougere/core/descriptor';
@@ -29,11 +29,10 @@ export class FrondScan {
     private readonly context: ScanContext,
   ) {}
 
-  /** The terms its `vocabulary/` exports, loaded before an entity names one. */
+  /** What its `vocabulary/` exports, loaded before an entity names a word of it. */
   async vocabulary(): Promise<VocabularyEntry[]> {
     const read = await Promise.all((await this.files('vocabulary')).map(async (filePath) =>
-      Object.entries(await this.context.modules.load(filePath))
-        .flatMap(([name, term]) => (Term.is(term) ? [{ term: term as Term<unknown>, name, filePath }] : []))));
+      Object.keys(await this.context.modules.load(filePath)).filter((name) => name !== 'default').map((name) => ({ name, filePath }))));
 
     return read.flat();
   }

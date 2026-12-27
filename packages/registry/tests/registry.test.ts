@@ -27,7 +27,7 @@ describe('Registry', () => {
     point.register('ulid', ulid);
 
     expect(() => point.register('ulid', other)).toThrow(RegistryError);
-    expect(() => point.register('ulid', other)).toThrow(/Two generators are named 'ulid'/);
+    expect(() => point.register('ulid', other)).toThrow(/The generator 'ulid' is registered twice/);
     expect(point.resolve('ulid')).toBe(ulid);
   });
 
@@ -40,15 +40,13 @@ describe('Registry', () => {
     expect(() => point.replace('cuid', ulid)).toThrow(/No generator is named 'cuid', so it cannot be replaced/);
   });
 
-  it('lets a reload replace, and tells who reloaded', async () => {
+  it('lets a reload replace', async () => {
     const point = new Registry<() => string>('generator');
     point.register('ulid', ulid);
-    const replaced: string[] = [];
 
-    await Registry.reloading(async () => { point.register('ulid', other); }, (label, name) => replaced.push(`${label}:${name}`));
+    await Registry.reloading(async () => { point.register('ulid', other); });
 
     expect(point.resolve('ulid')).toBe(other);
-    expect(replaced).toEqual(['generator:ulid']);
     expect(() => point.register('ulid', ulid)).toThrow(RegistryError);
   });
 

@@ -8,10 +8,10 @@ const QUERY = [
 
 /**
  * The read verbs; a frond teaches one of its own from a `vocabulary/` file.
- * Ex: `Verbs.term('total', 'query')`.
+ * Ex: `Verbs.register('total', 'query')`.
  */
 export const Verbs = new Registry<OperationKind>(
   'verb',
-  "export Verbs.term('<verb>', 'query') from a file in vocabulary/",
+  "export Verbs.register('<verb>', 'query') from a file in vocabulary/",
   QUERY.map((verb) => [verb, 'query'] as const),
 );

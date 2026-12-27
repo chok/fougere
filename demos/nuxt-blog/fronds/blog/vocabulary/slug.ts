@@ -8,4 +8,4 @@ import { StringFormats } from '@fougere/schema';
  * surface at once. The JSON Schema engine knows `email` and `uuid` on its own; this is not
  * one of them, so the process lists it beside its fronds — the scan writes that line.
  */
-export const slug = StringFormats.term('slug', (value) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value));
+export const slug = StringFormats.register('slug', (value) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value));

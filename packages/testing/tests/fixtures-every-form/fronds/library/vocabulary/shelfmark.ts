@@ -1,3 +1,3 @@
 import { StringFormats } from '@fougere/schema';
 
-export const shelfmark = StringFormats.term('shelfmark', (value) => value.length > 0);
+export const shelfmark = StringFormats.register('shelfmark', (value) => value.length > 0);

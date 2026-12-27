@@ -79,7 +79,6 @@ export class FrondReader {
   }
 
   private registerVocabulary(fronds: Fronds): void {
-    for (const term of this.options.vocabulary ?? []) term.register();
     BootError.refuse(this.missingTerms(fronds));
   }
 

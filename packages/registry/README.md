@@ -18,26 +18,26 @@ const Generators = new Registry<() => string>('generator');
 
 Generators.register('ulid', ulid);     // the answer
 Generators.register('ulid', ulid);     // the same answer again: nothing happens
-Generators.register('ulid', other);    // refused — Two generators are named 'ulid'
+Generators.register('ulid', other);    // refused — The generator 'ulid' is registered twice
 Generators.replace('ulid', other);     // said: standing in its place is the point
 ```
 
 A host that re-reads a project in the same process re-runs the files that answer, and says so:
 
 ```ts
-await Registry.reloading(() => boot(), (registry, name) => log.debug(`${registry} '${name}' replaced`));
+await Registry.reloading(() => boot());
 ```
 
 Inside that call, an answer replaces the one it had. The packages the host does not re-run keep
 theirs, so a reload loses nothing.
 
-## A term
+## From a project
 
 ```ts
-export const ulid = Generators.term('ulid', () => …);   // a name and its answer, as a value
-ulid.register();                                         // registered where it is used
+// fronds/shop/vocabulary/ulid.ts
+export const ulid = Generators.register('ulid', () => …);
 ```
 
-A term is what a project's `vocabulary/` file exports: the statement lists it for the process
-(`export const vocabulary = [ulid]` in `fronds.ts`), and the boot registers it. Imported for a value,
-it is never dropped by a bundler the way a file imported only to register is.
+`register` hands the answer back, so the file exports it and the statement lists it for the process
+(`export const vocabulary = [ulid]` in `fronds.ts`). Export it: a file nothing imports a value from is
+dropped by a bundler, and what it registered with it.
