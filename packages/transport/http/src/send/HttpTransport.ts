@@ -81,9 +81,9 @@ export class HttpTransport {
     });
   }
 
-  private badGateway({ address, op }: FrondCall, said: string): BadGatewayError {
-    return new BadGatewayError(`${address}.${op}: the receiver answered ${said} — not a Fougere receiver?`, {
-      address, operation: op, cause: new Error(`${this.baseUrl} answered ${said}`),
+  private badGateway({ address, op }: FrondCall, answer: string): BadGatewayError {
+    return new BadGatewayError(`${address}.${op}: the receiver answered ${answer} — not a Fougere receiver?`, {
+      address, operation: op, cause: new Error(`${this.baseUrl} answered ${answer}`),
     });
   }
 

@@ -71,9 +71,9 @@ export class CallsView {
     if (refusal) return `${status} · ${refusal.fields?.map(({ path }) => path).join(', ') ?? (status === 'failed' ? `${refusal.code}: ${refusal.message}` : refusal.message)}`;
 
     const { calls, statements } = new CallTree(this.state, call).counts();
-    const said = [calls > 0 && `${calls} call${calls > 1 ? 's' : ''}`, statements > 0 && `${statements} quer${statements > 1 ? 'ies' : 'y'}`].filter(Boolean);
+    const counts = [calls > 0 && `${calls} call${calls > 1 ? 's' : ''}`, statements > 0 && `${statements} quer${statements > 1 ? 'ies' : 'y'}`].filter(Boolean);
 
-    return [...(call.route === 'remote' ? ['in another process'] : []), ...said].join(' · ') || 'ok';
+    return [...(call.route === 'remote' ? ['in another process'] : []), ...counts].join(' · ') || 'ok';
   }
 
   /** What was written and asked for by nobody's call: the start, a timer. */

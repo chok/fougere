@@ -15,7 +15,7 @@ export class BootError extends FougereError {
 
   constructor(refused: Reason | readonly Reason[]) {
     const reasons = Array.isArray(refused) ? refused as readonly Reason[] : [refused as Reason];
-    super(BootError.said(reasons), { cause: reasons.find((reason) => reason.cause !== undefined)?.cause });
+    super(BootError.messageOf(reasons), { cause: reasons.find((reason) => reason.cause !== undefined)?.cause });
     this.reasons = reasons;
     this.stack = `${this.name}: ${this.message}`;
     this.printOnce();
@@ -32,7 +32,7 @@ export class BootError extends FougereError {
     for (const key of Object.keys(this)) Object.defineProperty(this, key, { enumerable: false });
   }
 
-  private static said(reasons: readonly Reason[]): string {
+  private static messageOf(reasons: readonly Reason[]): string {
     const count = `${reasons.length} reason${reasons.length === 1 ? '' : 's'}`;
 
     return [`Fougere cannot start: ${count}.`, ...reasons.map((reason) => BootError.lineOf(reason))].join('\n\n');

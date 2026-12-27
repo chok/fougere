@@ -12,7 +12,7 @@ export class StorageGuard {
   /** What states a change; every other write states the whole row, as a SQL engine asks even of an upsert. */
   private static readonly CHANGING: ReadonlySet<string> = new Set(['update', 'updateByKeys']);
 
-  private readonly said = new Set<string>();
+  private readonly alreadyWarned = new Set<string>();
 
   constructor(
     private readonly fields: Fields,
@@ -99,8 +99,8 @@ export class StorageGuard {
 
   private beyondTheView(field: string): void {
     const view = this.report.view;
-    if (!view || view[field] || this.said.has(field)) return;
-    this.said.add(field);
+    if (!view || view[field] || this.alreadyWarned.has(field)) return;
+    this.alreadyWarned.add(field);
     this.report.outOfView?.(
       `${this.entity}.list() filtered on '${field}', which this facade does not hand back — `
       + 'a filter on a hidden field answers questions about it one call at a time.',

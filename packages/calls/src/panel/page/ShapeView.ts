@@ -24,11 +24,11 @@ export class ShapeView {
 
   private line({ from, to, path, label, calls, refused, events, isRemote }: ShapeLink, picked: ShapeFrond): Markup {
     const busiest = Math.max(1, ...this.shape!.links.map((link) => link.calls));
-    const said = [calls && this.count(calls, 'call'), refused && `${refused} refused`, events.join(', ')].filter(Boolean).join(' · ') || 'no call yet';
+    const summary = [calls && this.count(calls, 'call'), refused && `${refused} refused`, events.join(', ')].filter(Boolean).join(' · ') || 'no call yet';
     const classes = ['edge', isRemote ? 'away' : 'near', !calls && events.length === 0 && 'dead', [from, to].includes(picked.name) && 'on'].filter(Boolean).join(' ');
 
     return html`<path class="${classes}" d="${path}" stroke-width="${1.5 + Math.sqrt(calls / busiest) * 2.5}" marker-end="url(#tip)"/>
-      <text class="sub ${refused > 0 && 'bad'}" x="${label.x}" y="${label.y - 8}" text-anchor="middle">${said}</text>`;
+      <text class="sub ${refused > 0 && 'bad'}" x="${label.x}" y="${label.y - 8}" text-anchor="middle">${summary}</text>`;
   }
 
   private box(frond: ShapeFrond): Markup {

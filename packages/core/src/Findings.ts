@@ -6,7 +6,7 @@ import type { Diagnostic } from './diagnostic.js';
 export class Findings {
   private readonly found: Diagnostic[] = [];
 
-  private readonly said = new Set<Diagnostic>();
+  private readonly alreadyWarned = new Set<Diagnostic>();
 
   constructor(private readonly log: Logger) {}
 
@@ -24,12 +24,12 @@ export class Findings {
 
   /** To call where what follows needs everything so far to hold. */
   settle(): void {
-    for (const one of this.found) if (one.severity === 'warning' && !this.said.has(one)) this.warn(one);
+    for (const one of this.found) if (one.severity === 'warning' && !this.alreadyWarned.has(one)) this.warn(one);
     BootError.refuse(this.found);
   }
 
   private warn(one: Diagnostic): void {
-    this.said.add(one);
+    this.alreadyWarned.add(one);
     this.log.warn(`[${one.code}] ${one.subject ? `${one.subject}: ` : ''}${one.message}`, ...(one.cause === undefined ? [] : [one.cause]));
   }
 }

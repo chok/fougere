@@ -103,8 +103,8 @@ export function migrating(
   return {
     name: 'schema',
     up: async (app: App) => {
-      const said = await migrate(app);
-      if (said) report?.(said);
+      const message = await migrate(app);
+      if (message) report?.(message);
     },
   };
 }

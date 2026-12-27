@@ -14,7 +14,7 @@ export function toPublicError(thrown: unknown): ErrorDescriptor {
     failure.write([address, operation].filter(Boolean).join('.') || 'internal', thrown, (text, ...args) => log.error(text, ...args));
   }
   Failure.forget(thrown);
-  const said = thrown instanceof PublicError ? thrown.toJSON() : new FougereError('Internal error', { address, operation }).toJSON();
+  const json = thrown instanceof PublicError ? thrown.toJSON() : new FougereError('Internal error', { address, operation }).toJSON();
 
-  return { ...said, id: failure.id };
+  return { ...json, id: failure.id };
 }

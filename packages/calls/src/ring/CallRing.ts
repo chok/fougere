@@ -73,7 +73,7 @@ export class CallRing extends Ring<CallRecord> {
     const refusal = FougereError.from(thrown);
     const isRefusal = refusal.isRefusal();
     record.status = isRefusal ? 'refused' : 'failed';
-    const fields = (validationErrorsOf(thrown) ?? []).map(({ path, message: said }) => ({ path: dotted(path), message: said }));
+    const fields = (validationErrorsOf(thrown) ?? []).map(({ path, message }) => ({ path: dotted(path), message }));
     const at = isRefusal ? undefined : new ProjectStack(thrown).place();
     record.refusal = {
       code: Failure.codeOf(thrown),
