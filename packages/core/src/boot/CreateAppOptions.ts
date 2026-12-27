@@ -37,6 +37,8 @@ export interface CreateAppOptions extends SourceRouting {
   under?: FrondEntries;
   /** This process carries a subset of what the project declares. */
   narrowed?: boolean;
+  /** The fronds of the project another process runs, read for the errors they throw. */
+  elsewhere?: CreateAppOptions['fronds'];
   /** Remote fronds, label → address. */
   remotes?: Record<string, string>;
   /** Builds the transport used to reach `remotes` addresses. */

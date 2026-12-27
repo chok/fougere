@@ -60,6 +60,13 @@ export class FougereError<Code extends string = string> extends Error {
     return this;
   }
 
+  /** The same error under another class, whose constructor is not run: what it was given stayed in the process that threw. */
+  as(errorClass: abstract new (...args: never[]) => FougereError): FougereError {
+    const { message, cause, details, address, operation, id } = this;
+
+    return Reflect.construct(FougereError, [message, { cause, details, address, operation, id }], errorClass) as FougereError;
+  }
+
   toJSON(): ErrorDescriptor {
     return {
       code: this.code,

@@ -1,5 +1,7 @@
+import { FougereError } from '@fougere/error';
 import { decoded } from '../dispatch/decoded.js';
 import { OperationCall } from '../dispatch/OperationCall.js';
+import { codeOf, type DeclaredError } from '../wire/refusals.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { StateShape } from '../wire/StateShape.js';
@@ -13,6 +15,8 @@ export class RemoteFacade {
     private readonly router: RemoteRouter,
     private readonly middlewares: () => AppMiddleware[],
     private readonly state: StateShape,
+    /** The errors an operation throws, when its frond is in this project. */
+    private readonly errorsOf: (operation: string) => readonly DeclaredError[],
     private readonly surface?: string,
   ) {}
 
@@ -23,9 +27,23 @@ export class RemoteFacade {
     const reached = { address, frond, operation, kind: kinds.get(operation) ?? 'command', toAnotherProcess: true } as const;
 
     const answer = await OperationCall.receive(reached, sent, this.state)
-      .run(this.middlewares(), (invocation) => transport({ frond, address: SurfaceAddress.write(address, surface), op: operation }, invocation));
+      .run(this.middlewares(), async (invocation) => {
+        try {
+          return await transport({ frond, address: SurfaceAddress.write(address, surface), op: operation }, invocation);
+        } catch (error) {
+          throw this.asDeclared(error, operation);
+        }
+      });
     const contract = outputs.get(operation);
 
     return decoded(contract?.output, answer, contract?.cardinality);
+  }
+
+  /** An error of the project under its own class, so `instanceof` answers as it does in one process. */
+  private asDeclared(error: unknown, operation: string): unknown {
+    if (!(error instanceof FougereError)) return error;
+    const errorClass = this.errorsOf(operation).find((declared) => codeOf(declared) === error.code);
+
+    return typeof errorClass === 'function' && !(error instanceof errorClass) ? error.as(errorClass) : error;
   }
 }

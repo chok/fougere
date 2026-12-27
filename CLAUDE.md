@@ -628,7 +628,9 @@ kind and stating `static override readonly code`: nothing is registered, and the
 was an enum and a closed enum is what kept a package from naming its case. The scan finds the class of a `new`
 through the checker (`Refusals.errorsIn`, `compiler/src/operation/`) and hands over the class itself, imported by the generated `fronds.ts`; one its file
 does not export refuses (`error-not-exported`). The card writes `{ code, kind }` off it (`errorOnCard`, `core/src/wire/`). The class
-does not cross a process and the kind does: `ErrorParser.parse` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. A failure has an id
+does not cross a process and the kind does: `ErrorParser.parse` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. Inside one project the class comes back: a process keeps the fronds the others run
+(`CreateAppOptions.elsewhere`), and `RemoteFacade.asDeclared` finds the class by its code among what the operation declares, then `FougereError.as`
+makes one without running its constructor. Pinned by `testing/tests/error-apart.test.ts`. A failure has an id
 that comes BACK with it, so nothing is carried on the way there (`Failure`, `error/src/`): the process it broke in
 writes it whole, each one it goes through writes a line without a stack, the caller receives the id. The door cycle
 alone makes an error public, or one failure would be two. Every

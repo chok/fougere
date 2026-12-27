@@ -1,5 +1,7 @@
 import { Key } from '../wire/Key.js';
 import type { SchemaView } from '@fougere/schema';
+import type { DeclaredError } from '../wire/refusals.js';
+import { Collectors } from './Collectors.js';
 import type { EntityEntry } from './EntityEntry.js';
 import { Frond } from './Frond.js';
 import type { FrondDescriptor } from './FrondDescriptor.js';
@@ -98,6 +100,17 @@ export class Fronds extends Array<Frond> {
         .map((handler) => [Key.facade(handler.address), frond] as const)));
 
     return this.#facades.get(key);
+  }
+
+  /** What an operation throws, its collectors included; empty when its frond is not in this project. */
+  errorsOf(address: string, operation: string, surface?: string): readonly DeclaredError[] {
+    for (const frond of this) {
+      const handler = frond.handlers.find((one) => one.address === address && frond.surfacesOf(one).includes(surface));
+      const contract = handler?.operations.get(operation);
+      if (contract) return Collectors.of(frond).refusals(contract.errors, contract.binding ?? []) ?? [];
+    }
+
+    return [];
   }
 
   entity(name: string): EntityEntry | undefined {

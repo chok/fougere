@@ -26,6 +26,7 @@ export class ProcessOptions {
       ...beside,
       ...(storage && layerOf(storage)),
       fronds: loadedFronds(this.start.fronds, only, config.fronds),
+      elsewhere: this.start.fronds.filter(({ name }) => Object.hasOwn(remotes, name)),
       remotes,
       narrowed: only !== undefined,
       under: config.fronds,

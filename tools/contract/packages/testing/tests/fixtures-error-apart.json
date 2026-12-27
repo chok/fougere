@@ -1,0 +1,716 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Event"
+        ],
+        "by": "name",
+        "point": "marker"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "http://localhost:4100"
+        ],
+        "by": "name",
+        "frond": "boxoffice",
+        "point": "served at"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "boxoffice": {
+        "collectors": [],
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "seat",
+            "class": "SeatHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "book"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      },
+      "shop": {
+        "collectors": [],
+        "container": {
+          "CartHandler": [
+            "Facade<SeatHandler>"
+          ],
+          "Dispatcher": [],
+          "Dispatcher<CartHandler>": [],
+          "Logger": [],
+          "Rest": [],
+          "Rest<CartHandler>": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "cart",
+            "class": "CartHandler",
+            "deps": [
+              "Facade<SeatHandler>"
+            ],
+            "exposed": true,
+            "operations": [
+              "buy"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "events": [],
+              "facades": [],
+              "name": "boxoffice"
+            },
+            {
+              "entities": [],
+              "events": [],
+              "facades": [
+                {
+                  "name": "cart",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "errors": [
+                        "CONFLICT",
+                        {
+                          "code": "SOLD_OUT",
+                          "kind": "CONFLICT"
+                        }
+                      ],
+                      "kind": "command",
+                      "name": "buy",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "show",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "boxoffice/default/Seat.book": {
+            "cardinality": "none",
+            "collectors": [],
+            "errors": [
+              "CONFLICT",
+              {
+                "code": "SOLD_OUT",
+                "kind": "CONFLICT"
+              }
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "SeatHandler.book",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "show",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "show",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "remote",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          },
+          "shop/default/Cart.buy": {
+            "cardinality": "none",
+            "collectors": [],
+            "errors": [
+              "CONFLICT",
+              {
+                "code": "SOLD_OUT",
+                "kind": "CONFLICT"
+              }
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "CartHandler.buy",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "show",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "show",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [
+                {
+                  "frond": "boxoffice",
+                  "placement": "remote"
+                }
+              ],
+              "hops": 1
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "events": [],
+              "facades": [],
+              "name": "boxoffice"
+            },
+            {
+              "entities": [],
+              "events": [],
+              "facades": [
+                {
+                  "name": "cart",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "errors": [
+                        "CONFLICT",
+                        {
+                          "code": "SOLD_OUT",
+                          "kind": "CONFLICT"
+                        }
+                      ],
+                      "kind": "command",
+                      "name": "buy",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "show",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "name": "shop"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "cart.buy",
+            "route": "POST /api/shop/carts/buy/:show"
+          }
+        ]
+      }
+    }
+  },
+  "boxoffice": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Event"
+        ],
+        "by": "name",
+        "point": "marker"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "boxoffice": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<SeatHandler>": [],
+          "Logger": [],
+          "Rest": [],
+          "Rest<SeatHandler>": [],
+          "SeatHandler": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "seat",
+            "class": "SeatHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "book"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "events": [],
+              "facades": [
+                {
+                  "name": "seat",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "errors": [
+                        "CONFLICT",
+                        {
+                          "code": "SOLD_OUT",
+                          "kind": "CONFLICT"
+                        }
+                      ],
+                      "kind": "command",
+                      "name": "book",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "show",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "name": "boxoffice"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "boxoffice/default/Seat.book": {
+            "cardinality": "none",
+            "collectors": [],
+            "errors": [
+              "CONFLICT",
+              {
+                "code": "SOLD_OUT",
+                "kind": "CONFLICT"
+              }
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "SeatHandler.book",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "show",
+                  "shape": {
+                    "type": "string"
+                  }
+                },
+                "name": "show",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "events": [],
+              "facades": [
+                {
+                  "name": "seat",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "errors": [
+                        "CONFLICT",
+                        {
+                          "code": "SOLD_OUT",
+                          "kind": "CONFLICT"
+                        }
+                      ],
+                      "kind": "command",
+                      "name": "book",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "show",
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "name": "boxoffice"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "seat.book",
+            "route": "POST /api/boxoffice/seats/book/:show"
+          }
+        ]
+      }
+    }
+  }
+}

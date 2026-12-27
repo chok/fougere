@@ -19,3 +19,4 @@ An error states its code on its class, and what an operation refuses is the clas
 - An error is named after its class, `SoldOutError` where it was `ConflictError`. `errorName` is gone, and `instanceof` is the plain one again: `@fougere/error` is loaded once.
 - `outcomeOf(thrown)` is gone: a `FougereError` answers `isRefusal()`, and `Failure.codeOf(thrown)` names any thrown value.
 - `FougereError.from(thrown)` makes any thrown value a `FougereError`: itself when it is one, a bug holding it otherwise.
+- An error of the project is caught under its own class when its frond answers in another process: `error instanceof SoldOutError` is true there too. Elsewhere it is the nearest class Fougere knows, with its code.
