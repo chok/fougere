@@ -38,7 +38,8 @@ describe('FougereError.fromJSON (dual of toJSON)', () => {
   it('tolerates garbage input', () => {
     const revived = ErrorParser.parse('not even an object');
     expect(revived.code).toBe('INTERNAL_ERROR');
-    expect(revived.message).toBe('Unknown error');
+    expect(revived.message).toBe('Received something that is not an error');
+    expect(revived.details).toBe('not even an object');
   });
 });
 

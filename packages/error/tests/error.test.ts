@@ -99,6 +99,7 @@ describe('what arrives', () => {
   });
 
   it('survives anything', () => {
-    expect(ErrorParser.parse('not an object')).toMatchObject({ code: 'INTERNAL_ERROR', message: 'Unknown error' });
+    expect(ErrorParser.parse('502 Bad Gateway')).toMatchObject({ code: 'INTERNAL_ERROR', message: 'Received something that is not an error', details: '502 Bad Gateway' });
+    expect(ErrorParser.parse(undefined)).toMatchObject({ code: 'INTERNAL_ERROR' });
   });
 });

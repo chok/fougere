@@ -19,13 +19,17 @@ export class ErrorParser {
     ErrorParser.classes.map((Error) => [Error.kind, Error]),
   );
 
-  private readonly sent: Partial<Record<keyof ErrorDescriptor, unknown>>;
+  private readonly raw: Partial<Record<keyof ErrorDescriptor, unknown>>;
 
-  private constructor(json: unknown) {
-    this.sent = typeof json === 'object' && json !== null ? json : {};
+  private constructor(json: object) {
+    this.raw = json;
   }
 
   static parse(json: unknown): FougereError {
+    if (typeof json !== 'object' || json === null) {
+      return new FougereError('Received something that is not an error', { details: json });
+    }
+
     return new ErrorParser(json).toError();
   }
 
@@ -59,13 +63,13 @@ export class ErrorParser {
     return {
       address: this.text('address'),
       operation: this.text('operation'),
-      details: this.sent.details,
+      details: this.raw.details,
       id: this.text('id'),
     };
   }
 
   private text(name: keyof ErrorDescriptor): string | undefined {
-    const value = this.sent[name];
+    const value = this.raw[name];
 
     return typeof value === 'string' ? value : undefined;
   }
