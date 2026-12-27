@@ -1,7 +1,7 @@
 {
   "name": "@fougere/error",
   "version": "0.41.0",
-  "description": "Fougere's errors: one base class, the families a caller may read, and the form they cross a process in. Zero dependencies.",
+  "description": "Fougere's errors: one base class, the kinds a caller may read, and the form they cross a process in. Zero dependencies.",
   "keywords": [
     "fougere",
     "typescript",

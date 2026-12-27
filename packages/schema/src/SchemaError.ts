@@ -4,7 +4,7 @@ import { FougereError } from '@fougere/error';
 export class SchemaError extends FougereError {
   static override readonly errorName: string = 'SchemaError';
 
-  override readonly code = 'schema-refused';
+  static override readonly code = 'schema-refused';
 
   constructor(message: string, options?: { received: unknown }) {
     super(options ? `${message} — got ${SchemaError.inspect(options.received)}` : message);

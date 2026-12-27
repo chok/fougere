@@ -1,4 +1,4 @@
-import { Collect, crud, Crud, Event, frond, InvocationContext, ListOptions, ListResult, Page, Present, Repository, State } from '@fougere/core';
+import { Collect, crud, Crud, Event, frond, InvocationContext, ListOptions, ListResult, NotFoundError, Page, Present, Repository, State, UnauthorizedError } from '@fougere/core';
 import { Create, entity, oneOf, optional, primary, Primary, text, Update } from '@fougere/schema';
 
 class Note extends entity({ id: primary(), title: text() }) {}
@@ -39,7 +39,7 @@ export default [
     entities: [Note, User, Account, Ledger, NoteKept, { entity: NoteCard, name: 'noteCard' }],
     handlers: [
       crud(NoteHandler, Note, { operations: {
-        retitle: { params: { id: [Note, 'id'], title: [Note, 'title'] }, output: Note, errors: ['NOT_FOUND'], description: 'Gives it another title.' },
+        retitle: { params: { id: [Note, 'id'], title: [Note, 'title'] }, output: Note, errors: [NotFoundError], description: 'Gives it another title.' },
         read: { params: { state: State, limit: 'number', on: 'boolean' }, output: NoteCard },
       } }),
       crud(UserHandler, User),
@@ -61,7 +61,7 @@ export default [
       { ctor: Recent, generics: ['T'], deps: [['Repository', 'T']] },
       { ctor: Bank, extends: [Repository, Account, Ledger], deps: ['Storage<Account>', 'Storage<Ledger>'] },
     ],
-    collectors: [{ ctor: CurrentUser, extends: [Collect, User], errors: { missing: ['UNAUTHORIZED'] } }],
+    collectors: [{ ctor: CurrentUser, extends: [Collect, User], errors: { missing: [UnauthorizedError] } }],
     presenters: [{ ctor: NotePresenter, extends: [Present, Note], fieldMeta: [{ name: 'shouted', returnType: 'string' }] }],
     seeds: [{ entityName: 'note', data: [] }],
   }),

@@ -30,14 +30,14 @@ export class FrondWriter {
         operations: handler.operations.size > 0 ? this.writerOf(handler).operations(handler.operations, '      ') : undefined,
       }))),
       this.list('presenters', frond.presenters, (presenter) => this.classText(presenter, undefined, () => ({ fieldMeta: this.fieldMeta(presenter) }))),
-      this.list('collectors', frond.collectors, (collector) => this.classText(collector, undefined, () => ({ errors: this.json(collector.errors) }))),
+      this.list('collectors', frond.collectors, (collector) => this.classText(collector, undefined, () => ({ errors: collector.errors && this.writerOf(collector).errorsByMethod(collector.errors) }))),
       this.list('providers', frond.providers, (provider) => this.classText(provider, provider.ctor, () => ({
         name: this.json(nameOf(provider)),
         abstract: this.json(provider.abstract),
         generics: this.json(provider.generics),
         implements: provider.implements?.length ? this.json(provider.implements) : undefined,
         answers: this.json(provider.answers),
-        errors: this.json(provider.errors),
+        errors: provider.errors && this.writerOf(provider).errorsByMethod(provider.errors),
       }))),
       this.list('extensions', frond.extensions ?? [], ({ filePath, extension, name }) => {
         const importName = imports.default(filePath, frond);

@@ -1,3 +1,4 @@
+import type { ErrorCode } from './ErrorCode.js';
 import type { FougereErrorOptions } from './FougereErrorOptions.js';
 
 /** The names an error answers to, its own first — read where two copies of this package were installed. */
@@ -13,7 +14,7 @@ export class FougereError<Code extends string = string> extends Error {
   /** Written, since a bundler renames the class. */
   static readonly errorName: string = 'FougereError';
 
-  readonly code: Code = 'INTERNAL_ERROR' as string as Code;
+  static readonly code: string = 'INTERNAL_ERROR';
 
   address?: string;
 
@@ -39,6 +40,10 @@ export class FougereError<Code extends string = string> extends Error {
     if (!Object.hasOwn(this, 'errorName') || typeof value !== 'object' || value === null) return false;
 
     return (value as { [NAMES]?: readonly string[] })[NAMES]?.includes(this.errorName) === true;
+  }
+
+  get code(): Code {
+    return (this.constructor as typeof FougereError).code as Code;
   }
 
   get [NAMES](): readonly string[] {
@@ -72,9 +77,9 @@ export class FougereError<Code extends string = string> extends Error {
 
 /** An error as it crosses a process or reaches a page, where its class does not. */
 export interface ErrorDescriptor {
-  code: string;
+  code: ErrorCode;
   /** What a reader who never heard of the code treats it as; absent when the code says it. */
-  family?: string;
+  kind?: ErrorCode;
   message: string;
   address?: string;
   operation?: string;

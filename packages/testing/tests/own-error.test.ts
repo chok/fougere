@@ -1,5 +1,5 @@
 /**
- * An error an app writes by extending a family, as each reader takes it: REST, GraphQL, OpenAPI, the
+ * An error an app writes by extending a kind, as each reader takes it: REST, GraphQL, OpenAPI, the
  * traces, and another process — none of which was told of it.
  */
 import { describe, expect, it, vi } from 'vitest';
@@ -10,10 +10,10 @@ import { observability, type FinishedSpan } from '@fougere/observability';
 import { answered } from './web.js';
 
 class SoldOutError extends ConflictError {
-  override readonly code = 'SOLD_OUT';
+  static override readonly code = 'SOLD_OUT';
 }
 class SeatFileMissingError extends FougereError {
-  override readonly code = 'seat-file-missing';
+  static override readonly code = 'seat-file-missing';
 }
 class ShowHandler {
   async book(): Promise<string> {
@@ -32,7 +32,7 @@ class ShowHandler {
 const shows = () => frond('hall', {
   handlers: [{
     ctor: ShowHandler,
-    operations: { book: { params: {}, output: 'string', errors: [{ code: 'SOLD_OUT', family: 'CONFLICT' }] }, open: { params: {}, output: 'string' }, light: { params: {}, output: 'string' } },
+    operations: { book: { params: {}, output: 'string', errors: [SoldOutError] }, open: { params: {}, output: 'string' }, light: { params: {}, output: 'string' } },
   }],
 } as never);
 
@@ -53,7 +53,7 @@ describe('SOLD_OUT, which nothing here was told about', () => {
 
     expect(await answered(app, 'POST', '/api/hall/shows/book')).toMatchObject({
       status: 409,
-      body: { code: 'SOLD_OUT', family: 'CONFLICT', message: 'No seat left for this show.', details: { waitingList: 12 } },
+      body: { code: 'SOLD_OUT', kind: 'CONFLICT', message: 'No seat left for this show.', details: { waitingList: 12 } },
     });
   });
 
@@ -71,7 +71,7 @@ describe('SOLD_OUT, which nothing here was told about', () => {
     const document = openApiOf(app as never);
 
     expect(document.paths).toHaveProperty(['/api/hall/shows/book', 'post', 'responses', '409', 'description'], expect.stringContaining('SOLD_OUT'));
-    expect(JSON.stringify(AppCard.write(app, undefined, 'process'))).toContain('"errors":[{"code":"SOLD_OUT","family":"CONFLICT"}]');
+    expect(JSON.stringify(AppCard.write(app, undefined, 'process'))).toContain('"errors":[{"code":"SOLD_OUT","kind":"CONFLICT"}]');
   });
 
   it('is a refusal to the traces, where a failure is an error', async () => {
@@ -96,12 +96,12 @@ describe('SOLD_OUT, which nothing here was told about', () => {
     const { app: here } = await boot({
       remotes: { hall: 'mem://hall' },
       remoteTransport: () => async (call: never, invocation: never) => wire(call, invocation)
-        .catch(async (error: FougereError) => { throw (await import('@fougere/core')).errorFrom(JSON.parse(JSON.stringify(error))); }),
+        .catch(async (error: FougereError) => { throw (await import('@fougere/core')).ErrorParser.parse(JSON.parse(JSON.stringify(error))); }),
     });
     await using _here = here;
 
     expect(await answered(here, 'POST', '/_fougere/call', { body: { jsonrpc: '2.0', id: 1, method: 'show.book', params: {} } }))
-      .toMatchObject({ body: { error: { data: { code: 'SOLD_OUT', family: 'CONFLICT', details: { waitingList: 12 } } } } });
+      .toMatchObject({ body: { error: { data: { code: 'SOLD_OUT', kind: 'CONFLICT', details: { waitingList: 12 } } } } });
     const thrown: unknown = await here.facadeFor('show')!.book!().catch((error: unknown) => error);
     expect(thrown).toBeInstanceOf(ConflictError);
   });

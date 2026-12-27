@@ -1,4 +1,4 @@
-import { BodyReader, errorFrom, FougereError, PayloadTooLargeError, toPublicError } from '@fougere/core/contract';
+import { BodyReader, ErrorParser, FougereError, PayloadTooLargeError, toPublicError } from '@fougere/core/contract';
 import { PARSE_ERROR } from './RpcErrorShape.js';
 import { RpcMessage } from './RpcMessage.js';
 import type { RpcResponse } from './RpcResponse.js';
@@ -35,7 +35,7 @@ export class HttpExchange {
       const { address, op } = received.call();
       const failure = new FougereError('The answer cannot be written as JSON.', { address, operation: op, cause });
 
-      return JSON.stringify(received.response({ refused: errorFrom(toPublicError(failure)) }));
+      return JSON.stringify(received.response({ refused: ErrorParser.parse(toPublicError(failure)) }));
     }
   }
 

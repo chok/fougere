@@ -1,8 +1,8 @@
 import type { ErrorCode } from '@fougere/error';
 import type { OperationKind } from './OperationKind.js';
 
-/** What an operation refuses: a family by its code, or a code of the app beside the family it belongs to. */
-export type DeclaredError = ErrorCode | { code: ErrorCode; family: ErrorCode };
+/** What an operation refuses: the class it throws, or what a card says of it. Ex: `ConflictError`, `'CONFLICT'`, `{ code: 'SOLD_OUT', kind: 'CONFLICT' }`. */
+export type DeclaredError = ErrorCode | { code: ErrorCode; kind: ErrorCode };
 
 /** The little of an operation this reads — so a card op and an effective one both fit. */
 export interface Refusable {
@@ -25,7 +25,15 @@ const IMPLIED: { code: ErrorCode; when: (op: Refusable) => boolean }[] = [
 export const codeOf = (error: DeclaredError): ErrorCode => (typeof error === 'string' ? error : error.code);
 
 /** What it is to who never heard of the code. */
-export const familyIn = (error: DeclaredError): ErrorCode => (typeof error === 'string' ? error : error.family);
+export const kindOf = (error: DeclaredError): ErrorCode => (typeof error === 'string' ? error : error.kind);
+
+/** An error as a card writes it, where its class does not go. */
+export function errorOnCard(error: DeclaredError): DeclaredError {
+  const code = codeOf(error);
+  const kind = kindOf(error);
+
+  return code === kind ? code : { code, kind };
+}
 
 /** One of each code, sorted. */
 export function eachOnce(errors: Iterable<DeclaredError>): DeclaredError[] {

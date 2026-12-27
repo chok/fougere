@@ -115,7 +115,7 @@ export class FrondScan {
       ...(generics.length > 0 ? { generics } : {}),
       ...(wrapped.length > 0 ? { implements: wrapped } : {}),
       ...(Object.keys(answers).length > 0 ? { answers } : {}),
-      ...(wrapped.length > 0 ? this.errorsOf(scanned) : {}),
+      ...(wrapped.length > 0 ? await this.errorsOf(scanned) : {}),
     };
   }
 
@@ -136,7 +136,7 @@ export class FrondScan {
   private async collector(scanned: ScannedClass, ctor: ProviderEntry['ctor']): Promise<CollectorEntry> {
     const classSource = await this.classSource(scanned);
 
-    return { typeName: lowerFirst(this.subjectOf(classSource).name), ctor, ...classSource, ...this.errorsOf(scanned) };
+    return { typeName: lowerFirst(this.subjectOf(classSource).name), ctor, ...classSource, ...await this.errorsOf(scanned) };
   }
 
   private async presenter(scanned: ScannedClass, ctor: ProviderEntry['ctor']): Promise<PresenterEntry> {
@@ -218,9 +218,11 @@ export class FrondScan {
   }
 
   /** What each method of a class refuses, by the method's name. */
-  private errorsOf(scanned: ScannedClass): Pick<CollectorEntry, 'errors'> {
+  private async errorsOf(scanned: ScannedClass): Promise<Pick<CollectorEntry, 'errors'>> {
     const refusals = Refusals.in(scanned.program);
-    const errors = scanned.ownMethods().map((method) => [method.name.getText(), refusals.of(method)] as const).filter(([, refused]) => refused.length > 0);
+    const read = await Promise.all(scanned.ownMethods().map(async (method) =>
+      [method.name.getText(), await refusals.of(method, this.context.errorClasses)] as const));
+    const errors = read.filter(([, refused]) => refused.length > 0);
 
     return errors.length > 0 ? { errors: Object.fromEntries(errors.sort()) } : {};
   }

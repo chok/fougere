@@ -93,7 +93,8 @@ function fronds(app: Loose): unknown {
     })),
     providers: frond.providers.map((provider: Loose) => ({
       class: provider.ctor.name,
-      ...told(provider, ['name', 'extends', 'deps', 'implements', 'abstract', 'answers', 'errors']),
+      ...told(provider, ['name', 'extends', 'deps', 'implements', 'abstract', 'answers']),
+      errors: refused(provider.errors),
     })),
     presenters: frond.presenters.map((presenter: Loose) => ({
       class: presenter.ctor.name,
@@ -101,13 +102,19 @@ function fronds(app: Loose): unknown {
     })),
     collectors: frond.collectors.map((collector: Loose) => ({
       class: collector.ctor.name,
-      ...told(collector, ['typeName', 'deps', 'errors']),
+      ...told(collector, ['typeName', 'deps']),
+      errors: refused(collector.errors),
     })),
     seeds: frond.seeds.map((seed: Loose) => seed.entityName),
     ...told(frond, ['surfaces', 'protocols', 'ports']),
     extensions: (frond.extensions ?? []).map((one: Loose) => one.name),
     container: registrations(app, frond.name),
   }]));
+}
+
+/** What each method of a class refuses, as a card writes it. */
+function refused(errors: Loose | undefined): Loose | undefined {
+  return errors && Object.fromEntries(Object.entries(errors).map(([method, classes]) => [method, (classes as Loose[]).map(core.errorOnCard)]));
 }
 
 function told(entry: Loose, members: string[]): Loose {
@@ -128,7 +135,7 @@ function operations(app: Loose, surface?: string): unknown {
     implementation: `${op.implementation?.className}.${op.implementation?.method}`,
     kind: op.kind,
     description: op.description,
-    errors: op.errors,
+    errors: op.errors?.map(core.errorOnCard),
     input: fieldsOf(op.input),
     output: fieldsOf(op.output),
     cardinality: op.cardinality,

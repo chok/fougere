@@ -11,7 +11,7 @@ import type { Reason } from './Reason.js';
 export class BootError extends FougereError {
   static override readonly errorName: string = 'BootError';
 
-  override readonly code = 'boot-refused';
+  static override readonly code = 'boot-refused';
 
   readonly reasons: readonly Reason[];
 

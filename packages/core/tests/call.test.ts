@@ -1,7 +1,7 @@
 import fronds from './fixtures/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { errorFrom, createApp, createLocalRunner, createPeerRunner, callValueOf, FougereError, ConflictError } from '../src/index.js';
+import { ErrorParser, createApp, createLocalRunner, createPeerRunner, callValueOf, FougereError, ConflictError } from '../src/index.js';
 import type { IdentityCard, StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
@@ -19,7 +19,7 @@ const storageFactory: StorageFactory = () => fakeStorage as never;
 describe('FougereError.fromJSON (dual of toJSON)', () => {
   it('survives a JSON round-trip with code, entity, operation, details intact', () => {
     const original = new ConflictError('already exists', { address: 'product', operation: 'create', details: { field: 'name' } });
-    const revived = errorFrom(JSON.parse(JSON.stringify(original.toJSON())));
+    const revived = ErrorParser.parse(JSON.parse(JSON.stringify(original.toJSON())));
     expect(revived).toBeInstanceOf(FougereError);
     expect(revived.code).toBe('CONFLICT');
     expect(revived.message).toBe('already exists');
@@ -29,14 +29,14 @@ describe('FougereError.fromJSON (dual of toJSON)', () => {
   });
 
   it('degrades an unknown code to INTERNAL_ERROR, keeping the original in details', () => {
-    const revived = errorFrom({ code: 'MADE_UP', message: 'weird wire' });
+    const revived = ErrorParser.parse({ code: 'MADE_UP', message: 'weird wire' });
     expect(revived.code).toBe('INTERNAL_ERROR');
     expect(revived.message).toBe('weird wire');
     expect(revived.details).toEqual({ originalCode: 'MADE_UP', details: undefined });
   });
 
   it('tolerates garbage input', () => {
-    const revived = errorFrom('not even an object');
+    const revived = ErrorParser.parse('not even an object');
     expect(revived.code).toBe('INTERNAL_ERROR');
     expect(revived.message).toBe('Unknown error');
   });

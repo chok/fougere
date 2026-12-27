@@ -1,0 +1,17 @@
+---
+'@fougere/error': minor
+'@fougere/core': minor
+'@fougere/compiler': minor
+'@fougere/adapter-rest': minor
+'@fougere/http': minor
+'@fougere/testing': minor
+---
+
+An error states its code on its class, and what an operation refuses is the class itself.
+
+- Breaking: write `static override readonly code = 'SOLD_OUT'` where you wrote `override readonly code = 'SOLD_OUT'`. TypeScript refuses the old form.
+- The generated `fronds.ts` imports the classes, `errors: [SoldOutError]`, and a card still writes `{ code, kind }`. A list of codes stays accepted.
+- Breaking: an error an operation throws has to be exported by its file. The scan refuses one that is not, `error-not-exported`.
+- `familyOf` is gone from `@fougere/error`: read `ConflictError.kind`.
+- Breaking: `family` is `kind`, on an error, on the wire and on a card, and the type `Family` is `ErrorKind`. Redeploy the processes of an app together.
+- Breaking: `errorFrom(json)` is `ErrorParser.parse(json)`.

@@ -87,7 +87,7 @@ export type { DeclaredSubject } from './frond/DeclaredSubject.js';
 export type { FrondDeclaration } from './frond/FrondDeclaration.js';
 export { AppCard } from './boot/AppCard.js';
 export { declaredTopologyOf } from './module/topology/declared.js';
-export { codeOf, eachOnce, familyIn, refusalsOf, type DeclaredError, type Refusable } from './wire/refusals.js';
+export { codeOf, eachOnce, errorOnCard, kindOf, refusalsOf, type DeclaredError, type Refusable } from './wire/refusals.js';
 export type { Binding } from './operation/Binding.js';
 export type { Addresses } from './wire/Addresses.js';
 export type { Answer } from './wire/Answer.js';

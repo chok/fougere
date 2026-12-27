@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Dirent } from 'node:fs';
 import type { Diagnostic } from '@fougere/core';
+import { ErrorClasses } from './ErrorClasses.js';
 import { Modules } from '../program/Modules.js';
 import { ScannedClass } from './ScannedClass.js';
 import { TypePrograms } from '../program/TypePrograms.js';
@@ -9,6 +10,8 @@ import { TypePrograms } from '../program/TypePrograms.js';
 /** What one scan holds while it runs, and nothing of another: its files, as TypeScript and as Node read them, and what it found. */
 export class ScanContext {
   readonly modules = new Modules();
+
+  readonly errorClasses = new ErrorClasses(this);
 
   readonly programs: TypePrograms;
 

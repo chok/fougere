@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { errorFrom, Failure, FougereError, outcomeOf, ConflictError } from '../src/index.js';
+import { ErrorParser, Failure, FougereError, outcomeOf, ConflictError } from '../src/index.js';
 
 const lines = () => {
   const printed: unknown[][] = [];
@@ -28,7 +28,7 @@ describe('Failure', () => {
 
   it('keeps the id another process gave it, which wrote it whole', () => {
     const { printed, print } = lines();
-    const received = errorFrom({ code: 'INTERNAL_ERROR', message: 'Internal error', id: '3fa9c1d2' });
+    const received = ErrorParser.parse({ code: 'INTERNAL_ERROR', message: 'Internal error', id: '3fa9c1d2' });
     Failure.of(received).write('cart.checkout', received, print);
 
     expect(printed).toEqual([['cart.checkout #3fa9c1d2 Internal error']]);

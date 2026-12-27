@@ -72,7 +72,7 @@ alone could be a driver, `nuxt` could only ever be the Nuxt module.
 ```
 packages/
   schema/              @fougere/schema        entity(), field vocabulary, 4 axes, validation
-  error/               @fougere/error         FougereError, PublicError, a class per family — under everything,
+  error/               @fougere/error         FougereError, PublicError, a class per kind — under everything,
                                                 zero deps
   registry/            @fougere/registry      one answer per name — under schema, on `error` alone
   container/           @fougere/container     type-based DI, on `error` alone
@@ -622,17 +622,18 @@ depending on how it was booted. Pinned by `compiler/tests/refusals.test.ts` (two
 helpers) and `core/tests/refusals.test.ts`.
 
 **An error's PLACE IN THE TREE says who may read it** — `@fougere/error`. `FougereError` is what Fougere or
-the app knew was wrong, `PublicError` what its caller may read, one class per family under it (`ConflictError`,
+the app knew was wrong, `PublicError` what its caller may read, one class per kind under it (`public/`) (`ConflictError`,
 `NotFoundError`…), `OutageError` a public one somebody has to be told about. An app writes its own by extending a
-family and overriding `code`, a literal: nothing is registered, and there is no list of codes, since `ErrorCode`
-was an enum and a closed enum is what kept a package from naming its case. The scan reads the class of a `new`
-through the checker (`Refusals.errorIn`, `compiler/src/operation/`), so the card carries `{ code, family }`. The class
-does not cross a process and the family does: `errorFrom` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. A failure has an id
+kind and stating `static override readonly code`: nothing is registered, and there is no list of codes, since `ErrorCode`
+was an enum and a closed enum is what kept a package from naming its case. The scan finds the class of a `new`
+through the checker (`Refusals.errorsIn`, `compiler/src/operation/`) and hands over the class itself, imported by the generated `fronds.ts`; one its file
+does not export refuses (`error-not-exported`). The card writes `{ code, kind }` off it (`errorOnCard`, `core/src/wire/`). The class
+does not cross a process and the kind does: `ErrorParser.parse` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. A failure has an id
 that comes BACK with it, so nothing is carried on the way there (`Failure`, `error/src/`): the process it broke in
 writes it whole, each one it goes through writes a line without a stack, the caller receives the id. The door cycle
 alone makes an error public, or one failure would be two. Every
 door asks `toPublicError` (`core/src/wire/`), and the HTTP status is `@fougere/http`'s (`statusOf`), a
-`Record<Family, number>`, so a family with no status does not compile. A trace counts a refusal as `refused` and
+`Record<ErrorKind, number>`, so a kind with no status does not compile. A trace counts a refusal as `refused` and
 an outage or an accident as `error`, and a log line follows it: a refusal is an `info` without a stack
 (`outcomeOf`, `error/src/Outcome.ts`). Pinned by `error/tests/`, `log/tests/failure-across.test.ts`
 and `testing/tests/own-error.test.ts`.
@@ -1363,7 +1364,7 @@ door of no real kind.
 **What REST serves, it can publish, and only on request** — `openApiOf`
 (`OpenApi`, `adapter/rest/src/openapi/`) reads OpenAPI 3.1 off `generateRoutes` and `operationsFor`,
 never off a declaration of its own: the status `responseOf` answers, the `responses` a wrapper at REST's door declares,
-and `refusalsOf` at the status of its family (`statusOf`, `http/src/`), each status narrowing `Refusal.code` to its own. A schema is the card's
+and `refusalsOf` at the status of its kind (`statusOf`, `http/src/`), each status narrowing `Refusal.code` to its own. A schema is the card's
 descriptor — JSON Schema already — named by the entity, and a view cut from it by its use
 (`PostUpdateInput`). `protocols: { rest: { openapi: {} } }` serves it at `{prefix}/openapi.json`, and `ui`
 adds a page at `{prefix}/docs` — `true` for Swagger UI, `'scalar'` for Scalar with its telemetry off —

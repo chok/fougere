@@ -12,7 +12,7 @@ export class CallFailure {
     if (!(cause instanceof PublicError)) return this.bug();
     if (cause.code === 'VALIDATION_FAILED') return `${cause.message}\n${usage}`;
 
-    return (cause.family === 'SERVICE_UNAVAILABLE' ? this.silentProcess(cause) : undefined) ?? cause.message;
+    return (cause.kind === 'SERVICE_UNAVAILABLE' ? this.silentProcess(cause) : undefined) ?? cause.message;
   }
 
   /** The process that should have answered, its address and the command that starts it. */

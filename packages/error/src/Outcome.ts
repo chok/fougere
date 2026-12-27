@@ -1,6 +1,7 @@
 import { Failure } from './Failure.js';
 import { FougereError } from './FougereError.js';
-import { OutageError, PublicError } from './PublicError.js';
+import { OutageError } from './OutageError.js';
+import { PublicError } from './PublicError.js';
 
 /** How a step ended: a refusal its caller may read is an answer, and only an `error` is worth waking somebody for. */
 export type Outcome = 'ok' | 'refused' | 'error';

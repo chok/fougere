@@ -1,4 +1,4 @@
-import { BadGatewayError, errorFrom, FougereError, type FrondCall } from '@fougere/core/contract';
+import { BadGatewayError, ErrorParser, FougereError, type FrondCall } from '@fougere/core/contract';
 import type { RpcErrorShape } from '../jsonrpc/RpcErrorShape.js';
 
 /** What came back for one call: its result, or the error the far side threw, under its own class. */
@@ -21,7 +21,7 @@ export class RpcAnswer {
     if (data === undefined) return new FougereError(`${message} (rpc ${code})`, { address: this.call.address, operation: this.call.op });
     if (typeof (data as { code?: unknown } | null)?.code !== 'string') return this.refusal(`Answered an error no Fougere app writes: ${message}`);
 
-    return errorFrom(data);
+    return ErrorParser.parse(data);
   }
 
   private refusal(message: string): BadGatewayError {

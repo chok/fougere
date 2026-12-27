@@ -30,7 +30,7 @@ export { driftOf, agrees, explain } from './wire/drift.js';
 export type { CardDrift } from './wire/card/CardComparison.js';
 
 /** What `rpc.discover` answers. */
-export { codeOf, eachOnce, familyIn, refusalsOf, type DeclaredError, type Refusable } from './wire/refusals.js';
+export { codeOf, eachOnce, errorOnCard, kindOf, refusalsOf, type DeclaredError, type Refusable } from './wire/refusals.js';
 export type { Addresses } from './wire/Addresses.js';
 export type { Answer } from './wire/Answer.js';
 export type { AnyHandler } from './wire/AnyHandler.js';

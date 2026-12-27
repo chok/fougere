@@ -2461,7 +2461,7 @@
                       "errors": [
                         {
                           "code": "SOLD_OUT",
-                          "family": "CONFLICT"
+                          "kind": "CONFLICT"
                         }
                       ],
                       "input": {
@@ -4271,7 +4271,7 @@
             "errors": [
               {
                 "code": "SOLD_OUT",
-                "family": "CONFLICT"
+                "kind": "CONFLICT"
               }
             ],
             "exposure": {
@@ -6731,7 +6731,7 @@
                       "errors": [
                         {
                           "code": "SOLD_OUT",
-                          "family": "CONFLICT"
+                          "kind": "CONFLICT"
                         }
                       ],
                       "input": {

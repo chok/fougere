@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { errorFrom, ENVELOPE_BYTES, FougereError, Invocation, maxBodyBytes, setMaxBodyBytes, ConflictError, NotFoundError } from '@fougere/core';
+import { ErrorParser, ENVELOPE_BYTES, FougereError, Invocation, maxBodyBytes, setMaxBodyBytes, ConflictError, NotFoundError } from '@fougere/core';
 
 const DEFAULT_LIMIT = maxBodyBytes();
 import type { Transport } from '@fougere/core';
@@ -178,7 +178,7 @@ describe('handleRpc (receiving half alone)', () => {
     const bad: Transport = async () => { throw new Error('kaboom'); };
     const response = await handleRpc(bad, { jsonrpc: '2.0', id: 1, method: 'product.list' });
     if (!('error' in response)) throw new Error('expected error');
-    const revived = errorFrom(response.error.data);
+    const revived = ErrorParser.parse(response.error.data);
     expect(revived.code).toBe('INTERNAL_ERROR');
     expect(revived.message).toBe('Internal error');
   });

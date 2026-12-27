@@ -140,8 +140,8 @@ describe('a named surface of a frond in another process', () => {
     await using app = await far([], wire(() => host));
     const smuggled = { address: 'public:note', op: 'list' };
 
-    await expect(createAppRunner(host)(smuggled, Invocation.empty)).rejects.toMatchObject({ family: 'NOT_FOUND' });
-    await expect(createAppRunner(app)(smuggled, Invocation.empty)).rejects.toMatchObject({ family: 'NOT_FOUND' });
+    await expect(createAppRunner(host)(smuggled, Invocation.empty)).rejects.toMatchObject({ kind: 'NOT_FOUND' });
+    await expect(createAppRunner(app)(smuggled, Invocation.empty)).rejects.toMatchObject({ kind: 'NOT_FOUND' });
   });
 });
 

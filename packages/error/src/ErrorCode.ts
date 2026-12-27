@@ -1,8 +1,8 @@
-/** What an error is called on the wire: a family of this package, or a code an app or a package wrote in its own class. */
-export type ErrorCode = Family | 'INTERNAL_ERROR' | (string & {});
+/** What an error is called on the wire: a kind of this package, or a code an app or a package wrote in its own class. */
+export type ErrorCode = ErrorKind | 'INTERNAL_ERROR' | (string & {});
 
-/** The codes the classes of `families.ts` are named after. */
-export type Family =
+/** What an error is to who never heard of its code; each has its class in `public/`. */
+export type ErrorKind =
   | 'VALIDATION_FAILED'
   | 'BAD_REQUEST'
   | 'UNAUTHORIZED'

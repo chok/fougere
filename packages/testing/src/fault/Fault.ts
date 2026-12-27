@@ -1,4 +1,4 @@
-import { errorFrom, type Family, type FougereError, type FrondCall, type Transport, ServiceUnavailableError } from '@fougere/core';
+import { ErrorParser, type ErrorKind, type FougereError, type FrondCall, type Transport, ServiceUnavailableError } from '@fougere/core';
 
 /** What happens to one operation on its way to another process, in place of the line that works. */
 export type Fault = (call: FrondCall, answer: () => Promise<unknown>) => Promise<unknown>;
@@ -31,13 +31,13 @@ export function flaky(times: number): Fault {
 }
 
 /**
- * The process answers with a refusal: a family by its code, or an error of your own.
+ * The process answers with a refusal: a kind by its code, or an error of your own.
  * Ex: `refused('FORBIDDEN')`, `refused(new SoldOut('No seat left'))`.
  */
-export function refused(refusal: Family | FougereError): Fault {
+export function refused(refusal: ErrorKind | FougereError): Fault {
   return async ({ address, op }) => {
-    if (typeof refusal !== 'string') throw errorFrom({ ...refusal.toJSON(), address, operation: op });
-    throw errorFrom({ code: refusal, message: `${address}.${op} refused ${refusal}`, address, operation: op });
+    if (typeof refusal !== 'string') throw ErrorParser.parse({ ...refusal.toJSON(), address, operation: op });
+    throw ErrorParser.parse({ code: refusal, message: `${address}.${op} refused ${refusal}`, address, operation: op });
   };
 }
 

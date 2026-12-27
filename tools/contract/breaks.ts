@@ -55,7 +55,7 @@ export const breaks: Break[] = [
   { name: 'a generic service by hand', file: 'core/dist/wire/Dependency.js', from: 'args.get(dependency) ??', to: '' },
   dropped('implements Partial<T>', 'this.json(provider.implements)'),
   dropped("a door link's answers", 'this.json(provider.answers)'),
-  dropped("a collector's refusals", 'this.json(collector.errors)'),
+  dropped("a collector's refusals", 'collector.errors && this.writerOf(collector).errorsByMethod(collector.errors)'),
   { name: "a computed field's type", file: emitted, from: 'fields.length > 0', to: 'false' },
   { name: 'a seed', file: emitted, from: "this.list('seeds', frond.seeds", to: "this.list('seeds', []" },
   { name: 'an extension', file: emitted, from: "this.list('extensions', frond.extensions ?? []", to: "this.list('extensions', []" },

@@ -4,5 +4,5 @@ import { FougereError } from '@fougere/error';
 export class ContainerError extends FougereError {
   static override readonly errorName: string = 'ContainerError';
 
-  override readonly code = 'container-refused';
+  static override readonly code = 'container-refused';
 }

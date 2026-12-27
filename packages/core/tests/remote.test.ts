@@ -1,7 +1,7 @@
 import fronds from './fixtures/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
 import { createContainer } from '@fougere/container';
-import { errorFrom, createApp, createLocalRunner, createAppRunner, FougereError } from '../src/index.js';
+import { ErrorParser, createApp, createLocalRunner, createAppRunner, FougereError } from '../src/index.js';
 import type { App, StorageFactory, Transport } from '../src/index.js';
 import type { SchemaView } from '@fougere/schema';
 import { Invocation } from '../src/wire/Invocation.js';
@@ -26,7 +26,7 @@ const asWire = (runner: Transport): Transport => async (call, invocation) => {
     return JSON.parse(JSON.stringify(await runner(sent.call, sent.invocation)));
   } catch (err) {
     if (err instanceof FougereError) {
-      throw errorFrom(JSON.parse(JSON.stringify(err.toJSON())));
+      throw ErrorParser.parse(JSON.parse(JSON.stringify(err.toJSON())));
     }
     throw err;
   }

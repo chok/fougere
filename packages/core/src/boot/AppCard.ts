@@ -6,6 +6,7 @@ import { CARD_FORMAT, type IdentityCard } from '../wire/card/IdentityCard.js';
 import type { CardOp } from '../wire/card/CardOp.js';
 import type { CardParam } from '../wire/card/CardParam.js';
 import { listens } from '../wire/Emit.js';
+import { errorOnCard } from '../wire/refusals.js';
 import type { App } from './App.js';
 
 type CardFrond = IdentityCard['fronds'][number];
@@ -91,7 +92,7 @@ export class AppCard {
       ...(input && { input: this.describe(input, name) }),
       ...(output && { output: this.describe(output, name) }),
       ...(cardinality && { cardinality }),
-      ...(errors?.length ? { errors } : {}),
+      ...(errors?.length ? { errors: errors.map(errorOnCard) } : {}),
       ...(heard && { listens: heard }),
       params: binding.map((bound) => this.param(bound)),
       kind,

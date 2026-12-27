@@ -3,7 +3,7 @@ import { ConflictError, FougereError, PaymentRequiredError, PublicError, Service
 import { statusOf } from '@fougere/http';
 
 class SoldOutError extends ConflictError {
-  override readonly code = 'SOLD_OUT';
+  static override readonly code = 'SOLD_OUT';
 }
 
 describe('statusOf', () => {

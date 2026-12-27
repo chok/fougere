@@ -4,5 +4,5 @@ import { FougereError } from '@fougere/error';
 export class RegistryError extends FougereError {
   static override readonly errorName: string = 'RegistryError';
 
-  override readonly code = 'registry-refused';
+  static override readonly code = 'registry-refused';
 }

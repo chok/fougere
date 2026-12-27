@@ -1,0 +1,311 @@
+{
+  "(app)": {
+    "extensionPoints": [
+      {
+        "answers": [
+          "role",
+          "lifecycle",
+          "boundary"
+        ],
+        "by": "name",
+        "point": "axis"
+      },
+      {
+        "answers": [
+          "collector"
+        ],
+        "by": "name",
+        "point": "binding source"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary alias"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary decoder"
+      },
+      {
+        "answers": [
+          "isoDate"
+        ],
+        "by": "name",
+        "point": "boundary encoder"
+      },
+      {
+        "answers": [
+          "role"
+        ],
+        "by": "name",
+        "point": "card form"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "format"
+      },
+      {
+        "answers": [
+          "uuidv7",
+          "uuid",
+          "cuid2"
+        ],
+        "by": "name",
+        "point": "generator"
+      },
+      {
+        "answers": [
+          "Create",
+          "Update",
+          "Primary",
+          "ListOptions",
+          "Page",
+          "ListResult",
+          "State",
+          "InvocationContext",
+          "Event"
+        ],
+        "by": "name",
+        "point": "marker"
+      },
+      {
+        "answers": [
+          "rest"
+        ],
+        "by": "name",
+        "point": "protocol"
+      },
+      {
+        "answers": [
+          "memory"
+        ],
+        "by": "name",
+        "point": "source type"
+      },
+      {
+        "answers": [],
+        "by": "name",
+        "point": "state keeper"
+      },
+      {
+        "answers": [
+          "http",
+          "https",
+          "binding"
+        ],
+        "by": "name",
+        "point": "transport"
+      },
+      {
+        "answers": [
+          "all",
+          "can",
+          "check",
+          "count",
+          "exists",
+          "fetch",
+          "find",
+          "get",
+          "has",
+          "health",
+          "is",
+          "list",
+          "load",
+          "mine",
+          "ping",
+          "quote",
+          "read",
+          "search",
+          "stats",
+          "status",
+          "who"
+        ],
+        "by": "name",
+        "point": "verb"
+      },
+      {
+        "answers": [
+          "schema",
+          "values",
+          "seeds"
+        ],
+        "by": "name",
+        "point": "extension"
+      }
+    ],
+    "fronds": {
+      "hall": {
+        "collectors": [],
+        "container": {
+          "Dispatcher": [],
+          "Dispatcher<ShowHandler>": [],
+          "Logger": [],
+          "Rest": [],
+          "Rest<ShowHandler>": [],
+          "ShowHandler": []
+        },
+        "entities": [],
+        "extensions": [],
+        "fromExtension": false,
+        "handlers": [
+          {
+            "address": "show",
+            "class": "ShowHandler",
+            "deps": [],
+            "exposed": true,
+            "operations": [
+              "book"
+            ]
+          }
+        ],
+        "presenters": [],
+        "providers": [],
+        "seeds": []
+      }
+    },
+    "listens": [],
+    "surfaces": {
+      "default": {
+        "card": {
+          "fronds": [
+            {
+              "entities": [],
+              "events": [],
+              "facades": [
+                {
+                  "name": "show",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "errors": [
+                        "CONFLICT",
+                        {
+                          "code": "SOLD_OUT",
+                          "kind": "CONFLICT"
+                        }
+                      ],
+                      "kind": "command",
+                      "name": "book",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "seats",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "name": "hall"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "operations": {
+          "hall/default/Show.book": {
+            "cardinality": "none",
+            "collectors": [],
+            "errors": [
+              "CONFLICT",
+              {
+                "code": "SOLD_OUT",
+                "kind": "CONFLICT"
+              }
+            ],
+            "exposure": {
+              "adapters": [],
+              "surfaces": [
+                "default"
+              ]
+            },
+            "implementation": "ShowHandler.book",
+            "kind": "command",
+            "outputClosed": false,
+            "parameters": [
+              {
+                "binding": {
+                  "kind": "param",
+                  "name": "seats",
+                  "shape": {
+                    "type": "number"
+                  }
+                },
+                "name": "seats",
+                "nullable": false,
+                "optional": false,
+                "undefinable": false
+              }
+            ],
+            "placement": "local",
+            "protocols": {},
+            "reach": {
+              "fronds": [],
+              "hops": 0
+            },
+            "semantics": {
+              "jsonObjectUndefined": "omitted",
+              "null": "explicit-value",
+              "optional": "undefined",
+              "undefined": "absence"
+            }
+          }
+        },
+        "pageCard": {
+          "fronds": [
+            {
+              "entities": [],
+              "events": [],
+              "facades": [
+                {
+                  "name": "show",
+                  "ops": [
+                    {
+                      "cardinality": "none",
+                      "errors": [
+                        "CONFLICT",
+                        {
+                          "code": "SOLD_OUT",
+                          "kind": "CONFLICT"
+                        }
+                      ],
+                      "kind": "command",
+                      "name": "book",
+                      "params": [
+                        {
+                          "from": "param",
+                          "name": "seats",
+                          "schema": {
+                            "type": "number"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "name": "hall"
+            }
+          ],
+          "x-fougere-card": "1.0"
+        },
+        "routes": [
+          {
+            "cardinality": "none",
+            "creates": false,
+            "operation": "show.book",
+            "route": "POST /api/hall/shows/book/:seats"
+          }
+        ]
+      }
+    }
+  }
+}

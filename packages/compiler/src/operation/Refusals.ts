@@ -1,5 +1,6 @@
 import ts from '@typescript/typescript6';
 import { eachOnce, type DeclaredError } from '@fougere/core';
+import type { ErrorClasses } from '../source/ErrorClasses.js';
 
 /**
  * What every method of a program may refuse, walked from each `new` of an error up to whoever reaches it.
@@ -11,12 +12,12 @@ export class Refusals {
   private readonly checker: ts.TypeChecker;
 
   /** The errors each method or function makes itself. */
-  private readonly thrown = new Map<ts.Node, Set<DeclaredError>>();
+  private readonly thrown = new Map<ts.Node, Set<ts.Symbol>>();
 
   /** Who hears what a method refuses: those calling it, and the method it overrides. */
   private readonly callers = new Map<ts.Node, Set<ts.Node>>();
 
-  private readonly errorsByMethod = new Map<ts.Node, Set<DeclaredError>>();
+  private readonly errorsByMethod = new Map<ts.Node, Set<ts.Symbol>>();
 
   private constructor(program: ts.Program) {
     this.checker = program.getTypeChecker();
@@ -34,15 +35,17 @@ export class Refusals {
     return refusals;
   }
 
-  /** Each error once, sorted. */
-  of(method: ts.Node): DeclaredError[] {
-    return eachOnce(this.errorsByMethod.get(this.declarationOf(method)) ?? []);
+  /** The classes of what it refuses, each once, sorted by code. */
+  async of(method: ts.Node, classes: ErrorClasses): Promise<DeclaredError[]> {
+    const symbols = [...this.errorsByMethod.get(this.declarationOf(method)) ?? []];
+    const errors = await Promise.all(symbols.map((symbol) => classes.of(symbol)));
+
+    return eachOnce(errors.filter((error) => error !== undefined));
   }
 
   private visit(node: ts.Node): void {
     if (ts.isNewExpression(node)) {
-      const error = this.errorIn(node);
-      if (error) this.add(this.thrown, this.holderOf(node), error);
+      for (const error of this.errorsIn(node)) this.add(this.thrown, this.holderOf(node), error);
     } else if (ts.isMethodDeclaration(node)) {
       for (const base of this.overriddenBy(node)) this.add(this.callers, this.declarationOf(node), base);
     } else if (ts.isCallExpression(node)) {
@@ -58,7 +61,7 @@ export class Refusals {
   }
 
   /** Gives the errors of a method to everyone who reaches it. */
-  private propagate(holder: ts.Node, errors: ReadonlySet<DeclaredError>): void {
+  private propagate(holder: ts.Node, errors: ReadonlySet<ts.Symbol>): void {
     const visited = new Set([holder]);
     for (const method of visited) {
       for (const error of errors) this.add(this.errorsByMethod, method, error);
@@ -80,19 +83,12 @@ export class Refusals {
     return (name && this.checker.getSymbolAtLocation(name)?.declarations?.[0]) ?? method;
   }
 
-  /** What a `new` says a caller may read: a class with a family, by its code when it writes its own. */
-  private errorIn(node: ts.NewExpression): DeclaredError | undefined {
-    const thrown = this.checker.getTypeAtLocation(node);
-    if (!['family', 'code', 'operation'].every((name) => thrown.getProperty(name))) return undefined;
-    const literalOf = (name: string): string | undefined => {
-      const type = this.checker.getTypeOfSymbolAtLocation(thrown.getProperty(name)!, node);
+  /** The classes a `new` makes, when a caller may read them: one with a kind. */
+  private errorsIn(node: ts.NewExpression): ts.Symbol[] {
+    const created = this.checker.getTypeAtLocation(node);
+    const isPublicError = (type: ts.Type): boolean => ['kind', 'code', 'operation'].every((name) => type.getProperty(name));
 
-      return type.isStringLiteral() ? type.value : undefined;
-    };
-    const family = literalOf('family') ?? 'BAD_REQUEST';
-    const code = literalOf('code') ?? family;
-
-    return code === family ? code : { code, family };
+    return (created.isUnion() ? created.types : [created]).filter(isPublicError).map((type) => type.symbol);
   }
 
   private overriddenBy(method: ts.MethodDeclaration): ts.Node[] {

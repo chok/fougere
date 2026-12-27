@@ -1,3 +1,4 @@
+import type { DeclaredError } from '@fougere/core';
 import { BootError, type Dependency, type Extended, type OperationsMap } from '@fougere/core/descriptor';
 import { isTypeNode, type DeclaredOperation, type DeclaredParam, type DeclaredParams, type DeclaredType } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView, type TypeNode } from '@fougere/schema';
@@ -40,12 +41,31 @@ export class ClassWriter {
     return entries.length > 0 ? `{ ${entries.join(', ')} }` : '{}';
   }
 
+  /** `{ missing: [UnauthorizedError] }`: what each method of a class refuses. */
+  errorsByMethod(errors: Readonly<Record<string, readonly DeclaredError[]>>): string {
+    return `{ ${Object.entries(errors).map(([method, refused]) => `${method}: ${this.errors(refused)}`).join(', ')} }`;
+  }
+
+  private errors(errors: readonly DeclaredError[]): string {
+    return `[${errors.map((error) => this.error(error)).join(', ')}]`;
+  }
+
+  /** An error by its class, one of Fougere's under the name `@fougere/core` gives it. */
+  private error(error: DeclaredError): string {
+    const origin = typeof error === 'function' ? Origin.of(error) : undefined;
+    if (!origin) return this.value(error);
+    const { name, from } = this.imports.packageFactoryOf(error as object) ?? {};
+
+    return name && from === '@fougere/error'
+      ? this.imports.fromPackage(name, '@fougere/core')
+      : this.imports.byName(error as object, origin.filePath, origin.name);
+  }
+
   private operation({ params, output, errors, description }: DeclaredOperation): string {
-    const errorTexts = errors?.map((error) => (typeof error === 'string' ? this.value(error) : `{ code: ${this.value(error.code)}, family: ${this.value(error.family)} }`));
     const parts = [
       `params: ${this.params(params)}`,
       ...(output === undefined ? [] : [`output: ${this.param(output)}`]),
-      ...(errorTexts ? [`errors: [${errorTexts.join(', ')}]`] : []),
+      ...(errors ? [`errors: ${this.errors(errors)}`] : []),
       ...(description ? [`description: ${this.value(description)}`] : []),
     ];
 

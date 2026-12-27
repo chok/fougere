@@ -1,0 +1,13 @@
+{
+  "(app)": {
+    "refused": [
+      {
+        "code": "error-not-exported",
+        "filePath": "<repo>/packages/compiler/tests/fixtures-refusals-own-error/hidden/fronds/hall/handlers/ShowHandler.ts",
+        "message": "SoldOutError is thrown by an operation and its file does not export it, so what the operation refuses cannot be told. Write `export class SoldOutError`.",
+        "severity": "blocking",
+        "subject": "SoldOutError"
+      }
+    ]
+  }
+}

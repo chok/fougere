@@ -38,10 +38,10 @@ describe('an answer given for an operation', () => {
 
 describe('a refusal of another process', () => {
   class SoldOut extends ConflictError {
-    override readonly code = 'SOLD_OUT';
+    static override readonly code = 'SOLD_OUT';
   }
 
-  it('may be an error of your own, read under its code and its family', async () => {
+  it('may be an error of your own, read under its code and its kind', async () => {
     await using app = await testApp({ root, split: true, faults: { 'price.total': refused(new SoldOut('No seat left')) } });
 
     const failure = await app.call('cart.checkout').catch((error: unknown) => error);

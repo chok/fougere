@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { EffectiveOperationModel } from '@fougere/core';
+import { codeOf, ConflictError, EffectiveOperationModel, ForbiddenError, UnauthorizedError } from '@fougere/core';
 import { scanProject } from '../src/index.js';
 
 const root = join(import.meta.dirname, 'fixtures-collector-refuses');
@@ -15,9 +15,9 @@ describe('a collector\'s missing() and collect()', () => {
     const { fronds } = await scanProject(root);
     const desk = fronds.find((frond) => frond.name === 'desk')!;
     const { operations } = EffectiveOperationModel.of(fronds, { diagnostics: [] });
-    const errorsOf = (name: string) => operations.find((op) => op.frond === 'desk' && op.name === name)!.errors ?? [];
+    const errorsOf = (name: string) => operations.find((op) => op.frond === 'desk' && op.name === name)!.errors?.map(codeOf) ?? [];
 
-    expect(desk.collectors[0]!.errors).toEqual({ missing: ['UNAUTHORIZED'], collect: ['FORBIDDEN'] });
+    expect(desk.collectors[0]!.errors).toEqual({ missing: [UnauthorizedError], collect: [ForbiddenError] });
     expect([...errorsOf('mine')].sort()).toEqual(['CONFLICT', 'FORBIDDEN', 'UNAUTHORIZED']);
     expect(errorsOf('maybe')).toEqual(['CONFLICT', 'FORBIDDEN']);
   }, 30_000);
@@ -26,6 +26,6 @@ describe('a collector\'s missing() and collect()', () => {
     const { fronds } = await scanProject(root);
     const desk = fronds.find((frond) => frond.name === 'desk')!;
 
-    expect(desk.providers.find((provider) => provider.name === 'LockedVisitor')).toMatchObject({ implements: ['Collect<Visitor>'], errors: { collect: ['CONFLICT', 'FORBIDDEN'] } });
+    expect(desk.providers.find((provider) => provider.name === 'LockedVisitor')).toMatchObject({ implements: ['Collect<Visitor>'], errors: { collect: [ConflictError, ForbiddenError] } });
   }, 30_000);
 });
