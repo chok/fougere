@@ -28,6 +28,7 @@ describe('a scalar handed to a logger', () => {
     log.info('cache miss', 42, { ok: true }, [1, 2], null);
 
     expect(lines[0]!.args).toEqual([{ value: 42 }, { ok: true }, { value: [1, 2] }, { value: null }]);
+    expect(lines[0]!.args.map(argumentText)).toEqual(['42', '{"ok":true}', '[1,2]', 'null']);
   });
 
   it('is printed as itself — the terminal is not where the event travels', () => {

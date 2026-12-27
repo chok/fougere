@@ -15,7 +15,8 @@ export interface LogRecord {
 }
 
 /** An argument of a log line, as text. */
-export function argumentText(value: unknown): string {
+export function argumentText(argument: unknown): string {
+  const value = LineData.valueIn(argument);
   if (typeof value === 'string') return value;
   if (LineData.isError(value)) return `${value.name}: ${value.message}`;
   try {

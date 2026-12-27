@@ -9,6 +9,13 @@ export class LineData {
     return typeof data === 'object' && data !== null && !Array.isArray(data) ? data : { value: data };
   }
 
+  /** The value `of` had to put in an object, or what it is given. */
+  static valueIn(data: unknown): unknown {
+    const isBoxed = typeof data === 'object' && data !== null && Object.keys(data).join() === 'value';
+
+    return isBoxed ? (data as { value: unknown }).value : data;
+  }
+
   /** Whether what a line carries is an error, or was one before the line was kept. */
   static isError(value: unknown): value is Error {
     if (value instanceof Error) return true;
