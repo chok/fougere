@@ -1,3 +1,4 @@
+import type { Term } from '@fougere/registry';
 import type { ValueSources } from '../extension/ValueSources.js';
 import type { Container } from '@fougere/container';
 import type { ProtocolConfig } from '../extension/Protocol.js';
@@ -27,9 +28,9 @@ export interface CreateAppOptions extends SourceRouting {
   sourcesFactory?: (reads: unknown[], frond: string) => Promise<unknown> | unknown;
   /**
    * What this process answers by name.
-   * Ex: `StringFormats.register('slug', …)`.
+   * Ex: `StringFormats.term('slug', …)`.
    */
-  vocabulary?: readonly unknown[];
+  vocabulary?: readonly Term<unknown>[];
   /** What this app STATES it hosts — `frond('blog', { entities: [Post] })`. */
   fronds?: readonly FrondDescriptor[];
   /** Who inherits code from whom: `FougereConfig.fronds`, whole. */

@@ -367,11 +367,10 @@ and `refusals.test.ts`.
 `BindingSources` are bare instances; `Sources` and `Transports` extend it to add `open`, and `Axes` to rebuild the
 composed format a registration changes. A name has ONE answer: the same answer registered again is a
 no-op, a different one is refused naming the registry, `replace` says standing in its place is the
-point. It used to be a `Map.set`, so two packages registering `sqlite` lost the first in silence. A
-host re-reading the project in the same process says so — `fougere dev` reloads inside
-`Registry.reloading`, where an answer replaces the one it had; the packages it does not re-run keep
-theirs. Measured 2026-10-18: `--watch` re-registers each `vocabulary/` file with a new function, Nuxt
-and Vite restart in a fresh context and re-register nothing. A registry is ONE form of an extension
+point. It used to be a `Map.set`, so two packages registering `sqlite` lost the first in silence. A package
+REGISTERS as it loads and a project states a TERM: its words sit beside the packages' (`Registry.teach`), put in
+place together at boot and undone when it fails, so a project read again keeps no word it removed and an app that
+goes on running keeps its own. A `reloading` mode did it before 2026-12-28, and let any second answer pass. A registry is ONE form of an extension
 point — answered by NAME; the other is answered by TYPE (a port, a host port, a middleware), read off the
 class hierarchy at boot. `resolve` throws and lists what the process answers; `find` returns
 `undefined` for a caller that has its own words for the absence.
@@ -869,8 +868,8 @@ cold. Under Bun, `type: 'sqlite'` is realized by `bun:sqlite` (`openOnBun`, `ada
 states by its SHAPE; the eight convention directories and the import scope are the one place
 a NAME is the declaration, and the only ones a project may restate (`conventions:` in
 `fougere.config.ts`). Two of them extend the FRAMEWORK rather than declare a domain. A
-`vocabulary/` file EXPORTS what it registers — `export const slug = StringFormats.register('slug', …)`,
-`Verbs.register('total', 'query')` — and the statement lists it for the whole PROCESS, beside the
+`vocabulary/` file EXPORTS a term — `export const slug = StringFormats.term('slug', …)`,
+`Verbs.term('total', 'query')` — and the statement lists it for the whole PROCESS, beside the
 fronds (`export const vocabulary = [slug]` in `fronds.ts`, `CreateAppOptions.vocabulary`): a
 registry answers every entity, whichever frond the file sits in. An entity still names the word
 (`format: 'slug'`), which is what a card carries. It used to register at module level and be

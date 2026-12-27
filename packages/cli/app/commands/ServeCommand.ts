@@ -4,7 +4,6 @@ import { BootError, createLocalRunner, identityFromEnv, LogThreshold, Protocols,
 import { answer as webAnswer } from '@fougere/app/answer';
 import type { ProjectSources } from '@fougere/app/project';
 import { ALIASES, appOptionsFileIn, BUILD_DIRECTORY, loadConfig, registerFrondAliases } from '@fougere/core/node';
-import { Registry } from '@fougere/registry';
 import { LOOPBACK_HOSTS, serve, type RunningReceiver } from '@fougere/transport-http';
 import { AppAddress } from '../../src/AppAddress.js';
 import { Command, type Typed } from '../../src/command/Command.js';
@@ -140,7 +139,7 @@ export default class ServeCommand extends Command {
     const start = performance.now();
     hosting.sources?.forget();
     try {
-      const next = await Registry.reloading(() => this.boot(hosting));
+      const next = await this.boot(hosting);
       this.lastRefusal = undefined;
       this.ui.step(`reloaded in ${(performance.now() - start).toFixed(0)} ms`);
       await replace(next);

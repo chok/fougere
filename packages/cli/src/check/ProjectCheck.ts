@@ -44,7 +44,7 @@ export class ProjectCheck {
   private async startRefusals(): Promise<Diagnostic[]> {
     const { root, config, source, vocabulary = [] } = this.project;
     const file = appOptionsFileIn(root);
-    const read = file ? await appOptionsIn(file) : { fronds: source, vocabulary };
+    const read = file ? await appOptionsIn(file) : { fronds: source, vocabulary: vocabulary.map(({ term }) => term) };
     const { refusalsOf } = await import('@fougere/defaults');
     const level = logLevel();
     setLogLevel('error');

@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { BootError, bootRefusals, Topology, type CreateAppOptions, type FougereConfig, type Reason } from '@fougere/core';
 import { appsIn, configModules } from '@fougere/core/node';
+import { Registry } from '@fougere/registry';
 import { SourceEntry } from '../storage/SourceEntry.js';
 import { storageUnopened } from '../storage/resolveStorage.js';
 import { ProcessOptions } from './ProcessOptions.js';
@@ -9,7 +10,11 @@ import { ProjectModules } from './ProjectModules.js';
 type Read = Required<Pick<CreateAppOptions, 'fronds'>> & Pick<CreateAppOptions, 'vocabulary'>;
 
 /** Why the project at `root` would not start, its fronds all in one process and no source opened. */
-export async function refusalsOf(root: string, config: FougereConfig, { fronds, vocabulary }: Read): Promise<readonly Reason[]> {
+export function refusalsOf(root: string, config: FougereConfig, read: Read): Promise<readonly Reason[]> {
+  return Registry.teaching(read.vocabulary ?? [], () => reasonsOf(root, config, read));
+}
+
+async function reasonsOf(root: string, config: FougereConfig, { fronds, vocabulary }: Read): Promise<readonly Reason[]> {
   const directories = [root, ...appsIn(root).map((app) => join(root, 'apps', app))];
   const ofSources = Object.entries(config.sources ?? {}).flatMap(([name, entry]) => new SourceEntry(name, entry).refusals(directories));
   try {

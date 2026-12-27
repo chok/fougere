@@ -1,13 +1,15 @@
 ---
 '@fougere/registry': minor
 '@fougere/core': minor
-'@fougere/schema': minor
-'@fougere/compiler': minor
+'@fougere/defaults': minor
+'@fougere/app': minor
+'@fougere/cli': minor
 ---
 
-A `vocabulary/` file registers its word and exports it: `export const slug = StringFormats.register('slug', …)`.
+The words of a project are put in place together when its app starts, in place of those it had.
 
-- Breaking: `term()` and the class `Term` are gone, `register` hands back what it is given. The export is what keeps the file in a build, so do not leave it out.
-- Everything a `vocabulary/` file exports by name is listed in `fronds.ts`.
-- `Registry.reloading` takes the reload alone: nobody read what it replaced, so the second parameter and the type `Replaced` are gone.
+- `fougere dev` forgets a word whose file was removed; it kept it until the next start.
+- A transport or a source type of the project goes in `vocabulary/` as a `term()`, where it is read again safely.
+- Breaking: `Registry.reloading` and the type `Replaced` are gone. `Registry.teach(terms)` puts words in place, `Registry.teaching(terms, run)` undoes it when `run` fails.
+- Breaking: `Term.is` and `term.register()` are gone.
 - A name asked of a registry that answers nothing says Fougere may be installed twice, and the command that shows it, instead of looking for the other copy.

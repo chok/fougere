@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { applyConfig, createApp, Logger, migrating, resolveConventions, Topology } from '@fougere/core';
 import { JITI_OPTIONS, appRunningIn, configFileNear, configModules, frondAliases, loadNearestConfig, projectNameOf, projectRootOf, setModuleLoader } from '@fougere/core/node';
 import { appOptionsOf, ProcessOptions, resolveStorage, type ResolvedStorage } from '@fougere/defaults';
+import { Registry } from '@fougere/registry';
 import type { App, CreateAppOptions, FougereConfig } from '@fougere/core';
 import { HostedProject } from '../project/HostedProject.js';
 import { Attempt } from './Attempt.js';
@@ -69,19 +70,19 @@ export class HostedApp {
     applyConfig(config);
     if (this.readsSources()) await this.loadSourcesWith(await frondAliases(this.root, resolveConventions(config.conventions)));
 
-    const app = await createApp(await this.appOptions(config));
+    const read = this.options.fronds ? this.options : await appOptionsOf(this.root, { conventions: config.conventions });
+    const app = await Registry.teaching(read.vocabulary ?? [], async () => createApp(await this.appOptions(config, read)));
     log.info(`ascent: ${app.extensions().join(' → ') || 'nothing declared'}`);
     log.info(`ready in ${(performance.now() - start).toFixed(0)}ms — ${app.fronds.length} frond(s)`);
 
     return app;
   }
 
-  private async appOptions(config: FougereConfig): Promise<CreateAppOptions> {
+  private async appOptions(config: FougereConfig, { fronds = [], vocabulary }: Pick<CreateAppOptions, 'fronds' | 'vocabulary'>): Promise<CreateAppOptions> {
     const { app, remoteTransport, extensions = [], storage: given } = this.options;
     const name = app ?? appRunningIn(this.directory);
     const placement = Topology.of(config).placement(undefined, name);
     const { fronds: fromConfig } = await configModules(config.fronds);
-    const { fronds = [], vocabulary } = this.options.fronds ? this.options : await appOptionsOf(this.root, { conventions: config.conventions });
     const storage = given ?? resolveStorage(config.sources, this.root);
 
     return new ProcessOptions({

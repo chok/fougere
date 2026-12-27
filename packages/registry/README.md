@@ -22,22 +22,20 @@ Generators.register('ulid', other);    // refused — The generator 'ulid' is re
 Generators.replace('ulid', other);     // said: standing in its place is the point
 ```
 
-A host that re-reads a project in the same process re-runs the files that answer, and says so:
-
-```ts
-await Registry.reloading(() => boot());
-```
-
-Inside that call, an answer replaces the one it had. The packages the host does not re-run keep
-theirs, so a reload loses nothing.
-
 ## From a project
 
 ```ts
 // fronds/shop/vocabulary/ulid.ts
-export const ulid = Generators.register('ulid', () => …);
+export const ulid = Generators.term('ulid', () => …);
 ```
 
-`register` hands the answer back, so the file exports it and the statement lists it for the process
-(`export const vocabulary = [ulid]` in `fronds.ts`). Export it: a file nothing imports a value from is
-dropped by a bundler, and what it registered with it.
+A term registers nothing: it says what the project teaches. The statement lists them
+(`export const vocabulary = [ulid]` in `fronds.ts`), and the boot puts them in place together:
+
+```ts
+const undo = Registry.teach([ulid]);              // in place of the words the project had, all or none
+await Registry.teaching([ulid], () => boot());    // the same, undone when the boot fails
+```
+
+So a project read again after a change starts from its new words alone: one that was removed is gone, and one
+that does not start leaves the running app with its own.

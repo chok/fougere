@@ -32,3 +32,4 @@ export { entitiesKeptBy, isRepository } from '../prefab/Repository.js';
 
 export { PortCandidates } from './PortCandidates.js';
 export { BootError } from '../BootError.js';
+export { Term } from '@fougere/registry';

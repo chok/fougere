@@ -56,6 +56,9 @@ export class AppBoot {
 
   private readonly modules: Modules;
 
+  /** Puts back the words of the app before it, which goes on when this one does not start. */
+  private forgetWords = (): void => {};
+
   constructor(options: CreateAppOptions, moduleTypes: readonly ModuleType[]) {
     this.options = { ...options, extensions: this.lastOfEachName(options.extensions), ...(options.remotes && { remotes: this.withoutPrototype(options.remotes) }) };
     this.modules = new Modules(moduleTypes, this.options);
@@ -90,6 +93,7 @@ export class AppBoot {
       if (cause instanceof BootError) return cause.reasons;
       throw cause;
     } finally {
+      this.forgetWords();
       await this.release();
     }
   }
@@ -103,6 +107,7 @@ export class AppBoot {
 
   private async assemble(): Promise<Assembly> {
     const { options, container, log, findings } = this;
+    if (options.vocabulary) this.forgetWords = Registry.teach(options.vocabulary);
     container.registerValue('Logger', new Logger('app', { lineBuffer: this.lineBuffer, during: operation.current }));
     log.debug('builtins registered (Logger)');
 
@@ -250,6 +255,7 @@ export class AppBoot {
   }
 
   private async abandon(cause: unknown): Promise<never> {
+    this.forgetWords();
     try {
       await this.release();
     } catch (refused) {

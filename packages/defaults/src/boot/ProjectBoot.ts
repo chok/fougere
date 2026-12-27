@@ -1,5 +1,6 @@
 import { applyConfig, createApp, Logger, Topology, type App, type CreateAppOptions, type Extension, type FougereConfig, type Transport } from '@fougere/core';
 import { configModules, loadConfig, projectNameOf, refuseUnknownApps } from '@fougere/core/node';
+import { Registry } from '@fougere/registry';
 import type { Container } from '@fougere/container';
 import type { ResolvedStorage } from '../storage/ResolvedStorage.js';
 import { ProcessOptions, type ProcessStart } from './ProcessOptions.js';
@@ -33,6 +34,8 @@ export interface BootOptions {
   extensions?: readonly (Extension | undefined)[];
 }
 
+type FrondsRead = Awaited<ReturnType<ProjectFronds['read']>>;
+
 /** One process of a project started from its files: its config, its fronds, then its sources. */
 export class ProjectBoot {
   private readonly root: string;
@@ -52,7 +55,8 @@ export class ProjectBoot {
     this.log.info(`root: ${this.root}`);
 
     const config = await this.config();
-    const app = await createApp(new ProcessOptions(await this.start(config)).all);
+    const read = await new ProjectFronds(this.code, config.conventions).read();
+    const app = await Registry.teaching(read.vocabulary, async () => createApp(new ProcessOptions(await this.start(config, read)).all));
     this.log.info(`ascent: ${app.extensions().join(' → ') || 'nothing declared'}`);
     this.log.info(`ready in ${(performance.now() - start).toFixed(0)}ms — ${app.fronds.length} frond(s)`);
 
@@ -69,11 +73,10 @@ export class ProjectBoot {
   }
 
   /** The sources come last: nothing is left open when a frond does not load. */
-  private async start(config: FougereConfig): Promise<ProcessStart> {
+  private async start(config: FougereConfig, { fronds, vocabulary }: FrondsRead): Promise<ProcessStart> {
     const { process: name, app, createContainer, remoteTransport, onEmit, extensions } = this.options;
     const placement = this.placement(config);
     const fromConfig = await configModules(config.fronds, new ProjectModules(this.root, this.options.built).load);
-    const { fronds, vocabulary } = await new ProjectFronds(this.code, config.conventions).read();
 
     return {
       name: name ?? app ?? projectNameOf(this.root),

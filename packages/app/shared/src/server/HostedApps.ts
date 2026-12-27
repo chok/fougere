@@ -1,5 +1,4 @@
 import type { App } from '@fougere/core';
-import { Registry } from '@fougere/registry';
 import type { FougereServerConfig } from './FougereServerConfig.js';
 import { HostedApp } from './HostedApp.js';
 import { Restarts } from './Restarts.js';
@@ -31,7 +30,7 @@ export class HostedApps {
   /** Boots the app again, then releases every one replaced; a refusal leaves them serving. */
   async reload(timeoutMs?: number): Promise<App> {
     this.replaceBy(this.current.with());
-    const app = await Registry.reloading(() => this.current.booted());
+    const app = await this.current.booted();
     for (const replaced of this.replaced.splice(0)) await replaced.release(timeoutMs);
 
     return app;

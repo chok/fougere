@@ -1,7 +1,7 @@
 /** What a host started by `fougere serve` answers to the other commands, and how it stops. */
 import { spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { identityFromEnv } from '@fougere/core';
@@ -116,15 +116,18 @@ it('boots again when the config changes, and once a migration brings the databas
   }
 }, 40_000);
 
-it.each([['dev', []], ['serve', ['build']]])('%s reads the config once: it may name an entity, and register a word', async (command, before) => {
+it.each([['dev', []], ['serve', ['build']]])('%s reads the config once: it may name an entity, and a source of the project', async (command, before) => {
   const root = await copyOf('fixtures-cycle');
   try {
-    const config = await readFile(join(root, 'fougere.config.ts'), 'utf8');
     await writeFile(join(root, 'fougere.config.ts'), `import Customer from './fronds/shop/entities/Customer.js';
-import { Transports } from '@fougere/core';
-Transports.register('tcp', { open: () => async () => Customer.name });
-console.log('config read');
-${config}`);
+console.log('config read', Customer.name);
+export default { sources: { main: { type: 'box' } } };
+`);
+    await mkdir(join(root, 'fronds/shop/vocabulary'));
+    await writeFile(join(root, 'fronds/shop/vocabulary/box.ts'), `import { Sources } from '@fougere/core';
+import { Format } from '@fougere/schema';
+export const box = Sources.term('box', { format: Format.of('box').key('type', Format.tokens(['box'])).closed(), open: () => Sources.open({ type: 'memory' }, 'sources.main') });
+`);
     for (const one of before) expect(await fougere(root, [one])).toMatchObject({ code: 0 });
     const { url, printed } = await serving({}, [command], root);
 

@@ -4,13 +4,14 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { EffectiveOperationModel } from '@fougere/core';
+import { createApp, EffectiveOperationModel } from '@fougere/core';
 import { scanProject } from '../src/index.js';
 
 describe('a verb taught in vocabulary/', () => {
   it('tells the kind of every op that leads with it', async () => {
-    const { fronds } = await scanProject(join(import.meta.dirname, 'fixtures-verbs'));
+    const { fronds, vocabulary } = await scanProject(join(import.meta.dirname, 'fixtures-verbs'));
     // What `createApp` does with a scan's vocabulary, before it reads an op.
+    await createApp({ fronds: [], vocabulary: vocabulary!.map(({ term }) => term) });
     const model = EffectiveOperationModel.of(fronds);
     const price = fronds[0]!.handlers.find((one) => one.address === 'price')!;
 

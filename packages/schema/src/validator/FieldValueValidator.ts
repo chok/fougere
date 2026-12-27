@@ -82,7 +82,7 @@ export class FieldValueValidator {
     const custom = StringFormats.find(name);
     if (!custom && !(name in engineFormats)) {
       throw new SchemaError(
-        `Unknown format '${name}'. Define it in vocabulary/: export const ${name} = StringFormats.register('${name}', …).`,
+        `Unknown format '${name}'. Define it in vocabulary/: export const ${name} = StringFormats.term('${name}', …).`,
       );
     }
 
