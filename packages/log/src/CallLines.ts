@@ -1,4 +1,4 @@
-import { CARRIES_LINE, Failure, outcomeOf, type AppMiddleware, type Logger } from '@fougere/core';
+import { CARRIES_LINE, Failure, FougereError, type AppMiddleware, type Logger } from '@fougere/core';
 
 type Context = Parameters<AppMiddleware>[0];
 
@@ -27,8 +27,7 @@ class CallLine {
   }
 
   failed(error: unknown): void {
-    const { outcome, error: code } = outcomeOf(error);
-    if (outcome === 'refused') this.log.info(`${this.name} refused ${code}: ${(error as Error).message} ${this.cost}`);
+    if (error instanceof FougereError && error.isRefusal()) this.log.info(`${this.name} refused ${error.code}: ${error.message} ${this.cost}`);
     else Failure.of(error).write(`${this.name} ${this.cost}`, error, (text, ...args) => this.log.error(text, ...args));
   }
 

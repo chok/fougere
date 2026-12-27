@@ -1,4 +1,4 @@
-import { ambient, CARRIES_LINE, outcomeOf, type AppMiddleware, type OperationContext } from '@fougere/core';
+import { ambient, CARRIES_LINE, Failure, FougereError, type AppMiddleware, type OperationContext } from '@fougere/core';
 import type { FinishedSpan, SpanSink } from './FinishedSpan.js';
 import type { SpanContext } from './SpanContext.js';
 import { Step } from './Step.js';
@@ -50,8 +50,11 @@ export class Tracer {
 
         return answer;
       } catch (thrown) {
-        const { outcome, error, id } = outcomeOf(thrown);
-        this.hand(step.finish({ ...ending, outcome, error, failure: id, ...(outcome === 'error' && { thrown }) }));
+        const error = Failure.codeOf(thrown);
+        const isRefusal = thrown instanceof FougereError && thrown.isRefusal();
+        this.hand(step.finish(isRefusal
+          ? { ...ending, outcome: 'refused', error, failure: undefined }
+          : { ...ending, outcome: 'error', error, failure: Failure.of(thrown).id, thrown }));
         throw thrown;
       }
     });

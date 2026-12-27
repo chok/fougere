@@ -1,4 +1,3 @@
-import type { Outcome } from '@fougere/core';
 import type { SpanContext } from './SpanContext.js';
 
 /** What a span is a span of: an operation, or a statement under one. */
@@ -28,7 +27,7 @@ export interface FinishedSpan extends SpanContext {
   selfMs: number;
   /** How many statements ran under this step — one per row is the shape of an N+1. */
   statements: number;
-  outcome: Outcome;
+  outcome: 'ok' | 'refused' | 'error';
   /** The code it was refused or failed under, absent when it answered. */
   error: string | undefined;
   /** What the logs name its failure by, in every process it went through. */

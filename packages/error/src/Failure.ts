@@ -26,6 +26,13 @@ export class Failure {
     return failure;
   }
 
+  /** What to call any thrown value: its code, or its class when it has none. Ex: `SOLD_OUT`, `TypeError`. */
+  static codeOf(thrown: unknown): string {
+    const { code, name } = (thrown ?? {}) as { code?: unknown; name?: unknown };
+
+    return typeof code === 'string' ? code : String(name ?? 'error');
+  }
+
   /** Lets go of a value once its request is answered: thrown again, it is another failure. */
   static forget(thrown: unknown): void {
     for (let one = thrown; typeof one === 'object' && one !== null; one = (one as { cause?: unknown }).cause) Failure.byError.delete(one);

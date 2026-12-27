@@ -1,11 +1,11 @@
-import { Failure, FougereError, outcomeOf, PublicError, type ErrorDescriptor } from '@fougere/error';
+import { Failure, FougereError, PublicError, type ErrorDescriptor } from '@fougere/error';
 import { Logger } from '../builtin/Logger.js';
 
 const log = new Logger('error');
 
 /** What a caller may read of anything thrown: a refusal whole, a failure under the id the log names it by — its message too when it is a `PublicError`. */
 export function toPublicError(thrown: unknown): ErrorDescriptor {
-  if (outcomeOf(thrown).outcome === 'refused') return (thrown as PublicError).toJSON();
+  if (thrown instanceof FougereError && thrown.isRefusal()) return thrown.toJSON();
 
   const failure = Failure.of(thrown);
   const { address, operation } = (thrown ?? {}) as Partial<FougereError>;

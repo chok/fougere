@@ -635,7 +635,7 @@ alone makes an error public, or one failure would be two. Every
 door asks `toPublicError` (`core/src/wire/`), and the HTTP status is `@fougere/http`'s (`statusOf`), a
 `Record<ErrorKind, number>`, so a kind with no status does not compile. A trace counts a refusal as `refused` and
 an outage or an accident as `error`, and a log line follows it: a refusal is an `info` without a stack
-(`outcomeOf`, `error/src/Outcome.ts`). Pinned by `error/tests/`, `log/tests/failure-across.test.ts`
+(`isRefusal`, which each class answers). Pinned by `error/tests/`, `log/tests/failure-across.test.ts`
 and `testing/tests/own-error.test.ts`.
 
 **The kernel is three gestures — build a class, stand one in front of another, pass a call — and every subject is a

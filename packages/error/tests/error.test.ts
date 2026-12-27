@@ -67,6 +67,7 @@ describe('the kinds', () => {
   it('tell an outage from a refusal', () => {
     expect(new ServiceUnavailableError('down')).toBeInstanceOf(OutageError);
     expect(new ConflictError('taken')).not.toBeInstanceOf(OutageError);
+    expect([new ConflictError('taken'), new ServiceUnavailableError('down'), new FougereError('bug')].map((one) => one.isRefusal())).toEqual([true, false, false]);
   });
 });
 

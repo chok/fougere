@@ -32,6 +32,11 @@ export class FougereError<Code extends string = string> extends Error {
     return (this.constructor as typeof FougereError).code as Code;
   }
 
+  /** Whether the app said no, as it should; anything else is a failure somebody has to look at. */
+  isRefusal(): boolean {
+    return false;
+  }
+
   /** Where the call was refused; the innermost facade wins. */
   at(address: string, operation: string): this {
     this.address ??= address;

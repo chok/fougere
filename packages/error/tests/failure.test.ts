@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ErrorParser, Failure, FougereError, outcomeOf, ConflictError } from '../src/index.js';
+import { ErrorParser, Failure, FougereError } from '../src/index.js';
 
 const lines = () => {
   const printed: unknown[][] = [];
@@ -43,7 +43,8 @@ describe('Failure', () => {
     expect(Failure.of(shared).id).not.toBe(first);
   });
 
-  it('names no refusal, which is an answer', () => {
-    expect(outcomeOf(new ConflictError('taken'))).toEqual({ outcome: 'refused', error: 'CONFLICT' });
+  it('calls a thrown value by its code, or by its class when it has none', () => {
+    expect([new FougereError('x'), new TypeError('x'), Object.assign(new Error('x'), { code: 'ENOENT' }), 'boom'].map((one) => Failure.codeOf(one)))
+      .toEqual(['INTERNAL_ERROR', 'TypeError', 'ENOENT', 'error']);
   });
 });

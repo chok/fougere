@@ -1,4 +1,4 @@
-import { ErrorParser, FougereError, outcomeOf } from '@fougere/error';
+import { ErrorParser, FougereError } from '@fougere/error';
 import { DoorTransition } from '../dispatch/DoorTransition.js';
 import { DoorRequest } from '../wire/DoorRequest.js';
 import { toPublicError } from '../wire/toPublicError.js';
@@ -77,9 +77,9 @@ export class DoorExecution<Received, Decoded, Answer> {
     const refusal = failure instanceof FougereError
       ? failure
       : new FougereError((failure as Error)?.message ?? String(failure), { cause: failure });
-    if (this.door.trusted) return refusal;
+    if (this.door.trusted || refusal.isRefusal()) return refusal;
 
-    return outcomeOf(refusal).outcome === 'refused' ? refusal : ErrorParser.parse(toPublicError(refusal));
+    return ErrorParser.parse(toPublicError(refusal));
   }
 
   private publish(stage: 'received' | 'decoded' | 'encoded'): void {

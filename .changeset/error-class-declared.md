@@ -17,3 +17,4 @@ An error states its code on its class, and what an operation refuses is the clas
 - Breaking: `family` is `kind`, on an error, on the wire and on a card, and the type `Family` is `ErrorKind`. Redeploy the processes of an app together.
 - Breaking: `errorFrom(json)` is `ErrorParser.parse(json)`.
 - An error is named after its class, `SoldOutError` where it was `ConflictError`. `errorName` is gone, and `instanceof` is the plain one again: `@fougere/error` is loaded once.
+- `outcomeOf(thrown)` is gone: a `FougereError` answers `isRefusal()`, and `Failure.codeOf(thrown)` names any thrown value.

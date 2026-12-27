@@ -1,4 +1,4 @@
-import { listens, outcomeOf, RPC_ADDRESS, validationErrorsOf, type App, type Call, type CallRecord, type DispatchTransition } from '@fougere/core';
+import { Failure, FougereError, listens, RPC_ADDRESS, validationErrorsOf, type App, type Call, type CallRecord, type DispatchTransition } from '@fougere/core';
 import { dotted } from '@fougere/schema';
 import { ProjectStack } from '../ProjectStack.js';
 import { Ring } from './Ring.js';
@@ -70,15 +70,15 @@ export class CallRing extends Ring<CallRecord> {
   }
 
   private refuse(record: CallRecord, thrown: unknown): void {
-    const { outcome, error, id } = outcomeOf(thrown);
+    const isRefusal = thrown instanceof FougereError && thrown.isRefusal();
     const { message } = (thrown ?? {}) as { message?: unknown };
-    record.status = outcome === 'refused' ? 'refused' : 'failed';
+    record.status = isRefusal ? 'refused' : 'failed';
     const fields = (validationErrorsOf(thrown) ?? []).map(({ path, message: said }) => ({ path: dotted(path), message: said }));
-    const at = outcome === 'error' ? new ProjectStack(thrown).place() : undefined;
+    const at = isRefusal ? undefined : new ProjectStack(thrown).place();
     record.refusal = {
-      code: error,
+      code: Failure.codeOf(thrown),
       message: typeof message === 'string' ? message : String(thrown),
-      ...(id !== undefined && { id }),
+      ...(!isRefusal && { id: Failure.of(thrown).id }),
       ...(fields.length > 0 && { fields }),
       ...(at !== undefined && { at }),
     };

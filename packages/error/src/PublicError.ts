@@ -17,6 +17,10 @@ export class PublicError extends FougereError {
     return (this.constructor as typeof PublicError).kind;
   }
 
+  override isRefusal(): boolean {
+    return true;
+  }
+
   override toJSON(): ErrorDescriptor {
     const { code, ...said } = super.toJSON();
 
