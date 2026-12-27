@@ -29,7 +29,7 @@ class CallLine {
   failed(thrown: unknown): void {
     const error = FougereError.from(thrown);
     if (error.isRefusal()) this.log.info(`${this.name} refused ${error.code}: ${error.message} ${this.cost}`);
-    else error.writeTo(this.log, `${this.name} ${this.cost}`);
+    else this.log.error(`${this.name} ${this.cost} #${error.id} ${error.message}`);
   }
 
   private get cost(): string {

@@ -18,12 +18,7 @@ export class FougereError<Code extends string = string> extends Error {
 
   readonly details?: unknown;
 
-  /** What the logs and the caller name a failure by; a refusal has none. */
   readonly id?: string;
-
-  readonly #isFromAnotherProcess: boolean;
-
-  #isWritten: boolean;
 
   constructor(
     message: string,
@@ -39,9 +34,7 @@ export class FougereError<Code extends string = string> extends Error {
     this.operation = operation;
     this.details = details;
     const held = cause instanceof FougereError ? cause : undefined;
-    this.#isFromAnotherProcess = id !== undefined || (held !== undefined && held.#isFromAnotherProcess);
-    this.#isWritten = held !== undefined && held.#isWritten;
-    this.id = id ?? (this.isRefusal() ? undefined : held?.id ?? FougereError.newId());
+    this.id = id ?? (this.isRefusal() ? undefined : (held?.id ?? FougereError.newId()));
   }
 
   private static newId(): string {
@@ -80,11 +73,6 @@ export class FougereError<Code extends string = string> extends Error {
     return typeof code === 'string' ? code : String(name);
   }
 
-  /** Whether this process wrote a line of it. */
-  get isWritten(): boolean {
-    return this.#isWritten;
-  }
-
   get code(): Code {
     return (this.constructor as typeof FougereError).code as Code;
   }
@@ -98,11 +86,9 @@ export class FougereError<Code extends string = string> extends Error {
     return false;
   }
 
-  /** Writes it with its stack once, where it broke; by its id and its message after. */
+  /** Writes it whole, with its stack, for whoever stops it; who lets it through names it by its id. */
   writeTo(log: { error(text: string, ...args: unknown[]): void }, line: string): void {
-    if (this.#isWritten || this.#isFromAnotherProcess) log.error(`${line} #${this.id} ${this.message}`);
-    else log.error(`${line} #${this.id}`, this.origin);
-    this.#isWritten = true;
+    log.error(`${line} #${this.id}`, this.origin);
   }
 
   /** Where the call was refused; the innermost facade wins. */
@@ -117,11 +103,14 @@ export class FougereError<Code extends string = string> extends Error {
   as(errorClass: abstract new (...args: never[]) => FougereError): FougereError {
     const { message, cause, details, address, operation, id } = this;
 
-    return Reflect.construct(
+    const error = Reflect.construct(
       FougereError,
       [message, { cause, details, address, operation, id }],
       errorClass,
     ) as FougereError;
+    error.stack = `${error.name}: ${message}`;
+
+    return error;
   }
 
   toJSON(): ErrorDescriptor {

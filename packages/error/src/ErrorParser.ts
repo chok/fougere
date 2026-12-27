@@ -35,7 +35,10 @@ export class ErrorParser {
       });
     }
 
-    return new ErrorParser(json).toError();
+    const error = new ErrorParser(json).toError();
+    error.stack = `${error.name}: ${error.message}`;
+
+    return error;
   }
 
   private toError(): FougereError {

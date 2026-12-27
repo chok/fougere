@@ -17,24 +17,20 @@ describe('a failure', () => {
     expect(new ConflictError('taken').id).toBeUndefined();
   });
 
-  it('is written with its stack once, then by its id and its message', () => {
+  it('is written whole, as what was thrown first', () => {
     const { lines, log } = logging();
     const thrown = new TypeError('no such column');
     const bug = FougereError.from(thrown);
     bug.writeTo(log, 'product.list');
-    bug.writeTo(log, 'cart.checkout');
-    new FougereError('could not list', { cause: bug }).writeTo(log, 'page');
 
-    expect(lines).toEqual([[`product.list #${bug.id}`, thrown], [`cart.checkout #${bug.id} no such column`], [`page #${bug.id} could not list`]]);
+    expect(lines).toEqual([[`product.list #${bug.id}`, thrown]]);
   });
 
-  it('keeps the id of the process it comes from, which wrote its stack', () => {
-    const { lines, log } = logging();
+  it('comes from another process with its id, and no stack: the one of the parser says nothing', () => {
     const received = ErrorParser.parse({ code: 'INTERNAL_ERROR', message: 'Internal error', id: '3fa9c1d2' });
-    received.writeTo(log, 'cart.checkout');
 
-    expect(lines).toEqual([['cart.checkout #3fa9c1d2 Internal error']]);
     expect(received.toJSON()).toMatchObject({ id: '3fa9c1d2' });
+    expect(received.stack).toBe('FougereError: Internal error');
   });
 
   it('is called by the code of what was thrown first, or by its class', () => {

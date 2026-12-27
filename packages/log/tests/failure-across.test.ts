@@ -59,7 +59,7 @@ describe('a failure in a process another one calls', () => {
 
     expect(error.data).toMatchObject({ code: 'INTERNAL_ERROR', message: 'Internal error', id: expect.stringMatching(/^[0-9a-f]{8}$/) });
     expect(lines.map((line) => line.text)).toEqual(lines.map(() => expect.stringContaining(`#${error.data.id}`)));
-    expect(lines.flatMap((line) => line.args)).toEqual([expect.objectContaining({ message: 'no such column: price' })]);
+    expect(lines.flatMap((line) => line.args as Error[]).filter(({ stack }) => /\n\s+at /.test(stack ?? ''))).toEqual([expect.objectContaining({ message: 'no such column: price' })]);
     expect(lines.length).toBeGreaterThanOrEqual(2);
     expect(JSON.stringify(error)).not.toContain('price');
   });

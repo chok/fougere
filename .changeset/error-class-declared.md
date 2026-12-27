@@ -22,3 +22,4 @@ An error states its code on its class, and what an operation refuses is the clas
 - An error of the project is caught under its own class when its frond answers in another process: `error instanceof SoldOutError` is true there too. Elsewhere it is the nearest class Fougere knows, with its code.
 - Breaking: `Failure` is gone. A `FougereError` carries its `id` and writes itself, `error.writeTo(log, line)`.
 - Breaking: what a facade throws is always a `FougereError`, as it already was from another process. A `TypeError` is its `cause`, and it keeps its name and its stack.
+- The stack of a failure is written once, by the door that answers, and `log()` writes a line without it for each operation it goes through.
