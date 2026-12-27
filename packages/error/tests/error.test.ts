@@ -59,7 +59,7 @@ describe('the kinds', () => {
 
     expect(new Set(all.map((Each) => Each.kind)).size).toBe(21);
     for (const Each of all) {
-      expect(new Each('x')).toMatchObject({ code: Each.kind, kind: Each.kind });
+      expect(new Each('x')).toMatchObject({ code: Each.kind, kind: Each.kind, name: Each.name });
       expect(crossed(new Each('x'))).toBeInstanceOf(Each);
     }
   });

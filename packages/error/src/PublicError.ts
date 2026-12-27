@@ -15,6 +15,15 @@ export class PublicError extends FougereError {
     return this.kind;
   }
 
+  /** `ConflictError` for `CONFLICT`. */
+  protected static override get ownName(): string | undefined {
+    return super.ownName ?? (Object.hasOwn(this, 'kind') ? PublicError.nameOf(this.kind) : undefined);
+  }
+
+  private static nameOf(kind: ErrorKind): string {
+    return `${kind.split('_').map((word) => word[0] + word.slice(1).toLowerCase()).join('')}Error`;
+  }
+
   get kind(): ErrorKind {
     return (this.constructor as typeof PublicError).kind;
   }

@@ -27,8 +27,7 @@ export class FougereError<Code extends string = string> extends Error {
 
   constructor(message: string, { cause, details, address, operation, id }: FougereErrorOptions = {}) {
     super(message, cause === undefined ? undefined : { cause });
-    const { errorName } = new.target;
-    Object.defineProperty(this, 'name', { value: errorName, configurable: true, writable: true });
+    Object.defineProperty(this, 'name', { value: this[NAMES][0], configurable: true, writable: true });
     this.address = address;
     this.operation = operation;
     this.details = details;
@@ -37,9 +36,15 @@ export class FougereError<Code extends string = string> extends Error {
 
   static override [Symbol.hasInstance](value: unknown): boolean {
     if (Function.prototype[Symbol.hasInstance].call(this, value)) return true;
-    if (!Object.hasOwn(this, 'errorName') || typeof value !== 'object' || value === null) return false;
+    const { ownName } = this;
+    if (ownName === undefined || typeof value !== 'object' || value === null) return false;
 
-    return (value as { [NAMES]?: readonly string[] })[NAMES]?.includes(this.errorName) === true;
+    return (value as { [NAMES]?: readonly string[] })[NAMES]?.includes(ownName) === true;
+  }
+
+  /** The name this class states itself, none when it only inherits one. */
+  protected static get ownName(): string | undefined {
+    return Object.hasOwn(this, 'errorName') ? this.errorName : undefined;
   }
 
   get code(): Code {
@@ -49,7 +54,8 @@ export class FougereError<Code extends string = string> extends Error {
   get [NAMES](): readonly string[] {
     const names: string[] = [];
     for (let level = this.constructor; level !== Error && typeof level === 'function'; level = Object.getPrototypeOf(level)) {
-      if (Object.hasOwn(level, 'errorName')) names.push((level as typeof FougereError).errorName);
+      const { ownName } = level as typeof FougereError;
+      if (ownName !== undefined) names.push(ownName);
     }
 
     return names;
