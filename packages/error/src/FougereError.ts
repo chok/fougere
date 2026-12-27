@@ -25,19 +25,23 @@ export class FougereError<Code extends string = string> extends Error {
     { cause, details, address, operation, id }: FougereErrorOptions = {},
   ) {
     super(message, cause === undefined ? undefined : { cause });
-    Object.defineProperty(this, 'name', {
-      value: new.target.name,
-      configurable: true,
-      writable: true,
-    });
+
     this.address = address;
     this.operation = operation;
     this.details = details;
-    const held = cause instanceof FougereError ? cause : undefined;
-    this.id = id ?? (this.isRefusal() ? undefined : (held?.id ?? FougereError.newId()));
+
+    this.id = id ?? this.forwardedId() ?? this.newId();
   }
 
-  private static newId(): string {
+  /** What this one was thrown for keeps its id, so a failure has the same from where it broke to its caller. */
+  private forwardedId(): string | undefined {
+    return this.cause instanceof FougereError ? this.cause.id : undefined;
+  }
+
+  /** None for a refusal: nothing broke, so there is nothing to look up. */
+  private newId(): string | undefined {
+    if (this.isRefusal()) return undefined;
+
     return [...globalThis.crypto.getRandomValues(new Uint8Array(4))]
       .map((byte) => byte.toString(16).padStart(2, '0'))
       .join('');
@@ -47,14 +51,11 @@ export class FougereError<Code extends string = string> extends Error {
   static from(thrown: unknown): FougereError {
     if (thrown instanceof FougereError) return thrown;
 
-    const error = new FougereError(
-      String((thrown as { message?: unknown } | undefined)?.message ?? thrown),
-      { cause: thrown },
-    );
-    if (thrown instanceof Error) {
-      Object.defineProperty(error, 'name', { value: thrown.name });
-      error.stack = thrown.stack;
-    }
+    if (!(thrown instanceof Error)) return new FougereError(String(thrown), { cause: thrown });
+
+    const error = new FougereError(thrown.message, { cause: thrown });
+    Object.defineProperty(error, 'name', { value: thrown.name });
+    error.stack = thrown.stack;
 
     return error;
   }
@@ -71,6 +72,10 @@ export class FougereError<Code extends string = string> extends Error {
     const { code, name } = this.origin as { code?: unknown; name?: unknown };
 
     return typeof code === 'string' ? code : String(name);
+  }
+
+  override get name(): string {
+    return this.constructor.name;
   }
 
   get code(): Code {
@@ -91,26 +96,11 @@ export class FougereError<Code extends string = string> extends Error {
     log.error(`${line} #${this.id}`, this.origin);
   }
 
-  /** Where the call was refused; the innermost facade wins. */
   at(address: string, operation: string): this {
     this.address ??= address;
     this.operation ??= operation;
 
     return this;
-  }
-
-  /** The same error under another class, whose constructor is not run: what it was given stayed in the process that threw. */
-  as(errorClass: abstract new (...args: never[]) => FougereError): FougereError {
-    const { message, cause, details, address, operation, id } = this;
-
-    const error = Reflect.construct(
-      FougereError,
-      [message, { cause, details, address, operation, id }],
-      errorClass,
-    ) as FougereError;
-    error.stack = `${error.name}: ${message}`;
-
-    return error;
   }
 
   toJSON(): ErrorDescriptor {

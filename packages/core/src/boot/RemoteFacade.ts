@@ -44,6 +44,14 @@ export class RemoteFacade {
     if (!(error instanceof FougereError)) return error;
     const errorClass = this.errorsOf(operation).find((declared) => codeOf(declared) === error.code);
 
-    return typeof errorClass === 'function' && !(error instanceof errorClass) ? error.as(errorClass) : error;
+    return typeof errorClass === 'function' && !(error instanceof errorClass) ? RemoteFacade.recreate(error, errorClass) : error;
+  }
+
+  /** The same error under its own class, whose constructor is not run: what it was given stayed in the other process. */
+  private static recreate({ message, cause, details, address, operation, id }: FougereError, errorClass: abstract new (...args: never[]) => FougereError): FougereError {
+    const error = Reflect.construct(FougereError, [message, { cause, details, address, operation, id }], errorClass) as FougereError;
+    error.stack = `${error.name}: ${message}`;
+
+    return error;
   }
 }

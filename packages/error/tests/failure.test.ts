@@ -15,6 +15,7 @@ describe('a failure', () => {
     expect(new FougereError('could not list', { cause: bug }).id).toBe(bug.id);
     expect(new FougereError('no such column').id).not.toBe(bug.id);
     expect(new ConflictError('taken').id).toBeUndefined();
+    expect(new ConflictError('cannot book', { cause: bug }).toJSON()).toMatchObject({ code: 'CONFLICT', id: bug.id });
   });
 
   it('is written whole, as what was thrown first', () => {
