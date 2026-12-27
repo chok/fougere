@@ -112,7 +112,7 @@ describe('workspace project scaffold', () => {
 
   it('says an npm command in each tool\u2019s words, and leaves a command that is not npm\u2019s as written', () => {
     const said = PackageManager.names.map((name) => new PackageManager(name)).map((manager) =>
-      ['npm create nuxt@latest apps/nuxt -- --template minimal --packageManager npm', 'npm run dev', 'curl localhost:4100'].map((command) => manager.said(command)));
+      ['npm create nuxt@latest apps/nuxt -- --template minimal --packageManager npm', 'npm run dev', 'curl localhost:4100'].map((command) => manager.commandFor(command)));
     expect(said).toEqual([
       ['npm create nuxt@latest apps/nuxt -- --template minimal --packageManager npm', 'npm run dev', 'curl localhost:4100'],
       ['pnpm create nuxt@latest apps/nuxt --template minimal --packageManager pnpm', 'pnpm dev', 'curl localhost:4100'],

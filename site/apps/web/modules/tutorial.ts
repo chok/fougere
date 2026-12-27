@@ -165,7 +165,7 @@ function saidIn(command: string): Record<string, string> {
   const sayLine = (manager: PackageManager, text: string) => {
     const [, line = '', comment = ''] = text.match(/^(.*?)(\s+#.*)?$/) ?? [];
 
-    return line.split(' && ').map((part) => manager.said(part.trim())).join(' && ') + comment;
+    return line.split(' && ').map((part) => manager.commandFor(part.trim())).join(' && ') + comment;
   };
   const say = (manager: PackageManager) => command.split('\n').map((text) => sayLine(manager, text)).join('\n');
 

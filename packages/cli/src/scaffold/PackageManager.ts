@@ -82,7 +82,7 @@ export class PackageManager {
   }
 
   /** An npm command in this tool's words; a command that is not npm's keeps its own. */
-  said(command: string): string {
+  commandFor(command: string): string {
     const forms: [RegExp, (...parts: string[]) => string][] = [
       [/^npm install$/, () => this.install()],
       [/^npm install (?:-D|--save-dev) (.+)$/, (packages) => this.add(packages, true)],

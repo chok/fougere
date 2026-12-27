@@ -38,7 +38,7 @@ export function withManagers(markdown: string): string {
 function saidBy(line: string, manager: PackageManager): [string, string] {
   const [, command = '', comment = ''] = line.match(/^(.*?)(?:\s+(#.*))?$/) ?? [];
 
-  return [manager.said(command), comment];
+  return [manager.commandFor(command), comment];
 }
 
 /** The comments of a block in one column, wherever the longest command now ends. */
