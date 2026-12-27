@@ -49,7 +49,7 @@ export class OperationCall {
     try {
       return await step();
     } catch (error) {
-      throw error instanceof FougereError ? error.at(this.context.address, this.context.operation) : error;
+      throw FougereError.from(error).at(this.context.address, this.context.operation);
     }
   }
 }

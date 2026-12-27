@@ -1,5 +1,5 @@
 import type { Container } from '@fougere/container';
-import { Call, Failure, RouteAddress, type App, type Logger } from '@fougere/core';
+import { Call, FougereError, RouteAddress, type App, type Logger } from '@fougere/core';
 import type Later from './Later.js';
 import type LaterRepository from './LaterRepository.js';
 
@@ -54,7 +54,7 @@ export class Beat {
     try {
       await work();
     } catch (error) {
-      Failure.of(error).write(`${what}, failed`, error, (text, ...args) => this.log.error(text, ...args));
+      FougereError.from(error).writeTo(this.log, `${what}, failed`);
     }
   }
 }

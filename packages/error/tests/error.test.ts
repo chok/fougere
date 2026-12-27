@@ -81,7 +81,7 @@ describe('any thrown value', () => {
     const [refusal, bug] = [new SoldOutError('No seat left'), new TypeError('x is undefined')];
 
     expect(FougereError.from(refusal)).toBe(refusal);
-    expect(FougereError.from(bug)).toMatchObject({ code: 'INTERNAL_ERROR', message: 'x is undefined', cause: bug });
+    expect(FougereError.from(bug)).toMatchObject({ code: 'INTERNAL_ERROR', name: 'TypeError', message: 'x is undefined', stack: bug.stack, cause: bug });
     expect([refusal, bug, 'boom', undefined].map((one) => FougereError.from(one).isRefusal())).toEqual([true, false, false, false]);
   });
 });

@@ -1,50 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { ErrorParser, Failure, FougereError } from '../src/index.js';
+import { ConflictError, ErrorParser, FougereError } from '../src/index.js';
 
-const lines = () => {
-  const printed: unknown[][] = [];
+const logging = () => {
+  const lines: unknown[][] = [];
 
-  return { printed, print: (...line: unknown[]) => { printed.push(line); } };
+  return { lines, log: { error: (...line: unknown[]) => { lines.push(line); } } };
 };
 
-describe('Failure', () => {
-  it('is one for a thrown value, however many ask, and one for what wraps it', () => {
-    const bug = new TypeError('no such column');
+describe('a failure', () => {
+  it('has an id, which what wraps it keeps, and a refusal has none', () => {
+    const bug = FougereError.from(new TypeError('no such column'));
 
-    expect(Failure.of(bug).id).toMatch(/^[0-9a-f]{8}$/);
-    expect(Failure.of(new FougereError('could not list', { cause: bug })).id).toBe(Failure.of(bug).id);
-    expect(Failure.of(new TypeError('no such column')).id).not.toBe(Failure.of(bug).id);
+    expect(bug.id).toMatch(/^[0-9a-f]{8}$/);
+    expect(new FougereError('could not list', { cause: bug }).id).toBe(bug.id);
+    expect(new FougereError('no such column').id).not.toBe(bug.id);
+    expect(new ConflictError('taken').id).toBeUndefined();
   });
 
-  it('is written whole once, then by its id and its message', () => {
-    const { printed, print } = lines();
-    const bug = new TypeError('no such column');
-    const { id } = Failure.of(bug);
-    Failure.of(bug).write('product.list', bug, print);
-    Failure.of(bug).write('cart.checkout', bug, print);
+  it('is written with its stack once, then by its id and its message', () => {
+    const { lines, log } = logging();
+    const thrown = new TypeError('no such column');
+    const bug = FougereError.from(thrown);
+    bug.writeTo(log, 'product.list');
+    bug.writeTo(log, 'cart.checkout');
+    new FougereError('could not list', { cause: bug }).writeTo(log, 'page');
 
-    expect(printed).toEqual([[`product.list #${id}`, bug], [`cart.checkout #${id} no such column`]]);
+    expect(lines).toEqual([[`product.list #${bug.id}`, thrown], [`cart.checkout #${bug.id} no such column`], [`page #${bug.id} could not list`]]);
   });
 
-  it('keeps the id another process gave it, which wrote it whole', () => {
-    const { printed, print } = lines();
+  it('keeps the id of the process it comes from, which wrote its stack', () => {
+    const { lines, log } = logging();
     const received = ErrorParser.parse({ code: 'INTERNAL_ERROR', message: 'Internal error', id: '3fa9c1d2' });
-    Failure.of(received).write('cart.checkout', received, print);
+    received.writeTo(log, 'cart.checkout');
 
-    expect(printed).toEqual([['cart.checkout #3fa9c1d2 Internal error']]);
+    expect(lines).toEqual([['cart.checkout #3fa9c1d2 Internal error']]);
     expect(received.toJSON()).toMatchObject({ id: '3fa9c1d2' });
   });
 
-  it('is another one when the same value is thrown for another request', () => {
-    const shared = new Error('always this one');
-    const first = Failure.of(shared).id;
-    Failure.forget(shared);
-
-    expect(Failure.of(shared).id).not.toBe(first);
-  });
-
-  it('calls a thrown value by its code, or by its class when it has none', () => {
-    expect([new FougereError('x'), new TypeError('x'), Object.assign(new Error('x'), { code: 'ENOENT' }), 'boom'].map((one) => Failure.codeOf(one)))
-      .toEqual(['INTERNAL_ERROR', 'TypeError', 'ENOENT', 'error']);
+  it('is called by the code of what was thrown first, or by its class', () => {
+    expect([new FougereError('x'), new TypeError('x'), Object.assign(new Error('x'), { code: 'ENOENT' }), 'boom'].map((one) => FougereError.from(one).originCode))
+      .toEqual(['INTERNAL_ERROR', 'TypeError', 'ENOENT', 'INTERNAL_ERROR']);
   });
 });

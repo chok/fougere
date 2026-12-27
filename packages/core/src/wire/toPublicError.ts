@@ -1,4 +1,4 @@
-import { Failure, FougereError, PublicError, type ErrorDescriptor } from '@fougere/error';
+import { FougereError, PublicError, type ErrorDescriptor } from '@fougere/error';
 import { Logger } from '../builtin/Logger.js';
 
 const log = new Logger('error');
@@ -8,13 +8,9 @@ export function toPublicError(thrown: unknown): ErrorDescriptor {
   const error = FougereError.from(thrown);
   if (error.isRefusal()) return error.toJSON();
 
-  const failure = Failure.of(thrown);
-  const { address, operation } = error;
-  if (!failure.isWritten) {
-    failure.write([address, operation].filter(Boolean).join('.') || 'internal', thrown, (text, ...args) => log.error(text, ...args));
-  }
-  Failure.forget(thrown);
-  const json = thrown instanceof PublicError ? thrown.toJSON() : new FougereError('Internal error', { address, operation }).toJSON();
+  const { address, operation, id } = error;
+  if (!error.isWritten) error.writeTo(log, [address, operation].filter(Boolean).join('.') || 'internal');
+  const json = error instanceof PublicError ? error.toJSON() : new FougereError('Internal error', { address, operation }).toJSON();
 
-  return { ...json, id: failure.id };
+  return { ...json, id };
 }

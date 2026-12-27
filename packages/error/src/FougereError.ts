@@ -18,8 +18,12 @@ export class FougereError<Code extends string = string> extends Error {
 
   readonly details?: unknown;
 
-  /** What the logs name this failure by, on an error another process answered. */
+  /** What the logs and the caller name a failure by; a refusal has none. */
   readonly id?: string;
+
+  readonly #isFromAnotherProcess: boolean;
+
+  #isWritten: boolean;
 
   constructor(
     message: string,
@@ -34,17 +38,51 @@ export class FougereError<Code extends string = string> extends Error {
     this.address = address;
     this.operation = operation;
     this.details = details;
-    this.id = id;
+    const held = cause instanceof FougereError ? cause : undefined;
+    this.#isFromAnotherProcess = id !== undefined || (held !== undefined && held.#isFromAnotherProcess);
+    this.#isWritten = held !== undefined && held.#isWritten;
+    this.id = id ?? (this.isRefusal() ? undefined : held?.id ?? FougereError.newId());
   }
 
-  /** Any thrown value as a `FougereError`: itself when it is one, a bug holding it as its cause otherwise. */
+  private static newId(): string {
+    return [...globalThis.crypto.getRandomValues(new Uint8Array(4))]
+      .map((byte) => byte.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  /** Any thrown value as a `FougereError`: itself when it is one, a bug holding it otherwise, under its name and its stack. */
   static from(thrown: unknown): FougereError {
     if (thrown instanceof FougereError) return thrown;
 
-    return new FougereError(
+    const error = new FougereError(
       String((thrown as { message?: unknown } | undefined)?.message ?? thrown),
       { cause: thrown },
     );
+    if (thrown instanceof Error) {
+      Object.defineProperty(error, 'name', { value: thrown.name });
+      error.stack = thrown.stack;
+    }
+
+    return error;
+  }
+
+  /** What was thrown first, when this only holds it. */
+  get origin(): unknown {
+    const cause = this.cause as { message?: unknown } | undefined;
+
+    return cause?.message === this.message ? cause : this;
+  }
+
+  /** Its code, or the one of what it holds, or its class: `SOLD_OUT`, `ENOENT`, `TypeError`. */
+  get originCode(): string {
+    const { code, name } = this.origin as { code?: unknown; name?: unknown };
+
+    return typeof code === 'string' ? code : String(name);
+  }
+
+  /** Whether this process wrote a line of it. */
+  get isWritten(): boolean {
+    return this.#isWritten;
   }
 
   get code(): Code {
@@ -58,6 +96,13 @@ export class FougereError<Code extends string = string> extends Error {
   /** Whether the app said no, as it should; anything else is a failure somebody has to look at. */
   isRefusal(): boolean {
     return false;
+  }
+
+  /** Writes it with its stack once, where it broke; by its id and its message after. */
+  writeTo(log: { error(text: string, ...args: unknown[]): void }, line: string): void {
+    if (this.#isWritten || this.#isFromAnotherProcess) log.error(`${line} #${this.id} ${this.message}`);
+    else log.error(`${line} #${this.id}`, this.origin);
+    this.#isWritten = true;
   }
 
   /** Where the call was refused; the innermost facade wins. */

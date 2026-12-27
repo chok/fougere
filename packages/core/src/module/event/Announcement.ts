@@ -1,4 +1,4 @@
-import { Failure } from '@fougere/error';
+import { FougereError } from '@fougere/error';
 import { validationErrorsOf } from '../../wire/validationErrorsOf.js';
 import { ambient } from '#ambient';
 import { applyCreate, dotted, type SchemaView } from '@fougere/schema';
@@ -74,7 +74,7 @@ export class Announcement {
     const line = `${this.event} → ${listener}`;
     const shape = this.refusedShape(cause);
     if (shape) this.log.error(line, shape);
-    else Failure.of(cause).write(line, cause, (text, ...args) => this.log.error(text, ...args));
+    else FougereError.from(cause).writeTo(this.log, line);
   }
 
   /** A shape refused is most often a copy older than the sender's. */

@@ -1,5 +1,4 @@
 export type { ErrorCode, ErrorKind } from './ErrorCode.js';
-export { Failure } from './Failure.js';
 export type { ErrorDescriptor } from './ErrorDescriptor.js';
 export { FougereError } from './FougereError.js';
 export type { FougereErrorOptions } from './FougereErrorOptions.js';

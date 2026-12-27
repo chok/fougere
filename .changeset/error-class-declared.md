@@ -17,6 +17,8 @@ An error states its code on its class, and what an operation refuses is the clas
 - Breaking: `family` is `kind`, on an error, on the wire and on a card, and the type `Family` is `ErrorKind`. Redeploy the processes of an app together.
 - Breaking: `errorFrom(json)` is `ErrorParser.parse(json)`.
 - An error is named after its class, `SoldOutError` where it was `ConflictError`. `errorName` is gone, and `instanceof` is the plain one again: `@fougere/error` is loaded once.
-- `outcomeOf(thrown)` is gone: a `FougereError` answers `isRefusal()`, and `Failure.codeOf(thrown)` names any thrown value.
+- `outcomeOf(thrown)` is gone: a `FougereError` answers `isRefusal()`.
 - `FougereError.from(thrown)` makes any thrown value a `FougereError`: itself when it is one, a bug holding it otherwise.
 - An error of the project is caught under its own class when its frond answers in another process: `error instanceof SoldOutError` is true there too. Elsewhere it is the nearest class Fougere knows, with its code.
+- Breaking: `Failure` is gone. A `FougereError` carries its `id` and writes itself, `error.writeTo(log, line)`.
+- Breaking: what a facade throws is always a `FougereError`, as it already was from another process. A `TypeError` is its `cause`, and it keeps its name and its stack.

@@ -631,7 +631,7 @@ does not export refuses (`error-not-exported`). The card writes `{ code, kind }`
 does not cross a process and the kind does: `ErrorParser.parse` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. Inside one project the class comes back: a process keeps the fronds the others run
 (`CreateAppOptions.elsewhere`), and `RemoteFacade.asDeclared` finds the class by its code among what the operation declares, then `FougereError.as`
 makes one without running its constructor. Pinned by `testing/tests/error-apart.test.ts`. A failure has an id
-that comes BACK with it, so nothing is carried on the way there (`Failure`, `error/src/`): the process it broke in
+that comes BACK with it, so nothing is carried on the way there (`FougereError.id`, `writeTo`): the process it broke in
 writes it whole, each one it goes through writes a line without a stack, the caller receives the id. The door cycle
 alone makes an error public, or one failure would be two. Every
 door asks `toPublicError` (`core/src/wire/`), and the HTTP status is `@fougere/http`'s (`statusOf`), a
