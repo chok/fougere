@@ -26,9 +26,10 @@ class CallLine {
     this.log.info(`${this.name} ${this.cost}`);
   }
 
-  failed(error: unknown): void {
-    if (error instanceof FougereError && error.isRefusal()) this.log.info(`${this.name} refused ${error.code}: ${error.message} ${this.cost}`);
-    else Failure.of(error).write(`${this.name} ${this.cost}`, error, (text, ...args) => this.log.error(text, ...args));
+  failed(thrown: unknown): void {
+    const error = FougereError.from(thrown);
+    if (error.isRefusal()) this.log.info(`${this.name} refused ${error.code}: ${error.message} ${this.cost}`);
+    else Failure.of(thrown).write(`${this.name} ${this.cost}`, thrown, (text, ...args) => this.log.error(text, ...args));
   }
 
   private get cost(): string {

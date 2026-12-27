@@ -5,10 +5,11 @@ const log = new Logger('error');
 
 /** What a caller may read of anything thrown: a refusal whole, a failure under the id the log names it by — its message too when it is a `PublicError`. */
 export function toPublicError(thrown: unknown): ErrorDescriptor {
-  if (thrown instanceof FougereError && thrown.isRefusal()) return thrown.toJSON();
+  const error = FougereError.from(thrown);
+  if (error.isRefusal()) return error.toJSON();
 
   const failure = Failure.of(thrown);
-  const { address, operation } = (thrown ?? {}) as Partial<FougereError>;
+  const { address, operation } = error;
   if (!failure.isWritten) {
     failure.write([address, operation].filter(Boolean).join('.') || 'internal', thrown, (text, ...args) => log.error(text, ...args));
   }

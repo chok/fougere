@@ -28,6 +28,13 @@ export class FougereError<Code extends string = string> extends Error {
     this.id = id;
   }
 
+  /** Any thrown value as a `FougereError`: itself when it is one, a bug holding it as its cause otherwise. */
+  static from(thrown: unknown): FougereError {
+    if (thrown instanceof FougereError) return thrown;
+
+    return new FougereError(String((thrown as { message?: unknown } | undefined)?.message ?? thrown), { cause: thrown });
+  }
+
   get code(): Code {
     return (this.constructor as typeof FougereError).code as Code;
   }

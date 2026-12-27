@@ -71,6 +71,16 @@ describe('the kinds', () => {
   });
 });
 
+describe('any thrown value', () => {
+  it('is itself when it is a FougereError, and a bug holding it otherwise', () => {
+    const [refusal, bug] = [new SoldOutError('No seat left'), new TypeError('x is undefined')];
+
+    expect(FougereError.from(refusal)).toBe(refusal);
+    expect(FougereError.from(bug)).toMatchObject({ code: 'INTERNAL_ERROR', message: 'x is undefined', cause: bug });
+    expect([refusal, bug, 'boom', undefined].map((one) => FougereError.from(one).isRefusal())).toEqual([true, false, false, false]);
+  });
+});
+
 describe('what arrives', () => {
   it('keeps the original code of a peer that names no kind', () => {
     expect(ErrorParser.parse({ code: 'MADE_UP', message: 'weird' })).toMatchObject({ code: 'INTERNAL_ERROR', details: { originalCode: 'MADE_UP' } });

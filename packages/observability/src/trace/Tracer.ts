@@ -51,8 +51,7 @@ export class Tracer {
         return answer;
       } catch (thrown) {
         const error = Failure.codeOf(thrown);
-        const isRefusal = thrown instanceof FougereError && thrown.isRefusal();
-        this.hand(step.finish(isRefusal
+        this.hand(step.finish(FougereError.from(thrown).isRefusal()
           ? { ...ending, outcome: 'refused', error, failure: undefined }
           : { ...ending, outcome: 'error', error, failure: Failure.of(thrown).id, thrown }));
         throw thrown;

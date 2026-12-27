@@ -74,9 +74,7 @@ export class DoorExecution<Received, Decoded, Answer> {
 
   /** What the caller may read of a failure: all of it for the operator, no internal error for anyone else. */
   private refusalOf(failure: unknown): FougereError {
-    const refusal = failure instanceof FougereError
-      ? failure
-      : new FougereError((failure as Error)?.message ?? String(failure), { cause: failure });
+    const refusal = FougereError.from(failure);
     if (this.door.trusted || refusal.isRefusal()) return refusal;
 
     return ErrorParser.parse(toPublicError(refusal));

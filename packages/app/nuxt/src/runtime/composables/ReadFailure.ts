@@ -6,7 +6,7 @@ import { statusOf } from '@fougere/http';
 export class ReadFailure {
   /** What Nuxt is given to keep; a row nobody finds makes the page it is on a 404. */
   static toNuxt(failure: unknown, event: ReturnType<typeof useRequestEvent>): Error {
-    const refusal = failure instanceof FougereError ? failure : new FougereError((failure as Error).message);
+    const refusal = FougereError.from(failure);
     const statusCode = statusOf(refusal);
     if (event && statusCode === 404) setResponseStatus(event, statusCode);
 
