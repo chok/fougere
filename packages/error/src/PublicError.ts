@@ -1,5 +1,5 @@
 import type { ErrorKind } from './ErrorCode.js';
-import { FougereError, type ErrorDescriptor } from './FougereError.js';
+import { FougereError } from './FougereError.js';
 
 /**
  * Ex: `class SoldOutError extends ConflictError { static override readonly code = 'SOLD_OUT'; }`.
@@ -7,23 +7,9 @@ import { FougereError, type ErrorDescriptor } from './FougereError.js';
  * Documented: [errors](https://fougere.dev/docs/behaviour/errors).
  */
 export class PublicError extends FougereError {
-  static readonly kind: ErrorKind = 'BAD_REQUEST';
-
-  static override get code(): string {
-    return this.kind;
-  }
-
-  get kind(): ErrorKind {
-    return (this.constructor as typeof PublicError).kind;
-  }
+  static override readonly kind: ErrorKind = 'BAD_REQUEST';
 
   override isRefusal(): boolean {
     return true;
-  }
-
-  override toJSON(): ErrorDescriptor {
-    const { code, ...said } = super.toJSON();
-
-    return { code, ...(code !== this.kind && { kind: this.kind }), ...said };
   }
 }

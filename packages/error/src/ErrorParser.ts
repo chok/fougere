@@ -3,11 +3,13 @@ import type { FougereErrorOptions } from './FougereErrorOptions.js';
 import { PublicError } from './PublicError.js';
 import * as publicErrors from './public/index.js';
 
+type ErrorClass = Pick<typeof FougereError, 'kind'> & (new (message: string, options?: FougereErrorOptions) => FougereError);
+
 /** Reads the JSON an error was sent as, the dual of `toJSON`: `{ code: 'SOLD_OUT', kind: 'CONFLICT' }` is a `ConflictError` again. */
 export class ErrorParser {
-  private static readonly publicErrors: readonly (typeof PublicError)[] = Object.values(publicErrors);
+  private static readonly classes: readonly ErrorClass[] = [FougereError, ...Object.values(publicErrors)];
 
-  private static readonly byKind = new Map<string, typeof PublicError>(ErrorParser.publicErrors.map((one) => [one.kind, one]));
+  private static readonly byKind = new Map<string, ErrorClass>(ErrorParser.classes.map((one) => [one.kind, one]));
 
   private readonly sent: Partial<Record<keyof ErrorDescriptor, unknown>>;
 
@@ -33,7 +35,6 @@ export class ErrorParser {
 
   private unknownError(code: string | undefined): FougereError {
     const { options } = this;
-    if (code === 'INTERNAL_ERROR') return new FougereError(this.message, options);
 
     return new FougereError(this.message, { ...options, details: { originalCode: code, details: options.details } });
   }

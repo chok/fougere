@@ -1,4 +1,4 @@
-import type { ErrorCode } from './ErrorCode.js';
+import type { ErrorCode, ErrorKind } from './ErrorCode.js';
 import type { FougereErrorOptions } from './FougereErrorOptions.js';
 
 /**
@@ -8,7 +8,11 @@ import type { FougereErrorOptions } from './FougereErrorOptions.js';
  * Documented: [errors](https://fougere.dev/docs/behaviour/errors).
  */
 export class FougereError<Code extends string = string> extends Error {
-  static readonly code: string = 'INTERNAL_ERROR';
+  static readonly kind: ErrorKind = 'INTERNAL_ERROR';
+
+  static get code(): string {
+    return this.kind;
+  }
 
   address?: string;
 
@@ -39,6 +43,10 @@ export class FougereError<Code extends string = string> extends Error {
     return (this.constructor as typeof FougereError).code as Code;
   }
 
+  get kind(): ErrorKind {
+    return (this.constructor as typeof FougereError).kind;
+  }
+
   /** Whether the app said no, as it should; anything else is a failure somebody has to look at. */
   isRefusal(): boolean {
     return false;
@@ -55,6 +63,7 @@ export class FougereError<Code extends string = string> extends Error {
   toJSON(): ErrorDescriptor {
     return {
       code: this.code,
+      ...((this.code as string) !== this.kind && { kind: this.kind }),
       message: this.message,
       ...(this.address && { address: this.address }),
       ...(this.operation && { operation: this.operation }),

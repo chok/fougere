@@ -83,12 +83,15 @@ export class Refusals {
     return (name && this.checker.getSymbolAtLocation(name)?.declarations?.[0]) ?? method;
   }
 
-  /** The classes a `new` makes, when a caller may read them: one with a kind. */
+  /** The classes a `new` makes, when a caller may read them. */
   private errorsIn(node: ts.NewExpression): ts.Symbol[] {
     const created = this.checker.getTypeAtLocation(node);
-    const isPublicError = (type: ts.Type): boolean => ['kind', 'code', 'operation'].every((name) => type.getProperty(name));
 
-    return (created.isUnion() ? created.types : [created]).filter(isPublicError).map((type) => type.symbol);
+    return (created.isUnion() ? created.types : [created]).filter((type) => this.isPublicError(type)).map((type) => type.symbol);
+  }
+
+  private isPublicError(type: ts.Type): boolean {
+    return type.symbol?.name === 'PublicError' || (type.getBaseTypes() ?? []).some((base) => this.isPublicError(base));
   }
 
   private overriddenBy(method: ts.MethodDeclaration): ts.Node[] {

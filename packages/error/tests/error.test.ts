@@ -49,7 +49,12 @@ describe('an error an app writes', () => {
   });
 
   it('is for the developer when it extends the base', () => {
-    expect(new DriverMissingError('pg is not installed')).not.toBeInstanceOf(PublicError);
+    const error = new DriverMissingError('pg is not installed');
+
+    expect(error).not.toBeInstanceOf(PublicError);
+    expect(error.kind).toBe('INTERNAL_ERROR');
+    expect(crossed(error)).not.toBeInstanceOf(PublicError);
+    expect(crossed(error)).toMatchObject({ code: 'driver-missing', kind: 'INTERNAL_ERROR' });
   });
 });
 

@@ -1,6 +1,7 @@
-import { type ErrorKind, PublicError } from '@fougere/error';
+import { type ErrorKind, FougereError } from '@fougere/error';
 
 const STATUS: Readonly<Record<ErrorKind, number>> = {
+  INTERNAL_ERROR: 500,
   VALIDATION_FAILED: 422,
   BAD_REQUEST: 400,
   UNAUTHORIZED: 401,
@@ -24,7 +25,7 @@ const STATUS: Readonly<Record<ErrorKind, number>> = {
   GATEWAY_TIMEOUT: 504,
 };
 
-/** The status an error answers with: its kind's when a caller may read it, 500 for the rest. */
+/** The status an error answers with: its kind's, 500 for what is no `FougereError`. */
 export function statusOf(thrown: unknown): number {
-  return thrown instanceof PublicError ? STATUS[thrown.kind] : 500;
+  return STATUS[FougereError.from(thrown).kind];
 }

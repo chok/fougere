@@ -1,6 +1,7 @@
-export type ErrorCode = ErrorKind | 'INTERNAL_ERROR' | (string & {});
+export type ErrorCode = ErrorKind | (string & {});
 
 export type ErrorKind =
+  | 'INTERNAL_ERROR'
   | 'VALIDATION_FAILED'
   | 'BAD_REQUEST'
   | 'UNAUTHORIZED'
