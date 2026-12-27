@@ -23,6 +23,7 @@ export type {
   KnownCriteria,
   ReadOf,
   Refused,
+  RefusedError,
   Rows,
 } from '@fougere/core/contract';
 

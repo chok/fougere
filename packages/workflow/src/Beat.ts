@@ -54,7 +54,7 @@ export class Beat {
     try {
       await work();
     } catch (error) {
-      FougereError.from(error).writeTo(this.log, `${what}, failed`);
+      this.log.error(`${what}, failed`, FougereError.from(error));
     }
   }
 }

@@ -614,8 +614,8 @@ follows from `input`, `SERVICE_UNAVAILABLE` from being dispatched at all, `BAD_R
 being a command, the gateway pair from a remote placement — every one already on the card, so
 writing them per op would be one fact in two places. The two halves are put together where they
 are READ. `INTERNAL_ERROR` is in neither: `toPublicError` replaces its message, so it is a bug
-rather than a refusal. `FougereError<Code>` carries the narrowing, defaulting to every code so a
-thrower writes what it always wrote — the gain is a `switch` with a `never` default that stops
+rather than a refusal. `RefusedError<Address, Op>` (`core/src/wire/`) carries the narrowing beside the class,
+which knows no operation — the gain is a `switch` with a `never` default that stops
 compiling when an op learns to refuse something else. `ClassWriter` writes `errors` into the
 emitted scan like every other member: a contract that loses a field on disk answers differently
 depending on how it was booted. Pinned by `compiler/tests/refusals.test.ts` (two hops through
@@ -631,7 +631,7 @@ does not export refuses (`error-not-exported`). The card writes `{ code, kind }`
 does not cross a process and the kind does: `ErrorParser.parse` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. Inside one project the class comes back: a process keeps the fronds the others run
 (`CreateAppOptions.elsewhere`), and `RemoteFacade.asDeclared` finds the class by its code among what the operation declares, then `FougereError.as`
 makes one without running its constructor. Pinned by `testing/tests/error-apart.test.ts`. A failure has an id
-that comes BACK with it, so nothing is carried on the way there (`FougereError.id`, `writeTo`): who stops it, a door or a
+that comes BACK with it, so nothing is carried on the way there (`FougereError.id`, written by `Logger`, `core/src/builtin/ErrorFormat.ts`): who stops it, a door or a
 listener, writes it whole, who lets it through writes a line without a stack, the caller receives the id. The door cycle
 alone makes an error public, or one failure would be two. Every
 door asks `toPublicError` (`core/src/wire/`), and the HTTP status is `@fougere/http`'s (`statusOf`), a

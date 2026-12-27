@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FougereError } from '@fougere/core/contract';
 import {
   FacadeOperation,
   fetcher,
@@ -10,7 +9,7 @@ import {
   type CallInputOf,
   type ReadOf,
   type Answer,
-  type Refused,
+  type RefusedError,
   type FacadeName,
   type Rows,
 } from '@fougere/app/client';
@@ -33,7 +32,7 @@ export function useQuery<
 
   const [data, setData] = useState<Answered | null>(null);
   const [loading, setLoading] = useState(immediate);
-  const [error, setError] = useState<FougereError<Refused<Address, Op>> | null>(null);
+  const [error, setError] = useState<RefusedError<Address, Op> | null>(null);
 
   const latest = useRef(new LatestRequest());
 
@@ -47,7 +46,7 @@ export function useQuery<
     } catch (err) {
       if (!isLatest()) return;
       setData(null);
-      setError(err as FougereError<Refused<Address, Op>>);
+      setError(err as RefusedError<Address, Op>);
     } finally {
       if (isLatest()) setLoading(false);
     }
@@ -83,7 +82,7 @@ export function useCommand<
   const operation = new FacadeOperation(facade, op);
   const { address } = operation;
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<FougereError<Refused<Address, Op>> | null>(null);
+  const [error, setError] = useState<RefusedError<Address, Op> | null>(null);
 
   const execute = useCallback(
     async (input?: CallInputOf<Handler, Address, Op>): Promise<Answered | null> => {
@@ -95,7 +94,7 @@ export function useCommand<
 
         return answer;
       } catch (err) {
-        setError(err as FougereError<Refused<Address, Op>>);
+        setError(err as RefusedError<Address, Op>);
 
         return null;
       } finally {

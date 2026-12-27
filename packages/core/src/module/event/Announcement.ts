@@ -74,7 +74,7 @@ export class Announcement {
     const line = `${this.event} → ${listener}`;
     const shape = this.refusedShape(cause);
     if (shape) this.log.error(line, shape);
-    else FougereError.from(cause).writeTo(this.log, line);
+    else this.log.error(line, FougereError.from(cause));
   }
 
   /** A shape refused is most often a copy older than the sender's. */

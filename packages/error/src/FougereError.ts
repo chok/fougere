@@ -1,11 +1,11 @@
-import type { ErrorKind } from './ErrorCode.js';
+import type { ErrorCode, ErrorKind } from './ErrorCode.js';
 import type { ErrorDescriptor } from './ErrorDescriptor.js';
 import type { FougereErrorOptions } from './FougereErrorOptions.js';
 
 /**
  * Documented: [errors](https://fougere.dev/docs/behaviour/errors).
  */
-export class FougereError<Code extends string = string> extends Error {
+export class FougereError extends Error {
   static readonly kind: ErrorKind = 'INTERNAL_ERROR';
 
   static get code(): string {
@@ -60,8 +60,8 @@ export class FougereError<Code extends string = string> extends Error {
     return this.constructor.name;
   }
 
-  get code(): Code {
-    return (this.constructor as typeof FougereError).code as Code;
+  get code(): ErrorCode {
+    return (this.constructor as typeof FougereError).code;
   }
 
   get kind(): ErrorKind {
@@ -70,17 +70,6 @@ export class FougereError<Code extends string = string> extends Error {
 
   isRefusal(): boolean {
     return false;
-  }
-
-  writeTo(log: { error(text: string, ...args: unknown[]): void }, line: string): void {
-    log.error(`${line} #${this.id}`, this.rootCause());
-  }
-
-  /** What broke first, however many errors were thrown for it. */
-  private rootCause(): unknown {
-    return this.cause instanceof FougereError
-      ? this.cause.rootCause()
-      : (this.cause ?? this);
   }
 
   at(address: string, operation: string): this {
@@ -93,7 +82,7 @@ export class FougereError<Code extends string = string> extends Error {
   toJSON(): ErrorDescriptor {
     return {
       code: this.code,
-      ...((this.code as string) !== this.kind && { kind: this.kind }),
+      ...(this.code !== this.kind && { kind: this.kind }),
       message: this.message,
       ...(this.address && { address: this.address }),
       ...(this.operation && { operation: this.operation }),

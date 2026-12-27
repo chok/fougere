@@ -97,6 +97,7 @@ export type { FougereHandlers } from './wire/FougereHandlers.js';
 export type { FougereOperations } from './wire/FougereOperations.js';
 export type { HandlerOf } from './wire/HandlerOf.js';
 export type { Refused } from './wire/Refused.js';
+export type { RefusedError } from './wire/RefusedError.js';
 export type { CallInputOf, KnownCriteria, ReadOf } from './projection/CallInputOf.js';
 export type { Rows } from './wire/Rows.js';
 export { addressOf, type Facade } from './wire/Facade.js';

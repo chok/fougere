@@ -7,7 +7,7 @@ const log = new Logger('error');
 export function toPublicError(thrown: unknown): ErrorDescriptor {
   const error = FougereError.from(thrown);
   const { address, operation, id } = error;
-  if (!error.isRefusal()) error.writeTo(log, [address, operation].filter(Boolean).join('.') || 'internal');
+  if (!error.isRefusal()) log.error([address, operation].filter(Boolean).join('.') || 'internal', error);
 
   return (error instanceof PublicError ? error : new FougereError('Internal error', { address, operation, id })).toJSON();
 }

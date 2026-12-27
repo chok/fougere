@@ -20,7 +20,8 @@ An error states its code on its class, and what an operation refuses is the clas
 - `outcomeOf(thrown)` is gone: a `FougereError` answers `isRefusal()`.
 - `FougereError.from(thrown)` makes any thrown value a `FougereError`: itself when it is one, a bug holding it otherwise.
 - An error of the project is caught under its own class when its frond answers in another process: `error instanceof SoldOutError` is true there too. Elsewhere it is the nearest class Fougere knows, with its code.
-- Breaking: `Failure` is gone. A `FougereError` carries its `id` and writes itself, `error.writeTo(log, line)`.
+- Breaking: `Failure` is gone. A `FougereError` carries its `id`, and `log.error('…', error)` writes it with what broke first.
 - Breaking: what a facade throws is always a `FougereError`, as it already was from another process. A `TypeError` is its `cause`, and it keeps its name and its stack.
 - The stack of a failure is written once, by the door that answers, and `log()` writes a line without it for each operation it goes through.
 - Every error has an `id`, a refusal too, and the caller receives it. Tell a failure from a refusal with `error.isRefusal()`, no longer by the presence of an id.
+- Breaking: `FougereError` takes no type parameter. The error a page reads is a `RefusedError<Address, Op>`, whose `code` is one of those the operation can refuse with.

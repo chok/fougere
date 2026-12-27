@@ -3,7 +3,7 @@ import type { ErrorCode, FougereError } from '@fougere/core/contract';
 import { FacadeOperation, fetcher, mountedReads, type CallInputOf, type CallInput, type Answer, type Refused, type FacadeName } from '@fougere/app/client';
 
 export interface CommandStore<T, Refused extends ErrorCode = ErrorCode, Input = CallInput>
-  extends Readable<{ loading: boolean; error: FougereError<Refused> | null }> {
+  extends Readable<{ loading: boolean; error: (FougereError & { readonly code: Refused }) | null }> {
   /** The answer, or `null` when the call was refused — the refusal is in `error`, and nothing is thrown. */
   execute(input?: Input): Promise<T | null>;
 }

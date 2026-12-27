@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { facade, facadeOf } from '../src/page/facade.js';
 import { FacadeOperation } from '../src/page/FacadeOperation.js';
-import type { Addresses, ErrorCode, Refused } from '@fougere/core/contract';
+import type { Addresses, ErrorCode, Refused, RefusedError } from '@fougere/core/contract';
 
 declare module '@fougere/core/contract' {
   interface FougereOperations {
@@ -40,6 +40,7 @@ describe('the facades a page may name', () => {
    */
   it('narrows what one facade refuses, both halves together', () => {
     exact<Exact<Refused<'order', 'ship'>, 'CONFLICT' | 'GONE'>>(true);
+    exact<Exact<RefusedError<'order', 'ship'>['code'], 'CONFLICT' | 'GONE'>>(true);
     exact<Exact<Refused<'checkout', 'pay'>, 'BAD_REQUEST'>>(true);
 
     // A facade this app does not serve answers every code, which is what a client had before

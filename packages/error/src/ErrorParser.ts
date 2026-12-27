@@ -1,24 +1,16 @@
-import type { ErrorKind } from './ErrorCode.js';
 import type { ErrorDescriptor } from './ErrorDescriptor.js';
 import { FougereError } from './FougereError.js';
 import type { FougereErrorOptions } from './FougereErrorOptions.js';
 import { PublicError } from './PublicError.js';
 import * as publicErrors from './public/index.js';
 
-type ErrorConstructor = new (
-  message: string,
-  options?: FougereErrorOptions,
-) => FougereError;
-
-type ErrorClass = ErrorConstructor & { readonly kind: ErrorKind };
-
 export class ErrorParser {
-  private static readonly classes: readonly ErrorClass[] = [
+  private static readonly classes: readonly (typeof FougereError)[] = [
     FougereError,
     ...Object.values(publicErrors),
   ];
 
-  private static readonly knownErrors = new Map<string, ErrorClass>(
+  private static readonly knownErrors = new Map<string, typeof FougereError>(
     ErrorParser.classes.map((Error) => [Error.kind, Error]),
   );
 
@@ -51,7 +43,7 @@ export class ErrorParser {
     return this.unknownError();
   }
 
-  private create(errorClass: ErrorClass): FougereError {
+  private create(errorClass: typeof FougereError): FougereError {
     const error = new errorClass(this.message, this.options);
     Object.defineProperty(error, 'code', { value: this.code, enumerable: true });
 

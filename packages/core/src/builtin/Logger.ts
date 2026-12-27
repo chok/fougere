@@ -1,3 +1,5 @@
+import { FougereError } from '@fougere/error';
+import { ErrorFormat } from './ErrorFormat.js';
 import type { LineBuffer } from './LineBuffer.js';
 import { LineData } from './LineData.js';
 import { LineFormat } from './LineFormat.js';
@@ -55,9 +57,11 @@ export class Logger {
   warn(msg: string, ...args: unknown[])  { this.log('warn', msg, args); }
   error(msg: string, ...args: unknown[]) { this.log('error', msg, args); }
 
-  private log(level: LogRecord['level'], message: string, args: unknown[]): void {
+  private log(level: LogRecord['level'], message: string, given: unknown[]): void {
     const isPrinted = LogThreshold.admits(level);
     if (!isPrinted && !this.lineBuffer?.isOpen()) return;
+
+    const args = given.flatMap((arg) => (arg instanceof FougereError ? new ErrorFormat(arg).parts() : [arg]));
 
     const during = this.during?.();
     const record: LogRecord = { level, name: this.name, message, args, at: Date.now(), ...(during ? { during } : {}) };

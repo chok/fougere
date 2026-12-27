@@ -1,6 +1,5 @@
 import { useAsyncData, useRequestEvent, useRequestFetch, refreshNuxtData } from '#imports';
 import { ref, computed, toValue, onScopeDispose, type MaybeRef, type MaybeRefOrGetter } from 'vue';
-import type { FougereError } from '@fougere/core/contract';
 import {
   FacadeOperation,
   mountedReads,
@@ -9,7 +8,7 @@ import {
   type KnownCriteria,
   type ReadOf,
   type Answer,
-  type Refused,
+  type RefusedError,
   type FacadeName,
   type Rows,
   type Fetcher,
@@ -52,7 +51,7 @@ export function useQuery<
     total: computed(() => page.value.total),
     hasMore: computed(() => page.value.hasMore),
     loading: read.pending,
-    error: computed(() => ReadFailure.refusalIn(read.error.value) as FougereError<Refused<Address, Op>> | null),
+    error: computed(() => ReadFailure.refusalIn(read.error.value) as RefusedError<Address, Op> | null),
     refresh: read.refresh as () => Promise<void>,
   };
 
@@ -68,7 +67,7 @@ export function useCommand<
   const operation = new FacadeOperation(facade, op);
   const fetcher = useRequestFetch() as Fetcher;
   const loading = ref(false);
-  const error = ref<FougereError<Refused<Address, Op>> | null>(null);
+  const error = ref<RefusedError<Address, Op> | null>(null);
 
   async function execute(input?: CallInputOf<Handler, Address, Op>): Promise<Answered | null> {
     loading.value = true;
@@ -80,7 +79,7 @@ export function useCommand<
 
       return answer;
     } catch (err) {
-      error.value = err as FougereError<Refused<Address, Op>>;
+      error.value = err as RefusedError<Address, Op>;
 
       return null;
     } finally {
