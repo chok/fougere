@@ -3,7 +3,7 @@
  * code and its kind.
  */
 import * as publicErrors from '../src/public/index.js';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ConflictError, ErrorParser, FougereError, NotFoundError, OutageError, PublicError, ServiceUnavailableError } from '../src/index.js';
 
 class SoldOutError extends ConflictError {
@@ -24,7 +24,7 @@ describe('an error an app writes', () => {
 
     expect([FougereError, PublicError, ConflictError, SoldOutError].every((one) => error instanceof one)).toBe(true);
     expect(error).not.toBeInstanceOf(NotFoundError);
-    expect(error).toMatchObject({ code: 'SOLD_OUT', kind: 'CONFLICT', name: 'ConflictError', details: { waitingList: 12 } });
+    expect(error).toMatchObject({ code: 'SOLD_OUT', kind: 'CONFLICT', name: 'SoldOutError', details: { waitingList: 12 } });
   });
 
   it('keeps its code and its kind across a process, where its class does not go', () => {
@@ -85,16 +85,4 @@ describe('what arrives', () => {
   it('survives anything', () => {
     expect(ErrorParser.parse('not an object')).toMatchObject({ code: 'INTERNAL_ERROR', message: 'Unknown error' });
   });
-});
-
-it('is recognized across two copies of this package', async () => {
-  vi.resetModules();
-  const copy = await import('../src/index.js');
-
-  expect(copy.ConflictError).not.toBe(ConflictError);
-  expect(new copy.ConflictError('x')).toBeInstanceOf(ConflictError);
-  expect(new copy.ConflictError('x')).toBeInstanceOf(PublicError);
-  expect(new copy.ConflictError('x')).not.toBeInstanceOf(SoldOutError);
-  expect(new copy.NotFoundError('x')).not.toBeInstanceOf(ConflictError);
-  expect(new Error('x')).not.toBeInstanceOf(FougereError);
 });

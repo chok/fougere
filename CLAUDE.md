@@ -1639,7 +1639,6 @@ A choice and what it costs, so nobody repairs it. One that a user meets is in th
 - **Core never depends on the compiler, not even in a test**: it closes a cycle pnpm 12 refuses to
   build. A core test states its fronds with `frond()`; what the scan deduces is tested in the compiler.
 - **`OperationsMap` stays an alias**: eleven files read better for it than for `Map<string, OperationContract>`.
-- **An error names itself with a literal**, never `new.target.name`: a bundler ships `class e`.
 - **A decoder answers a value it already produced**, since the façade and `StorageGuard` both decode.
 - **No link secret between processes**: a receiver establishes its caller with `verify`, and refuses to
   start beyond loopback without one.

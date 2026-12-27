@@ -82,7 +82,7 @@ describe.each(sources)('%s', (name, source) => {
     const view = { entities: new Map<string, unknown>([['author', Author], ['genre', Genre], ['shop', Shop], ['book', Book]]) } as never;
     await source.migrate!(view);
     const [authors, books] = [source.storageFactory(Author as never, 'author'), source.storageFactory(Book as never, 'book')];
-    const broken = { name: 'ConflictError', message: expect.stringContaining('names one that does not exist, or is still named by another') };
+    const broken = { name: 'BrokenReferenceError', message: expect.stringContaining('names one that does not exist, or is still named by another') };
 
     expect([...await source.references!(view)].sort()).toEqual([['book.authorId', 'restrict'], ['book.genre', 'restrict'], ['book.shop', 'cascade']]);
     await expect(books.create({ authorId: id(1) })).rejects.toMatchObject(broken);

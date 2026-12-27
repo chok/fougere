@@ -30,6 +30,10 @@ export class ProjectModules {
     const { createJiti } = await import('jiti');
     const jiti = createJiti(pathToFileURL(resolve(this.root) + sep).href, JITI_OPTIONS);
 
-    return (id) => jiti.import(id) as Promise<Imported>;
+    return (id) => {
+      const url = jiti.esmResolve(id);
+
+      return (/\.[cm]?tsx?$/.test(url) ? jiti.import(id) : import(url)) as Promise<Imported>;
+    };
   }
 }

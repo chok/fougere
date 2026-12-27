@@ -5,6 +5,7 @@
 '@fougere/adapter-rest': minor
 '@fougere/http': minor
 '@fougere/testing': minor
+'@fougere/defaults': patch
 ---
 
 An error states its code on its class, and what an operation refuses is the class itself.
@@ -15,3 +16,4 @@ An error states its code on its class, and what an operation refuses is the clas
 - `familyOf` is gone from `@fougere/error`: read `ConflictError.kind`.
 - Breaking: `family` is `kind`, on an error, on the wire and on a card, and the type `Family` is `ErrorKind`. Redeploy the processes of an app together.
 - Breaking: `errorFrom(json)` is `ErrorParser.parse(json)`.
+- An error is named after its class, `SoldOutError` where it was `ConflictError`. `errorName` is gone, and `instanceof` is the plain one again: `@fougere/error` is loaded once.
