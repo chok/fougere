@@ -13,7 +13,7 @@ class CardDeclinedError extends PublicError {
   static override readonly code = 'CARD_DECLINED';
 }
 class DriverMissingError extends FougereError {
-  static override readonly code = 'driver-missing';
+  static override readonly code = 'DRIVER_MISSING';
 }
 
 const crossed = (error: FougereError) => ErrorParser.parse(JSON.parse(JSON.stringify(error)));
@@ -54,7 +54,7 @@ describe('an error an app writes', () => {
     expect(error).not.toBeInstanceOf(PublicError);
     expect(error.kind).toBe('INTERNAL_ERROR');
     expect(crossed(error)).not.toBeInstanceOf(PublicError);
-    expect(crossed(error)).toMatchObject({ code: 'driver-missing', kind: 'INTERNAL_ERROR' });
+    expect(crossed(error)).toMatchObject({ code: 'DRIVER_MISSING', kind: 'INTERNAL_ERROR' });
   });
 });
 

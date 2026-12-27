@@ -9,7 +9,7 @@ import type { Reason } from './Reason.js';
  * Documented: [errors](https://fougere.dev/docs/behaviour/errors#when-the-app-does-not-start).
  */
 export class BootError extends FougereError {
-  static override readonly code = 'boot-refused';
+  static override readonly code = 'BOOT_REFUSED';
 
   readonly reasons: readonly Reason[];
 

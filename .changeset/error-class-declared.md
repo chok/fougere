@@ -25,3 +25,4 @@ An error states its code on its class, and what an operation refuses is the clas
 - The stack of a failure is written once, by the door that answers, and `log()` writes a line without it for each operation it goes through.
 - Every error has an `id`, a refusal too, and the caller receives it. Tell a failure from a refusal with `error.isRefusal()`, no longer by the presence of an id.
 - Breaking: `FougereError` takes no type parameter. The error a page reads is a `RefusedError<Address, Op>`, whose `code` is one of those the operation can refuse with.
+- The code of an error is written the same way everywhere: `BOOT_REFUSED`, `SCHEMA_REFUSED`, `CONTAINER_REFUSED`, `REGISTRY_REFUSED` and `ROW_UNNAMED` were in lower case. The codes of the reasons a boot gives do not change.

@@ -13,7 +13,7 @@ class SoldOutError extends ConflictError {
   static override readonly code = 'SOLD_OUT';
 }
 class SeatFileMissingError extends FougereError {
-  static override readonly code = 'seat-file-missing';
+  static override readonly code = 'SEAT_FILE_MISSING';
 }
 class ShowHandler {
   async book(): Promise<string> {
@@ -84,7 +84,7 @@ describe('SOLD_OUT, which nothing here was told about', () => {
 
     expect(spans.map(({ operation, outcome, error }) => [operation, outcome, error])).toEqual([
       ['book', 'refused', 'SOLD_OUT'],
-      ['open', 'error', 'seat-file-missing'],
+      ['open', 'error', 'SEAT_FILE_MISSING'],
     ]);
     vi.restoreAllMocks();
   });
