@@ -7,16 +7,16 @@ import { Term } from './Term.js';
 export class Registry<T> {
   private static readonly registries = new Set<Registry<unknown>>();
 
-  private readonly fromPackages: Map<string, T>;
+  private readonly registered: Map<string, T>;
 
-  private fromProject = new Map<string, T>();
+  private installed = new Map<string, T>();
 
   constructor(
     readonly label: string,
     private readonly hint?: string,
     entries?: Iterable<readonly [string, T]>,
   ) {
-    this.fromPackages = new Map(entries);
+    this.registered = new Map(entries);
     Registry.registries.add(this as Registry<unknown>);
   }
 
@@ -26,16 +26,16 @@ export class Registry<T> {
 
   /** Puts the terms of a project in place of those it had, all or none, and hands back how to undo it. */
   static install(terms: readonly Term<unknown>[]): () => void {
-    const former = [...Registry.registries].map((registry) => ({ registry, values: registry.fromProject }));
+    const former = [...Registry.registries].map((registry) => ({ registry, values: registry.installed }));
     const undo = () => {
-      for (const { registry, values } of former) registry.fromProject = values;
+      for (const { registry, values } of former) registry.installed = values;
     };
 
-    for (const { registry } of former) registry.fromProject = new Map();
+    for (const { registry } of former) registry.installed = new Map();
     try {
       for (const { registry, name, value } of terms) {
         registry.refuseTaken(name);
-        registry.fromProject.set(name, value);
+        registry.installed.set(name, value);
       }
     } catch (refusal) {
       undo();
@@ -57,9 +57,9 @@ export class Registry<T> {
   }
 
   register(name: string, value: T): T {
-    if (this.fromPackages.get(name) === value) return value;
+    if (this.registered.get(name) === value) return value;
     this.refuseTaken(name);
-    this.fromPackages.set(name, value);
+    this.registered.set(name, value);
 
     return value;
   }
@@ -78,19 +78,19 @@ export class Registry<T> {
   }
 
   replace(name: string, value: T): T {
-    if (!this.fromPackages.has(name)) {
+    if (!this.registered.has(name)) {
       throw new RegistryError(
         `No ${this.label} is named '${name}', so it cannot be replaced. Use register().`,
       );
     }
 
-    this.fromPackages.set(name, value);
+    this.registered.set(name, value);
 
     return value;
   }
 
   find(name: string): T | undefined {
-    return this.fromPackages.get(name) ?? this.fromProject.get(name);
+    return this.registered.get(name) ?? this.installed.get(name);
   }
 
   resolve(name: string, path?: string): T {
@@ -116,7 +116,7 @@ export class Registry<T> {
   }
 
   get entries(): [string, T][] {
-    return [...this.fromPackages, ...this.fromProject];
+    return [...this.registered, ...this.installed];
   }
 
   get all(): T[] {
