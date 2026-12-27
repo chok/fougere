@@ -1,7 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { cpSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { Registry, RegistryError } from '../src/index.js';
 
 const ulid = () => 'u';
@@ -63,6 +60,13 @@ describe('Registry', () => {
     expect(() => point.resolve('redis', 'sources.cache.type'))
       .toThrow("sources.cache.type: Unknown source type 'redis'. Known: sqlite. To add one, import the adapter that answers it.");
   });
+
+  it('says Fougere may be installed twice when it answers nothing at all', () => {
+    const point = new Registry<string>('protocol', 'import the adapter that provides it');
+
+    expect(() => point.resolve('rest'))
+      .toThrow("Unknown protocol 'rest'. Known: none. To add one, import the adapter that provides it. If it is already done, Fougere is installed twice: `pnpm why @fougere/registry`");
+  });
 });
 
 describe('Registry.every', () => {
@@ -70,19 +74,5 @@ describe('Registry.every', () => {
     new Registry<number>('probe kind', undefined, [['first', 1]]);
 
     expect(Registry.every()).toContainEqual({ label: 'probe kind', names: ['first'] });
-  });
-});
-
-describe('two installed copies', () => {
-  it('says a name is registered in the other copy, and where each is installed', async () => {
-    const elsewhere = join(mkdtempSync(join(tmpdir(), 'app-')), 'node_modules', '@fougere', 'registry');
-    cpSync(join(import.meta.dirname, '..', 'src'), join(elsewhere, 'src'), { recursive: true });
-    cpSync(join(import.meta.dirname, '..', '..', 'error', 'src'), join(elsewhere, '..', 'error'), { recursive: true });
-    writeFileSync(join(elsewhere, '..', 'error', 'package.json'), JSON.stringify({ name: '@fougere/error', type: 'module', exports: './index.ts' }));
-    const copy = await import(join(elsewhere, 'src', 'index.ts')) as typeof import('../src/index.js');
-    new copy.Registry<string>('protocol').register('rest', 'rest');
-    const point = new Registry<string>('protocol', 'import the adapter that provides it');
-
-    expect(() => point.resolve('rest')).toThrow(/Unknown protocol 'rest'\. Known: none\. It is registered in another copy of @fougere\/registry, installed in .*app-.*\/node_modules, where this one is installed in /);
   });
 });

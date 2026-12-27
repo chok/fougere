@@ -1,11 +1,11 @@
-import { InstalledCopy } from './InstalledCopy.js';
 import { RegistryError } from './RegistryError.js';
 
 /**
- * The answers a package registers, one per name.
  * Ex: `export const ulid = Generators.register('ulid', …)`, from a `vocabulary/` file.
  */
 export class Registry<T> {
+  private static readonly made = new Set<Registry<unknown>>();
+
   private static isReloading = false;
 
   private readonly answers: Map<string, T>;
@@ -16,15 +16,13 @@ export class Registry<T> {
     entries?: Iterable<readonly [string, T]>,
   ) {
     this.answers = new Map(entries);
-    InstalledCopy.current.registries.add(this as Registry<unknown>);
+    Registry.made.add(this as Registry<unknown>);
   }
 
-  /** Every registry this process made, each by its label and the names it answers. */
   static every(): { label: string; names: string[] }[] {
-    return [...InstalledCopy.current.registries].map(({ label, names }) => ({ label, names }));
+    return [...Registry.made].map(({ label, names }) => ({ label, names }));
   }
 
-  /** Runs `reload`, during which a second answer under a name replaces the first. */
   static async reloading<R>(reload: () => Promise<R>): Promise<R> {
     const wasReloading = Registry.isReloading;
     Registry.isReloading = true;
@@ -38,7 +36,9 @@ export class Registry<T> {
   register(name: string, answer: T): T {
     const known = this.answers.get(name);
     if (known !== undefined && known !== answer && !Registry.isReloading) {
-      throw new RegistryError(`The ${this.label} '${name}' is registered twice, with two answers. Rename one, or use replace() to replace the first.`);
+      throw new RegistryError(
+        `The ${this.label} '${name}' is registered twice, with two answers. Rename one, or use replace() to replace the first.`,
+      );
     }
 
     this.answers.set(name, answer);
@@ -48,7 +48,9 @@ export class Registry<T> {
 
   replace(name: string, answer: T): T {
     if (!this.answers.has(name)) {
-      throw new RegistryError(`No ${this.label} is named '${name}', so it cannot be replaced. Use register().`);
+      throw new RegistryError(
+        `No ${this.label} is named '${name}', so it cannot be replaced. Use register().`,
+      );
     }
 
     this.answers.set(name, answer);
@@ -65,18 +67,17 @@ export class Registry<T> {
     if (answer !== undefined) return answer;
 
     throw new RegistryError(
-      `${path ? `${path}: ` : ''}Unknown ${this.label} '${name}'. Known: ${this.names.join(', ') || 'none'}.${this.adviceFor(name)}`,
+      `${path ? `${path}: ` : ''}Unknown ${this.label} '${name}'. Known: ${this.names.join(', ') || 'none'}.${this.advice}`,
     );
   }
 
-  private adviceFor(name: string): string {
-    const other = InstalledCopy.answering(this.label, name);
-    if (other) {
-      return ` It is registered in another copy of @fougere/registry, installed in ${other.directory}, where this one is installed in `
-        + `${InstalledCopy.current.directory}: install Fougere once, so that every package reads the same registries.`;
-    }
+  /** Where two copies are installed, what an adapter registers in one is unknown to the other, which stays empty. */
+  private get advice(): string {
+    const hint = this.hint ? ` To add one, ${this.hint}.` : '';
 
-    return this.hint ? ` To add one, ${this.hint}.` : '';
+    return this.answers.size > 0
+      ? hint
+      : `${hint} If it is already done, Fougere is installed twice: \`pnpm why @fougere/registry\` or \`npm ls @fougere/registry\` shows it.`;
   }
 
   get names(): string[] {
