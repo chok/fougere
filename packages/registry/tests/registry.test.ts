@@ -31,10 +31,10 @@ describe('Registry', () => {
   it('replaces when told to, and refuses to replace what answers nothing', () => {
     const point = new Registry<() => string>('generator');
     point.register('ulid', ulid);
-    point.replace('ulid', other);
+    point.register('ulid', other, { replace: true });
 
     expect(point.resolve('ulid')).toBe(other);
-    expect(() => point.replace('cuid', ulid)).toThrow(/No generator is named 'cuid', so it cannot be replaced/);
+    expect(() => point.register('cuid', ulid, { replace: true })).toThrow(/No generator is named 'cuid', so there is nothing to replace/);
   });
 
   it('forgets a name once removed, which another value may then take', () => {

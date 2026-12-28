@@ -1,4 +1,4 @@
-import { Registry } from '@fougere/registry';
+import { Registry, type RegisterOptions } from '@fougere/registry';
 import type { JsonSchema } from '../lib/JsonSchema.js';
 import { Format } from '../lib/Format.js';
 import { SHAPE_FORMAT } from './shape/ShapeFormat.js';
@@ -10,9 +10,9 @@ import { Role } from './role/Role.js';
 class AxisRegistry extends Registry<Axis> {
   private cachedFormat?: JsonSchema;
 
-  override register(name: string, axis: Axis): void {
+  override register(name: string, axis: Axis, options?: RegisterOptions): void {
     this.cachedFormat = undefined;
-    super.register(name, axis);
+    super.register(name, axis, options);
   }
 
   override remove(name: string): void {

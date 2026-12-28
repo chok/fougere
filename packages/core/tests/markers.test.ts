@@ -62,7 +62,7 @@ describe('a marker a package brings', () => {
     async greet(locale: string) { return locale === 'fr' ? 'Bonjour' : 'Hello'; }
   }
 
-  afterEach(() => Markers.replace('Locale', {}));
+  afterEach(() => Markers.register('Locale', {}, { replace: true }));
 
   it('gives its value to the operation asking for it', async () => {
     Markers.register('Locale', { value: ({ state }) => state.locale ?? 'en' });

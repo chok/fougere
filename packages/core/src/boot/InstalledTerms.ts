@@ -1,12 +1,18 @@
-import type { Term } from '@fougere/registry';
+import { RegistryError, type Term } from '@fougere/registry';
+
+/** A term in its registry, and the value it stands in place of. */
+interface Installed {
+  term: Term<unknown>;
+  original: unknown;
+}
 
 /** The terms of the project this process runs, registered together and removed together. */
 export class InstalledTerms {
-  private static terms: readonly Term<unknown>[] = [];
+  private static installed: Installed[] = [];
 
   /** Puts these in place of those before them, all or none, and hands back how to undo it. */
   static install(terms: readonly Term<unknown>[]): () => void {
-    const former = InstalledTerms.terms;
+    const former = InstalledTerms.installed.map(({ term }) => term);
     const undo = () => InstalledTerms.replaceBy(former);
     try {
       InstalledTerms.replaceBy(terms);
@@ -30,11 +36,23 @@ export class InstalledTerms {
   }
 
   private static replaceBy(terms: readonly Term<unknown>[]): void {
-    for (const { registry, name } of InstalledTerms.terms) registry.remove(name);
-    InstalledTerms.terms = [];
-    for (const term of terms) {
-      term.registry.register(term.name, term.value);
-      InstalledTerms.terms = [...InstalledTerms.terms, term];
-    }
+    for (const installed of InstalledTerms.installed.splice(0)) InstalledTerms.remove(installed);
+    for (const term of terms) InstalledTerms.add(term);
+  }
+
+  private static add(term: Term<unknown>): void {
+    const { registry, name, value, options } = term;
+    const other = InstalledTerms.installed.find((one) => one.term.registry === registry && one.term.name === name);
+    if (other && other.term !== term) throw new RegistryError(`Two files of this project state the ${registry.label} '${name}'. Keep one.`);
+
+    const original = options?.replace ? registry.find(name) : undefined;
+    registry.register(name, value, options);
+    InstalledTerms.installed.push({ term, original });
+  }
+
+  /** What Fougere had under that name comes back. */
+  private static remove({ term: { registry, name }, original }: Installed): void {
+    if (original === undefined) registry.remove(name);
+    else registry.register(name, original, { replace: true });
   }
 }

@@ -1,6 +1,10 @@
 import { RegistryError } from './RegistryError.js';
 import { Term } from './Term.js';
 
+export interface RegisterOptions {
+  replace?: boolean;
+}
+
 /**
  * Ex: `Sources.register('sqlite', …)` from a package, `Generators.term('ulid', …)` from a project.
  */
@@ -15,12 +19,19 @@ export class Registry<T> {
     this.values = new Map(entries);
   }
 
-  register(name: string, value: T): void {
+  /** `replace` stands in place of the value a name has; without it, a second value is refused. */
+  register(name: string, value: T, { replace = false }: RegisterOptions = {}): void {
     const existing = this.find(name);
 
-    if (existing !== undefined && existing !== value) {
+    if (replace && existing === undefined) {
       throw new RegistryError(
-        `The ${this.label} '${name}' is registered twice, with two different values. Rename one, or use replace() to replace the first. ` +
+        `No ${this.label} is named '${name}', so there is nothing to replace. Check the name, or leave \`replace\` out.`,
+      );
+    }
+
+    if (!replace && existing !== undefined && existing !== value) {
+      throw new RegistryError(
+        `The ${this.label} '${name}' is registered twice, with two different values. Rename one, or pass { replace: true } to replace the first. ` +
           'A file of your project is read again when it changes: there, export a term() from vocabulary/ instead.',
       );
     }
@@ -28,18 +39,8 @@ export class Registry<T> {
     this.values.set(name, value);
   }
 
-  term(name: string, value: T): Term<T> {
-    return new Term(this, name, value);
-  }
-
-  replace(name: string, value: T): void {
-    if (!this.values.has(name)) {
-      throw new RegistryError(
-        `No ${this.label} is named '${name}', so it cannot be replaced. Use register().`,
-      );
-    }
-
-    this.values.set(name, value);
+  term(name: string, value: T, options?: RegisterOptions): Term<T> {
+    return new Term(this, name, value, options);
   }
 
   remove(name: string): void {

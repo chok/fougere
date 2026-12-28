@@ -19,7 +19,7 @@ const Generators = new Registry<() => string>('generator');
 Generators.register('ulid', ulid);     // the answer
 Generators.register('ulid', ulid);     // the same answer again: nothing happens
 Generators.register('ulid', other);    // refused — The generator 'ulid' is registered twice
-Generators.replace('ulid', other);     // said: standing in its place is the point
+Generators.register('ulid', other, { replace: true });   // said: standing in its place is the point
 ```
 
 ## From a project

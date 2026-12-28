@@ -1,4 +1,4 @@
-import { Registry } from '@fougere/registry';
+import { Registry, type RegisterOptions } from '@fougere/registry';
 import { Role, type Format, type OnDelete, type SchemaView } from '@fougere/schema';
 import { BootError } from '../BootError.js';
 import { ConfigEntry } from '../ConfigEntry.js';
@@ -53,8 +53,8 @@ export interface SourceType<Entry = any> {
 
 class SourceRegistry extends Registry<SourceType> {
   /** `open` is handed what `format` admitted, so the entry is typed by the format alone. */
-  override register<Entry>(name: string, type: SourceType<Entry>): void {
-    super.register(name, type);
+  override register<Entry>(name: string, type: SourceType<Entry>, options?: RegisterOptions): void {
+    super.register(name, type, options);
   }
 
   /** The place an entry stands for, once its type's format has judged it. */
