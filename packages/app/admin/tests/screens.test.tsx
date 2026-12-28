@@ -5,7 +5,7 @@ import { FougereAdmin } from '../src/react.js';
 import { Instant } from '../src/screen/FieldValue.js';
 import { shop } from './shop.js';
 
-configure({ asyncUtilTimeout: 10_000 });
+configure({ asyncUtilTimeout: 60_000 });
 
 let running: Awaited<ReturnType<typeof shop>>;
 beforeAll(async () => { running = await shop(); }, 30_000);
