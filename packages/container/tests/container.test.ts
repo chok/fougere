@@ -155,6 +155,50 @@ describe('Container', () => {
       expect(log).toEqual([]);
     });
 
+    it('builds what its parent registers later with what it registers itself', () => {
+      const parent = new Container();
+      parent.registerValue('Name', { value: 'parent' });
+      const child = parent.extend();
+      child.registerValue('Name', { value: 'child' });
+
+      parent.register('Greeting', Greeting, { deps: ['Name'] });
+
+      expect(child.resolve<Greeting>('Greeting').say()).toBe('hello child');
+    });
+
+    it('takes the place of what its parent registered, once', () => {
+      const parent = new Container();
+      parent.registerValue('Name', { value: 'parent' });
+      const child = parent.extend();
+
+      child.registerValue('Name', { value: 'child' });
+
+      expect(() => child.registerValue('Name', { value: 'again' })).toThrow(/already registered/);
+    });
+
+    it('says what its parent registers asks for, as it builds that too', () => {
+      const parent = new Container();
+      parent.register('Greeting', Greeting, { deps: ['Name'] });
+      const child = parent.extend();
+      child.register('Name', class {}, { deps: ['Greeting'] });
+
+      expect(child.dependencies()).toEqual(new Map([['Greeting', ['Name']], ['Name', ['Greeting']]]));
+    });
+
+    it('builds nothing of its parent once closed', async () => {
+      const closed: unknown[] = [];
+      class Pool { [Symbol.dispose]() { closed.push(this); } }
+      const parent = new Container();
+      parent.register('Pool', Pool, { lifetime: 'singleton' });
+      const child = parent.extend();
+      await child.dispose();
+
+      const pool = child.resolve('Pool');
+      await parent.dispose();
+
+      expect(closed).toEqual([pool]);
+    });
+
     it('still refuses a name registered twice by the child itself', () => {
       const child = new Container().extend();
       child.registerValue('Name', { value: 'one' });

@@ -5,9 +5,6 @@ interface Registration {
   build: (scope: Container) => unknown;
   dependencies: readonly string[];
   singleton: boolean;
-  instance?: unknown;
-  /** Taken from the scope this one extends, so registering the name again is no mistake. */
-  inherited?: boolean;
 }
 
 /**
@@ -16,11 +13,14 @@ interface Registration {
  */
 export class Container {
   private readonly registrations = new Map<string, Registration>();
+  private readonly instances = new Map<string, unknown>();
   private readonly children: Container[] = [];
   private readonly toDispose: (AsyncDisposable | Disposable)[] = [];
   /** The names being built, shared by the whole tree: a class may ask a parent for what it needs. */
   private readonly resolving: string[];
   private fallback?: (name: string) => unknown;
+  /** The scope this one extends: what it registers is built here too. */
+  private base?: Container;
 
   constructor(private readonly parent?: Container) {
     this.resolving = parent?.resolving ?? [];
@@ -32,9 +32,14 @@ export class Container {
     ctor: new (...args: any[]) => T,
     { deps = [], lifetime = 'transient', force }: RegisterOptions = {},
   ): void {
-    const build = (scope: Container) => new ctor(...deps.map((dep) => scope.resolve(dep)));
+    const build = (scope: Container) =>
+      new ctor(...deps.map((dep) => scope.resolve(dep)));
 
-    this.add(name, { build, dependencies: deps, singleton: lifetime === 'singleton' }, force);
+    this.add(
+      name,
+      { build, dependencies: deps, singleton: lifetime === 'singleton' },
+      force,
+    );
   }
 
   /** Already built, so never disposed here. */
@@ -48,8 +53,10 @@ export class Container {
 
   /** Throws when nothing answers the name; `has` asks without throwing. */
   resolve<T>(name: string): T {
-    const registration = this.registrations.get(name);
-    if (registration) return (registration.instance ?? this.build(name, registration)) as T;
+    if (this.instances.has(name)) return this.instances.get(name) as T;
+
+    const registration = this.find(name);
+    if (registration) return this.build(name, registration) as T;
     if (this.parent) return this.parent.resolve<T>(name);
 
     return this.resolveFallback(name) as T;
@@ -60,11 +67,13 @@ export class Container {
     return this.registrations.has(name) || (this.parent?.has(name) ?? false);
   }
 
-  /** What each registration of this scope asks for, by name. */
+  /** What each class this scope builds asks for, by name. */
   dependencies(): ReadonlyMap<string, readonly string[]> {
-    return new Map(
-      [...this.registrations].map(([name, { dependencies }]) => [name, dependencies]),
+    const own = [...this.registrations].map(
+      ([name, { dependencies }]) => [name, dependencies] as const,
     );
+
+    return new Map([...(this.base?.dependencies() ?? []), ...own]);
   }
 
   /** Asked for a name no scope has; the whole tree shares one. */
@@ -84,9 +93,7 @@ export class Container {
   /** A child that builds its parent's registrations itself, so what it registers is what they are handed. */
   extend(): Container {
     const child = this.createScope();
-    for (const [name, registration] of this.registrations) {
-      child.registrations.set(name, { ...registration, instance: undefined, inherited: true });
-    }
+    child.base = this;
 
     return child;
   }
@@ -100,6 +107,8 @@ export class Container {
       ...(await Container.closeEach(this.toDispose, Container.close)),
     ];
     this.registrations.clear();
+    this.instances.clear();
+    this.base = undefined;
 
     if (this.children.length > 0) {
       failures.push(
@@ -115,14 +124,18 @@ export class Container {
   }
 
   private add(name: string, registration: Registration, force = false): void {
-    const existing = this.registrations.get(name);
-    if (existing && !existing.inherited && !force) {
+    if (this.registrations.has(name) && !force) {
       throw new ContainerError(
         `'${name}' is already registered in this scope. Pass { force: true } to take its place.`,
       );
     }
 
     this.registrations.set(name, registration);
+    this.instances.delete(name);
+  }
+
+  private find(name: string): Registration | undefined {
+    return this.registrations.get(name) ?? this.base?.find(name);
   }
 
   private build(name: string, registration: Registration): unknown {
@@ -134,7 +147,7 @@ export class Container {
     try {
       const value = registration.build(this);
       if (registration.singleton) {
-        registration.instance = value;
+        this.instances.set(name, value);
         if (Container.isDisposable(value)) this.toDispose.push(value);
       }
 
