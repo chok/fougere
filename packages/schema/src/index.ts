@@ -53,5 +53,6 @@ export { FieldValueValidator } from './validator/FieldValueValidator.js';
 export { JsonSchemaValidator } from './validator/JsonSchemaValidator.js';
 export type { JsonSchema } from './lib/JsonSchema.js';
 export { Axes } from './axis/Axes.js';
+export { CardForms } from './projection/card/CardForms.js';
 export { Format, type Accepted } from './lib/Format.js';
 export type { Axis } from './axis/Axis.js';

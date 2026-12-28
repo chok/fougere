@@ -368,7 +368,7 @@ and `refusals.test.ts`.
 composed format a registration changes. A name has ONE answer: the same answer registered again is a
 no-op, a different one is refused naming the registry, `replace` says standing in its place is the
 point. It used to be a `Map.set`, so two packages registering `sqlite` lost the first in silence. A package
-REGISTERS as it loads and a project states a TERM: its words sit beside the packages' (`Registry.install`), put in
+REGISTERS as it loads and a project states a TERM: `InstalledTerms` (`core/src/boot/`) remembers them, put in
 place together at boot and undone when it fails, so a project read again keeps no word it removed and an app that
 goes on running keeps its own. A `reloading` mode did it before 2026-12-28, and let any second answer pass. A registry is ONE form of an extension
 point — answered by NAME; the other is answered by TYPE (a port, a host port, a middleware), read off the

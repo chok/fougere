@@ -37,26 +37,13 @@ describe('Registry', () => {
     expect(() => point.replace('cuid', ulid)).toThrow(/No generator is named 'cuid', so it cannot be replaced/);
   });
 
-  it('installs the terms of a project together, in place of those it had', () => {
-    const point = new Registry<() => string>('generator', undefined, [['uuid', ulid]]);
-    Registry.install([point.term('ulid', ulid), point.term('cuid', ulid)]);
-    const undo = Registry.install([point.term('ulid', other)]);
+  it('forgets a name once removed, which another value may then take', () => {
+    const point = new Registry<() => string>('generator');
+    point.register('ulid', ulid);
+    point.remove('ulid');
+    point.register('ulid', other);
 
     expect(point.resolve('ulid')).toBe(other);
-    expect(point.names).toEqual(['uuid', 'ulid']);
-
-    undo();
-    expect(point.resolve('ulid')).toBe(ulid);
-    expect(point.names).toEqual(['uuid', 'ulid', 'cuid']);
-  });
-
-  it('installs none when one is refused: a name a package has, or one stated twice', () => {
-    const point = new Registry<() => string>('generator', undefined, [['uuid', ulid]]);
-    Registry.install([point.term('ulid', ulid)]);
-
-    expect(() => Registry.install([point.term('cuid', other), point.term('uuid', other)])).toThrow(/The generator 'uuid' is registered twice/);
-    expect(() => Registry.install([point.term('cuid', ulid), point.term('cuid', other)])).toThrow(/The generator 'cuid' is registered twice/);
-    expect(point.names).toEqual(['uuid', 'ulid']);
   });
 
   it('keeps the order answers came in', () => {
@@ -78,13 +65,5 @@ describe('Registry', () => {
 
     expect(() => point.resolve('rest'))
       .toThrow("Unknown protocol 'rest'. Known: none. To add one, import the adapter that provides it. If it is already done, Fougere is installed twice: `pnpm why @fougere/registry`");
-  });
-});
-
-describe('Registry.every', () => {
-  it('lists every registry the process made, by its label and the names it answers', () => {
-    new Registry<number>('probe kind', undefined, [['first', 1]]);
-
-    expect(Registry.every()).toContainEqual({ label: 'probe kind', names: ['first'] });
   });
 });

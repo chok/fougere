@@ -1,7 +1,6 @@
 import { join } from 'node:path';
-import { BootError, bootRefusals, Topology, type CreateAppOptions, type FougereConfig, type Reason } from '@fougere/core';
+import { BootError, bootRefusals, type CreateAppOptions, type FougereConfig, InstalledTerms, type Reason, Topology } from '@fougere/core';
 import { appsIn, configModules } from '@fougere/core/node';
-import { Registry } from '@fougere/registry';
 import { SourceEntry } from '../storage/SourceEntry.js';
 import { storageUnopened } from '../storage/resolveStorage.js';
 import { ProcessOptions } from './ProcessOptions.js';
@@ -11,7 +10,7 @@ type Read = Required<Pick<CreateAppOptions, 'fronds'>> & Pick<CreateAppOptions, 
 
 /** Why the project at `root` would not start, its fronds all in one process and no source opened. */
 export function refusalsOf(root: string, config: FougereConfig, read: Read): Promise<readonly Reason[]> {
-  return Registry.installFor(read.vocabulary ?? [], () => reasonsOf(root, config, read));
+  return InstalledTerms.installFor(read.vocabulary ?? [], () => reasonsOf(root, config, read));
 }
 
 async function reasonsOf(root: string, config: FougereConfig, { fronds, vocabulary }: Read): Promise<readonly Reason[]> {

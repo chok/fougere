@@ -1,6 +1,6 @@
 import { Findings } from '../Findings.js';
 import { createContainer, type Container } from '@fougere/container';
-import { Registry } from '@fougere/registry';
+import type { Registry } from '@fougere/registry';
 import { Boundary, lowerFirst, type SchemaView } from '@fougere/schema';
 import { LineBuffer } from '../builtin/LineBuffer.js';
 import { Logger } from '../builtin/Logger.js';
@@ -27,6 +27,7 @@ import type { CreateAppOptions } from './CreateAppOptions.js';
 import type { Extension } from './Extension.js';
 import { FrondReader } from './FrondReader.js';
 import { InstalledFrond } from './InstalledFrond.js';
+import { InstalledTerms } from './InstalledTerms.js';
 import { KeyOwners } from './KeyOwners.js';
 import { Membership } from './Membership.js';
 import type { ModuleType } from './Module.js';
@@ -59,7 +60,7 @@ export class AppBoot {
   /** Puts back the terms of the app before it, which goes on when this one does not start. */
   private uninstallTerms = (): void => {};
 
-  constructor(options: CreateAppOptions, moduleTypes: readonly ModuleType[]) {
+  constructor(options: CreateAppOptions, moduleTypes: readonly ModuleType[], private readonly registries: readonly Registry<unknown>[] = []) {
     this.options = { ...options, extensions: this.lastOfEachName(options.extensions), ...(options.remotes && { remotes: this.withoutPrototype(options.remotes) }) };
     this.modules = new Modules(moduleTypes, this.options);
     this.container = (options.createContainer ?? createContainer)();
@@ -107,7 +108,7 @@ export class AppBoot {
 
   private async assemble(): Promise<Assembly> {
     const { options, container, log, findings } = this;
-    if (options.vocabulary) this.uninstallTerms = Registry.install(options.vocabulary);
+    if (options.vocabulary) this.uninstallTerms = InstalledTerms.install(options.vocabulary);
     container.registerValue('Logger', new Logger('app', { lineBuffer: this.lineBuffer, during: operation.current }));
     log.debug('builtins registered (Logger)');
 
@@ -213,7 +214,7 @@ export class AppBoot {
       },
       deliver: async (event) => { throw new Error(`Nothing in this app takes events, so ${event} was not delivered.`); },
       extensionPoints: () => [
-        ...this.registries(),
+        ...this.namedPoints(),
         ...plugged,
         { point: 'extension', by: 'name', answers: lifecycle.names() },
       ],
@@ -235,9 +236,8 @@ export class AppBoot {
     };
   }
 
-  /** By label: the order they were created in is the order of the imports. */
-  private registries(): Plugged[] {
-    return Registry.every()
+  private namedPoints(): Plugged[] {
+    return this.registries
       .map(({ label, names }): Plugged => ({ point: label, by: 'name', answers: names }))
       .sort((one, other) => one.point.localeCompare(other.point));
   }

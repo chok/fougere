@@ -1,9 +1,8 @@
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { applyConfig, createApp, Logger, migrating, resolveConventions, Topology } from '@fougere/core';
+import { applyConfig, createApp, InstalledTerms, Logger, migrating, resolveConventions, Topology } from '@fougere/core';
 import { JITI_OPTIONS, appRunningIn, configFileNear, configModules, frondAliases, loadNearestConfig, projectNameOf, projectRootOf, setModuleLoader } from '@fougere/core/node';
 import { appOptionsOf, ProcessOptions, resolveStorage, type ResolvedStorage } from '@fougere/defaults';
-import { Registry } from '@fougere/registry';
 import type { App, CreateAppOptions, FougereConfig } from '@fougere/core';
 import { HostedProject } from '../project/HostedProject.js';
 import { Attempt } from './Attempt.js';
@@ -71,7 +70,7 @@ export class HostedApp {
     if (this.readsSources()) await this.loadSourcesWith(await frondAliases(this.root, resolveConventions(config.conventions)));
 
     const read = this.options.fronds ? this.options : await appOptionsOf(this.root, { conventions: config.conventions });
-    const app = await Registry.installFor(read.vocabulary ?? [], async () => createApp(await this.appOptions(config, read)));
+    const app = await InstalledTerms.installFor(read.vocabulary ?? [], async () => createApp(await this.appOptions(config, read)));
     log.info(`ascent: ${app.extensions().join(' → ') || 'nothing declared'}`);
     log.info(`ready in ${(performance.now() - start).toFixed(0)}ms — ${app.fronds.length} frond(s)`);
 

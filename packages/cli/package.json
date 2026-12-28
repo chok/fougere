@@ -51,7 +51,6 @@
     "@fougere/compiler": "workspace:*",
     "@fougere/container": "workspace:*",
     "@fougere/defaults": "workspace:*",
-    "@fougere/registry": "workspace:*",
     "@fougere/testing": "workspace:*",
     "@fougere/transport-http": "workspace:*",
     "citty": "^0.2.1",

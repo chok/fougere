@@ -16,6 +16,11 @@ class AxisRegistry extends Registry<Axis> {
     return super.register(name, axis);
   }
 
+  override remove(name: string): void {
+    this.cachedFormat = undefined;
+    super.remove(name);
+  }
+
   /** The document a field declaration is judged against, rebuilt the next time one arrives. */
   get fieldFormat(): JsonSchema {
     this.cachedFormat ??= this.entries

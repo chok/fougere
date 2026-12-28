@@ -188,3 +188,4 @@ export { identityFromEnv, type CallIdentity } from './identity/CallIdentity.js';
 export type { FrondIdentity } from './identity/FrondIdentity.js';
 export type { SignedCall } from './wire/SignedCall.js';
 export type { Plugged } from './wire/Plugged.js';
+export { InstalledTerms } from './boot/InstalledTerms.js';

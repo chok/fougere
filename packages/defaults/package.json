@@ -42,7 +42,6 @@
     "@fougere/transport-http": "workspace:*",
     "@fougere/container": "workspace:*",
     "@fougere/adapter-memory": "workspace:*",
-    "@fougere/registry": "workspace:*",
     "jiti": "^2.6.1"
   },
   "peerDependencies": {

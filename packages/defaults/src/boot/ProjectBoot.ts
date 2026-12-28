@@ -1,6 +1,5 @@
-import { applyConfig, createApp, Logger, Topology, type App, type CreateAppOptions, type Extension, type FougereConfig, type Transport } from '@fougere/core';
+import { type App, applyConfig, createApp, type CreateAppOptions, type Extension, type FougereConfig, InstalledTerms, Logger, Topology, type Transport } from '@fougere/core';
 import { configModules, loadConfig, projectNameOf, refuseUnknownApps } from '@fougere/core/node';
-import { Registry } from '@fougere/registry';
 import type { Container } from '@fougere/container';
 import type { ResolvedStorage } from '../storage/ResolvedStorage.js';
 import { ProcessOptions, type ProcessStart } from './ProcessOptions.js';
@@ -56,7 +55,7 @@ export class ProjectBoot {
 
     const config = await this.config();
     const read = await new ProjectFronds(this.code, config.conventions).read();
-    const app = await Registry.installFor(read.vocabulary, async () => createApp(new ProcessOptions(await this.start(config, read)).all));
+    const app = await InstalledTerms.installFor(read.vocabulary, async () => createApp(new ProcessOptions(await this.start(config, read)).all));
     this.log.info(`ascent: ${app.extensions().join(' → ') || 'nothing declared'}`);
     this.log.info(`ready in ${(performance.now() - start).toFixed(0)}ms — ${app.fronds.length} frond(s)`);
 
