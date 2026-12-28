@@ -67,9 +67,10 @@ export class Container {
     );
   }
 
-  /** Asked, on the root, for a name no scope has. */
+  /** Asked for a name no scope has; the whole tree shares one. */
   setFallback(resolve: (name: string) => unknown): void {
-    this.fallback = resolve;
+    if (this.parent) this.parent.setFallback(resolve);
+    else this.fallback = resolve;
   }
 
   /** The child reads every registration above it; the parent closes it. */
@@ -99,6 +100,14 @@ export class Container {
       ...(await Container.closeEach(this.toDispose, Container.close)),
     ];
     this.registrations.clear();
+
+    if (this.children.length > 0) {
+      failures.push(
+        new ContainerError(
+          `${this.children.length} scope(s) opened while this one was closing, and never closed.`,
+        ),
+      );
+    }
 
     if (failures.length > 0) {
       throw new AggregateError(failures, 'one or more disposals failed');

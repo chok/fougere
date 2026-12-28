@@ -217,6 +217,15 @@ describe('Container', () => {
       container.setFallback(() => ({ made: true }));
       expect(container.createScope().resolve('anything')).toEqual({ made: true });
     });
+
+    it('set from a child, lands on the root — the tree has one', () => {
+      const root = new Container();
+      const scope = root.createScope();
+      scope.setFallback(() => ({ made: true }));
+
+      expect(root.resolve('anything')).toEqual({ made: true });
+      expect(root.createScope().resolve('other')).toEqual({ made: true });
+    });
   });
 
   describe('dispose', () => {
@@ -298,6 +307,17 @@ describe('Container', () => {
       scope.resolve('X');
 
       await expect(root.dispose()).resolves.toBeUndefined();
+    });
+
+    it('refuses one opened after that, while what it built was closing', async () => {
+      const root = new Container();
+      root.register('X', class { async [Symbol.asyncDispose]() { root.createScope(); } }, { lifetime: 'singleton' });
+      root.resolve('X');
+
+      const refused = await root.dispose().then(() => undefined, (error: AggregateError) => error);
+
+      expect(refused).toBeInstanceOf(AggregateError);
+      expect(refused!.errors[0].message).toContain('1 scope(s) opened while this one was closing');
     });
 
     it('ignores an instance with no [Symbol.asyncDispose]', async () => {
