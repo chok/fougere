@@ -8,7 +8,6 @@ interface Registration {
 }
 
 /**
- * Builds classes, each with what its constructor asks for.
  * Ex: `container.register('UserService', UserService, { deps: ['UserRepository'] })`.
  */
 export class Container {
@@ -16,10 +15,8 @@ export class Container {
   private readonly instances = new Map<string, unknown>();
   private readonly children: Container[] = [];
   private readonly toDispose: (AsyncDisposable | Disposable)[] = [];
-  /** The names being built, shared by the whole tree: a class may ask a parent for what it needs. */
   private readonly resolving: string[];
   private fallback?: (name: string) => unknown;
-  /** The scope this one extends: what it registers is built here too. */
   private base?: Container;
 
   constructor(private readonly parent?: Container) {
@@ -51,7 +48,6 @@ export class Container {
     this.add(name, { build: () => value, dependencies: [], singleton: false }, force);
   }
 
-  /** Throws when nothing answers the name; `has` asks without throwing. */
   resolve<T>(name: string): T {
     if (this.instances.has(name)) return this.instances.get(name) as T;
 
@@ -62,12 +58,10 @@ export class Container {
     return this.resolveFallback(name) as T;
   }
 
-  /** Answers for this scope and its parents, and builds nothing. */
   has(name: string): boolean {
     return this.registrations.has(name) || (this.parent?.has(name) ?? false);
   }
 
-  /** What each class this scope builds asks for, by name. */
   dependencies(): ReadonlyMap<string, readonly string[]> {
     const own = [...this.registrations].map(
       ([name, { dependencies }]) => [name, dependencies] as const,
@@ -76,13 +70,11 @@ export class Container {
     return new Map([...(this.base?.dependencies() ?? []), ...own]);
   }
 
-  /** Asked for a name no scope has; the whole tree shares one. */
   setFallback(resolve: (name: string) => unknown): void {
     if (this.parent) this.parent.setFallback(resolve);
     else this.fallback = resolve;
   }
 
-  /** The child reads every registration above it; the parent closes it. */
   createScope(): Container {
     const child = new Container(this);
     this.children.push(child);
@@ -90,7 +82,6 @@ export class Container {
     return child;
   }
 
-  /** A child that builds its parent's registrations itself, so what it registers is what they are handed. */
   extend(): Container {
     const child = this.createScope();
     child.base = this;
@@ -98,7 +89,6 @@ export class Container {
     return child;
   }
 
-  /** Children first, then what this scope built, the latest first — refusals travel as one `AggregateError`. */
   async dispose(): Promise<void> {
     this.parent?.forget(this);
 
