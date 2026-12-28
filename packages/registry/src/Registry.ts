@@ -23,12 +23,6 @@ export class Registry<T> {
   register(name: string, value: T, { replace = false }: RegisterOptions = {}): void {
     const existing = this.find(name);
 
-    if (replace && existing === undefined) {
-      throw new RegistryError(
-        `No ${this.label} is named '${name}', so there is nothing to replace. Check the name, or leave \`replace\` out.`,
-      );
-    }
-
     if (!replace && existing !== undefined && existing !== value) {
       throw new RegistryError(
         `The ${this.label} '${name}' is registered twice, with two different values. Rename one, or pass { replace: true } to replace the first. ` +

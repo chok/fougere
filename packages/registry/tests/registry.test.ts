@@ -28,13 +28,15 @@ describe('Registry', () => {
     expect(point.resolve('ulid')).toBe(ulid);
   });
 
-  it('replaces when told to, and refuses to replace what answers nothing', () => {
+  it('replaces when told to, and registers a name nothing had', () => {
     const point = new Registry<() => string>('generator');
     point.register('ulid', ulid);
     point.register('ulid', other, { replace: true });
 
     expect(point.resolve('ulid')).toBe(other);
-    expect(() => point.register('cuid', ulid, { replace: true })).toThrow(/No generator is named 'cuid', so there is nothing to replace/);
+
+    point.register('cuid', ulid, { replace: true });
+    expect(point.find('cuid')).toBe(ulid);
   });
 
   it('forgets a name once removed, which another value may then take', () => {
