@@ -16,11 +16,12 @@ export class Registry<T> {
   }
 
   register(name: string, value: T): T {
-    const known = this.find(name);
-    if (known !== undefined && known !== value) {
+    const existing = this.find(name);
+
+    if (existing !== undefined && existing !== value) {
       throw new RegistryError(
-        `The ${this.label} '${name}' is registered twice, with two different values. Rename one, or use replace() to replace the first. `
-          + 'A file of your project is read again when it changes: there, export a term() from vocabulary/ instead.',
+        `The ${this.label} '${name}' is registered twice, with two different values. Rename one, or use replace() to replace the first. ` +
+          'A file of your project is read again when it changes: there, export a term() from vocabulary/ instead.',
       );
     }
 
