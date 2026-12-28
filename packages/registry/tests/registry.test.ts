@@ -58,14 +58,7 @@ describe('Registry', () => {
   it('names what the process answers when a name answers nothing', () => {
     const point = new Registry<number>('source type', 'import the adapter that answers it', [['sqlite', 1]]);
 
-    expect(() => point.resolve('redis', 'sources.cache.type'))
-      .toThrow("sources.cache.type: Unknown source type 'redis'. Known: sqlite. To add one, import the adapter that answers it.");
-  });
-
-  it('says Fougere may be installed twice when it answers nothing at all', () => {
-    const point = new Registry<string>('protocol', 'import the adapter that provides it');
-
-    expect(() => point.resolve('rest'))
-      .toThrow("Unknown protocol 'rest'. Known: none. To add one, import the adapter that provides it. If it is already done, Fougere is installed twice: `pnpm why @fougere/registry`");
+    expect(() => point.resolve('redis'))
+      .toThrow("Unknown source type 'redis'. Known: sqlite. To add one, import the adapter that answers it.");
   });
 });

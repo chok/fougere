@@ -52,6 +52,14 @@ describe('what `nuxt dev` starts again for', () => {
   });
 });
 
+describe('a protocol the config names and nothing provides', () => {
+  it('stops Nuxt as it loads, naming the line and the file', async () => {
+    const loading = NuxtFixture.load({ 'fougere.config.ts': 'export default { protocols: { grapql: {} } };' });
+
+    await expect(loading).rejects.toThrow(/protocols\.grapql\n +Unknown protocol 'grapql'[\s\S]*fougere\.config\.ts/);
+  });
+});
+
 describe('the boot the module writes', () => {
   it('serves the fronds of the project, with what nuxt.config says over the config file', async () => {
     const url = await served({ 'fougere.config.ts': 'export default { maxBodyBytes: 10 };' }, { maxBodyBytes: 4096 });

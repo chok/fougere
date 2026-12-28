@@ -1,5 +1,5 @@
 import { addImports, addPlugin, addServerHandler, addServerImportsDir } from '@nuxt/kit';
-import { Protocols } from '@fougere/core';
+import { ConfigEntry, Protocols } from '@fougere/core';
 import type { NuxtProject } from '../project/NuxtProject.js';
 
 /** What the module adds to a Nuxt app: the functions a page calls, and the requests the server answers. */
@@ -38,7 +38,7 @@ export class AppSurface {
 
   private protocolRoutes(): string[] {
     return Object.entries(this.project.config.protocols ?? {}).flatMap(([name, options]) => {
-      const route = Protocols.resolve(name, `protocols.${name}`).mountedAt?.(options);
+      const route = new ConfigEntry(`protocols.${name}`).named(Protocols, name).mountedAt?.(options);
 
       return route === undefined ? [] : [route];
     });

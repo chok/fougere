@@ -21,7 +21,7 @@ async function answerOf(app: App, request: Request, state: () => Promise<Record<
   if (envelope.isPosted()) return envelope.answer(app, state);
 
   for (const name of Object.keys(app.protocols)) {
-    const response = await Protocols.resolve(name, `protocols.${name}`).answer?.(app, request, state);
+    const response = await Protocols.resolve(name).answer?.(app, request, state);
     if (response) return response;
   }
 

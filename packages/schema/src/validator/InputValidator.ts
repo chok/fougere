@@ -25,7 +25,7 @@ export class InputValidator {
 
   /** Whether an input must carry this field; the registered axes decide. */
   requires(field: Field): boolean {
-    return !Axes.all.some((axis) => !(this.options.byServer && axis === Boundary) && axis.admitsAbsence?.(field));
+    return !Axes.entries.some(([, axis]) => !(this.options.byServer && axis === Boundary) && axis.admitsAbsence?.(field));
   }
 
   /** Hands on the value it PARSED, so a handler never re-checks a row. */

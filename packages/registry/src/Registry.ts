@@ -45,22 +45,11 @@ export class Registry<T> {
     return this.values.get(name);
   }
 
-  resolve(name: string, path?: string): T {
+  resolve(name: string): T {
     const value = this.find(name);
-    if (value !== undefined) return value;
+    if (value === undefined) throw this.unknown(name);
 
-    throw new RegistryError(
-      `${path ? `${path}: ` : ''}Unknown ${this.label} '${name}'. Known: ${this.names.join(', ') || 'none'}.${this.advice}`,
-    );
-  }
-
-  /** Where two copies are installed, what an adapter registers in one is unknown to the other, which stays empty. */
-  private get advice(): string {
-    const hint = this.hint ? ` To add one, ${this.hint}.` : '';
-
-    return this.names.length > 0
-      ? hint
-      : `${hint} If it is already done, Fougere is installed twice: \`pnpm why @fougere/registry\` or \`npm ls @fougere/registry\` shows it.`;
+    return value;
   }
 
   get names(): string[] {
@@ -71,7 +60,10 @@ export class Registry<T> {
     return [...this.values];
   }
 
-  get all(): T[] {
-    return [...this.values.values()];
+  private unknown(name: string): RegistryError {
+    const names = this.names.join(', ') || 'none';
+    const hint = this.hint ? ` To add one, ${this.hint}.` : '';
+
+    return new RegistryError(`Unknown ${this.label} '${name}'. Known: ${names}.${hint}`);
   }
 }
