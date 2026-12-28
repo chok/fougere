@@ -58,7 +58,7 @@ export class RelationModule extends Module {
     const { container, membership } = this.assembly;
 
     container.registerValue('Releasing', this.relations);
-    new RelationReadings(this.relations, (entity) => membership.storageFor(entity)).serve(app.serveRpc);
+    new RelationReadings(this.relations, (entity) => membership.storageFor(entity)).serve(app);
   }
 
   /** The tables are what they will be, and no transaction holds the connection yet. */

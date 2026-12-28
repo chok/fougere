@@ -1,6 +1,5 @@
-import type { App } from '../../boot/App.js';
 import type { Assembly } from '../../boot/Assembly.js';
-import { Module } from '../../boot/Module.js';
+import { Module, type AppEvents } from '../../boot/Module.js';
 import LogLine, { CARRIES_LINE, LOG_LINE } from '../../builtin/LogLine.js';
 import { Logger } from '../../builtin/Logger.js';
 import type { Emit } from '../../wire/Emit.js';
@@ -35,11 +34,8 @@ export class EventModule extends Module {
     this.markLineCarriers();
   }
 
-  override answers(): Partial<App> {
-    return {
-      listensTo: () => this.emissions.listensTo(),
-      deliver: (event, payload) => this.emissions.deliver(event, payload),
-    };
+  override events(): AppEvents {
+    return this.emissions;
   }
 
   /** Hands the lines to whoever listens to them, those of the boot first. */

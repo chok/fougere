@@ -12,13 +12,8 @@ import { SharedTables, type Contradiction } from '../descriptor/SharedTables.js'
 import { BootError } from '../BootError.js';
 import type { Diagnostic } from '../diagnostic.js';
 import type { Reason } from '../Reason.js';
-import { answerAt, type DoorCycle } from '../entry/door.js';
-import { operation, request } from '../slots.js';
-import type { Storage } from '../storage/Storage.js';
-import type { AppMiddleware } from '../wire/AppMiddleware.js';
-import { listens } from '../wire/Emit.js';
-import type { Plugged } from '../wire/Plugged.js';
-import type { App } from './App.js';
+import { operation } from '../slots.js';
+import { App } from './App.js';
 import { AppDispatch } from './AppDispatch.js';
 import { AppLifecycle, checking, closeAll } from './AppLifecycle.js';
 import type { Assembly } from './Assembly.js';
@@ -72,7 +67,7 @@ export class AppBoot {
     try {
       const assembly = await this.assemble();
       await this.install(assembly);
-      this.app = this.createApp(assembly);
+      this.app = new App(assembly, this.lifecycle, this.registries, () => this.release());
       await this.raise(this.app, assembly);
 
       return this.app;
@@ -176,69 +171,6 @@ export class AppBoot {
     new ServedProtocols(options.protocols).build(app);
     await this.modules.risen();
     if (!this.lineBuffer.isTaken()) this.lineBuffer.drop();
-  }
-
-  /** The app its caller holds: plain functions, which may be taken off it one by one. */
-  private createApp({ container, fronds, dispatch, membership, remotes, plugged, doorMiddlewaresAt }: Assembly): App {
-    const { options, lifecycle } = this;
-    const release = () => this.release();
-    const cycle: DoorCycle = {
-      enterRequest: (entered, fn) => request.within(entered, fn),
-      lifecycle: dispatch.lifecycle,
-      middlewaresAt: (address) => doorMiddlewaresAt.get(address) ?? [],
-      keeping: this.modules.atDoor(),
-    };
-
-    return {
-      name: options.name ?? 'app',
-      container,
-      fronds,
-      protocols: options.protocols ?? {},
-      remotes: Object.freeze(this.withoutPrototype(options.remotes ?? {})),
-      dispatch: (call) => dispatch.dispatcher.dispatch(call),
-      local: dispatch.localDispatcher,
-      resolve: (name) => membership.resolve(name),
-      schemaFor: (entity) => membership.schemaFor(entity),
-      facadeFor: (address, surface) => membership.facadeFor(address, surface),
-      operationsFor: (address, surface) => membership.operationsFor(address, surface),
-      storageFor: <T>(entity: string) => membership.storageFor(entity) as Storage<T> | undefined,
-      presenterFor: (entity) => membership.presenterFor(entity),
-      listensTo: () => [],
-      listens: async (address, op, surface) => {
-        const read = membership.operationsFor(address, surface)?.get(op);
-        if (read) return listens(read);
-        const route = await remotes?.router.onSurface(surface).then((router) => router.route(address)).catch(() => undefined);
-
-        return route?.listening.has(op) ?? false;
-      },
-      deliver: async (event) => { throw new Error(`Nothing in this app takes events, so ${event} was not delivered.`); },
-      extensionPoints: () => [
-        ...this.namedPoints(),
-        ...plugged,
-        { point: 'extension', by: 'name', answers: lifecycle.names() },
-      ],
-      dispose: release,
-      [Symbol.asyncDispose]: release,
-      drain: (timeoutMs) => dispatch.inFlight.drain(timeoutMs),
-      inFlight: () => dispatch.inFlight.count,
-      serveRpc: (name, answer) => dispatch.serveRpc(name, answer),
-      targetLocks: lifecycle.targetLocks(),
-      mounts: lifecycle.mounts(),
-      extensions: () => lifecycle.names(),
-      observe: (observer) => dispatch.lifecycle.add(observer),
-      answer: (door, received) => answerAt(door, received, cycle),
-      within: (context) => dispatch.within(context),
-      use: (...args: [AppMiddleware] | [string, AppMiddleware]) => (args.length === 1
-        ? dispatch.use(args[0])
-        : dispatch.use(args[1], args[0])),
-      ...this.modules.answers(),
-    };
-  }
-
-  private namedPoints(): Plugged[] {
-    return this.registries
-      .map(({ label, names }): Plugged => ({ point: label, by: 'name', answers: names }))
-      .sort((one, other) => one.point.localeCompare(other.point));
   }
 
   private async release(): Promise<void> {

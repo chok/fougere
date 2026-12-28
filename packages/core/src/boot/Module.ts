@@ -18,6 +18,12 @@ export interface EntityRows {
   report?: GuardReport;
 }
 
+/** The events an app takes, and how one from outside reaches its listeners. */
+export interface AppEvents {
+  listensTo(): string[];
+  deliver(event: string, payload: unknown): Promise<void>;
+}
+
 /**
  * A subject the boot does not know: it is called at each moment of the boot, and answers at those it has something to do at.
  * Ex: `RelationModule` stands in front of the rows, then checks every `ref()` once each frond is installed.
@@ -68,9 +74,9 @@ export abstract class Module {
   /** Serves what it answers for the app, before the extensions rise. */
   raise(_app: App): void {}
 
-  /** What the app answers through it. */
-  answers(): Partial<App> {
-    return {};
+  /** Who listens to the events of this app, when it is what knows. */
+  events(): AppEvents | undefined {
+    return undefined;
   }
 
   /** What stands around a request at a door, reading and writing what its caller keeps. */

@@ -1,7 +1,7 @@
 import { BadRequestError } from '@fougere/error';
+import type { App } from '../../boot/App.js';
 import type { Storage } from '../../storage/Storage.js';
 import type { InvocationContext } from '../../wire/InvocationContext.js';
-import type { RpcAnswer } from '../../wire/RpcAnswer.js';
 import type { Relations } from './Relations.js';
 import { Release } from './Release.js';
 
@@ -12,16 +12,16 @@ export class RelationReadings {
     private readonly storageFor: (entity: string) => Storage | undefined,
   ) {}
 
-  serve(serveRpc: (operation: string, answer: RpcAnswer) => void): void {
-    serveRpc('holds', ({ params }) => this.holds(String(params.entity), (params.keys ?? []) as readonly unknown[]));
-    serveRpc('dependents', ({ params }) => this.relations.namersOf(String(params.entity)));
-    serveRpc('refuses', async (invocation) => ({ leaving: await this.releaseOf(invocation).refuse() }));
-    serveRpc('forget', async ({ params }) => {
+  serve(app: Pick<App, 'serveRpc'>): void {
+    app.serveRpc('holds', ({ params }) => this.holds(String(params.entity), (params.keys ?? []) as readonly unknown[]));
+    app.serveRpc('dependents', ({ params }) => this.relations.namersOf(String(params.entity)));
+    app.serveRpc('refuses', async (invocation) => ({ leaving: await this.releaseOf(invocation).refuse() }));
+    app.serveRpc('forget', async ({ params }) => {
       await this.relations.forget((params.targets ?? []) as readonly string[]);
 
       return { forgotten: true };
     });
-    serveRpc('release', async (invocation) => {
+    app.serveRpc('release', async (invocation) => {
       await this.releaseOf(invocation).run();
 
       return { released: true };

@@ -10,7 +10,7 @@ import type { Assembly } from './Assembly.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 import type { Extension } from './Extension.js';
 import type { InstalledFrond } from './InstalledFrond.js';
-import type { EntityRows, Module, ModuleType } from './Module.js';
+import type { AppEvents, EntityRows, Module, ModuleType } from './Module.js';
 
 /** The modules of one app, asked together: the boot says when, and never who. */
 export class Modules {
@@ -70,8 +70,8 @@ export class Modules {
     for (const module of this.modules) module.raise(app);
   }
 
-  answers(): Partial<App> {
-    return Object.assign({}, ...this.modules.map((module) => module.answers())) as Partial<App>;
+  events(): AppEvents | undefined {
+    return this.modules.map((module) => module.events()).find((events) => events !== undefined);
   }
 
   async risen(): Promise<void> {

@@ -7,13 +7,13 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { openApiOf, PublishedApi } from '@fougere/adapter-rest';
 import { answered } from './web.js';
-import { createApp, frond } from '@fougere/core';
+import { createApp, frond, type App } from '@fougere/core';
 import { testApp } from '../src/index.js';
 
 const app = await testApp({ root: join(import.meta.dirname, 'fixtures'), fronds: ['press'] });
 afterAll(() => app.dispose());
 
-const publishing = (openapi: object) => ({ ...app, protocols: { ...app.protocols, rest: { openapi } } });
+const publishing = (openapi: object) => (Object.create(app, { protocols: { value: { ...app.protocols, rest: { openapi } } } }) as App);
 
 describe('the OpenAPI document', () => {
   const document = openApiOf(app);

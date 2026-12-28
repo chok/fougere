@@ -110,7 +110,7 @@ describe('every refusal before any row moves', () => {
 describe('holds, asked of a process that holds no such rows', () => {
   it('refuses rather than answering that nothing is missing', async () => {
     const answers = new Map<string, RpcAnswer>();
-    new RelationReadings(new Relations({} as RowHosts), () => undefined).serve((op, answer) => answers.set(op, answer));
+    new RelationReadings(new Relations({} as RowHosts), () => undefined).serve({ serveRpc: (op, answer) => { answers.set(op, answer); } });
 
     await expect(answers.get('holds')!({ params: { entity: 'user', keys: ['absent'] } } as never))
       .rejects.toMatchObject({ code: 'BAD_REQUEST' });
