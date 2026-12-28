@@ -179,7 +179,7 @@ describe('Container', () => {
     it('reads what replaced a registration', () => {
       const container = new Container();
       container.register('UserService', UserService, { deps: ['UserRepository', 'Logger'] });
-      container.register('UserService', UserService, { deps: ['held:UserService', 'Logger'], replace: true });
+      container.register('UserService', UserService, { deps: ['held:UserService', 'Logger'], force: true });
 
       expect(container.dependencies().get('UserService')).toEqual(['held:UserService', 'Logger']);
     });
@@ -191,13 +191,13 @@ describe('Container', () => {
       container.register('Logger', Logger);
 
       expect(() => container.registerValue('Logger', new Logger())).toThrow(/'Logger' is already registered in this scope/);
-      expect(() => container.register('Logger', Logger)).toThrow(/Pass \{ replace: true \}/);
+      expect(() => container.register('Logger', Logger)).toThrow(/Pass \{ force: true \}/);
     });
 
     it('replaces what this scope has when told to', () => {
       const container = new Container();
       container.registerValue('config', { env: 'prod' });
-      container.registerValue('config', { env: 'staging' }, { replace: true });
+      container.registerValue('config', { env: 'staging' }, { force: true });
 
       expect(container.resolve('config')).toEqual({ env: 'staging' });
     });

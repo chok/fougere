@@ -138,7 +138,7 @@ export class FrondPorts {
 
     return {
       ctor: new PortWrapper(provider, port).ctor,
-      options: { deps: deps.map((dependency) => (dependency === port ? inner : dependency)), ...lifetimeOf(provider.ctor), replace: true },
+      options: { deps: deps.map((dependency) => (dependency === port ? inner : dependency)), ...lifetimeOf(provider.ctor), force: true },
     };
   }
 

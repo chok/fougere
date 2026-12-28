@@ -366,7 +366,7 @@ and `refusals.test.ts`.
 `StringFormats`, `Generators`, `CardForms`, the three of `Boundaries`, `Protocols`, `Verbs` and
 `BindingSources` are bare instances; `Sources` and `Transports` extend it to add `open`, and `Axes` to rebuild the
 composed format a registration changes. A name has ONE answer: the same answer registered again is a
-no-op, a different one is refused naming the registry, `{ replace: true }` says standing in its place is the
+no-op, a different one is refused naming the registry, `{ force: true }` says standing in its place is the
 point. It used to be a `Map.set`, so two packages registering `sqlite` lost the first in silence. A package
 REGISTERS as it loads and a project states a TERM: `InstalledTerms` (`core/src/boot/`) remembers them, put in
 place together at boot and undone when it fails, so a project read again keeps no word it removed and an app that

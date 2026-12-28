@@ -30,17 +30,17 @@ describe('the terms of a project', () => {
 
   it('may replace a value of Fougere, which comes back once the term is gone', () => {
     const point = new Registry<() => string>('generator', undefined, [['ulid', ulid]]);
-    InstalledTerms.install([point.term('ulid', other, { replace: true })]);
+    InstalledTerms.install([point.term('ulid', other, { force: true })]);
     expect(point.resolve('ulid')).toBe(other);
 
-    InstalledTerms.install([point.term('ulid', other, { replace: true })]);
+    InstalledTerms.install([point.term('ulid', other, { force: true })]);
     InstalledTerms.install([]);
     expect(point.resolve('ulid')).toBe(ulid);
   });
 
   it('replaces one value once: two files of the project are refused', () => {
     const point = new Registry<() => string>('generator', undefined, [['ulid', ulid]]);
-    const mine = () => point.term('ulid', () => 'mine', { replace: true });
+    const mine = () => point.term('ulid', () => 'mine', { force: true });
 
     expect(() => InstalledTerms.install([mine(), mine()])).toThrow(/Two files of this project state the generator 'ulid'/);
     expect(point.resolve('ulid')).toBe(ulid);

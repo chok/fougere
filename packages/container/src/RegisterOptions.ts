@@ -8,6 +8,6 @@ export interface RegisterOptions {
    */
   deps?: string[];
 
-  /** Takes the place of what this scope has under the name. */
-  replace?: boolean;
+  /** Registers it even when this scope already has the name. */
+  force?: boolean;
 }

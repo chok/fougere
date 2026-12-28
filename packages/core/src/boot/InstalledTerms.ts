@@ -45,7 +45,7 @@ export class InstalledTerms {
     const other = InstalledTerms.installed.find((one) => one.term.registry === registry && one.term.name === name);
     if (other && other.term !== term) throw new RegistryError(`Two files of this project state the ${registry.label} '${name}'. Keep one.`);
 
-    const original = options?.replace ? registry.find(name) : undefined;
+    const original = options?.force ? registry.find(name) : undefined;
     registry.register(name, value, options);
     InstalledTerms.installed.push({ term, original });
   }
@@ -53,6 +53,6 @@ export class InstalledTerms {
   /** What Fougere had under that name comes back. */
   private static remove({ term: { registry, name }, original }: Installed): void {
     if (original === undefined) registry.remove(name);
-    else registry.register(name, original, { replace: true });
+    else registry.register(name, original, { force: true });
   }
 }

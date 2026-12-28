@@ -2,7 +2,7 @@ import { RegistryError } from './RegistryError.js';
 import { Term } from './Term.js';
 
 export interface RegisterOptions {
-  replace?: boolean;
+  force?: boolean;
 }
 
 /**
@@ -19,13 +19,13 @@ export class Registry<T> {
     this.values = new Map(entries);
   }
 
-  /** `replace` stands in place of the value a name has; without it, a second value is refused. */
-  register(name: string, value: T, { replace = false }: RegisterOptions = {}): void {
+  /** `force` registers the value even when the name has another; without it, a second value is refused. */
+  register(name: string, value: T, { force = false }: RegisterOptions = {}): void {
     const existing = this.find(name);
 
-    if (!replace && existing !== undefined && existing !== value) {
+    if (!force && existing !== undefined && existing !== value) {
       throw new RegistryError(
-        `The ${this.label} '${name}' is registered twice, with two different values. Rename one, or pass { replace: true } to replace the first. ` +
+        `The ${this.label} '${name}' is registered twice, with two different values. Rename one, or pass { force: true } to take the place of the first. ` +
           'A file of your project is read again when it changes: there, export a term() from vocabulary/ instead.',
       );
     }

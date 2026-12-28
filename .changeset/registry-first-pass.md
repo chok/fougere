@@ -18,4 +18,4 @@ The words of a project are put in place together when its app starts, in place o
 - Breaking: `register()` returns nothing. A `vocabulary/` file exporting what `register()` returns is refused, `term-empty`: write `term()`.
 - Breaking: `registry.all` is gone, `registry.entries` holds the names and the values.
 - Breaking: `resolve(name)` takes no path. `new ConfigEntry(path).named(registry, name)`, of `@fougere/core`, names the line of the config.
-- Breaking: `replace(name, value)` is `register(name, value, { replace: true })`. A `term()` takes it too, so a project may replace a word of Fougere, which comes back once the term is gone.
+- Breaking: `replace(name, value)` is `register(name, value, { force: true })`. A `term()` takes it too, so a project may replace a word of Fougere, which comes back once the term is gone.

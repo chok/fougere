@@ -27,7 +27,7 @@ pnpm add @fougere/container
 ```ts
 container.registerValue('Clock', clock);                       // already built: never closed here
 container.registerValue('Clock', other);                       // refused — 'Clock' is already registered
-container.registerValue('Clock', other, { replace: true });    // said: taking its place is the point
+container.registerValue('Clock', other, { force: true });    // said: taking its place is the point
 ```
 
 A class is built at each `resolve`, or once with `lifetime: 'singleton'`.

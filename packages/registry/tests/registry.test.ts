@@ -31,11 +31,11 @@ describe('Registry', () => {
   it('replaces when told to, and registers a name nothing had', () => {
     const point = new Registry<() => string>('generator');
     point.register('ulid', ulid);
-    point.register('ulid', other, { replace: true });
+    point.register('ulid', other, { force: true });
 
     expect(point.resolve('ulid')).toBe(other);
 
-    point.register('cuid', ulid, { replace: true });
+    point.register('cuid', ulid, { force: true });
     expect(point.find('cuid')).toBe(ulid);
   });
 

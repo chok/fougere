@@ -30,20 +30,20 @@ export class Container {
   register<T>(
     name: string,
     ctor: new (...args: any[]) => T,
-    { deps = [], lifetime = 'transient', replace }: RegisterOptions = {},
+    { deps = [], lifetime = 'transient', force }: RegisterOptions = {},
   ): void {
     const build = (scope: Container) => new ctor(...deps.map((dep) => scope.resolve(dep)));
 
-    this.add(name, { build, dependencies: deps, singleton: lifetime === 'singleton' }, replace);
+    this.add(name, { build, dependencies: deps, singleton: lifetime === 'singleton' }, force);
   }
 
   /** Already built, so never disposed here. */
   registerValue<T>(
     name: string,
     value: T,
-    { replace }: Pick<RegisterOptions, 'replace'> = {},
+    { force }: Pick<RegisterOptions, 'force'> = {},
   ): void {
-    this.add(name, { build: () => value, dependencies: [], singleton: false }, replace);
+    this.add(name, { build: () => value, dependencies: [], singleton: false }, force);
   }
 
   /** Throws when nothing answers the name; `has` asks without throwing. */
@@ -114,11 +114,11 @@ export class Container {
     }
   }
 
-  private add(name: string, registration: Registration, replace = false): void {
+  private add(name: string, registration: Registration, force = false): void {
     const existing = this.registrations.get(name);
-    if (existing && !existing.inherited && !replace) {
+    if (existing && !existing.inherited && !force) {
       throw new ContainerError(
-        `'${name}' is already registered in this scope. Pass { replace: true } to replace it.`,
+        `'${name}' is already registered in this scope. Pass { force: true } to take its place.`,
       );
     }
 
