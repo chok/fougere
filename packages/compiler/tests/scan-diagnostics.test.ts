@@ -22,6 +22,12 @@ const blind = join(import.meta.dirname, 'fixtures-scan-blind');
 const blindHeritage = join(import.meta.dirname, 'fixtures-heritage-blind');
 
 describe('le scan dit ce qu\'il n\'a pas pu faire', () => {
+  it('un mot de vocabulary/ enregistré au lieu d\'être décrit est refusé, car il manquerait une fois construit', async () => {
+    const { diagnostics } = await scanProject(join(import.meta.dirname, 'fixtures-term-empty'));
+
+    expect(diagnostics).toMatchObject([{ severity: 'blocking', code: 'term-empty', subject: 'shelfmark' }]);
+  });
+
   it('un dossier de convention illisible est rapporté, pas confondu avec un dossier vide', async () => {
     const { fronds, diagnostics } = await scanProject(blind);
 

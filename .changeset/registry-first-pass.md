@@ -14,3 +14,4 @@ The words of a project are put in place together when its app starts, in place o
 - Breaking: `Term.is` and `term.register()` are gone.
 - A name asked of a registry that answers nothing says Fougere may be installed twice, and the command that shows it, instead of looking for the other copy.
 - `Registry.every` is gone: `@fougere/core` lists its registries. `registry.remove(name)` forgets a value.
+- Breaking: `register()` and `replace()` return nothing. A `vocabulary/` file exporting what `register()` returns is refused, `term-empty`: write `term()`.

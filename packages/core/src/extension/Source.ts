@@ -53,8 +53,8 @@ export interface SourceType<Entry = any> {
 
 class SourceRegistry extends Registry<SourceType> {
   /** `open` is handed what `format` admitted, so the entry is typed by the format alone. */
-  override register<Entry>(name: string, type: SourceType<Entry>): SourceType<Entry> {
-    return super.register(name, type) as SourceType<Entry>;
+  override register<Entry>(name: string, type: SourceType<Entry>): void {
+    super.register(name, type);
   }
 
   /** The place an entry stands for, once its type's format has judged it. */

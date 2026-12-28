@@ -10,10 +10,9 @@ import { Role } from './role/Role.js';
 class AxisRegistry extends Registry<Axis> {
   private cachedFormat?: JsonSchema;
 
-  override register(name: string, axis: Axis): Axis {
+  override register(name: string, axis: Axis): void {
     this.cachedFormat = undefined;
-
-    return super.register(name, axis);
+    super.register(name, axis);
   }
 
   override remove(name: string): void {

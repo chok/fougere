@@ -32,9 +32,21 @@ export class FrondScan {
   /** What its `vocabulary/` exports, loaded before an entity names a word of it. */
   async vocabulary(): Promise<VocabularyEntry[]> {
     const read = await Promise.all((await this.files('vocabulary')).map(async (filePath) =>
-      Object.entries(await this.context.modules.load(filePath)).flatMap(([name, term]) => (term instanceof Term ? [{ term, name, filePath }] : []))));
+      Object.entries(await this.context.modules.load(filePath)).map(([name, term]) => ({ term, name, filePath }))));
+    for (const { term, name, filePath } of read.flat()) if (term === undefined) this.refuseEmptyExport(name, filePath);
 
-    return read.flat();
+    return read.flat().filter((entry): entry is VocabularyEntry => entry.term instanceof Term);
+  }
+
+  /** `export const slug = StringFormats.register(…)`: the word is there while the sources are read, and missing once built. */
+  private refuseEmptyExport(name: string, filePath: string): void {
+    this.context.record({
+      severity: 'blocking',
+      code: 'term-empty',
+      filePath,
+      subject: name,
+      message: `${name} is exported and holds nothing, so what it adds would be missing in production. Write term() where it says register().`,
+    });
   }
 
   async read(): Promise<FrondDescriptor> {

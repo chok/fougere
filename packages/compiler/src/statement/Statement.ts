@@ -7,7 +7,7 @@ import { Imports } from './Imports.js';
 export class Statement {
   /** What the scan could not decide, which a file would then state wrong. */
   private static readonly UNDECIDED: ReadonlySet<string> = new Set([
-    'input-contract-ambiguous', 'output-contract-ambiguous', 'event-contract-ambiguous', 'answer-unmasked', 'error-not-exported',
+    'input-contract-ambiguous', 'output-contract-ambiguous', 'event-contract-ambiguous', 'answer-unmasked', 'error-not-exported', 'term-empty',
   ]);
 
   private readonly imports: Imports;

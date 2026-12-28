@@ -15,7 +15,7 @@ export class Registry<T> {
     this.values = new Map(entries);
   }
 
-  register(name: string, value: T): T {
+  register(name: string, value: T): void {
     const existing = this.find(name);
 
     if (existing !== undefined && existing !== value) {
@@ -26,15 +26,13 @@ export class Registry<T> {
     }
 
     this.values.set(name, value);
-
-    return value;
   }
 
   term(name: string, value: T): Term<T> {
     return new Term(this, name, value);
   }
 
-  replace(name: string, value: T): T {
+  replace(name: string, value: T): void {
     if (!this.values.has(name)) {
       throw new RegistryError(
         `No ${this.label} is named '${name}', so it cannot be replaced. Use register().`,
@@ -42,8 +40,6 @@ export class Registry<T> {
     }
 
     this.values.set(name, value);
-
-    return value;
   }
 
   remove(name: string): void {

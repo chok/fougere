@@ -1,0 +1,13 @@
+{
+  "(app)": {
+    "refused": [
+      {
+        "code": "term-empty",
+        "filePath": "<repo>/packages/compiler/tests/fixtures-term-empty/fronds/library/vocabulary/shelfmark.ts",
+        "message": "shelfmark is exported and holds nothing, so what it adds would be missing in production. Write term() where it says register().",
+        "severity": "blocking",
+        "subject": "shelfmark"
+      }
+    ]
+  }
+}
