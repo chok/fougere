@@ -1594,6 +1594,9 @@ makes the page a 404. Metadata is the imported entity class.
   projects it into `content/reference/`. Measured 2026-11-07: 21.9 % comment lines, 79 % of
   them JSDoc, 726 blocks of four lines or more. `fougere-notes/docs/notes/style-chok.md` holds
   the rest — how a tree is cut, how a thing is named, and the words to avoid.
+- **`private` by default, `protected` on a class made to be extended** — `Logger`, `Repository`, `FougereError`, `Crud`,
+  `Mirror`, `Admin`: what an app writes `extends` in front of. `protected` is a promise, since renaming one breaks the class
+  below it, where opening a `private` one breaks nobody. Everything else is changed by a wrapper standing in front of it.
 - **A comment names its doc page when one exists** —
   `Documented: [ports](https://fougere.dev/docs/concepts/port).` on the last line of the
   block. A markdown link on the ABSOLUTE url, because that is the one an editor's hover can

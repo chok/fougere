@@ -33,11 +33,11 @@ export class FougereError extends Error {
     this.id = id ?? this.forwardedId() ?? this.newId();
   }
 
-  private forwardedId(): string | undefined {
+  protected forwardedId(): string | undefined {
     return this.cause instanceof FougereError ? this.cause.id : undefined;
   }
 
-  private newId(): string {
+  protected newId(): string {
     return Math.random().toString(16).slice(2, 10);
   }
 

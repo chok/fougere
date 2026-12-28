@@ -19,10 +19,10 @@ export function logLevel(): LogLevel {
 }
 
 export class Logger {
-  private name: string;
-  private color: boolean;
-  private lineBuffer?: LineBuffer;
-  private during?: () => string | undefined;
+  protected name: string;
+  protected color: boolean;
+  protected lineBuffer?: LineBuffer;
+  protected during?: () => string | undefined;
 
   /**
    * A name, or the logger it stands in front of.
@@ -57,7 +57,7 @@ export class Logger {
   warn(msg: string, ...args: unknown[])  { this.log('warn', msg, args); }
   error(msg: string, ...args: unknown[]) { this.log('error', msg, args); }
 
-  private log(level: LogRecord['level'], message: string, given: unknown[]): void {
+  protected log(level: LogRecord['level'], message: string, given: unknown[]): void {
     const isPrinted = LogThreshold.admits(level);
     if (!isPrinted && !this.lineBuffer?.isOpen()) return;
 

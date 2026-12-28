@@ -50,7 +50,7 @@ export abstract class Repository<A, B = never, C = never, D = never> {
     return this.storages[0].client(entities);
   }
 
-  private one(): Storage<A> {
+  protected one(): Storage<A> {
     if (this.storages.length > 1) {
       throw new Error(`${this.constructor.name} owns ${this.storages.length} entities, so it forwards no gesture: `
         + 'write through this.storages.');
