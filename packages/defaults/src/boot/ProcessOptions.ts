@@ -3,7 +3,7 @@ import { layerOf } from '../storage/resolveStorage.js';
 import type { ResolvedStorage } from '../storage/ResolvedStorage.js';
 
 /** What starts a process of a project, beside what its config says. */
-export interface ProcessStart extends Pick<CreateAppOptions, 'name' | 'vocabulary' | 'createContainer' | 'remoteTransport' | 'onEmit' | 'extensions'> {
+export interface ProcessStart extends Pick<CreateAppOptions, 'name' | 'vocabulary' | 'remoteTransport' | 'onEmit' | 'extensions'> {
   config: FougereConfig;
   /** What it runs, where the rest answers, and what it carries. */
   placement: Pick<ProcessPlacement, 'only' | 'remotes' | 'platform'>;

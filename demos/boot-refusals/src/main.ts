@@ -10,7 +10,6 @@
  * reports without booting, and the variants of a rule a case above already states.
  */
 import { boot } from '@fougere/defaults';
-import { createContainer } from '@fougere/container';
 import type { Storage } from '@fougere/core';
 import { join } from 'node:path';
 
@@ -72,7 +71,6 @@ for (const one of CASES) {
   try {
     const app = await boot({
       root: join(here, one.name),
-      createContainer,
       storage: () => ({ storageFactory }),
       ...(one.ports ? { config: { ports: one.ports } } : {}),
     });

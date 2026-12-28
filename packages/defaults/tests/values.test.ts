@@ -5,8 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { entity, text, url } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
-import { createContainer, type Container } from '@fougere/container';
-import { createApp, frond, FougereValue, FOUGERE_VALUE } from '@fougere/core';
+import { createApp, frond, FougereValue, FOUGERE_VALUE, type App } from '@fougere/core';
 import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
 
 class Meili extends entity({ url: url(), key: text() }) {}
@@ -55,8 +54,8 @@ describe('a value, from the config to the constructor', () => {
     await storage.migrate!({ fronds } as never);
     await main.storageFactory(FougereValue, FOUGERE_VALUE).create({ name: 'meili', value: { url: 'https://meili.test', key: 'k' } });
 
-    await using app = await createApp({ createContainer, fronds, ...layerOf(storage) });
-    const search = app.container.resolve<Container>('frond:search').resolve<Search>('Search');
+    await using app = await createApp({ fronds, ...layerOf(storage) });
+    const search = app.container.resolve<App['container']>('frond:search').resolve<Search>('Search');
 
     expect(search.meili).toEqual({ url: 'https://meili.test', key: 'k' });
   });

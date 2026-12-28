@@ -1,5 +1,4 @@
-import type { Container } from '@fougere/container';
-import { createContainer } from '@fougere/container';
+import { Container } from '@fougere/container';
 
 // --- Domain classes (no framework imports, no decorators) ---
 
@@ -58,7 +57,7 @@ class UserService {
 // --- Bootstrap ---
 
 function bootstrap(): Container {
-  const container = createContainer();
+  const container = new Container();
 
   // Builtins (would be auto-registered by the framework later)
   container.register('Logger', Logger, { lifetime: 'singleton' });

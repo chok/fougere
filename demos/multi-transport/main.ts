@@ -10,7 +10,6 @@ import { createApp, createLocalRunner, FougereError } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
 import type { InvocationContext, Transport } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { serve, createHttpTransport } from '@fougere/transport-http';
 import { createMemoryStorage } from '@fougere/adapter-memory';
 import { createSocketTransport, serveSocket } from './socket-transport.js';
@@ -48,7 +47,7 @@ async function main() {
   });
   setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
 
-  const app = await createApp({ ...(await appOptionsOf(import.meta.dirname)), createContainer, storageFactory: createMemoryStorage });
+  const app = await createApp({ ...(await appOptionsOf(import.meta.dirname)), storageFactory: createMemoryStorage });
 
   // Seed through the façade, so the validator sees the same rows a client would send.
   const local = createLocalRunner(app);
@@ -92,7 +91,6 @@ async function main() {
   // simply be carried by the transport `@fougere/transport-http` registered.
   const consumer = await createApp({
     ...(await appOptionsOf(`${import.meta.dirname}/empty`)),
-    createContainer,
     remotes: { sensors: `tcp://127.0.0.1:${socket.port}` },
   });
 

@@ -1,6 +1,5 @@
 /** A `ref()` a foreign key holds is refused in the words the guard uses where none does: which field, which row, how many. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createMemoryStorage } from '@fougere/adapter-memory';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createApp, createLocalRunner, crud, Crud, frond, Invocation, validationErrorsOf, type App } from '@fougere/core';
@@ -19,10 +18,10 @@ afterEach(() => app.dispose());
 const booted = {
   'a foreign key': async () => {
     const storage = storageFrom({ main: { source: createSqliteSource({ path: ':memory:' }) } });
-    app = await createApp({ ...layerOf(storage), createContainer, fronds: fronds(), extensions: [{ name: 'schema' }] });
+    app = await createApp({ ...layerOf(storage), fronds: fronds(), extensions: [{ name: 'schema' }] });
     await storage.migrate!(app);
   },
-  'the guard': async () => { app = await createApp({ storageFactory: createMemoryStorage, createContainer, fronds: fronds() }); },
+  'the guard': async () => { app = await createApp({ storageFactory: createMemoryStorage, fronds: fronds() }); },
 };
 
 describe.each(Object.entries(booted))('a reference %s holds', (_held, boot) => {
@@ -56,7 +55,7 @@ describe('a table older than the reference its entity declares', () => {
     const written: string[] = [];
     const warn = vi.spyOn(console, 'warn').mockImplementation((...words) => { written.push(words.join(' ')); });
     app = await createApp({
-      ...layerOf(storageFrom({ main: { source } })), createContainer,
+      ...layerOf(storageFrom({ main: { source } })),
       fronds: [frond('shop', { entities: [Customer, Line], handlers: [crud(CustomerHandler, Customer), crud(LineHandler, Line)] })],
     });
     warn.mockRestore();

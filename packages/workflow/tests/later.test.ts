@@ -6,7 +6,6 @@
  * same validator, same handler. Nothing here is a second way to execute.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text, type SchemaView } from '@fougere/schema';
 import { crud, Crud, Call, createApp, frond, RouteAddress, storageOver, type App, type InvocationContext, type Storage, type Store } from '@fougere/core';
 import { workflow } from '../src/index.js';
@@ -32,7 +31,6 @@ async function booting(sweepMs: number): Promise<App> {
     .forEach((method) => vi.spyOn(console, method).mockImplementation(() => undefined));
 
   return createApp({
-    createContainer,
     storageFactory: storageOver((_schema: SchemaView, _name: string) => store()) as never,
     fronds: [frond('notes', { entities: [Note], handlers: [crud(NoteHandler, Note)] })],
     extensions: [workflow({ sweepMs })],
@@ -97,7 +95,6 @@ describe('a call that runs later', () => {
       .forEach((method) => vi.spyOn(console, method).mockImplementation(() => undefined));
 
     const app = await createApp({
-      createContainer,
       storageFactory: storageOver((_schema: SchemaView, _name: string) => store()) as never,
       fronds: [frond('notes', { entities: [Note], handlers: [crud(NoteHandler, Note)] })],
     });

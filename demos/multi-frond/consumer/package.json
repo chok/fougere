@@ -13,8 +13,7 @@
     "@fougere/schema": "workspace:*",
     "@fougere/adapter-sql": "workspace:*",
     "@fougere/nuxt": "workspace:*",
-    "nuxt": "^4.5.1",
-    "@fougere/container": "workspace:*"
+    "nuxt": "^4.5.1"
   },
   "devDependencies": {
     "@fougere/cli": "workspace:*"

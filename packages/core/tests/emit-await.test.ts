@@ -9,7 +9,6 @@
  * opinion, and any other return is one.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createPeerRunner, frond } from '../src/index.js';
 import { entity, text, bool, optional, created } from '@fougere/schema';
 
@@ -69,7 +68,6 @@ const app = (...subscribers: (new () => unknown)[]) => createApp({
     frond('booking', { entities: [CanBook, Verdict], handlers: [booking] }),
     ...subscribers.map((ctor, at) => frond(`s${at}`, { handlers: [subscribing(ctor)] })),
   ],
-  createContainer,
 });
 
 const announce = (built: Awaited<ReturnType<typeof app>>) =>
@@ -118,7 +116,6 @@ describe('an announcement that waits', () => {
     // signature, so this is a BOOT refusal rather than a partial answer at the first call.
     await expect(createApp({
       fronds: [frond('booking', { entities: [CanBook, Verdict], handlers: [booking] })],
-      createContainer,
       onEmit: async () => {},
     })).rejects.toThrow(/Emit<canBook, …> waits for answers, but this app sends events through a carrier/);
   });
@@ -127,7 +124,6 @@ describe('an announcement that waits', () => {
 describe('an announcement that waits on another process', () => {
   const asked = () => createApp({
     fronds: [frond('booking', { entities: [CanBook, Verdict], handlers: [booking] })],
-    createContainer,
     remotes: { s0: 'http://127.0.0.1:9' },
     remoteTransport: () => async () => { throw new Error('ECONNREFUSED'); },
   });
@@ -136,7 +132,6 @@ describe('an announcement that waits on another process', () => {
     await using far = await app(Rooms, Billing);
     await using near = await createApp({
       fronds: [frond('booking', { entities: [CanBook, Verdict], handlers: [booking] })],
-      createContainer,
       remotes: { s0: 'http://127.0.0.1:9' },
       remoteTransport: () => createPeerRunner(far),
     });

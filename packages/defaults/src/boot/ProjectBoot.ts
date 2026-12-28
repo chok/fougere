@@ -1,6 +1,5 @@
 import { type App, applyConfig, createApp, type CreateAppOptions, type Extension, type FougereConfig, InstalledTerms, Logger, Topology, type Transport } from '@fougere/core';
 import { configModules, loadConfig, projectNameOf, refuseUnknownApps } from '@fougere/core/node';
-import type { Container } from '@fougere/container';
 import type { ResolvedStorage } from '../storage/ResolvedStorage.js';
 import { ProcessOptions, type ProcessStart } from './ProcessOptions.js';
 import { ProjectFronds } from './ProjectFronds.js';
@@ -13,8 +12,6 @@ export interface BootOptions {
   built?: string;
   /** Override config (merged with fougere.config.ts). */
   config?: Partial<FougereConfig>;
-  /** The container to resolve through. Absent, core builds its own. */
-  createContainer?: () => Container;
   /** The process of `processes:` this boot is; absent, the app. */
   process?: string;
   /** The app this boot is, by its directory under `apps/`, when it is no process. */
@@ -73,7 +70,7 @@ export class ProjectBoot {
 
   /** The sources come last: nothing is left open when a frond does not load. */
   private async start(config: FougereConfig, { fronds, vocabulary }: FrondsRead): Promise<ProcessStart> {
-    const { process: name, app, createContainer, remoteTransport, onEmit, extensions } = this.options;
+    const { process: name, app, remoteTransport, onEmit, extensions } = this.options;
     const placement = this.placement(config);
     const fromConfig = await configModules(config.fronds, new ProjectModules(this.root, this.options.built).load);
 
@@ -83,7 +80,6 @@ export class ProjectBoot {
       placement,
       fronds: [...fronds, ...fromConfig.fronds],
       vocabulary,
-      createContainer,
       remoteTransport,
       onEmit,
       extensions,

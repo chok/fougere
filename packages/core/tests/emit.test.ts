@@ -8,7 +8,6 @@
  */
 import { Key } from '../src/wire/Key.js';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, createPeerRunner } from '../src/index.js';
 import emitted, { blog } from './fixtures-emit/fronds.js';
 import cycle from './fixtures-emit-cycle/fronds.js';
@@ -35,7 +34,7 @@ describe('an event reaching several fronds', () => {
   beforeEach(() => { (globalThis as any).__heard = []; });
 
   it('reaches every handler that accepts it, in fronds that declared nothing', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
 
     await createLocalRunner(app)({ address: 'post', op: 'publish' }, { ...Invocation.empty, params: { id: '42' } });
     await settle();
@@ -46,7 +45,7 @@ describe('an event reaching several fronds', () => {
   });
 
   it('leaves the emitter untouched when a subscriber throws', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
 
     // DigestHandler throws every time. The publication must not become hostage to it —
     // the EventBus this replaces did `await Promise.all(handlers)` and took the rejection.
@@ -61,7 +60,7 @@ describe('an event reaching several fronds', () => {
   });
 
   it('binds the event parameter as an event, never as the request input', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
     const contracts = app.container.resolve<Map<string, any>>('Facade<IndexHandler>:contracts');
 
     // `binding.ts` branch 4 would have handed this parameter whatever a caller typed.
@@ -74,7 +73,7 @@ describe('an event reaching several fronds', () => {
   it('is legal to announce with nobody listening', async () => {
     // `Emit` is registered from the DEPS, not from the subscribers: a handler that
     // declares one must resolve it whether or not anybody cares.
-    await using app = await createApp({ fronds: [blog], createContainer });
+    await using app = await createApp({ fronds: [blog] });
 
     await expect(
       createLocalRunner(app)({ address: 'post', op: 'publish' }, { ...Invocation.empty, params: { id: '1' } }),
@@ -88,7 +87,7 @@ describe('an event is validated where it lands', () => {
   beforeEach(() => { (globalThis as any).__heard = []; });
 
   it('refuses a payload the event itself refuses, and the op is never called', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
     const facade = app.facadeFor('index')!;
 
     // `PostPublished` picks `title: text({ min: 1 })` from Post, so an empty title is not
@@ -100,7 +99,7 @@ describe('an event is validated where it lands', () => {
   });
 
   it('lets a legal event through, decoded', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
     const facade = app.facadeFor('index')!;
 
     await facade.reindex!({ ...Invocation.empty, input: { id: 'ok', title: 'A fern', at: new Date().toISOString() } });
@@ -119,7 +118,6 @@ describe('a listener that lives in another process', () => {
     // a test, which is why this one exists.
     await using app = await createApp({
       fronds: emitted,
-      createContainer,
       remotes: { search: 'http://127.0.0.1:9' },
       remoteTransport: () => async (call) => {
         if (call.address === 'rpc') {
@@ -148,10 +146,9 @@ describe('a listener whose code this process never read', () => {
   it('is found on the card its process serves, and reached', async () => {
     // What `fougere serve blog` is: one frond read, the others only placed. The listener's
     // signature is not on this side, so its card is what says it listens.
-    await using far = await createApp({ fronds: search, createContainer });
+    await using far = await createApp({ fronds: search });
     await using near = await createApp({
       fronds: [blog],
-      createContainer,
       remotes: { search: 'http://127.0.0.1:9' },
       remoteTransport: () => createPeerRunner(far),
     });
@@ -165,10 +162,9 @@ describe('a listener whose code this process never read', () => {
   it('is known as one by its card, so no door open to callers forwards a call to it', async () => {
     // A page's call reaches this process, which forwards it signed by itself: the far side's peer
     // door then trusts it. Only this side can refuse, and the card is all it has to read.
-    await using far = await createApp({ fronds: search, createContainer });
+    await using far = await createApp({ fronds: search });
     await using near = await createApp({
       fronds: [blog],
-      createContainer,
       remotes: { search: 'http://127.0.0.1:9' },
       remoteTransport: () => createPeerRunner(far),
     });
@@ -179,10 +175,9 @@ describe('a listener whose code this process never read', () => {
 
   it('is reached once when its code was read here as well', async () => {
     const wire: string[] = [];
-    await using far = await createApp({ fronds: search, createContainer });
+    await using far = await createApp({ fronds: search });
     await using near = await createApp({
       fronds: emitted,
-      createContainer,
       remotes: { search: 'http://127.0.0.1:9' },
       remoteTransport: () => (call, invocation) => {
         if (call.address !== 'rpc') wire.push(`${call.address}.${call.op}`);
@@ -200,7 +195,6 @@ describe('a listener whose code this process never read', () => {
   it('leaves the announcement standing when its process does not answer', async () => {
     await using near = await createApp({
       fronds: [blog],
-      createContainer,
       remotes: { search: 'http://127.0.0.1:9' },
       remoteTransport: () => async () => { throw new Error('ECONNREFUSED'); },
     });
@@ -220,14 +214,14 @@ describe('an event on the identity card', () => {
    * to prevent everywhere else.
    */
   it('says which event an op listens to, on the op itself', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
     const search = AppCard.write(app).fronds.find((frond) => frond.name === 'search')!;
 
     expect(search.facades[0]!.ops).toMatchObject([{ name: 'reindex', listens: 'postPublished' }]);
   });
 
   it('publishes what a frond announces, next to what it serves', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
     const card = AppCard.write(app);
 
     const blog = card.fronds.find((frond) => frond.name === 'blog')!;
@@ -243,7 +237,7 @@ describe('an event on the identity card', () => {
   });
 
   it('keeps an event out of the facades, where hosting means answering', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
     const blog = AppCard.write(app).fronds.find((frond) => frond.name === 'blog')!;
 
     // Listing it as a facade would claim it is callable, and the runner would answer
@@ -280,7 +274,7 @@ describe('an event stamped at the announcement', () => {
   beforeEach(() => { (globalThis as any).__heard = []; (globalThis as any).__lastEvent = undefined; });
 
   it('fills what the entity says the system writes', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
 
     // Through the TYPED emitter, which is what `Emit<T>` being partial buys: `at: created()`
     // is not the announcer's to write, and asking for it made every emitter cast past its
@@ -293,7 +287,7 @@ describe('an event stamped at the announcement', () => {
   });
 
   it('never re-stamps an event that arrived from elsewhere', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
 
     // `deliver` is the carrier's facade. The sender already stamped this event; doing it
     // again would give one event two identities, one per process that relayed it.
@@ -310,7 +304,7 @@ describe('a sender whose copy has moved ahead', () => {
   beforeEach(() => { (globalThis as any).__heard = []; });
 
   it('is heard without the field this copy does not declare, and a log names it and the remedy', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     try {
@@ -326,7 +320,7 @@ describe('a sender whose copy has moved ahead', () => {
   });
 
   it('leaves the ANNOUNCEMENT untouched — a refusal reaches a log, never back up', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
     const announce = app.container.resolve<(event: unknown) => Promise<unknown[]>>(Key.emit('PostPublished'));
 
     // The emission path, not `deliver`: this is the rule that protects the EMITTER, and
@@ -339,7 +333,7 @@ describe('a sender whose copy has moved ahead', () => {
 
   /** The other direction was never in question: a field that left is missing data. */
   it('refuses an event that lost a field it needs', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
 
     await expect(app.deliver('postPublished', { id: '79' })).rejects.toThrow(/refused it/);
     expect(heard()).not.toContain('search:79');
@@ -361,7 +355,7 @@ describe('a carrier that must decide whether to redeliver', () => {
   beforeEach(() => { (globalThis as any).__heard = []; });
 
   it('is told which listener refused, and how many', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
 
     // `mail` throws on every event by design, `search` accepts this one.
     const refused = await app.deliver('postPublished', {
@@ -378,7 +372,7 @@ describe('a carrier that must decide whether to redeliver', () => {
   });
 
   it('waits for the listeners rather than handing back straight away', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
 
     // Nothing settles between the call and the assertion — no `settle()` here, which is
     // the difference from every announcement test above.
@@ -393,7 +387,7 @@ describe('a carrier that must decide whether to redeliver', () => {
 describe('an event that would cause itself', () => {
   it('is refused, and the message names the ring', async () => {
     (globalThis as any).__heard = [];
-    await using app = await createApp({ fronds: cycle, createContainer });
+    await using app = await createApp({ fronds: cycle });
 
     // alpha → beta → alpha. A chain and not a depth: a diamond (A→B→D, A→C→D) stays
     // legal, only an event that leads back to itself is refused.

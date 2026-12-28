@@ -3,7 +3,6 @@
  * states the type as a value, `Create(Post)`, and a package adds its own without core knowing it.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { Create, entity, primary, Primary, text, Update, type TypeNode } from '@fougere/schema';
 import {
   createApp, createAppRunner, Event, frond, InvocationContext, Invocation, ListOptions, Markers, Page, State, type DeclaredOperation,
@@ -67,7 +66,7 @@ describe('a marker a package brings', () => {
   it('gives its value to the operation asking for it', async () => {
     Markers.register('Locale', { value: ({ state }) => state.locale ?? 'en' });
     await using app = await createApp({
-      createContainer, storageFactory: memory,
+      storageFactory: memory,
       fronds: [frond('desk', { handlers: [{ ctor: GreetHandler, operations: { greet: { params: { locale: Locale }, output: 'string' } } }] })],
     });
     const run = createAppRunner(app);

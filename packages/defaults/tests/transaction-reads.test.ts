@@ -3,7 +3,6 @@
  * has one connection, which the transaction holds, so a read outside it waited for it forever.
  */
 import { createApp, createLocalRunner, frond, Invocation, Key, type Repository, type Transaction } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { entity, primary, text } from '@fougere/schema';
 import { describe, expect, it } from 'vitest';
@@ -52,7 +51,6 @@ async function boot() {
   const storage = storageFrom({ main: { source: createSqliteSource({ path: ':memory:' }) } });
   const app = await createApp({
     ...storage,
-    createContainer,
     fronds: [frond('blog', {
       entities: [Post, Tag],
       providers: [{ ctor: Reader, deps: ['Repository<Post>', 'Repository<Tag>'] }],

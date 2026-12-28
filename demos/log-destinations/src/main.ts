@@ -12,7 +12,6 @@
 import { createApp, createLocalRunner, Invocation } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 import { logFrond } from '@fougere/log';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -48,7 +47,6 @@ const statement = await appOptionsOf(root);
 const app = await createApp({
   ...statement,
   fronds: [logFrond(lines), ...statement.fronds],
-  createContainer,
   storageFactory,
 });
 

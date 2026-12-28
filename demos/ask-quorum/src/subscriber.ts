@@ -7,7 +7,6 @@
 import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 import { serve } from '@fougere/transport-http';
 import { createJiti } from 'jiti';
 import { dirname, join } from 'node:path';
@@ -18,7 +17,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await frondAliases(root) });
 setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);
 
-const app = await createApp({ ...(await appOptionsOf(root, { only: [name!] })), createContainer });
+const app = await createApp(await appOptionsOf(root, { only: [name!] }));
 const receiver = await serve(createLocalRunner(app), { port: Number(port) });
 
 console.log(`  ${name} on :${port} — it answers, and knows nobody who asks`);

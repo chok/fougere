@@ -13,7 +13,6 @@ import { layerOf, resolveStorage, appOptionsOf } from '@fougere/defaults';
 import '@fougere/adapter-env';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
 import type { App } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 
 const PORT = Number(process.env.FLEET_PORT ?? 4500);
 const ME = process.env.NODE_ID ?? 'sensor-1';
@@ -31,7 +30,6 @@ async function main() {
 
   const app: App = await createApp({
     ...(await appOptionsOf(import.meta.dirname, { only: ['fleet', 'node'] })),
-    createContainer,
     // Which device this is, read from NODE_ID as the `Node` value the handler asks for.
     ...layerOf(resolveStorage({ env: { type: 'env', values: ['Node'] } })),
     // Upward, on the very socket the device opened. A NAT lets nothing in; it lets this out.

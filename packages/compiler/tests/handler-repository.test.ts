@@ -4,7 +4,6 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, Invocation, storageOver, type Values } from '@fougere/core';
 
 /** Rows in a Map, as `@fougere/adapter-memory` keeps them. */
@@ -33,7 +32,7 @@ describe('a handler that extends Crud<Post>', () => {
   }, 30_000);
 
   it('answers through the repository it asks for, booted from the written statement', async () => {
-    await using app = await createApp({ ...(await scannedAppOptions(root)), createContainer, storageFactory });
+    await using app = await createApp({ ...(await scannedAppOptions(root)), storageFactory });
     const run = createLocalRunner(app);
 
     const draft = await run({ address: 'post', op: 'create' }, { ...Invocation.empty, input: { title: 'A post' } }) as { id: string };
@@ -47,7 +46,7 @@ describe('a handler that extends Crud<Post>', () => {
 
 describe('a handler that asks for Repository<PostCard> and extends nothing', () => {
   it('is given the rows of Post, and answers the card', async () => {
-    await using app = await createApp({ ...(await scannedAppOptions(root)), createContainer, storageFactory });
+    await using app = await createApp({ ...(await scannedAppOptions(root)), storageFactory });
     const run = createLocalRunner(app);
 
     await run({ address: 'post', op: 'create' }, { ...Invocation.empty, input: { title: 'A post' } });

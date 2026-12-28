@@ -12,7 +12,6 @@
     "@fougere/core": "latest",
     "@fougere/schema": "latest",
     "@fougere/defaults": "latest",
-    "@fougere/container": "latest",
     "@fougere/log": "latest",
     "@fougere/react": "latest"
   },

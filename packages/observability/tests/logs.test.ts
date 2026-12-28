@@ -7,7 +7,6 @@ import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest
 import { join } from 'node:path';
 import { LineBuffer, createApp, Logger, setLogLevel } from '@fougere/core';
 import type { App, LogRecord } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import type { FinishedSpan, SpanSink } from '../src/index.js';
 import { Collector } from '../src/export/Collector.js';
 import { LogExporter } from '../src/logs/LogExporter.js';
@@ -25,7 +24,7 @@ const undo: (() => void)[] = [];
 const takers: SpanSink[] = [];
 
 beforeAll(async () => {
-  app = await createApp({ ...(await scannedAppOptions(fixturesDir)), createContainer, storageFactory: createStorageFactory() });
+  app = await createApp({ ...(await scannedAppOptions(fixturesDir)), storageFactory: createStorageFactory() });
   app.use(new Tracer(takers).middleware);
 }, 30_000);
 

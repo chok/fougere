@@ -2,7 +2,6 @@
  * A call's `state` holds what the extensions of this process declare, and nothing else.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { date, entity, json, optional, primary, readOnly, text } from '@fougere/schema';
 import { Collect, createApp, createLocalRunner, frond, Invocation, type Extension } from '../src/index.js';
 
@@ -21,7 +20,6 @@ const built = (extensions: Extension[], middleware?: (state: Record<string, unkn
     handlers: [{ ctor: StateHandler, deps: [], operations: { read: { binding: [] } } }],
   })],
   extensions,
-  createContainer,
 }).then((app) => {
   if (middleware) app.use(async (context, next) => { middleware(context.state); return next(); });
   app.use(async (context, next) => { seen.push({ ...context.invocation?.state }); return next(); });
@@ -111,7 +109,6 @@ describe('the state of a call', () => {
         }],
         collectors: [{ ctor: MemberCollector, extends: [Collect, Member] }],
       })],
-      createContainer,
     });
     const since = (user: unknown) =>
       createLocalRunner(app)({ address: 'since', op: 'read' }, { ...Invocation.empty, state: { user }, fromAnotherProcess: true });

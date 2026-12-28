@@ -7,7 +7,6 @@
  */
 import nested from './fixtures-nesting/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, declaredTopologyOf, Splittability } from '../src/index.js';
 import { FrondTree } from '../src/boot/FrondTree.js';
 import type { FrondEntries } from '../src/config/FrondEntries.js';
@@ -33,7 +32,6 @@ describe('a child resolves what its parent declared', () => {
     await using app = await createApp({
       fronds: await hosted(['shop', 'cart']),
       under: family,
-      createContainer,
     });
 
     const out = await createLocalRunner(app)({ address: 'cart', op: 'quote' }, Invocation.empty);
@@ -45,7 +43,6 @@ describe('a child resolves what its parent declared', () => {
     await expect(createApp({
       fronds: await hosted(['shop', 'cart', 'blog']),
       under: family,
-      createContainer,
     })).rejects.toThrow(/PostHandler asks for Money/);
   });
 });

@@ -1,5 +1,5 @@
 import { Findings } from '../Findings.js';
-import { createContainer, type Container } from '@fougere/container';
+import { Container } from '@fougere/container';
 import type { Registry } from '@fougere/registry';
 import { Boundary, lowerFirst, type SchemaView } from '@fougere/schema';
 import { LineBuffer } from '../builtin/LineBuffer.js';
@@ -42,7 +42,7 @@ import { ServedProtocols } from './ServedProtocols.js';
 export class AppBoot {
   private readonly options: CreateAppOptions;
 
-  private readonly container: Container;
+  private readonly container = new Container();
 
   private readonly lifecycle: AppLifecycle;
 
@@ -63,7 +63,6 @@ export class AppBoot {
   constructor(options: CreateAppOptions, moduleTypes: readonly ModuleType[], private readonly registries: readonly Registry<unknown>[] = []) {
     this.options = { ...options, extensions: this.lastOfEachName(options.extensions), ...(options.remotes && { remotes: this.withoutPrototype(options.remotes) }) };
     this.modules = new Modules(moduleTypes, this.options);
-    this.container = (options.createContainer ?? createContainer)();
     this.lifecycle = new AppLifecycle().add(checking(options.pending), ...this.modules.extensions(), seeding(), ...(this.options.extensions ?? []));
     this.log = new Logger('boot:app', { lineBuffer: this.lineBuffer });
     this.findings = new Findings(this.log);

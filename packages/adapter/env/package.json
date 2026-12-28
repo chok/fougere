@@ -39,12 +39,10 @@
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "prepublishOnly": "pnpm run build"
   },
-  "dependencies": {},
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/defaults": "workspace:*",
     "@fougere/schema": "workspace:*"

@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@fougere/adapter-memory": "workspace:*",
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/schema": "workspace:*",
     "@fougere/transport-http": "workspace:*"

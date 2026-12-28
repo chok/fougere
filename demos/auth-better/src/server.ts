@@ -8,7 +8,6 @@
 import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { AUTH, createApp, type AuthRuntime } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { configModules } from '@fougere/core/node';
 import { log } from '@fougere/log';
 import { storageFactory } from './db.js';
@@ -18,7 +17,6 @@ import config from '../fougere.config.js';
 // ─── Boot Fougere ──────────────────────────────────
 
 const app = await createApp({
-  createContainer,
   storageFactory,
   fronds: (await configModules(config.fronds)).fronds,
   extensions: [log()],

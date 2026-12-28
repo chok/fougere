@@ -5,7 +5,7 @@ import { WrittenOperation } from '../src/frond/WrittenOperation.js';
 import type { DeclaredOperation } from '../src/frond/DeclaredOperation.js';
 import type { BindingPlan } from '../src/wire/binding.js';
 import { Invocation } from '../src/wire/Invocation.js';
-import { createContainer } from '@fougere/container';
+import { Container } from '@fougere/container';
 import { ArgumentResolver } from '../src/dispatch/ArgumentResolver.js';
 
 const bindingOf = (params: DeclaredOperation['params'], collected?: ReadonlySet<string>) => new WrittenOperation('op', { params }, collected).binding();
@@ -30,7 +30,7 @@ describe('ArgumentResolver', () => {
       { name: 'actor', source: { kind: 'collector', typeName: 'user' }, optional: false },
     ];
     const actor = { id: 'u1' };
-    const scope = createContainer();
+    const scope = new Container();
     scope.registerValue(Key.collect('user'), { collect: async () => actor });
     const resolver = new ArgumentResolver(scope);
 

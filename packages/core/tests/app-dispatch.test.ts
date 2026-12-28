@@ -1,4 +1,3 @@
-import { createContainer } from '@fougere/container';
 import { describe, expect, it, vi } from 'vitest';
 import {
   Call,
@@ -23,7 +22,7 @@ const storageFactory: StorageFactory = () => ({
 
 describe('App.dispatch', () => {
   it('builds no transition while nobody watches, and sees an observer added while the app runs', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory });
+    await using app = await createApp({ fronds, storageFactory });
     const call = () => app.dispatch(new Call(new RouteAddress({ address: 'product', operation: 'list' })));
     await call();
 
@@ -40,7 +39,6 @@ describe('App.dispatch', () => {
     const transitions: DispatchTransition[] = [];
     await using app = await createApp({
       fronds,
-      createContainer,
       storageFactory,
     });
     app.observe((transition) => { if (transition instanceof DispatchTransition) transitions.push(transition); });
@@ -56,7 +54,6 @@ describe('App.dispatch', () => {
     const seen: string[] = [];
     await using app = await createApp({
       fronds,
-      createContainer,
       storageFactory,
     });
 
@@ -74,7 +71,6 @@ describe('App.dispatch', () => {
     const transitions: DispatchTransition[] = [];
     await using app = await createApp({
       fronds,
-      createContainer,
       storageFactory,
     });
     app.observe((transition) => { if (transition instanceof DispatchTransition) transitions.push(transition); });
@@ -89,7 +85,6 @@ describe('App.dispatch', () => {
     const transitions: DispatchTransition[] = [];
     await using app = await createApp({
       fronds,
-      createContainer,
       storageFactory,
     });
     app.observe((transition) => { if (transition instanceof DispatchTransition) transitions.push(transition); });
@@ -106,7 +101,6 @@ describe('App.dispatch', () => {
     const transport = vi.fn(async () => ['remote']);
     await using app = await createApp({
       fronds: [],
-      createContainer,
       remotes: { catalog: 'stub://catalog' },
       remoteTransport: () => transport,
     });

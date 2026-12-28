@@ -6,7 +6,6 @@
  * the handler. That holds because a child builds its parent's services in its own scope.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, frond } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { op, param } from './contract.js';
@@ -55,7 +54,7 @@ const pkg = (withDefault: boolean) => frond('@acme/mail', {
 });
 
 const welcome = async (fronds: ReturnType<typeof frond>[], under: Record<string, { extends?: string }>) => {
-  await using app = await createApp({ fronds, under, createContainer });
+  await using app = await createApp({ fronds, under });
 
   return createLocalRunner(app)({ address: 'mail', op: 'welcome' }, Invocation.from({ params: { to: 'a@b.fr' } }));
 };

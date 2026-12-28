@@ -7,7 +7,6 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import { join } from 'node:path';
 import { createPeerRunner, createApp } from '@fougere/core';
 import type { App } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { activeCalls, type SpanSink } from '../src/index.js';
 import { Tracer } from '../src/tracing.js';
 import { Metrics } from '../src/metrics/Metrics.js';
@@ -24,7 +23,7 @@ let measured: Metrics;
 const takers: SpanSink[] = [];
 
 beforeAll(async () => {
-  app = await createApp({ ...(await scannedAppOptions(fixturesDir)), createContainer, storageFactory: createStorageFactory() });
+  app = await createApp({ ...(await scannedAppOptions(fixturesDir)), storageFactory: createStorageFactory() });
   app.use(new Tracer(takers).middleware);
 }, 30_000);
 

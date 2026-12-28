@@ -1,6 +1,5 @@
 /** What an entity keeps from its callers, they can neither ask about nor write from inside another. */
 import { describe, expect, it } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, json, list, oneOf, optional, primary, readOnly, text, writeOnly } from '@fougere/schema';
 import { createApp, createLocalRunner, Crud, crud, frond, Invocation, ListOptions } from '../src/index.js';
 import { memory } from './memory.js';
@@ -16,7 +15,7 @@ class OrderHandler extends Crud<Order> {
   async fix(id: string) { return this.repository.update(id, { line: { sku: 'a', price: '12' } as Line }); }
 }
 
-const boot = () => createApp({ createContainer, storageFactory: memory, fronds: [frond('shop', {
+const boot = () => createApp({ storageFactory: memory, fronds: [frond('shop', {
   entities: [User, Order],
   handlers: [
     crud(UserHandler, User, { operations: { search: {
@@ -81,7 +80,7 @@ describe('an operation written by hand that states no output', () => {
   }
   const unstated = { params: {} };
   const ask = async (op: string, entities: (typeof User | typeof Tag)[]) => {
-    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [frond('shop', {
+    await using app = await createApp({ storageFactory: memory, fronds: [frond('shop', {
       entities,
       handlers: [{ ctor: LeakHandler, operations: { who: unstated, row: unstated, many: unstated, count: unstated, nothing: unstated } }],
     })] });
@@ -99,7 +98,7 @@ describe('an operation written by hand that states no output', () => {
   });
 
   it('is judged by the output `frond.config.ts` states instead', async () => {
-    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [frond('shop', {
+    await using app = await createApp({ storageFactory: memory, fronds: [frond('shop', {
       entities: [User],
       handlers: [{ ctor: LeakHandler, operations: { who: unstated } }],
       operationsOverrides: { 'leak.who': { output: entity({ user: json(User) }) } },
@@ -117,7 +116,7 @@ describe('an operation written by hand that states no output', () => {
       first() { return { id: '1', name: 'Ada', token: 'sk-ada' }; }
       withFriend() { return { id: '1', name: 'Ada', friend: { name: 'Bob', token: 'sk-bob' } }; }
     }
-    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [frond('shop', {
+    await using app = await createApp({ storageFactory: memory, fronds: [frond('shop', {
       entities: [User], handlers: [{ ctor: UserHandler, operations: { first: unstated, withFriend: unstated } }],
     })] });
     const run = createLocalRunner(app);

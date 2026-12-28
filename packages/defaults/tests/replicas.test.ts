@@ -7,7 +7,6 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createContainer } from '@fougere/container';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createApp, migrating, Page } from '@fougere/core';
 import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
@@ -28,7 +27,6 @@ async function migratedDatabase(): Promise<string> {
   const storage = storageFrom({ main: { source: createSqliteSource({ path }) } });
 
   await (await createApp({
-    createContainer,
     ...layerOf(storage),
     extensions: [migrating(storage.migrate), noSeeds],
     fronds: [notes],
@@ -67,7 +65,7 @@ async function bootTransaction(path: string): Promise<string[]> {
 
 async function titlesIn(path: string): Promise<string[]> {
   const storage = storageFrom({ main: { source: createSqliteSource({ path }) } });
-  await using app = await createApp({ createContainer, ...layerOf(storage), extensions: [noSeeds], fronds: [notes] } as never);
+  await using app = await createApp({ ...layerOf(storage), extensions: [noSeeds], fronds: [notes] } as never);
   const rows = Page.of(await app.storageFor('note')!.list({ limit: 1000 })).items;
   await storage.close?.();
 

@@ -13,7 +13,6 @@ import { appOptionsOf } from '@fougere/defaults';
 import { log } from '@fougere/log';
 import { createApp, createLocalRunner, declaredTopologyOf, EffectiveOperationModel, Topology, type CreateAppOptions, type Storage } from '@fougere/core';
 import { loadConfig } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 import { serve } from '@fougere/transport-http';
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
@@ -40,7 +39,6 @@ const LEDGER = 'ledger';
 
 const boot = (stated: Required<Pick<CreateAppOptions, 'fronds' | 'vocabulary'>>, elsewhere: Record<string, string>) => createApp({
   ...stated,
-  createContainer,
   storageFactory: shelf,
   remotes: elsewhere,
   extensions: [log()],

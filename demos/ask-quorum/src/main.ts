@@ -19,7 +19,6 @@
 import { createApp, createLocalRunner, Invocation } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 import '@fougere/transport-http';
 import { createJiti } from 'jiti';
 import { dirname, join } from 'node:path';
@@ -36,7 +35,6 @@ const remotes = process.env.SPLIT
 
 const app = await createApp({
   ...(await appOptionsOf(root)),
-  createContainer,
   ...(remotes ? { remotes } : {}),
 });
 

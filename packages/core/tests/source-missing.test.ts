@@ -3,7 +3,6 @@
  * has nowhere to live. Kept in memory, it lost its rows at exit beside sources that were declared.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { createApp, frond } from '../src/index.js';
 
@@ -14,7 +13,6 @@ class Ride extends entity({ id: primary(), day: text() }) {}
 const storageFactory = () => ({}) as never;
 
 const booting = (sourceOf: (entityName: string) => string | undefined) => createApp({
-  createContainer,
   storageFactory,
   sourceOf,
   fronds: [frond('rental', { entities: [Bike, Rider, Ride] })],

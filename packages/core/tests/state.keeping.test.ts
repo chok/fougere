@@ -4,7 +4,6 @@
  * it and a door of no real kind.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { Format } from '@fougere/schema';
 import { createApp, FougereError, frond, States, type Door, type DoorOutcome, type State, ConflictError } from '../src/index.js';
 import { kept, op } from './contract.js';
@@ -60,7 +59,7 @@ const memo = (arrived: Map<string, string> = new Map()): Memo => ({ arrived, lea
 
 describe('the caller\'s state', () => {
   it('leaves signed, and comes back as the value it was', async () => {
-    await using app = await createApp({ fronds: [shop], createContainer, state: { cart: { memo: {} } } as never });
+    await using app = await createApp({ fronds: [shop], state: { cart: { memo: {} } } as never });
     const first = memo();
 
     expect(await app.answer(lineDoor(app), { op: 'remember', memo: first })).toEqual({ answered: 'c42' });
@@ -70,7 +69,7 @@ describe('the caller\'s state', () => {
   });
 
   it('reads a value the caller changed as absent', async () => {
-    await using app = await createApp({ fronds: [shop], createContainer, state: { cart: { memo: {} } } as never });
+    await using app = await createApp({ fronds: [shop], state: { cart: { memo: {} } } as never });
     const first = memo();
     await app.answer(lineDoor(app), { op: 'remember', memo: first });
     const [, signature] = first.leaving.get('cart')!.split('.');
@@ -80,7 +79,7 @@ describe('the caller\'s state', () => {
   });
 
   it('refuses a name state: does not declare, and a door that carries nothing', async () => {
-    await using app = await createApp({ fronds: [shop], createContainer, state: { cart: { memo: {} } } as never });
+    await using app = await createApp({ fronds: [shop], state: { cart: { memo: {} } } as never });
 
     // A trusted door hands the refusal whole — what the developer reads in the log.
     const stray = await app.answer({ ...lineDoor(app), trusted: true }, { op: 'stray', memo: memo() }) as { refused: FougereError };
@@ -91,7 +90,7 @@ describe('the caller\'s state', () => {
   });
 
   it('keeps nothing an op that failed wrote', async () => {
-    await using app = await createApp({ fronds: [shop], createContainer, state: { cart: { memo: {} } } as never });
+    await using app = await createApp({ fronds: [shop], state: { cart: { memo: {} } } as never });
     const failing = memo();
 
     await app.answer(lineDoor(app), { op: 'fails', memo: failing });
@@ -100,7 +99,7 @@ describe('the caller\'s state', () => {
   });
 
   it('refuses the boot for a way to keep that nothing registered, naming what does', async () => {
-    await expect(createApp({ fronds: [shop], createContainer, state: { cart: { jar: {} } } as never }))
+    await expect(createApp({ fronds: [shop], state: { cart: { jar: {} } } as never }))
       .rejects.toThrow(/Unknown state keeper 'jar'\. Known: .*memo/);
   });
 });

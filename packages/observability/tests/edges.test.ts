@@ -13,7 +13,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { join } from 'node:path';
 import { createPeerRunner, createApp, createLocalRunner, Event, frond } from '@fougere/core';
 import type { App, Emit, InvocationContext, TopologyReport } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import type { SpanSink } from '../src/index.js';
 import { Tracer } from '../src/tracing.js';
 import { Metrics } from '../src/metrics/Metrics.js';
@@ -25,7 +24,6 @@ const empty: InvocationContext = { params: {}, query: {}, input: undefined, stat
 async function watched(remotes?: Record<string, string>): Promise<{ app: App; measured: Metrics }> {
   const app = await createApp({
     ...(await scannedAppOptions(fixturesDir)),
-    createContainer,
     ...(remotes ? { remotes, remoteTransport: () => (async () => 3) } : {}),
   });
   const measured = new Metrics(app);
@@ -66,11 +64,9 @@ describe('an event handed to a process whose code was never read', () => {
       async send(_post: PostPublished): Promise<void> {}
     }
     await using mail = await createApp({
-      createContainer,
       fronds: [frond('mail', { entities: [PostPublished], handlers: [{ ctor: MailHandler, operations: { send: { params: { post: Event(PostPublished) } } } }] } as never)],
     });
     await using app = await createApp({
-      createContainer,
       fronds: [frond('blog', {
         entities: [PostPublished],
         handlers: [{ ctor: PostHandler, deps: ['Emit<PostPublished>'], operations: { publish: { params: {}, output: 'string' } } }],

@@ -18,7 +18,6 @@
  */
 import fronds from './fixtures-same-verdict/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, FougereError } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { Cases, type SchemaView } from '@fougere/schema';
@@ -77,7 +76,7 @@ describe('un corps, deux juges', () => {
   });
 
   it('le formulaire et la façade rendent le même verdict, sur le schéma que le contrat nomme', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: fakeStorage });
+    await using app = await createApp({ fronds, storageFactory: fakeStorage });
     const run = createLocalRunner(app);
 
     for (const { why, input } of table) {
@@ -88,7 +87,7 @@ describe('un corps, deux juges', () => {
   });
 
   it("le même corps, en mémoire et après l'aller-retour JSON du fil", async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: fakeStorage });
+    await using app = await createApp({ fronds, storageFactory: fakeStorage });
     const run = createLocalRunner(app);
 
     for (const { why, input } of table) {

@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { crud, Crud, createApp, frond, runSeeds, storageOver, type Store, type Values } from '../src/index.js';
 
@@ -25,7 +24,6 @@ describe('a seed', () => {
     // emptiness check never held, and every boot planted the same rows again.
     await using app = await createApp({
       fronds: [frond('notes', { entities: [Note], handlers: [crud(NoteHandler, Note)] })],
-      createContainer,
       storageFactory: storageOver(() => mapStore()),
     });
     const seeds = [{ entityName: 'note', data: [{ title: 'first' }], filePath: 'Note.seed.ts' }];
@@ -57,7 +55,7 @@ describe('a seed', () => {
       return read;
     } };
     const boot = () => createApp({
-      fronds: [frond('notes', { entities: [Leaf] })], createContainer, storageFactory: storageOver(() => reading),
+      fronds: [frond('notes', { entities: [Leaf] })], storageFactory: storageOver(() => reading),
     });
     await using one = await boot();
     await using other = await boot();
@@ -69,7 +67,7 @@ describe('a seed', () => {
 
   it('still refuses rows that contradict each other', async () => {
     await using app = await createApp({
-      fronds: [frond('notes', { entities: [Note] })], createContainer, storageFactory: storageOver(() => mapStore()),
+      fronds: [frond('notes', { entities: [Note] })], storageFactory: storageOver(() => mapStore()),
     });
     const seeds = [{ entityName: 'note', data: [{ id: 'a', title: 'x' }, { id: 'a', title: 'y' }], filePath: 'Note.seed.ts' }];
 

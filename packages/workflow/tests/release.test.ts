@@ -7,7 +7,6 @@
  * because every hop already is.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, ref, text, type SchemaView } from '@fougere/schema';
 import { crud, Crud, createApp, createLocalRunner, frond, Invocation, storageOver, type App, type Storage, type Store } from '@fougere/core';
 import { workflow } from '../src/index.js';
@@ -47,7 +46,6 @@ async function booting(breakAt?: (name: string, id: string) => boolean): Promise
   });
 
   const app = await createApp({
-    createContainer,
     storageFactory: (schema, name) => {
       const built = base(schema, name) as Storage;
       if (name === 'run' || !breakAt) return built;

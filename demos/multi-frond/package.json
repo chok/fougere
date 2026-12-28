@@ -16,8 +16,7 @@
     "@fougere/transport-http": "workspace:*",
     "hono": "^4.0.0",
     "@hono/node-server": "^1.0.0",
-    "jiti": "^2.0.0",
-    "@fougere/container": "workspace:*"
+    "jiti": "^2.0.0"
   },
   "devDependencies": {
     "tsx": "^4.21.0"

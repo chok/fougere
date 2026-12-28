@@ -1,5 +1,4 @@
 import { createApp, createAppRunner, createLocalRunner, Invocation, Transports, type App } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { createHttpTransport } from '@fougere/transport-http/client';
 import { receive } from '@fougere/transport-http/receive';
 import { fronds } from './fronds.ts';
@@ -44,7 +43,6 @@ async function boot({ fronds: names, remotes, timeoutMs, platform, client }: Boo
   if (client) registerClient(overPage, timeoutMs);
   app = await createApp({
     fronds: names.map((name) => fronds[name]),
-    createContainer,
     remotes,
     storageFactory: createMemoryStorage,
     extensions: platform ? [retryReads()] : [],

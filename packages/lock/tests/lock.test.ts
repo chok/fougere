@@ -3,7 +3,6 @@
  * release sets it `gone` while it asks, and the mark is taken out once the release ends.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, ref, text } from '@fougere/schema';
 import { crud, Crud, createApp, frond, type App, type Extension } from '@fougere/core';
 import { createMemorySource } from '@fougere/adapter-memory';
@@ -25,7 +24,6 @@ async function booting(extensions: Extension[] = [lock()]): Promise<World> {
   const spies = (['debug', 'info', 'log', 'warn'] as const).map((method) => vi.spyOn(console, method).mockImplementation(() => undefined));
   const app = await createApp({
     ...layerOf(storage),
-    createContainer,
     fronds: [
       frond('people', { entities: [User], handlers: [crud(UserHandler, User)] }),
       frond('shop', { entities: [Order], handlers: [crud(OrderHandler, Order)] }),
@@ -102,7 +100,6 @@ describe('two sources with no transaction', () => {
     const spies = (['debug', 'info', 'log', 'warn'] as const).map((method) => vi.spyOn(console, method).mockImplementation(() => undefined));
     const app = await createApp({
       ...layerOf(storage),
-      createContainer,
       fronds: [
         frond('people', { entities: [User], handlers: [crud(UserHandler, User)] }),
         frond('shop', { entities: [Order], handlers: [crud(OrderHandler, Order)] }),

@@ -11,7 +11,6 @@ import { Key } from '../src/wire/Key.js';
 import shop from './fixtures-seam-storage/fronds.js';
 import familyFronds from './fixtures-seam-family/fronds.js';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createAppRunner, createLocalRunner, frond, Invocation, type FrondEntries, type Storage, type StorageFactory } from '../src/index.js';
 import type { Container } from '@fougere/container';
 import Product from './fixtures-seam-storage/fronds/shop/entities/Product.js';
@@ -52,7 +51,6 @@ const storageFactory: StorageFactory = (() => {
 
 const app = (ports?: Record<string, string | readonly string[]>) => createApp({
   fronds: shop,
-  createContainer,
   storageFactory,
   ...(ports ? { ports } : {}),
 });
@@ -122,7 +120,6 @@ describe('a wrapper declared by the frond above', () => {
 
   const family = (under?: FrondEntries) => createApp({
     fronds: familyFronds,
-    createContainer,
     storageFactory,
     ...(under ? { under } : {}),
   });
@@ -166,7 +163,7 @@ describe('every way a frond builds its rows', () => {
   })];
 
   it('puts the wrapper in front of a named surface', async () => {
-    await using built = await createApp({ fronds: shopWithEveryWay, createContainer, storageFactory });
+    await using built = await createApp({ fronds: shopWithEveryWay, storageFactory });
 
     await createAppRunner(built, 'admin')({ address: 'product', op: 'add' }, { ...Invocation.empty, params: { title: 'fern' } });
 
@@ -174,7 +171,7 @@ describe('every way a frond builds its rows', () => {
   });
 
   it('puts the wrapper in front of a frame', async () => {
-    await using built = await createApp({ fronds: shopWithEveryWay, createContainer, storageFactory });
+    await using built = await createApp({ fronds: shopWithEveryWay, storageFactory });
     const frame = built.container.resolve<Container>('frond:shop')
       .resolve<{ run(fn: (storages: Storage[]) => Promise<unknown>): Promise<unknown> }>(framed);
 

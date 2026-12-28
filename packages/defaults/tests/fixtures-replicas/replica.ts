@@ -1,5 +1,4 @@
 import { createInterface } from 'node:readline';
-import { createContainer } from '@fougere/container';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createApp } from '@fougere/core';
 import { layerOf, storageFrom } from '../../dist/index.js';
@@ -11,7 +10,7 @@ console.log('READY');
 await new Promise((go) => createInterface({ input: process.stdin }).once('line', go));
 
 try {
-  const app = await createApp({ createContainer, ...layerOf(storage), fronds: [notes] } as never);
+  const app = await createApp({ ...layerOf(storage), fronds: [notes] } as never);
   await app.dispose();
   console.log('BOOTED');
 } catch (refusal) {

@@ -8,7 +8,6 @@ import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
 import type { App, InvocationContext } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 
 const BROKER = `http://127.0.0.1:${process.env.BROKER_PORT ?? 4300}`;
 
@@ -32,7 +31,7 @@ async function main() {
   console.log(`\x1b[33m[blog · pid ${process.pid}]\x1b[0m repository A — knows only itself\n`);
 
   console.log('\x1b[1m1.\x1b[0m No carrier. The listener lives in another repository.');
-  const alone = await createApp({ ...(await appOptionsOf(import.meta.dirname)), createContainer });
+  const alone = await createApp(await appOptionsOf(import.meta.dirname));
   console.log('  ', await publish(alone, 'p1', 'Ferns are not plants that give up'));
   await settle();
   console.log('   \x1b[2m…and that is all. Nothing failed, nobody heard.\x1b[0m\n');
@@ -40,7 +39,6 @@ async function main() {
   console.log('\x1b[1m2.\x1b[0m With a carrier — the event goes out under its own name.');
   const carried = await createApp({
     ...(await appOptionsOf(import.meta.dirname)),
-    createContainer,
     // The whole change. The name comes from the event, never written by hand.
     onEmit: async (event, payload) => {
       await fetch(`${BROKER}/publish`, {

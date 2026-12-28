@@ -12,7 +12,6 @@ import { createServer, connect, type Server } from 'node:net';
 import { join } from 'node:path';
 import { createApp, createAppRunner, createLocalRunner } from '@fougere/core';
 import type { App, Transport } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { serve, createHttpTransport, handleRpc, frameCall, unframeResponse } from '@fougere/transport-http';
 import type { RunningReceiver, RpcResponse } from '@fougere/transport-http';
 import type { FinishedSpan, SpanSink } from '../src/index.js';
@@ -82,7 +81,7 @@ function halves(): [FinishedSpan, FinishedSpan] {
 }
 
 beforeAll(async () => {
-  host = await createApp({ ...(await scannedAppOptions(fixturesDir)), createContainer, storageFactory: createStorageFactory() });
+  host = await createApp({ ...(await scannedAppOptions(fixturesDir)), storageFactory: createStorageFactory() });
   host.use(new Tracer(takers).middleware);
   const runner = createLocalRunner(host);
 
@@ -91,7 +90,6 @@ beforeAll(async () => {
 
   overHttp = await createApp({
     fronds: [],
-    createContainer,
     remotes: { catalog: `http://127.0.0.1:${receiver.port}` },
     remoteTransport: (url) => createHttpTransport(url),
   });
@@ -99,7 +97,6 @@ beforeAll(async () => {
 
   overSocket = await createApp({
     fronds: [],
-    createContainer,
     remotes: { catalog: `tcp://127.0.0.1:${socket.port}` },
     remoteTransport: () => socketTransport(socket.port),
   });

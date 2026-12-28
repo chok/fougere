@@ -2,7 +2,6 @@
  * What answers each extension point in a booted app — read off what was installed, never guessed.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { createApp, frond, Present, type Call, type Dispatcher } from '../src/index.js';
 import { op } from './contract.js';
@@ -29,7 +28,6 @@ class PostHandler {
 describe('app.extensionPoints()', () => {
   it('says what answers each point: a port, a wrapper around the calls, a presenter, a registry and the extensions', async () => {
     await using app = await createApp({
-      createContainer,
       storageFactory: () => ({}) as never,
       fronds: [frond('blog', {
         entities: [Post],

@@ -4,7 +4,6 @@
  * to fix, and a handler used to check it by hand: `if (!user) throw …` in every op that wanted one.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { bool, entity, json, optional, primary, text } from '@fougere/schema';
 import { Collect, createApp, createLocalRunner, frond, type InvocationContext, UnauthorizedError } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
@@ -49,7 +48,6 @@ const desk = frond('desk', {
 async function call(op: string, state: Record<string, unknown> = {}, given?: unknown): Promise<unknown> {
   await using app = await createApp({
     fronds: [desk],
-    createContainer,
     extensions: [{ name: 'visitors', state: { visitor: optional(json(Visitor)), expired: optional(bool()) } }],
   });
 

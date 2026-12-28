@@ -13,7 +13,6 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createApp, createLocalRunner, Key } from '@fougere/core';
 import { Invocation } from '@fougere/core/contract';
-import { createContainer } from '@fougere/container';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { storageFrom } from '../src/storage/resolveStorage.js';
 
@@ -45,7 +44,6 @@ async function boot(split: boolean) {
     .map((method) => vi.spyOn(console, method).mockImplementation(take));
   const app = await createApp({
     ...statement,
-    createContainer,
     storageFactory: storage.storageFactory,
     sourceOf: storage.sourceOf,
     transacted: storage.transacted as never,
@@ -225,7 +223,6 @@ describe('what a frame refuses at boot', () => {
     try {
       await createApp({
         ...(await scannedAppOptions(join(import.meta.dirname, fixture))),
-        createContainer,
         storageFactory: storage.storageFactory,
         sourceOf: storage.sourceOf,
         transacted: storage.transacted as never,

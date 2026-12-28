@@ -1,7 +1,6 @@
 /** The type asked for is the type written: a type narrowing `Storage` is a key of its own. */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { createContainer } from '@fougere/container';
 import { createApp, type StorageFactory } from '@fougere/core';
 import { scanProject, scannedAppOptions } from '../src/index.js';
 
@@ -18,7 +17,7 @@ describe('a type narrowing Storage', () => {
   it('refuses the boot naming it, since nothing answers it', async () => {
     const options = await scannedAppOptions(root);
 
-    await expect(createApp({ ...options, createContainer, storageFactory: (() => ({})) as unknown as StorageFactory }))
+    await expect(createApp({ ...options, storageFactory: (() => ({})) as unknown as StorageFactory }))
       .rejects.toThrow(/RankedStorage<Card>/);
   });
 

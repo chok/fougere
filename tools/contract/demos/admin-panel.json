@@ -152,7 +152,6 @@
       "@fougere/admin": {
         "collectors": [],
         "container": {
-          "Admin": [],
           "Dispatcher": [],
           "Logger": [],
           "Rest": []

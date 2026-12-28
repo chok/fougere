@@ -11,7 +11,6 @@
     "@fougere/defaults": "latest",
     "@fougere/oclif": "latest",
     "@fougere/schema": "latest",
-    "@fougere/container": "latest",
     "@oclif/core": "^5.0.0"
   },
   "devDependencies": {

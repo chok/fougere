@@ -17,8 +17,8 @@ import aggregateTrap from './fixtures-aggregate-trap/fronds.js';
 import aggregateTwice from './fixtures-aggregate-twice/fronds.js';
 import holder from './fixtures-holder/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
+import type { Container } from '@fougere/container';
 import { entity, primary } from '@fougere/schema';
-import { createContainer, type Container } from '@fougere/container';
 import { createApp, createLocalRunner, Findings, frond, Logger, Repository, type FrondDescriptor } from '../src/index.js';
 import { op } from './contract.js';
 import Account from './fixtures-aggregate-trap/fronds/bank/entities/Account.js';
@@ -61,7 +61,7 @@ const declared: Record<string, FrondDescriptor[]> = {
 
 const storageFactory: StorageFactory = (() => makeStorage()) as unknown as StorageFactory;
 const boot = async (fixture: string) =>
-  createApp({ fronds: declared[fixture], createContainer, storageFactory });
+  createApp({ fronds: declared[fixture], storageFactory });
 
 describe('the arity is the declaration', () => {
   it('owns nothing at one, and both at two', () => {
@@ -110,14 +110,14 @@ describe('an owned entity has no other facade', () => {
   });
 
   it('refuses a handler that reaches around it through a frame', async () => {
-    const rejected = createApp({ fronds: bankWith([], ['Transaction<[Ledger]>']), createContainer, storageFactory });
+    const rejected = createApp({ fronds: bankWith([], ['Transaction<[Ledger]>']), storageFactory });
 
     await expect(rejected).rejects.toThrow(/\[aggregate-storage-reached\] LedgerHandler\(Transaction<\[Ledger\]>\)/);
     await expect(rejected).rejects.toThrow(/ledger belongs to AccountRepository/);
   });
 
   it('lets the owner frame its own members', async () => {
-    await using app = await createApp({ fronds: bankWith(['Transaction<[Account, Ledger]>'], ['AccountRepository']), createContainer, storageFactory });
+    await using app = await createApp({ fronds: bankWith(['Transaction<[Account, Ledger]>'], ['AccountRepository']), storageFactory });
 
     expect(app.resolve<Container>('frond:bank').resolve('AccountRepository')).toBeDefined();
   });
@@ -145,7 +145,7 @@ describe('storage is reached through a repository, never through the port', () =
   };
 
   it('refuses a repository that asks for the storage of an entity it does not keep', async () => {
-    await expect(createApp({ fronds: [reaching({ extends: [Repository, Account] })], createContainer, storageFactory }))
+    await expect(createApp({ fronds: [reaching({ extends: [Repository, Account] })], storageFactory }))
       .rejects.toThrow(/storage-outside-repository[\s\S]*AccountQueries asks for Storage<Ledger>/);
   });
 

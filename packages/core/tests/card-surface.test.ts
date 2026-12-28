@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { createApp, createAppRunner, createPeerRunner, frond, Invocation } from '../src/index.js';
 import { AppCard } from '../src/boot/AppCard.js';
@@ -28,7 +27,7 @@ const fronds = [frond('blog', {
 
 describe('a card says what a surface answers', () => {
   it('announces the operations the surface answers through the default facade', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: memory });
+    await using app = await createApp({ fronds, storageFactory: memory });
     const answered = Object.keys(app.facadeFor('post', 'public') ?? {});
     const announced = AppCard.write(app, 'public').fronds[0]!.facades.flatMap((facade) => facade.ops.map((one) => one.name));
 
@@ -37,7 +36,7 @@ describe('a card says what a surface answers', () => {
   });
 
   it('announces nothing on a surface that does not name the address', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: memory });
+    await using app = await createApp({ fronds, storageFactory: memory });
 
     expect(app.facadeFor('post', 'admin')).toBeUndefined();
     expect(AppCard.write(app, 'admin').fronds[0]!.facades).toEqual([]);
@@ -52,7 +51,7 @@ describe('a card says what a surface answers', () => {
         { ctor: PublicPostHandler, surface: 'public', operations: { feed: op({ output: Post, cardinality: 'many' }) } },
       ],
     })];
-    await using app = await createApp({ fronds: dedicated, createContainer, storageFactory: memory });
+    await using app = await createApp({ fronds: dedicated, storageFactory: memory });
     const announced = AppCard.write(app, 'public').fronds[0]!.facades.flatMap((facade) => facade.ops.map((one) => one.name));
 
     expect(Object.keys(app.facadeFor('post', 'public') ?? {})).toEqual(['feed']);
@@ -61,9 +60,9 @@ describe('a card says what a surface answers', () => {
   });
 
   it('keeps the same card after a remote lookup for a missing operation', async () => {
-    await using other = await createApp({ fronds: [], createContainer });
+    await using other = await createApp({ fronds: [] });
     await using app = await createApp({
-      fronds, createContainer, storageFactory: memory,
+      fronds, storageFactory: memory,
       remotes: { other: 'mem://other' },
       remoteTransport: () => createPeerRunner(other),
     });
@@ -86,9 +85,9 @@ describe('a card says what a surface answers', () => {
       surfaces: { public: ['Health'] },
       handlers: [{ ctor: HealthHandler, operations: { check: op() } }],
     })];
-    await using host = await createApp({ fronds: monitoring, createContainer });
+    await using host = await createApp({ fronds: monitoring });
     await using app = await createApp({
-      fronds: monitoring, createContainer,
+      fronds: monitoring,
       remotes: { monitoring: 'mem://host' },
       remoteTransport: () => createPeerRunner(host),
     });
@@ -115,7 +114,7 @@ describe('a card says what a surface answers', () => {
       surfaces: { public: ['polish'] },
       handlers: [{ ctor: PolishHandler, operations: { finish: op({ args: [event('post', 'post')] }) } }],
     })];
-    await using app = await createApp({ fronds: linked, createContainer, storageFactory: memory });
+    await using app = await createApp({ fronds: linked, storageFactory: memory });
     const announced = AppCard.write(app, 'public').fronds[0]!.facades.flatMap((facade) => facade.ops.map((one) => one.name));
 
     expect(announced).toEqual(['finish']);
@@ -123,14 +122,14 @@ describe('a card says what a surface answers', () => {
   });
 
   it('lets a peer discover the host of an address even when another process has its descriptor', async () => {
-    await using host = await createApp({ fronds, createContainer, storageFactory: memory });
+    await using host = await createApp({ fronds, storageFactory: memory });
     await using gateway = await createApp({
-      fronds: [...fronds, frond('gateway')], createContainer,
+      fronds: [...fronds, frond('gateway')],
       remotes: { blog: 'mem://host' },
       remoteTransport: () => createPeerRunner(host),
     });
     await using peer = await createApp({
-      fronds: [], createContainer,
+      fronds: [],
       remotes: { blog: 'mem://host', gateway: 'mem://gateway' },
       remoteTransport: (url) => createPeerRunner(url === 'mem://host' ? host : gateway),
     });
@@ -145,9 +144,9 @@ describe('a card says what a surface answers', () => {
     const reader = frond('reader', {
       handlers: [{ ctor: PublicPostHandler, surface: 'public', operations: { feed: op({ output: Post, cardinality: 'many' }) } }],
     });
-    await using host = await createApp({ fronds: [reader], createContainer });
+    await using host = await createApp({ fronds: [reader] });
     await using app = await createApp({
-      fronds: [...fronds, reader], createContainer, storageFactory: memory,
+      fronds: [...fronds, reader], storageFactory: memory,
       remotes: { reader: 'mem://host' },
       remoteTransport: () => createPeerRunner(host),
     });
@@ -164,12 +163,12 @@ describe('a card says what a surface answers', () => {
       handlers: [{ ctor: PostHandler, surface: 'admin', operations: { list: op({ output: Post, cardinality: 'many' }) } }],
     });
 
-    await expect(createApp({ fronds: [office, ...fronds], createContainer, storageFactory: memory }))
+    await expect(createApp({ fronds: [office, ...fronds], storageFactory: memory }))
       .rejects.toThrow(/frond-key-taken.*'office' and 'blog'/s);
   });
 
   it('lists, when an address is missing, every address the surface answers', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: memory });
+    await using app = await createApp({ fronds, storageFactory: memory });
     const missing = createPeerRunner(app, 'public')({ address: 'nobody', op: 'list' }, Invocation.empty);
 
     await expect(missing).rejects.toThrow(/'nobody' is not served on surface 'public'\. Served here: post\./);

@@ -6,7 +6,6 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createContainer } from '@fougere/container';
 import { entity, oneOf, primary, readOnly, ref, text } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { crud, Crud, createApp, frond, migrating, Page } from '@fougere/core';
@@ -31,7 +30,6 @@ describe('a seed', () => {
     const storage = storageFrom({ main: { source: createSqliteSource({ path: join(dir, 'app.db') }) } });
 
     await using app = await createApp({
-      createContainer,
       ...layerOf(storage),
       extensions: [migrating(storage.migrate)],
       fronds: [frond('blog', {

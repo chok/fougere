@@ -14,7 +14,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { join } from 'node:path';
 import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, frond, Invocation, setLogLevel, type Logger } from '@fougere/core';
 import { logFrond } from '../src/index.js';
 
@@ -25,7 +24,6 @@ const statement = await scannedAppOptions(join(here, 'fixtures-app'));
 const app = (path: string) => createApp({
   ...statement,
   fronds: [logFrond(path), ...statement.fronds],
-  createContainer,
 });
 
 /**
@@ -197,7 +195,6 @@ describe('a line the frond announces', () => {
     // stamped — the handler was handed `undefined` and threw.
     await using built = await createApp({
       fronds: [frond('shop', {})],
-      createContainer,
       extensions: [{
         name: 'only',
         fronds: [frond('only', {
@@ -228,7 +225,7 @@ describe('a line the frond announces', () => {
 
     // The console is never skipped, so the hold must not print on the way out. It did,
     // and every boot line of an app with no destination was said twice.
-    await expect(createApp({ createContainer })).rejects.toThrow();
+    await expect(createApp({})).rejects.toThrow();
 
     const once = printed.mock.calls.filter((call) => call.join(' ').includes('builtins registered'));
     expect(once).toHaveLength(1);
@@ -252,7 +249,6 @@ describe('a line the frond announces', () => {
     // `demos/observability`, where `@fougere/calls` registers its two rings in `up`.
     await using built = await createApp({
       fronds: [frond('shop', {})],
-      createContainer,
       extensions: [{
         name: 'keeping',
         fronds: [frond('keeping', {

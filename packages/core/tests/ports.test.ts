@@ -16,7 +16,7 @@ import repository from './fixtures-repository/fronds.js';
 import * as declared from './fixtures-ports-implements/fronds.js';
 import { memory } from './memory.js';
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer, type Container } from '@fougere/container';
+import type { Container } from '@fougere/container';
 import { BootError, createApp, createLocalRunner, type FrondDescriptor } from '../src/index.js';
 import { frond } from '../src/frond/FrondDeclaration.js';
 import { Invocation } from '../src/wire/Invocation.js';
@@ -24,7 +24,7 @@ import { Invocation } from '../src/wire/Invocation.js';
 
 describe('a port declared by extension', () => {
   it('hands the handler the implementation, not the base it declared', async () => {
-    await using app = await createApp({ fronds: one, createContainer });
+    await using app = await createApp({ fronds: one });
 
     const out = await createLocalRunner(app)({ address: 'checkout', op: 'pay' }, Invocation.empty);
 
@@ -32,7 +32,7 @@ describe('a port declared by extension', () => {
   });
 
   it('leaves a class that extends nothing scanned under its own name only', async () => {
-    await using app = await createApp({ fronds: one, createContainer });
+    await using app = await createApp({ fronds: one });
     const scope = app.resolve<Container>('frond:billing');
 
     // Registered, as before. And it opened no second key: nothing extends it.
@@ -41,7 +41,7 @@ describe('a port declared by extension', () => {
   });
 
   it('still answers under the implementation\'s own name', async () => {
-    await using app = await createApp({ fronds: one, createContainer });
+    await using app = await createApp({ fronds: one });
     const scope = app.resolve<Container>('frond:billing');
 
     const direct = scope.resolve<{ charge(n: number): { provider: string } }>('StripePayment');
@@ -57,7 +57,7 @@ describe('a port under a port', () => {
     createLocalRunner(app)({ address: 'checkout', op: 'pay' }, Invocation.empty);
 
   it('answers both keys with the class below, the one between never declared', async () => {
-    await using app = await createApp({ fronds: billing([Payment, StripePayment]), createContainer });
+    await using app = await createApp({ fronds: billing([Payment, StripePayment]) });
 
     expect(await pay(app)).toEqual({ payment: 'stripe', card: 'stripe' });
   });
@@ -65,7 +65,6 @@ describe('a port under a port', () => {
   it('never takes an abstract class between them for a realization', async () => {
     await using app = await createApp({
       fronds: billing([Payment, { ctor: CardPayment, abstract: true }, StripePayment]),
-      createContainer,
     });
 
     expect(await pay(app)).toEqual({ payment: 'stripe', card: 'stripe' });
@@ -74,10 +73,10 @@ describe('a port under a port', () => {
   it('refuses a concrete class between them, which is a second candidate, until `ports:` picks', async () => {
     const fronds = billing([Payment, CardPayment, StripePayment]);
 
-    await expect(createApp({ fronds, createContainer })).rejects.toThrow(/CardPayment and StripePayment both extend Payment/);
-    await expect(createApp({ fronds, createContainer })).rejects.toBeInstanceOf(BootError);
+    await expect(createApp({ fronds })).rejects.toThrow(/CardPayment and StripePayment both extend Payment/);
+    await expect(createApp({ fronds })).rejects.toBeInstanceOf(BootError);
 
-    await using app = await createApp({ fronds, createContainer, ports: { Payment: 'StripePayment' } });
+    await using app = await createApp({ fronds, ports: { Payment: 'StripePayment' } });
 
     expect(await pay(app)).toEqual({ payment: 'stripe', card: 'stripe' });
   });
@@ -85,7 +84,6 @@ describe('a port under a port', () => {
   it('stands a wrapper in front of the port it asks for, and of none above it', async () => {
     await using app = await createApp({
       fronds: billing([Payment, StripePayment, { ctor: RetryingCardPayment, deps: ['CardPayment'] }]),
-      createContainer,
     });
 
     expect(await pay(app)).toEqual({ payment: 'stripe', card: 'retrying(stripe)' });
@@ -94,16 +92,15 @@ describe('a port under a port', () => {
 
 describe('two implementations of one port', () => {
   it('refuses at boot, naming both and the remedy', async () => {
-    await expect(createApp({ fronds: two, createContainer })).rejects.toThrow(
+    await expect(createApp({ fronds: two })).rejects.toThrow(
       /OgonePayment|StripePayment/,
     );
-    await expect(createApp({ fronds: two, createContainer })).rejects.toThrow(/ports: \{ Payment:/);
+    await expect(createApp({ fronds: two })).rejects.toThrow(/ports: \{ Payment:/);
   });
 
   it('is settled by `ports:`, and the handler charges through the named one', async () => {
     await using app = await createApp({
       fronds: two,
-      createContainer,
       ports: { Payment: 'OgonePayment' },
     });
 
@@ -114,7 +111,7 @@ describe('two implementations of one port', () => {
 
   it('refuses a `ports:` entry naming a class that does not extend the port', async () => {
     await expect(
-      createApp({ fronds: two, createContainer, ports: { Payment: 'Mailer' } }),
+      createApp({ fronds: two, ports: { Payment: 'Mailer' } }),
     ).rejects.toThrow(/No class \w+ extends/);
   });
 });
@@ -122,7 +119,7 @@ describe('two implementations of one port', () => {
 describe('a framework builtin is a port too', () => {
 
   it('hands the handler the declared subclass, not the default Logger', async () => {
-    await using app = await createApp({ fronds: overridden, createContainer });
+    await using app = await createApp({ fronds: overridden });
 
     const out = await createLocalRunner(app)({ address: 'report', op: 'run' }, Invocation.empty);
 
@@ -130,7 +127,7 @@ describe('a framework builtin is a port too', () => {
   });
 
   it('stands a wrapper in front of the logger the boot built, and keeps what it carries', async () => {
-    await using app = await createApp({ fronds: wrappedLogger, createContainer });
+    await using app = await createApp({ fronds: wrappedLogger });
     const lines: string[] = [];
     const info = vi.spyOn(console, 'info').mockImplementation((...args) => { lines.push(args.join(' ')); });
     const warn = vi.spyOn(console, 'warn').mockImplementation((...args) => { lines.push(args.join(' ')); });
@@ -149,13 +146,13 @@ describe('a framework builtin is a port too', () => {
   });
 
   it('leaves the default in place for a frond that declares none', async () => {
-    await using app = await createApp({ fronds: one, createContainer });
+    await using app = await createApp({ fronds: one });
 
     expect(app.resolve<object>('Logger').constructor.name).toBe('Logger');
   });
 
   it('never treats a prefab base as a port — a repository is not one', async () => {
-    await using app = await createApp({ fronds: repository, createContainer, storageFactory: memory });
+    await using app = await createApp({ fronds: repository, storageFactory: memory });
     const scope = app.resolve<Container>('frond:mesures');
 
     expect(scope.has('RepositoryBase')).toBe(false);
@@ -175,7 +172,6 @@ describe('a port answered by a chain', () => {
   const charge = async (root: FrondDescriptor[], ports?: Record<string, string | readonly string[]>) => {
     const app = await createApp({
       fronds: root,
-      createContainer,
       ...(ports ? { ports } : {}),
     });
     const said = await createLocalRunner(app)(
@@ -213,7 +209,7 @@ describe('a port answered by a chain', () => {
 
 describe('a wrapper that implements the port rather than extending it', () => {
   const call = async (root: FrondDescriptor[], op: string, ports?: Record<string, string | readonly string[]>) => {
-    await using app = await createApp({ fronds: root, createContainer, ...(ports ? { ports } : {}) });
+    await using app = await createApp({ fronds: root, ...(ports ? { ports } : {}) });
 
     return createLocalRunner(app)({ address: 'checkout', op }, Invocation.empty);
   };
@@ -239,7 +235,7 @@ describe('a wrapper that implements the port rather than extending it', () => {
 
 describe('a logger wrapper that implements the logger', () => {
   it('writes what it changes, and loses nothing it leaves out — every other method is the real logger', async () => {
-    await using app = await createApp({ fronds: masked, createContainer });
+    await using app = await createApp({ fronds: masked });
     const said: string[] = [];
     const info = vi.spyOn(console, 'info').mockImplementation((...args) => { said.push(args.join(' ')); });
     const warn = vi.spyOn(console, 'warn').mockImplementation((...args) => { said.push(args.join(' ')); });
@@ -263,7 +259,7 @@ describe('the children of a wrapped logger', () => {
   type Lines = { info(message: string): void; child(name: string): Lines };
 
   const printed = async (root: FrondDescriptor[], write: (logger: Lines) => void): Promise<string[]> => {
-    await using app = await createApp({ fronds: root, createContainer });
+    await using app = await createApp({ fronds: root });
     const lines: string[] = [];
     const info = vi.spyOn(console, 'info').mockImplementation((...args) => { lines.push(args.join(' ')); });
     write(app.resolve<Container>('frond:ops').resolve<Lines>('Logger'));
@@ -288,7 +284,6 @@ describe('the children of a wrapped logger', () => {
 describe('a wrapper in front of what nothing answers', () => {
   class Loud { constructor(readonly inner: unknown) {} }
   const behind = (port: string) => createApp({
-    createContainer,
     fronds: [frond('blog', { providers: [{ ctor: Loud, deps: [port], implements: [port] }] })],
   });
 

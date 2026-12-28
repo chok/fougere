@@ -9,7 +9,6 @@
  */
 import middlewares from './fixtures-middleware/fronds.js';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, Invocation, type StorageFactory } from '../src/index.js';
 
 
@@ -40,7 +39,6 @@ const family = { shop: { extends: 'ops' }, mail: { extends: 'ops' } };
 const app = (under?: typeof family) => createApp({
   fronds: middlewares,
   ...(under ? { under } : {}),
-  createContainer,
   storageFactory: memory,
 });
 

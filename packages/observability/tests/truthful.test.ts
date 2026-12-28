@@ -2,7 +2,6 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createAppRunner, createLocalRunner, frond, Invocation, type App, type CreateAppOptions, type Extension } from '@fougere/core';
 import { serve } from '@fougere/transport-http';
 import { flushTelemetry, observability, type FinishedSpan, type ObservabilityOptions } from '../src/index.js';
@@ -24,7 +23,7 @@ const shop = () => frond('shop', { handlers: [{ ctor: CartHandler, deps: [['Faca
 const catalog = () => frond('catalog', { handlers: [{ ctor: StockHandler, deps: [], operations: { count: { params: {} } } }] });
 const to = () => ({ environment: { OTEL_EXPORTER_OTLP_ENDPOINT: url } });
 const appWith = (options: ObservabilityOptions, rest: Partial<CreateAppOptions> = {}, others: Extension[] = []) =>
-  createApp({ fronds: [shop(), catalog()], createContainer, extensions: [...others, observability(options)], ...rest });
+  createApp({ fronds: [shop(), catalog()], extensions: [...others, observability(options)], ...rest });
 const ask = (app: App, address: string, op: string) => createAppRunner(app)({ address, op }, Invocation.empty);
 
 let collector: Server;
@@ -101,7 +100,7 @@ describe('an operation served to one audience', () => {
 
 describe('a call from one process to another', () => {
   it('is told apart at each end, so a total leaves one out', async () => {
-    const far = await createApp({ fronds: [catalog()], createContainer, name: 'catalog', extensions: [observability(to())] });
+    const far = await createApp({ fronds: [catalog()], name: 'catalog', extensions: [observability(to())] });
     const receiver = await serve(createLocalRunner(far));
     const near = await appWith(to(), { name: 'shop', remotes: { catalog: `http://127.0.0.1:${receiver.port}` } });
     await ask(near, 'cart', 'pay');

@@ -11,7 +11,6 @@ import { createServer, type Socket } from 'node:net';
 import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 
 const PORT = Number(process.env.FLEET_PORT ?? 4500);
 const fleet = new Map<Socket, { id: string; topics: Set<string> }>();
@@ -40,7 +39,6 @@ async function main() {
 
   const app = await createApp({
     ...(await appOptionsOf(import.meta.dirname, { only: ['fleet', 'hub'] })),
-    createContainer,
     onEmit: (event, payload) => {
       let reached = 0;
       for (const [socket, { topics }] of fleet) {

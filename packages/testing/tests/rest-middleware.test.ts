@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 import { openApiOf, Rest, type ResponseResult, type RestRequest, type RestResponse, tableOf } from '@fougere/adapter-rest';
 import { configureFougere, useFougereApp } from '@fougere/app';
 import { answered, called } from './web.js';
-import { createContainer } from '@fougere/container';
 import { createApp, frond, PayloadTooLargeError } from '@fougere/core';
 import { entity, primary, text } from '@fougere/schema';
 
@@ -110,7 +109,7 @@ describe('a REST middleware', () => {
       providers: [{ ctor: Misspelt, deps: ['Rest<NoteHandler>'], implements: ['Rest<NoteHandler>'] }],
     });
 
-    await expect(createApp({ fronds: [desk], createContainer, migrates: true } as never))
+    await expect(createApp({ fronds: [desk], migrates: true } as never))
       .rejects.toThrow(/Misspelt\.fnid names no operation of NoteHandler, which serves find/);
   });
 

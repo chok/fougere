@@ -9,7 +9,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { PostgresDialect, sql } from 'kysely';
-import { createContainer } from '@fougere/container';
 import { createApp, frond, runSeeds, sourceViewOf } from '@fougere/core';
 import { createKyselySource, createSqliteSource, type SqlSource } from '@fougere/adapter-sql';
 import { entity, primary, ref, text } from '@fougere/schema';
@@ -39,7 +38,7 @@ describe.each(engines)('four replicas on %s', (_, open) => {
     const replicas = await Promise.all([1, 2, 3, 4].map(async () => {
       const source = open();
 
-      return { source, app: await createApp({ fronds, createContainer, storageFactory: source.storageFactory }) };
+      return { source, app: await createApp({ fronds, storageFactory: source.storageFactory }) };
     }));
     const { source: first } = replicas[0]!;
     await sql`drop table if exists crates`.execute(first.db);

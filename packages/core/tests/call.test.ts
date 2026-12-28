@@ -1,6 +1,5 @@
 import fronds from './fixtures/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { ErrorParser, createApp, createLocalRunner, createPeerRunner, callValueOf, FougereError, ConflictError } from '../src/index.js';
 import type { IdentityCard, StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
@@ -45,7 +44,7 @@ describe('FougereError.fromJSON (dual of toJSON)', () => {
 
 describe('createLocalRunner', () => {
   it('executes a façade operation', async () => {
-    const app = await createApp({ fronds, createContainer, storageFactory });
+    const app = await createApp({ fronds, storageFactory });
     const run = createLocalRunner(app);
     const result = await run({ address: 'product', op: 'list' }, Invocation.empty);
     // The row, plus what ProductPresenter computes from it. The façade enriches now —
@@ -56,7 +55,7 @@ describe('createLocalRunner', () => {
 
 
   it('rejects an unknown operation with a typed NOT_FOUND', async () => {
-    const app = await createApp({ fronds, createContainer, storageFactory });
+    const app = await createApp({ fronds, storageFactory });
     const run = createLocalRunner(app);
     const failure = run({ address: 'product', op: 'explode' }, Invocation.empty);
     await expect(failure).rejects.toBeInstanceOf(FougereError);
@@ -65,7 +64,7 @@ describe('createLocalRunner', () => {
   });
 
   it('rejects an entity it does not host with a typed NOT_FOUND, never a forward', async () => {
-    const app = await createApp({ fronds, createContainer, storageFactory });
+    const app = await createApp({ fronds, storageFactory });
     const run = createLocalRunner(app);
     await expect(run({ address: 'unicorn', op: 'list' }, Invocation.empty))
       .rejects.toMatchObject({ code: 'NOT_FOUND', address: 'unicorn' });
@@ -78,7 +77,7 @@ describe('createLocalRunner', () => {
    */
   describe('the rpc facade', () => {
     it('names what it serves when an op is unknown — how a missing package reads', async () => {
-      await using app = await createApp({ fronds, createContainer, storageFactory });
+      await using app = await createApp({ fronds, storageFactory });
       const run = createLocalRunner(app);
       // The whole degradation for `@fougere/observability` not being wired: the op it
       // would have declared is simply not there, and the refusal says what is.
@@ -89,7 +88,7 @@ describe('createLocalRunner', () => {
     });
 
     it('serves what a package declared to another process, and to no one else', async () => {
-      await using app = await createApp({ fronds, createContainer, storageFactory });
+      await using app = await createApp({ fronds, storageFactory });
       app.serveRpc('topology', () => ({ fronds: [{ frond: 'catalog', placement: 'local' }] }));
 
       expect(await createPeerRunner(app)({ address: 'rpc', op: 'topology' }, Invocation.empty))
@@ -99,7 +98,7 @@ describe('createLocalRunner', () => {
     });
 
     it('refuses a second declaration rather than replacing the first', async () => {
-      await using app = await createApp({ fronds, createContainer, storageFactory });
+      await using app = await createApp({ fronds, storageFactory });
       app.serveRpc('topology', () => 1);
       // Two packages claiming one name would make the answer depend on wiring order.
       expect(() => app.serveRpc('topology', () => 2)).toThrow(/The rpc operation 'topology' is already served/);
@@ -109,7 +108,7 @@ describe('createLocalRunner', () => {
   });
 
   it('serves the identity card on rpc.discover, JSON-serializable', async () => {
-    const app = await createApp({ fronds, createContainer, storageFactory });
+    const app = await createApp({ fronds, storageFactory });
     const run = createLocalRunner(app);
     const card = await run({ address: 'rpc', op: 'discover' }, Invocation.empty) as IdentityCard;
 
@@ -139,7 +138,7 @@ describe('createLocalRunner', () => {
   });
 
   it('rejects an unknown rpc operation', async () => {
-    const app = await createApp({ fronds, createContainer, storageFactory });
+    const app = await createApp({ fronds, storageFactory });
     const run = createLocalRunner(app);
     await expect(run({ address: 'rpc', op: 'selfdestruct' }, Invocation.empty))
       .rejects.toMatchObject({ code: 'NOT_FOUND' });

@@ -10,7 +10,6 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import { join } from 'node:path';
 import { createApp } from '@fougere/core';
 import type { App } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import type { FinishedSpan, SpanSink } from '../src/index.js';
 import { Tracer } from '../src/tracing.js';
 import { Metrics } from '../src/metrics/Metrics.js';
@@ -39,7 +38,6 @@ const SLOW = 30;
 beforeAll(async () => {
   app = await createApp({
     ...(await scannedAppOptions(fixturesDir)),
-    createContainer,
     storageFactory: createStorageFactory(),
   });
   tracer = new Tracer(takers, { spanPerStatement: true });

@@ -52,14 +52,14 @@ export class ScopeChecks {
 
     return classes.flatMap((asking) => asking.deps
       .filter((asked) => !this.isRegistered(asked, scope))
-      .map((asked) => ({ key: `${asking.ctor.name}→${asked}`, diagnostic: this.refusalOf(asking, asked, frond, scope) })));
+      .map((asked) => ({ key: `${asking.ctor.name}→${asked}`, diagnostic: this.refusalOf(asking, asked, frond) })));
   }
 
   private isRegistered(key: string, scope: Container): boolean {
     return scope.has(key) || this.isExpected(key) || FrondPorts.HOST_PORTS.has(key) || this.remotes?.servesFacade(key) === true;
   }
 
-  private refusalOf({ ctor, filePath }: Subject, asked: string, frond: Frond, scope: Container): Diagnostic {
+  private refusalOf({ ctor, filePath }: Subject, asked: string, frond: Frond): Diagnostic {
     const subject = { severity: 'blocking' as const, frond: frond.name, subject: ctor.name, filePath };
     const across = this.fronds.findLast((one) => one.handlerNames.includes(asked));
     if (across) {
@@ -75,7 +75,7 @@ export class ScopeChecks {
     return {
       ...subject,
       code: 'dependency-unregistered',
-      message: scope.declares(asked)
+      message: frond.declaresPort(asked)
         ? `${ctor.name} asks for ${asked}, a port nothing in the frond '${frond.name}' realizes. ${this.realizing(asked, frond)}`
         : `${ctor.name} asks for ${asked}, and nothing in the frond '${frond.name}' provides it. ${this.providing(asked, frond)}`,
     };

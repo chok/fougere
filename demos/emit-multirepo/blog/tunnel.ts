@@ -14,7 +14,6 @@ import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
 import type { InvocationContext } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 
 const PORT = Number(process.env.TUNNEL_PORT ?? 4400);
 const listeners = new Map<Socket, Set<string>>();
@@ -56,7 +55,6 @@ async function main() {
 
   const app = await createApp({
     ...(await appOptionsOf(import.meta.dirname)),
-    createContainer,
     onEmit: (event, payload) => {
       let reached = 0;
       for (const [socket, topics] of listeners) {

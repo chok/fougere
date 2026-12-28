@@ -3,7 +3,6 @@
  * not a call — one document may make several — so each call says which request it answers.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { Format } from '@fougere/schema';
 import { createApp, DispatchTransition, DoorTransition, FougereError, frond, Protocols, type Door, type DoorOutcome, ForbiddenError, BadRequestError } from '../src/index.js';
 import { op } from './contract.js';
@@ -46,7 +45,7 @@ function lineDoor(app: Awaited<ReturnType<typeof createApp>>, refuseOn?: string)
 
 describe('a door', () => {
   it('runs every call a request makes within that request, and says so', async () => {
-    await using app = await createApp({ fronds: [shop], createContainer });
+    await using app = await createApp({ fronds: [shop] });
     const seen: (DispatchTransition | DoorTransition)[] = [];
     app.observe((transition) => seen.push(transition));
 
@@ -62,7 +61,7 @@ describe('a door', () => {
   });
 
   it('announces its steps around the calls, in order', async () => {
-    await using app = await createApp({ fronds: [shop], createContainer });
+    await using app = await createApp({ fronds: [shop] });
     const steps: string[] = [];
     app.observe((transition) => steps.push(transition instanceof DoorTransition ? `door:${transition.stage}` : `call:${transition.stage}`));
 
@@ -76,7 +75,7 @@ describe('a door', () => {
   });
 
   it('hands the door a refusal in the words its caller may read', async () => {
-    await using app = await createApp({ fronds: [shop], createContainer });
+    await using app = await createApp({ fronds: [shop] });
 
     const locked = await app.answer(lineDoor(app), 'locked') as { refused: FougereError };
     const boom = await app.answer(lineDoor(app), 'boom') as { refused: FougereError };
@@ -86,7 +85,7 @@ describe('a door', () => {
   });
 
   it('hands a trusted door the accident whole — its caller is the operator', async () => {
-    await using app = await createApp({ fronds: [shop], createContainer });
+    await using app = await createApp({ fronds: [shop] });
 
     const boom = await app.answer({ ...lineDoor(app), trusted: true }, 'boom') as { refused: FougereError };
 
@@ -94,7 +93,7 @@ describe('a door', () => {
   });
 
   it('refuses a request it cannot decode before any call, and still answers it', async () => {
-    await using app = await createApp({ fronds: [shop], createContainer });
+    await using app = await createApp({ fronds: [shop] });
     const seen: string[] = [];
     app.observe((transition) => seen.push(transition instanceof DoorTransition ? `door:${transition.stage}` : `call:${transition.stage}`));
 
@@ -105,7 +104,7 @@ describe('a door', () => {
   });
 
   it('leaves a call no door received without a request', async () => {
-    await using app = await createApp({ fronds: [shop], createContainer });
+    await using app = await createApp({ fronds: [shop] });
     const calls: DispatchTransition[] = [];
     app.observe((transition) => { if (transition instanceof DispatchTransition) calls.push(transition); });
 
@@ -185,7 +184,7 @@ const guarded = frond('shop', {
 describe('a wrapper at a door', () => {
   it('stands around a door answering for its frond\'s address, outermost first, and may rewrite the answer', async () => {
     heard.length = 0;
-    await using app = await createApp({ fronds: [guarded], createContainer });
+    await using app = await createApp({ fronds: [guarded] });
 
     const answer = await app.answer({ ...boxedDoor(app), address: 'order' }, { line: 'count' });
 
@@ -195,7 +194,7 @@ describe('a wrapper at a door', () => {
 
   it('refuses before the door decodes, and the door says the refusal', async () => {
     heard.length = 0;
-    await using app = await createApp({ fronds: [guarded], createContainer });
+    await using app = await createApp({ fronds: [guarded] });
     const steps: string[] = [];
     app.observe((transition) => { if (transition instanceof DoorTransition) steps.push(transition.stage); });
 
@@ -207,7 +206,7 @@ describe('a wrapper at a door', () => {
 
   it('stands at no door answering for several addresses, and no call is wrapped by it', async () => {
     heard.length = 0;
-    await using app = await createApp({ fronds: [guarded], createContainer });
+    await using app = await createApp({ fronds: [guarded] });
 
     await app.answer(boxedDoor(app), { line: 'count' });
     await app.facadeFor('order')!.count!({});
@@ -225,7 +224,7 @@ describe('a wrapper at a door', () => {
       providers: [wrapperAt(Misspelt, 'Line<OrderHandler>')],
     });
 
-    await expect(createApp({ fronds: [typo], createContainer })).rejects.toThrow(/Misspelt\.cuont names no operation of OrderHandler/);
+    await expect(createApp({ fronds: [typo] })).rejects.toThrow(/Misspelt\.cuont names no operation of OrderHandler/);
   });
 
   it('refuses a class of the frond named after a bare key core answers, whatever it does', async () => {
@@ -235,6 +234,6 @@ describe('a wrapper at a door', () => {
       providers: [Line],
     });
 
-    await expect(createApp({ fronds: [unrelated], createContainer })).rejects.toThrow(/Line answers the rest of the request in every frond.*Rename the class/s);
+    await expect(createApp({ fronds: [unrelated] })).rejects.toThrow(/Line answers the rest of the request in every frond.*Rename the class/s);
   });
 });

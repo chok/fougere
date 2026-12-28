@@ -4,7 +4,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import { join } from 'node:path';
-import { createContainer } from '@fougere/container';
 import { createApp } from '@fougere/core';
 import { scanProject, scannedAppOptions } from '../src/index.js';
 
@@ -55,7 +54,7 @@ describe('handler input contract inference', () => {
     const scan = await scanProject(explicitRoot);
 
     expect(scan.diagnostics.filter((d) => d.code === 'input-contract-ambiguous')).toEqual([]);
-    await using app = await createApp({ ...(await scannedAppOptions(explicitRoot)), createContainer });
+    await using app = await createApp(await scannedAppOptions(explicitRoot));
     const contract = app.operationsFor('settlement')?.get('settle');
 
     expect(contract?.input?.getFields()).toHaveProperty('label');

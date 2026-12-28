@@ -4,7 +4,6 @@
  * The handler that calls it says nothing of either.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createAppRunner, createLocalRunner, FougereError, frond, Invocation, type Transport, GatewayTimeoutError } from '../src/index.js';
 import { op } from './contract.js';
 
@@ -50,7 +49,7 @@ const fronds = () => [
 ];
 
 const boot = (extra: Record<string, unknown> = {}) =>
-  createApp({ createContainer, storageFactory: () => ({}) as never, fronds: fronds(), ...extra });
+  createApp({ storageFactory: () => ({}) as never, fronds: fronds(), ...extra });
 
 const timingOutOnce = (far: Parameters<typeof createLocalRunner>[0]): Transport => {
   let first = true;
@@ -99,7 +98,7 @@ describe('a wrapper in front of a facade the frond calls', () => {
     }
     const stock = { ctor: StockHandler, operations: { count: { params: {}, output: 'number' as const }, label: { params: {}, output: 'string' as const } } };
     const shelf = { ctor: ShelfHandler, deps: [['Facade', 'StockHandler'] as const], operations: { readBoth: { params: {}, output: 'string' as const } } };
-    await using app = await createApp({ createContainer, fronds: [frond('shop', {
+    await using app = await createApp({ fronds: [frond('shop', {
       handlers: reversed ? [shelf, stock] : [stock, shelf],
       providers: [{ ctor: DoublingStock, deps: [['Facade', 'StockHandler']], implements: ['Facade<StockHandler>'] }],
     })] });

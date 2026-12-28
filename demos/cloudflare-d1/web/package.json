@@ -10,7 +10,6 @@
     "deploy": "pnpm build && wrangler deploy .output/server/index.mjs --assets .output/public"
   },
   "dependencies": {
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/nuxt": "workspace:*",
     "@fougere/schema": "workspace:*",

@@ -17,7 +17,6 @@
 import { scannedAppOptions } from '../src/index.js';
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { createContainer } from '@fougere/container';
 import { createApp } from '@fougere/core';
 
 const root = join(import.meta.dirname, 'fixtures-name-clash');
@@ -25,13 +24,13 @@ const oneFrond = join(import.meta.dirname, 'fixtures-name-clash-provider');
 
 describe('two fronds claiming one name', () => {
   it('refuses to boot instead of letting one shadow the other', async () => {
-    await expect(createApp({ ...(await scannedAppOptions(root)), createContainer })).rejects.toThrow(/Facade<ProductHandler>/);
+    await expect(createApp(await scannedAppOptions(root))).rejects.toThrow(/Facade<ProductHandler>/);
   });
 
   it('names both fronds and what to do about it', async () => {
     let message = '';
     try {
-      await createApp({ ...(await scannedAppOptions(root)), createContainer });
+      await createApp(await scannedAppOptions(root));
     } catch (error) {
       message = (error as Error).message;
     }
@@ -51,7 +50,7 @@ describe('two files of one frond claiming one name', () => {
   it('refuses to boot, and names both files', async () => {
     let message = '';
     try {
-      await createApp({ ...(await scannedAppOptions(oneFrond)), createContainer });
+      await createApp(await scannedAppOptions(oneFrond));
     } catch (error) {
       message = (error as Error).message;
     }

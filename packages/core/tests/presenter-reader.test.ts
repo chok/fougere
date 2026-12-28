@@ -10,7 +10,6 @@
  * after the rows is resolved from the same invocation, by the same collectors.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { json } from '@fougere/schema';
 import { createApp, createLocalRunner } from '../src/index.js';
 import type { StorageFactory } from '../src/index.js';
@@ -33,7 +32,7 @@ const storageFactory: StorageFactory = (() => ({
 beforeEach(() => { ListPresenter.calls = 0; });
 
 const session = { name: 'session', state: { user: json() } };
-const app = () => createApp({ fronds, createContainer, storageFactory, extensions: [session] });
+const app = () => createApp({ fronds, storageFactory, extensions: [session] });
 
 describe('a computed field sees the reader', () => {
   it('answers differently for two readers, on the same rows', async () => {

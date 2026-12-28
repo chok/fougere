@@ -19,7 +19,6 @@
     "@fougere/auth-better": "workspace:*",
     "@fougere/calls": "workspace:*",
     "@fougere/compiler": "workspace:*",
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/defaults": "workspace:*",
     "@fougere/log": "workspace:*",

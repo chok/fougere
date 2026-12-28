@@ -7,7 +7,6 @@
  */
 import { log } from '@fougere/log';
 import { createApp, createLocalRunner, Invocation, migrating, type App, type FougereConfig } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { appOptionsOf, layerOf, resolveStorage } from '@fougere/defaults';
 import { workflow } from '@fougere/workflow';
 import { rmSync } from 'node:fs';
@@ -31,7 +30,6 @@ console.log('─'.repeat(74));
 
 const app: App = await createApp({
   ...(await appOptionsOf(root)),
-  createContainer,
   ...layerOf(storage),
   extensions: [migrating(storage.migrate), workflow({ sweepMs: 0 }), log()],
 });

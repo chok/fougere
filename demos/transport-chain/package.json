@@ -11,7 +11,6 @@
     "@fougere/defaults": "workspace:*",
     "@fougere/log": "workspace:*",
     "@fougere/compiler": "workspace:*",
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/schema": "workspace:*"
   },

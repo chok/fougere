@@ -12,7 +12,6 @@ import { appOptionsOf } from '@fougere/defaults';
 import { log } from '@fougere/log';
 import { createApp, createLocalRunner, Topology, type Storage, type Transport } from '@fougere/core';
 import { loadConfig } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 import { join } from 'node:path';
 import { memory } from './transport/memory.js';
 import { journal, type Kept } from './transport/journal.js';
@@ -33,7 +32,7 @@ const shelf = () => ({
   output() { return this; },
 }) as unknown as Storage;
 
-const far = await createApp({ ...statement, createContainer, storageFactory: shelf, extensions: [log()] });
+const far = await createApp({ ...statement, storageFactory: shelf, extensions: [log()] });
 const link = memory(far);
 
 /** Boot the near side with one chain, ask it for a checkout, and say what crossed. */
@@ -41,7 +40,6 @@ async function run(name: string, chain: Transport) {
   link.reached.length = 0;
   await using near = await createApp({
     ...statement,
-    createContainer,
     storageFactory: shelf,
     remotes: Topology.of(await loadConfig(root)).addresses(),
     remoteTransport: () => chain,

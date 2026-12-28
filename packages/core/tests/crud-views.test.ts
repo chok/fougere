@@ -8,7 +8,6 @@
  */
 import fronds from './fixtures-crud-views/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner } from '../src/index.js';
 import type { StorageFactory } from '../src/index.js';
 import type { InvocationContext } from '../src/wire/InvocationContext.js';
@@ -33,7 +32,7 @@ function fullRowStorage() {
 
 async function boot() {
   const storage = fullRowStorage();
-  const app = await createApp({ fronds, createContainer, storageFactory: vi.fn(() => storage) as unknown as StorageFactory });
+  const app = await createApp({ fronds, storageFactory: vi.fn(() => storage) as unknown as StorageFactory });
 
   return { app, storage, run: createLocalRunner(app) };
 }

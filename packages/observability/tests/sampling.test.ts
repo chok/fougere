@@ -12,7 +12,6 @@ import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
 import { createApp, createLocalRunner } from '@fougere/core';
 import type { InvocationContext } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { observability, type FinishedSpan } from '../src/index.js';
 
 const fixturesDir = join(import.meta.dirname, 'fixtures-edge');
@@ -26,7 +25,6 @@ async function traced(sample: number, split = true): Promise<FinishedSpan[]> {
   const kept: FinishedSpan[] = [];
   await using app = await createApp({
     ...(await scannedAppOptions(fixturesDir)),
-    createContainer,
     ...(split ? { remotes: { catalog: 'http://127.0.0.1:4100' } } : {}),
     // The router asks the far side what it hosts before it routes anything, so the stand-in
     // answers a card for that one op and the value for every other.

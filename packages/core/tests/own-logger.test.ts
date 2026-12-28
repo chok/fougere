@@ -3,7 +3,6 @@
  * process was running when it did.
  */
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, frond, Logger, type AppMiddleware } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { ambient } from '../src/boot/ambient.js';
@@ -60,7 +59,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 describe('a line says who wrote it', () => {
   it('names the class that asked for the logger, under its frond', async () => {
-    await using app = await createApp({ fronds, createContainer });
+    await using app = await createApp({ fronds });
     const lines = printed();
 
     await createLocalRunner(app)({ address: 'post', op: 'publish' }, Invocation.empty);
@@ -72,7 +71,7 @@ describe('a line says who wrote it', () => {
 
 describe('a line says what it was written during', () => {
   it('carries the operation its handler runs, and a call inside another carries the caller', async () => {
-    await using app = await createApp({ fronds, createContainer });
+    await using app = await createApp({ fronds });
     const around: (string | undefined)[] = [];
     const watching: AppMiddleware = (ctx, next) => {
       if (ctx.address === 'author') around.push(ambient.slot<string>('operation').current());

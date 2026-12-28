@@ -8,22 +8,20 @@
  */
 import fronds from './fixtures-ports/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
+import type { Container } from '@fougere/container';
 import { createApp } from '../src/index.js';
 
 
 describe('app.dispose', () => {
   it('releases what was handed in, after the container it was handed to', async () => {
     const order: string[] = [];
-    const container = createContainer();
-    const disposeContainer = container.dispose.bind(container);
-    container.dispose = async () => { order.push('container'); await disposeContainer(); };
 
     const app = await createApp({
       fronds,
-      createContainer: () => container,
       onDispose: async () => { order.push('handed in'); },
     });
+    app.container.register('Pool', class { [Symbol.dispose]() { order.push('container'); } }, { lifetime: 'singleton' });
+    app.container.resolve('Pool');
     await app.dispose();
 
     expect(order).toEqual(['container', 'handed in']);
@@ -31,8 +29,8 @@ describe('app.dispose', () => {
 
   it('disposes a provider that says how — the container contract', async () => {
     let closed = false;
-    const app = await createApp({ fronds, createContainer });
-    const scope = app.resolve<ReturnType<typeof createContainer>>('frond:billing');
+    const app = await createApp({ fronds });
+    const scope = app.resolve<Container>('frond:billing');
     scope.register('Pool', class { [Symbol.asyncDispose]() { closed = true; } }, { lifetime: 'singleton' });
     scope.resolve('Pool');
 
@@ -44,7 +42,7 @@ describe('app.dispose', () => {
   it('still resolves through `await using`, which routes to the same release', async () => {
     let released = false;
     {
-      await using app = await createApp({ fronds, createContainer, onDispose: () => { released = true; } });
+      await using app = await createApp({ fronds, onDispose: () => { released = true; } });
       expect(app.fronds).toHaveLength(1);
     }
     expect(released).toBe(true);

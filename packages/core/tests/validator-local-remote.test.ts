@@ -12,7 +12,6 @@
  */
 import validated from './fixtures-validator/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { dotted, Cases } from '@fougere/schema';
 import { createApp, createLocalRunner, createAppRunner, FougereError } from '../src/index.js';
 import type { Transport, Storage, StorageFactory } from '../src/index.js';
@@ -50,7 +49,7 @@ const storageFactory: StorageFactory = () => {
 /** Stands in for the wire: the other app's own runner, called in memory. */
 async function shopOnAnotherProcess(): Promise<Transport> {
   // Plain `const` — this app must outlive the function that builds it.
-  const host = await createApp({ fronds: validated, createContainer, storageFactory });
+  const host = await createApp({ fronds: validated, storageFactory });
 
   return createLocalRunner(host);
 }
@@ -129,11 +128,10 @@ const CASES: { name: string; op: string; input: unknown }[] = [
 
 describe('juge local = juge distant', () => {
   it('returns the same verdict on both sides, case by case', async () => {
-    await using local = await createApp({ fronds: validated, createContainer, storageFactory });
+    await using local = await createApp({ fronds: validated, storageFactory });
     const remoteTransport = await shopOnAnotherProcess();
     await using consumer = await createApp({
       fronds: [],
-      createContainer,
       storageFactory,
       remotes: { shop: 'stub://shop' },
       remoteTransport: () => remoteTransport,
@@ -175,7 +173,7 @@ describe('what a refusal names', () => {
     // shape of the claim is what matters: an entity the app does not serve must not be
     // listed as hosted. The message used to print `entityNames()` — every scanned class —
     // so it answered "not hosted here. Hosted here: <the very name>."
-    await using app = await createApp({ fronds: validated, createContainer, storageFactory });
+    await using app = await createApp({ fronds: validated, storageFactory });
 
     await expect(
       createLocalRunner(app)({ address: 'nowhere', op: 'list' }, Invocation.empty),

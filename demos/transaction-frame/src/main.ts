@@ -7,7 +7,6 @@
  */
 import { log } from '@fougere/log';
 import { createApp, createLocalRunner, migrating, type App, type FougereConfig, Invocation } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { appOptionsOf, layerOf, resolveStorage } from '@fougere/defaults';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { observeWith } from '../fronds/banking/extensions/observe.js';
@@ -32,7 +31,6 @@ console.log('─'.repeat(72));
 
 const app: App = await createApp({
   ...(await appOptionsOf(root)),
-  createContainer,
   // `layerOf`, not three members by hand: `enforces` is how the boot learns the engine
   // keeps a foreign key, and picking members is how it would have been left behind.
   ...layerOf(storage),

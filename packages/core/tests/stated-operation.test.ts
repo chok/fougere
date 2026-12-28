@@ -4,7 +4,6 @@
  * from it, as it does from what the scan read.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { Collect, Crud, createApp, createAppRunner, frond, AppCard, Invocation } from '../src/index.js';
 import { memory } from './memory.js';
@@ -42,7 +41,7 @@ const blog = () => frond('blog', {
 
 describe('an operation written by hand', () => {
   it('binds its parameters from what it states — a designated row, a collected user', async () => {
-    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [blog()] });
+    await using app = await createApp({ storageFactory: memory, fronds: [blog()] });
     const run = createAppRunner(app);
     const created = await run({ address: 'post', op: 'create' }, Invocation.from({ input: { title: 'Fern', status: 'draft' } })) as { id: string };
 
@@ -51,7 +50,7 @@ describe('an operation written by hand', () => {
   });
 
   it('judges the input it states, and answers several', async () => {
-    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [blog()] });
+    await using app = await createApp({ storageFactory: memory, fronds: [blog()] });
     const run = createAppRunner(app);
 
     await expect(run({ address: 'post', op: 'searchByTitle' }, Invocation.from({ input: { title: 'Moss' } })))
@@ -61,14 +60,14 @@ describe('an operation written by hand', () => {
   });
 
   it('publishes what it states it refuses', async () => {
-    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [blog()] });
+    await using app = await createApp({ storageFactory: memory, fronds: [blog()] });
     const ops = AppCard.write(app).fronds[0]!.facades[0]!.ops;
 
     expect(ops.find((op) => op.name === 'publish')?.errors).toEqual(['CONFLICT']);
   });
 
   it('is on the card with the kind its verb tells', async () => {
-    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [blog()] });
+    await using app = await createApp({ storageFactory: memory, fronds: [blog()] });
     const ops = AppCard.write(app).fronds[0]!.facades[0]!.ops;
 
     expect(ops.find((one) => one.name === 'publish')).toMatchObject({ kind: 'command', cardinality: 'one' });

@@ -1,7 +1,7 @@
 /** Inside `Transaction.run()`, only what the frame can take back runs. */
 import { Key } from '../src/wire/Key.js';
 import { describe, expect, it } from 'vitest';
-import { createContainer } from '@fougere/container';
+import { Container } from '@fougere/container';
 import { entity, primary, ref, text } from '@fougere/schema';
 import { createApp, createLocalRunner, Findings, frond, Invocation, Logger, Repository, type Transaction } from '../src/index.js';
 import { Frames, type FrameWorld } from '../src/module/frame/Frames.js';
@@ -29,7 +29,7 @@ const boot = async (members: string[], step: Step) => {
       });
     }
   }
-  const app = await createApp({ createContainer, storageFactory: sharedMemory(), fronds: [
+  const app = await createApp({ storageFactory: sharedMemory(), fronds: [
     frond('blog', {
       entities: [User, Post, Note],
       providers: [{ ctor: Writer, deps: ['Repository<Post>'] }],
@@ -81,13 +81,13 @@ describe('a write inside a frame', () => {
   it('is refused at boot where no async context tells which transaction it belongs to', () => {
     const findings = new Findings(new Logger('test'));
     const world = { hasAsyncContext: false, findings, options: { storageFactory: sharedMemory() } } as unknown as FrameWorld;
-    new Frames(world, createContainer()).register([{ key: Key.transaction(['Post']), filePath: 'PublishHandler.ts' }]);
+    new Frames(world, new Container()).register([{ key: Key.transaction(['Post']), filePath: 'PublishHandler.ts' }]);
 
     expect(() => findings.settle()).toThrow(/transaction-without-async-context[\s\S]*nodejs_compat/);
   });
 
   it('is refused at boot when the frame lists a class', async () => {
-    await expect(createApp({ createContainer, storageFactory: sharedMemory(), fronds: [frond('blog', {
+    await expect(createApp({ storageFactory: sharedMemory(), fronds: [frond('blog', {
       entities: [Post],
       providers: [{ ctor: Writer, deps: ['Repository<Post>'] }],
       handlers: [{ ctor: OtherHandler, deps: ['Transaction<[Post], [Writer]>'], operations: { ping: { params: {} } } }],

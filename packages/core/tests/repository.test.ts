@@ -12,7 +12,6 @@ import { Key } from '../src/wire/Key.js';
 import fronds from './fixtures-repository/fronds.js';
 import { entity, primary } from '@fougere/schema';
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, Repository } from '../src/index.js';
 import { entitiesKeptBy } from '../src/prefab/Repository.js';
 import type { StorageFactory } from '../src/index.js';
@@ -69,7 +68,7 @@ describe('Repository<Entity>', () => {
 
 describe('the declared one wins, the default is always there', () => {
   it('resolves a repository nobody wrote — it is the port itself', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory });
+    await using app = await createApp({ fronds, storageFactory });
     const out = await createLocalRunner(app)({ address: 'node', op: 'all' }, Invocation.empty);
 
     // NodeHandler asked for `NodeRepository`, no such file exists, and the call answered — as a
@@ -78,7 +77,7 @@ describe('the declared one wins, the default is always there', () => {
   });
 
   it('uses the written one when there is one', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory });
+    await using app = await createApp({ fronds, storageFactory });
     const out = await createLocalRunner(app)({ address: 'reading', op: 'loud' }, Invocation.empty);
 
     // `loud()` exists on no storage — answering it proves the declared class was injected.
@@ -86,7 +85,7 @@ describe('the declared one wins, the default is always there', () => {
   });
 
   it('is not a facade — a repository method is unreachable from the wire', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory });
+    await using app = await createApp({ fronds, storageFactory });
 
     await expect(
       createLocalRunner(app)({ address: 'reading', op: 'storage' }, Invocation.empty),

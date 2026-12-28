@@ -8,7 +8,6 @@
  */
 import fronds from './fixtures-surface/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createAppRunner } from '../src/index.js';
 import type { StorageFactory, IdentityCard } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
@@ -48,7 +47,6 @@ function storageFor(entity: { name: string }) {
 
 const boot = () => createApp({
   fronds,
-  createContainer,
   storageFactory: ((_e: any, name: string) => storageFor({ name })) as unknown as StorageFactory,
 });
 

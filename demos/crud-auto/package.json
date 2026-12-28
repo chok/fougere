@@ -11,7 +11,6 @@
     "@fougere/log": "workspace:*",
     "@fougere/schema": "workspace:*",
     "@fougere/adapter-sql": "workspace:*",
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/adapter-graphql": "workspace:*",
     "@fougere/adapter-rest": "workspace:*",

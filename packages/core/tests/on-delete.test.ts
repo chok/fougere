@@ -9,7 +9,7 @@
  */
 import { Key } from '../src/wire/Key.js';
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer, type Container } from '@fougere/container';
+import type { Container } from '@fougere/container';
 import { entity, optional, primary, ref, text, type SchemaView } from '@fougere/schema';
 import { createApp, createLocalRunner, createPeerRunner, Crud, frond, Invocation, storageOver, type Storage, type Store } from '../src/index.js';
 import { crud } from './contract.js';
@@ -70,7 +70,6 @@ const booting = async ({ sources = {}, enforces = false, fronds = oneFrond(), ar
   });
 
   const app = await createApp({
-    createContainer,
     storageFactory: (schema, name) => {
       const built = base(schema, name);
 
@@ -412,10 +411,10 @@ describe('the rows live in another process', () => {
       frond('blog', { entities: [Post, Comment], handlers: [crud(PostHandler, Post), crud(CommentHandler, Comment)] }),
     ];
 
-    const blog = await createApp({ createContainer, storageFactory, fronds: declared() });
+    const blog = await createApp({ storageFactory, fronds: declared() });
 
     const people = await createApp({
-      createContainer, storageFactory,
+      storageFactory,
       fronds: declared(),
       remotes: { blog: 'http://blog.test' },
       remoteTransport: () => createPeerRunner(blog),

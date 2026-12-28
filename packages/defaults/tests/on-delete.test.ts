@@ -15,7 +15,6 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createContainer } from '@fougere/container';
 import { entity, optional, primary, ref, text } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { crud, Crud, createApp, createPeerRunner, frond, migrating, type App, type Storage, type Transport } from '@fougere/core';
@@ -119,17 +118,17 @@ async function bench({ together = false, split = false, apart = false }: Placeme
 
   if (crossing) {
     people = await createApp({
-      createContainer, ...counted, fronds: fronds(together), extensions: [migrating(storage.migrate)],
+      ...counted, fronds: fronds(together), extensions: [migrating(storage.migrate)],
       remotes: { blog: 'http://blog.test' },
       remoteTransport: (): Transport => (call, invocation) => createPeerRunner(blog!)(call, invocation),
     } as never);
     blog = await createApp({
-      createContainer, ...counted, fronds: fronds(together), extensions: [migrating(storage.migrate)],
+      ...counted, fronds: fronds(together), extensions: [migrating(storage.migrate)],
       remotes: { people: 'http://people.test' },
       remoteTransport: (): Transport => (call, invocation) => createPeerRunner(people!)(call, invocation),
     } as never);
   } else {
-    people = blog = await createApp({ createContainer, ...counted, fronds: fronds(together), extensions: [migrating(storage.migrate)] } as never);
+    people = blog = await createApp({ ...counted, fronds: fronds(together), extensions: [migrating(storage.migrate)] } as never);
   }
 
   for (const spy of spies) spy.mockRestore();
@@ -272,12 +271,12 @@ describe('a chain cut twice, and code that is not here', () => {
 
     const open = async (own: ReturnType<typeof frond>, remotes: Record<string, string>, pick: Record<string, () => App>) =>
       createApp({
-        createContainer, ...layer, fronds: carried(own), remotes,
+        ...layer, fronds: carried(own), remotes,
         remoteTransport: (url: string): Transport => to(pick[url]!),
       } as never);
 
     const whole = await createApp({
-      createContainer, ...layer, fronds: [people, blog, talk], extensions: [migrating(storage.migrate)],
+      ...layer, fronds: [people, blog, talk], extensions: [migrating(storage.migrate)],
     } as never);
     await whole.dispose();
     const a: App = await open(people, { blog: 'b', talk: 'c' }, { b: () => b, c: () => c });

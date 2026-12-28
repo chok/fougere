@@ -11,7 +11,6 @@ import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
 import type { App, InvocationContext } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { createHttpTransport } from '@fougere/transport-http';
 
 const SEARCH = `http://127.0.0.1:${process.env.PORT ?? 4210}`;
@@ -41,7 +40,7 @@ async function main() {
 
   title('1.', 'Both fronds in THIS process — nothing is declared, nothing is registered');
 
-  const together = await createApp({ ...(await appOptionsOf(import.meta.dirname)), createContainer });
+  const together = await createApp(await appOptionsOf(import.meta.dirname));
   console.log(await publish(together, 'p1', 'Ferns are not plants that give up'));
   await settle();
 
@@ -50,7 +49,6 @@ async function main() {
 
   const split = await createApp({
     ...(await appOptionsOf(import.meta.dirname)),
-    createContainer,
     // The whole topology statement. `search/` still sits on disk — it is scanned, so the
     // emitter knows its signature; it is simply not hosted here.
     remotes: { search: SEARCH },

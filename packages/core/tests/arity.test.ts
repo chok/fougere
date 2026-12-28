@@ -4,7 +4,6 @@
  * wrong. `Function.length` is a floor: a constructor inherited from a prefab reads 0.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { crud, Crud, createApp, Repository, frond, type FrondDeclaration, type Storage } from '../src/index.js';
 import { memory } from './memory.js';
@@ -32,7 +31,6 @@ class DefaultedHandler extends Repository<Post> {
 const boot = (handlers: FrondDeclaration['handlers']) =>
   createApp({
     fronds: [frond('blog', { entities: [Post], providers: [Clock], handlers })],
-    createContainer,
     storageFactory: memory,
   });
 

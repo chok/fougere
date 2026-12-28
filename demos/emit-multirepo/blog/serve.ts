@@ -10,7 +10,6 @@
 import { createApp, createAppRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 import { serve } from '@fougere/transport-http';
 
 const PORT = Number(process.env.CARD_PORT ?? 4301);
@@ -24,7 +23,7 @@ async function main() {
   });
   setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
 
-  const app = await createApp({ ...(await appOptionsOf(import.meta.dirname)), createContainer });
+  const app = await createApp(await appOptionsOf(import.meta.dirname));
 
   await serve(createAppRunner(app), { port: PORT });
   console.log(`\x1b[33m[blog · pid ${process.pid}]\x1b[0m card on http://127.0.0.1:${PORT}/_fougere/call`);

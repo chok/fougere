@@ -1,5 +1,4 @@
 import { join } from 'node:path';
-import { createContainer } from '@fougere/container';
 import { describe, expect, it, vi } from 'vitest';
 import { createPeerRunner, Call, RouteAddress, createApp, createLocalRunner, type CallPage, type StorageFactory } from '@fougere/core';
 import { scannedAppOptions } from '@fougere/compiler';
@@ -22,7 +21,6 @@ describe('over the wire', () => {
   it('hands one page to a reader that holds no privilege', async () => {
     await using app = await createApp({
       ...(await scannedAppOptions(fixtures)),
-      createContainer,
       storageFactory,
       extensions: [calls()],
     });
@@ -63,7 +61,6 @@ describe('two apps against one hosted frond', () => {
   it('mixes both consumers in the hosted ring, and separates them only by what they signed', async () => {
     await using hosted = await createApp({
       ...(await scannedAppOptions(fixtures)),
-      createContainer,
       storageFactory,
       extensions: [calls()],
     });
@@ -74,7 +71,6 @@ describe('two apps against one hosted frond', () => {
       // Two consumers, each with its own ring, both reaching the same hosted frond.
       const consumers = await Promise.all([1, 2].map(async () => await createApp({
         ...(await scannedAppOptions(fixtures)),
-        createContainer,
         storageFactory,
         remotes: { shop: at },
         remoteTransport: (url) => createHttpTransport(url),

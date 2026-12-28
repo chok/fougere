@@ -2,7 +2,7 @@ import { Key } from '../wire/Key.js';
 import { lowerFirst, upperFirst, type SchemaView } from '@fougere/schema';
 import { entitiesKeptBy } from '../prefab/Repository.js';
 import type { EntityEntry } from './EntityEntry.js';
-import type { FrondDescriptor } from './FrondDescriptor.js';
+import { nameOf, type FrondDescriptor } from './FrondDescriptor.js';
 import type { Fronds } from './Fronds.js';
 import type { HandlerEntry } from './HandlerEntry.js';
 import { PortCandidates } from './PortCandidates.js';
@@ -99,6 +99,11 @@ export class Frond {
   /** The providers a class of this frond can be handed: its own, then those of the fronds it extends. */
   get providersInScope(): ProviderEntry[] {
     return [this, ...this.ancestors].flatMap((frond) => frond.providers);
+  }
+
+  /** Whether an abstract class of its scope has this name. */
+  declaresPort(name: string): boolean {
+    return this.providersInScope.some((provider) => provider.abstract && nameOf(provider) === name);
   }
 
   /** What could answer each port here, `isAnswered` telling which class names are keys. */

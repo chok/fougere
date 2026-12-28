@@ -15,7 +15,6 @@
 import { createApp, createLocalRunner, type Storage } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 import { serve } from '@fougere/transport-http';
 import { createJiti } from 'jiti';
 import { dirname, join } from 'node:path';
@@ -70,12 +69,12 @@ const deepest = () => { peak = Math.max(peak, activeCalls()); };
 // ── catalog — holds Product, answers about it ───
 // Observing is declared with the app, not wired onto it after the fact — so `dispose()`
 // flushes the telemetry and this file no longer owes a `stop()` it could forget.
-const catalog = await createApp({ name: 'catalog', ...(await appOptionsOf(join(root, 'catalog'))), createContainer, storageFactory: memoryStorage, extensions: [observability({ onSpan: deepest, spanPerStatement: process.env.SPAN_PER_STATEMENT === '1' }), log(), calls()] });
+const catalog = await createApp({ name: 'catalog', ...(await appOptionsOf(join(root, 'catalog'))), storageFactory: memoryStorage, extensions: [observability({ onSpan: deepest, spanPerStatement: process.env.SPAN_PER_STATEMENT === '1' }), log(), calls()] });
 const catalogReceiver = await serve(createLocalRunner(catalog), { port: CATALOG });
 stopping.push(async () => { await catalogReceiver.close(); await catalog.dispose(); });
 
 // ── shipping — a Frond with no entity at all ────
-const shipping = await createApp({ name: 'shipping', ...(await appOptionsOf(join(root, 'shipping'))), createContainer, extensions: [observability({ onSpan: deepest, spanPerStatement: process.env.SPAN_PER_STATEMENT === '1' }), log(), calls()] });
+const shipping = await createApp({ name: 'shipping', ...(await appOptionsOf(join(root, 'shipping'))), extensions: [observability({ onSpan: deepest, spanPerStatement: process.env.SPAN_PER_STATEMENT === '1' }), log(), calls()] });
 const shippingReceiver = await serve(createLocalRunner(shipping), { port: SHIPPING });
 stopping.push(async () => { await shippingReceiver.close(); await shipping.dispose(); });
 
@@ -85,7 +84,6 @@ stopping.push(async () => { await shippingReceiver.close(); await shipping.dispo
 const shop = await createApp({
   name: 'shop',
   ...(await appOptionsOf(join(root, 'shop'))),
-  createContainer,
   remotes: {
     catalog: `http://127.0.0.1:${CATALOG}`,
     shipping: `http://127.0.0.1:${SHIPPING}`,

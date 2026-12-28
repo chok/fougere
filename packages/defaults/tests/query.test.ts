@@ -1,7 +1,6 @@
 /** `client({ … })` — a typed, read-only query over the entities a repository names. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bool, created, entity, number, primary, ref, text } from '@fougere/schema';
-import { createContainer } from '@fougere/container';
 import { createApp, frond, migrating, Repository, Storage, type App, type FrondDescriptor, type SourceConfig } from '@fougere/core';
 import { into } from '@fougere/adapter-sql';
 import { resolveStorage } from '../src/storage/resolveStorage.js';
@@ -60,7 +59,7 @@ const fronds: FrondDescriptor[] = [
 async function boot(sources: Record<string, SourceConfig> | undefined) {
   const storage = resolveStorage(sources as never);
   const app = await createApp({
-    fronds, createContainer, storageFactory: storage.storageFactory, sourceOf: storage.sourceOf,
+    fronds, storageFactory: storage.storageFactory, sourceOf: storage.sourceOf,
     extensions: storage.migrate ? [migrating(storage.migrate)] : [], onDispose: storage.close,
   });
   const posts = app.resolve<{ resolve(key: string): PostRepository }>('frond:blog').resolve('Repository<Post>');
@@ -167,7 +166,7 @@ describe('a query, behind a class standing in front of `Storage`', () => {
     const storage = resolveStorage({ main: { type: 'sqlite', path: ':memory:' } });
 
     return createApp({
-      createContainer, storageFactory: storage.storageFactory, sourceOf: storage.sourceOf, onDispose: storage.close,
+      storageFactory: storage.storageFactory, sourceOf: storage.sourceOf, onDispose: storage.close,
       extensions: [migrating(storage.migrate)],
       fronds: [frond('blog', { entities: [Post, Author], providers: [{ ctor: ArticleRepository, deps: ['Storage<Post>'] }, { ctor: wrapper, deps: ['Storage'] }] })],
     });

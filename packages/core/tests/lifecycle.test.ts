@@ -7,11 +7,20 @@
  * copy of the seeding loop drifted out of sight.
  */
 import fronds from './fixtures-ports/fronds.js';
-import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
+import { describe, it, expect, vi } from 'vitest';
+import { Container } from '@fougere/container';
 import { AppLifecycle, BootError, checking, createApp, frond, migrating } from '../src/index.js';
 import type { Extension } from '../src/index.js';
 
+
+/** What closes with the container, as an extension puts it there. */
+const pool = (log: string[]): Extension => ({
+  name: 'pool',
+  up: ({ container }) => {
+    container.register('Pool', class { [Symbol.dispose]() { log.push('container'); } }, { lifetime: 'singleton' });
+    container.resolve('Pool');
+  },
+});
 
 /** An extension that records when each half ran, in a shared list. */
 const recording = (name: string, log: string[]): Extension => ({
@@ -24,7 +33,7 @@ describe('Lifecycle', () => {
   it('runs up in declaration order and down in reverse', async () => {
     const log: string[] = [];
     await using app = await createApp({
-      fronds, createContainer,
+      fronds,
       extensions: [recording('schema', log), recording('seeds', log)],
     });
 
@@ -91,14 +100,10 @@ describe('Lifecycle', () => {
    */
   it('releases the container and what was handed in even when an extension refuses', async () => {
     const released: string[] = [];
-    const container = createContainer();
-    const disposeContainer = container.dispose.bind(container);
-    container.dispose = async () => { released.push('container'); await disposeContainer(); };
 
     const app = await createApp({
       fronds,
-      createContainer: () => container,
-      extensions: [{ name: 'broken', down: () => { throw new Error('socket already gone'); } }],
+      extensions: [pool(released), { name: 'broken', down: () => { throw new Error('socket already gone'); } }],
       onDispose: () => { released.push('handed in'); },
     });
 
@@ -114,14 +119,11 @@ describe('Lifecycle', () => {
    */
   it('releases what it took when the ascent refuses', async () => {
     const released: string[] = [];
-    const container = createContainer();
-    const disposeContainer = container.dispose.bind(container);
-    container.dispose = async () => { released.push('container'); await disposeContainer(); };
 
     const boot = createApp({
       fronds,
-      createContainer: () => container,
       extensions: [
+        pool(released),
         { name: 'opens', down: () => { released.push('opens'); } },
         { name: 'refuses', up: () => { throw new Error('port 5432 refused'); } },
       ],
@@ -139,23 +141,20 @@ describe('Lifecycle', () => {
    */
   it('releases what it took when the refusal comes before the ascent', async () => {
     const released: string[] = [];
-    const container = createContainer();
-    const disposeContainer = container.dispose.bind(container);
-    container.dispose = async () => { released.push('container'); await disposeContainer(); };
+    const dispose = vi.spyOn(Container.prototype, 'dispose').mockImplementation(async () => { released.push('container'); });
 
     const boot = createApp({
-      createContainer: () => container,
       onDispose: () => { released.push('handed in'); },
     });
 
     await expect(boot).rejects.toThrow(/needs `fronds:`/);
     expect(released).toEqual(['container', 'handed in']);
+    dispose.mockRestore();
   });
 
   it('keeps the original refusal beside the ones raised while releasing', async () => {
     const boot = createApp({
       fronds,
-      createContainer,
       extensions: [{ name: 'refuses', up: () => { throw new Error('up refused'); } }],
       onDispose: () => { throw new Error('close refused'); },
     });
@@ -172,7 +171,7 @@ describe('Lifecycle', () => {
   it('keeps the schema before seeds when the host declares its own migration last', async () => {
     const ran: string[] = [];
     await using app = await createApp({
-      fronds, createContainer,
+      fronds,
       extensions: [
         // No local storage resolved, so the framework contributes an empty slot…
         migrating(undefined),
@@ -206,7 +205,6 @@ describe('the conventional ascent', () => {
 
     await using app = await createApp({
       fronds: [frond('empty', {})],
-      createContainer,
       pending: async () => { ran.push('schema'); return []; },
       extensions: [{ name: 'host', up: () => { ran.push('host'); } }],
     });
@@ -226,7 +224,6 @@ describe('the conventional ascent', () => {
   it('refuses a database behind the entities, naming what is missing and the command', async () => {
     const booting = createApp({
       fronds: [frond('empty', {})],
-      createContainer,
       pending: async () => ['products — no table', 'orders.total — no column'],
     });
 
@@ -237,7 +234,6 @@ describe('the conventional ascent', () => {
   it('lets a failure that is not a refusal through as itself', async () => {
     const booting = createApp({
       fronds: [frond('empty', {})],
-      createContainer,
       pending: async () => { throw new TypeError('the engine is gone'); },
     });
 
@@ -250,7 +246,6 @@ describe('the conventional ascent', () => {
 
     await using app = await createApp({
       fronds: [frond('empty', {})],
-      createContainer,
       pending: async () => ['products — no table'],
       extensions: [migrating(() => { ran.push('migrated'); })],
     });
@@ -266,7 +261,6 @@ describe('the conventional ascent', () => {
     // its own members land before the seeds.
     await using app = await createApp({
       fronds: [frond('empty', {})],
-      createContainer,
       extensions: [{ name: 'host', up: () => { ran.push('host'); } }],
     });
 

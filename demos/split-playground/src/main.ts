@@ -1,5 +1,4 @@
 import { createApp, createLocalRunner, Invocation, type App } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { fronds } from './fronds.ts';
 import { localStorageSource } from './platform/localStorage.ts';
 import { receive } from '@fougere/transport-http/receive';
@@ -328,7 +327,7 @@ async function preference(op: string, params: Record<string, string> = {}) {
 async function bootLocal() {
   const started = performance.now();
   try {
-    local.app = await createApp({ fronds: [fronds.preferences], createContainer, storageFactory: localStorageSource });
+    local.app = await createApp({ fronds: [fronds.preferences], storageFactory: localStorageSource });
     local.answer = receive(createLocalRunner(local.app), { allowUnsigned: true });
     $('prefs-boot').textContent = `Démarrée dans la page en ${(performance.now() - started).toFixed(1)} ms.`;
     await preference('current');

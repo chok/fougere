@@ -41,7 +41,6 @@
   },
   "devDependencies": {
     "@fougere/compiler": "workspace:*",
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/defaults": "workspace:*",
     "@fougere/observability": "workspace:*",

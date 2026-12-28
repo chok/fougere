@@ -8,10 +8,9 @@
  */
 import fronds from './fixtures-drain/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, Invocation } from '../src/index.js';
 
-const app = () => createApp({ fronds, createContainer });
+const app = () => createApp({ fronds });
 
 describe('drain', () => {
   it('waits for a call that is already running', async () => {

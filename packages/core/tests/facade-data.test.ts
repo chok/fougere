@@ -4,7 +4,6 @@
  * across two, where JSON would have dropped the method in silence.
  */
 import { afterEach, describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { createApp, createAppRunner, createLocalRunner, frond, Invocation, type App, type Transport } from '../src/index.js';
 import { behaviourIn } from '../src/wire/behaviourIn.js';
@@ -33,7 +32,7 @@ const fronds = () => [
   frond('cart', { handlers: [{ ctor: CartHandler, deps: ['Facade<StockHandler>'], operations: { give: op({ cardinality: 'one' }) } }] }),
 ];
 
-const boot = (extra: Record<string, unknown> = {}) => createApp({ createContainer, storageFactory: () => ({}) as never, fronds: fronds(), ...extra });
+const boot = (extra: Record<string, unknown> = {}) => createApp({ storageFactory: () => ({}) as never, fronds: fronds(), ...extra });
 
 const acrossTheWire = (far: App): Transport => (call, invocation) =>
   createLocalRunner(far)(call, { ...JSON.parse(JSON.stringify(invocation)), fromAnotherProcess: true });

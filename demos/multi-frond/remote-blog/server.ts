@@ -13,7 +13,6 @@ import { serve } from '@hono/node-server';
 import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 import { handleRpc } from '@fougere/transport-http';
 import { answer } from '@fougere/app/answer';
 import { createMemoryStorage } from '@fougere/adapter-memory';
@@ -32,7 +31,6 @@ async function main() {
 
   const app = await createApp({
     ...(await appOptionsOf(import.meta.dirname)),
-    createContainer,
     storageFactory: createMemoryStorage,
     protocols: { rest: {} },
   });

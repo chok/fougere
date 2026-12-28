@@ -175,7 +175,6 @@
           }
         ],
         "container": {
-          "AuthMailer": [],
           "AuthRows": [
             "Transaction<[User, Session, Account, Verification]>"
           ],

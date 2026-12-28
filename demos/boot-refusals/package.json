@@ -9,7 +9,6 @@
   },
   "dependencies": {
     "@fougere/defaults": "workspace:*",
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/compiler": "workspace:*",
     "@fougere/schema": "workspace:*"

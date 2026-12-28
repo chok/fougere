@@ -8,7 +8,6 @@
 import { createApp, createAppRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 import { serve } from '@fougere/transport-http';
 
 const PORT = Number(process.env.PORT ?? 4210);
@@ -24,7 +23,6 @@ async function main() {
 
   const app = await createApp({
     ...(await appOptionsOf(import.meta.dirname, { only: ['search'] })),
-    createContainer,
     // Only this frond runs here. `blog` stays on disk and is simply not loaded.
   });
 

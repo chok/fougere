@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { WrittenOperation } from '../src/frond/WrittenOperation.js';
-import { createContainer } from '@fougere/container';
 import { Format, entity, primary, text } from '@fougere/schema';
 import {
   Protocols,
@@ -84,7 +83,6 @@ describe('EffectiveOperation as the shared runtime contract', () => {
   it('feeds the same resolved kind and contract to boot and discovery', async () => {
     await using app = await createApp({
       fronds: fixture,
-      createContainer,
       protocols: { rest: {} },
     });
 
@@ -100,7 +98,7 @@ describe('EffectiveOperation as the shared runtime contract', () => {
   });
 
   it('executes a resolved handler/method override identically through the facade and runner', async () => {
-    await using app = await createApp({ fronds: overrideFixture, createContainer });
+    await using app = await createApp({ fronds: overrideFixture });
     const operation = app.operationsFor('post')!.get('publish')!;
     const invocation = {
       params: {}, query: {}, state: {},

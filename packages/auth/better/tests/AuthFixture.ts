@@ -1,4 +1,3 @@
-import { createContainer } from '@fougere/container';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createApp, migrating, type App, type FrondDescriptor, type Storage } from '@fougere/core';
 import { betterAuth, type BetterAuthOptions } from '../src/index.js';
@@ -47,7 +46,6 @@ export class AuthFixture {
       fronds: [...fronds, betterAuth({ secret: 'x'.repeat(32), baseUrl: ORIGIN, providers: { credential: { minPasswordLength: 6 } }, ...options })],
       storageFactory: watching(source.storageFactory as never) as never,
       transacted: ((_source: string, work: (factory: unknown) => Promise<unknown>) => source.transacted((factory) => work(watching(factory as never)))) as never,
-      createContainer,
       extensions: [migrating((booted) => source.migrate!({ entities: booted.fronds.schemas() }))],
       onDispose: source.close,
     });

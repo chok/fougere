@@ -5,7 +5,6 @@
  * SQL does, a Map does since the frame keeps it, files do not, and the boot says which.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { createApp, frond, type Constraint } from '../src/index.js';
 
@@ -22,7 +21,6 @@ const booting = async (enforces?: (source: string, constraint: Constraint) => bo
       .mockImplementation((...said: unknown[]) => { lines.push(said.join(' ')); }));
 
   const app = await createApp({
-    createContainer,
     storageFactory,
     enforces,
     fronds: [frond('rental', { entities: [Bike, Ride, Rider] })],

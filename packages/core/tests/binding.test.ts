@@ -5,7 +5,7 @@ import { WrittenOperation } from '../src/frond/WrittenOperation.js';
 import type { DeclaredOperation } from '../src/frond/DeclaredOperation.js';
 import { InvocationContext, ListOptions, type DeclaredParams } from '../src/index.js';
 import { ArgumentResolver } from '../src/dispatch/ArgumentResolver.js';
-import { createContainer } from '@fougere/container';
+import { Container } from '@fougere/container';
 import type { CollectorResolver } from '../src/module/collector/CollectorResolver.js';
 import { Create, entity, primary, text } from '@fougere/schema';
 
@@ -17,7 +17,7 @@ function ctx(overrides: Partial<InvocationContext> = {}): InvocationContext {
 
 /** A scope holding these collectors, the way a frond's scope holds its own. */
 function scopeWith(collectors: Record<string, CollectorResolver>) {
-  const scope = createContainer();
+  const scope = new Container();
   for (const [typeName, collector] of Object.entries(collectors)) scope.registerValue(Key.collect(typeName), collector);
 
   return scope;

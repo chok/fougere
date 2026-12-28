@@ -8,7 +8,6 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { join } from 'node:path';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner } from '@fougere/core';
 import type { InvocationContext, StorageFactory } from '@fougere/core';
 
@@ -40,7 +39,7 @@ function spyStorage() {
 async function boot(root: string) {
   const storage = spyStorage();
   const storageFactory: StorageFactory = vi.fn(() => storage) as unknown as StorageFactory;
-  const app = await createApp({ ...(await scannedAppOptions(root)), createContainer, storageFactory });
+  const app = await createApp({ ...(await scannedAppOptions(root)), storageFactory });
 
   return { app, storage, run: createLocalRunner(app) };
 }

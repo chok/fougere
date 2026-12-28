@@ -1,6 +1,5 @@
 /** An answer holding an entity keeps from its callers what the entity does, as an answer that is one. */
 import { join } from 'node:path';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, createPeerRunner, Invocation, type App } from '@fougere/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { emitAppOptions, scanProject, scannedAppOptions } from '../src/index.js';
@@ -13,7 +12,7 @@ describe('an answer holding an entity', () => {
   const call = (op: string) => createLocalRunner(app)({ address: 'user', op }, Invocation.empty);
 
   beforeAll(async () => {
-    app = await createApp({ ...(await scannedAppOptions(root('fixtures-answer-holding'))), createContainer, storageFactory: (() => ({})) as never });
+    app = await createApp({ ...(await scannedAppOptions(root('fixtures-answer-holding'))), storageFactory: (() => ({})) as never });
   }, 30_000);
   afterAll(() => app.dispose());
 
@@ -30,7 +29,7 @@ describe('an answer holding an entity', () => {
   it('hands over a Date inside it as a Date, here or from another process', async () => {
     const far = createPeerRunner(app);
     await using near = await createApp({
-      createContainer, fronds: [], remotes: { team: 'mem://team' },
+      fronds: [], remotes: { team: 'mem://team' },
       remoteTransport: () => async (called, invocation) => JSON.parse(JSON.stringify(await far(called, invocation) ?? null)) as unknown,
     });
     const answer = { deep: { user: ada }, at: new Date('2026-12-14T00:00:00Z') };

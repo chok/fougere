@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createMemorySource } from '@fougere/adapter-memory';
 import { entity, primary, ref, text } from '@fougere/schema';
 import { crud, Crud, createApp, frond } from '@fougere/core';
@@ -19,7 +18,6 @@ const posted = (method: string, params: Record<string, unknown>) => new Request(
 describe('an rpc message sent by a page', () => {
   it('is refused, and deletes nothing', async () => {
     await using app = await createApp({
-      createContainer,
       storageFactory: createMemorySource().storageFactory,
       fronds: [frond('blog', {
         entities: [Author, Post],

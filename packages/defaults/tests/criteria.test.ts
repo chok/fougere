@@ -1,6 +1,5 @@
 /** One question to the rows answers alike wherever they are kept, case in `contains` apart. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, frond, migrating, type App } from '@fougere/core';
 import { date, entity, number, optional, primary, text } from '@fougere/schema';
 import { createMemorySource } from '@fougere/adapter-memory';
@@ -39,7 +38,7 @@ describe.each([['memory', createMemorySource], ['sqlite', () => createSqliteSour
 
   beforeAll(async () => {
     const storage = storageFrom({ main: { source: source() } });
-    app = await createApp({ createContainer, ...layerOf(storage), extensions: [migrating(storage.migrate)], fronds: [frond('shop', { entities: [Item] })] });
+    app = await createApp({ ...layerOf(storage), extensions: [migrating(storage.migrate)], fronds: [frond('shop', { entities: [Item] })] });
     for (const row of rows) await items().create(row as never);
   });
   afterAll(() => app.dispose());

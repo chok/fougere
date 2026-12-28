@@ -15,7 +15,6 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { createApp, sourceViewOf, type Storage } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 import { MissingSchema, dialects, Tables } from '@fougere/adapter-sql';
 import { createJiti } from 'jiti';
 
@@ -27,7 +26,6 @@ setModuleLoader((filePath) => jiti.import(filePath));
 // needs a connection. `storageFactory` is required, and a handler is never called here.
 const app = await createApp({
   ...(await appOptionsOf(root)),
-  createContainer,
   storageFactory: () => ({}) as unknown as Storage,
 });
 

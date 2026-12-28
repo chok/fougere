@@ -14,7 +14,6 @@
 import { Key } from '../src/wire/Key.js';
 import fronds from './fixtures/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { lowerFirst } from '@fougere/schema';
 import { createApp } from '../src/index.js';
 import type { Storage } from '../src/storage/Storage.js';
@@ -28,7 +27,7 @@ const fakeStorage = () => ({
 
 describe('les clés d\'enregistrement ont une seule orthographe', () => {
   it('ce que le boot enregistre répond à la clé que la fonction rend', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: fakeStorage });
+    await using app = await createApp({ fronds, storageFactory: fakeStorage });
 
     for (const frond of app.fronds) {
       // Le storage se lit par son accesseur, qui passe par le scope de la frond —
@@ -44,7 +43,7 @@ describe('les clés d\'enregistrement ont une seule orthographe', () => {
   });
 
   it('le scan demande la clé que le boot enregistre — même fonction des deux côtés', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: fakeStorage });
+    await using app = await createApp({ fronds, storageFactory: fakeStorage });
 
     // `deps` vient de `depKeyOf` dans le scanner ; l'enregistrement vient de
     // `bootstrap`. Les deux lisent `Key.storage` maintenant, et c'est ce que dit ce test :

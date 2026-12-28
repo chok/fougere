@@ -1,5 +1,4 @@
 /** What an extension answers under a path of its own: every host asks it, after the doors of the app. */
-import { createContainer } from '@fougere/container';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp, type App, type Extension } from '@fougere/core';
 import { answer, mounted } from '../src/answer.js';
@@ -22,14 +21,14 @@ const asked = async (path: string) => (await answer(app, new Request(`http://loc
 
 describe('a mount', () => {
   it('answers its path and what is under it, told who asks', async () => {
-    app = await createApp({ fronds: [], createContainer, extensions: [shelf] });
+    app = await createApp({ fronds: [], extensions: [shelf] });
 
     expect(await asked('/shelf')).toEqual({ pathname: '/shelf', user: 'ada' });
     expect(await asked('/shelf/a/b')).toEqual({ pathname: '/shelf/a/b', user: 'ada' });
   });
 
   it('leaves the rest to the host', async () => {
-    app = await createApp({ fronds: [], createContainer, extensions: [shelf] });
+    app = await createApp({ fronds: [], extensions: [shelf] });
 
     expect(await asked('/shelves')).toBeUndefined();
     expect(await asked('/shelf/gone')).toBeUndefined();

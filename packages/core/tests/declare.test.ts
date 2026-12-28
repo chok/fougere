@@ -10,7 +10,6 @@
  * repository its constructor asks for, and the five operations it inherits.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text, optional } from '@fougere/schema';
 import { createApp, frond, Crud, Call, RouteAddress, Invocation } from '../src/index.js';
 import { crud } from './contract.js';
@@ -27,7 +26,6 @@ const storageFactory = () => ({
 
 // `fronds:` and no `scan:` — the app states what it hosts and nothing reads a disk.
 const appOf = () => createApp({
-  createContainer,
   storageFactory,
   fronds: [frond('blog', { entities: [Post], handlers: [crud(PostHandler, Post)] })],
 });
@@ -79,8 +77,8 @@ describe('a frond the app states', () => {
   it('comes out of a boot as it went in, so a second boot reads the statement and not the first answer', async () => {
     const family = [frond('ledger'), frond('shop', { entities: [Post], handlers: [crud(PostHandler, Post)] })];
 
-    await (await createApp({ createContainer, storageFactory, fronds: family, under: { shop: { extends: 'ledger' } } })).dispose();
-    await using second = await createApp({ createContainer, storageFactory, fronds: family });
+    await (await createApp({ storageFactory, fronds: family, under: { shop: { extends: 'ledger' } } })).dispose();
+    await using second = await createApp({ storageFactory, fronds: family });
 
     expect(family[1]!.extends).toBeUndefined();
     expect(second.fronds.find((one) => one.name === 'shop')?.extends).toBeUndefined();

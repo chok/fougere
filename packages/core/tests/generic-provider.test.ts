@@ -1,6 +1,5 @@
 /** A generic class of `services/` is built once per type it is asked for. */
 import { describe, expect, it } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { createApp, createLocalRunner, frond, Invocation, Repository, type Dependency, type StorageFactory } from '../src/index.js';
 
@@ -36,7 +35,7 @@ const feed = (deps: string[]) => frond('feed', {
 
 describe('a generic class of services/', () => {
   it('is handed the repository of the type it is asked for, through another generic too', async () => {
-    await using app = await createApp({ fronds: [feed(['Ranked<Post>', 'Ranked<User>', 'Counted<User>'])], createContainer, storageFactory });
+    await using app = await createApp({ fronds: [feed(['Ranked<Post>', 'Ranked<User>', 'Counted<User>'])], storageFactory });
     const run = createLocalRunner(app);
 
     expect(await run({ address: 'feed', op: 'list' }, Invocation.empty)).toEqual(['title', 'name']);
@@ -54,13 +53,13 @@ describe('a generic class of services/', () => {
       constructor(readonly counted: Counted<PostCard>) {}
       async findCount() { return this.counted.count(); }
     }
-    await using app = await createApp({ fronds: [reading(['Counted', PostCard])], createContainer, storageFactory });
+    await using app = await createApp({ fronds: [reading(['Counted', PostCard])], storageFactory });
 
     expect(await createLocalRunner(app)({ address: 'count', op: 'findCount' }, Invocation.empty)).toBe(1);
   });
 
   it('refuses the boot for a type that is no entity', async () => {
-    await expect(createApp({ fronds: [feed(['Ranked<Post>', 'Ranked<Ghost>', 'Counted<User>'])], createContainer, storageFactory }))
+    await expect(createApp({ fronds: [feed(['Ranked<Post>', 'Ranked<Ghost>', 'Counted<User>'])], storageFactory }))
       .rejects.toThrow(/Ranked asks for Repository<Ghost>/);
   });
 
@@ -68,7 +67,7 @@ describe('a generic class of services/', () => {
     const shared = frond('shared', { providers: [{ ctor: Ranked, generics: ['T'], deps: ['Repository<T>'] }] });
     const { providers: _, ...child } = feed(['Ranked<Post>', 'Ranked<User>', 'Counted<User>']);
     const withCounted = { ...child, providers: [{ ctor: Counted, generics: ['T'], asks: [['Ranked', 'T'] as const], deps: ['Ranked<T>'], filePath: '' }] };
-    await using app = await createApp({ fronds: [shared, withCounted], under: { feed: { extends: 'shared' } }, createContainer, storageFactory });
+    await using app = await createApp({ fronds: [shared, withCounted], under: { feed: { extends: 'shared' } }, storageFactory });
 
     expect(await createLocalRunner(app)({ address: 'feed', op: 'list' }, Invocation.empty)).toEqual(['title', 'name']);
   });

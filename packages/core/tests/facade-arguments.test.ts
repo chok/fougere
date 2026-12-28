@@ -9,7 +9,6 @@ import stock from './fixtures-facade-arguments/fronds.js';
 import User from './fixtures-facade-arguments/fronds/stock/entities/User.js';
 import type ArticleHandler from './fixtures-facade-arguments/fronds/stock/handlers/ArticleHandler.js';
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { json } from '@fougere/schema';
 import { ErrorParser, createApp, createAppRunner, createLocalRunner, FougereError } from '../src/index.js';
 import type { App, Extension, Facade, Transport } from '../src/index.js';
@@ -31,13 +30,12 @@ const asWire = (runner: Transport): Transport => async (call, invocation) => {
   }
 };
 
-const here = (): Promise<App> => createApp({ fronds: [stock], createContainer, extensions: [session] });
+const here = (): Promise<App> => createApp({ fronds: [stock], extensions: [session] });
 
 async function elsewhere(): Promise<{ consumer: App; host: App }> {
   const host = await here();
   const consumer = await createApp({
     fronds: [],
-    createContainer,
     extensions: [session],
     remotes: { stock: 'mem://stock' },
     remoteTransport: () => asWire(createLocalRunner(host)),

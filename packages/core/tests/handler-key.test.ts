@@ -4,7 +4,7 @@
  * bare handler skips the validation, the middlewares and the placement.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer, type Container } from '@fougere/container';
+import type { Container } from '@fougere/container';
 import { createApp, frond } from '../src/index.js';
 import { op } from './contract.js';
 
@@ -17,7 +17,6 @@ class Digest {
 }
 
 const boot = (digestIn: 'notes' | 'mail') => createApp({
-  createContainer,
   storageFactory: () => ({}) as never,
   fronds: [
     frond('notes', {

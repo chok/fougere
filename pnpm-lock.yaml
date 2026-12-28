@@ -276,9 +276,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -307,9 +304,6 @@ importers:
       '@fougere/auth-better':
         specifier: workspace:*
         version: link:../../packages/auth/better
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -341,9 +335,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -363,9 +354,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -394,9 +382,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -434,9 +419,6 @@ importers:
 
   demos/cloudflare-d1/web:
     dependencies:
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -462,9 +444,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -541,9 +520,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -581,9 +557,6 @@ importers:
       '@fougere/app':
         specifier: workspace:*
         version: link:../../packages/app/shared
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -624,9 +597,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -649,9 +619,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -677,9 +644,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -705,9 +669,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -813,9 +774,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -847,9 +805,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -875,9 +830,6 @@ importers:
       '@fougere/adapter-rest':
         specifier: workspace:*
         version: link:../../packages/adapter/rest
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -906,9 +858,6 @@ importers:
       '@fougere/adapter-sql':
         specifier: workspace:*
         version: link:../../../packages/adapter/sql
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -940,9 +889,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -973,9 +919,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1083,9 +1026,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1162,9 +1102,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1239,9 +1176,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1286,9 +1220,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1439,9 +1370,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1464,9 +1392,6 @@ importers:
       '@fougere/adapter-memory':
         specifier: workspace:*
         version: link:../../packages/adapter/memory
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1492,9 +1417,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1667,9 +1589,6 @@ importers:
       '@fougere/cli':
         specifier: workspace:*
         version: link:../../packages/cli
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/testing':
         specifier: workspace:*
         version: link:../../packages/testing
@@ -1703,9 +1622,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1731,9 +1647,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1858,9 +1771,6 @@ importers:
 
   packages/adapter/env:
     devDependencies:
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../core
@@ -1965,9 +1875,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../core
@@ -2145,9 +2052,6 @@ importers:
       '@fougere/adapter-memory':
         specifier: workspace:*
         version: link:../../adapter/memory
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../container
       '@fougere/defaults':
         specifier: workspace:*
         version: link:../../defaults
@@ -2273,9 +2177,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../container
       '@fougere/core':
         specifier: workspace:*
         version: link:../core
@@ -2315,9 +2216,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../container
       '@fougere/core':
         specifier: workspace:*
         version: link:../core
@@ -2386,9 +2284,6 @@ importers:
         specifier: ^2.6.1
         version: 2.7.0
     devDependencies:
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../container
       '@fougere/core':
         specifier: workspace:*
         version: link:../core
@@ -2447,9 +2342,6 @@ importers:
       '@fougere/adapter-memory':
         specifier: workspace:*
         version: link:../adapter/memory
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../container
       '@fougere/transport-http':
         specifier: workspace:*
         version: link:../transport/http
@@ -2533,9 +2425,6 @@ importers:
       '@fougere/adapter-sql':
         specifier: workspace:*
         version: link:../adapter/sql
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../container
       '@fougere/core':
         specifier: workspace:*
         version: link:../core
@@ -2563,9 +2452,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../container
       '@fougere/core':
         specifier: workspace:*
         version: link:../core
@@ -2599,9 +2485,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../container
       '@fougere/core':
         specifier: workspace:*
         version: link:../core
@@ -2755,9 +2638,6 @@ importers:
       '@fougere/compiler':
         specifier: workspace:*
         version: link:../../compiler
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../../container
       '@fougere/core':
         specifier: workspace:*
         version: link:../../core
@@ -2806,9 +2686,6 @@ importers:
       '@fougere/auth-better':
         specifier: workspace:*
         version: link:../packages/auth/better
-      '@fougere/container':
-        specifier: workspace:*
-        version: link:../packages/container
       '@fougere/core':
         specifier: workspace:*
         version: link:../packages/core

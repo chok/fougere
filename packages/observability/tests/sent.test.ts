@@ -2,7 +2,6 @@
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { CARRIES_LINE, createApp, createAppRunner, frond, Invocation, setLogLevel, type CreateAppOptions, type Extension, type Logger } from '@fougere/core';
 import { Collector } from '../src/export/Collector.js';
 import { flushTelemetry, observability } from '../src/index.js';
@@ -54,7 +53,6 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); setLogLevel('info');
 const start = (options: Partial<CreateAppOptions> = {}) => createApp({
   name: 'shop',
   fronds: [frond('shop', { handlers: [{ ctor: CartHandler, deps: [], operations: { pay: { params: {} }, crash: { params: {} } } }] })],
-  createContainer,
   extensions: [observability()],
   ...options,
 });

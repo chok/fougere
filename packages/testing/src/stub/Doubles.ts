@@ -23,7 +23,7 @@ export class Doubles {
         throw new Error(`[stub] No class extends ${port.name}, so there is nothing to replace. Stub a class that another one extends.`);
       }
       const double = Doubles.double(port);
-      for (const scope of answering) scope.replaceValue(port.name, double);
+      for (const scope of answering) scope.registerValue(port.name, double, { replace: true });
       doubles.byPort.set(port, double);
     }
 

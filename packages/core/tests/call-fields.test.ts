@@ -1,7 +1,6 @@
 /** What a caller gives an operation, asked for one by one: a terminal, `fougere call`. */
 import { describe, expect, it } from 'vitest';
 import { bool, entity, list, number, oneOf, primary, readOnly, ref, text } from '@fougere/schema';
-import { createContainer } from '@fougere/container';
 import { memory } from './memory.js';
 import { ListQuery } from '../src/dispatch/ListQuery.js';
 import { CallFields, createApp, Crud, crud, frond } from '../src/index.js';
@@ -22,7 +21,6 @@ class PostHandler extends Crud<Post> {
 
 const fieldsOf = async (operation: string) => {
   const app = await createApp({
-    createContainer,
     storageFactory: memory,
     fronds: [frond('blog', { entities: [Author, Post], handlers: [crud(PostHandler, Post, { operations: { read: { params: { user: 'string', max: { type: 'number', optional: true } } } } })] })],
   });

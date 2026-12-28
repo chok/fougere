@@ -3,7 +3,7 @@
  * defaults, judged at boot, and handed to the constructor that names it.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer, type Container } from '@fougere/container';
+import type { Container } from '@fougere/container';
 import { entity, number, primary, text, url, type SchemaView } from '@fougere/schema';
 import { createApp, Env, frond, type ValueSources } from '../src/index.js';
 import { Repository } from '../src/prefab/Repository.js';
@@ -31,7 +31,7 @@ const valuesOf = (held: Record<string, Record<string, unknown>>): ValueSources =
 const storageFactory = () => ({}) as never;
 
 const booting = (values: ValueSources, declared: Parameters<typeof frond>[1] = { entities: [Meili], providers: [{ ctor: Search, deps: ['Meili'] }] }) =>
-  createApp({ createContainer, storageFactory, values, fronds: [frond('search', declared)] });
+  createApp({ storageFactory, values, fronds: [frond('search', declared)] });
 
 /** A wrapper in front of where Meili is read — the key from a vault, the rest as the source holds it. */
 class MeiliFromVault implements Partial<Env<Meili>> {
@@ -76,7 +76,6 @@ describe('a value held by a source', () => {
 
   it('lives in the frond a family inherits from, which may not hold rows', async () => {
     await using app = await createApp({
-      createContainer,
       storageFactory,
       values: valuesOf({ meili: { url: 'https://meili.test', key: 'k' } }),
       under: { cart: { extends: 'shop' } },

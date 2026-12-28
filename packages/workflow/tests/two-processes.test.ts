@@ -1,6 +1,5 @@
 /** Two processes over one database: what is to do is done by one of them, and what fails is said. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { Call, createApp, frond, RouteAddress, type App, type Storage } from '@fougere/core';
 import { createMemorySource } from '@fougere/adapter-memory';
 import { Later, LaterRepository, Run, RunRepository, workflow } from '../src/index.js';
@@ -59,7 +58,6 @@ describe('a call that fails at its hour', () => {
     }
     const { storageFactory } = createMemorySource();
     app = await createApp({
-      createContainer,
       storageFactory,
       fronds: [frond('mail', { handlers: [{ ctor: MailHandler, operations: { send: { binding: [] } } }] })],
       extensions: [workflow({ sweepMs: 5 })],

@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createMemoryStorage } from '@fougere/adapter-memory';
 import { createApp, createLocalRunner, Invocation } from '@fougere/core';
 import { betterAuth } from '../src/index.js';
@@ -11,7 +10,6 @@ describe('who is signed in', () => {
     await using app = await createApp({
       fronds: [betterAuth({ secret: 'x'.repeat(32) })],
       storageFactory: createMemoryStorage,
-      createContainer,
     });
     const get = (state: Record<string, unknown>) => createLocalRunner(app)({ address: 'session', op: 'get' }, { ...Invocation.empty, state });
 

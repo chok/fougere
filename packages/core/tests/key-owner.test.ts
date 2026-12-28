@@ -3,7 +3,6 @@
  * already refused the line that collides, the boot answers with that check, which names the file.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { createApp, frond } from '../src/index.js';
 
@@ -16,7 +15,6 @@ describe('a provider named like a key core answers', () => {
   it('is answered by the check that names it, not by the container', async () => {
     await expect(createApp({
       fronds: [frond('blog', { entities: [Post], providers: [Dispatcher] })],
-      createContainer,
       storageFactory,
     })).rejects.toThrow(/\[port-key-taken\] Dispatcher/);
   });
@@ -29,7 +27,6 @@ describe('a provider named like a key core answers', () => {
         frond('blog', { entities: [Post], providers: [Dispatcher] }),
         frond('shop', { entities: [Item], providers: [Dispatcher] }),
       ],
-      createContainer,
       storageFactory,
     })).rejects.toMatchObject({ reasons: [{ code: 'port-key-taken', frond: 'blog' }, { code: 'port-key-taken', frond: 'shop' }] });
   });
@@ -38,7 +35,6 @@ describe('a provider named like a key core answers', () => {
     class PostArchive {}
     await using app = await createApp({
       fronds: [frond('blog', { entities: [Post], providers: [PostArchive] })],
-      createContainer,
       storageFactory,
     });
 
@@ -62,7 +58,6 @@ describe('a class name two files share', () => {
           Payment, StripePayment, OgonePayment,
         ] as never,
       })],
-      createContainer,
       storageFactory,
     })).rejects.toThrow(/\[provider-name-taken\] Pricing[\s\S]*\[port-implemented-twice\] Payment/);
   });

@@ -9,7 +9,6 @@
 import { scannedAppOptions } from '../src/index.js';
 import { describe, it, expect, vi } from 'vitest';
 import { join } from 'node:path';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, FougereError } from '@fougere/core';
 import type { InvocationContext, StorageFactory } from '@fougere/core';
 
@@ -32,7 +31,6 @@ function noteStorage() {
 async function boot() {
   const app = await createApp({
     ...(await scannedAppOptions(root)),
-    createContainer,
     storageFactory: vi.fn(() => noteStorage()) as unknown as StorageFactory,
   });
 

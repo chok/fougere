@@ -9,7 +9,6 @@
 import { createLocalRunner, applyConfig, logLevel, Invocation } from '@fougere/core';
 import { boot } from '@fougere/defaults';
 import { loadConfig } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 import { writeFileSync } from 'node:fs';
 import { log } from '@fougere/log';
 import { join } from 'node:path';
@@ -22,7 +21,7 @@ const write = (body: string) => writeFileSync(
   `import { defineFougere } from '@fougere/core';\n\nexport default defineFougere(${body});\n`,
 );
 
-const app = await boot({ root, createContainer, extensions: [log()] });
+const app = await boot({ root, extensions: [log()] });
 const call = createLocalRunner(app);
 
 // The host owns the process, so the host owns the signal. Core catches none — the

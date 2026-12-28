@@ -20,7 +20,6 @@
 import { Hono } from 'hono';
 import { Sources, createApp, createLocalRunner, type App } from '@fougere/core';
 import { observability, flushTelemetry } from '@fougere/observability';
-import { createContainer } from '@fougere/container';
 import { receive } from '@fougere/transport-http/receive';
 import { answer } from '@fougere/app/answer';
 import { generateRoutes } from '@fougere/adapter-rest';
@@ -40,7 +39,6 @@ async function open() {
     fronds,
     vocabulary: statement.vocabulary,
     protocols: config.protocols,
-    createContainer,
     storageFactory: storage.storageFactory,
     extensions: [observability({
       // A Worker with no compatibility flag has no `process.env`, so the variable is handed over.

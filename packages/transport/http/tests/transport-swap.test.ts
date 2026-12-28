@@ -19,7 +19,6 @@ import { createServer, connect, type Server, type Socket } from 'node:net';
 import { join } from 'node:path';
 import { createApp, createLocalRunner, FougereError } from '@fougere/core';
 import type { App, InvocationContext, Transport } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { frameCall, unframeResponse, handleRpc, serve, createHttpTransport } from '../src/index.js';
 import type { RpcResponse, RunningReceiver } from '../src/index.js';
 import { createStorageFactory, PRODUCTS } from './fixtures/data.js';
@@ -109,7 +108,7 @@ let consumer: App;
 let facade: Facade;
 
 beforeAll(async () => {
-  app = await createApp({ ...(await scannedAppOptions(fixturesDir)), createContainer, storageFactory: createStorageFactory() });
+  app = await createApp({ ...(await scannedAppOptions(fixturesDir)), storageFactory: createStorageFactory() });
   localRun = createLocalRunner(app);
 
   httpReceiver = await serve(localRun, { port: 0 });
@@ -123,7 +122,6 @@ beforeAll(async () => {
   // about HTTP. The address is a label the transport factory interprets.
   consumer = await createApp({
     ...(await scannedAppOptions(emptyRoot)),
-    createContainer,
     remotes: { catalog: `tcp://127.0.0.1:${socket.port}` },
     remoteTransport: () => socketTransport,
   });

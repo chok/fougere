@@ -7,7 +7,7 @@
  */
 import { Key } from '../src/wire/Key.js';
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer, type Container } from '@fougere/container';
+import type { Container } from '@fougere/container';
 import { entity, many, primary, ref, text, type Entity, type SchemaView } from '@fougere/schema';
 import { createApp, frond, storageOver, type Storage, type Store } from '../src/index.js';
 
@@ -58,7 +58,6 @@ const booting = async ({ sources = {}, enforces = true, fronds = oneFrond(), rem
   });
 
   const app = await createApp({
-    createContainer,
     storageFactory,
     sourceOf: (name) => sources[name] ?? 'db',
     enforces: (_source, constraint) => enforces && constraint === 'relation',
@@ -204,7 +203,6 @@ describe('a many() whose target references nothing back', () => {
 
     try {
       return await createApp({
-        createContainer,
         storageFactory: storageOver(() => store()),
         fronds: [frond('press', { entities })],
       });

@@ -7,7 +7,6 @@
  * 4. Validates data through both local and synced schemas
  */
 import '@fougere/transport-http';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, frond, Invocation, type Facade } from '@fougere/core';
 import type { PostHandler } from './consumer/remotes/blog/handlers/PostHandler.js';
 import { execSync, spawn, type ChildProcess } from 'node:child_process';
@@ -173,7 +172,7 @@ async function main() {
     const reading = frond('reading', {
       handlers: [{ ctor: ReadingHandler, deps: ['Facade<PostHandler>'], operations: { findTitle: { params: { id: 'string' }, output: 'string' } } }],
     });
-    const app = await createApp({ createContainer, fronds: [reading], remotes: { blog: `http://localhost:${PORT}` } });
+    const app = await createApp({ fronds: [reading], remotes: { blog: `http://localhost:${PORT}` } });
     const title = await createLocalRunner(app)({ address: 'reading', op: 'findTitle' }, Invocation.from({ params: { id: posts[0].id } }));
     await app.dispose();
     if (title !== posts[0].title) fail(`posts.findById(id) answered ${String(title)} (expected: ${posts[0].title})`);

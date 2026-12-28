@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, ref, text } from '@fougere/schema';
 import { crud, Crud, createApp, createLocalRunner, createPeerRunner, frond, Invocation, storageOver, type Store, type Values } from '../src/index.js';
 import emitted from './fixtures-emit/fronds.js';
@@ -26,7 +25,6 @@ const mapStore = (): Store => {
 const blog = async () => {
   const stores = new Map<string, Store>();
   const app = await createApp({
-    createContainer,
     storageFactory: storageOver((_entity, name) => stores.get(name) ?? stores.set(name, mapStore()).get(name)!),
     fronds: [frond('blog', {
       entities: [Author, Post],
@@ -58,7 +56,7 @@ describe('who may send an rpc message', () => {
   });
 
   it('describes the app to a page, without what only an event calls', async () => {
-    await using app = await createApp({ fronds: emitted, createContainer });
+    await using app = await createApp({ fronds: emitted });
     const discover = { address: 'rpc', op: 'discover' };
 
     const byProcess = await createPeerRunner(app)(discover, Invocation.empty) as IdentityCard;

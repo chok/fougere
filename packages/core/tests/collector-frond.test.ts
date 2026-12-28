@@ -1,7 +1,6 @@
 /** A collector is local: in another frond it is not used, and the boot says so without refusing. */
 import split, { identity } from './fixtures-collector-split/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, EffectiveOperationModel } from '../src/index.js';
 
 
@@ -21,7 +20,7 @@ describe('a collector declared in the wrong frond', () => {
   });
 
   it('boots, since reading the parameter from the request may be meant', async () => {
-    await using app = await createApp({ fronds: split, createContainer });
+    await using app = await createApp({ fronds: split });
 
     expect(app).toBeDefined();
   });

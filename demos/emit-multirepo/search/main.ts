@@ -12,7 +12,6 @@
 import { createApp } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
-import { createContainer } from '@fougere/container';
 
 const BROKER = `http://127.0.0.1:${process.env.BROKER_PORT ?? 4300}`;
 /** A DURABLE name — the broker keeps this subscriber's cursor under it, across restarts. */
@@ -27,7 +26,7 @@ async function main() {
   });
   setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
 
-  const app = await createApp({ ...(await appOptionsOf(import.meta.dirname)), createContainer });
+  const app = await createApp(await appOptionsOf(import.meta.dirname));
 
   // What this process listens to — read off its own code, declared nowhere else.
   const topics = app.listensTo();

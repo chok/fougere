@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, frond, FougereError, UnprocessableEntityError, NotFoundError } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { op } from './contract.js';
@@ -16,14 +15,14 @@ const fronds = [frond('shop', {
 
 describe('a refusal names where it happened', () => {
   it('is addressed by the facade it crosses, not by the thrower', async () => {
-    await using app = await createApp({ fronds, createContainer });
+    await using app = await createApp({ fronds });
 
     await expect(createLocalRunner(app)({ address: 'checkout', op: 'pay' }, Invocation.empty))
       .rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY', address: 'checkout', operation: 'pay' });
   });
 
   it('is addressed before a middleware reads it', async () => {
-    await using app = await createApp({ fronds, createContainer });
+    await using app = await createApp({ fronds });
     const seen: (string | undefined)[] = [];
     app.use('checkout', (_context, next) => next().catch((error: FougereError) => {
       seen.push(error.address);

@@ -3,7 +3,6 @@
  * source `sources:` gives them, and the migration and the guard read the same foreign key there.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, ref, text } from '@fougere/schema';
 import { crud, Crud, createApp, frond, type App } from '@fougere/core';
 import { createSqliteSource } from '@fougere/adapter-sql';
@@ -21,7 +20,6 @@ async function booting(rows?: string[]): Promise<{ app: App; pending: readonly s
   const spies = (['debug', 'info', 'log', 'warn'] as const).map((method) => vi.spyOn(console, method).mockImplementation(() => undefined));
   const app = await createApp({
     ...layerOf(storage),
-    createContainer,
     fronds: [
       frond('people', { entities: [User], handlers: [crud(UserHandler, User)] }),
       frond('shop', { entities: [Order], handlers: [crud(OrderHandler, Order)] }),

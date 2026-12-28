@@ -12,10 +12,9 @@
  *   pnpm dev
  */
 import { boot } from '@fougere/defaults';
-import { createContainer } from '@fougere/container';
 import { createLocalRunner, Invocation } from '@fougere/core';
 
-const app = await boot({ root: new URL('..', import.meta.url).pathname, createContainer });
+const app = await boot({ root: new URL('..', import.meta.url).pathname });
 const run = createLocalRunner(app);
 
 console.log(`

@@ -3,7 +3,7 @@
  * is handed it, whatever its name, and it still answers its own — where TypeScript sees its queries.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer, type Container } from '@fougere/container';
+import type { Container } from '@fougere/container';
 import { entity, primary, text } from '@fougere/schema';
 import { createApp, frond, Repository } from '../src/index.js';
 import { memory } from './memory.js';
@@ -20,7 +20,6 @@ class Digest {
 }
 
 const boot = (extra: unknown[] = []) => createApp({
-  createContainer,
   storageFactory: memory,
   migrates: true,
   fronds: [frond('blog', {

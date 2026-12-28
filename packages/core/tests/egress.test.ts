@@ -7,7 +7,6 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { entity, primary, text, writeOnly } from '@fougere/schema';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, Crud, frond } from '../src/index.js';
 import { op, crud } from './contract.js';
 import type { StorageFactory } from '../src/index.js';
@@ -51,7 +50,7 @@ async function boot() {
     delete: vi.fn(async () => true),
     output: () => storage,
   };
-  const app = await createApp({ fronds: [vault], createContainer, storageFactory: (() => storage) as unknown as StorageFactory });
+  const app = await createApp({ fronds: [vault], storageFactory: (() => storage) as unknown as StorageFactory });
 
   return { app, run: createLocalRunner(app) };
 }

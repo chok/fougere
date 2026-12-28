@@ -1,6 +1,5 @@
 import type { Term } from '@fougere/registry';
 import type { ValueSources } from '../extension/ValueSources.js';
-import type { Container } from '@fougere/container';
 import type { ProtocolConfig } from '../extension/Protocol.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { FrondEntries } from '../config/FrondEntries.js';
@@ -16,8 +15,6 @@ import type { StateEntry } from '../extension/FougereStates.js';
 export interface CreateAppOptions extends SourceRouting {
   /** What this process is called beside the others: a process of `processes:`, an app, or the project. Default: `app`. */
   name?: string;
-  /** The container this app resolves through; core builds its own when absent. */
-  createContainer?: () => Container;
   /** Factory to auto-generate Storage for each scanned entity. */
   storageFactory?: StorageFactory;
   /** The entities `sources:` holds as one value each, and how each is read. */

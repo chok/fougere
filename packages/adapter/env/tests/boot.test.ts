@@ -1,8 +1,7 @@
 /** From the config to the constructor: `sources: { env: { type: 'env', values: ['Meili'] } }`. */
 import { afterEach, describe, expect, it } from 'vitest';
-import { createContainer, type Container } from '@fougere/container';
 import { entity, number, text, url } from '@fougere/schema';
-import { createApp, frond } from '@fougere/core';
+import { createApp, frond, type App } from '@fougere/core';
 import { layerOf, resolveStorage } from '@fougere/defaults';
 import '../src/index.js';
 
@@ -12,7 +11,7 @@ class Search {
 }
 
 const fronds = [frond('search', { entities: [Meili], providers: [{ ctor: Search, deps: ['Meili'] }] })];
-const booting = () => createApp({ createContainer, fronds, ...layerOf(resolveStorage({ env: { type: 'env', values: ['Meili'] } })) });
+const booting = () => createApp({ fronds, ...layerOf(resolveStorage({ env: { type: 'env', values: ['Meili'] } })) });
 
 afterEach(() => {
   delete process.env.MEILI_URL;
@@ -25,7 +24,7 @@ describe('a value from the environment', () => {
     process.env.MEILI_KEY = 'k';
     await using app = await booting();
 
-    expect(app.container.resolve<Container>('frond:search').resolve<Search>('Search').meili)
+    expect(app.container.resolve<App['container']>('frond:search').resolve<Search>('Search').meili)
       .toEqual({ url: 'https://meili.test', key: 'k', timeoutMs: 2000 });
   });
 

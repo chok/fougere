@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest';
 import '@fougere/adapter-rest';
 import { createMemoryStorage } from '@fougere/adapter-memory';
-import { createContainer } from '@fougere/container';
 import { createApp, Crud, crud, frond } from '@fougere/core';
 import { entity, list, primary, text, writeOnly } from '@fougere/schema';
 import { answered } from './web.js';
@@ -11,7 +10,6 @@ class PostHandler extends Crud<Post> {}
 
 it('omits write-only fields on both REST reads when a post has an items field', async () => {
   await using app = await createApp({
-    createContainer,
     storageFactory: createMemoryStorage,
     protocols: { rest: {} },
     fronds: [frond('blog', { entities: [Post], handlers: [crud(PostHandler, Post)] })],

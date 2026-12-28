@@ -62,14 +62,13 @@ export class FrondPorts {
 
   /** Each class under its own name; those in front of a host port are built with the realization. */
   private registerServices(): void {
-    const { frond, scope } = this.installed;
+    const { frond } = this.installed;
     const wrappers = new Set(this.hostChains.flatMap((chain) => chain.wrappers));
     const names = frond.providers.map(nameOf);
     const services = frond.providers.filter((provider, at) => !wrappers.has(provider) && names.indexOf(nameOf(provider)) === at);
 
     for (const service of services) {
-      if (service.abstract) scope.declare(nameOf(service));
-      else this.installed.registerClass(nameOf(service), service);
+      if (!service.abstract) this.installed.registerClass(nameOf(service), service);
     }
   }
 
@@ -105,7 +104,7 @@ export class FrondPorts {
 
   private chainPorts(): PortChain[] {
     const { frond, scope } = this.installed;
-    const candidates = frond.portCandidates((name) => scope.has(name) || scope.declares(name));
+    const candidates = frond.portCandidates((name) => scope.has(name) || frond.declaresPort(name));
 
     return candidates.entries
       .filter(([port]) => !FrondPorts.HOST_PORTS.has(port))
@@ -127,11 +126,10 @@ export class FrondPorts {
     for (const wrapper of wrappers.toReversed()) {
       answer = this.registrationOf(wrapper, port, inner);
       inner = nameOf(wrapper);
-      scope.replace(inner, answer.ctor, answer.options);
+      scope.register(inner, answer.ctor, answer.options);
     }
 
-    if (scope.has(port)) scope.replace(port, answer!.ctor, answer!.options);
-    else scope.register(port, answer!.ctor, answer!.options);
+    scope.register(port, answer!.ctor, answer!.options);
     this.logImplementation(chain, realization ? undefined : this.innermostOf(port));
   }
 
@@ -140,7 +138,7 @@ export class FrondPorts {
 
     return {
       ctor: new PortWrapper(provider, port).ctor,
-      options: { deps: deps.map((dependency) => (dependency === port ? inner : dependency)), ...lifetimeOf(provider.ctor) },
+      options: { deps: deps.map((dependency) => (dependency === port ? inner : dependency)), ...lifetimeOf(provider.ctor), replace: true },
     };
   }
 

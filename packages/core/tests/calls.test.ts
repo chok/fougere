@@ -4,7 +4,6 @@
  * frond (`ports:`), and an ancestor's stand outside its child's, the way the scope is read.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, frond, Invocation, type Call, type Dispatcher } from '../src/index.js';
 import { op } from './contract.js';
 
@@ -40,7 +39,7 @@ const notes = (providers: ReturnType<typeof wrapperOf>[], ports?: Record<string,
 
 const run = async (fronds: ReturnType<typeof frond>[], under?: Record<string, { extends: string }>) => {
   trail.length = 0;
-  await using app = await createApp({ fronds, createContainer, storageFactory: () => ({}) as never, ...(under ? { under } : {}) });
+  await using app = await createApp({ fronds, storageFactory: () => ({}) as never, ...(under ? { under } : {}) });
   const answer = await createLocalRunner(app)({ address: 'note', op: 'count' }, Invocation.empty);
 
   return { answer, trail: [...trail] };
@@ -69,7 +68,7 @@ describe('a wrapper in front of the dispatch', () => {
       providers: [wrapperOf(Timing, 'Timing'), { ctor: Posts, name: 'Posts', deps: ['Dispatcher<NoteHandler>'], implements: ['Dispatcher<NoteHandler>'] }],
     });
     trail.length = 0;
-    await using app = await createApp({ fronds: [blog], createContainer, storageFactory: () => ({}) as never });
+    await using app = await createApp({ fronds: [blog], storageFactory: () => ({}) as never });
     const run = createLocalRunner(app);
     await run({ address: 'note', op: 'count' }, Invocation.empty);
     await run({ address: 'tag', op: 'count' }, Invocation.empty);

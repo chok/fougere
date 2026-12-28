@@ -24,7 +24,6 @@
     "vitest": "^4.1.0",
     "tsx": "^4.20.6",
     "@fougere/transport-http": "workspace:*",
-    "@fougere/container": "workspace:*",
     "@fougere/app": "workspace:*",
     "@fougere/adapter-graphql": "workspace:*",
     "@pothos/core": "^4.12.0",

@@ -7,7 +7,6 @@
  * same facade on all of them.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, frond, AppCard } from '../src/index.js';
 import { entity, primary, text } from '@fougere/schema';
 
@@ -43,7 +42,6 @@ const built = () => createApp({
     handlers: [{ ctor: ProductHandler, deps: [], operations: { list: { binding: [] } } }],
   })],
   extensions: [instrumenting],
-  createContainer,
 });
 
 describe('a frond an extension brought', () => {

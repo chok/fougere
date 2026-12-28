@@ -1,6 +1,5 @@
 /** A collector of the frond a frond extends is in its scope: the parameter comes from it, never from the request. */
 import { describe, expect, it } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { json } from '@fougere/schema';
 import { Collect, createApp, createLocalRunner, frond, Invocation } from '../src/index.js';
 import { op } from './contract.js';
@@ -18,7 +17,7 @@ const family = [
 ];
 
 const session = { name: 'session', state: { user: json(User) } };
-const boot = () => createApp({ createContainer, fronds: family, under: { blog: { extends: 'shared' } }, extensions: [session] });
+const boot = () => createApp({ fronds: family, under: { blog: { extends: 'shared' } }, extensions: [session] });
 
 describe('a collector the parent frond declares', () => {
   it('hands the parameter, and ignores a user the caller sends', async () => {

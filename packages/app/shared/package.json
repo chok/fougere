@@ -59,7 +59,6 @@
     "@fougere/defaults": "workspace:*",
     "@fougere/transport-http": "workspace:*",
     "jiti": "^2.6.1",
-    "@fougere/container": "workspace:*",
     "@fougere/adapter-memory": "workspace:*",
     "srvx": "^1.0.5"
   },

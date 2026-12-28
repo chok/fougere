@@ -10,7 +10,6 @@
   "dependencies": {
     "@fougere/adapter-env": "workspace:*",
     "@fougere/adapter-sql": "workspace:*",
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/compiler": "workspace:*",
     "@fougere/defaults": "workspace:*",

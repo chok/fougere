@@ -1,6 +1,5 @@
 /** An object type written in a signature is judged like an entity: the scan writes it as JSON Schema. */
 import { join } from 'node:path';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, Invocation, type App } from '@fougere/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { emitAppOptions, scanProject, scannedAppOptions } from '../src/index.js';
@@ -13,7 +12,7 @@ describe('an object written in place', () => {
   const sent = { email: 'ada@example.com', role: 'reader', note: null, teams: [{ name: 'core' }] };
 
   beforeAll(async () => {
-    app = await createApp({ ...(await scannedAppOptions(root)), createContainer, storageFactory: (() => ({})) as never });
+    app = await createApp({ ...(await scannedAppOptions(root)), storageFactory: (() => ({})) as never });
   }, 30_000);
   afterAll(() => app.dispose());
 

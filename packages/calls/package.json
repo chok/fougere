@@ -47,7 +47,6 @@
   "devDependencies": {
     "@fougere/adapter-sql": "workspace:*",
     "@fougere/compiler": "workspace:*",
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/log": "workspace:*",
     "@fougere/schema": "workspace:*",

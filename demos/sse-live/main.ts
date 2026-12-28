@@ -9,7 +9,6 @@ import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { frondAliases, setModuleLoader } from '@fougere/core/node';
 import type { App, InvocationContext } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { createMemoryStorage } from '@fougere/adapter-memory';
 import { json } from '@fougere/schema';
 import User from './fronds/blog/entities/User.js';
@@ -50,7 +49,6 @@ async function main() {
 
   const app = await createApp({
     ...(await appOptionsOf(import.meta.dirname)),
-    createContainer,
     storageFactory: createMemoryStorage,
     extensions: [{ name: 'session', state: { user: json(User) } }],
     // The whole wiring. The event's own name and its own fields — nothing written by hand.

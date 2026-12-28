@@ -7,7 +7,6 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { openApiOf, PublishedApi } from '@fougere/adapter-rest';
 import { answered } from './web.js';
-import { createContainer } from '@fougere/container';
 import { createApp, frond } from '@fougere/core';
 import { testApp } from '../src/index.js';
 
@@ -86,7 +85,6 @@ describe('an answer no entity describes', () => {
     ['reset', 'POST', '204', undefined],
   ])('%s is published at the status the door answers', async (op, method, status, schema) => {
     await using clock = await createApp({
-      createContainer,
       protocols: { rest: {} },
       fronds: [frond('time', { handlers: [{ ctor: ClockHandler, operations: {
         getZone: { ...none, output: 'string' }, getHours: { ...none, output: ['number'] }, getParts: { ...none, output: { raw: '{ hour: number }' } }, findAlarm: { ...none, output: { type: 'string', optional: true } }, reset: none,

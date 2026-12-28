@@ -9,7 +9,6 @@
  * It reads `dist/`, so `pnpm run build` comes first; CI builds before it tests.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '../../container/dist/index.js';
 import { createApp, createLocalRunner, Crud, frond, Invocation, Repository, storageOver } from '../dist/index.js';
 import { entity, primary, text } from '../../schema/dist/index.js';
 
@@ -31,7 +30,6 @@ class Clock { now() { return 'noon'; } }
 
 const booting = (handlers, providers = [Clock]) => createApp({
   fronds: [frond('notes', { entities: [Note], providers, handlers })],
-  createContainer,
   storageFactory: storageOver(() => store()),
 });
 

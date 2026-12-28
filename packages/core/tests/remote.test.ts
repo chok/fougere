@@ -1,6 +1,5 @@
 import fronds from './fixtures/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { ErrorParser, createApp, createLocalRunner, createAppRunner, FougereError } from '../src/index.js';
 import type { App, StorageFactory, Transport } from '../src/index.js';
 import type { SchemaView } from '@fougere/schema';
@@ -33,13 +32,12 @@ const asWire = (runner: Transport): Transport => async (call, invocation) => {
 };
 
 async function bootHost(): Promise<App> {
-  return createApp({ fronds, createContainer, storageFactory });
+  return createApp({ fronds, storageFactory });
 }
 
 async function bootConsumer(host: App, transportSpy?: Transport): Promise<App> {
   return createApp({
     fronds: [],
-    createContainer,
     remotes: { catalog: 'mem://host' },
     remoteTransport: () => transportSpy ?? asWire(createLocalRunner(host)),
   });
@@ -221,7 +219,7 @@ describe('remote façade (repli)', () => {
   });
 
   it('without remotes, an unknown handler still fails fast at resolve', async () => {
-    const app = await createApp({ fronds: [], createContainer });
+    const app = await createApp({ fronds: [] });
     expect(() => app.resolve('Facade<ProductHandler>')).toThrow(/is not in this process/);
     await app.dispose();
   });
@@ -229,7 +227,6 @@ describe('remote façade (repli)', () => {
   it('refuses a remote whose identity card cannot be walked, naming it', async () => {
     const app = await createApp({
       fronds: [],
-      createContainer,
       remotes: { catalog: 'http://catalog.test' },
       remoteTransport: () => async () => ({ fronds: [{ name: 'blog' }] }) as never,
     });
@@ -281,7 +278,7 @@ describe('remote façade (repli)', () => {
   });
 
   it('schemaFor rejects an entity nothing declares, local or remote', async () => {
-    const app = await createApp({ fronds: [], createContainer });
+    const app = await createApp({ fronds: [] });
     await expect(app.schemaFor('unicorn')).rejects.toThrow(/is not in this process/);
     await app.dispose();
   });
@@ -292,7 +289,6 @@ describe('remote façade (repli)', () => {
     // scanned (bridges route with app.fronds) yet not hosted locally.
     const consumer = await createApp({
       fronds,
-      createContainer,
       storageFactory,
       remotes: { catalog: 'mem://host' },
       remoteTransport: () => asWire(createLocalRunner(host)),
@@ -331,7 +327,6 @@ describe('two remotes serving one entity', () => {
   it('is refused, and the message names both', async () => {
     await using consumer = await createApp({
       fronds: [],
-      createContainer,
       remotes: { east: 'mem://east', west: 'mem://west' },
       remoteTransport: (url) => (url.endsWith('east') ? serving('catalog', 'product') : serving('stock', 'product')),
     });
@@ -352,7 +347,6 @@ describe('two remotes serving one entity', () => {
 
     await using consumer = await createApp({
       fronds: [],
-      createContainer,
       remotes: { catalog: 'mem://shelf', pricing: 'mem://shelf' },
       remoteTransport: () => shelf,
     });
@@ -373,7 +367,6 @@ describe('two remotes serving one entity', () => {
 
     await using consumer = await createApp({
       fronds: [],
-      createContainer,
       remotes: { east: 'mem://east', west: 'mem://west' },
       remoteTransport: (url) => (url.endsWith('east') ? slowEast : serving('stock', 'product')),
     });
@@ -385,7 +378,6 @@ describe('two remotes serving one entity', () => {
   it('leaves a name only one of them serves alone', async () => {
     await using consumer = await createApp({
       fronds: [],
-      createContainer,
       remotes: { east: 'mem://east', west: 'mem://west' },
       remoteTransport: (url) => (url.endsWith('east') ? serving('catalog', 'product') : serving('stock', 'crate')),
     });

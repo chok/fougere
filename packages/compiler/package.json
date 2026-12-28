@@ -41,12 +41,10 @@
     "jiti": "^2.6.1"
   },
   "peerDependencies": {
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/schema": "workspace:*"
   },
   "devDependencies": {
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/schema": "workspace:*",
     "vitest": "^4.1.0"

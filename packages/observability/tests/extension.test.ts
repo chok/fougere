@@ -7,7 +7,6 @@ import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
 import { createPeerRunner, createApp } from '@fougere/core';
 import type { AppMiddleware, InvocationContext } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { observability, activeCalls, flushTelemetry } from '../src/index.js';
 import { Tracer } from '../src/tracing.js';
 import { createStorageFactory } from './fixtures/data.js';
@@ -18,7 +17,7 @@ type Facade = Record<string, (...args: unknown[]) => Promise<unknown>>;
 
 const statement = await scannedAppOptions(fixturesDir);
 const boot = (extensions: Parameters<typeof createApp>[0]['extensions']) => createApp({
-  ...statement, createContainer, storageFactory: createStorageFactory(), extensions,
+  ...statement, storageFactory: createStorageFactory(), extensions,
 });
 
 describe('observability as an extension', () => {

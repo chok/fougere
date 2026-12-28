@@ -10,7 +10,6 @@
   "dependencies": {
     "@fougere/defaults": "workspace:*",
     "@fougere/log": "workspace:*",
-    "@fougere/container": "workspace:*",
     "@fougere/core": "workspace:*",
     "@fougere/compiler": "workspace:*",
     "better-sqlite3": "^13.0.3"

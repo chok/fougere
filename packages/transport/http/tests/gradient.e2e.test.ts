@@ -11,7 +11,6 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { join } from 'node:path';
 import { createApp, FougereError } from '@fougere/core';
 import type { App } from '@fougere/core';
-import { createContainer } from '@fougere/container';
 import { createHttpTransport } from '../src/index.js';
 import { createStorageFactory, PRODUCTS } from './fixtures/data.js';
 
@@ -54,11 +53,10 @@ let facade: Facade;
 
 beforeAll(async () => {
   ({ child, port } = await startHost());
-  control = await createApp({ ...(await scannedAppOptions(fixturesDir)), createContainer, storageFactory: createStorageFactory() });
+  control = await createApp({ ...(await scannedAppOptions(fixturesDir)), storageFactory: createStorageFactory() });
   local = control.resolve<Facade>('Facade<ProductHandler>');
   consumer = await createApp({
     ...(await scannedAppOptions(emptyRoot)),
-    createContainer,
     remotes: { catalog: `http://127.0.0.1:${port}` },
     remoteTransport: (url) => createHttpTransport(url, { timeoutMs: 5_000 }),
   });
@@ -128,7 +126,6 @@ describe('gradient — the moved Frond goes down', () => {
 
     const lateConsumer = await createApp({
       ...(await scannedAppOptions(emptyRoot)),
-      createContainer,
       remotes: { catalog: `http://127.0.0.1:${port}` },
       remoteTransport: (url) => createHttpTransport(url, { timeoutMs: 2_000, retries: 1 }),
     });

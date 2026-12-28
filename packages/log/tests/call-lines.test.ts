@@ -8,7 +8,6 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { join } from 'node:path';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { createContainer } from '@fougere/container';
 import { ConflictError, createApp, createLocalRunner, frond, Invocation } from '@fougere/core';
 import { file, log } from '../src/index.js';
 
@@ -29,7 +28,6 @@ describe('a call writes two lines', () => {
     const lines = printed();
     await using app = await createApp({
       ...(await scannedAppOptions(join(here, 'fixtures-app'))),
-      createContainer,
       extensions: [log()],
     });
 
@@ -45,7 +43,6 @@ describe('a call writes two lines', () => {
     const lines = printed();
     await using app = await createApp({
       ...(await scannedAppOptions(join(here, 'fixtures-app'))),
-      createContainer,
       extensions: [log()],
     });
 
@@ -68,7 +65,6 @@ describe('a call writes two lines', () => {
     }
     await using app = await createApp({
       fronds: [frond('ops', { handlers: [{ ctor: RefusingHandler, deps: [], operations: { run: {} } }] })],
-      createContainer,
       extensions: [log()],
     });
 
@@ -87,7 +83,6 @@ describe('a call writes two lines', () => {
     const errors = printed('error');
     await using app = await createApp({
       fronds: [frond('hall', { handlers: [{ ctor: SeatHandler, operations: { book: { params: {}, output: 'string' } } }] } as never)],
-      createContainer,
       extensions: [log()],
     });
 
@@ -102,7 +97,6 @@ describe('a call writes two lines', () => {
     const path = join(mkdtempSync(join(tmpdir(), 'fougere-log-')), 'lines.jsonl');
     await using app = await createApp({
       ...(await scannedAppOptions(join(here, 'fixtures-app'))),
-      createContainer,
       extensions: [file(path)],
     });
 
@@ -116,7 +110,6 @@ describe('a call writes two lines', () => {
     const lines = printed();
     await using app = await createApp({
       ...(await scannedAppOptions(join(here, 'fixtures-app'))),
-      createContainer,
       extensions: [log(), file(join(mkdtempSync(join(tmpdir(), 'fougere-log-')), 'lines.jsonl'))],
     });
 

@@ -1,4 +1,3 @@
-import { createContainer } from '@fougere/container';
 import { entity, optional, primary, ref, text } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { layerOf, storageFrom } from '@fougere/defaults';
@@ -167,7 +166,6 @@ async function boot(remotes) {
   const fronds = descriptors().filter((frond) => !settings.onlyOwn || frond.name === side);
   app = await createApp({
     ...layer,
-    createContainer,
     fronds,
     remotes,
     remoteTransport: transport,

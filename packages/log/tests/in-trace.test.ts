@@ -1,6 +1,5 @@
 /** The lines of a call and its trace, in the order a `platform:` lists the two that write them. */
 import { afterEach, expect, it, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, frond, Invocation } from '@fougere/core';
 import { flushTelemetry, observability } from '@fougere/observability';
 import { log } from '../src/index.js';
@@ -20,7 +19,6 @@ it.each([['log first', () => [log(), observability()]], ['observability first', 
   });
   await using app = await createApp({
     fronds: [frond('shop', { handlers: [{ ctor: CartHandler, deps: [], operations: { pay: { params: {} } } }] })],
-    createContainer,
     extensions: extensions(),
   });
   await createLocalRunner(app)({ address: 'cart', op: 'pay' }, Invocation.empty);

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { date, entity, json, list, primary, text, writeOnly } from '@fougere/schema';
 import { createApp, createLocalRunner, createPeerRunner, frond, Invocation, Page, Present } from '../src/index.js';
 import { memory } from './memory.js';
@@ -28,7 +27,6 @@ describe('a post without an items field', () => {
     }
 
     await using app = await createApp({
-      createContainer,
       storageFactory: memory,
       fronds: [frond('blog', {
         entities: [Post],
@@ -71,7 +69,7 @@ describe.each([
   });
 
   it('presents and encodes the row without touching its items', async () => {
-    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [blog] });
+    await using app = await createApp({ storageFactory: memory, fronds: [blog] });
     const run = createLocalRunner(app);
 
     expect(await run({ address: 'post', op: 'find' }, Invocation.empty))
@@ -80,7 +78,7 @@ describe.each([
   });
 
   it('presents and encodes the rows of a page and keeps its metadata', async () => {
-    await using app = await createApp({ createContainer, storageFactory: memory, fronds: [blog] });
+    await using app = await createApp({ storageFactory: memory, fronds: [blog] });
     const run = createLocalRunner(app);
 
     expect(await run({ address: 'post', op: 'list' }, Invocation.empty))
@@ -89,9 +87,9 @@ describe.each([
   });
 
   it('decodes the dates of a row and a page from the remote contract', async () => {
-    await using host = await createApp({ createContainer, storageFactory: memory, fronds: [blog] });
+    await using host = await createApp({ storageFactory: memory, fronds: [blog] });
     await using caller = await createApp({
-      createContainer, fronds: [], remotes: { blog: 'mem://blog' },
+      fronds: [], remotes: { blog: 'mem://blog' },
       remoteTransport: () => createPeerRunner(host),
     });
     const posts = caller.facadeFor('post')!;

@@ -2,7 +2,6 @@ import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, type App, type Logger } from '@fougere/core';
 import { file } from '../src/index.js';
 
@@ -12,7 +11,7 @@ const read = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8').tr
 let app: App;
 async function writing(...paths: string[]): Promise<Logger> {
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  app = await createApp({ fronds: [], extensions: paths.map(file), createContainer });
+  app = await createApp({ fronds: [], extensions: paths.map(file) });
 
   return app.container.resolve<Logger>('Logger');
 }

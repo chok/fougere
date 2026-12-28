@@ -3,14 +3,12 @@
  * judged, which used to answer a 500.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, primary, text, StringFormats } from '@fougere/schema';
 import { createApp, frond } from '../src/index.js';
 
 class Shelf extends entity({ id: primary(), mark: text({ format: 'shelfmark' }) }) {}
 
 const boot = (vocabulary: ReturnType<typeof StringFormats.term>[] = []) => createApp({
-  createContainer,
   storageFactory: () => ({}) as never,
   fronds: [frond('library', { entities: [Shelf] })],
   vocabulary,

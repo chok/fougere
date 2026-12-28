@@ -13,7 +13,6 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createContainer } from '@fougere/container';
 import {
   created, date, entity, json, oneOf, optional, primary, readOnly, ref, text, unique, updated, writeOnly,
 } from '@fougere/schema';
@@ -249,17 +248,17 @@ async function world(placement: Placement): Promise<World> {
   let writing: App;
   if (placement.apart) {
     people = await createApp({
-      createContainer, ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door],
+      ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door],
       remotes: { writing: 'http://writing.test' },
       remoteTransport: (): Transport => (c, i) => createPeerRunner(writing)(c, i),
     } as never);
     writing = await createApp({
-      createContainer, ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door],
+      ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door],
       remotes: { people: 'http://people.test' },
       remoteTransport: (): Transport => (c, i) => createPeerRunner(people)(c, i),
     } as never);
   } else {
-    people = writing = await createApp({ createContainer, ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door] } as never);
+    people = writing = await createApp({ ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door] } as never);
   }
   for (const spy of spies) spy.mockRestore();
 
@@ -503,16 +502,15 @@ describe('state — judged where it entered, read the same at every placement', 
   const signedIn = { ...Invocation.empty, state: { user: { id: 'u-1', name: 'Ada', since: new Date(0) } } };
 
   it('in-process', async () => {
-    await using app = await createApp({ createContainer, fronds: [visits()], extensions: [session] } as never);
+    await using app = await createApp({ fronds: [visits()], extensions: [session] } as never);
 
     expect(await createLocalRunner(app)({ address: 'visit', op: 'read' }, signedIn as never))
       .toEqual({ sinceType: '[object Date]' });
   });
 
   it('across the wire, to a process that declares nothing', async () => {
-    await using receiver = await createApp({ createContainer, fronds: [visits()] } as never);
+    await using receiver = await createApp({ fronds: [visits()] } as never);
     await using entry = await createApp({
-      createContainer,
       fronds: [visits()],
       extensions: [session],
       remotes: { visits: 'http://visits.test' },
@@ -524,9 +522,8 @@ describe('state — judged where it entered, read the same at every placement', 
   });
 
   it('refuses at the entry a member nobody there declares', async () => {
-    await using receiver = await createApp({ createContainer, fronds: [visits()] } as never);
+    await using receiver = await createApp({ fronds: [visits()] } as never);
     await using entry = await createApp({
-      createContainer,
       fronds: [visits()],
       remotes: { visits: 'http://visits.test' },
       remoteTransport: (): Transport => acrossTheWire(createLocalRunner(receiver)),

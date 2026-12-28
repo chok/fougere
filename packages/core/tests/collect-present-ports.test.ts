@@ -3,7 +3,6 @@
  * stands in front of it, and two of either refuse the way two realizations of any port do.
  */
 import { describe, it, expect } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { entity, json, primary, text } from '@fougere/schema';
 import { Collect, createApp, createLocalRunner, frond, Invocation, Present, type InvocationContext } from '../src/index.js';
 import { op } from './contract.js';
@@ -38,7 +37,6 @@ describe('a wrapper in front of Collect<User>', () => {
   it('is handed each call, and reaches the collector', async () => {
     CachedUser.asked = 0;
     await using app = await createApp({
-      createContainer,
       fronds: blogWith([{ ctor: CachedUser, deps: ['Collect<User>'], implements: ['Collect<User>'] }]),
       extensions: [session],
     });
@@ -57,7 +55,6 @@ describe('a wrapper in front of Collect<User>', () => {
     }
 
     await expect(createApp({
-      createContainer,
       fronds: blogWith([], [{ ctor: CurrentUserCollector, extends: [Collect, User] }, { ctor: OtherUser, extends: [Collect, User] }]),
       extensions: [session],
     })).rejects.toThrow(/\[port-implemented-twice\][\s\S]*CurrentUserCollector and OtherUser both extend Collect<User>/);
@@ -93,14 +90,14 @@ const shelf = (wrapper: Function) => [frond('blog', {
 
 describe('a wrapper in front of Present<Post>', () => {
   it('adds its fields to the presenter it stands in front of', async () => {
-    await using app = await createApp({ createContainer, storageFactory: () => ({}) as never, fronds: shelf(Counting) });
+    await using app = await createApp({ storageFactory: () => ({}) as never, fronds: shelf(Counting) });
 
     await expect(createLocalRunner(app)({ address: 'post', op: 'list' }, Invocation.empty))
       .resolves.toEqual([{ id: 'p1', title: 'Fern', shout: 'FERN', length: 4 }]);
   });
 
   it('refuses a field two classes of the chain compute, naming both', async () => {
-    await expect(createApp({ createContainer, storageFactory: () => ({}) as never, fronds: shelf(Whispering) }))
+    await expect(createApp({ storageFactory: () => ({}) as never, fronds: shelf(Whispering) }))
       .rejects.toThrow(/\[presenter-field-twice\] Present<Post>\.shout[\s\S]*Shouting and Whispering both compute shout/);
   });
 });

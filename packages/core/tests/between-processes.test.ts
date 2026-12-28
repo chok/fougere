@@ -1,6 +1,5 @@
 /** What a process knows of another one: a listener added while it runs, a surface, an event whose shape moved. */
 import { entity, primary, text } from '@fougere/schema';
-import { createContainer } from '@fougere/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp, createAppRunner, createPeerRunner, type App, type Emit, Event, frond, Invocation, type Transport } from '../src/index.js';
 import { op } from './contract.js';
@@ -50,8 +49,8 @@ describe('a process that is started again', () => {
   it('is handed the events it began to listen to, once its card is old', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const heard: string[] = [];
-    await using before = await createApp({ fronds: [], createContainer });
-    await using after = await createApp({ fronds: [listening(heard)], createContainer });
+    await using before = await createApp({ fronds: [] });
+    await using after = await createApp({ fronds: [listening(heard)] });
     let running = before;
     await using app = await publisher({ mail: 'mem://mail' }, wire(() => running));
 
@@ -67,7 +66,7 @@ describe('a process that is started again', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const heard: string[] = [];
-    await using mail = await createApp({ fronds: [listening(heard)], createContainer });
+    await using mail = await createApp({ fronds: [listening(heard)] });
     let down = false;
     const answering = wire(() => mail);
     await using app = await publisher({ mail: 'mem://mail' }, (call, invocation) =>
@@ -84,7 +83,7 @@ describe('a process that is started again', () => {
 
   it('is asked once and hears an event once, however many fronds it runs', async () => {
     const heard: string[] = [];
-    await using mail = await createApp({ fronds: [listening(heard)], createContainer });
+    await using mail = await createApp({ fronds: [listening(heard)] });
     const asked = vi.fn(wire(() => mail));
     await using app = await publisher({ mail: 'mem://both', other: 'mem://both' }, asked);
 
@@ -111,10 +110,10 @@ const noteList = { address: 'note', op: 'list' };
 
 describe('a named surface of a frond in another process', () => {
   const far = (fronds: ReturnType<typeof notes>, asked: Transport) =>
-    createApp({ fronds, createContainer, remotes: { notes: 'mem://notes' }, remoteTransport: () => asked });
+    createApp({ fronds, remotes: { notes: 'mem://notes' }, remoteTransport: () => asked });
 
   it.each([['with its code here', notes], ['known by its card alone', () => []]])('answers as it does in one process, %s', async (_name, fronds) => {
-    await using host = await createApp({ fronds: notes(), createContainer, storageFactory: memory });
+    await using host = await createApp({ fronds: notes(), storageFactory: memory });
     await using app = await far(fronds(), wire(() => host));
     const here = await createAppRunner(host, 'public')(noteList, Invocation.empty);
 
@@ -125,7 +124,7 @@ describe('a named surface of a frond in another process', () => {
   });
 
   it('refuses a surface no process states without asking for it', async () => {
-    await using host = await createApp({ fronds: notes(), createContainer, storageFactory: memory });
+    await using host = await createApp({ fronds: notes(), storageFactory: memory });
     const asked = vi.fn(wire(() => host));
     await using app = await far([], asked);
     const admin = createAppRunner(app, 'admin');
@@ -136,7 +135,7 @@ describe('a named surface of a frond in another process', () => {
   });
 
   it('lets no page name a surface in the address it calls', async () => {
-    await using host = await createApp({ fronds: notes(), createContainer, storageFactory: memory });
+    await using host = await createApp({ fronds: notes(), storageFactory: memory });
     await using app = await far([], wire(() => host));
     const smuggled = { address: 'public:note', op: 'list' };
 
@@ -149,7 +148,7 @@ describe('an event whose sender declares one field more', () => {
   it('is read without it, and says once what was left out', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const heard: string[] = [];
-    await using mail = await createApp({ fronds: [listening(heard)], createContainer });
+    await using mail = await createApp({ fronds: [listening(heard)] });
     const event = { id: '1', title: 'Pnin', author: 'Nabokov' };
 
     await mail.deliver('postPublished', event);
@@ -162,7 +161,7 @@ describe('an event whose sender declares one field more', () => {
 
   it('is still refused when a field it needs is missing', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    await using mail = await createApp({ fronds: [listening([])], createContainer });
+    await using mail = await createApp({ fronds: [listening([])] });
 
     await expect(mail.deliver('postPublished', { id: '1', author: 'Nabokov' })).rejects.toThrow(/refused it/);
   });

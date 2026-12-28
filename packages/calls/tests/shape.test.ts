@@ -1,5 +1,4 @@
 /** What the Shape tab says: which frond asks which, in one process as in two, and what moving one would cost. */
-import { createContainer } from '@fougere/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Call, ConflictError, createApp, DispatchTransition, frond, RouteAddress, type App } from '@fougere/core';
 import { FrondCrossings } from '../src/shape/FrondCrossings.js';
@@ -39,7 +38,7 @@ let app: App | undefined;
 afterEach(async () => { await app?.dispose(); app = undefined; });
 
 async function counting() {
-  app = await createApp({ fronds, createContainer });
+  app = await createApp({ fronds });
   const crossings = new FrondCrossings(app);
   app.observe((transition) => { if (transition instanceof DispatchTransition) crossings.record(transition); });
   const place = (amount: number) => app!.dispatch(new Call(new RouteAddress({ address: 'order', operation: 'place' }), { params: { amount: String(amount) } }));
@@ -88,7 +87,7 @@ describe('the drawing', () => {
 describe('the panel', () => {
   it('reads the shape of the app', async () => {
     const printed = vi.spyOn(console, 'log').mockImplementation(() => {});
-    app = await createApp({ fronds, createContainer, extensions: [calls({ panel: true })] });
+    app = await createApp({ fronds, extensions: [calls({ panel: true })] });
     const url = /http:\S+/.exec(printed.mock.calls.flat().join(' '))![0];
     printed.mockRestore();
 

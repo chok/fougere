@@ -57,7 +57,6 @@
     "@mui/icons-material": "^9.3.1",
     "@vitejs/plugin-react": "^6.0.1",
     "vite": "^8.0.3",
-    "@fougere/container": "workspace:*",
     "@fougere/adapter-memory": "workspace:*",
     "@fougere/defaults": "workspace:*",
     "@fougere/compiler": "workspace:*",

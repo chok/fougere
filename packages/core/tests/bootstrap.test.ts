@@ -1,5 +1,4 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createContainer } from '@fougere/container';
 import { createApp, createLocalRunner, frond, Invocation, Repository } from '../src/index.js';
 import fronds from './fixtures/fronds.js';
 import { op } from './contract.js';
@@ -39,18 +38,18 @@ function fakeStorage(overrides: Partial<Storage> = {}): Storage {
 
 describe('createApp', () => {
   it('registers builtins', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: () => fakeStorage() });
+    await using app = await createApp({ fronds, storageFactory: () => fakeStorage() });
     expect(app.container.has('Logger')).toBe(true);
   });
 
   it('discovers fronds', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: () => fakeStorage() });
+    await using app = await createApp({ fronds, storageFactory: () => fakeStorage() });
     const names = app.fronds.map((f) => f.name).sort();
     expect(names).toEqual(['catalog', 'inventory', 'orders']);
   });
 
   it('registers frond scopes accessible from root', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: () => fakeStorage() });
+    await using app = await createApp({ fronds, storageFactory: () => fakeStorage() });
     const ordersScope = app.resolve<Container>('frond:orders');
     expect(ordersScope).toBeDefined();
     expect(ordersScope.has('OrderService')).toBe(true);
@@ -58,7 +57,7 @@ describe('createApp', () => {
   });
 
   it('resolves providers from frond scope with builtins', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: () => fakeStorage() });
+    await using app = await createApp({ fronds, storageFactory: () => fakeStorage() });
     const ordersScope = app.resolve<Container>('frond:orders');
     const service = ordersScope.resolve('OrderService');
     expect(service).toBeDefined();
@@ -67,7 +66,6 @@ describe('createApp', () => {
   it('boots with no frond at all', async () => {
     await using app = await createApp({
       fronds: [],
-      createContainer,
     });
     expect(app.fronds).toEqual([]);
     expect(app.container.has('Logger')).toBe(true);
@@ -76,11 +74,11 @@ describe('createApp', () => {
   it('refuses an app that states nothing and declares nothing else', async () => {
     // The condition is the KEY, not the frond count: the case above states none,
     // and boots. An auth provider satisfies it too — it brings entities of its own.
-    await expect(createApp({ createContainer })).rejects.toThrow(/needs `fronds:`/);
+    await expect(createApp({})).rejects.toThrow(/needs `fronds:`/);
   });
 
   it('resolve shortcut delegates to container', async () => {
-    await using app = await createApp({ fronds, createContainer, storageFactory: () => fakeStorage() });
+    await using app = await createApp({ fronds, storageFactory: () => fakeStorage() });
     const logger = app.resolve('Logger');
     expect(logger).toBeDefined();
   });
@@ -91,7 +89,7 @@ describe('createApp + storageFactory', () => {
     const storage = fakeStorage();
     const storageFactory: StorageFactory = vi.fn(() => storage);
 
-    await using app = await createApp({ fronds, createContainer, storageFactory });
+    await using app = await createApp({ fronds, storageFactory });
     const catalogScope = app.resolve<Container>('frond:catalog');
 
     // Both entities get an storage
@@ -108,7 +106,7 @@ describe('createApp + storageFactory', () => {
     const storage = fakeStorage();
     const storageFactory: StorageFactory = vi.fn(() => storage);
 
-    await using _app = await createApp({ fronds, createContainer, storageFactory });
+    await using _app = await createApp({ fronds, storageFactory });
 
     // Should have been called for Brand, Item, and Product
     expect(storageFactory).toHaveBeenCalledTimes(3);
@@ -117,7 +115,7 @@ describe('createApp + storageFactory', () => {
   });
 
   it('refuses the boot when no storageFactory leaves a handler without its repository', async () => {
-    await expect(createApp({ fronds, createContainer }))
+    await expect(createApp({ fronds }))
       .rejects.toThrow(/ProductHandler asks for Repository<Product>/);
   });
 });
@@ -127,7 +125,7 @@ describe('handler facades', () => {
     const storage = fakeStorage();
     const storageFactory: StorageFactory = vi.fn(() => storage);
 
-    await using app = await createApp({ fronds, createContainer, storageFactory });
+    await using app = await createApp({ fronds, storageFactory });
 
     expect(app.container.has('Facade<ProductHandler>')).toBe(true);
     // Brand is an entity with no handler — a shape, not a surface.
@@ -138,7 +136,7 @@ describe('handler facades', () => {
     const storage = fakeStorage();
     const storageFactory: StorageFactory = vi.fn(() => storage);
 
-    await using app = await createApp({ fronds, createContainer, storageFactory });
+    await using app = await createApp({ fronds, storageFactory });
 
     // ProductHandler has static operations = ['list', 'findById']
     const productHandler = app.resolve<Record<string, Function>>('Facade<ProductHandler>');
@@ -153,7 +151,7 @@ describe('handler facades', () => {
     const storage = fakeStorage();
     const storageFactory: StorageFactory = vi.fn(() => storage);
 
-    await using app = await createApp({ fronds, createContainer, storageFactory });
+    await using app = await createApp({ fronds, storageFactory });
 
     // Brand is scanned, gets its storage, and answers nothing: exposing it would be
     // the framework deciding, for the author, that its rows are public.
@@ -170,7 +168,7 @@ describe('handler facades', () => {
     });
     const storageFactory: StorageFactory = vi.fn(() => storage);
 
-    await using app = await createApp({ fronds, createContainer, storageFactory });
+    await using app = await createApp({ fronds, storageFactory });
     const itemHandler = app.resolve<Record<string, Function>>('Facade<ItemHandler>');
 
     const page = await itemHandler.list!();
@@ -182,7 +180,7 @@ describe('handler facades', () => {
     const storage = fakeStorage({ list: vi.fn(async () => [{ id: 'from-storage' }]) });
     const storageFactory: StorageFactory = vi.fn(() => storage);
 
-    await using app = await createApp({ fronds, createContainer, storageFactory });
+    await using app = await createApp({ fronds, storageFactory });
 
     // Product has a custom ProductService → handler is instantiated with service as delegate
     const productHandler = app.resolve<Record<string, Function>>('Facade<ProductHandler>');
@@ -199,7 +197,6 @@ describe('a handler that extends Repository and declares a constructor', () => {
   it('is handed the rows and its own dependencies, in the order its constructor names them', async () => {
     await using app = await createApp({
       fronds: [frond('shop', { entities: [TrapItem], handlers: [{ ctor: TrapHandler, deps: ['Storage<Item>', 'Logger'], operations: { list: op({ output: TrapItem, cardinality: 'page' }) } }] })],
-      createContainer,
       storageFactory: () => fakeStorage({ list: vi.fn(async () => [{ id: '1' }]) }),
     });
 
@@ -210,7 +207,6 @@ describe('a handler that extends Repository and declares a constructor', () => {
     class ItemHandler extends Repository<TrapItem> {}
     const boot = createApp({
       fronds: [frond('shop', { entities: [TrapItem], handlers: [{ ctor: ItemHandler, deps: [] }] })],
-      createContainer,
       storageFactory: () => fakeStorage(),
     });
     await expect(boot).rejects.toThrow(/ItemHandler extends Repository, and its constructor asks for no storage/);
