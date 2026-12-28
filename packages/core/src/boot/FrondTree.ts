@@ -2,7 +2,7 @@ import { directoryOf, frondPackage, resolveConventions, type Conventions } from 
 import { statesModule, type FrondEntries } from '../config/FrondEntries.js';
 import { keyedFrondEntries, type KeyedFrondEntry } from '../config/KeyedFrondEntry.js';
 import type { Frond } from '../descriptor/Frond.js';
-import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import { nameOf, type FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { Fronds } from '../descriptor/Fronds.js';
 import type { Diagnostic } from '../diagnostic.js';
 
@@ -81,6 +81,7 @@ export class FrondTree {
       const names = entries.map((entry) => entry.key);
       this.refusePlaced(parent, names);
       this.refuseEntities(parent, names);
+      for (const child of names) this.refuseSameNamedClasses(parent, this.fronds.named(child));
     }
   }
 
@@ -102,6 +103,20 @@ export class FrondTree {
       `The frond '${name}' is extended by ${this.quoted(children)}, so it cannot have entities `
       + `(${rows.map((entity) => entity.name).join(', ')}). Move them into one of them, `
       + `and import them from there: import X from '${frondPackage(children[0]!, this.conventions)}/${this.conventions.dirs.entities}/X.js'.`, name);
+  }
+
+  /** A class takes the place of its parent's by its name: one that does not extend it took it by accident. */
+  private refuseSameNamedClasses(parent: Frond, child: Frond | undefined): void {
+    for (const mine of child?.providers ?? []) {
+      const name = nameOf(mine);
+      const theirs = parent.providers.find((provider) => nameOf(provider) === name);
+      if (!theirs || mine.ctor === theirs.ctor || mine.ctor.prototype instanceof theirs.ctor) continue;
+
+      this.refuse('frond-class-taken', mine.filePath, name,
+        `The frond '${child!.name}' has a class ${name}, and so does '${parent.name}', which it extends`
+        + `${theirs.filePath ? `, in ${theirs.filePath}` : ''}. `
+        + `To replace the one of '${parent.name}', extend it. Otherwise rename yours.`, child!.name);
+    }
   }
 
   private refuseUnknown(): void {

@@ -28,6 +28,8 @@ class MailService {
   }
 }
 
+const PackageMailService = MailService;
+
 class MailHandler {
   constructor(private service: MailService) {}
 
@@ -92,6 +94,28 @@ describe('a frond extended from a package', () => {
     const sent = await welcome([pkg(true), mine], { '@acme/mail': {}, mymail: { extends: '@acme/mail' } });
 
     expect(sent).toBe('resend:a@b.fr');
+  });
+
+  it('refuses a class that has the name of one of the package and does not extend it', async () => {
+    const { SmtpMailer: stranger } = { SmtpMailer: class SmtpMailer { print() { return 'a form'; } } };
+
+    await expect(welcome([pkg(true), frond('mymail', { providers: [stranger] })], { '@acme/mail': {}, mymail: { extends: '@acme/mail' } }))
+      .rejects.toThrow(/frond-class-taken.*'mymail' has a class SmtpMailer, and so does '@acme\/mail'/s);
+  });
+
+  it('lets a class of the same name replace the one it extends', async () => {
+    const { MailService: mine } = {
+      MailService: class MailService extends PackageMailService {
+        override welcome(to: string): Promise<string> { return super.welcome(`mine+${to}`); }
+      },
+    };
+
+    const sent = await welcome(
+      [pkg(true), frond('mymail', { providers: [{ ctor: mine, deps: ['Mailer'] }] })],
+      { '@acme/mail': {}, mymail: { extends: '@acme/mail' } },
+    );
+
+    expect(sent).toBe('smtp:mine+a@b.fr');
   });
 
   it('refuses two children of one package until each answers under its own name', async () => {
