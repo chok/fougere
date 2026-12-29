@@ -55,6 +55,13 @@ describe('Graph', () => {
       expect(graph.order()).toEqual({ ordered: ['category', 'post'], cycle: [] });
     });
 
+    it('orders a graph of many nodes with nothing between them', () => {
+      const graph = new Graph<number, string>();
+      for (let node = 0; node < 200_000; node++) graph.add(node);
+
+      expect(graph.order().ordered).toHaveLength(200_000);
+    });
+
     it('leaves out a cycle and what waits on it, in the order they were added', () => {
       const graph = new Graph()
         .connect('c', 'a', 'aId')

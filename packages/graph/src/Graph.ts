@@ -1,5 +1,5 @@
 import type { Edge } from './Edge.js';
-import { RankQueue } from './RankQueue.js';
+import { LowestFirst } from './LowestFirst.js';
 
 /** What an order places, and what no order can: a cycle and every node waiting on one. */
 export interface Ordering<N> {
@@ -58,7 +58,7 @@ export class Graph<N = string, L = string> {
   order(): Ordering<N> {
     const nodes = this.nodes;
     const waitingOn = new Map<N, number>();
-    const ready = new RankQueue();
+    const ready = new LowestFirst();
 
     for (const node of nodes) {
       const count = this.outgoing(node).filter((edge) => edge.to !== node).length;

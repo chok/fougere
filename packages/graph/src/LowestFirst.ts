@@ -1,5 +1,5 @@
-/** The lowest rank first — a binary heap, so ordering a graph costs a log per node, never a scan. */
-export class RankQueue {
+/** Hands out the lowest of the numbers it holds, without reading them all — a binary heap. */
+export class LowestFirst {
   private readonly heap: number[] = [];
 
   get size(): number {
