@@ -6,7 +6,15 @@ export class Node<N, L> {
 
   constructor(readonly position: number) {}
 
-  pointsTo(node: N, label: L): boolean {
-    return this.outgoing.some((edge) => edge.to === node && edge.label === label);
+  targets(): N[] {
+    return this.outgoing.map((edge) => edge.to);
+  }
+
+  sources(): N[] {
+    return this.incoming.map((edge) => edge.from);
+  }
+
+  pointsTo(name: N, label: L): boolean {
+    return this.outgoing.some((edge) => edge.to === name && edge.label === label);
   }
 }
