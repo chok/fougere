@@ -1,22 +1,22 @@
-export class LowestFirst {
+export class PriorityQueue {
   private readonly heap: number[] = [];
 
   get size(): number {
     return this.heap.length;
   }
 
-  push(rank: number): void {
+  push(priority: number): void {
     const heap = this.heap;
-    heap.push(rank);
+    heap.push(priority);
 
     let child = heap.length - 1;
     while (child > 0) {
       const parent = (child - 1) >> 1;
-      if (heap[parent]! <= rank) break;
+      if (heap[parent]! <= priority) break;
       heap[child] = heap[parent]!;
       child = parent;
     }
-    heap[child] = rank;
+    heap[child] = priority;
   }
 
   pop(): number {

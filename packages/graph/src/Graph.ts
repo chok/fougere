@@ -1,5 +1,5 @@
 import type { Edge } from './Edge.js';
-import { LowestFirst } from './LowestFirst.js';
+import { PriorityQueue } from './PriorityQueue.js';
 
 /** What `order()` answers: `blocked` holds the nodes of a cycle, and those that wait for them. */
 export interface Ordering<N> {
@@ -60,7 +60,7 @@ export class Graph<N = string, L = string> {
   order(): Ordering<N> {
     const nodes = this.nodes;
     const waitingOn = new Map<N, number>();
-    const ready = new LowestFirst();
+    const ready = new PriorityQueue();
 
     for (const node of nodes) {
       const count = this.outgoing(node).filter((edge) => edge.to !== node).length;
