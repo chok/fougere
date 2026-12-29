@@ -1,13 +1,16 @@
 import type { Edge } from './Edge.js';
 import { LowestFirst } from './LowestFirst.js';
 
-/** What an order places, and what no order can: a cycle and every node waiting on one. */
+/** What `order()` answers: `blocked` holds the nodes of a cycle, and those that wait for them. */
 export interface Ordering<N> {
   ordered: N[];
   blocked: N[];
 }
 
-/** A labelled directed multigraph, read both ways, in the order its nodes were added. */
+/**
+ * Nodes, and arrows with a name between them.
+ * Ex: `graph.connect('comment', 'post', 'postId')`.
+ */
 export class Graph<N = string, L = string> {
   private static readonly none: readonly never[] = [];
 
@@ -25,7 +28,6 @@ export class Graph<N = string, L = string> {
     return this;
   }
 
-  /** The same edge twice — same ends, same label — is one edge. */
   connect(from: N, to: N, label: L): this {
     this.add(from).add(to);
 
@@ -52,8 +54,8 @@ export class Graph<N = string, L = string> {
   }
 
   /**
-   * Each node after every node it points to.
-   * Ex: a loop orders nothing; `cycles()` reports it.
+   * Sorts the nodes, each one after those it points to.
+   * Ex: `comment → post → user` gives `['user', 'post', 'comment']`.
    */
   order(): Ordering<N> {
     const nodes = this.nodes;
@@ -84,14 +86,20 @@ export class Graph<N = string, L = string> {
     return { ordered, blocked: nodes.filter((node) => !placed.has(node)) };
   }
 
-  /** One closed path per knot of nodes that reach each other — `[a, b, a]`, or `[a, a]` for a loop. */
+  /**
+   * The paths that come back to where they started.
+   * Ex: `user → team → user` gives `[['user', 'team', 'user']]`.
+   */
   cycles(): N[][] {
     return this.stronglyConnectedComponents()
       .filter((component) => component.length > 1 || this.outgoing(component[0]!).some((edge) => edge.to === component[0]))
       .map((component) => this.loopThrough(component[0]!, new Set(component)));
   }
 
-  /** What is joined, whichever way the edges point. */
+  /**
+   * Splits the nodes into groups that no arrow joins.
+   * Ex: `comment → post` and `tag` alone give `[['comment', 'post'], ['tag']]`.
+   */
   components(): N[][] {
     const seen = new Set<N>();
     const components: N[][] = [];
@@ -116,12 +124,12 @@ export class Graph<N = string, L = string> {
     return components;
   }
 
-  /** The node, then what its edges lead to, nearest first. */
+  /** Ex: `comment → post → user`, from `comment`, gives `['comment', 'post', 'user']`. */
   reachableFrom(node: N): N[] {
     return this.walk(node, (current) => this.outgoing(current).map((edge) => edge.to));
   }
 
-  /** The node, then what leads to it, nearest first. */
+  /** Ex: `comment → post → user`, to `user`, gives `['user', 'post', 'comment']`. */
   reaching(node: N): N[] {
     return this.walk(node, (current) => this.incoming(current).map((edge) => edge.from));
   }

@@ -1,4 +1,3 @@
-/** Hands out the lowest of the numbers it holds, without reading them all — a binary heap. */
 export class LowestFirst {
   private readonly heap: number[] = [];
 
