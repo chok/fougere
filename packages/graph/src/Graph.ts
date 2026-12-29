@@ -1,4 +1,5 @@
 import type { Edge } from './Edge.js';
+import { Node } from './Node.js';
 import { PriorityQueue } from './PriorityQueue.js';
 
 /** What `order()` answers: `blocked` holds the nodes of a cycle, and those that wait for them. */
@@ -12,16 +13,10 @@ export interface Ordering<N> {
  * Ex: `graph.connect('comment', 'post', 'postId')`.
  */
 export class Graph<N = string, L = string> {
-  private readonly rank = new Map<N, number>();
-  private readonly leaving = new Map<N, Edge<N, L>[]>();
-  private readonly arriving = new Map<N, Edge<N, L>[]>();
+  readonly #nodes = new Map<N, Node<N, L>>();
 
   add(node: N): this {
-    if (this.rank.has(node)) return this;
-
-    this.rank.set(node, this.rank.size);
-    this.leaving.set(node, []);
-    this.arriving.set(node, []);
+    if (!this.#nodes.has(node)) this.#nodes.set(node, new Node(this.#nodes.size));
 
     return this;
   }
@@ -29,26 +24,27 @@ export class Graph<N = string, L = string> {
   connect(from: N, to: N, label: L): this {
     this.add(from).add(to);
 
-    const leaving = this.leaving.get(from)!;
-    if (leaving.some((edge) => edge.to === to && edge.label === label)) return this;
+    const { outgoing } = this.#nodes.get(from)!;
+    const { incoming } = this.#nodes.get(to)!;
+    if (outgoing.some((edge) => edge.to === to && edge.label === label)) return this;
 
     const edge = { from, to, label };
-    leaving.push(edge);
-    this.arriving.get(to)!.push(edge);
+    outgoing.push(edge);
+    incoming.push(edge);
 
     return this;
   }
 
   get nodes(): N[] {
-    return [...this.rank.keys()];
+    return [...this.#nodes.keys()];
   }
 
   outgoing(node: N): readonly Edge<N, L>[] {
-    return this.leaving.get(node) ?? [];
+    return this.#nodes.get(node)?.outgoing ?? [];
   }
 
   incoming(node: N): readonly Edge<N, L>[] {
-    return this.arriving.get(node) ?? [];
+    return this.#nodes.get(node)?.incoming ?? [];
   }
 
   /**
@@ -60,10 +56,10 @@ export class Graph<N = string, L = string> {
     const waitingOn = new Map<N, number>();
     const ready = new PriorityQueue();
 
-    for (const node of nodes) {
-      const count = this.outgoing(node).filter((edge) => edge.to !== node).length;
+    for (const [node, { outgoing, position }] of this.#nodes) {
+      const count = outgoing.filter((edge) => edge.to !== node).length;
       waitingOn.set(node, count);
-      if (count === 0) ready.push(this.rank.get(node)!);
+      if (count === 0) ready.push(position);
     }
 
     const ordered: N[] = [];
@@ -75,7 +71,7 @@ export class Graph<N = string, L = string> {
         if (from === node) continue;
         const left = waitingOn.get(from)! - 1;
         waitingOn.set(from, left);
-        if (left === 0) ready.push(this.rank.get(from)!);
+        if (left === 0) ready.push(this.positionOf(from));
       }
     }
 
@@ -102,7 +98,7 @@ export class Graph<N = string, L = string> {
     const seen = new Set<N>();
     const components: N[][] = [];
 
-    for (const node of this.rank.keys()) {
+    for (const node of this.#nodes.keys()) {
       if (seen.has(node)) continue;
       seen.add(node);
 
@@ -132,8 +128,12 @@ export class Graph<N = string, L = string> {
     return this.walk(node, (current) => this.incoming(current).map((edge) => edge.from));
   }
 
+  private positionOf(node: N): number {
+    return this.#nodes.get(node)!.position;
+  }
+
   private walk(start: N, next: (node: N) => N[]): N[] {
-    if (!this.rank.has(start)) return [];
+    if (!this.#nodes.has(start)) return [];
 
     const reached = [start];
     const seen = new Set(reached);
@@ -162,7 +162,7 @@ export class Graph<N = string, L = string> {
       stacked.add(node);
     };
 
-    for (const root of this.rank.keys()) {
+    for (const root of this.#nodes.keys()) {
       if (index.has(root)) continue;
       enter(root);
 
@@ -194,11 +194,11 @@ export class Graph<N = string, L = string> {
           stacked.delete(member);
           component.push(member);
         } while (member !== frame.node);
-        stronglyConnectedComponents.push(component.sort((a, b) => this.rank.get(a)! - this.rank.get(b)!));
+        stronglyConnectedComponents.push(component.sort((a, b) => this.positionOf(a) - this.positionOf(b)));
       }
     }
 
-    return stronglyConnectedComponents.sort((a, b) => this.rank.get(a[0]!)! - this.rank.get(b[0]!)!);
+    return stronglyConnectedComponents.sort((a, b) => this.positionOf(a[0]!) - this.positionOf(b[0]!));
   }
 
   private loopThrough(start: N, component: Set<N>): N[] {
