@@ -133,7 +133,10 @@ export class Graph<N = string, L = string> {
   }
 
   private get(node: N): Node<N, L> {
-    return this.#nodes.get(node)!;
+    const found = this.#nodes.get(node);
+    if (!found) throw new Error(`'${String(node)}' is not in the graph.`);
+
+    return found;
   }
 
   private walk(start: N, next: (node: N) => N[]): N[] {
