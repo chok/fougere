@@ -40,7 +40,7 @@ describe('Graph', () => {
 
   describe('order', () => {
     it('places a node after what it points to', () => {
-      expect(relations().order()).toEqual({ ordered: ['tag', 'post', 'user', 'comment', 'category'], cycle: [] });
+      expect(relations().order()).toEqual({ ordered: ['tag', 'post', 'user', 'comment', 'category'], blocked: [] });
     });
 
     it('takes the first added among the ready, as the seeds always did', () => {
@@ -52,7 +52,7 @@ describe('Graph', () => {
     it('is not held back by a loop', () => {
       const graph = new Graph().connect('category', 'category', 'parentId').connect('post', 'category', 'categoryId');
 
-      expect(graph.order()).toEqual({ ordered: ['category', 'post'], cycle: [] });
+      expect(graph.order()).toEqual({ ordered: ['category', 'post'], blocked: [] });
     });
 
     it('orders a graph of many nodes with nothing between them', () => {
@@ -69,7 +69,7 @@ describe('Graph', () => {
         .connect('b', 'a', 'aId')
         .add('d');
 
-      expect(graph.order()).toEqual({ ordered: ['d'], cycle: ['c', 'a', 'b'] });
+      expect(graph.order()).toEqual({ ordered: ['d'], blocked: ['c', 'a', 'b'] });
     });
   });
 

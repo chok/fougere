@@ -11,8 +11,8 @@ import type { Extension } from './Extension.js';
 /** What the ordering satisfied, and what no order can. */
 interface SeedOrder {
   ordered: SeedEntry[];
-  /** Seeds whose `ref()` targets wait on each other — no order plants them all. */
-  cycle: SeedEntry[];
+  /** Seeds naming each other by `ref()`, and those waiting on them — no order plants them all. */
+  blocked: SeedEntry[];
 }
 
 /** Seeds in dependency order: a `ref()` target before its referrer. */
@@ -31,10 +31,10 @@ export function orderSeeds(fronds: FrondDescriptor[]): SeedOrder {
     }
   }
 
-  const { ordered, cycle } = waiting.order();
+  const { ordered, blocked } = waiting.order();
   const seedsOf = (entities: string[]) => entities.flatMap((entity) => seeded.get(entity)!);
 
-  return { ordered: seedsOf(ordered), cycle: seedsOf(cycle) };
+  return { ordered: seedsOf(ordered), blocked: seedsOf(blocked) };
 }
 
 /**
@@ -75,15 +75,15 @@ export function seeding(report?: (message: string) => void): Extension {
   return {
     name: 'seeds',
     up: async (app: App) => {
-      const { ordered, cycle } = orderSeeds(app.fronds);
-      if (cycle.length > 0) {
+      const { ordered, blocked } = orderSeeds(app.fronds);
+      if (blocked.length > 0) {
         report?.(
-          `  ${cycle.map((seed) => seed.entityName).join(', ')}: a ref() cycle, and no order `
+          `  ${blocked.map((seed) => seed.entityName).join(', ')}: some name each other by ref(), and no order `
           + 'plants them all — planted in the order they are declared, and the source answers for the rest',
         );
       }
 
-      const seeds = [...ordered, ...cycle];
+      const seeds = [...ordered, ...blocked];
       if (seeds.length > 0) await runSeeds(app, seeds, report);
     },
   };

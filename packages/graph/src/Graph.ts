@@ -4,7 +4,7 @@ import { LowestFirst } from './LowestFirst.js';
 /** What an order places, and what no order can: a cycle and every node waiting on one. */
 export interface Ordering<N> {
   ordered: N[];
-  cycle: N[];
+  blocked: N[];
 }
 
 /** A labelled directed multigraph, read both ways, in the order its nodes were added. */
@@ -81,7 +81,7 @@ export class Graph<N = string, L = string> {
 
     const placed = new Set(ordered);
 
-    return { ordered, cycle: nodes.filter((node) => !placed.has(node)) };
+    return { ordered, blocked: nodes.filter((node) => !placed.has(node)) };
   }
 
   /** One closed path per knot of nodes that reach each other — `[a, b, a]`, or `[a, a]` for a loop. */

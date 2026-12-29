@@ -20,8 +20,9 @@ class Note extends entity({ id: primary(), body: text(), tag: ref(Tag) }) {}
 // wait on each other — `schema/demo/06-circular-relations.ts` states the rule.
 class Author extends entity({ id: primary(), name: text(), latest: ref((): Entity => Post) }) {}
 class Post extends entity({ id: primary(), title: text(), author: ref(Author) }) {}
+class Badge extends entity({ id: primary(), owner: ref(Author) }) {}
 
-const held: Record<string, unknown> = { tag: Tag, note: Note, author: Author, post: Post };
+const held: Record<string, unknown> = { tag: Tag, note: Note, author: Author, post: Post, badge: Badge };
 
 function frond(names: string[]): FrondDescriptor {
   const seeds: SeedEntry[] = names.map((name) => ({ entityName: name, data: [], filePath: `${name}.seed.ts` }));
@@ -42,38 +43,45 @@ const named = (seeds: SeedEntry[]) => seeds.map((seed) => seed.entityName);
 
 describe('the seed ordering', () => {
   it('plants a ref() target before its referrer', () => {
-    const { ordered, cycle } = orderSeeds([frond(['note', 'tag'])]);
+    const { ordered, blocked } = orderSeeds([frond(['note', 'tag'])]);
 
     expect(named(ordered)).toEqual(['tag', 'note']);
-    expect(cycle).toEqual([]);
+    expect(blocked).toEqual([]);
   });
 
   it('waits for nothing an entity does not reference', () => {
-    const { ordered, cycle } = orderSeeds([frond(['tag'])]);
+    const { ordered, blocked } = orderSeeds([frond(['tag'])]);
 
     expect(named(ordered)).toEqual(['tag']);
-    expect(cycle).toEqual([]);
+    expect(blocked).toEqual([]);
   });
 
   it('does not wait on a target nobody seeds', () => {
     // `note` refs `tag`; with no tag seed, whatever put those rows there already satisfied it.
-    const { ordered, cycle } = orderSeeds([frond(['note'])]);
+    const { ordered, blocked } = orderSeeds([frond(['note'])]);
 
     expect(named(ordered)).toEqual(['note']);
-    expect(cycle).toEqual([]);
+    expect(blocked).toEqual([]);
   });
 
   it('names the members of a cycle instead of ordering them', () => {
-    const { ordered, cycle } = orderSeeds([frond(['author', 'post'])]);
+    const { ordered, blocked } = orderSeeds([frond(['author', 'post'])]);
 
     expect(ordered).toEqual([]);
-    expect(named(cycle).sort()).toEqual(['author', 'post']);
+    expect(named(blocked).sort()).toEqual(['author', 'post']);
+  });
+
+  it('blocks what waits on a cycle with it', () => {
+    const { ordered, blocked } = orderSeeds([frond(['tag', 'badge', 'author', 'post'])]);
+
+    expect(named(ordered)).toEqual(['tag']);
+    expect(named(blocked).sort()).toEqual(['author', 'badge', 'post']);
   });
 
   it('keeps what it could order beside what it could not', () => {
-    const { ordered, cycle } = orderSeeds([frond(['note', 'tag', 'author', 'post'])]);
+    const { ordered, blocked } = orderSeeds([frond(['note', 'tag', 'author', 'post'])]);
 
     expect(named(ordered)).toEqual(['tag', 'note']);
-    expect(named(cycle).sort()).toEqual(['author', 'post']);
+    expect(named(blocked).sort()).toEqual(['author', 'post']);
   });
 });

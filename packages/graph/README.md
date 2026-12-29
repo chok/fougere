@@ -28,7 +28,7 @@ relations.incoming('post');        // [{ from: 'comment', to: 'post', label: 'po
 
 ```ts
 relations.order();
-// { ordered: ['tag', 'post', 'user', 'comment', 'category'], cycle: [] }
+// { ordered: ['tag', 'post', 'user', 'comment', 'category'], blocked: [] }
 relations.cycles();                // [['category', 'category']]
 relations.components();            // [['tag'], ['comment', 'post', 'user'], ['category']]
 relations.reachableFrom('comment');   // ['comment', 'post', 'user']
@@ -36,7 +36,7 @@ relations.reaching('post');           // ['post', 'comment']
 ```
 
 - `order()` places each node after the nodes it points to, the first added first among those ready.
-  What no order can place — a cycle, and whatever waits on one — comes back as `cycle`. A loop places
+  What no order can place — a cycle, and whatever waits on one — comes back as `blocked`. A loop places
   a node against no other, so it orders nothing.
 - `cycles()` gives one closed path per group of nodes that reach each other, loops included.
 - `components()` joins nodes whichever way their edges point.
