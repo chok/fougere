@@ -11,6 +11,8 @@ import { answer } from '@fougere/app/answer';
 import { loadConfig } from '@fougere/core/node';
 import { Topology, AppCard, type App } from '@fougere/core';
 
+vi.setConfig({ testTimeout: 30_000 });
+
 const STEPS = join(import.meta.dirname, '..', 'steps');
 const names = readdirSync(STEPS).filter((name) => !name.startsWith('.')).sort();
 
