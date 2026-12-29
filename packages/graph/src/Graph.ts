@@ -12,8 +12,6 @@ export interface Ordering<N> {
  * Ex: `graph.connect('comment', 'post', 'postId')`.
  */
 export class Graph<N = string, L = string> {
-  private static readonly none: readonly never[] = [];
-
   private readonly rank = new Map<N, number>();
   private readonly leaving = new Map<N, Edge<N, L>[]>();
   private readonly arriving = new Map<N, Edge<N, L>[]>();
@@ -46,11 +44,11 @@ export class Graph<N = string, L = string> {
   }
 
   outgoing(node: N): readonly Edge<N, L>[] {
-    return this.leaving.get(node) ?? Graph.none;
+    return this.leaving.get(node) ?? [];
   }
 
   incoming(node: N): readonly Edge<N, L>[] {
-    return this.arriving.get(node) ?? Graph.none;
+    return this.arriving.get(node) ?? [];
   }
 
   /**
