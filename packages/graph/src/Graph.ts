@@ -24,8 +24,8 @@ export class Graph<N = string, L = string> {
   connect(from: N, to: N, label: L): this {
     this.add(from).add(to);
 
-    const source = this.#nodes.get(from)!;
-    const target = this.#nodes.get(to)!;
+    const source = this.get(from);
+    const target = this.get(to);
     if (source.pointsTo(to, label)) return this;
 
     const edge = { from, to, label };
@@ -71,7 +71,7 @@ export class Graph<N = string, L = string> {
         if (from === node) continue;
         const left = waitingOn.get(from)! - 1;
         waitingOn.set(from, left);
-        if (left === 0) ready.push(this.positionOf(from));
+        if (left === 0) ready.push(this.get(from).position);
       }
     }
 
@@ -132,8 +132,8 @@ export class Graph<N = string, L = string> {
     return this.walk(node, (current) => this.incoming(current).map((edge) => edge.from));
   }
 
-  private positionOf(node: N): number {
-    return this.#nodes.get(node)!.position;
+  private get(node: N): Node<N, L> {
+    return this.#nodes.get(node)!;
   }
 
   private walk(start: N, next: (node: N) => N[]): N[] {
@@ -200,13 +200,13 @@ export class Graph<N = string, L = string> {
           component.push(member);
         } while (member !== frame.node);
         stronglyConnectedComponents.push(
-          component.sort((a, b) => this.positionOf(a) - this.positionOf(b)),
+          component.sort((a, b) => this.get(a).position - this.get(b).position),
         );
       }
     }
 
     return stronglyConnectedComponents.sort(
-      (a, b) => this.positionOf(a[0]!) - this.positionOf(b[0]!),
+      (a, b) => this.get(a[0]!).position - this.get(b[0]!).position,
     );
   }
 
