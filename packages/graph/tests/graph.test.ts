@@ -40,13 +40,13 @@ describe('Graph', () => {
 
   describe('order', () => {
     it('places a node after what it points to', () => {
-      expect(relations().order()).toEqual({ ordered: ['tag', 'post', 'user', 'comment', 'category'], blocked: [] });
+      expect(relations().order()).toEqual({ ordered: ['tag', 'post', 'user', 'category', 'comment'], blocked: [] });
     });
 
-    it('takes the first added among the ready, as the seeds always did', () => {
-      const graph = new Graph().connect('a', 'c', 'cId').add('b');
+    it('places a node only once all it points to are placed', () => {
+      const graph = new Graph().connect('a', 'b', 'bId').connect('a', 'd', 'dId').connect('d', 'c', 'cId');
 
-      expect(graph.order().ordered).toEqual(['c', 'a', 'b']);
+      expect(graph.order().ordered).toEqual(['b', 'c', 'd', 'a']);
     });
 
     it('is not held back by a loop', () => {

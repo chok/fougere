@@ -17,7 +17,7 @@ export class Graph<N = string, L = string> {
   readonly #nodes = new Map<N, Node<N, L>>();
 
   add(name: N): this {
-    if (!this.#nodes.has(name)) this.#nodes.set(name, new Node(this.#nodes.size));
+    if (!this.#nodes.has(name)) this.#nodes.set(name, new Node());
 
     return this;
   }

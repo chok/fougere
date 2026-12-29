@@ -1,70 +1,73 @@
 import type { Node } from './Node.js';
 
 export class CycleSearch<N, L> {
-  constructor(private readonly nodes: ReadonlyMap<N, Node<N, L>>) {}
+  private readonly names: N[];
+  private readonly groupOf = new Map<N, N>();
+
+  constructor(private readonly nodes: ReadonlyMap<N, Node<N, L>>) {
+    this.names = [...nodes.keys()];
+  }
 
   run(): N[][] {
     return this.groups()
-      .filter((group) => group.length > 1 || this.targets(group[0]!).includes(group[0]!))
+      .filter((group) => group.length > 1 || this.pointsToItself(group[0]!))
       .map((group) => this.shortestLoop(group));
   }
 
+  /**
+   * The nodes that lead to each other, by [Kosaraju's algorithm](https://en.wikipedia.org/wiki/Kosaraju%27s_algorithm).
+   * Ex: `user → team → user → badge` gives `[['user', 'team'], ['badge']]`.
+   */
   private groups(): N[][] {
-    const firstOf = new Map<N, N>();
-    for (const first of this.deepestFirst().reverse()) {
-      if (firstOf.has(first)) continue;
-
-      firstOf.set(first, first);
-      const group = [first];
-      for (const name of group) {
-        for (const source of this.sources(name)) {
-          if (firstOf.has(source)) continue;
-          firstOf.set(source, first);
-          group.push(source);
-        }
-      }
+    for (const name of this.targetsFirst().reverse()) {
+      if (!this.groupOf.has(name)) this.gather(name);
     }
 
-    return [...Map.groupBy(this.nodes.keys(), (name) => firstOf.get(name)).values()];
+    return [...Map.groupBy(this.names, (name) => this.groupOf.get(name)).values()];
   }
 
-  private deepestFirst(): N[] {
+  private targetsFirst(): N[] {
     const visited = new Set<N>();
-    const finished: N[] = [];
-    const path: { name: N; targets: Iterator<N> }[] = [];
-    const visit = (name: N) => {
-      if (visited.has(name)) return;
-      visited.add(name);
-      path.push({ name, targets: this.targets(name).values() });
-    };
+    const left: N[] = [];
+    const steps = this.names.map((name) => ({ name, leaving: false }));
 
-    for (const start of this.nodes.keys()) {
-      visit(start);
-      while (path.length > 0) {
-        const { name, targets } = path.at(-1)!;
-        const target = targets.next();
-        if (!target.done) visit(target.value);
-        else {
-          finished.push(name);
-          path.pop();
-        }
-      }
+    while (steps.length > 0) {
+      const { name, leaving } = steps.pop()!;
+      if (leaving) left.push(name);
+      if (leaving || visited.has(name)) continue;
+
+      visited.add(name);
+      steps.push({ name, leaving: true });
+      for (const target of this.node(name).targets()) steps.push({ name: target, leaving: false });
     }
 
-    return finished;
+    return left;
+  }
+
+  private gather(first: N): void {
+    this.groupOf.set(first, first);
+    const group = [first];
+
+    for (const name of group) {
+      for (const source of this.node(name).sources()) {
+        if (this.groupOf.has(source)) continue;
+        this.groupOf.set(source, first);
+        group.push(source);
+      }
+    }
   }
 
   private shortestLoop(group: readonly N[]): N[] {
     const start = group[0]!;
     const inGroup = new Set(group);
-    const previous = new Map<N, N>();
+    const cameFrom = new Map<N, N>();
     const reached: N[] = [start];
 
     for (const name of reached) {
-      for (const target of this.targets(name)) {
-        if (target === start) return [...this.pathTo(name, previous), start];
-        if (!inGroup.has(target) || previous.has(target)) continue;
-        previous.set(target, name);
+      for (const target of this.node(name).targets()) {
+        if (target === start) return [...this.pathTo(name, cameFrom), start];
+        if (!inGroup.has(target) || cameFrom.has(target)) continue;
+        cameFrom.set(target, name);
         reached.push(target);
       }
     }
@@ -72,18 +75,18 @@ export class CycleSearch<N, L> {
     throw new Error(`No path comes back to '${String(start)}'.`);
   }
 
-  private pathTo(end: N, previous: ReadonlyMap<N, N>): N[] {
+  private pathTo(end: N, cameFrom: ReadonlyMap<N, N>): N[] {
     const path = [end];
-    for (const name of path) if (previous.has(name)) path.push(previous.get(name)!);
+    for (const name of path) if (cameFrom.has(name)) path.push(cameFrom.get(name)!);
 
     return path.reverse();
   }
 
-  private targets(name: N): N[] {
-    return this.nodes.get(name)!.targets();
+  private pointsToItself(name: N): boolean {
+    return this.node(name).targets().includes(name);
   }
 
-  private sources(name: N): N[] {
-    return this.nodes.get(name)!.sources();
+  private node(name: N): Node<N, L> {
+    return this.nodes.get(name)!;
   }
 }

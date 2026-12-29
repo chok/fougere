@@ -28,19 +28,18 @@ relations.incoming('post');        // [{ from: 'comment', to: 'post', label: 'po
 
 ```ts
 relations.order();
-// { ordered: ['tag', 'post', 'user', 'comment', 'category'], blocked: [] }
+// { ordered: ['tag', 'post', 'user', 'category', 'comment'], blocked: [] }
 relations.cycles();                // [['category', 'category']]
 relations.components();            // [['tag'], ['comment', 'post', 'user'], ['category']]
 relations.reachableFrom('comment');   // ['comment', 'post', 'user']
 relations.reaching('post');           // ['post', 'comment']
 ```
 
-- `order()` places each node after the nodes it points to, the first added first among those ready.
-  What no order can place — a cycle, and whatever waits on one — comes back as `blocked`. A loop places
-  a node against no other, so it orders nothing.
+- `order()` places each node after the nodes it points to. The nodes of a cycle, and those that wait
+  for them, come back as `blocked`. A node that points to itself is placed like any other.
 - `cycles()` gives one closed path per group of nodes that reach each other, loops included.
 - `components()` joins nodes whichever way their edges point.
 - `reachableFrom()` follows the edges, `reaching()` follows them back.
 
-Every answer follows the order the nodes were added in. Whether a cycle is a fault is the caller's to
+The same graph always gives the same answer. Whether a cycle is a fault is the caller's to
 say: `Category.parentId` is legal, a class asking for itself is not.
