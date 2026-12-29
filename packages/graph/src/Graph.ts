@@ -24,13 +24,13 @@ export class Graph<N = string, L = string> {
   connect(from: N, to: N, label: L): this {
     this.add(from).add(to);
 
-    const { outgoing } = this.#nodes.get(from)!;
-    const { incoming } = this.#nodes.get(to)!;
-    if (outgoing.some((edge) => edge.to === to && edge.label === label)) return this;
+    const source = this.#nodes.get(from)!;
+    const target = this.#nodes.get(to)!;
+    if (source.pointsTo(to, label)) return this;
 
     const edge = { from, to, label };
-    outgoing.push(edge);
-    incoming.push(edge);
+    source.outgoing.push(edge);
+    target.incoming.push(edge);
 
     return this;
   }
@@ -86,7 +86,11 @@ export class Graph<N = string, L = string> {
    */
   cycles(): N[][] {
     return this.stronglyConnectedComponents()
-      .filter((component) => component.length > 1 || this.outgoing(component[0]!).some((edge) => edge.to === component[0]))
+      .filter(
+        (component) =>
+          component.length > 1 ||
+          this.outgoing(component[0]!).some((edge) => edge.to === component[0]),
+      )
       .map((component) => this.loopThrough(component[0]!, new Set(component)));
   }
 
@@ -184,7 +188,8 @@ export class Graph<N = string, L = string> {
 
         path.pop();
         const parent = path[path.length - 1];
-        if (parent) low.set(parent.node, Math.min(low.get(parent.node)!, low.get(frame.node)!));
+        if (parent)
+          low.set(parent.node, Math.min(low.get(parent.node)!, low.get(frame.node)!));
         if (low.get(frame.node) !== index.get(frame.node)) continue;
 
         const component: N[] = [];
@@ -194,11 +199,15 @@ export class Graph<N = string, L = string> {
           stacked.delete(member);
           component.push(member);
         } while (member !== frame.node);
-        stronglyConnectedComponents.push(component.sort((a, b) => this.positionOf(a) - this.positionOf(b)));
+        stronglyConnectedComponents.push(
+          component.sort((a, b) => this.positionOf(a) - this.positionOf(b)),
+        );
       }
     }
 
-    return stronglyConnectedComponents.sort((a, b) => this.positionOf(a[0]!) - this.positionOf(b[0]!));
+    return stronglyConnectedComponents.sort(
+      (a, b) => this.positionOf(a[0]!) - this.positionOf(b[0]!),
+    );
   }
 
   private loopThrough(start: N, component: Set<N>): N[] {
@@ -209,7 +218,8 @@ export class Graph<N = string, L = string> {
       for (const { to } of this.outgoing(queue[index]!)) {
         if (to === start) {
           const back: N[] = [];
-          for (let node = queue[index]!; node !== start; node = cameFrom.get(node)!) back.push(node);
+          for (let node = queue[index]!; node !== start; node = cameFrom.get(node)!)
+            back.push(node);
 
           return [start, ...back.reverse(), start];
         }
