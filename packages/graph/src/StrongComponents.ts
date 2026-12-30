@@ -1,7 +1,7 @@
 import type { Node } from './Node.js';
 import { StrictMap } from './StrictMap.js';
 
-export class Groups<N, L> {
+export class StrongComponents<N, L> {
   private readonly names: N[];
   private readonly groupOf = new StrictMap<N, N>();
   private readonly starts: N[];

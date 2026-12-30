@@ -1,5 +1,5 @@
 import type { Edge } from './Edge.js';
-import { Groups } from './Groups.js';
+import { StrongComponents } from './StrongComponents.js';
 import { Node } from './Node.js';
 import { StrictMap } from './StrictMap.js';
 
@@ -50,7 +50,7 @@ export class Graph<N = string, L = string> {
    * Ex: `comment → post → user` gives `['user', 'post', 'comment']`.
    */
   order(): N[] {
-    return new Groups(this.#nodes).ordered().flat();
+    return new StrongComponents(this.#nodes).ordered().flat();
   }
 
   /**
@@ -58,7 +58,7 @@ export class Graph<N = string, L = string> {
    * Ex: `user → team → user` gives `[['user', 'team', 'user']]`.
    */
   cycles(): N[][] {
-    return new Groups(this.#nodes).cycles();
+    return new StrongComponents(this.#nodes).cycles();
   }
 
   /**
