@@ -48,36 +48,40 @@ describe('Graph', () => {
 
   describe('order', () => {
     it('places a node after what it points to', () => {
-      expect(relations().order()).toEqual({ ordered: ['tag', 'post', 'user', 'category', 'comment'], blocked: [] });
+      expect(relations().order()).toEqual(['tag', 'user', 'post', 'comment', 'category']);
     });
 
     it('places a node only once all it points to are placed', () => {
       const graph = new Graph().connect('a', 'b', 'bId').connect('a', 'd', 'dId').connect('d', 'c', 'cId');
 
-      expect(graph.order().ordered).toEqual(['b', 'c', 'd', 'a']);
+      const order = graph.order();
+
+      expect(order).toHaveLength(4);
+      expect(order.at(-1)).toBe('a');
+      expect(order.indexOf('c')).toBeLessThan(order.indexOf('d'));
     });
 
     it('is not held back by a loop', () => {
       const graph = new Graph().connect('category', 'category', 'parentId').connect('post', 'category', 'categoryId');
 
-      expect(graph.order()).toEqual({ ordered: ['category', 'post'], blocked: [] });
+      expect(graph.order()).toEqual(['category', 'post']);
     });
 
     it('orders a graph of many nodes with nothing between them', () => {
       const graph = new Graph<number, string>();
       for (let node = 0; node < 200_000; node++) graph.add(node);
 
-      expect(graph.order().ordered).toHaveLength(200_000);
+      expect(graph.order()).toHaveLength(200_000);
     });
 
-    it('leaves out a cycle and what waits on it, in the order they were added', () => {
+    it('keeps a cycle together, in the order it was added, and places what points to it after', () => {
       const graph = new Graph()
         .connect('c', 'a', 'aId')
         .connect('a', 'b', 'bId')
         .connect('b', 'a', 'aId')
         .add('d');
 
-      expect(graph.order()).toEqual({ ordered: ['d'], blocked: ['c', 'a', 'b'] });
+      expect(graph.order()).toEqual(['a', 'b', 'c', 'd']);
     });
   });
 

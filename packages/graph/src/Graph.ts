@@ -1,13 +1,7 @@
-import { CycleSearch } from './CycleSearch.js';
 import type { Edge } from './Edge.js';
+import { Groups } from './Groups.js';
 import { Node } from './Node.js';
 import { StrictMap } from './StrictMap.js';
-import { TopologicalSort } from './TopologicalSort.js';
-
-export interface Ordering<N> {
-  ordered: N[];
-  blocked: N[];
-}
 
 /**
  * Nodes, and arrows with a name between them.
@@ -55,8 +49,8 @@ export class Graph<N = string, L = string> {
   /**
    * Ex: `comment → post → user` gives `['user', 'post', 'comment']`.
    */
-  order(): Ordering<N> {
-    return new TopologicalSort(this.#nodes).run();
+  order(): N[] {
+    return new Groups(this.#nodes).ordered().flat();
   }
 
   /**
@@ -64,7 +58,7 @@ export class Graph<N = string, L = string> {
    * Ex: `user → team → user` gives `[['user', 'team', 'user']]`.
    */
   cycles(): N[][] {
-    return new CycleSearch(this.#nodes).run();
+    return new Groups(this.#nodes).cycles();
   }
 
   /**

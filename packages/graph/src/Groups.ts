@@ -1,36 +1,34 @@
 import type { Node } from './Node.js';
 import { StrictMap } from './StrictMap.js';
 
-export class CycleSearch<N, L> {
+export class Groups<N, L> {
   private readonly names: N[];
-  private readonly groupOf = new Map<N, N>();
+  private readonly groupOf = new StrictMap<N, N>();
+  private readonly starts: N[];
+  private readonly groups: StrictMap<N, N[]>;
 
   constructor(private readonly nodes: StrictMap<N, Node<N, L>>) {
     this.names = [...nodes.keys()];
+    this.starts = this.targetsFirst().reverse().filter((name) => this.gather(name));
+    this.groups = new StrictMap(Map.groupBy(this.names, (name) => this.groupOf.get(name)));
   }
 
-  run(): N[][] {
-    return this.groups()
-      .filter((group) => group.length > 1 || group.some((name) => this.pointsToItself(name)))
-      .map((group) => this.shortestLoop(group));
+  ordered(): N[][] {
+    return this.starts.toReversed().map((start) => this.groups.get(start));
   }
 
-  /**
-   * The nodes that lead to each other, by [Kosaraju's algorithm](https://en.wikipedia.org/wiki/Kosaraju%27s_algorithm).
-   * Ex: `user → team → user → badge` gives `[['user', 'team'], ['badge']]`.
-   */
-  private groups(): N[][] {
-    for (const name of this.targetsFirst().reverse()) {
-      if (!this.groupOf.has(name)) this.gather(name);
-    }
+  cycles(): N[][] {
+    return [...this.groups.values()].filter((group) => this.goesRound(group)).map((group) => this.shortestLoop(group));
+  }
 
-    return [...Map.groupBy(this.names, (name) => this.groupOf.get(name)).values()];
+  private goesRound(group: readonly N[]): boolean {
+    return group.length > 1 || group.some((name) => this.nodes.get(name).targets().includes(name));
   }
 
   private targetsFirst(): N[] {
     const visited = new Set<N>();
     const left: N[] = [];
-    const steps = this.names.map((name) => ({ name, leaving: false }));
+    const steps = this.names.toReversed().map((name) => ({ name, leaving: false }));
 
     for (let step = steps.pop(); step; step = steps.pop()) {
       const { name, leaving } = step;
@@ -45,7 +43,8 @@ export class CycleSearch<N, L> {
     return left;
   }
 
-  private gather(first: N): void {
+  private gather(first: N): boolean {
+    if (this.groupOf.has(first)) return false;
     this.groupOf.set(first, first);
     const group = [first];
 
@@ -56,6 +55,8 @@ export class CycleSearch<N, L> {
         group.push(source);
       }
     }
+
+    return true;
   }
 
   private shortestLoop(group: readonly N[]): N[] {
@@ -81,9 +82,5 @@ export class CycleSearch<N, L> {
     for (const name of path) if (cameFrom.has(name)) path.push(cameFrom.get(name));
 
     return path.reverse();
-  }
-
-  private pointsToItself(name: N): boolean {
-    return this.nodes.get(name).targets().includes(name);
   }
 }

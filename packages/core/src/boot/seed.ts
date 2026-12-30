@@ -8,11 +8,10 @@ import type { SeedFactory } from '../descriptor/SeedFactory.js';
 import type { App } from './App.js';
 import type { Extension } from './Extension.js';
 
-/** What the ordering satisfied, and what no order can. */
 interface SeedOrder {
   ordered: SeedEntry[];
-  /** Seeds naming each other by `ref()`, and those waiting on them — no order plants them all. */
-  blocked: SeedEntry[];
+  /** Ex: `[['user', 'team', 'user']]` when each names the other by `ref()`. */
+  cycles: string[][];
 }
 
 /** Seeds in dependency order: a `ref()` target before its referrer. */
@@ -27,14 +26,11 @@ export function orderSeeds(fronds: FrondDescriptor[]): SeedOrder {
   for (const entity of seeded.keys()) waiting.add(entity);
   for (const entity of seeded.keys()) {
     for (const { to, label } of relations.edgesFrom(entity)) {
-      if (seeded.has(to)) waiting.connect(entity, to, label);
+      if (to !== entity && seeded.has(to)) waiting.connect(entity, to, label);
     }
   }
 
-  const { ordered, blocked } = waiting.order();
-  const seedsOf = (entities: string[]) => entities.flatMap((entity) => seeded.get(entity)!);
-
-  return { ordered: seedsOf(ordered), blocked: seedsOf(blocked) };
+  return { ordered: waiting.order().flatMap((entity) => seeded.get(entity) ?? []), cycles: waiting.cycles() };
 }
 
 /**
@@ -75,16 +71,15 @@ export function seeding(report?: (message: string) => void): Extension {
   return {
     name: 'seeds',
     up: async (app: App) => {
-      const { ordered, blocked } = orderSeeds(app.fronds);
-      if (blocked.length > 0) {
+      const { ordered, cycles } = orderSeeds(app.fronds);
+      if (cycles.length > 0) {
         report?.(
-          `  ${blocked.map((seed) => seed.entityName).join(', ')}: some name each other by ref(), and no order `
+          `  ${cycles.map((cycle) => cycle.join(' → ')).join(', ')}: each names the next by ref(), and no order `
           + 'plants them all — planted in the order they are declared, and the source answers for the rest',
         );
       }
 
-      const seeds = [...ordered, ...blocked];
-      if (seeds.length > 0) await runSeeds(app, seeds, report);
+      if (ordered.length > 0) await runSeeds(app, ordered, report);
     },
   };
 }

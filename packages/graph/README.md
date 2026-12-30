@@ -28,15 +28,15 @@ relations.edgesTo('post');        // [{ from: 'comment', to: 'post', label: 'pos
 
 ```ts
 relations.order();
-// { ordered: ['tag', 'post', 'user', 'category', 'comment'], blocked: [] }
+// ['tag', 'user', 'post', 'comment', 'category']
 relations.cycles();                // [['category', 'category']]
 relations.components();            // [['tag'], ['comment', 'post', 'user'], ['category']]
 relations.deepTargets('comment');  // ['post', 'user']
 relations.deepSources('post');     // ['comment']
 ```
 
-- `order()` places each node after the nodes it points to. The nodes of a cycle, and those that wait
-  for them, come back as `blocked`. A node that points to itself is placed like any other.
+- `order()` places each node after the nodes it points to. No order suits the nodes of a
+  cycle: they stay together, in the order they were added, and `cycles()` names them.
 - `cycles()` gives one closed path per group of nodes that reach each other, loops included.
 - `components()` joins nodes whichever way their edges point.
 - `deepTargets()` is all a node leads to, however far; `deepSources()` is all that leads to it.
