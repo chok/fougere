@@ -4,8 +4,8 @@ import type { Decoder } from './Decoder.js';
 import type { Encoder } from './Encoder.js';
 
 /**
- * The codecs by name: `decoders` in, `encoders` out, `aliases` for a pair.
- * Ex: `Boundaries.aliases.register('isoDate', { in: { decode: 'isoDate' }, out: { encode: 'isoDate' } })`.
+ * The conversions a field may name, for its way in and its way out.
+ * Ex: `Boundaries.decoders.register('fromCents', (cents) => ({ value: cents / 100 }))`.
  */
 export const Boundaries = {
   decoders: new Registry<Decoder>('boundary decoder', 'call Boundaries.decoders.register(name, fn)'),

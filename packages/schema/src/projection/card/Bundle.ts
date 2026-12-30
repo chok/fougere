@@ -13,7 +13,10 @@ import { ENVELOPE } from './Envelope.js';
 
 type SchemaSet = Record<string, SchemaView> | SchemaView[];
 
-/** A portable schema map and the decisions that only a map can make. */
+/**
+ * The cards of several entities, to send or to compare.
+ * Ex: `Bundle.fromSchemas([User, Post])`.
+ */
 export class Bundle {
   private constructor(readonly descriptor: SchemaBundle) {}
 

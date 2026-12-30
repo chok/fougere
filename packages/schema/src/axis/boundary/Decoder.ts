@@ -1,4 +1,4 @@
 import type { Verdict } from '../../lib/Verdict.js';
 
-/** Turns a wire value into a domain value, and accepts a value it already produced. */
+/** Must also accept a value it already converted: it may be asked twice. */
 export type Decoder = (value: unknown) => Verdict;

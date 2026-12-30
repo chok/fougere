@@ -21,7 +21,8 @@ import type { SchemaDescriptor } from './SchemaDescriptor.js';
 type FieldsOf<T> = { [K in keyof T]-?: Field<T[K]> };
 
 /**
- * One portable schema description and every decision made about that description.
+ * An entity written as JSON, for another process to read.
+ * Ex: `Card.fromSchema(Post).descriptor`.
  *
  * Documented: [the identity card](https://fougere.dev/docs/extending/card-and-wire).
  */
@@ -55,10 +56,6 @@ export class Card<T = Values<Fields>> {
     return new Card<T>(descriptor);
   }
 
-  /**
-   * The entity's name.
-   * Ex: `Post.pick(…)` answers `Post`.
-   */
   static titleOf(schema: SchemaView): string {
     return schema.derivation?.sourceName ?? schema.name;
   }
@@ -80,12 +77,10 @@ export class Card<T = Values<Fields>> {
     return schema as unknown as SchemaConstructor<FieldsOf<T>>;
   }
 
-  /** What changed between two descriptions of the same entity. */
   diff(other: Card, options: DiffOptions = {}): Diff {
     return new SchemaComparison(this.descriptor, other.descriptor, options).diff();
   }
 
-  /** The fields it describes, once it is known to be a card this version reads. */
   private properties(name: string | undefined): Record<string, FieldDescriptor> {
     const { descriptor } = this;
     const subject = name ? `schema '${name}'` : 'this schema';

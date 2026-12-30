@@ -1,0 +1,21 @@
+---
+'@fougere/schema': minor
+'@fougere/core': minor
+'@fougere/adapter-graphql': minor
+'@fougere/adapter-sql': patch
+'@fougere/app': patch
+'@fougere/cli': patch
+'@fougere/admin': patch
+'@fougere/testing': patch
+'@fougere/compiler': patch
+'@fougere/auth-better': patch
+---
+
+- Breaking: an axis is read with the words of its declaration. `Role.of(field).isPrimary()` is `.primary`, `isUnique()` is `.unique`, `isIndexed()` is `.index`, `isReference()` is `.relation?.kind === 'one'`, `target` is `.relation?.to()`. `Lifecycle.of(field).immutable()` is `.update === 'forbidden'`, `generator()` is `.create?.generate`, `literal?.value` is `.create?.value`. `Boundary.of(field).readOnly()` is `.in === 'closed'`, `writeOnly()` is `.out === 'closed'`.
+- Breaking: `vocabulary()` is `rule()`, and its type `FieldWord` is `Rule`. `Boundary.forShape()` and `Boundary.declared()` are gone.
+- An object inside a field, `json(Line)`, is judged as an entity: a conversion or a text format named by one of its fields was ignored, and is applied. Its refusals say `Required` and `Unknown field`, as those of a row do.
+- A key an object inside a field does not name is no longer sent back to a caller.
+- `Post.extend({ note: text })`, the parentheses forgotten, is refused under the name of the field; it was accepted, and the first call failed.
+- GraphQL no longer offers a field the server fills, `created()`, which it refused each time.
+- A field that takes `null`, left blank in a terminal or in GraphQL, is sent as `null` to create a row; it was refused as `Required`.
+- `field.canBeEmpty()` says whether a person may leave it blank.

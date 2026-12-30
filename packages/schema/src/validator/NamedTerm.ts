@@ -17,8 +17,8 @@ const REGISTRIES = {
 } as const;
 
 /**
- * A name a field gives for a registry to answer.
- * Ex: `format: 'slug'`, `generate: 'ulid'`.
+ * A name a field uses, that a project or a package must define.
+ * Ex: `slug` in `text({ format: 'slug' })`.
  */
 export class NamedTerm {
   constructor(
@@ -27,7 +27,6 @@ export class NamedTerm {
     readonly name: string,
   ) {}
 
-  /** Every term the fields of a schema name. */
   static in(schema: SchemaView): NamedTerm[] {
     return Object.entries(schema.getFields()).flatMap(([key, field]) =>
       NamedTerm.of(field).map(([kind, name]) => new NamedTerm(key, kind, name)));
@@ -55,7 +54,6 @@ export class NamedTerm {
     ];
   }
 
-  /** Whether this process answers it — a format natively or by `StringFormats`, the rest by its registry. */
   isRegistered(): boolean {
     return this.kind === 'format'
       ? FieldValueValidator.answers(this.name)

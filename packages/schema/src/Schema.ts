@@ -19,8 +19,8 @@ import type { UnionToIntersection } from './lib/UnionToIntersection.js';
 
 export const ANONYMOUS_SCHEMA_NAME = 'Schema';
 
+/** What `entity()` returns: the base of every entity class. */
 export class Schema {
-  /** The one place a schema holds what it is. The readings below are its projections. */
   static definition: SchemaDefinition = SchemaDefinition.of({ fields: {} });
 
   static get derivation(): SchemaDerivation | undefined {
@@ -29,7 +29,6 @@ export class Schema {
   static get previous(): PreviousNames<Fields> | undefined {
     return this.definition.previous;
   }
-  /** An anchor holds rows of its own; a derivation borrows them. */
   static get anchored(): boolean {
     return this.definition.anchored;
   }
@@ -49,7 +48,6 @@ export class Schema {
   static getFields(): Fields {
     return this.definition.fields;
   }
-  /** An entry survives every derivation that kept its field: `Post.pick('body').getAdapters()`. */
   static getAdapters(): EntityAdapters<Fields> {
     return this.definition.adapterSet.adapters;
   }

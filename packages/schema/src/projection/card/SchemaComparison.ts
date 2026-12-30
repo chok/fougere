@@ -9,7 +9,6 @@ import type { RenameCandidate } from './RenameCandidate.js';
 import type { SchemaDescriptor } from './SchemaDescriptor.js';
 import type { TypeSet } from './TypeSet.js';
 
-/** The fields a description states, by name, and whether each is required. */
 class DescribedFields {
   readonly names: readonly string[];
 
@@ -32,18 +31,11 @@ class DescribedFields {
   }
 }
 
-/**
- * Two descriptions of the same entity, the first one older.
- * Ex: `new SchemaComparison(v1, v2, { renamed: { body: 'content' } }).diff()`.
- *
- * Documented: [how a schema moves](https://fougere.dev/docs/data/evolve).
- */
 export class SchemaComparison {
   private readonly before: DescribedFields;
 
   private readonly after: DescribedFields;
 
-  /** What each earlier field is called in the later description. */
   private readonly currentNames: ReadonlyMap<string, string>;
 
   constructor(before: SchemaDescriptor, after: SchemaDescriptor, { renamed = {} }: DiffOptions = {}) {
@@ -69,7 +61,6 @@ export class SchemaComparison {
     };
   }
 
-  /** What changed of a field that is in both, none when the later one no longer has it. */
   private changesOf(oldName: string, field: string): Change[] {
     const from = this.before.get(oldName)!;
     const to = this.after.get(field);
@@ -91,7 +82,6 @@ export class SchemaComparison {
       .map((axis) => ({ kind: 'restated', field, axis, from: from[axis], to: to[axis] }) as Change);
   }
 
-  /** A removal and an addition of one shape, the closest in the declaration first. */
   private renameCandidates(removed: readonly string[], added: readonly string[]): RenameCandidate[] {
     const { before, after } = this;
     const distance = (one: RenameCandidate): number => Math.abs(after.names.indexOf(one.added) - before.names.indexOf(one.removed));
@@ -113,7 +103,6 @@ export class SchemaComparison {
     return bounds;
   }
 
-  /** The shape alone: a sentence and an axis are not part of it. */
   private shapeOf({ 'x-fougere': _extension, description: _description, ...shape }: FieldDescriptor): Partial<FieldDescriptor> {
     return shape;
   }

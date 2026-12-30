@@ -8,12 +8,15 @@ const BASE_URL = 'https://fougere.dev/schema/';
 const absolute = (id?: string): string | undefined =>
   id === undefined || id.includes('://') ? id : `${BASE_URL}${id}`;
 
-/** The values a format lets in, as a type — `Accepted<typeof Lifecycle.format>`. */
+/**
+ * The type of the values a format accepts.
+ * Ex: `Accepted<typeof Lifecycle.format>`.
+ */
 export type Accepted<F> = F extends Format<infer T> ? T : never;
 
 /**
- * A format, written as keys; its JSON Schema and its type are produced.
- * Ex: `Format.of('axis/tenancy').key('scope', Format.tokens(SCOPES)).closed()`.
+ * What a configuration accepts, written once for the check and for the type.
+ * Ex: `Format.of('tenancy').key('scope', Format.tokens(['team', 'user'])).closed()`.
  */
 export class Format<T = unknown> {
   static readonly anything = new Format<unknown>(true);
@@ -29,25 +32,18 @@ export class Format<T = unknown> {
     readonly id?: string,
   ) {}
 
-  /** `Format.tokens(['now', 'optional'])` → `Unknown value. It takes "now", "optional".` */
   static tokens<const Words extends readonly string[]>(words: Words): Format<Words[number]> {
     return new Format({ enum: [...words] });
   }
 
-  /** A map whose keys are the caller's to choose — `{ 'post.list': { path } }` — each value one format. */
   static recordOf<Value>(format: Format<Value>): Format<Record<string, Value>> {
     return new Format({ type: 'object', additionalProperties: format.schema });
   }
 
-  /** `enum`, `required` — a list of one format, so `enum: 'draft'` is refused as the scalar it is. */
   static listOf<Value>(format: Format<Value>): Format<Value[]> {
     return new Format({ type: 'array', items: format.schema });
   }
 
-  /**
-   * A list of fixed length, a format per place.
-   * Ex: `['string', 'null']`.
-   */
   static tuple<const Places extends readonly Format<unknown>[]>(
     ...places: Places
   ): Format<{ -readonly [K in keyof Places]: Accepted<Places[K]> }> {
@@ -59,12 +55,10 @@ export class Format<T = unknown> {
     });
   }
 
-  /** A format pointing at another by its `$id`, for one that contains itself. */
   static ref(id: string): Format<unknown> {
     return new Format({ $ref: absolute(id) as string });
   }
 
-  /** A word or anything else, told apart by type. */
   static either<Word, Other>(word: Format<Word>, otherwise: Format<Other>): Format<Word | Other> {
     return new Format({
       if: { type: 'string' },
@@ -73,7 +67,6 @@ export class Format<T = unknown> {
     });
   }
 
-  /** One of these keys and no other — `{ value }` or `{ generate }`, never both and never neither. */
   static exactlyOne<Keys extends Record<string, Format<unknown>>>(
     keys: Keys,
   ): Format<{ [K in keyof Keys]: { [P in K]: Accepted<Keys[K]> } }[keyof Keys]> {
@@ -88,19 +81,16 @@ export class Format<T = unknown> {
     });
   }
 
-  /** A name resolves under this project's own space; another one states its whole `$id`. */
   static of(id?: string): ObjectFormat<object> {
     return new ObjectFormat(absolute(id));
   }
 
-  /** What `of` does for an object, for a format that is not one — `either`, a list of words. */
   static named<Value>(id: string, format: Format<Value>): Format<Value> {
     const absoluteId = absolute(id) as string;
 
     return new Format({ $id: absoluteId, ...(format.schema as JsonSchema) }, absoluteId);
   }
 
-  /** The type JSON Schema cannot carry: a generator's name, a thunk to an entity. */
   as<Value>(): Format<Value> {
     return this as unknown as Format<Value>;
   }
@@ -128,7 +118,6 @@ export class ObjectFormat<T extends object> extends Format<T> {
     return this as ObjectFormat<T & { [K in Name]?: Value }>;
   }
 
-  /** A key carried whole and pointed at by its `$id`, so it keeps an identity of its own. */
   cites<Name extends string, Value>(
     name: Name,
     format: Format<Value>,
@@ -152,7 +141,6 @@ export class ObjectFormat<T extends object> extends Format<T> {
     return this as unknown as ObjectFormat<Omit<T, Name> & Required<Pick<T, Name>>>;
   }
 
-  /** These keys and no other: a name nothing states is refused UNDER that name. */
   closed(): Format<{ [K in keyof T]: T[K] }> {
     return new Format(
       {

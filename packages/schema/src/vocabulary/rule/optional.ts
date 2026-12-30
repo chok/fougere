@@ -2,7 +2,10 @@ import { rule } from '../rule.js';
 import { Shapes } from '../../axis/shape/Shape.js';
 import type { Field } from '../../field/Field.js';
 
-/** Admits `null` and absence, and keeps a `create` rule already stated. */
+/**
+ * May be `null`, or left out.
+ * Ex: `optional(text())`.
+ */
 export const optional: <T, Marks extends string>(field: Field<T, Marks>) => Field<T | null, Marks | 'filled'> = rule(
   'optional',
   (field) => ({

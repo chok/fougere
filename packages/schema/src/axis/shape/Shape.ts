@@ -3,12 +3,10 @@ import type { JSONSchema7TypeName } from 'json-schema';
 import type { StringFormat } from './StringFormat.js';
 import type { ShapeType } from './ShapeType.js';
 
-/** `Listed`, or `never` when it leaves out one of `All`. */
 type Exhaustive<All, Listed extends All> = [Exclude<All, Listed>] extends [never] ? Listed : never;
 
 type Nullably<T extends string> = T | readonly [T, 'null'];
 
-/** The keywords the engine judges — its own type, less the index signature and its `__` bookkeeping. */
 export type Judged = keyof { [K in keyof Schema as string extends K ? never : K extends `__${string}` ? never : K]: true };
 
 interface Narrowed {
@@ -39,7 +37,6 @@ export const SHAPE_TYPES = [
   'object',
 ] as const;
 
-
 type BaseShape = Shape extends infer Each
   ? Each extends { type: infer Type } ? Omit<Each, 'type'> & { type: Type extends readonly [infer One, 'null'] ? One : Type } : never
   : never;
@@ -49,11 +46,14 @@ interface ShapeParts {
   nullable: boolean;
 }
 
+/**
+ * Reads the shape of a field.
+ * Ex: `Shapes.typeOf(field.shape)`.
+ */
 export class Shapes {
   private static readonly cache = new WeakMap<object, ShapeParts>();
   private static readonly none: ShapeParts = { base: undefined, nullable: false };
 
-  /** Every `pattern` a shape states, nested ones included. */
   static patterns(shape: unknown): string[] {
     const found: string[] = [];
     Shapes.collectPatterns(shape, found);
@@ -75,10 +75,6 @@ export class Shapes {
     for (const member of Object.values(value)) Shapes.collectPatterns(member, found);
   }
 
-  /**
-   * Adds `null` to a shape, and to its `enum`.
-   * Ex: `{ type: 'string', enum: ['draft'] }` → `{ type: ['string','null'], enum: ['draft', null] }`.
-   */
   static nullable(shape: Shape): Shape {
     if (typeof shape.type !== 'string') return shape;
 
@@ -88,7 +84,6 @@ export class Shapes {
     return nullable;
   }
 
-  /** Every type name a shape states — none, since a card may carry a property with no `type`. */
   static typesOf(shape: { type?: string | readonly string[] }): readonly string[] {
     if (shape.type === undefined) return [];
 
@@ -121,10 +116,6 @@ export class Shapes {
     return this.of(shape).nullable;
   }
 
-  /**
-   * A text value, read as the shape declares it.
-   * Ex: `fromText({ type: 'integer' }, '12')` → `12`, and `'abc'` stays `'abc'`.
-   */
   static fromText(shape: Shape | undefined, value: unknown): unknown {
     const type = this.of(shape).base?.type;
     if (typeof value !== 'string' || value.trim() === '') return value;
@@ -140,10 +131,6 @@ export class Shapes {
     return value;
   }
 
-  /**
-   * What a query string holds under one name, where a list may arrive as a single text.
-   * Ex: `?tag=a` is `['a']` when `tag` is a list.
-   */
   static fromQuery(shape: Shape | undefined, value: unknown): unknown {
     const { base } = this.of(shape);
     const read = this.fromText(shape, value);
@@ -162,7 +149,6 @@ export class Shapes {
     }
   }
 
-  /** The shape's type, with `date` and `choice` told apart from `string`. */
   static typeOf(shape?: Shape): ShapeType | undefined {
     const base = this.of(shape).base;
     if (!base) return undefined;

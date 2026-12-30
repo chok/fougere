@@ -1,3 +1,4 @@
+/** The sentences that refuse a field. */
 export const InputRefusal = {
   notAnObject: 'Expected an object',
   unknownField: 'Unknown field',

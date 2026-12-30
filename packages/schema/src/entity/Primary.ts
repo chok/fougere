@@ -3,14 +3,14 @@ import type { SchemaView } from '../SchemaView.js';
 import type { Marked } from './Marked.js';
 
 /**
- * The value that designates one row of `E`, whatever its primary field is named.
- * Ex: `findById(id: Primary<Link>)` reads a `code` when `Link` keys on `code`.
+ * The key of an entity, whatever its name and its type.
+ * Ex: `findById(id: Primary<Post>)`.
  *
  * Documented: [entities](https://fougere.dev/docs/concepts/entity).
  */
 export type Primary<E> = E[Marked<E, 'primary'> & keyof E];
 
-/** `Primary<Post>` as a value, in a `fronds.ts` written by hand. */
+/** `Primary<Post>` in a `fronds.ts` written by hand. */
 export function Primary(entity: SchemaView): TypeNode {
   return { of: 'Primary', args: [entity] };
 }

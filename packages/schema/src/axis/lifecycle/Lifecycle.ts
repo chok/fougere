@@ -3,6 +3,10 @@ import { Generators } from './Generators.js';
 import type { GeneratorRef } from './Generators.js';
 
 export type LifecycleRules = Accepted<typeof Lifecycle.format>;
+/**
+ * What fills a field, when its row is created and when it changes.
+ * Ex: `Lifecycle.of(field).update === 'forbidden'`.
+ */
 export class Lifecycle {
   static readonly CREATE = ['now', 'optional'] as const;
   static readonly UPDATE = ['now', 'forbidden'] as const;
@@ -21,7 +25,6 @@ export class Lifecycle {
     .key('update', Format.tokens(Lifecycle.UPDATE))
     .closed();
 
-  /** What fills it at creation, one key of the four; absent when the caller must. */
   readonly create: { now?: true; optional?: true; value?: unknown; generate?: string } | undefined;
   readonly update: LifecycleRules['update'];
 
@@ -30,7 +33,6 @@ export class Lifecycle {
     this.update = update;
   }
 
-  /** `optional()`, a default, a generator: the rule says the value need not arrive. */
   static admitsAbsence(field: { lifecycle?: LifecycleRules }): boolean {
     return this.of(field).create !== undefined;
   }

@@ -10,6 +10,10 @@ const OPTIONS = new WordOptions('ref', KEYS);
 
 export type RefOptions = OptionsIn<typeof KEYS> & Shared<string>;
 
+/**
+ * Points to a row of another entity.
+ * Ex: `authorId: ref(User, { onDelete: 'cascade' })`.
+ */
 export function ref<E extends Entity>(
   target: E | (() => E),
   opts?: RefOptions,

@@ -3,7 +3,10 @@ import { InputRefusal } from '../validator/InputRefusal.js';
 import { FieldCases } from './FieldCases.js';
 import type { ValidationCase } from './ValidationCase.js';
 
-/** The validation cases an entity's fields imply, from a valid row of the complete entity. */
+/**
+ * The inputs an entity must accept or refuse, for a test to try.
+ * Ex: `Cases.of(Post, { title: 'Hi' })`.
+ */
 export class Cases {
   private constructor(readonly all: readonly ValidationCase[]) {}
 
@@ -16,7 +19,6 @@ export class Cases {
     ]);
   }
 
-  /** Whether a result is the one a case expects; `.` is the input as a whole. */
   static holds(
     expected: ValidationCase['expect'],
     result: { success: boolean; errors?: { path: readonly string[] }[] },

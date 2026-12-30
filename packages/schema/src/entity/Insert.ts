@@ -3,7 +3,7 @@ import type { Marked, FieldsOf, NotAnEntity } from './Marked.js';
 type Stored<E> = Exclude<keyof FieldsOf<E>, Marked<E, 'collection'>>;
 
 /**
- * What the server writes to store one row of `E`: every stored field, `readOnly` ones included, required unless filled.
+ * What the server writes to store a row: every field, those a caller may not write included.
  *
  * Documented: [repositories](https://fougere.dev/docs/concepts/repository).
  */

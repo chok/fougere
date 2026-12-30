@@ -313,11 +313,11 @@ tests admit one. Pinned by `schema/tests/axis-registration.test.ts`.
 
 **An axis IS its class, and the registry key is its name** — `Lifecycle`, `Boundary`, `Role`.
 What it admits is `static format`, how a card writes it is the card's (`CardForms`, under
-`projection/card/`), and what it reads is the instance: `Lifecycle.of(field).immutable()`. A predicate is a METHOD
-and never a getter — a getter promises that reading does nothing, and `Field.hasAxes` was
-building an object to answer yes or no behind one. The rule needs no judgement of cost, which
-is why it catches what "a getter when it is free" let through. What a type predicate narrows
-(`Field.is(value): value is Field`) could never have been a getter anyway. The trio each had — rules,
+`projection/card/`), and what it reads is the instance, in the
+words of the declaration: `Role.of(field).primary`, `Lifecycle.of(field).update === 'forbidden'`,
+`Boundary.of(field).in === 'closed'`. `of` answers the developed form, whichever way it was written: an alias
+is its two codecs, `create: 'now'` is `{ now: true }`, and a field the server stamps or another table holds
+is closed like `readOnly()`. There is no predicate beside a key: a second name for one fact. The trio each had — rules,
 axis object, reading — was one subject cut in three, and `slot` was the name written a second
 time beside the key `Axes` already holds. `slot` is gone as a WORD too: the registry says
 `register(name, …)` and `Axes.names`, so a reader that called the same thing a slot was a
@@ -446,8 +446,9 @@ answered through `json(User)`, judged and rebuilt. It used to be a `Record<strin
 crossed as raw JSON, so `state.user.since` was a `Date` in process and a string split — measured
 by the site-only audit, 2026-09-23. Core holds no user: `betterAuth()` declares `user` and
 `session`, the session without its `token`, since a process trusts the one that called it
-(`CallIdentity`) and never the cookie behind it. What made it possible is `Boundary.forShape`
-reading a date INSIDE `json(Entity)` and `list()`. An extension is recognized by `up`, `down` or
+(`CallIdentity`) and never the cookie behind it. What made it possible is that an object
+inside a field is read as an entity with no name (`EmbeddedFields`, `schema/src/field/`): judged, converted and
+hidden by the same code as a row, a codec and a format of its own fields included. An extension is recognized by `up`, `down` or
 `state` (`isExtension`, `descriptor/ExtensionEntry.ts`), the one predicate the scan and the module
 keys share. Pinned by `core/tests/state.test.ts` and `defaults/tests/gradient.test.ts`.
 

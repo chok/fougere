@@ -4,6 +4,10 @@ import { Role } from '../axis/role/Role.js';
 import { Shapes } from '../axis/shape/Shape.js';
 import type { Fields } from '../field/Fields.js';
 
+/**
+ * What a caller may write and read of an entity.
+ * Ex: `Visibility.of(Post.getFields()).input`.
+ */
 export class Visibility {
   private constructor(private readonly fields: Fields) {}
 
@@ -11,7 +15,6 @@ export class Visibility {
     return new Visibility(fields);
   }
 
-  /** A write-only secret is absent from the type, not just from the value. */
   get input(): Fields {
     const result: Fields = {};
     for (const [name, field] of Object.entries(this.fields)) {
@@ -31,7 +34,6 @@ export class Visibility {
     return result;
   }
 
-  /** What a caller creates, `null` where it left blank a field that takes it. */
   withBlanks(input: Record<string, unknown>): Record<string, unknown> {
     const blank = Object.entries(this.input)
       .filter(([key, field]) => input[key] === undefined && Shapes.isNullable(field.shape) && field.lifecycle?.create === undefined);
@@ -39,7 +41,7 @@ export class Visibility {
     return { ...input, ...Object.fromEntries(blank.map(([key]) => [key, null])) };
   }
 
-  /** What another process sent, a value that does not decode left as it is. */
+  /** What another process sent; a value it cannot convert stays as it is. */
   decode(record: Record<string, unknown>): Record<string, unknown> {
     const row: Record<string, unknown> = { ...record };
     for (const [key, field] of Object.entries(this.fields)) {

@@ -4,11 +4,10 @@ import type { ValidationError } from '../lib/ValidationError.js';
 import { EngineRefusal } from './EngineRefusal.js';
 import { JsonValue } from './JsonValue.js';
 
-/** The one door onto the JSON Schema engine. */
+/** Checks a value against a JSON Schema. */
 export class JsonSchemaValidator {
   private static readonly bySchema = new WeakMap<JsonSchema, JsonSchemaValidator>();
 
-  /** Stops at the first refusal, where the other one reads the value to its end. */
   private firstEngine?: Validator;
 
   private fullEngine?: Validator;
@@ -22,7 +21,6 @@ export class JsonSchemaValidator {
     return validator;
   }
 
-  /** `refusalOf({ update: 'maybe' }, ['lifecycle'])` → `lifecycle.update: Unknown value. It takes "now", "forbidden".` */
   refusalOf(value: unknown, path: readonly string[]): ValidationError | undefined {
     this.firstEngine ??= new Validator(this.schema, '2020-12', true);
     const refusals = this.judge(this.firstEngine, value, path);
@@ -33,7 +31,6 @@ export class JsonSchemaValidator {
     return (reasons.length > 0 ? EngineRefusal.deepest(reasons) : refusals[0]!).under(path);
   }
 
-  /** Every refusal, one per key. */
   refusalsOf(value: unknown, path: readonly string[]): ValidationError[] {
     this.fullEngine ??= new Validator(this.schema, '2020-12', false);
     const refusals = this.judge(this.fullEngine, value, path);
@@ -47,7 +44,6 @@ export class JsonSchemaValidator {
       : [refusals[0]!.under(path)];
   }
 
-  /** What the engine refuses, or the one refusal of a value it cannot read. */
   private judge(engine: Validator, value: unknown, path: readonly string[]): EngineRefusal[] | ValidationError {
     const json = new JsonValue(value);
     try {

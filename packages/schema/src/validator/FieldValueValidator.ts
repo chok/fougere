@@ -20,6 +20,7 @@ interface ShapePlan {
   formatName?: string;
 }
 
+/** Checks the value of one field. */
 export class FieldValueValidator {
   private static readonly plans = new WeakMap<object, ShapePlan>();
 
@@ -29,7 +30,6 @@ export class FieldValueValidator {
     return new FieldValueValidator(field, options);
   }
 
-  /** The value admitted, then decoded into its domain form. */
   parse(value: unknown): Verdict {
     const verdict = this.validate(value);
 
@@ -52,14 +52,12 @@ export class FieldValueValidator {
     return this.validateAlone(value, shape) ?? { value };
   }
 
-  /** An object is judged as an entity with these fields. */
   private verdictOn(row: Record<string, unknown>, fields: Fields, value: unknown = row): Verdict {
     const result = InputValidator.of(fields, this.options).validate(row);
 
     return result.success ? { value } : result.errors[0]!;
   }
 
-  /** What refuses the value whatever it holds. */
   private validateAlone(value: unknown, shape: Shape): Verdict | undefined {
     const type = Shapes.typeOf(shape);
     if (type === 'date' && value instanceof Date) return Number.isNaN(value.getTime()) ? { message: 'Invalid date' } : undefined;
@@ -89,7 +87,6 @@ export class FieldValueValidator {
     return plan;
   }
 
-  /** Whether this process judges the format — natively, or by what `StringFormats` holds. */
   static answers(name: string): boolean {
     return name in engineFormats || StringFormats.find(name) !== undefined;
   }

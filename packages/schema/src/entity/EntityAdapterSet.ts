@@ -11,7 +11,6 @@ export class EntityAdapterSet {
 
   static readonly none = new EntityAdapterSet({});
 
-  /** Checks an `adapters:` declaration on its two levels, adapter then field. */
   static of(adapters?: EntityAdapters<Fields>): EntityAdapterSet {
     if (!adapters) return EntityAdapterSet.none;
 
@@ -32,7 +31,6 @@ export class EntityAdapterSet {
     return new EntityAdapterSet(adapters);
   }
 
-  /** Folds several into one, a later field entry replacing the earlier. */
   static merge(adapterSets: readonly EntityAdapterSet[]): EntityAdapterSet {
     const configurations: AdapterConfigurations = {};
 
@@ -47,14 +45,12 @@ export class EntityAdapterSet {
     return Object.entries(this.adapters);
   }
 
-  /** Collects every field addressed, so a declaration aimed at a missing field is caught. */
   get fieldNames(): string[] {
     return [
       ...new Set(this.entries.flatMap(([, configuration]) => Object.keys(configuration))),
     ];
   }
 
-  /** Follows a derivation — `pick`, `omit` and `rename` are one gesture. */
   rename(transform: (key: string) => string | undefined): EntityAdapterSet {
     const adapters: AdapterConfigurations = {};
 

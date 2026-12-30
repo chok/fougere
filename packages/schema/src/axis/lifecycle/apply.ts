@@ -2,7 +2,7 @@ import { Lifecycle } from './Lifecycle.js';
 import type { Field } from '../../field/Field.js';
 import type { Fields } from '../../field/Fields.js';
 
-/** Fills what the declaration leaves to the storage, such as an id or a date. */
+/** Fills the ids, the dates and the defaults of a new row. */
 export function applyCreate(
   fields: Fields,
   input: Record<string, unknown>,
@@ -21,7 +21,7 @@ export function applyCreate(
   return values;
 }
 
-/** Fills the `update: 'now'` fields of a patch. */
+/** Fills the dates of a changed row. */
 export function applyUpdate(
   fields: Fields,
   patch: Record<string, unknown>,

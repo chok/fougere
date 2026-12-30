@@ -15,7 +15,7 @@ export function oneOf<const T extends Values, O extends Shared<T[number]>>(
 ): Field<T[number], Defaulted<O>>;
 
 /**
- * One of a fixed set of strings or numbers.
+ * One value of a fixed choice.
  * Ex: `oneOf('draft', 'published', { default: 'draft' })`.
  */
 export function oneOf<const T extends Values>(

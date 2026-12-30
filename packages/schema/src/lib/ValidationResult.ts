@@ -4,8 +4,5 @@ export type ValidationResult<T> =
   | { success: true; data: T }
   | { success: false; errors: ValidationError[] };
 
-/**
- * A path written for a message.
- * Ex: `['addr', 'street']` → `addr.street`.
- */
+/** Ex: `['address', 'street']` gives `address.street`. */
 export const dotted = (path: readonly string[]): string => path.join('.');

@@ -9,5 +9,4 @@ export type Marked<E, Mark extends string> = {
   [K in keyof FieldsOf<E>]: Mark extends MarksOf<E, K> ? K : never;
 }[keyof FieldsOf<E>];
 
-/** What `Create`, `Update` and `Insert` answer for a type that declares no fields. */
 export type NotAnEntity = 'this is not an entity or a view of one';

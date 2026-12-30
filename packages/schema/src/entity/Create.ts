@@ -7,8 +7,8 @@ type ServerWrites<E> = Exclude<Marked<E, 'readOnly'>, Marked<E, 'filled'> | Mark
 type Written<E> = Exclude<keyof FieldsOf<E>, Marked<E, 'readOnly'> | (Marked<E, 'primary'> & Marked<E, 'filled'>)>;
 
 /**
- * What a caller writes to create one row of `E`: every field it may write, required unless it is filled for it.
- * Ex: an entity with a `readOnly` field nothing fills has none — `Create<E>` then names that field.
+ * What a caller sends to create a row: the fields it may write.
+ * Ex: `create(input: Create<Post>)`.
  *
  * Documented: [entities](https://fougere.dev/docs/concepts/entity).
  */
@@ -17,7 +17,7 @@ export type Create<E> = [FieldsOf<E>] extends [never] ? NotAnEntity : [ServerWri
     & { [K in Extract<Written<E>, Marked<E, 'filled'>> & keyof E]?: E[K] }
   : `${ServerWrites<E> & string} is written by the server only: write create() yourself`;
 
-/** `Create<Post>` as a value, in a `fronds.ts` written by hand. */
+/** `Create<Post>` in a `fronds.ts` written by hand. */
 export function Create(entity: SchemaView): TypeNode {
   return { of: 'Create', args: [entity] };
 }

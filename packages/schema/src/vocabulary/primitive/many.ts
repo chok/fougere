@@ -5,7 +5,10 @@ import { WordOptions } from '../WordOptions.js';
 
 const OPTIONS = new WordOptions('many', {}, WordOptions.DESCRIPTION);
 
-/** The rows of another entity that point at this one. */
+/**
+ * The rows of another entity that point to this one.
+ * Ex: `comments: many(() => Comment)`.
+ */
 export function many<E extends Entity>(
   target: E | (() => E),
   opts?: Described,

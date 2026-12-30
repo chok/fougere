@@ -7,12 +7,9 @@ import { JsonSchemaValidator } from '../validator/JsonSchemaValidator.js';
 
 type Keys = Readonly<Record<string, Format<unknown>>>;
 
-/** The options one word takes, `{ min, max }` of `list()`: any other key is refused, under the word's name. */
 export class WordOptions {
-  /** What a word that shapes no value takes — a relation, a stamp: the sentence and nothing else. */
   static readonly DESCRIPTION: Keys = { description: Format.text };
 
-  /** What a word that shapes a value takes: the sentence, and the value a row is born with. */
   static readonly SHARED: Keys = { ...WordOptions.DESCRIPTION, default: Format.anything };
 
   private readonly format: Format<unknown>;
@@ -23,7 +20,6 @@ export class WordOptions {
       .closed();
   }
 
-  /** Judges what a word was given — `text(42)` and `text({ minn: 1 })` alike. */
   check(options: unknown): void {
     if (options === undefined) return;
     if (!isObject(options)) throw new SchemaError('Options must go in an object, like { max: 200 }', { received: options });

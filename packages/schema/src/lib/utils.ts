@@ -8,10 +8,7 @@ export function upperFirst(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/**
- * The plural of a name's last word.
- * Ex: `orderItem` → `orderItems`, `category` → `categories`.
- */
+/** Ex: `category` gives `categories`. */
 export function pluralOf(name: string): string {
   const [, head, last] = /^(.*?)([A-Za-z][a-z0-9]*)$/.exec(name) ?? ['', '', name];
 

@@ -26,13 +26,15 @@ export type BoundaryRules = Accepted<typeof RULES>;
 
 export type BoundaryRef = Accepted<typeof BOUNDARY>;
 
+/**
+ * What crosses between a caller and the code: whether a field may, and how its value is converted.
+ * Ex: `Boundary.of(field).in === 'closed'` when a caller may not write it.
+ */
 export class Boundary {
   static readonly format = BOUNDARY;
 
-  /** What arrives, turned into what the code reads. */
   readonly decode: Decoder;
 
-  /** What the code holds, turned into what travels, without what a caller never reads. */
   readonly encode: Encoder;
 
   readonly in: BoundaryRules['in'];
@@ -47,18 +49,18 @@ export class Boundary {
     this.encode = outgoing === 'closed' ? (value) => value : encode;
   }
 
-  /** A date the server sets and rows another table holds are closed to a caller, as `readOnly()` is. */
+  /** A date the server sets and rows another table holds are closed to a caller too. */
   static of(field: Field): Boundary {
     const isClosed = Lifecycle.of(field).create?.now || Role.of(field).relation?.kind === 'many';
 
     return new Boundary(Boundary.rulesOf(field), field.shape, isClosed ? 'closed' : undefined);
   }
 
-  /** The rules of a field once `readOnly()` or `writeOnly()` closed one way. */
   static closing(field: Field, way: 'in' | 'out'): BoundaryRules {
     return { ...Boundary.rulesOf(field), [way]: 'closed' };
   }
 
+  /** What the field itself declares, without what `of` deduces. */
   static rulesOf({ boundary }: Field): BoundaryRules {
     if (typeof boundary !== 'string') return boundary ?? {};
     const alias = Boundaries.aliases.find(boundary);
@@ -67,7 +69,6 @@ export class Boundary {
     return alias;
   }
 
-  /** Whether a field names how its value is converted, one way or the other. */
   static hasCodec(rules: BoundaryRules): boolean {
     return typeof rules.in === 'object' || typeof rules.out === 'object';
   }

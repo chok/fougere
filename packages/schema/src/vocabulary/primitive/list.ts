@@ -13,7 +13,7 @@ export function list<T>(field: Field<T>, opts: OptionsIn<typeof KEYS> & Describe
 export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[]>;
 
 /**
- * A list of values of one shape.
+ * A list of values of one kind.
  * Ex: `list(text(), { max: 5 })`.
  */
 export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[], any> {

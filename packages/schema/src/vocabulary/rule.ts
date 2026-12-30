@@ -4,8 +4,8 @@ import { dequal } from 'dequal';
 import { SchemaError } from '../SchemaError.js';
 
 /**
- * Builds a `rule/` word.
- * Ex: `rule('indexed', () => ({ role: { index: true } }))`.
+ * Makes a word that sets a rule on a field.
+ * Ex: `const indexed = rule('indexed', () => ({ role: { index: true } }))`, then `indexed(text())`.
  */
 export function rule(
   word: string,

@@ -11,7 +11,6 @@ interface InvalidValue {
   value: unknown;
 }
 
-/** The inputs one field must refuse, each made from a valid row by changing that field alone. */
 export class FieldCases {
   constructor(
     private readonly name: string,
@@ -82,7 +81,6 @@ export class FieldCases {
     }
   }
 
-  /** A value just past a bound, none when the shape states no such bound. */
   private beyond(bound: number | boolean | undefined, why: string, valueFor: (bound: number) => unknown): InvalidValue[] {
     return typeof bound !== 'number' ? [] : [{ why, value: valueFor(bound) }];
   }

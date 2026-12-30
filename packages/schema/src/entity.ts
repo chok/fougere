@@ -4,7 +4,7 @@ import { Schema } from './Schema.js';
 import type { SchemaConstructor } from './SchemaConstructor.js';
 
 /**
- * Declares an entity: its fields, and what it states about them.
+ * Declares an entity.
  * Ex: `class Post extends entity({ id: primary(), title: text() }) {}`.
  *
  * Documented: [entities](https://fougere.dev/docs/concepts/entity).

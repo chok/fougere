@@ -23,14 +23,12 @@ const ROLE_ON_CARD = Format.of('card/role')
   )
   .closed();
 
-/** A role as a card writes it: the target is a name, `unique` and `index` are groups. */
 export type RoleDescriptor = Accepted<typeof ROLE_ON_CARD>;
 
 export type RelationDescriptor = NonNullable<RoleDescriptor['relation']>;
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
-/** A card carries the target's NAME: a class cannot cross a process boundary. */
 export const roleOnCard: CardForm<RoleRules, RoleDescriptor> = {
   format: ROLE_ON_CARD,
 

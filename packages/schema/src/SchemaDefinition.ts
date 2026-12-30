@@ -16,7 +16,6 @@ type SchemaState = Pick<
   'fields' | 'adapterSet' | 'opts' | 'previous' | 'derivation' | 'anchored' | 'constraints'
 >;
 
-/** What a schema is built from; the rest is stated by `declares` or inherited by a derivation. */
 export interface SchemaDeclaration<TFields extends Fields> {
   fields: TFields;
   opts?: ValidateOptions;
@@ -25,7 +24,6 @@ export interface SchemaDeclaration<TFields extends Fields> {
 
 type NameMap = ReadonlyMap<string, string>;
 
-/** Everything a schema is, apart from being a class. */
 export class SchemaDefinition {
   readonly fields: Fields;
   readonly adapterSet: EntityAdapterSet;
@@ -53,7 +51,6 @@ export class SchemaDefinition {
     return new SchemaDefinition({ ...this, ...state });
   }
 
-  /** Built complete or not at all — no static assigned on the side. */
   static of(declaration: SchemaDeclaration<Fields>): SchemaDefinition {
     return SchemaDefinition.cutFrom({
       fields: FieldSet.judged(declaration.fields),
@@ -139,7 +136,6 @@ export class SchemaDefinition {
     });
   }
 
-  /** An added field does not pretend to come from the root, which never declared it. */
   extend(extra: Fields, root: SchemaView): SchemaDefinition {
     return SchemaDefinition.cutFrom({
       fields: { ...this.fields, ...FieldSet.judged(extra) },
@@ -150,7 +146,6 @@ export class SchemaDefinition {
     });
   }
 
-  /** Several schemas fold into one, which has no single origin to point at. */
   static merge(views: readonly SchemaView[]): SchemaDefinition {
     const fields: Fields = {};
     let opts: ValidateOptions = {};

@@ -1,12 +1,6 @@
 import type { Fields } from './field/Fields.js';
 import type { SchemaView } from './SchemaView.js';
 
-/**
- * Where a derived schema comes from.
- * Ex: `Post.pick('a', 'b').omit('b')` comes from `Post`.
- *
- * Documented: [views](https://fougere.dev/docs/concepts/entity).
- */
 export class SchemaDerivation {
   private constructor(
     readonly source: SchemaView,
@@ -36,7 +30,6 @@ export class SchemaDerivation {
     return this.source.name;
   }
 
-  /** Whose rows this one borrows, however many cuts away: `Post.pick('t').omit('t')` → `Post`. */
   get anchor(): SchemaView {
     const source = this.source;
 

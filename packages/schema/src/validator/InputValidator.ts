@@ -12,6 +12,7 @@ import { FieldValueValidator } from './FieldValueValidator.js';
 import { InputRefusal } from './InputRefusal.js';
 import type { ValidateOptions } from './ValidateOptions.js';
 
+/** Checks what a caller sends for an entity. */
 export class InputValidator {
   private constructor(
     private readonly fields: Fields,
@@ -22,14 +23,12 @@ export class InputValidator {
     return new InputValidator(fields, options);
   }
 
-  /** Whether an input must carry this field; the registered axes decide. */
   requires(field: Field): boolean {
     if (!this.options.byServer && Boundary.of(field).in === 'closed') return false;
 
     return !Axes.admitsAbsence(field);
   }
 
-  /** Hands on the value it PARSED, so a handler never re-checks a row. */
   validate(input: unknown): ValidationResult<Record<string, unknown>> {
     if (!isObject(input)) {
       return {

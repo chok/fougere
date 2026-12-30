@@ -5,6 +5,10 @@ import type { ValidationError } from '../../lib/ValidationError.js';
 import { Format, type Accepted } from '../../lib/Format.js';
 import { ON_DELETE, RELATION_KINDS } from './Relation.js';
 
+/**
+ * What a field is for its entity: its key, unique, indexed, or a relation.
+ * Ex: `Role.of(field).primary`.
+ */
 export class Role {
   static readonly format = Format.of('axis/role')
     .key('primary', Format.flag)
@@ -59,7 +63,6 @@ export class Role {
     this.relation = relation;
   }
 
-  /** A collection has no column: the far side of the relation carries the key. */
   static admitsAbsence(field: { role?: RoleRules }): boolean {
     return this.of(field).relation?.kind === 'many';
   }

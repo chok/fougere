@@ -25,7 +25,6 @@ class AxisRegistry extends Registry<Axis> {
     return this.entries.some(([, axis]) => axis.admitsAbsence?.(field));
   }
 
-  /** The document a field declaration is judged against, rebuilt the next time one arrives. */
   get fieldFormat(): JsonSchema {
     this.cachedFormat ??= this.entries
       .reduce((format, [name, axis]) => format.cites(name, axis.format), Format.of('field').cites('shape', SHAPE_FORMAT))
@@ -36,8 +35,8 @@ class AxisRegistry extends Registry<Axis> {
 }
 
 /**
- * The axes this process reads.
- * Ex: `Axes.register('tenancy', Tenancy)`, from a `vocabulary/` file.
+ * The axes a field may have: `role`, `lifecycle`, `boundary`, and those a package adds.
+ * Ex: `Axes.register('tenancy', Tenancy)`.
  */
 export const Axes = new AxisRegistry('axis', 'call Axes.register(name, axis)', [
   ['role', Role],

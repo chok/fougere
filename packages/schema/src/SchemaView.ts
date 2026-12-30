@@ -9,11 +9,9 @@ import type { Values } from './field/Values.js';
 
 export interface SchemaView<TFields extends Fields = Fields> {
   readonly name: string;
-  /** What this schema was cut from, when it was cut from anything. */
   readonly derivation?: SchemaDerivation;
-  /** What its fields were called before, keyed by the names they carry now. */
   readonly previous?: PreviousNames<TFields>;
-  /** Does it hold rows of its own? False on a derivation means an answer. */
+  /** Has rows of its own, where a view reads those of its entity. */
   readonly anchored?: boolean;
   getFields(): TFields;
   getAdapters(): EntityAdapters<TFields>;

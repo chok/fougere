@@ -1,26 +1,21 @@
 import type { OutputUnit } from '@cfworker/json-schema';
 import type { ValidationError } from '../lib/ValidationError.js';
 
-/** One refusal of the JSON Schema engine, read in the words of whoever wrote the value. */
 export class EngineRefusal {
-  /** Where the value was refused, `['city', 'zip']` for `#/city/zip`. */
   readonly path: readonly string[];
 
   constructor(private readonly unit: OutputUnit) {
     this.path = EngineRefusal.pathOf(unit.instanceLocation);
   }
 
-  /** Whether it says why, where the engine also reports each schema that only led there. */
   get isReason(): boolean {
     return this.unit.keyword !== 'false';
   }
 
-  /** The key of the value it is about, empty for the value as a whole. */
   get key(): string {
     return this.path[0] ?? '';
   }
 
-  /** The one refused furthest inside the value, the last of them when several are as far. */
   static deepest(refusals: readonly EngineRefusal[]): EngineRefusal {
     return refusals.reduce((deepest, refusal) => (deepest.path.length > refusal.path.length ? deepest : refusal));
   }
@@ -42,7 +37,7 @@ export class EngineRefusal {
     }
   }
 
-  /** `#/city/zip` is a JSON Pointer, where `~1` and `~0` spell `/` and `~`. */
+  /** A JSON Pointer, `#/city/zip`: it writes `/` as `~1` and `~` as `~0`. */
   private static pathOf(location: string): string[] {
     return location.replace(/^#/, '').split('/').filter(Boolean)
       .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'));

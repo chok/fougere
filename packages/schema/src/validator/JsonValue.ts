@@ -1,6 +1,5 @@
 import { isObject } from '../lib/utils.js';
 
-/** A value as JSON carries it: a key set to `undefined` is absent, and a function has no place in it. */
 export class JsonValue {
   readonly value: unknown;
 
@@ -8,7 +7,6 @@ export class JsonValue {
     this.value = JsonValue.withoutUndefined(value);
   }
 
-  /** Where it holds something JSON cannot carry, the value itself when nothing else is found. */
   behaviour(): { path: readonly string[]; value: unknown } {
     return JsonValue.behaviourIn(this.value, []) ?? { path: [], value: this.value };
   }

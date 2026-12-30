@@ -1,6 +1,6 @@
 import { FougereError } from '@fougere/error';
 
-/** A declaration that does not hold, said to whoever wrote it. */
+/** An entity or a field is declared wrong. */
 export class SchemaError extends FougereError {
   static override readonly code = 'SCHEMA_REFUSED';
 

@@ -7,12 +7,10 @@ import { isObject } from '../lib/utils.js';
 import { dotted } from '../lib/ValidationResult.js';
 import { SchemaError } from '../SchemaError.js';
 
-/** The sentence any word admits, whatever it shapes — a relation and a date carry one too. */
 export interface Described {
   description?: string;
 }
 
-/** And a value it is born with, for the words that shape one. `many()` has none to hold. */
 export interface Shared<T> extends Described {
   default?: T;
 }
@@ -21,13 +19,15 @@ export interface FieldDeclaration extends FougereFieldAxes {
   shape: Shape;
 }
 
-/** A field: its shape, and one member per registered axis. */
+/**
+ * One field of an entity: its shape, and what each axis says of it.
+ * Ex: `new Field({ shape: { type: 'string' }, role: { unique: true } })` is `unique(text())`.
+ */
 export interface Field<T = unknown, Marks extends string = never> extends FougereFieldAxes {
   readonly _type?: T;
   _marks?(marks: Marks): void;
 }
 
-/** The mark a `default` sets: a field born with a value is filled for whoever creates a row. */
 export type Defaulted<O> = O extends { default: unknown } ? 'filled' : never;
 
 export class Field<T = unknown, Marks extends string = never> {
@@ -69,12 +69,10 @@ export class Field<T = unknown, Marks extends string = never> {
     return FieldDeclarationValidator.of(value).verdict.success;
   }
 
-  /** What the field declares on one axis, read by name. */
   axis(name: keyof FieldDeclaration): unknown {
     return (this satisfies FieldDeclaration)[name];
   }
 
-  /** Every axis it declares, and nothing for the ones it says nothing on. */
   get axes(): Record<string, unknown> {
     return Object.fromEntries(
       Field.axisNames
@@ -83,12 +81,14 @@ export class Field<T = unknown, Marks extends string = never> {
     );
   }
 
-  /** Whether a person may leave it blank: it takes `null`, or something else fills it. */
+  /**
+   * A person may leave it blank.
+   * Ex: `nullable(text())`, or `text({ default: 'Hi' })`.
+   */
   canBeEmpty(): boolean {
     return Shapes.isNullable(this.shape) || this.lifecycle?.create !== undefined;
   }
 
-  /** Whether it states anything at all beside its shape. */
   hasAxes(): boolean {
     return Field.axisNames.some((name) => this.axis(name) !== undefined);
   }
@@ -97,7 +97,6 @@ export class Field<T = unknown, Marks extends string = never> {
     return new Field<U, Marks | Added>({ ...this, ...overrides });
   }
 
-  /** Applies the options every word admits: `description` and `default`. */
   setShared<O extends Shared<T> = never>(opts?: O): Field<T, Marks | Defaulted<O>> {
     if (opts === undefined) return this;
 

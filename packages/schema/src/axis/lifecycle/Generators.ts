@@ -6,8 +6,8 @@ import { Registry } from '@fougere/registry';
 export type GeneratorRef = 'uuidv7' | 'uuid' | 'cuid2' | (string & {});
 
 /**
- * Who answers a `generate:` name.
- * Ex: `Generators.term('nanoid', nanoid)`.
+ * The ways to make an id.
+ * Ex: `Generators.term('nanoid', nanoid)`, then `primary({ generate: 'nanoid' })`.
  */
 export const Generators = new Registry<() => string>(
   'generator',
@@ -19,5 +19,5 @@ export const Generators = new Registry<() => string>(
   ],
 );
 
-/** The generators whose ids are UUIDs — what an engine with a `uuid` type can store as one. */
+/** The generators that make UUIDs. */
 export const UUID_GENERATORS: ReadonlySet<string> = new Set(['uuidv7', 'uuid']);

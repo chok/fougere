@@ -6,6 +6,10 @@ import type { Fields } from './Fields.js';
 import { SchemaError } from '../SchemaError.js';
 import { SchemaConstraints, type ConstraintKind } from '../SchemaConstraints.js';
 
+/**
+ * The fields of an entity, taken together.
+ * Ex: `FieldSet.of(Post.getFields()).primary`.
+ */
 export class FieldSet<TFields extends Fields = Fields> {
   private constructor(private readonly fields: TFields) {}
 
@@ -13,12 +17,10 @@ export class FieldSet<TFields extends Fields = Fields> {
     return new FieldSet(fields);
   }
 
-  /** The fields of a declaration, each judged under its key. */
   static judged(declaration: Fields): Fields {
     return Object.fromEntries(Object.entries(declaration).map(([key, field]) => [key, field instanceof Field ? field : new Field(field, key)]));
   }
 
-  /** Splits the declared groups: a group of one goes on its field, several stay on the schema. */
   static split<TFields extends Fields>(
     declaration: TFields,
     groups: Partial<Record<ConstraintKind, FieldGroups<TFields>>> = {},
@@ -49,7 +51,6 @@ export class FieldSet<TFields extends Fields = Fields> {
     return { fields: fields as TFields, unique: composite.unique, index: composite.index };
   }
 
-  /** A second `primary` is refused, naming both, rather than the first winning silently. */
   get primary(): FieldName<TFields> | undefined {
     const primaries = Object.entries(this.fields)
       .filter(([, field]) => Role.of(field).primary)

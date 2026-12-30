@@ -12,7 +12,10 @@ export function json<E extends Entity>(of: E, opts?: Shared<InstanceType<E>>): F
 export function json<T = unknown>(opts: Described & { default: T }): Field<T, 'filled'>;
 export function json<T = unknown>(opts?: Shared<T>): Field<T>;
 
-/** A JSON value; `json(Address)` admits the fields of `Address` and no other key. */
+/**
+ * An object: any, or one with the fields of an entity.
+ * Ex: `json(Address)`.
+ */
 export function json(
   of?: Entity | Shared<unknown>,
   opts?: Shared<unknown>,

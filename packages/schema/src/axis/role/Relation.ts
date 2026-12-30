@@ -5,14 +5,13 @@ export const RELATION_KINDS = ['one', 'many'] as const;
 
 export const ON_DELETE = ['cascade', 'restrict', 'set null'] as const;
 
-/** What becomes of the rows that name a deleted one. */
+/** What happens to the rows that point to a deleted one. */
 export type OnDelete = (typeof ON_DELETE)[number];
 
 export type Relation = NonNullable<RoleRules['relation']>;
 
-/** Builds a relation; the target is the class, or a function returning it. */
+/** Builds what `ref()` and `many()` write on a field. */
 export const Relation = {
-  /** `() => Post` so two entities can point at each other. */
   one(target: Entity | (() => Entity), onDelete?: OnDelete): Relation {
     return { to: normalizeTarget(target), kind: 'one', ...(onDelete ? { onDelete } : {}) };
   },

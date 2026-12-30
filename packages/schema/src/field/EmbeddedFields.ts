@@ -6,8 +6,8 @@ import type { Fields } from './Fields.js';
 type Property = Shape & { readOnly?: boolean; writeOnly?: boolean; 'x-fougere'?: { boundary?: BoundaryRef } };
 
 /**
- * The fields of an object held by a field, read as those of an entity with no name.
- * Ex: `EmbeddedFields.of(json(Address).shape)` has `street` and `zip`.
+ * An object inside a field, read as an entity with no name.
+ * Ex: `EmbeddedFields.of(json(Address).shape)` has the fields of `Address`.
  */
 export class EmbeddedFields {
   private static readonly known = new WeakMap<object, EmbeddedFields>();
@@ -15,7 +15,6 @@ export class EmbeddedFields {
 
   readonly fields: Fields;
 
-  /** Whether it refuses a key it does not name. */
   readonly isClosed: boolean;
 
   private constructor({ properties, required, additionalProperties, propertyNames }: Partial<Shape>) {
@@ -33,7 +32,6 @@ export class EmbeddedFields {
     return embedded;
   }
 
-  /** What a list holds, as a field; none for plain values, which need no field. */
   static itemOf(shape: Shape | undefined): Field | undefined {
     const base = Shapes.of(shape).base;
     const items = base?.type === 'array' ? base.items as Shape | undefined : undefined;
@@ -41,7 +39,6 @@ export class EmbeddedFields {
     return ['date', 'object', 'array'].includes(Shapes.typeOf(items) ?? '') ? { shape: items } as Field : undefined;
   }
 
-  /** The shape of a list, whatever it holds. */
   static listAlone(shape: Shape): Shape {
     const { items: _items, ...list } = shape;
     const alone = this.lists.get(shape) ?? list as Shape;

@@ -71,7 +71,6 @@ const ANNOTATIONS = {
   examples: Format.listOf(Format.anything),
 };
 
-/** What a shape may state: the keywords the engine judges, and the annotations. */
 export const SHAPE_FORMAT = Object.entries({ ...JUDGED, ...ANNOTATIONS })
   .reduce((format, [keyword, admits]) => format.key(keyword, admits), Format.of(SHAPE))
   .closed()
