@@ -12,7 +12,7 @@ export class Traversal<N, L> {
   private readonly inCycle = new Set<N>();
 
   constructor(nodes: Nodes<N, L>) {
-    const stack = [...nodes.keys()].reverse();
+    const stack = [...nodes.keys()];
 
     while (stack.length > 0) {
       const name = stack.at(-1)!;

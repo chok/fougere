@@ -28,7 +28,7 @@ relations.edgesTo('post');        // [{ from: 'comment', to: 'post', label: 'pos
 
 ```ts
 relations.order();
-// ['tag', 'user', 'post', 'comment', 'category']
+// ['category', 'user', 'post', 'comment', 'tag']
 relations.cycles();                // [['category', 'category']]
 relations.components();            // [['tag'], ['comment', 'post', 'user'], ['category']]
 relations.deepTargets('comment');  // ['post', 'user']
