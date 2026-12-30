@@ -12,6 +12,14 @@ describe('Graph', () => {
     expect(relations().nodes).toEqual(['tag', 'comment', 'post', 'user', 'category']);
   });
 
+  it('has the nodes it was given, alone or by an edge', () => {
+    const graph = relations();
+
+    expect(graph.has('tag')).toBe(true);
+    expect(graph.has('post')).toBe(true);
+    expect(graph.has('nawak')).toBe(false);
+  });
+
   it('reads an edge from both of its ends', () => {
     const graph = relations();
 

@@ -6,3 +6,4 @@
 - Breaking: what `Graph.order()` and `orderSeeds()` could not place is `blocked`, where it was `cycle`: it holds the members of a cycle and those waiting on them.
 - `order()` no longer puts the first node added first among those that wait for nothing: seeds that name nothing in common may be planted in another order than they were.
 - The boot no longer calls a seed waiting on a cycle a part of it.
+- `graph.has(name)` says whether a node is in the graph.

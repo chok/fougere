@@ -16,8 +16,12 @@ export interface Ordering<N> {
 export class Graph<N = string, L = string> {
   readonly #nodes = new Map<N, Node<N, L>>();
 
+  has(name: N): boolean {
+    return this.#nodes.has(name);
+  }
+
   add(name: N): this {
-    if (!this.#nodes.has(name)) this.#nodes.set(name, new Node());
+    if (!this.has(name)) this.#nodes.set(name, new Node());
 
     return this;
   }
@@ -101,7 +105,7 @@ export class Graph<N = string, L = string> {
   }
 
   private walk(start: N, neighbours: (node: Node<N, L>) => readonly N[]): N[] {
-    if (!this.#nodes.has(start)) return [];
+    if (!this.has(start)) return [];
 
     const reached = new Set([start]);
     for (const name of reached) {
