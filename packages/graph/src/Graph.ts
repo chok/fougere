@@ -50,7 +50,7 @@ export class Graph<N = string, L = string> {
    * Ex: `comment → post → user` gives `['user', 'post', 'comment']`.
    */
   order(): N[] {
-    return new Traversal(this.#nodes).run().order;
+    return new Traversal(this.#nodes).order;
   }
 
   /**
@@ -58,7 +58,7 @@ export class Graph<N = string, L = string> {
    * Ex: `user → team → user` gives `[['user', 'team', 'user']]`.
    */
   cycles(): N[][] {
-    return new Traversal(this.#nodes).run().cycles;
+    return new Traversal(this.#nodes).cycles;
   }
 
   /**
