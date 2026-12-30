@@ -8,7 +8,7 @@ export class StrongComponents<N, L> {
   constructor(private readonly nodes: Nodes<N, L>) {}
 
   ordered(): N[][] {
-    const remaining = new Set(this.targetsFirst().reverse());
+    const remaining = new Set(this.postorder().reverse());
     const components: N[][] = [];
 
     for (const name of remaining) {
@@ -22,33 +22,33 @@ export class StrongComponents<N, L> {
 
   cycles(): N[][] {
     return this.ordered()
-      .map((component) => this.loopIn(component))
-      .filter((loop) => loop.length > 0);
+      .map((component) => this.cycleIn(component))
+      .filter((cycle) => cycle.length > 0);
   }
 
-  private targetsFirst(): N[] {
-    const seen = new Set<N>();
+  private postorder(): N[] {
+    const visited = new Set<N>();
     const finished = new Set<N>();
     const stack = [...this.nodes.keys()].reverse();
 
     while (stack.length > 0) {
       const name = stack.at(-1)!;
-      if (seen.has(name)) {
+      if (visited.has(name)) {
         finished.add(name);
         stack.pop();
         continue;
       }
 
-      seen.add(name);
+      visited.add(name);
       for (const target of this.nodes.get(name).targets()) {
-        if (!seen.has(target)) stack.push(target);
+        if (!visited.has(target)) stack.push(target);
       }
     }
 
     return [...finished];
   }
 
-  private loopIn(component: readonly N[]): N[] {
+  private cycleIn(component: readonly N[]): N[] {
     const members = new Set(component);
     const path = new Set<N>();
     let name = component[0];
@@ -59,8 +59,8 @@ export class StrongComponents<N, L> {
     }
     if (name === undefined) return [];
 
-    const visited = [...path];
+    const names = [...path];
 
-    return [...visited.slice(visited.indexOf(name)), name];
+    return [...names.slice(names.indexOf(name)), name];
   }
 }
