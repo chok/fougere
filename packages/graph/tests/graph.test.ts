@@ -42,8 +42,8 @@ describe('Graph', () => {
 
     expect(graph.outgoing('nawak')).toEqual([]);
     expect(graph.incoming('nawak')).toEqual([]);
-    expect(graph.allTargets('nawak')).toEqual([]);
-    expect(graph.allSources('nawak')).toEqual([]);
+    expect(graph.deepTargets('nawak')).toEqual([]);
+    expect(graph.deepSources('nawak')).toEqual([]);
   });
 
   describe('order', () => {
@@ -130,12 +130,12 @@ describe('Graph', () => {
     });
   });
 
-  describe('allTargets and allSources', () => {
+  describe('deepTargets and deepSources', () => {
     it('follows the edges forward, or back', () => {
       const graph = relations();
 
-      expect(graph.allTargets('comment')).toEqual(['post', 'user']);
-      expect(graph.allSources('post')).toEqual(['comment']);
+      expect(graph.deepTargets('comment')).toEqual(['post', 'user']);
+      expect(graph.deepSources('post')).toEqual(['comment']);
     });
 
     it('stops on a cycle', () => {
@@ -144,8 +144,8 @@ describe('Graph', () => {
         .connect('review', 'draft', 'reject')
         .connect('review', 'published', 'approve');
 
-      expect(graph.allTargets('draft')).toEqual(['review', 'published']);
-      expect(graph.allSources('draft')).toEqual(['review']);
+      expect(graph.deepTargets('draft')).toEqual(['review', 'published']);
+      expect(graph.deepSources('draft')).toEqual(['review']);
     });
   });
 });

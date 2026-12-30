@@ -87,12 +87,12 @@ export class Graph<N = string, L = string> {
   }
 
   /** Ex: `comment → post → user`, from `comment`, gives `['post', 'user']`. */
-  allTargets(name: N): N[] {
+  deepTargets(name: N): N[] {
     return this.walk(name, (node) => node.targets()).slice(1);
   }
 
   /** Ex: `comment → post → user`, to `user`, gives `['post', 'comment']`. */
-  allSources(name: N): N[] {
+  deepSources(name: N): N[] {
     return this.walk(name, (node) => node.sources()).slice(1);
   }
 
