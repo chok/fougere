@@ -23,8 +23,8 @@ describe('Graph', () => {
   it('reads an edge from both of its ends', () => {
     const graph = relations();
 
-    expect(graph.outgoing('comment').map((edge) => edge.to)).toEqual(['post', 'user']);
-    expect(graph.incoming('post')).toEqual([{ from: 'comment', to: 'post', label: 'postId' }]);
+    expect(graph.edgesFrom('comment').map((edge) => edge.to)).toEqual(['post', 'user']);
+    expect(graph.edgesTo('post')).toEqual([{ from: 'comment', to: 'post', label: 'postId' }]);
   });
 
   it('keeps two labels between the same nodes, and the same edge once', () => {
@@ -33,15 +33,15 @@ describe('Graph', () => {
       .connect('comment', 'user', 'approverId')
       .connect('comment', 'user', 'authorId');
 
-    expect(graph.outgoing('comment').map((edge) => edge.label)).toEqual(['authorId', 'approverId']);
-    expect(graph.incoming('user')).toHaveLength(2);
+    expect(graph.edgesFrom('comment').map((edge) => edge.label)).toEqual(['authorId', 'approverId']);
+    expect(graph.edgesTo('user')).toHaveLength(2);
   });
 
   it('answers nothing for a node it does not hold', () => {
     const graph = relations();
 
-    expect(graph.outgoing('nawak')).toEqual([]);
-    expect(graph.incoming('nawak')).toEqual([]);
+    expect(graph.edgesFrom('nawak')).toEqual([]);
+    expect(graph.edgesTo('nawak')).toEqual([]);
     expect(graph.deepTargets('nawak')).toEqual([]);
     expect(graph.deepSources('nawak')).toEqual([]);
   });

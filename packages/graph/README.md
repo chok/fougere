@@ -20,8 +20,8 @@ const relations = new Graph<string, string>()
   .connect('comment', 'user', 'approverId')    // two labels, two edges
   .connect('category', 'category', 'parentId');
 
-relations.outgoing('comment');     // the three edges leaving it
-relations.incoming('post');        // [{ from: 'comment', to: 'post', label: 'postId' }]
+relations.edgesFrom('comment');   // its three edges
+relations.edgesTo('post');        // [{ from: 'comment', to: 'post', label: 'postId' }]
 ```
 
 ## The four questions

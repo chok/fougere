@@ -50,8 +50,8 @@ export class EntityGraph {
     return {
       name,
       frond,
-      refs: this.relations.outgoing(name).map((edge) => edge.to),
-      referencedBy: this.relations.incoming(name).map((edge) => edge.from),
+      refs: this.relations.edgesFrom(name).map((edge) => edge.to),
+      referencedBy: this.relations.edgesTo(name).map((edge) => edge.from),
     };
   }
 

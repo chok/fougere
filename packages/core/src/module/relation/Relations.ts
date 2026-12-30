@@ -208,7 +208,7 @@ export class Relations implements Releasing {
   }
 
   private referencesTo(target: string): Reference[] {
-    return this.rowHosts.relations().incoming(target).map(({ from, label }) => ({
+    return this.rowHosts.relations().edgesTo(target).map(({ from, label }) => ({
       entity: from,
       field: label,
       role: Role.of(this.schemaOf(from)!.getFields()[label]!),

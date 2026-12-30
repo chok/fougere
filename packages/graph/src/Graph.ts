@@ -34,8 +34,8 @@ export class Graph<N = string, L = string> {
     if (source.pointsTo(to, label)) return this;
 
     const edge = { from, to, label };
-    source.outgoing.push(edge);
-    target.incoming.push(edge);
+    source.edgesFrom.push(edge);
+    target.edgesTo.push(edge);
 
     return this;
   }
@@ -44,12 +44,12 @@ export class Graph<N = string, L = string> {
     return [...this.#nodes.keys()];
   }
 
-  outgoing(name: N): readonly Edge<N, L>[] {
-    return this.#nodes.get(name)?.outgoing ?? [];
+  edgesFrom(name: N): readonly Edge<N, L>[] {
+    return this.#nodes.get(name)?.edgesFrom ?? [];
   }
 
-  incoming(name: N): readonly Edge<N, L>[] {
-    return this.#nodes.get(name)?.incoming ?? [];
+  edgesTo(name: N): readonly Edge<N, L>[] {
+    return this.#nodes.get(name)?.edgesTo ?? [];
   }
 
   /**

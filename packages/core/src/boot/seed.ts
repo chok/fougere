@@ -26,7 +26,7 @@ export function orderSeeds(fronds: FrondDescriptor[]): SeedOrder {
   const waiting = new Graph();
   for (const entity of seeded.keys()) waiting.add(entity);
   for (const entity of seeded.keys()) {
-    for (const { to, label } of relations.outgoing(entity)) {
+    for (const { to, label } of relations.edgesFrom(entity)) {
       if (seeded.has(to)) waiting.connect(entity, to, label);
     }
   }

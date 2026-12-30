@@ -118,7 +118,7 @@ export class AppRowHosts implements RowHosts {
     const fronds = labels.map((label) => this.app.fronds.named(label));
     if (!fronds.every((frond) => frond !== undefined)) return peer.names(entity);
 
-    return this.relations().incoming(entity).some(({ from }) => fronds.some((frond) => frond.entity(from)));
+    return this.relations().edgesTo(entity).some(({ from }) => fronds.some((frond) => frond.entity(from)));
   }
 
   peerOf(entity: string): Peer | undefined {
