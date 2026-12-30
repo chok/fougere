@@ -279,3 +279,10 @@ describe('rename() onto a name already taken', () => {
     expect(Object.keys(Post.rename({ title: 'body', body: 'title' }).getFields()).sort()).toEqual(['body', 'id', 'title']);
   });
 });
+
+describe('a field added by extend()', () => {
+  it('is refused under its name when it is not one, as entity() does', () => {
+    expect(() => Order.extend({ note: text as never })).toThrow("Field 'note': Expected an object — got function");
+    expect(() => entity({ note: text as never })).toThrow("Field 'note': Expected an object — got function");
+  });
+});

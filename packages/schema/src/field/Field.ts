@@ -1,4 +1,4 @@
-import type { Shape } from '../axis/shape/Shape.js';
+import { Shapes, type Shape } from '../axis/shape/Shape.js';
 import { Axes } from '../axis/Axes.js';
 import type { FougereFieldAxes } from '../FougereFieldAxes.js';
 import { FieldDeclarationValidator } from '../validator/FieldDeclarationValidator.js';
@@ -39,7 +39,7 @@ export class Field<T = unknown, Marks extends string = never> {
     if (!verdict.success) {
       throw new SchemaError(
         `${key ? `Field '${key}': ` : ''}` +
-          verdict.errors.map((e) => `${dotted(e.path)}: ${e.message}`).join('; '),
+          verdict.errors.map((e) => (e.path.length > 0 ? `${dotted(e.path)}: ${e.message}` : e.message)).join('; '),
       );
     }
 
@@ -81,6 +81,11 @@ export class Field<T = unknown, Marks extends string = never> {
         .map((name) => [name, this.axis(name)])
         .filter(([, value]) => value !== undefined),
     );
+  }
+
+  /** Whether a person may leave it blank: it takes `null`, or something else fills it. */
+  canBeEmpty(): boolean {
+    return Shapes.isNullable(this.shape) || this.lifecycle?.create !== undefined;
   }
 
   /** Whether it states anything at all beside its shape. */

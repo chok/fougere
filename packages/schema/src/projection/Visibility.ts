@@ -1,6 +1,7 @@
 import { Boundary } from '../axis/boundary/Boundary.js';
 import { RowBoundary } from '../axis/boundary/RowBoundary.js';
 import { Role } from '../axis/role/Role.js';
+import { Shapes } from '../axis/shape/Shape.js';
 import type { Fields } from '../field/Fields.js';
 
 export class Visibility {
@@ -28,6 +29,14 @@ export class Visibility {
     }
 
     return result;
+  }
+
+  /** What a caller creates, `null` where it left blank a field that takes it. */
+  withBlanks(input: Record<string, unknown>): Record<string, unknown> {
+    const blank = Object.entries(this.input)
+      .filter(([key, field]) => input[key] === undefined && Shapes.isNullable(field.shape) && field.lifecycle?.create === undefined);
+
+    return { ...input, ...Object.fromEntries(blank.map(([key]) => [key, null])) };
   }
 
   /** What another process sent, a value that does not decode left as it is. */

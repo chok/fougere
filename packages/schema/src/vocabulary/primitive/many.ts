@@ -1,7 +1,7 @@
 import type { Entity } from '../../entity/Entity.js';
 import { Relation } from '../../axis/role/Relation.js';
 import { Field, type Described } from '../../field/Field.js';
-import { WordOptions } from '../../field/WordOptions.js';
+import { WordOptions } from '../WordOptions.js';
 
 const OPTIONS = new WordOptions('many', {}, WordOptions.DESCRIPTION);
 

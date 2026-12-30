@@ -1,5 +1,6 @@
-import { Lifecycle, Role, Shapes, Visibility, type Field, type Fields, type ShapeType } from '@fougere/schema';
+import { type Field, type Fields, Lifecycle, Schema, Shapes, type ShapeType } from '@fougere/schema';
 import type { ArgDef, ArgsDef } from 'citty';
+import { CallFields } from '@fougere/core';
 import { kebabOf } from '@fougere/core/contract';
 
 /** The fields of an entity as a command line gives them: one word by position, the others by flag. */
@@ -13,7 +14,7 @@ export class CommandArguments {
   private readonly fieldOf: ReadonlyMap<string, string>;
 
   constructor(private readonly fields: Fields, positional?: readonly string[]) {
-    const written = Object.entries(this.written()).filter(([, field]) => Role.of(field).relation?.kind !== 'many');
+    const written = Object.entries(CallFields.writtenIn(Schema.of({ fields })));
     const byPosition = positional ?? written.filter(([name, field]) => this.canBePositional(name, field)).slice(0, 1).map(([name]) => name);
 
     this.fieldOf = new Map(Object.keys(fields).map((name) => [kebabOf(name), name]));
@@ -59,22 +60,10 @@ export class CommandArguments {
     return Object.entries(this.definitions as Record<string, ArgDef>).filter(([, { type }]) => isWanted(type)).map(([name]) => name);
   }
 
-  /** The fields a caller writes, or the primary alone when it writes none: naming a row is then the whole request. */
-  private written(): Fields {
-    const { input } = Visibility.of(this.fields);
-    if (Object.keys(input).length > 0) return input;
-
-    return Object.fromEntries(Object.entries(this.fields).filter(([, field]) => Role.of(field).primary));
-  }
-
-  private isRequired(field: Field): boolean {
-    return Role.of(field).primary || (!Shapes.of(field.shape).nullable && Lifecycle.of(field).create === undefined);
-  }
-
   private canBePositional(name: string, field: Field): boolean {
     const type = Shapes.typeOf(field.shape);
 
-    return name !== 'force' && this.isRequired(field) && !this.optionsOf(field) && type !== 'boolean' && type !== 'date';
+    return name !== 'force' && CallFields.isRequired(field) && !this.optionsOf(field) && type !== 'boolean' && type !== 'date';
   }
 
   private optionsOf(field: Field): string[] | undefined {
@@ -86,7 +75,7 @@ export class CommandArguments {
   private define(field: Field, isPositional: boolean): ArgDef {
     const type = Shapes.typeOf(field.shape);
     const value = Lifecycle.of(field).create?.value;
-    const common = { description: field.shape?.description, required: this.isRequired(field) };
+    const common = { description: field.shape?.description, required: CallFields.isRequired(field) };
     if (type === 'boolean') return { ...common, type, ...(value === undefined ? {} : { default: value as boolean }) };
 
     const withDefault = { ...common, ...(value === undefined || CommandArguments.WITHOUT_DEFAULT.has(type) ? {} : { default: String(value) }) };

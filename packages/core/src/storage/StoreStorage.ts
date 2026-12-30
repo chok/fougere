@@ -1,5 +1,5 @@
 import { ConflictError, NotFoundError } from '@fougere/error';
-import { applyCreate, applyUpdate, Generators, Role, type Fields, type SchemaView } from '@fougere/schema';
+import { applyCreate, applyUpdate, type Fields, FieldSet, Generators, Role, type SchemaView } from '@fougere/schema';
 import { isChange, type Change } from './Change.js';
 import { pagesByKey, type ListOptions } from './ListOptions.js';
 import type { ListResult } from './ListResult.js';
@@ -34,7 +34,7 @@ export class StoreStorage implements Storage {
     private readonly shown: ReadonlySet<string> = new Set(Object.keys(entity.getFields())),
   ) {
     this.fields = entity.getFields();
-    this.primary = Object.entries(this.fields).find(([, field]) => Role.of(field).primary)?.[0];
+    this.primary = FieldSet.of(this.fields).primary;
     this.unique = this.uniqueGroups();
     this.turns = Turns.of(store);
     this.order = new RowOrder(this.primary ?? '');

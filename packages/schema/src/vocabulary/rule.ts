@@ -5,12 +5,12 @@ import { SchemaError } from '../SchemaError.js';
 
 /**
  * Builds a `rule/` word.
- * Ex: `vocabulary('indexed', () => ({ role: { index: true } }))`.
+ * Ex: `rule('indexed', () => ({ role: { index: true } }))`.
  */
-export function vocabulary(
+export function rule(
   word: string,
   states: (field: Field) => Partial<Field>,
-): FieldWord {
+): Rule {
   return (field) => {
     const known = field instanceof Field ? field : new Field(field);
 
@@ -18,7 +18,7 @@ export function vocabulary(
   };
 }
 
-export type FieldWord = (field: Field<any, any>) => Field<any, any>;
+export type Rule = (field: Field<any, any>) => Field<any, any>;
 
 function merge(word: string, field: Field, changes: Partial<FieldDeclaration>): Partial<Field> {
   const merged: Record<string, unknown> = {};
@@ -36,7 +36,7 @@ function merge(word: string, field: Field, changes: Partial<FieldDeclaration>): 
       const previous = (current as Record<string, unknown>)[member];
       if (previous === undefined || dequal(previous, value)) continue;
       throw new SchemaError(
-        `vocabulary: \`${word}\` states ${name}.${member} = ${JSON.stringify(value)}, but the ` +
+        `rule: \`${word}\` states ${name}.${member} = ${JSON.stringify(value)}, but the ` +
           `field already states ${JSON.stringify(previous)}. Apply one or the other, not both.`,
       );
     }

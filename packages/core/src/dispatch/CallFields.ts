@@ -1,4 +1,4 @@
-import { Lifecycle, Role, Shapes, Visibility, type Field, type Fields, type SchemaView, type Shape } from '@fougere/schema';
+import { type Field, type Fields, Lifecycle, Role, type SchemaView, type Shape, Shapes, Visibility } from '@fougere/schema';
 import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/Storage.js';
 import type { BindingSource } from '../wire/binding.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
@@ -51,9 +51,16 @@ export class CallFields {
     return {
       params: {},
       query: Object.fromEntries(isQuery ? given : given.filter(([name]) => parameters.has(name))),
-      input: isQuery ? undefined : input,
+      input: isQuery ? undefined : this.withBlanks(input),
       state: {},
     };
+  }
+
+  /** A flag left out is a field left blank, when the call creates. */
+  private withBlanks(values: Record<string, unknown>): Record<string, unknown> {
+    const { input } = this.contract;
+
+    return !input || !this.takesBody || input.getOpts().patch ? values : Visibility.of(input.getFields()).withBlanks(values);
   }
 
   private shapeOf(name: string): Shape | undefined {
@@ -87,7 +94,7 @@ export class CallFields {
   }
 
   /** The fields a caller writes, or the primary alone when it writes none: naming a row is then the whole request. */
-  private static writtenIn(schema: SchemaView): Fields {
+  static writtenIn(schema: SchemaView): Fields {
     const fields = schema.getFields();
     const { patch } = schema.getOpts();
     const written = Object.entries(Visibility.of(fields).input)
@@ -97,7 +104,7 @@ export class CallFields {
     return Object.fromEntries(Object.entries(fields).filter(([, field]) => Role.of(field).primary));
   }
 
-  private static isRequired(field: Field): boolean {
-    return Role.of(field).primary || (!Shapes.isNullable(field.shape) && Lifecycle.of(field).create === undefined);
+  static isRequired(field: Field): boolean {
+    return Role.of(field).primary || !field.canBeEmpty();
   }
 }

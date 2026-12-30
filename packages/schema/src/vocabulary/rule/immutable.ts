@@ -1,7 +1,7 @@
-import { vocabulary } from '../vocabulary.js';
+import { rule } from '../rule.js';
 import { Field } from '../../field/Field.js';
 
-export const immutable: <T, Marks extends string>(field: Field<T, Marks>) => Field<T, Marks | 'immutable'> = vocabulary(
+export const immutable: <T, Marks extends string>(field: Field<T, Marks>) => Field<T, Marks | 'immutable'> = rule(
   'immutable',
   () => ({
     lifecycle: { update: 'forbidden' },

@@ -3,7 +3,7 @@ import type { Entity } from '../../entity/Entity.js';
 import { Boundary } from '../../axis/boundary/Boundary.js';
 import { InputValidator } from '../../validator/InputValidator.js';
 import { SchemaError } from '../../SchemaError.js';
-import { WordOptions } from '../../field/WordOptions.js';
+import { WordOptions } from '../WordOptions.js';
 
 const OPTIONS = new WordOptions('json');
 

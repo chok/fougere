@@ -1,3 +1,3 @@
-import { word } from '../../field/Word.js';
+import { primitive } from '../primitive.js';
 
-export const bool = word<boolean>()('bool', { type: 'boolean' }, {});
+export const bool = primitive<boolean>()('bool', { type: 'boolean' }, {});

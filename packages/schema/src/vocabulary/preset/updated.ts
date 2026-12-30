@@ -1,6 +1,6 @@
 import { Field, type Described } from '../../field/Field.js';
 import { date } from '../primitive/date.js';
-import { WordOptions } from '../../field/WordOptions.js';
+import { WordOptions } from '../WordOptions.js';
 
 const OPTIONS = new WordOptions('updated', {}, WordOptions.DESCRIPTION);
 

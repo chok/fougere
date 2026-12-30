@@ -1,5 +1,5 @@
 import { codeOf, FougereError, type App } from '@fougere/core';
-import { lowerFirst, Role, type SchemaView } from '@fougere/schema';
+import { FieldSet, lowerFirst, type SchemaView } from '@fougere/schema';
 
 type Operations = NonNullable<ReturnType<App['operationsFor']>>;
 type Contract = NonNullable<ReturnType<Operations['get']>>;
@@ -32,7 +32,7 @@ export class EntityAddress {
 
   /** The key of a row the app answered. */
   keyOf(row: object): string {
-    const [primary = 'id'] = Object.entries(this.entity.getFields()).find(([, field]) => Role.of(field).primary) ?? [];
+    const primary = FieldSet.of(this.entity.getFields()).primary ?? 'id';
 
     return String((row as Record<string, unknown>)[primary]);
   }

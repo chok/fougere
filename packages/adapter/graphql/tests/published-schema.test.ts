@@ -1,6 +1,6 @@
 /** What an app publishes and answers over GraphQL, asked of a booted app. */
 import { describe, expect, it } from 'vitest';
-import { bool, Boundaries, date, entity, Field, json, list, many, number, oneOf, optional, primary, ref, text, Update, Primary, type SchemaView } from '@fougere/schema';
+import { bool, Boundaries, created, date, entity, Field, json, list, many, nullable, number, oneOf, optional, primary, ref, text, Update, Primary, type SchemaView } from '@fougere/schema';
 import { Crud, createApp, crud, frond, storageOver, type Values } from '@fougere/core';
 import { executeOn, schemaOf } from '../src/index.js';
 
@@ -190,5 +190,27 @@ describe('what an operation takes', () => {
     expect(typeOf('ReplaceBlogPostInput', 'title')).toBe('String!');
     expect(Object.keys((schemaOf(served).getType('AmendBlogPostInput') as any).getFields())).toEqual(['body', 'rank', 'title']);
     expect(await ask(served, 'mutation { amend(id: "1", input: { title: "t" }) }')).toEqual({ data: { amend: 'title' } });
+  });
+});
+
+describe('an input a caller fills', () => {
+  class Page extends entity({ id: primary(), title: text(), subtitle: nullable(text()), at: created() }) {}
+  class PageHandler { async submit(input: unknown) { return input; } }
+  const page = () => boot(frond('blog', {
+    entities: [Page],
+    handlers: [{ ctor: PageHandler, address: 'page', operations: { submit: { params: { input: Page }, output: Page } } }] as never,
+  }));
+
+  it('has no field the server fills', async () => {
+    await using app = await page();
+    const input = rootField(app, 'submit').args[0]!.type as any;
+
+    expect(Object.keys((input.ofType ?? input).getFields())).toEqual(expect.not.arrayContaining(['at']));
+  });
+
+  it('may leave blank a field that takes null', async () => {
+    await using app = await page();
+
+    expect(await ask(app, 'mutation { submit(input: { title: "Hi" }) { title subtitle } }')).toEqual({ data: { submit: { title: 'Hi', subtitle: null } } });
   });
 });

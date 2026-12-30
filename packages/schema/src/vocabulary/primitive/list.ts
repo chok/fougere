@@ -1,8 +1,8 @@
 import { Field, type Described, type Shared } from '../../field/Field.js';
 import { SchemaError } from '../../SchemaError.js';
 import { Format } from '../../lib/Format.js';
-import type { OptionsIn } from '../../field/Word.js';
-import { WordOptions } from '../../field/WordOptions.js';
+import type { OptionsIn } from '../primitive.js';
+import { WordOptions } from '../WordOptions.js';
 
 const KEYS = { min: Format.count, max: Format.count };
 const OPTIONS = new WordOptions('list', KEYS);

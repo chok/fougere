@@ -22,4 +22,4 @@ export * from './rule/readOnly.js';
 export * from './rule/unique.js';
 export * from './rule/writeOnly.js';
 
-export * from './vocabulary.js';
+export { rule, type Rule } from './rule.js';

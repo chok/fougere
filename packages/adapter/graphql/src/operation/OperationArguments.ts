@@ -54,9 +54,17 @@ export class OperationArguments {
     return {
       params: valuesOf(this.parameters.map(({ name }) => name)),
       query: { ...Object.fromEntries(paging), ...(Object.keys(where).length > 0 ? { where } : {}) },
-      input: this.takes('input') ? values[INPUT] : undefined,
+      input: this.takes('input') ? this.readBlanks(values[INPUT]) : undefined,
       state,
     };
+  }
+
+  /** A field left out of a creation is one left blank. */
+  private readBlanks(value: unknown): unknown {
+    const { input } = this.operation.meta;
+    if (!input || input.getOpts().patch || typeof value !== 'object' || value === null) return value;
+
+    return Visibility.of(input.getFields()).withBlanks(value as Record<string, unknown>);
   }
 
   private takes(kind: 'input' | 'query'): boolean {

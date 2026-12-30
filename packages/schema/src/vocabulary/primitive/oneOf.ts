@@ -2,7 +2,7 @@ import { Field, type Defaulted, type Shared } from '../../field/Field.js';
 import type { Shape } from '../../axis/shape/Shape.js';
 import { isArrayOf, isObject } from '../../lib/utils.js';
 import { SchemaError } from '../../SchemaError.js';
-import { WordOptions } from '../../field/WordOptions.js';
+import { WordOptions } from '../WordOptions.js';
 
 const OPTIONS = new WordOptions('oneOf');
 

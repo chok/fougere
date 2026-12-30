@@ -69,7 +69,7 @@ export class InputField {
   }
 
   private isRequired(): boolean {
-    return this.lifecycle.create === undefined && !this.shape.nullable;
+    return !this.field.canBeEmpty();
   }
 
   private get options(): FormField['options'] {

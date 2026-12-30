@@ -1,6 +1,6 @@
 /** What a caller gives an operation, asked for one by one: a terminal, `fougere call`. */
 import { describe, expect, it } from 'vitest';
-import { bool, entity, list, number, oneOf, primary, readOnly, ref, text } from '@fougere/schema';
+import { bool, entity, list, nullable, number, oneOf, primary, readOnly, ref, text } from '@fougere/schema';
 import { memory } from './memory.js';
 import { ListQuery } from '../src/dispatch/ListQuery.js';
 import { CallFields, createApp, Crud, crud, frond } from '../src/index.js';
@@ -65,5 +65,17 @@ describe('the call it makes', () => {
   it('filters by a yes or no, whether a door read it or sent its text', () => {
     expect(ListQuery.read({ isOpen: true }, Post)).toEqual({ where: { isOpen: true } });
     expect(ListQuery.read({ isOpen: 'true' }, Post)).toEqual({ where: { isOpen: true } });
+  });
+});
+
+describe('a field that may be null and must be sent', () => {
+  class Page extends entity({ id: primary(), title: text(), subtitle: nullable(text()) }) {}
+  const create = new CallFields({ input: Page, binding: [{ name: 'input', source: { kind: 'input' } }] } as never);
+  const update = new CallFields({ input: Page.partial(), binding: [{ name: 'input', source: { kind: 'input' } }] } as never);
+
+  it('is sent as null when a creation leaves it blank, and as nothing when a change does', () => {
+    expect(said(create)).toEqual(['title', 'subtitle?']);
+    expect(create.invocation({ title: 'Hi' }).input).toEqual({ title: 'Hi', subtitle: null });
+    expect(update.invocation({ title: 'Hi' }).input).toEqual({ title: 'Hi' });
   });
 });
