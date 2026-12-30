@@ -2,10 +2,10 @@ import { Field, type Described } from '../../field/Field.js';
 import { Generators, type GeneratorRef } from '../../axis/lifecycle/Generators.js';
 import { Format } from '../../lib/Format.js';
 import type { OptionsIn } from '../primitive.js';
-import { WordOptions } from '../WordOptions.js';
+import { PrimitiveOptions } from '../PrimitiveOptions.js';
 
 const KEYS = { generate: Format.anything.as<GeneratorRef | [name: string, fn: () => string]>() };
-const OPTIONS = new WordOptions('primary', KEYS, WordOptions.DESCRIPTION);
+const OPTIONS = new PrimitiveOptions('primary', KEYS, PrimitiveOptions.DESCRIPTION);
 
 type PrimaryOptions = OptionsIn<typeof KEYS> & Described;
 

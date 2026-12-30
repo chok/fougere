@@ -1,9 +1,9 @@
 import type { Entity } from '../../entity/Entity.js';
 import { Relation } from '../../axis/role/Relation.js';
 import { Field, type Described } from '../../field/Field.js';
-import { WordOptions } from '../WordOptions.js';
+import { PrimitiveOptions } from '../PrimitiveOptions.js';
 
-const OPTIONS = new WordOptions('many', {}, WordOptions.DESCRIPTION);
+const OPTIONS = new PrimitiveOptions('many', {}, PrimitiveOptions.DESCRIPTION);
 
 /**
  * The rows of another entity that point to this one.

@@ -7,16 +7,16 @@ import { JsonSchemaValidator } from '../validator/JsonSchemaValidator.js';
 
 type Keys = Readonly<Record<string, Format<unknown>>>;
 
-export class WordOptions {
+export class PrimitiveOptions {
   static readonly DESCRIPTION: Keys = { description: Format.text };
 
-  static readonly SHARED: Keys = { ...WordOptions.DESCRIPTION, default: Format.anything };
+  static readonly SHARED: Keys = { ...PrimitiveOptions.DESCRIPTION, default: Format.anything };
 
   private readonly format: Format<unknown>;
 
-  constructor(private readonly word: string, keys: Keys = {}, shared = WordOptions.SHARED) {
+  constructor(private readonly name: string, keys: Keys = {}, shared = PrimitiveOptions.SHARED) {
     this.format = Object.entries({ ...shared, ...keys })
-      .reduce((format, [name, value]) => format.key(name, value), Format.of(`vocabulary/${word}`))
+      .reduce((format, [key, value]) => format.key(key, value), Format.of(`vocabulary/${name}`))
       .closed();
   }
 
@@ -24,10 +24,10 @@ export class WordOptions {
     if (options === undefined) return;
     if (!isObject(options)) throw new SchemaError('Options must go in an object, like { max: 200 }', { received: options });
 
-    const refusal = JsonSchemaValidator.of(this.format.schema as JsonSchema).refusalOf(options, [`${this.word}()`]);
+    const refusal = JsonSchemaValidator.of(this.format.schema as JsonSchema).refusalOf(options, [`${this.name}()`]);
     if (refusal) throw new SchemaError(`${dotted(refusal.path)}: ${refusal.message}`);
 
     const { min, max } = options as { min?: number; max?: number };
-    if (min !== undefined && max !== undefined && min > max) throw new SchemaError(`${this.word}(): min ${min} is above max ${max}, so it admits nothing.`);
+    if (min !== undefined && max !== undefined && min > max) throw new SchemaError(`${this.name}(): min ${min} is above max ${max}, so it admits nothing.`);
   }
 }

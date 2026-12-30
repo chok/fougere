@@ -1,10 +1,10 @@
-/** What an editor proposes and refuses in the options of a word: the type is the check, run by `typecheck`. */
+/** What an editor proposes and refuses in the options of a primitive: the type is the check, run by `typecheck`. */
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { bool, created, date, email, entity, json, list, number, primary, text, updated, url, type Create, type Field } from '../src/index.js';
 
 class Address extends entity({ street: text() }) {}
 
-describe('the options of a word', () => {
+describe('the options of a primitive', () => {
   it('are its own, any other key being refused where it is written', () => {
     // @ts-expect-error `mx` is no option of text()
     expect(() => text({ min: 1, mx: 3 })).toThrow('mx');

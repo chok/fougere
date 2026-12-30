@@ -3,10 +3,10 @@ import { ON_DELETE, Relation } from '../../axis/role/Relation.js';
 import { Field, type Shared } from '../../field/Field.js';
 import { Format } from '../../lib/Format.js';
 import type { OptionsIn } from '../primitive.js';
-import { WordOptions } from '../WordOptions.js';
+import { PrimitiveOptions } from '../PrimitiveOptions.js';
 
 const KEYS = { onDelete: Format.tokens(ON_DELETE) };
-const OPTIONS = new WordOptions('ref', KEYS);
+const OPTIONS = new PrimitiveOptions('ref', KEYS);
 
 export type RefOptions = OptionsIn<typeof KEYS> & Shared<string>;
 

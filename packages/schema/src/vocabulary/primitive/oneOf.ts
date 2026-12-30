@@ -2,9 +2,9 @@ import { Field, type Defaulted, type Shared } from '../../field/Field.js';
 import type { Shape } from '../../axis/shape/Shape.js';
 import { isArrayOf, isObject } from '../../lib/utils.js';
 import { SchemaError } from '../../SchemaError.js';
-import { WordOptions } from '../WordOptions.js';
+import { PrimitiveOptions } from '../PrimitiveOptions.js';
 
-const OPTIONS = new WordOptions('oneOf');
+const OPTIONS = new PrimitiveOptions('oneOf');
 
 type Values = readonly [string, ...string[]] | readonly [number, ...number[]];
 

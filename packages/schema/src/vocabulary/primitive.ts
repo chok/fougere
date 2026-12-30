@@ -1,11 +1,11 @@
 import type { Shape } from '../axis/shape/Shape.js';
 import type { Accepted, Format } from '../lib/Format.js';
-import { WordOptions } from './WordOptions.js';
+import { PrimitiveOptions } from './PrimitiveOptions.js';
 import { Field, type Described, type Shared } from '../field/Field.js';
 
-export type WordOption = readonly [keyword: string, format: Format<any>, write?: (value: any) => unknown];
+export type PrimitiveOption = readonly [keyword: string, format: Format<any>, write?: (value: any) => unknown];
 
-export type OptionsOf<Table extends Record<string, WordOption>> = { [K in keyof Table]?: Accepted<Table[K][1]> };
+export type OptionsOf<Table extends Record<string, PrimitiveOption>> = { [K in keyof Table]?: Accepted<Table[K][1]> };
 
 export type OptionsIn<Keys extends Record<string, Format<any>>> = { [K in keyof Keys]?: Accepted<Keys[K]> };
 
@@ -15,8 +15,8 @@ export interface Primitive<T, Options> {
 }
 
 export function primitive<T>() {
-  return <Table extends Record<string, WordOption>>(name: string, base: Shape, table: Table): Primitive<T, OptionsOf<Table>> => {
-    const options = new WordOptions(name, Object.fromEntries(Object.entries(table).map(([key, [, format]]) => [key, format])));
+  return <Table extends Record<string, PrimitiveOption>>(name: string, base: Shape, table: Table): Primitive<T, OptionsOf<Table>> => {
+    const options = new PrimitiveOptions(name, Object.fromEntries(Object.entries(table).map(([key, [, format]]) => [key, format])));
 
     return (opts?: OptionsOf<Table> & Shared<T>): Field<T, any> => {
       options.check(opts);

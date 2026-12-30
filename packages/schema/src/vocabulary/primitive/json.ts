@@ -3,9 +3,9 @@ import type { Entity } from '../../entity/Entity.js';
 import { Boundary } from '../../axis/boundary/Boundary.js';
 import { InputValidator } from '../../validator/InputValidator.js';
 import { SchemaError } from '../../SchemaError.js';
-import { WordOptions } from '../WordOptions.js';
+import { PrimitiveOptions } from '../PrimitiveOptions.js';
 
-const OPTIONS = new WordOptions('json');
+const OPTIONS = new PrimitiveOptions('json');
 
 export function json<E extends Entity>(of: E, opts: Described & { default: InstanceType<E> }): Field<InstanceType<E>, 'filled'>;
 export function json<E extends Entity>(of: E, opts?: Shared<InstanceType<E>>): Field<InstanceType<E>>;
