@@ -1,4 +1,3 @@
-import type { Relation } from './Relation.js';
 import type { Entity } from '../../entity/Entity.js';
 import { isObject } from '../../lib/utils.js';
 import { Shapes, type Shape } from '../shape/Shape.js';
@@ -33,65 +32,40 @@ export class Role {
         message: 'Expected a function returning the target entity, such as () => Post',
       });
 
-    if (role.isPrimary() && Shapes.isNullable(declaration.shape as Shape))
+    if (role.primary && Shapes.isNullable(declaration.shape as Shape))
       errors.push({
         path: ['role', 'primary'],
         message: 'A primary key cannot be null',
       });
 
-    if (role.isCollection() && (role.isUnique() || role.isIndexed()))
+    if (role.relation?.kind === 'many' && (role.unique || role.index))
       errors.push({
-        path: ['role', role.isUnique() ? 'unique' : 'index'],
+        path: ['role', role.unique ? 'unique' : 'index'],
         message: 'many() has no column of its own, so it cannot be unique or indexed',
       });
 
     return errors;
   }
 
-  private constructor(private readonly rules: RoleRules = {}) {}
+  readonly primary: boolean;
+  readonly unique: boolean;
+  readonly index: boolean;
+  readonly relation: RoleRules['relation'];
+
+  private constructor({ primary = false, unique = false, index = false, relation }: RoleRules = {}) {
+    this.primary = primary;
+    this.unique = unique;
+    this.index = index;
+    this.relation = relation;
+  }
 
   /** A collection has no column: the far side of the relation carries the key. */
   static admitsAbsence(field: { role?: RoleRules }): boolean {
-    return this.of(field).isCollection();
+    return this.of(field).relation?.kind === 'many';
   }
 
   static of(field: { role?: RoleRules }): Role {
     return new Role(field.role);
-  }
-
-  isPrimary(): boolean {
-    return this.rules.primary === true;
-  }
-
-  isIndexed(): boolean {
-    return this.rules.index === true;
-  }
-
-  /** A field unique on its own. A group spanning several belongs to the schema. */
-  isUnique(): boolean {
-    return this.rules.unique === true;
-  }
-
-  isCollection(): boolean {
-    return this.rules.relation?.kind === 'many';
-  }
-
-  isReference(): boolean {
-    return this.rules.relation?.kind === 'one';
-  }
-
-  /** Either kind — what a CLI flag and a GraphQL selection both leave out. */
-  isRelation(): boolean {
-    return this.rules.relation !== undefined;
-  }
-
-  /** Calls `() => Post` so no caller has to. */
-  get target(): Entity | undefined {
-    return this.rules.relation?.to();
-  }
-
-  get onDelete(): Relation['onDelete'] {
-    return this.rules.relation?.onDelete;
   }
 }
 

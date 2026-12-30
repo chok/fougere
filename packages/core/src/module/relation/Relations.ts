@@ -28,7 +28,7 @@ export class Relations implements Releasing {
   /** `set null` on a field that may not hold one — refused where the FIELD is, not in `ref()`. */
   static unwritableNulls({ entityClass, name, filePath }: Pick<EntityEntry, 'entityClass' | 'name' | 'filePath'>): Diagnostic[] {
     return Object.entries(entityClass.getFields())
-      .filter(([, field]) => Role.of(field).onDelete === 'set null' && !Shapes.isNullable(field.shape))
+      .filter(([, field]) => Role.of(field).relation?.onDelete === 'set null' && !Shapes.isNullable(field.shape))
       .map(([field]) => ({
         severity: 'blocking',
         code: 'on-delete-null-refused',
@@ -44,7 +44,7 @@ export class Relations implements Releasing {
     return Object.entries(schema.getFields()).flatMap(([field, declared]) => {
       const role = Role.of(declared);
 
-      return role.isReference() && role.target?.name ? [this.checkOf({ entity: name, field, role }, lowerFirst(role.target.name))] : [];
+      return role.relation?.kind === 'one' && role.relation?.to()?.name ? [this.checkOf({ entity: name, field, role }, lowerFirst(role.relation?.to().name))] : [];
     });
   }
 
@@ -119,14 +119,14 @@ export class Relations implements Releasing {
   referencesWithoutPeer(entities: readonly EntityEntry[]): Diagnostic[] {
     return entities.flatMap(({ name, entityClass, filePath }) => Object.entries(entityClass.getFields())
       .map(([field, declared]) => ({ field, role: Role.of(declared) }))
-      .filter(({ role }) => role.isCollection() && role.target?.name && !this.isPaired(name, role.target.name))
+      .filter(({ role }) => role.relation?.kind === 'many' && role.relation?.to()?.name && !this.isPaired(name, role.relation?.to().name))
       .map(({ field, role }) => ({
         severity: 'blocking',
         code: 'many-without-reference',
         filePath,
         subject: `${name}.${field}`,
-        message: `${entityClass.name}.${field} is many(${role.target!.name}), but no field of ${role.target!.name} points back `
-          + `to ${entityClass.name}. Add one on ${role.target!.name}: ref(${entityClass.name}).`,
+        message: `${entityClass.name}.${field} is many(${role.relation?.to()!.name}), but no field of ${role.relation?.to()!.name} points back `
+          + `to ${entityClass.name}. Add one on ${role.relation?.to()!.name}: ref(${entityClass.name}).`,
       })));
   }
 
@@ -186,7 +186,7 @@ export class Relations implements Releasing {
 
   /** Whether the database keeps it, and does of a deletion what the entity says. */
   private hasForeignKey({ entity, field, role }: Reference, target: string): boolean {
-    return this.isPromised(entity, target) && this.rowHosts.keepsReference(entity, field, role.onDelete ?? 'restrict');
+    return this.isPromised(entity, target) && this.rowHosts.keepsReference(entity, field, role.relation?.onDelete ?? 'restrict');
   }
 
   /** Whether one source holds both rows and says it keeps the relation between them. */
@@ -216,7 +216,7 @@ export class Relations implements Releasing {
   }
 
   private dependentOf({ entity, field, role }: Reference): Dependent {
-    return { entity, field, onDelete: role.onDelete ?? 'restrict' };
+    return { entity, field, onDelete: role.relation?.onDelete ?? 'restrict' };
   }
 
   /** What arbitrates the two when they live in different sources, absent when nothing does. */
@@ -239,7 +239,7 @@ export class Relations implements Releasing {
   private referencesOtherSource(schema: SchemaView, source: string | undefined): boolean {
     return Object.values(schema.getFields())
       .map((field) => Role.of(field))
-      .some((role) => role.isReference() && this.rowHosts.sourceOf(lowerFirst(role.target?.name ?? '')) !== source);
+      .some((role) => role.relation?.kind === 'one' && this.rowHosts.sourceOf(lowerFirst(role.relation?.to()?.name ?? '')) !== source);
   }
 
   private unfinishable(): string[] {

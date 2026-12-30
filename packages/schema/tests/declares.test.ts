@@ -48,12 +48,12 @@ describe('what a derivation may now state about itself', () => {
 
     expect(stated.getUnique()).toEqual([['tenantId', 'slug']]);
     expect(stated.getIndex()).toEqual([['tenantId', 'status']]);
-    expect(Role.of(stated.getFields().title).isIndexed()).toBe(true);
-    expect(Role.of(stated.getFields().status).isIndexed()).toBe(false);
+    expect(Role.of(stated.getFields().title).index).toBe(true);
+    expect(Role.of(stated.getFields().status).index).toBe(false);
 
     const rebuilt = Card.fromDescriptor(Card.fromSchema(stated, 'post').descriptor).toSchema();
     expect(rebuilt.getIndex()).toEqual([['tenantId', 'status']]);
-    expect(Role.of(rebuilt.getFields().title!).isIndexed()).toBe(true);
+    expect(Role.of(rebuilt.getFields().title!).index).toBe(true);
   });
 
   it('refuses an index group naming a field the entity does not declare', () => {

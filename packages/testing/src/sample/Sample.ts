@@ -25,7 +25,7 @@ export class Sample {
 
   /** The fields of an input an update may change. */
   static changeable(entity: SchemaView, input: Record<string, unknown>): Record<string, unknown> {
-    return Object.fromEntries(Object.entries(input).filter(([name]) => !Lifecycle.of(entity.getFields()[name]!).immutable()));
+    return Object.fromEntries(Object.entries(input).filter(([name]) => Lifecycle.of(entity.getFields()[name]!).update !== 'forbidden'));
   }
 
   private draw(field: Field, position: number): unknown {
@@ -33,7 +33,7 @@ export class Sample {
   }
 
   private refuseReferences(fields: Fields, given: Record<string, unknown>): void {
-    const missing = Object.entries(fields).filter(([name, field]) => Role.of(field).isReference() && !(name in given)).map(([name]) => name);
+    const missing = Object.entries(fields).filter(([name, field]) => Role.of(field).relation?.kind === 'one' && !(name in given)).map(([name]) => name);
     if (missing.length === 0) return;
 
     throw new Error(

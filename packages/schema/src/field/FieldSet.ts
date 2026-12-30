@@ -13,14 +13,17 @@ export class FieldSet<TFields extends Fields = Fields> {
     return new FieldSet(fields);
   }
 
+  /** The fields of a declaration, each judged under its key. */
+  static judged(declaration: Fields): Fields {
+    return Object.fromEntries(Object.entries(declaration).map(([key, field]) => [key, field instanceof Field ? field : new Field(field, key)]));
+  }
+
   /** Splits the declared groups: a group of one goes on its field, several stay on the schema. */
   static split<TFields extends Fields>(
     declaration: TFields,
     groups: Partial<Record<ConstraintKind, FieldGroups<TFields>>> = {},
   ): { fields: TFields } & Record<ConstraintKind, FieldGroups<TFields>> {
-    const fields: Fields = {};
-    for (const [key, field] of Object.entries(declaration))
-      fields[key] = new Field(field, key);
+    const fields: Fields = { ...declaration };
 
     const composite: Record<ConstraintKind, FieldName<TFields>[][]> = { unique: [], index: [] };
 
@@ -49,7 +52,7 @@ export class FieldSet<TFields extends Fields = Fields> {
   /** A second `primary` is refused, naming both, rather than the first winning silently. */
   get primary(): FieldName<TFields> | undefined {
     const primaries = Object.entries(this.fields)
-      .filter(([, field]) => Role.of(field).isPrimary())
+      .filter(([, field]) => Role.of(field).primary)
       .map(([name]) => name);
 
     if (primaries.length > 1) {

@@ -24,7 +24,7 @@ export class Table {
   constructor(readonly name: string, schema: SchemaView, targets = new ReferenceTargets()) {
     const configuration = this.configurationOf(schema);
     this.columns = Object.entries(schema.getFields())
-      .filter(([, field]) => !Role.of(field).isCollection())
+      .filter(([, field]) => Role.of(field).relation?.kind !== 'many')
       .map(([fieldName, field]) => new Column(fieldName, field, targets, configuration?.[fieldName]));
 
     const primaries = this.columns.filter((column) => column.primary).map((column) => column.name);

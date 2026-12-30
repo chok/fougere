@@ -11,7 +11,7 @@ export class PrimaryKey {
   readonly fields: readonly string[];
 
   constructor(private readonly rows: RowMapping) {
-    this.fields = Object.entries(rows.fields).filter(([, field]) => Role.of(field).isPrimary()).map(([name]) => name);
+    this.fields = Object.entries(rows.fields).filter(([, field]) => Role.of(field).primary).map(([name]) => name);
   }
 
   get isComposite(): boolean {

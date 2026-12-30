@@ -21,66 +21,30 @@ export class Lifecycle {
     .key('update', Format.tokens(Lifecycle.UPDATE))
     .closed();
 
-  private constructor(private readonly rules: LifecycleRules = {}) {}
+  /** What fills it at creation, one key of the four; absent when the caller must. */
+  readonly create: { now?: true; optional?: true; value?: unknown; generate?: string } | undefined;
+  readonly update: LifecycleRules['update'];
+
+  private constructor({ create, update }: LifecycleRules = {}) {
+    this.create = typeof create === 'string' ? { [create]: true } : create;
+    this.update = update;
+  }
 
   /** `optional()`, a default, a generator: the rule says the value need not arrive. */
   static admitsAbsence(field: { lifecycle?: LifecycleRules }): boolean {
-    return !this.of(field).requiredAtCreate();
+    return this.of(field).create !== undefined;
   }
 
   static of(field: { lifecycle?: LifecycleRules }): Lifecycle {
     return new Lifecycle(field.lifecycle);
   }
 
-  private get create() {
-    return this.rules.create;
-  }
-
-  private get update() {
-    return this.rules.update;
-  }
-
   initialValue(instant: number): { value: unknown } | undefined {
-    const rule = this.create;
+    const { create } = this;
+    if (create?.now) return { value: new Date(instant) };
+    if (create?.generate) return { value: Generators.resolve(create.generate)() };
 
-    if (rule === 'now') return { value: new Date(instant) };
-
-    if (typeof rule !== 'object') return undefined;
-
-    if ('value' in rule) return { value: structuredClone(rule.value) };
-
-    return { value: Generators.resolve(rule.generate)() };
-  }
-
-  /** The generator a create names, when it names one — `primary()` names `uuidv7`. */
-  generator(): string | undefined {
-    const rule = this.create;
-
-    return typeof rule === 'object' && 'generate' in rule ? rule.generate : undefined;
-  }
-
-  requiredAtCreate(): boolean {
-    return this.create === undefined;
-  }
-
-  stampedAtCreate(): boolean {
-    return this.create === 'now';
-  }
-
-  immutable(): boolean {
-    return this.update === 'forbidden';
-  }
-
-  stampedOnUpdate(): boolean {
-    return this.update === 'now';
-  }
-
-  get literal(): { value: unknown } | undefined {
-    const rule = this.create;
-
-    return typeof rule === 'object' && rule !== null && 'value' in rule
-      ? { value: (rule as { value: unknown }).value }
-      : undefined;
+    return create && 'value' in create ? { value: structuredClone(create.value) } : undefined;
   }
 }
 

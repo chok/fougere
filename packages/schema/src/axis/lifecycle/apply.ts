@@ -30,7 +30,7 @@ export function applyUpdate(
   const instant = Date.now();
 
   for (const [name, field] of Object.entries(fields) as [string, Field][]) {
-    if (Lifecycle.of(field).stampedOnUpdate() && values[name] === undefined)
+    if (Lifecycle.of(field).update === 'now' && values[name] === undefined)
       values[name] = new Date(instant);
   }
 

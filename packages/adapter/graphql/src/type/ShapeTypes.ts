@@ -27,7 +27,7 @@ export class ShapeTypes {
   /** The value as its type says it: a date in ISO, and what has no type of its own as JSON. */
   static write(shape: Shape, type: any, value: unknown): unknown {
     if (value === null || value === undefined) return null;
-    const written = Boundary.forShape(shape).encode(value);
+    const written = Boundary.toWire(shape, value);
     if (type === TEXT) return ShapeTypes.textOf(written);
 
     return Array.isArray(type) && type[0] === TEXT && Array.isArray(written) ? written.map(ShapeTypes.textOf) : written;

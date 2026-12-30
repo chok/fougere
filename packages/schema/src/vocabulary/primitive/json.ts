@@ -33,8 +33,8 @@ export function json(
   const required: string[] = [];
 
   for (const [key, field] of Object.entries(fields)) {
-    const boundary = Boundary.of(field);
-    properties[key] = { ...field.shape, ...(boundary.writeOnly() ? { writeOnly: true } : {}), ...(boundary.readOnly() ? { readOnly: true } : {}) };
+    const boundary = Boundary.rulesOf(field);
+    properties[key] = { ...field.shape, ...(boundary.out === 'closed' ? { writeOnly: true } : {}), ...(boundary.in === 'closed' ? { readOnly: true } : {}) };
 
     if (validator.requires(field)) required.push(key);
   }

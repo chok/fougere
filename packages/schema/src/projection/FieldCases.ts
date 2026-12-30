@@ -31,20 +31,17 @@ export class FieldCases {
   }
 
   private notForTheCaller(): ValidationCase[] {
-    return [
-      ...(Boundary.of(this.field).readOnly() || Lifecycle.of(this.field).stampedAtCreate() ? [this.caseWith('supplied although read-only', this.wrongType())] : []),
-      ...(Role.of(this.field).isCollection() ? [this.caseWith('supplied although the other side carries it', [])] : []),
-    ];
+    return Boundary.of(this.field).in === 'closed' ? [this.caseWith('supplied although a caller may not', this.wrongType())] : [];
   }
 
   private immutable(): ValidationCase[] {
-    if (!Lifecycle.of(this.field).immutable() || Role.of(this.field).isPrimary()) return [];
+    if (Lifecycle.of(this.field).update !== 'forbidden' || Role.of(this.field).primary) return [];
 
     return [this.caseOf('supplied on an update', { [this.name]: this.validRow[this.name] ?? this.wrongType() }, true)];
   }
 
   private invalid(): ValidationCase[] {
-    if (!(this.name in this.validRow) || Role.of(this.field).isReference()) return [];
+    if (!(this.name in this.validRow) || Role.of(this.field).relation?.kind === 'one') return [];
 
     return [{ why: 'of the wrong type', value: this.wrongType() }, ...this.outOfBounds()].map(({ why, value }) => this.caseWith(why, value));
   }

@@ -47,10 +47,10 @@ export class Column {
     this.name = SqlName.column(field);
     this.type = Shapes.typeOf(definition.shape);
     this.nullable = nullable;
-    this.primary = role.isPrimary();
-    this.unique = role.isUnique() && !this.primary;
-    this.index = role.isIndexed() && !this.primary && !this.unique;
-    const value = Lifecycle.of(definition).literal?.value;
+    this.primary = role.primary;
+    this.unique = role.unique && !this.primary;
+    this.index = role.index && !this.primary && !this.unique;
+    const value = Lifecycle.of(definition).create?.value;
     this.default = typeof value === 'object' && value !== null && !(value instanceof Date) ? JSON.stringify(value) : value;
     this.bounds = Check.boundsOf(base);
     this.uuid = targets.holdsUuids(definition);

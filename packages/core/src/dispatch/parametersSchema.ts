@@ -27,7 +27,7 @@ export function parametersSchema(plan: BindingPlan, entities?: EntityLookup): Sc
 function fieldOf(source: ParamSource, optional: boolean, entities?: EntityLookup): Field {
   const borrowed = source.field && entities?.(source.field.entity)?.getFields()[source.field.name];
   const shape = borrowed?.shape ?? source.shape ?? { type: 'string' };
-  const boundary = borrowed && !Boundary.of(borrowed).readOnly() ? borrowed.boundary : undefined;
+  const boundary = borrowed && Boundary.of(borrowed).in !== 'closed' ? borrowed.boundary : undefined;
 
   return new Field({
     shape: Shapes.of(source.shape).nullable ? Shapes.nullable(shape) : shape,

@@ -13,7 +13,7 @@ export class CommandArguments {
   private readonly fieldOf: ReadonlyMap<string, string>;
 
   constructor(private readonly fields: Fields, positional?: readonly string[]) {
-    const written = Object.entries(this.written()).filter(([, field]) => !Role.of(field).isCollection());
+    const written = Object.entries(this.written()).filter(([, field]) => Role.of(field).relation?.kind !== 'many');
     const byPosition = positional ?? written.filter(([name, field]) => this.canBePositional(name, field)).slice(0, 1).map(([name]) => name);
 
     this.fieldOf = new Map(Object.keys(fields).map((name) => [kebabOf(name), name]));
@@ -64,11 +64,11 @@ export class CommandArguments {
     const { input } = Visibility.of(this.fields);
     if (Object.keys(input).length > 0) return input;
 
-    return Object.fromEntries(Object.entries(this.fields).filter(([, field]) => Role.of(field).isPrimary()));
+    return Object.fromEntries(Object.entries(this.fields).filter(([, field]) => Role.of(field).primary));
   }
 
   private isRequired(field: Field): boolean {
-    return Role.of(field).isPrimary() || (!Shapes.of(field.shape).nullable && Lifecycle.of(field).requiredAtCreate());
+    return Role.of(field).primary || (!Shapes.of(field.shape).nullable && Lifecycle.of(field).create === undefined);
   }
 
   private canBePositional(name: string, field: Field): boolean {
@@ -85,7 +85,7 @@ export class CommandArguments {
 
   private define(field: Field, isPositional: boolean): ArgDef {
     const type = Shapes.typeOf(field.shape);
-    const value = Lifecycle.of(field).literal?.value;
+    const value = Lifecycle.of(field).create?.value;
     const common = { description: field.shape?.description, required: this.isRequired(field) };
     if (type === 'boolean') return { ...common, type, ...(value === undefined ? {} : { default: value as boolean }) };
 

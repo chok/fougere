@@ -41,7 +41,7 @@ export class SeedRows {
     return Object.values(this.schema?.getFields() ?? {}).some((field) => {
       const role = Role.of(field);
 
-      return role.isReference() && lowerFirst(role.target?.name ?? '') === lowerFirst(this.entity);
+      return role.relation?.kind === 'one' && lowerFirst(role.relation?.to()?.name ?? '') === lowerFirst(this.entity);
     });
   }
 

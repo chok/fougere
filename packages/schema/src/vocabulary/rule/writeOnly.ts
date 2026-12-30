@@ -6,6 +6,6 @@ import { Field } from '../../field/Field.js';
 export const writeOnly: <T, Marks extends string>(field: Field<T, Marks>) => Field<T, Marks> = vocabulary(
   'writeOnly',
   (field) => ({
-    boundary: Boundary.declared(field).override({ out: 'closed' }),
+    boundary: Boundary.closing(field, 'out'),
   }),
 );

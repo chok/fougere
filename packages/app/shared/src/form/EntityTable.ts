@@ -19,7 +19,7 @@ export class EntityTable {
 
   constructor(entity: SchemaView, private readonly key: string = lowerFirst(entity.name)) {
     this.columns = Object.entries(Visibility.of(entity.getFields()).output)
-      .filter(([, field]) => !Role.of(field).isCollection())
+      .filter(([, field]) => Role.of(field).relation?.kind !== 'many')
       .map(([name, field]) => this.column(name, field));
   }
 
@@ -29,9 +29,9 @@ export class EntityTable {
 
     return {
       name,
-      render: role.isReference() ? 'link' : RENDER_BY_TYPE[type ?? 'text'],
+      render: role.relation?.kind === 'one' ? 'link' : RENDER_BY_TYPE[type ?? 'text'],
       ...new FieldLabel(this.key, name),
-      ...(role.target ? { to: lowerFirst(role.target.name) } : {}),
+      ...(role.relation?.to() ? { to: lowerFirst(role.relation?.to().name) } : {}),
     };
   }
 }

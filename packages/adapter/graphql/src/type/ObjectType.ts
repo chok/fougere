@@ -28,7 +28,7 @@ export class ObjectType {
 
     return Object.fromEntries(Object.entries(entity.getFields())
       .filter(([name, field]) => !exclude.includes(name) && !(name in relations)
-        && !Role.of(field).isCollection() && !Boundary.of(field).writeOnly())
+        && Role.of(field).relation?.kind !== 'many' && Boundary.of(field).out !== 'closed')
       .map(([name, field]) => [name, this.ownField(t, name, field)]));
   }
 

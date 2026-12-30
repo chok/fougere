@@ -1,6 +1,6 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import { Boundary } from './axis/boundary/Boundary.js';
+import { Visibility } from './projection/Visibility.js';
 import type { Fields } from './field/Fields.js';
 import type { FieldGroups } from './field/FieldGroups.js';
 import type { EntityDeclarations } from './entity/EntityDeclarations.js';
@@ -71,19 +71,10 @@ export class Schema {
   }
 
   static from(data: Record<string, unknown>) {
-    const row: Record<string, unknown> = {};
-    for (const [key, field] of Object.entries(this.definition.fields)) {
-      if (!Object.hasOwn(data, key)) continue;
-      const value = data[key];
-      if (value === null || value === undefined) {
-        row[key] = value;
-        continue;
-      }
-      const result = Boundary.of(field).decode(value);
-      row[key] = 'message' in result ? value : result.value;
-    }
+    const { fields } = this.definition;
+    const known = Object.keys(fields).filter((key) => Object.hasOwn(data, key)).map((key) => [key, data[key]] as const);
 
-    return row;
+    return Visibility.of(fields).decode(Object.fromEntries(known));
   }
 
   static get ['~standard'](): StandardSchemaV1.Props<Record<string, unknown>> {

@@ -12,7 +12,7 @@ export class UserFields {
 
   get additional(): Record<string, DBFieldAttribute> {
     return Object.fromEntries(Object.entries(this.user.getFields())
-      .filter(([name, field]) => !Object.hasOwn(AuthUser.getFields(), name) && !Role.of(field).isCollection())
+      .filter(([name, field]) => !Object.hasOwn(AuthUser.getFields(), name) && Role.of(field).relation?.kind !== 'many')
       .map(([name, field]) => [name, { type: UserFields.typeOf(field), required: false, input: false }]));
   }
 

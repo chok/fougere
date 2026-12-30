@@ -38,7 +38,7 @@ export class MethodReturnType {
     const values = await Promise.all([...classes].map((symbol) => this.scanned.modules.valueOf(symbol)));
 
     return values.filter(isSchema)
-      .filter((schema) => Object.values(schema.getFields()).some((field) => Boundary.of(field).writeOnly()))
+      .filter((schema) => Object.values(schema.getFields()).some((field) => Boundary.of(field).out === 'closed'))
       .map((schema) => schema.name!);
   }
 

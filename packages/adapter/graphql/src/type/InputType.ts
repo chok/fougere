@@ -13,7 +13,7 @@ export class InputType {
 
   register(): any | undefined {
     const { name, owner, schema } = this.config;
-    const fields = Object.entries(schema.getFields()).filter(([, field]) => !Role.of(field).isCollection() && !Boundary.of(field).readOnly());
+    const fields = Object.entries(schema.getFields()).filter(([, field]) => Role.of(field).relation?.kind !== 'many' && Boundary.of(field).in !== 'closed');
     if (fields.length === 0) return undefined;
 
     const patch = schema.getOpts().patch ?? false;
@@ -23,6 +23,6 @@ export class InputType {
   }
 
   private static isRequired(field: Field): boolean {
-    return !Shapes.of(field.shape).nullable && Lifecycle.of(field).requiredAtCreate();
+    return !Shapes.of(field.shape).nullable && Lifecycle.of(field).create === undefined;
   }
 }

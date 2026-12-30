@@ -7,7 +7,7 @@ export class AnswerFields {
 
   constructor(output: SchemaView) {
     this.fields = Object.fromEntries(Object.entries(Visibility.of(output.getFields()).output)
-      .filter(([, field]) => !Role.of(field).isCollection() && !AnswerFields.isEncodedByName(field))
+      .filter(([, field]) => Role.of(field).relation?.kind !== 'many' && !AnswerFields.isEncodedByName(field))
       .map(([name, field]) => [name, new Field({ shape: AnswerFields.open(field.shape) })]));
   }
 

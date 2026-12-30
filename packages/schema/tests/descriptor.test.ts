@@ -148,7 +148,7 @@ group('Card.toSchema — card to working schema', () => {
       class Comment extends entity({ id: primary(), authorId: ref(Author, { onDelete: action }) }) {}
       const travelled = JSON.parse(JSON.stringify(Card.fromSchema(Comment, 'comment').descriptor));
       expect(travelled.properties.authorId['x-fougere'].role.relation.onDelete).toBe(action);
-      expect(Role.of(Card.fromDescriptor(travelled).toSchema().getFields().authorId!).onDelete).toBe(action);
+      expect(Role.of(Card.fromDescriptor(travelled).toSchema().getFields().authorId!).relation?.onDelete).toBe(action);
     }
 
     const stated = JSON.parse(JSON.stringify(Card.fromSchema(Post, 'post').descriptor));

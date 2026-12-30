@@ -1,7 +1,8 @@
 import { Axes } from '../axis/Axes.js';
 import { Boundary } from '../axis/boundary/Boundary.js';
 import { Lifecycle } from '../axis/lifecycle/Lifecycle.js';
-import { Shapes, type Shape } from '../axis/shape/Shape.js';
+import { NestedValue } from '../axis/shape/NestedValue.js';
+import type { Shape } from '../axis/shape/Shape.js';
 import { isObject } from '../lib/utils.js';
 import { Role } from '../axis/role/Role.js';
 import type { Field } from '../field/Field.js';
@@ -25,7 +26,9 @@ export class InputValidator {
 
   /** Whether an input must carry this field; the registered axes decide. */
   requires(field: Field): boolean {
-    return !Axes.entries.some(([, axis]) => !(this.options.byServer && axis === Boundary) && axis.admitsAbsence?.(field));
+    if (!this.options.byServer && Boundary.of(field).in === 'closed') return false;
+
+    return !Axes.admitsAbsence(field);
   }
 
   /** Hands on the value it PARSED, so a handler never re-checks a row. */
@@ -62,19 +65,14 @@ export class InputValidator {
   private admit(field: Field, value: unknown): Verdict | undefined {
     if (value === undefined) return this.whenAbsent(field);
 
-    if (!this.options.byServer && this.isWrittenByServer(field)) return { message: InputRefusal.readOnly };
+    if (!this.options.byServer && Boundary.of(field).in === 'closed') return { message: InputRefusal.readOnly };
     const path = this.options.byServer ? undefined : this.readOnlyPath(field.shape, value);
     if (path) return { message: InputRefusal.readOnly, path };
-    if (Role.of(field).isCollection()) return { message: InputRefusal.readOnly };
-    if (this.options.patch && !this.options.byServer && Lifecycle.of(field).immutable())
+    if (Role.of(field).relation?.kind === 'many') return { message: InputRefusal.readOnly };
+    if (this.options.patch && !this.options.byServer && Lifecycle.of(field).update === 'forbidden')
       return { message: InputRefusal.immutable };
 
     return FieldValueValidator.of(field).parse(value);
-  }
-
-  /** What `readOnly()` says, and the dates the server stamps. */
-  private isWrittenByServer(field: Field): boolean {
-    return Boundary.of(field).readOnly() || Lifecycle.of(field).stampedAtCreate();
   }
 
   private whenAbsent(field: Field): Verdict | undefined {
@@ -85,25 +83,13 @@ export class InputValidator {
 
   /** Where a value states what an entity inside it keeps for the server, `['line', 'price']` of `json(Line)`. */
   private readOnlyPath(shape: Shape | undefined, value: unknown): string[] | undefined {
-    const base = Shapes.of(shape).base;
-    if (base?.type === 'array' && Array.isArray(value)) {
-      return this.firstReadOnly(value.entries(), () => base.items as Shape | undefined);
-    }
-    if (base?.type !== 'object' || !base.properties || !isObject(value)) return undefined;
-    const properties = base.properties as Record<string, Shape & { readOnly?: boolean }>;
-    const members = Object.entries(value).filter(([key, member]) => member !== undefined && Object.hasOwn(properties, key));
-    const readOnly = members.find(([key]) => properties[key]!.readOnly);
+    const members = new NestedValue(shape, value).members();
+    const readOnly = members.find((member) => member.shape.readOnly);
+    if (readOnly) return [readOnly.key];
 
-    return readOnly ? [readOnly[0]] : this.firstReadOnly(members, (key) => properties[key]);
-  }
-
-  private firstReadOnly<Key extends string | number>(
-    members: Iterable<readonly [Key, unknown]>,
-    shapeOf: (key: Key) => Shape | undefined,
-  ): string[] | undefined {
-    for (const [key, value] of members) {
-      const path = this.readOnlyPath(shapeOf(key), value);
-      if (path) return [String(key), ...path];
+    for (const member of members) {
+      const path = this.readOnlyPath(member.shape, member.value);
+      if (path) return [member.key, ...path];
     }
 
     return undefined;

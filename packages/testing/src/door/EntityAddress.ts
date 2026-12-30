@@ -32,7 +32,7 @@ export class EntityAddress {
 
   /** The key of a row the app answered. */
   keyOf(row: object): string {
-    const [primary = 'id'] = Object.entries(this.entity.getFields()).find(([, field]) => Role.of(field).isPrimary()) ?? [];
+    const [primary = 'id'] = Object.entries(this.entity.getFields()).find(([, field]) => Role.of(field).primary) ?? [];
 
     return String((row as Record<string, unknown>)[primary]);
   }

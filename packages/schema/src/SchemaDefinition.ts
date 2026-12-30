@@ -56,7 +56,7 @@ export class SchemaDefinition {
   /** Built complete or not at all — no static assigned on the side. */
   static of(declaration: SchemaDeclaration<Fields>): SchemaDefinition {
     return SchemaDefinition.cutFrom({
-      fields: declaration.fields,
+      fields: FieldSet.judged(declaration.fields),
       adapterSet: EntityAdapterSet.none,
       opts: declaration.opts ?? {},
       derivation: undefined,
@@ -142,7 +142,7 @@ export class SchemaDefinition {
   /** An added field does not pretend to come from the root, which never declared it. */
   extend(extra: Fields, root: SchemaView): SchemaDefinition {
     return SchemaDefinition.cutFrom({
-      fields: { ...this.fields, ...extra },
+      fields: { ...this.fields, ...FieldSet.judged(extra) },
       adapterSet: this.adapterSet,
       opts: this.opts,
       derivation: this.derivationFrom(root),

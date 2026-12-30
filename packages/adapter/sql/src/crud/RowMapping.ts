@@ -73,10 +73,10 @@ export class RowMapping {
   }
 
   private referencesUuids(field: Field | undefined): boolean {
-    if (!field || !Role.of(field).isReference()) return false;
-    const target = Role.of(field).target as Partial<SchemaView> | undefined;
-    const key = Object.values(target?.getFields?.() ?? {}).find((one) => Role.of(one).isPrimary());
-    const generator = key && Lifecycle.of(key).generator();
+    if (!field || Role.of(field).relation?.kind !== 'one') return false;
+    const target = Role.of(field).relation?.to() as Partial<SchemaView> | undefined;
+    const key = Object.values(target?.getFields?.() ?? {}).find((one) => Role.of(one).primary);
+    const generator = key && Lifecycle.of(key).create?.generate;
 
     return generator !== undefined && UUID_GENERATORS.has(generator);
   }

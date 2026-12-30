@@ -36,7 +36,7 @@ export class GraphQLDocument {
     if (!answered) return '';
     const items = Object.hasOwn(answered, 'items') && Object.hasOwn(answered, 'hasMore') ? answered.items : undefined;
     const row = items ? GraphQLDocument.named(items.type).getFields?.() ?? {} : answered;
-    const own = Object.entries(Visibility.of(this.entity.getFields()).output).filter(([, field]) => !Role.of(field).isRelation()).map(([name]) => name);
+    const own = Object.entries(Visibility.of(this.entity.getFields()).output).filter(([, field]) => !Role.of(field).relation).map(([name]) => name);
     const asked = Object.values(row).filter(({ name }) => own.includes(name)).map(GraphQLDocument.asked).join(' ');
 
     return items ? ` { items { ${asked} } }` : ` { ${asked} }`;

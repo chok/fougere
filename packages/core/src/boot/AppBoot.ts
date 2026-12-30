@@ -208,7 +208,7 @@ export class AppBoot {
   }
 
   private hidingEntity(schemas: ReadonlyMap<string, SchemaView>): string | undefined {
-    const isHiding = (schema: SchemaView) => Object.values(schema.getFields()).some((field) => Boundary.of(field).writeOnly());
+    const isHiding = (schema: SchemaView) => Object.values(schema.getFields()).some((field) => Boundary.of(field).out === 'closed');
 
     return [...schemas.values()].find(isHiding)?.name;
   }

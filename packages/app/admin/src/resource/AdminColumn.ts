@@ -42,7 +42,7 @@ export class AdminColumn implements TableColumn {
   isCreationDate(): boolean {
     const lifecycle = Lifecycle.of(this.field);
 
-    return lifecycle.stampedAtCreate() && lifecycle.immutable();
+    return lifecycle.create?.now === true && lifecycle.update === 'forbidden';
   }
 
   fitsCell(): boolean {

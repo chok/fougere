@@ -74,7 +74,7 @@ export class CallFields {
       part: 'body' as const,
       shape: field.shape,
       description: field.shape?.description,
-      ...(input.getOpts().patch ? { isRequired: false } : { isRequired: CallFields.isRequired(field), default: Lifecycle.of(field).literal?.value }),
+      ...(input.getOpts().patch ? { isRequired: false } : { isRequired: CallFields.isRequired(field), default: Lifecycle.of(field).create?.value }),
     }));
   }
 
@@ -91,13 +91,13 @@ export class CallFields {
     const fields = schema.getFields();
     const { patch } = schema.getOpts();
     const written = Object.entries(Visibility.of(fields).input)
-      .filter(([, field]) => !Role.of(field).isCollection() && !(patch && Lifecycle.of(field).immutable()));
+      .filter(([, field]) => Role.of(field).relation?.kind !== 'many' && !(patch && Lifecycle.of(field).update === 'forbidden'));
     if (written.length > 0) return Object.fromEntries(written);
 
-    return Object.fromEntries(Object.entries(fields).filter(([, field]) => Role.of(field).isPrimary()));
+    return Object.fromEntries(Object.entries(fields).filter(([, field]) => Role.of(field).primary));
   }
 
   private static isRequired(field: Field): boolean {
-    return Role.of(field).isPrimary() || (!Shapes.isNullable(field.shape) && Lifecycle.of(field).requiredAtCreate());
+    return Role.of(field).primary || (!Shapes.isNullable(field.shape) && Lifecycle.of(field).create === undefined);
   }
 }

@@ -9,10 +9,10 @@ import type { SourceView } from './SourceView.js';
 /** Whether an entity asks for one, anywhere but on its key. */
 export function declares(schema: SchemaView, constraint: Constraint): boolean {
   const fields = Object.values(schema.getFields());
-  if (constraint === 'relation') return fields.some((field) => Role.of(field).isReference());
+  if (constraint === 'relation') return fields.some((field) => Role.of(field).relation?.kind === 'one');
   if (schema.getUnique().length > 0) return true;
 
-  return fields.some((field) => Role.of(field).isUnique());
+  return fields.some((field) => Role.of(field).unique);
 }
 
 /**

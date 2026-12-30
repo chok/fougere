@@ -31,7 +31,7 @@ export class Needs {
       Object.entries(entityClass.getFields()).map(([field, declared]) => ({ at: `${entityClass.name}.${field}`, role: Role.of(declared) })));
     const events = [...frond.announcedEvents(), ...frond.awaitedEvents(), ...frond.heardEvents()];
 
-    this.note('relation', fields.filter(({ role }) => role.isReference() || role.isCollection()).map(({ at }) => `${at} names another entity`));
+    this.note('relation', fields.filter(({ role }) => role.relation?.kind === 'one' || role.relation?.kind === 'many').map(({ at }) => `${at} names another entity`));
     this.note('transaction', frond.classes.filter(({ deps }) => deps.some((key) => new Key(key).transacted())).map(({ ctor }) => `${ctor.name} asks for a Transaction`));
     this.note('collector', frond.collectors.map(({ ctor }) => `${ctor.name} finds a parameter`));
     this.note('presenter', frond.presenters.map(({ ctor }) => `${ctor.name} computes fields`));

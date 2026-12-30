@@ -27,8 +27,8 @@ export class ReferenceTargets {
   /** The foreign key of a field, `undefined` when it has none here. */
   referenceOf(field: Field): ColumnReference | undefined {
     const role = Role.of(field);
-    if (!role.isReference()) return undefined;
-    const target = role.target as Target;
+    if (role.relation?.kind !== 'one') return undefined;
+    const target = role.relation?.to() as Target;
     const table = this.tables.get(target as SchemaView) ?? this.resolveTableName(target);
     if (table === undefined) return undefined;
 
@@ -38,16 +38,16 @@ export class ReferenceTargets {
       table,
       column: SqlName.column(name),
       ...(key && key !== field && { key: new Column(name, key, this, target.getAdapters?.().sql?.[name]) }),
-      ...(role.onDelete && { onDelete: role.onDelete }),
+      ...(role.relation?.onDelete && { onDelete: role.relation?.onDelete }),
     };
   }
 
   /** Whether the values are UUIDs: generated as such, or those of a key that is. */
   holdsUuids(field: Field): boolean {
-    const generator = Lifecycle.of(field).generator();
+    const generator = Lifecycle.of(field).create?.generate;
     if (generator !== undefined) return UUID_GENERATORS.has(generator);
-    if (!Role.of(field).isReference()) return false;
-    const { name } = (Role.of(field).target ?? {}) as Target;
+    if (Role.of(field).relation?.kind !== 'one') return false;
+    const { name } = (Role.of(field).relation?.to() ?? {}) as Target;
     const target = [...this.tables.keys()].find((schema) => schema.name === name);
     const key = target && this.keyOf(target)?.[1];
 
@@ -70,6 +70,6 @@ export class ReferenceTargets {
   }
 
   private keyOf(target: Target): [string, Field] | undefined {
-    return Object.entries(target.getFields?.() ?? {}).find(([, field]) => Role.of(field).isPrimary());
+    return Object.entries(target.getFields?.() ?? {}).find(([, field]) => Role.of(field).primary);
   }
 }

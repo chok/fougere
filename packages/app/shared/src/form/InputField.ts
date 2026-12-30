@@ -39,7 +39,7 @@ export class InputField {
 
   describe(entityKey: string): FormField {
     const { reference, options, attributes } = this;
-    const initialValue = this.lifecycle.literal?.value;
+    const initialValue = this.lifecycle.create?.value;
 
     return {
       name: this.name,
@@ -56,7 +56,7 @@ export class InputField {
   }
 
   private get control(): FormField['control'] {
-    if (this.role.isReference()) return 'reference';
+    if (this.role.relation?.kind === 'one') return 'reference';
     if (this.options) return 'select';
 
     const type = Shapes.typeOf(this.field.shape);
@@ -69,7 +69,7 @@ export class InputField {
   }
 
   private isRequired(): boolean {
-    return this.lifecycle.requiredAtCreate() && !this.shape.nullable;
+    return this.lifecycle.create === undefined && !this.shape.nullable;
   }
 
   private get options(): FormField['options'] {
@@ -79,7 +79,7 @@ export class InputField {
   }
 
   private get reference(): FormReference | undefined {
-    const { target } = this.role;
+    const target = this.role.relation?.to();
     if (!target) return undefined;
 
     const fields = (target as Partial<SchemaView>).getFields?.() ?? {};
@@ -92,7 +92,7 @@ export class InputField {
   private static namesRow(field: Field): boolean {
     const role = Role.of(field);
 
-    return Shapes.typeOf(field.shape) === 'text' && !role.isPrimary() && !role.isRelation();
+    return Shapes.typeOf(field.shape) === 'text' && !role.primary && !role.relation;
   }
 
   private get attributes(): NonNullable<FormField['attrs']> {

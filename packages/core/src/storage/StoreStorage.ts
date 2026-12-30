@@ -34,7 +34,7 @@ export class StoreStorage implements Storage {
     private readonly shown: ReadonlySet<string> = new Set(Object.keys(entity.getFields())),
   ) {
     this.fields = entity.getFields();
-    this.primary = Object.entries(this.fields).find(([, field]) => Role.of(field).isPrimary())?.[0];
+    this.primary = Object.entries(this.fields).find(([, field]) => Role.of(field).primary)?.[0];
     this.unique = this.uniqueGroups();
     this.turns = Turns.of(store);
     this.order = new RowOrder(this.primary ?? '');
@@ -242,7 +242,7 @@ export class StoreStorage implements Storage {
 
   private uniqueGroups(): readonly (readonly string[])[] {
     const single = Object.entries(this.fields)
-      .filter(([, field]) => Role.of(field).isUnique() && !Role.of(field).isPrimary())
+      .filter(([, field]) => Role.of(field).unique && !Role.of(field).primary)
       .map(([field]) => [field]);
 
     return [...single, ...this.entity.getUnique()];

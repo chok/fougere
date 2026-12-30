@@ -7,12 +7,12 @@ export class SeedKey {
   private readonly generator: string | undefined;
 
   constructor(private readonly entity: string, schema: SchemaView | undefined) {
-    const keys = Object.entries(schema?.getFields() ?? {}).filter(([, field]) => Role.of(field).isPrimary());
+    const keys = Object.entries(schema?.getFields() ?? {}).filter(([, field]) => Role.of(field).primary);
     if (keys.length !== 1) return;
 
     const [name, field] = keys[0]!;
     this.name = name;
-    this.generator = Lifecycle.of(field).generator();
+    this.generator = Lifecycle.of(field).create?.generate;
   }
 
   /** The row with its key; a generator of the project's own keeps writing its own. */

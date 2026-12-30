@@ -1,7 +1,7 @@
 import { Lifecycle } from '../axis/lifecycle/Lifecycle.js';
 import { Generators } from '../axis/lifecycle/Generators.js';
 import { Shapes } from '../axis/shape/Shape.js';
-import { Boundaries } from '../axis/boundary/Decoder.js';
+import { Boundaries } from '../axis/boundary/Boundaries.js';
 import type { BoundaryRules } from '../axis/boundary/Boundary.js';
 import type { Field } from '../field/Field.js';
 import type { SchemaView } from '../SchemaView.js';
@@ -36,7 +36,7 @@ export class NamedTerm {
   private static of(field: Field): [Kind, string][] {
     const base = Shapes.of(field.shape).base;
     const format = base?.type === 'string' ? base.format : undefined;
-    const generator = Lifecycle.of(field).generator();
+    const generator = Lifecycle.of(field).create?.generate;
     const boundary = field.boundary;
     const rules = typeof boundary === 'string' ? Boundaries.aliases.find(boundary) : boundary;
 

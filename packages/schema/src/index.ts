@@ -45,7 +45,7 @@ export * from './lib/index.js';
 export { StringFormats } from './axis/shape/StringFormats.js';
 export { Generators, UUID_GENERATORS } from './axis/lifecycle/Generators.js';
 export { NamedTerm } from './validator/NamedTerm.js';
-export { Boundaries } from './axis/boundary/Decoder.js';
+export { Boundaries } from './axis/boundary/Boundaries.js';
 export { type FougereEntityAdapters } from './entity/FougereEntityAdapters.js';
 export { type FougereFieldAxes } from './FougereFieldAxes.js';
 export { InputValidator } from './validator/InputValidator.js';
