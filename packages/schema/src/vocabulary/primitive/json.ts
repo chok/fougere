@@ -34,7 +34,7 @@ export function json(
 
   for (const [key, field] of Object.entries(fields)) {
     const boundary = Boundary.rulesOf(field);
-    properties[key] = { ...field.shape, ...(boundary.out === 'closed' ? { writeOnly: true } : {}), ...(boundary.in === 'closed' ? { readOnly: true } : {}) };
+    properties[key] = { ...field.shape, ...(boundary.out === 'closed' ? { writeOnly: true } : {}), ...(boundary.in === 'closed' ? { readOnly: true } : {}), ...(field.boundary && Boundary.hasCodec(boundary) ? { 'x-fougere': { boundary: field.boundary } } : {}) };
 
     if (validator.requires(field)) required.push(key);
   }

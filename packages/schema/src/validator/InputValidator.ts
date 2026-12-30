@@ -1,8 +1,6 @@
 import { Axes } from '../axis/Axes.js';
 import { Boundary } from '../axis/boundary/Boundary.js';
 import { Lifecycle } from '../axis/lifecycle/Lifecycle.js';
-import { NestedValue } from '../axis/shape/NestedValue.js';
-import type { Shape } from '../axis/shape/Shape.js';
 import { isObject } from '../lib/utils.js';
 import { Role } from '../axis/role/Role.js';
 import type { Field } from '../field/Field.js';
@@ -66,32 +64,16 @@ export class InputValidator {
     if (value === undefined) return this.whenAbsent(field);
 
     if (!this.options.byServer && Boundary.of(field).in === 'closed') return { message: InputRefusal.readOnly };
-    const path = this.options.byServer ? undefined : this.readOnlyPath(field.shape, value);
-    if (path) return { message: InputRefusal.readOnly, path };
     if (Role.of(field).relation?.kind === 'many') return { message: InputRefusal.readOnly };
     if (this.options.patch && !this.options.byServer && Lifecycle.of(field).update === 'forbidden')
       return { message: InputRefusal.immutable };
 
-    return FieldValueValidator.of(field).parse(value);
+    return FieldValueValidator.of(field, { byServer: this.options.byServer }).parse(value);
   }
 
   private whenAbsent(field: Field): Verdict | undefined {
     if (this.options.patch) return undefined;
 
     return this.requires(field) ? { message: InputRefusal.required } : undefined;
-  }
-
-  /** Where a value states what an entity inside it keeps for the server, `['line', 'price']` of `json(Line)`. */
-  private readOnlyPath(shape: Shape | undefined, value: unknown): string[] | undefined {
-    const members = new NestedValue(shape, value).members();
-    const readOnly = members.find((member) => member.shape.readOnly);
-    if (readOnly) return [readOnly.key];
-
-    for (const member of members) {
-      const path = this.readOnlyPath(member.shape, member.value);
-      if (path) return [member.key, ...path];
-    }
-
-    return undefined;
   }
 }

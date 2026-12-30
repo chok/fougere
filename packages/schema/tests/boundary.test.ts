@@ -234,3 +234,30 @@ describe('boundary · writeOnly inside json(Entity)', () => {
     expect(properties.name).not.toHaveProperty('writeOnly');
   });
 });
+
+describe('boundary · what an entity inside another says is heard', () => {
+  Boundaries.decoders.register('nestedFromCents', (v) => ({ value: typeof v === 'number' ? v / 100 : v }));
+  Boundaries.encoders.register('nestedToCents', (v) => (typeof v === 'number' ? Math.round(v * 100) : v));
+  Boundaries.aliases.register('nestedCents', { in: { decode: 'nestedFromCents' }, out: { encode: 'nestedToCents' } });
+
+  class Line extends entity({ price: new Field<number>({ shape: { type: 'number' }, boundary: 'nestedCents' }), cost: readOnly(optional(text())) }) {}
+  class Order extends entity({ lines: list(json(Line)) }) {}
+
+  it('converts by the codec of the field, both ways', () => {
+    const order = Order.validate({ lines: [{ price: 1099 }] });
+    expect(order).toEqual({ success: true, data: { lines: [{ price: 10.99 }] } });
+    expect(Visibility.of(Order.getFields()).encode({ lines: [{ price: 10.99 }] })).toEqual({ lines: [{ price: 1099 }] });
+  });
+
+  it('refuses a null where a caller may write nothing', () => {
+    expect(Order.validate({ lines: [{ price: 1, cost: null }] })).toEqual({
+      success: false, errors: [{ path: ['lines', '0', 'cost'], message: 'Read-only' }],
+    });
+  });
+
+  it('reads the items of a list, and nothing else the array carries', () => {
+    const lines = Object.assign([{ price: 10.99 }], { hasMore: false });
+    expect(Visibility.of(Order.getFields()).encode({ lines })).toEqual({ lines: [{ price: 1099 }] });
+    expect(Order.validate({ lines: Object.assign([{ price: 1099 }], { hasMore: false }) }).success).toBe(true);
+  });
+});

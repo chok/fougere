@@ -1,14 +1,16 @@
+import { EmbeddedFields } from '../../field/EmbeddedFields.js';
 import type { Field } from '../../field/Field.js';
+import { isObject } from '../../lib/utils.js';
 import { Format, type Accepted } from '../../lib/Format.js';
 import type { Verdict } from '../../lib/Verdict.js';
 import { SchemaError } from '../../SchemaError.js';
-import { NestedValue } from '../shape/NestedValue.js';
 import { Shapes, type Shape } from '../shape/Shape.js';
 import { Lifecycle } from '../lifecycle/Lifecycle.js';
 import { Role } from '../role/Role.js';
 import { Boundaries } from './Boundaries.js';
 import type { Decoder } from './Decoder.js';
 import type { Encoder } from './Encoder.js';
+import { RowBoundary } from './RowBoundary.js';
 
 const closedOrCodec = <Verb extends 'decode' | 'encode'>(verb: Verb) =>
   Format.either(Format.tokens(['closed']), Format.of().key(verb, Format.text).needs(verb).closed());
@@ -42,7 +44,7 @@ export class Boundary {
     const encode = typeof outgoing === 'object' ? Boundaries.encoders.resolve(outgoing.encode) : (value: unknown) => Boundary.toWire(shape, value);
 
     this.decode = typeof incoming === 'object' ? Boundaries.decoders.resolve(incoming.decode) : (value) => Boundary.fromWire(shape, value);
-    this.encode = outgoing === 'closed' ? (value) => value : (value) => Boundary.withoutSecrets(shape, encode(value));
+    this.encode = outgoing === 'closed' ? (value) => value : encode;
   }
 
   /** A date the server sets and rows another table holds are closed to a caller, as `readOnly()` is. */
@@ -65,30 +67,29 @@ export class Boundary {
     return alias;
   }
 
-  /** Ex: the text of a `date-time` becomes a `Date`, inside `json(Address)` too. */
-  static fromWire(shape: Shape | undefined, value: unknown): Verdict {
+  /** Whether a field names how its value is converted, one way or the other. */
+  static hasCodec(rules: BoundaryRules): boolean {
+    return typeof rules.in === 'object' || typeof rules.out === 'object';
+  }
+
+  private static fromWire(shape: Shape | undefined, value: unknown): Verdict {
     if (Shapes.typeOf(shape) === 'date') return Boundaries.decoders.resolve('isoDate')(value);
-    let refusal: Verdict | undefined;
-    const decoded = new NestedValue(shape, value).map((member) => {
-      const verdict = Boundary.fromWire(member.shape, member.value);
-      if ('value' in verdict) return verdict.value;
-      refusal ??= { ...verdict, path: [member.key, ...(verdict.path ?? [])] };
+    const embedded = EmbeddedFields.of(shape);
+    if (embedded && isObject(value)) return new RowBoundary(embedded.fields).decode(value);
+    const item = EmbeddedFields.itemOf(shape);
+    if (!item || !Array.isArray(value)) return { value };
+    const verdict = RowBoundary.ofList(item, value).decode(Object.fromEntries(value.entries()));
 
-      return undefined;
-    });
-
-    return refusal ?? { value: decoded };
+    return 'value' in verdict ? { value: Object.values(verdict.value as object) } : verdict;
   }
 
-  static toWire(shape: Shape | undefined, value: unknown): unknown {
+  private static toWire(shape: Shape | undefined, value: unknown): unknown {
     if (Shapes.typeOf(shape) === 'date') return Boundaries.encoders.resolve('isoDate')(value);
+    const embedded = EmbeddedFields.of(shape);
+    if (embedded && isObject(value)) return new RowBoundary(embedded.fields).encode(value, embedded.isClosed);
+    const item = EmbeddedFields.itemOf(shape);
 
-    return new NestedValue(shape, value).map((member) => Boundary.toWire(member.shape, member.value));
-  }
-
-  private static withoutSecrets(shape: Shape | undefined, value: unknown): unknown {
-    return new NestedValue(shape, new NestedValue(shape, value).visible())
-      .map((member) => Boundary.withoutSecrets(member.shape, member.value));
+    return item && Array.isArray(value) ? Object.values(RowBoundary.ofList(item, value).encode(Object.fromEntries(value.entries()))) : value;
   }
 }
 
