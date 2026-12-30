@@ -1,4 +1,3 @@
-import { applyCreate, applyUpdate } from '@fougere/schema';
 import { sql, type Kysely } from 'kysely';
 import type { Dialect } from '../dialect/Dialect.js';
 import type { PrimaryKey } from './PrimaryKey.js';
@@ -17,16 +16,16 @@ export class Upsert {
   }
 
   async one(db: Kysely<any>, data: Values, input: Values): Promise<void> {
-    await this.write(db, [this.rows.toRow(data)], this.rows.toRow(applyUpdate(this.rows.fields, input)));
+    await this.write(db, [this.rows.toRow(data)], this.rows.toRow(this.rows.lifecycle.update(input)));
   }
 
   /** Every row, in as few statements as their columns allow: those of one replace the same ones. */
   async all(db: Kysely<any>, inputs: readonly Values[]): Promise<number> {
-    const { fields } = this.rows;
-    const pages = Map.groupBy(inputs.map((input) => applyUpdate(fields, input)), (data) => Object.keys(this.rows.toRow(data)).sort().join());
+    const { lifecycle } = this.rows;
+    const pages = Map.groupBy(inputs.map((input) => lifecycle.update(input)), (data) => Object.keys(this.rows.toRow(data)).sort().join());
 
     for (const page of pages.values()) {
-      const rows = page.map((data) => this.rows.toRow(applyCreate(fields, data)));
+      const rows = page.map((data) => this.rows.toRow(lifecycle.create(data)));
       const updatedColumns = Object.keys(this.rows.toRow(page[0]!)).sort();
       const width = new Set(rows.flatMap((row) => Object.keys(row))).size;
       const updates = Object.fromEntries(updatedColumns.map((column) => [column, this.insertedValue(column)]));

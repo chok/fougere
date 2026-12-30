@@ -1,7 +1,7 @@
 import { FougereError } from '@fougere/error';
 import { validationErrorsOf } from '../../wire/validationErrorsOf.js';
 import { ambient } from '#ambient';
-import { applyCreate, dotted, type SchemaView } from '@fougere/schema';
+import { dotted, RowLifecycle, type SchemaView } from '@fougere/schema';
 import type { Logger } from '../../builtin/Logger.js';
 import { WITHOUT_GLOBAL_INSTALL } from '../../command.js';
 import { Invocation } from '../../wire/Invocation.js';
@@ -28,7 +28,7 @@ export class Announcement {
   stamp(announced: unknown, shape: SchemaView | undefined): unknown {
     const isRow = announced !== null && typeof announced === 'object' && !Array.isArray(announced);
 
-    return shape && isRow ? applyCreate(shape.getFields(), announced as Record<string, unknown>) : announced;
+    return shape && isRow ? new RowLifecycle(shape.getFields()).create(announced as Record<string, unknown>) : announced;
   }
 
   /** Hands the event to every listener at once, waiting for none. */

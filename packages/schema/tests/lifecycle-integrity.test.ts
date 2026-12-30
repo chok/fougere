@@ -7,8 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  applyCreate,
-  applyUpdate,
+  RowLifecycle,
   created,
   entity,
   list,
@@ -27,7 +26,7 @@ class Doc extends entity({
 
 describe('a stamp is one instant, but never one object', () => {
   it('gives each field its own Date', () => {
-    const row = applyCreate(Doc.getFields(), { title: 'x' });
+    const row = new RowLifecycle(Doc.getFields()).create({ title: 'x' });
     const created = row.createdAt as Date;
     const updatedAt = row.updatedAt as Date;
 
@@ -42,14 +41,14 @@ describe('a stamp is one instant, but never one object', () => {
   });
 
   it('gives each ROW its own Date', () => {
-    const a = applyCreate(Doc.getFields(), { title: 'a' }).createdAt as Date;
-    const b = applyCreate(Doc.getFields(), { title: 'b' }).createdAt as Date;
+    const a = new RowLifecycle(Doc.getFields()).create({ title: 'a' }).createdAt as Date;
+    const b = new RowLifecycle(Doc.getFields()).create({ title: 'b' }).createdAt as Date;
     expect(a).not.toBe(b);
   });
 
   it('does the same on update', () => {
-    const first = applyUpdate(Doc.getFields(), {}).updatedAt as Date;
-    const second = applyUpdate(Doc.getFields(), {}).updatedAt as Date;
+    const first = new RowLifecycle(Doc.getFields()).update({}).updatedAt as Date;
+    const second = new RowLifecycle(Doc.getFields()).update({}).updatedAt as Date;
     expect(first).not.toBe(second);
   });
 });
@@ -61,19 +60,19 @@ describe('a declared default is never one object either', () => {
   }) {}
 
   it('gives each ROW its own array', () => {
-    const a = applyCreate(Tagged.getFields(), {}).tags as string[];
-    const b = applyCreate(Tagged.getFields(), {}).tags as string[];
+    const a = new RowLifecycle(Tagged.getFields()).create({}).tags as string[];
+    const b = new RowLifecycle(Tagged.getFields()).create({}).tags as string[];
 
     a.push('moved');
 
     expect(b).toEqual([]);
-    expect(applyCreate(Tagged.getFields(), {}).tags).toEqual([]);
+    expect(new RowLifecycle(Tagged.getFields()).create({}).tags).toEqual([]);
   });
 });
 
 describe('a declared default is validated once, where it is written', () => {
   it('refuses a default its own shape refuses', () => {
-    // `applyCreate` writes this into every row without passing the client validator — which
+    // `RowLifecycle` writes this into every row without passing the client validator — which
     // is right, the validator answers for what a CALLER sent. So the value is validated here,
     // at the declaration, instead of on every write for the rest of the app's life.
     expect(() => entity({ id: primary(), code: text({ min: 5, default: 'ab' }) }))
@@ -90,6 +89,6 @@ describe('a declared default is validated once, where it is written', () => {
   it('a value the caller supplies is still the caller\'s to be validated elsewhere', () => {
     // The declaration guard says nothing about inputs: an illegal `title` is the
     // façade's business, and stays so.
-    expect(applyCreate(Doc.getFields(), { title: '' }).title).toBe('');
+    expect(new RowLifecycle(Doc.getFields()).create({ title: '' }).title).toBe('');
   });
 });

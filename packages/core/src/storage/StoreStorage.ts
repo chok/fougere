@@ -1,5 +1,5 @@
 import { ConflictError, NotFoundError } from '@fougere/error';
-import { applyCreate, applyUpdate, type Fields, FieldSet, Generators, Role, type SchemaView } from '@fougere/schema';
+import { type Fields, FieldSet, Generators, Role, RowLifecycle, type SchemaView } from '@fougere/schema';
 import { isChange, type Change } from './Change.js';
 import { pagesByKey, type ListOptions } from './ListOptions.js';
 import type { ListResult } from './ListResult.js';
@@ -18,6 +18,8 @@ export class StoreStorage implements Storage {
 
   private readonly fields: Fields;
 
+  private readonly lifecycle: RowLifecycle;
+
   /** Absent when nothing names a row: each is then kept under a key of the store's own. */
   private readonly primary: string | undefined;
 
@@ -34,6 +36,7 @@ export class StoreStorage implements Storage {
     private readonly shown: ReadonlySet<string> = new Set(Object.keys(entity.getFields())),
   ) {
     this.fields = entity.getFields();
+    this.lifecycle = new RowLifecycle(this.fields);
     this.primary = FieldSet.of(this.fields).primary;
     this.unique = this.uniqueGroups();
     this.turns = Turns.of(store);
@@ -160,11 +163,11 @@ export class StoreStorage implements Storage {
     const primary = this.refuseUnnamed();
 
     return this.keepingUnique(async () => {
-      const created = applyCreate(this.fields, applyUpdate(this.fields, input));
+      const created = this.lifecycle.create(this.lifecycle.update(input));
       if (created[primary] === undefined) throw new Error(`${this.name}.upsert() needs a ${primary}.`);
 
       const known = await this.store.get(this.keyOf(created));
-      const row = known ? { ...known, ...applyUpdate(this.fields, input) } : created;
+      const row = known ? { ...known, ...this.lifecycle.update(input) } : created;
       await this.refuseTaken(row, [], this.keyOf(created));
       await this.store.set(this.keyOf(created), row);
 
@@ -174,7 +177,7 @@ export class StoreStorage implements Storage {
 
   private change(row: Values, patch: Partial<Values>): Promise<Values> {
     const primary = this.refuseUnnamed();
-    const changed = { ...row, ...applyUpdate(this.fields, patch), [primary]: row[primary] };
+    const changed = { ...row, ...this.lifecycle.update(patch), [primary]: row[primary] };
 
     return this.keepingUnique(async () => {
       await this.refuseTaken(changed);
@@ -185,7 +188,7 @@ export class StoreStorage implements Storage {
   }
 
   private async newRow(input: Partial<Values>): Promise<Values> {
-    const row = applyCreate(this.fields, input);
+    const row = this.lifecycle.create(input);
     if (this.primary === undefined) return row;
     const id = row[this.primary];
     if (id === undefined) throw new Error(`${this.name}.create() needs a ${this.primary}: nothing generates it. Pass one.`);

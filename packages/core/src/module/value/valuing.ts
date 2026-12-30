@@ -1,5 +1,5 @@
 import { Key } from '../../wire/Key.js';
-import { applyCreate, InputValidator, dotted, upperFirst } from '@fougere/schema';
+import { InputValidator, dotted, RowLifecycle, upperFirst } from '@fougere/schema';
 import type { Container } from '@fougere/container';
 import { BootError } from '../../BootError.js';
 import type { Reason } from '../../Reason.js';
@@ -45,7 +45,7 @@ export function valuing(values?: ValueSources): Valuing {
             })));
             continue;
           }
-          scope.registerValue(upperFirst(name), applyCreate(fields, verdict.data));
+          scope.registerValue(upperFirst(name), new RowLifecycle(fields).create(verdict.data));
         }
       }
       if (reasons.length > 0) throw new BootError(reasons);

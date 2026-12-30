@@ -1,4 +1,4 @@
-import { FieldSet, Lifecycle, Role, UUID_GENERATORS, type Field, type Fields, type SchemaView } from '@fougere/schema';
+import { FieldSet, Lifecycle, Role, RowLifecycle, UUID_GENERATORS, type Field, type Fields, type SchemaView } from '@fougere/schema';
 import type { Dialect } from '../dialect/Dialect.js';
 import type { Table } from '../table/Table.js';
 import { codecsOf, type ValueCodec } from '../values.js';
@@ -14,6 +14,8 @@ export class RowMapping {
 
   readonly fields: Fields;
 
+  readonly lifecycle: RowLifecycle;
+
   private readonly columnOf: ReadonlyMap<string, string>;
 
   private readonly fieldOf: ReadonlyMap<string, string>;
@@ -27,6 +29,7 @@ export class RowMapping {
     const { columns } = table;
 
     this.fields = entity.getFields();
+    this.lifecycle = new RowLifecycle(this.fields);
     this.columnOf = new Map(columns.map((column) => [column.field, column.name]));
     this.fieldOf = new Map(columns.map((column) => [column.name, column.field]));
     this.codecs = codecsOf(columns);

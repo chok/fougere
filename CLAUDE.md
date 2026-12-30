@@ -223,7 +223,7 @@ shape put one sentence in two places and had it copied by hand at three sites.
 
 **The façade validates, the storage realizes.** Client input goes through the façade (unknown
 keys → `Unknown field`); handlers write freely through the storage, which applies
-`applyCreate`/`applyUpdate` (`schema/src/axis/lifecycle/apply.ts`). Refusing stays the
+`RowLifecycle` (`schema/src/axis/lifecycle/`). Refusing stays the
 validator's: `update: 'forbidden'` lives in `InputValidator`, patch mode.
 
 **An entity states GROUPS of its own field names** — `unique` and `index`, the 2nd argument of

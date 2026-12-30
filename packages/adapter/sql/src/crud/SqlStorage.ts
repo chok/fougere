@@ -1,6 +1,6 @@
 import type { ListOptions, ListResult, QueriedTable, SelectOption } from '@fougere/core';
 import { BrokenReferenceError, ConflictError, isChange, NotFoundError, type Change } from '@fougere/core/contract';
-import { applyCreate, applyUpdate, type SchemaView } from '@fougere/schema';
+import type { SchemaView } from '@fougere/schema';
 import type { Kysely } from 'kysely';
 import type { Dialect } from '../dialect/Dialect.js';
 import { NamedTables } from '../query/NamedTables.js';
@@ -130,7 +130,7 @@ export class SqlStorage {
   }
 
   async create(input: Values, options?: SelectOption): Promise<Values> {
-    const [created] = await this.insert([applyCreate(this.rows.fields, input)]);
+    const [created] = await this.insert([this.rows.lifecycle.create(input)]);
 
     return this.fieldSelector(options)(created!);
   }
@@ -138,7 +138,7 @@ export class SqlStorage {
   /** Every row or none, answered whole and in the order given: one INSERT, or several in a transaction. */
   async createAll(inputs: readonly Values[], options?: SelectOption): Promise<Values[]> {
     if (inputs.length === 0) return [];
-    const slices = Slices.ofRows(inputs.map((input) => applyCreate(this.rows.fields, input)), this.table.columns.length, this.dialect.maxBindings);
+    const slices = Slices.ofRows(inputs.map((input) => this.rows.lifecycle.create(input)), this.table.columns.length, this.dialect.maxBindings);
     if (slices.length > 1 && !this.db.isTransaction) return this.inTransaction((storage) => storage.createAll(inputs, options));
 
     const created: Values[][] = [];
@@ -151,7 +151,7 @@ export class SqlStorage {
   async upsert(input: Values, options?: SelectOption): Promise<Values> {
     this.key.refuseUnnamed();
     this.upsertStatement.refuseUnsupported('upsert', 'Use findById, then create or update (the two steps are not atomic).');
-    const data = applyCreate(this.rows.fields, applyUpdate(this.rows.fields, input));
+    const data = this.rows.lifecycle.create(this.rows.lifecycle.update(input));
     await this.upsertStatement.one(this.db, data, input);
 
     return (await this.findById(this.key.idOf(data)!, options))!;
@@ -168,7 +168,7 @@ export class SqlStorage {
   async update(id: string, input: Values | Change<Values>, options?: SelectOption): Promise<Values> {
     if (isChange(input)) return [...(await this.updateLocked([id], input, options)).values()][0]!;
 
-    const updated = await this.write(id, this.rows.toRow(applyUpdate(this.rows.fields, input)));
+    const updated = await this.write(id, this.rows.toRow(this.rows.lifecycle.update(input)));
     if (!updated) this.refuseMissing(id);
 
     return this.fieldSelector(options)(updated);
@@ -256,7 +256,7 @@ export class SqlStorage {
   /** One row changed from what it is, on an engine that holds none between a read and a write. */
   private async updateSwapped(id: string, change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
     const selectView = this.fieldSelector();
-    const written = await this.translateErrors(() => this.swap.run(this.db, id, async (data) => this.rows.toRow(applyUpdate(this.rows.fields, await change(selectView(data))))));
+    const written = await this.translateErrors(() => this.swap.run(this.db, id, async (data) => this.rows.toRow(this.rows.lifecycle.update(await change(selectView(data))))));
     if (written === 'missing') return this.refuseMissing(id);
     if (written === 'contended') throw new ConflictError(`Other writes kept changing this row of ${this.table.name}; try again.`);
 
@@ -275,7 +275,7 @@ export class SqlStorage {
     const selectView = this.fieldSelector();
     for (const id of ids) {
       const key = String(id);
-      patches.set(key, this.rows.toRow(applyUpdate(this.rows.fields, await change(selectView(lockedRows.get(key)!)))));
+      patches.set(key, this.rows.toRow(this.rows.lifecycle.update(await change(selectView(lockedRows.get(key)!)))));
     }
     const writtenRows = await this.writeAll(ids, patches);
     const selectFields = this.fieldSelector(options);

@@ -21,7 +21,7 @@ export { Role } from './axis/role/Role.js';
 export { ON_DELETE, type OnDelete } from './axis/role/Relation.js';
 export { Lifecycle } from './axis/lifecycle/Lifecycle.js';
 export { Boundary } from './axis/boundary/Boundary.js';
-export { applyCreate, applyUpdate } from './axis/lifecycle/apply.js';
+export { RowLifecycle } from './axis/lifecycle/RowLifecycle.js';
 export { InputRefusal } from './validator/InputRefusal.js';
 export { SchemaError } from './SchemaError.js';
 export { type ValidationError } from './lib/ValidationError.js';

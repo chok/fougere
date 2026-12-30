@@ -37,7 +37,7 @@ describe('an announced event', () => {
 
     await run({ address: 'post', op: 'publish' }, { ...Invocation.empty, input: { id: post.id, title: 'Stamped' } });
 
-    // The announcement is an event's point of persistence, so `applyCreate` runs there —
+    // The announcement is an event's point of persistence, so `RowLifecycle` runs there —
     // `at: created()` is filled although the handler never wrote it.
     expect((app.announced(PostPublished)[0] as { at?: unknown }).at).toBeTruthy();
   });
