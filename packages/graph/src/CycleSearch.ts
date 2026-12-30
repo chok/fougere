@@ -1,16 +1,17 @@
 import type { Node } from './Node.js';
+import { StrictMap } from './StrictMap.js';
 
 export class CycleSearch<N, L> {
   private readonly names: N[];
   private readonly groupOf = new Map<N, N>();
 
-  constructor(private readonly nodes: ReadonlyMap<N, Node<N, L>>) {
+  constructor(private readonly nodes: StrictMap<N, Node<N, L>>) {
     this.names = [...nodes.keys()];
   }
 
   run(): N[][] {
     return this.groups()
-      .filter((group) => group.length > 1 || this.pointsToItself(group[0]!))
+      .filter((group) => group.length > 1 || group.some((name) => this.pointsToItself(name)))
       .map((group) => this.shortestLoop(group));
   }
 
@@ -31,14 +32,14 @@ export class CycleSearch<N, L> {
     const left: N[] = [];
     const steps = this.names.map((name) => ({ name, leaving: false }));
 
-    while (steps.length > 0) {
-      const { name, leaving } = steps.pop()!;
+    for (let step = steps.pop(); step; step = steps.pop()) {
+      const { name, leaving } = step;
       if (leaving) left.push(name);
       if (leaving || visited.has(name)) continue;
 
       visited.add(name);
       steps.push({ name, leaving: true });
-      for (const target of this.node(name).targets()) steps.push({ name: target, leaving: false });
+      for (const target of this.nodes.get(name).targets()) steps.push({ name: target, leaving: false });
     }
 
     return left;
@@ -49,7 +50,7 @@ export class CycleSearch<N, L> {
     const group = [first];
 
     for (const name of group) {
-      for (const source of this.node(name).sources()) {
+      for (const source of this.nodes.get(name).sources()) {
         if (this.groupOf.has(source)) continue;
         this.groupOf.set(source, first);
         group.push(source);
@@ -60,11 +61,11 @@ export class CycleSearch<N, L> {
   private shortestLoop(group: readonly N[]): N[] {
     const start = group[0]!;
     const inGroup = new Set(group);
-    const cameFrom = new Map<N, N>();
+    const cameFrom = new StrictMap<N, N>();
     const reached: N[] = [start];
 
     for (const name of reached) {
-      for (const target of this.node(name).targets()) {
+      for (const target of this.nodes.get(name).targets()) {
         if (target === start) return [...this.pathTo(name, cameFrom), start];
         if (!inGroup.has(target) || cameFrom.has(target)) continue;
         cameFrom.set(target, name);
@@ -75,18 +76,14 @@ export class CycleSearch<N, L> {
     throw new Error(`No path comes back to '${String(start)}'.`);
   }
 
-  private pathTo(end: N, cameFrom: ReadonlyMap<N, N>): N[] {
+  private pathTo(end: N, cameFrom: StrictMap<N, N>): N[] {
     const path = [end];
-    for (const name of path) if (cameFrom.has(name)) path.push(cameFrom.get(name)!);
+    for (const name of path) if (cameFrom.has(name)) path.push(cameFrom.get(name));
 
     return path.reverse();
   }
 
   private pointsToItself(name: N): boolean {
-    return this.node(name).targets().includes(name);
-  }
-
-  private node(name: N): Node<N, L> {
-    return this.nodes.get(name)!;
+    return this.nodes.get(name).targets().includes(name);
   }
 }

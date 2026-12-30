@@ -1,9 +1,9 @@
 import { CycleSearch } from './CycleSearch.js';
 import type { Edge } from './Edge.js';
 import { Node } from './Node.js';
+import { StrictMap } from './StrictMap.js';
 import { TopologicalSort } from './TopologicalSort.js';
 
-/** What `order()` answers: `blocked` holds the nodes of a cycle, and those that wait for them. */
 export interface Ordering<N> {
   ordered: N[];
   blocked: N[];
@@ -14,7 +14,7 @@ export interface Ordering<N> {
  * Ex: `graph.connect('comment', 'post', 'postId')`.
  */
 export class Graph<N = string, L = string> {
-  readonly #nodes = new Map<N, Node<N, L>>();
+  readonly #nodes = new StrictMap<N, Node<N, L>>();
 
   has(name: N): boolean {
     return this.#nodes.has(name);
@@ -29,8 +29,8 @@ export class Graph<N = string, L = string> {
   connect(from: N, to: N, label: L): this {
     this.add(from).add(to);
 
-    const source = this.get(from);
-    const target = this.get(to);
+    const source = this.#nodes.get(from);
+    const target = this.#nodes.get(to);
     if (source.pointsTo(to, label)) return this;
 
     const edge = { from, to, label };
@@ -45,11 +45,11 @@ export class Graph<N = string, L = string> {
   }
 
   edgesFrom(name: N): readonly Edge<N, L>[] {
-    return this.#nodes.get(name)?.edgesFrom ?? [];
+    return this.has(name) ? this.#nodes.get(name).edgesFrom : [];
   }
 
   edgesTo(name: N): readonly Edge<N, L>[] {
-    return this.#nodes.get(name)?.edgesTo ?? [];
+    return this.has(name) ? this.#nodes.get(name).edgesTo : [];
   }
 
   /**
@@ -96,20 +96,12 @@ export class Graph<N = string, L = string> {
     return this.walk(name, (node) => node.sources()).slice(1);
   }
 
-  private get(name: N): Node<N, L> {
-    const node = this.#nodes.get(name);
-
-    if (!node) throw new Error(`'${String(name)}' is not in the graph.`);
-
-    return node;
-  }
-
   private walk(start: N, neighbours: (node: Node<N, L>) => readonly N[]): N[] {
     if (!this.has(start)) return [];
 
     const reached = new Set([start]);
     for (const name of reached) {
-      for (const neighbour of neighbours(this.get(name))) reached.add(neighbour);
+      for (const neighbour of neighbours(this.#nodes.get(name))) reached.add(neighbour);
     }
 
     return [...reached];
