@@ -31,15 +31,15 @@ relations.order();
 // { ordered: ['tag', 'post', 'user', 'category', 'comment'], blocked: [] }
 relations.cycles();                // [['category', 'category']]
 relations.components();            // [['tag'], ['comment', 'post', 'user'], ['category']]
-relations.reachableFrom('comment');   // ['comment', 'post', 'user']
-relations.reaching('post');           // ['post', 'comment']
+relations.allTargets('comment');   // ['post', 'user']
+relations.allSources('post');      // ['comment']
 ```
 
 - `order()` places each node after the nodes it points to. The nodes of a cycle, and those that wait
   for them, come back as `blocked`. A node that points to itself is placed like any other.
 - `cycles()` gives one closed path per group of nodes that reach each other, loops included.
 - `components()` joins nodes whichever way their edges point.
-- `reachableFrom()` follows the edges, `reaching()` follows them back.
+- `allTargets()` is all a node leads to, however far; `allSources()` is all that leads to it.
 
 The same graph always gives the same answer. Whether a cycle is a fault is the caller's to
 say: `Category.parentId` is legal, a class asking for itself is not.

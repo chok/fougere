@@ -42,8 +42,8 @@ describe('Graph', () => {
 
     expect(graph.outgoing('nawak')).toEqual([]);
     expect(graph.incoming('nawak')).toEqual([]);
-    expect(graph.reachableFrom('nawak')).toEqual([]);
-    expect(graph.reaching('nawak')).toEqual([]);
+    expect(graph.allTargets('nawak')).toEqual([]);
+    expect(graph.allSources('nawak')).toEqual([]);
   });
 
   describe('order', () => {
@@ -130,12 +130,12 @@ describe('Graph', () => {
     });
   });
 
-  describe('reach', () => {
+  describe('allTargets and allSources', () => {
     it('follows the edges forward, or back', () => {
       const graph = relations();
 
-      expect(graph.reachableFrom('comment')).toEqual(['comment', 'post', 'user']);
-      expect(graph.reaching('post')).toEqual(['post', 'comment']);
+      expect(graph.allTargets('comment')).toEqual(['post', 'user']);
+      expect(graph.allSources('post')).toEqual(['comment']);
     });
 
     it('stops on a cycle', () => {
@@ -144,8 +144,8 @@ describe('Graph', () => {
         .connect('review', 'draft', 'reject')
         .connect('review', 'published', 'approve');
 
-      expect(graph.reachableFrom('draft')).toEqual(['draft', 'review', 'published']);
-      expect(graph.reaching('draft')).toEqual(['draft', 'review']);
+      expect(graph.allTargets('draft')).toEqual(['review', 'published']);
+      expect(graph.allSources('draft')).toEqual(['review']);
     });
   });
 });

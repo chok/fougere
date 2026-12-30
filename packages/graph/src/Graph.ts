@@ -86,14 +86,14 @@ export class Graph<N = string, L = string> {
     return groups;
   }
 
-  /** Ex: `comment → post → user`, from `comment`, gives `['comment', 'post', 'user']`. */
-  reachableFrom(name: N): N[] {
-    return this.walk(name, (node) => node.targets());
+  /** Ex: `comment → post → user`, from `comment`, gives `['post', 'user']`. */
+  allTargets(name: N): N[] {
+    return this.walk(name, (node) => node.targets()).slice(1);
   }
 
-  /** Ex: `comment → post → user`, to `user`, gives `['user', 'post', 'comment']`. */
-  reaching(name: N): N[] {
-    return this.walk(name, (node) => node.sources());
+  /** Ex: `comment → post → user`, to `user`, gives `['post', 'comment']`. */
+  allSources(name: N): N[] {
+    return this.walk(name, (node) => node.sources()).slice(1);
   }
 
   private get(name: N): Node<N, L> {
