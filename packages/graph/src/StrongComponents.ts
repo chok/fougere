@@ -1,5 +1,4 @@
 import type { Nodes } from './Nodes.js';
-import { Step } from './Step.js';
 
 /**
  * The nodes that lead to each other and back, by [Kosaraju's algorithm](https://en.wikipedia.org/wiki/Kosaraju%27s_algorithm).
@@ -23,7 +22,7 @@ export class StrongComponents<N, L> {
 
   cycles(): N[][] {
     return this.ordered()
-      .map((component) => this.shortestLoop(component))
+      .map((component) => this.loopIn(component))
       .filter((loop) => loop.length > 0);
   }
 
@@ -49,18 +48,19 @@ export class StrongComponents<N, L> {
     return [...finished];
   }
 
-  private shortestLoop(component: readonly N[]): N[] {
-    const start = component[0]!;
-    const unseen = new Set(component);
-    const steps = [new Step<N>(start)];
+  private loopIn(component: readonly N[]): N[] {
+    const members = new Set(component);
+    const path = new Set<N>();
+    let name = component[0];
 
-    for (const step of steps) {
-      for (const target of this.nodes.get(step.name).targets()) {
-        if (target === start) return new Step(target, step).path();
-        if (unseen.delete(target)) steps.push(new Step(target, step));
-      }
+    while (name !== undefined && !path.has(name)) {
+      path.add(name);
+      name = this.nodes.get(name).targets().find((target) => members.has(target));
     }
+    if (name === undefined) return [];
 
-    return [];
+    const visited = [...path];
+
+    return [...visited.slice(visited.indexOf(name)), name];
   }
 }
