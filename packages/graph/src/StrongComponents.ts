@@ -1,86 +1,66 @@
-import type { Node } from './Node.js';
-import { StrictMap } from './StrictMap.js';
+import type { Nodes } from './Nodes.js';
+import { Step } from './Step.js';
 
+/**
+ * The nodes that lead to each other and back, by [Kosaraju's algorithm](https://en.wikipedia.org/wiki/Kosaraju%27s_algorithm).
+ * Ex: `badge → user → team → user` gives `[['user', 'team'], ['badge']]`.
+ */
 export class StrongComponents<N, L> {
-  private readonly names: N[];
-  private readonly groupOf = new StrictMap<N, N>();
-  private readonly starts: N[];
-  private readonly groups: StrictMap<N, N[]>;
-
-  constructor(private readonly nodes: StrictMap<N, Node<N, L>>) {
-    this.names = [...nodes.keys()];
-    this.starts = this.targetsFirst().reverse().filter((name) => this.gather(name));
-    this.groups = new StrictMap(Map.groupBy(this.names, (name) => this.groupOf.get(name)));
-  }
+  constructor(private readonly nodes: Nodes<N, L>) {}
 
   ordered(): N[][] {
-    return this.starts.toReversed().map((start) => this.groups.get(start));
+    const remaining = new Set(this.targetsFirst().reverse());
+    const components: N[][] = [];
+
+    for (const name of remaining) {
+      const component = this.nodes.walk(name, (node) => node.sources().filter((source) => remaining.has(source)));
+      for (const member of component) remaining.delete(member);
+      components.push(component);
+    }
+
+    return components.reverse();
   }
 
   cycles(): N[][] {
-    return [...this.groups.values()].filter((group) => this.goesRound(group)).map((group) => this.shortestLoop(group));
-  }
-
-  private goesRound(group: readonly N[]): boolean {
-    return group.length > 1 || group.some((name) => this.nodes.get(name).targets().includes(name));
+    return this.ordered()
+      .map((component) => this.shortestLoop(component))
+      .filter((loop) => loop.length > 0);
   }
 
   private targetsFirst(): N[] {
-    const visited = new Set<N>();
-    const left: N[] = [];
-    const steps = this.names.toReversed().map((name) => ({ name, leaving: false }));
+    const seen = new Set<N>();
+    const finished = new Set<N>();
+    const stack = [...this.nodes.keys()].reverse();
 
-    for (let step = steps.pop(); step; step = steps.pop()) {
-      const { name, leaving } = step;
-      if (leaving) left.push(name);
-      if (leaving || visited.has(name)) continue;
-
-      visited.add(name);
-      steps.push({ name, leaving: true });
-      for (const target of this.nodes.get(name).targets()) steps.push({ name: target, leaving: false });
-    }
-
-    return left;
-  }
-
-  private gather(first: N): boolean {
-    if (this.groupOf.has(first)) return false;
-    this.groupOf.set(first, first);
-    const group = [first];
-
-    for (const name of group) {
-      for (const source of this.nodes.get(name).sources()) {
-        if (this.groupOf.has(source)) continue;
-        this.groupOf.set(source, first);
-        group.push(source);
+    while (stack.length > 0) {
+      const name = stack.at(-1)!;
+      if (seen.has(name)) {
+        finished.add(name);
+        stack.pop();
+        continue;
       }
-    }
 
-    return true;
-  }
-
-  private shortestLoop(group: readonly N[]): N[] {
-    const start = group[0]!;
-    const inGroup = new Set(group);
-    const cameFrom = new StrictMap<N, N>();
-    const reached: N[] = [start];
-
-    for (const name of reached) {
+      seen.add(name);
       for (const target of this.nodes.get(name).targets()) {
-        if (target === start) return [...this.pathTo(name, cameFrom), start];
-        if (!inGroup.has(target) || cameFrom.has(target)) continue;
-        cameFrom.set(target, name);
-        reached.push(target);
+        if (!seen.has(target)) stack.push(target);
       }
     }
 
-    throw new Error(`No path comes back to '${String(start)}'.`);
+    return [...finished];
   }
 
-  private pathTo(end: N, cameFrom: StrictMap<N, N>): N[] {
-    const path = [end];
-    for (const name of path) if (cameFrom.has(name)) path.push(cameFrom.get(name));
+  private shortestLoop(component: readonly N[]): N[] {
+    const start = component[0]!;
+    const unseen = new Set(component);
+    const steps = [new Step<N>(start)];
 
-    return path.reverse();
+    for (const step of steps) {
+      for (const target of this.nodes.get(step.name).targets()) {
+        if (target === start) return new Step(target, step).path();
+        if (unseen.delete(target)) steps.push(new Step(target, step));
+      }
+    }
+
+    return [];
   }
 }

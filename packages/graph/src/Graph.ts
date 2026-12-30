@@ -1,14 +1,14 @@
 import type { Edge } from './Edge.js';
 import { StrongComponents } from './StrongComponents.js';
 import { Node } from './Node.js';
-import { StrictMap } from './StrictMap.js';
+import { Nodes } from './Nodes.js';
 
 /**
  * Nodes, and arrows with a name between them.
  * Ex: `graph.connect('comment', 'post', 'postId')`.
  */
 export class Graph<N = string, L = string> {
-  readonly #nodes = new StrictMap<N, Node<N, L>>();
+  readonly #nodes = new Nodes<N, L>();
 
   has(name: N): boolean {
     return this.#nodes.has(name);
@@ -72,7 +72,7 @@ export class Graph<N = string, L = string> {
     for (const name of this.nodes) {
       if (grouped.has(name)) continue;
 
-      const group = this.walk(name, (node) => [...node.targets(), ...node.sources()]);
+      const group = this.#nodes.walk(name, (node) => [...node.targets(), ...node.sources()]);
       for (const member of group) grouped.add(member);
       groups.push(group);
     }
@@ -82,22 +82,11 @@ export class Graph<N = string, L = string> {
 
   /** Ex: `comment → post → user`, from `comment`, gives `['post', 'user']`. */
   deepTargets(name: N): N[] {
-    return this.walk(name, (node) => node.targets()).slice(1);
+    return this.#nodes.walk(name, (node) => node.targets()).slice(1);
   }
 
   /** Ex: `comment → post → user`, to `user`, gives `['post', 'comment']`. */
   deepSources(name: N): N[] {
-    return this.walk(name, (node) => node.sources()).slice(1);
-  }
-
-  private walk(start: N, neighbours: (node: Node<N, L>) => readonly N[]): N[] {
-    if (!this.has(start)) return [];
-
-    const reached = new Set([start]);
-    for (const name of reached) {
-      for (const neighbour of neighbours(this.#nodes.get(name))) reached.add(neighbour);
-    }
-
-    return [...reached];
+    return this.#nodes.walk(name, (node) => node.sources()).slice(1);
   }
 }

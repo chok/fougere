@@ -75,7 +75,7 @@ export function seeding(report?: (message: string) => void): Extension {
       if (cycles.length > 0) {
         report?.(
           `  ${cycles.map((cycle) => cycle.join(' → ')).join(', ')}: each names the next by ref(), and no order `
-          + 'plants them all — planted in the order they are declared, and the source answers for the rest',
+          + 'plants them all — the source may refuse a row that names one not planted yet',
         );
       }
 
