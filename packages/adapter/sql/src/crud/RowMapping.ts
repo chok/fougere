@@ -1,4 +1,4 @@
-import { Lifecycle, Role, UUID_GENERATORS, type Field, type Fields, type SchemaView } from '@fougere/schema';
+import { FieldSet, Lifecycle, Role, UUID_GENERATORS, type Field, type Fields, type SchemaView } from '@fougere/schema';
 import type { Dialect } from '../dialect/Dialect.js';
 import type { Table } from '../table/Table.js';
 import { codecsOf, type ValueCodec } from '../values.js';
@@ -75,7 +75,8 @@ export class RowMapping {
   private referencesUuids(field: Field | undefined): boolean {
     if (!field || Role.of(field).relation?.kind !== 'one') return false;
     const target = Role.of(field).relation?.to() as Partial<SchemaView> | undefined;
-    const key = Object.values(target?.getFields?.() ?? {}).find((one) => Role.of(one).primary);
+    const fields = target?.getFields?.() ?? {};
+    const key = fields[FieldSet.of(fields).primary ?? ''];
     const generator = key && Lifecycle.of(key).create?.generate;
 
     return generator !== undefined && UUID_GENERATORS.has(generator);

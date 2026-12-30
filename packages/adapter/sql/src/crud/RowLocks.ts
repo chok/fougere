@@ -1,7 +1,7 @@
 import { Turns } from '@fougere/core/contract';
 import { sql, type Kysely } from 'kysely';
 import type { Dialect } from '../dialect/Dialect.js';
-import type { Id, PrimaryKey } from './PrimaryKey.js';
+import type { PrimaryKey } from './PrimaryKey.js';
 import type { RowMapping } from './RowMapping.js';
 
 /** Rows held by a transaction until it ends, so nothing writes them between a read and a write. */
@@ -14,17 +14,17 @@ export class RowLocks {
   constructor(private readonly rows: RowMapping, private readonly key: PrimaryKey, private readonly dialect: Dialect) {}
 
   /** Holds these rows and reads them, by the text of their key. */
-  acquire(transaction: Kysely<any>, ids: readonly Id[]): Promise<Map<string, Record<string, unknown>>> {
-    return this.inTurn(transaction, ids.map((id) => this.key.toText(id)), async () => {
+  acquire(transaction: Kysely<any>, ids: readonly string[]): Promise<Map<string, Record<string, unknown>>> {
+    return this.inTurn(transaction, ids.map((id) => String(id)), async () => {
       const read = await this.lock(transaction, ids);
 
       return new Map(read.map((row) => this.rows.fromRow(row)).map((data) => [this.key.textOfRow(data), data]));
     });
   }
 
-  private async lock(transaction: Kysely<any>, ids: readonly Id[]): Promise<Record<string, unknown>[]> {
+  private async lock(transaction: Kysely<any>, ids: readonly string[]): Promise<Record<string, unknown>[]> {
     const { name } = this.rows.table;
-    const [column] = this.key.columns;
+    const { column } = this.key;
     const read = this.key.whereAny(transaction.selectFrom(name).selectAll() as any, ids).orderBy(column);
     if (this.dialect.rowLock === 'for update') return read.forUpdate().execute();
 

@@ -7,7 +7,7 @@ import { NamedTables } from '../query/NamedTables.js';
 import { Table } from '../table/Table.js';
 import { Criteria } from './Criteria.js';
 import { Page } from './Page.js';
-import { PrimaryKey, type Id } from './PrimaryKey.js';
+import { PrimaryKey } from './PrimaryKey.js';
 import { RowLocks } from './RowLocks.js';
 import { RowSwap } from './RowSwap.js';
 import { RowMapping } from './RowMapping.js';
@@ -95,7 +95,7 @@ export class SqlStorage {
     return Object.assign(list.map(this.fieldSelector(options)), { total, endCursor, hasMore });
   }
 
-  async findById(id: Id, options?: SelectOption): Promise<Values | undefined> {
+  async findById(id: string, options?: SelectOption): Promise<Values | undefined> {
     return this.toAnswer(await this.key.where(this.selectAll(), id).executeTakeFirst(), options);
   }
 
@@ -114,12 +114,10 @@ export class SqlStorage {
 
   /** Reads a set of rows by key, as few statements as they take. */
   async findByKeys(ids: readonly string[], options?: SelectOption): Promise<Map<string, Values>> {
-    this.key.refuseUnnamed();
-    this.key.refuseComposite('findByKeys', 'read them one by one, or filter with `findAllBy`');
+    const field = this.key.refuseUnnamed();
     if (ids.length === 0) return new Map();
     const selectFields = this.fieldSelector(options);
-    const [field] = this.key.fields;
-    const read = await this.findRows({ [field!]: [...ids] });
+    const read = await this.findRows({ [field]: [...ids] });
 
     return new Map(read.map((row) => this.rows.fromRow(row)).map((data) => [this.key.textOfRow(data), selectFields(data)]));
   }
@@ -167,7 +165,7 @@ export class SqlStorage {
     return this.upsertStatement.all(this.db, inputs);
   }
 
-  async update(id: Id, input: Values | Change<Values>, options?: SelectOption): Promise<Values> {
+  async update(id: string, input: Values | Change<Values>, options?: SelectOption): Promise<Values> {
     if (isChange(input)) return [...(await this.updateLocked([id], input, options)).values()][0]!;
 
     const updated = await this.write(id, this.rows.toRow(applyUpdate(this.rows.fields, input)));
@@ -179,12 +177,11 @@ export class SqlStorage {
   /** `update(id, change)` over a set: every row held by one statement, in key order, before any is written. */
   async updateByKeys(ids: readonly string[], change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
     this.key.refuseUnnamed();
-    this.key.refuseComposite('updateByKeys', 'update them one by one');
 
     return ids.length === 0 ? new Map() : this.updateLocked([...new Set(ids)].sort(), change, options);
   }
 
-  async delete(id: Id): Promise<boolean> {
+  async delete(id: string): Promise<boolean> {
     if (!await this.findById(id)) return false;
     await this.translateErrors(() => this.key.where(this.db.deleteFrom(this.table.name) as any, id).execute());
 
@@ -242,7 +239,7 @@ export class SqlStorage {
     }
 
     const writtenRows = (await this.translateErrors(() => insert.returningAll().execute())).map((row) => this.rows.fromRow(row));
-    if (this.key.fields.length === 0) return rows.length === 1 ? writtenRows : rows;
+    if (this.key.field === undefined) return rows.length === 1 ? writtenRows : rows;
     const byKey = new Map(writtenRows.map((data) => [this.key.textOfRow(data), data]));
 
     return rows.map((data) => byKey.get(this.key.textOfRow(data)) ?? data);
@@ -257,27 +254,27 @@ export class SqlStorage {
 
   /** Each row held, then written with what `change` computes from it. */
   /** One row changed from what it is, on an engine that holds none between a read and a write. */
-  private async updateSwapped(id: Id, change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
+  private async updateSwapped(id: string, change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
     const selectView = this.fieldSelector();
     const written = await this.translateErrors(() => this.swap.run(this.db, id, async (data) => this.rows.toRow(applyUpdate(this.rows.fields, await change(selectView(data))))));
     if (written === 'missing') return this.refuseMissing(id);
     if (written === 'contended') throw new ConflictError(`Other writes kept changing this row of ${this.table.name}; try again.`);
 
-    return new Map([[this.key.toText(id), this.fieldSelector(options)(written)]]);
+    return new Map([[String(id), this.fieldSelector(options)(written)]]);
   }
 
-  private async updateLocked(ids: readonly Id[], change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
+  private async updateLocked(ids: readonly string[], change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
     if (!this.db.isTransaction && !this.host.transacts && ids.length === 1) return this.updateSwapped(ids[0]!, change, options);
     if (!this.db.isTransaction) return this.inTransaction((storage) => storage.updateLocked(ids, change, options));
 
     const lockedRows = await this.translateErrors(() => this.locks.acquire(this.db, ids));
-    const missingId = ids.find((id) => !lockedRows.has(this.key.toText(id)));
+    const missingId = ids.find((id) => !lockedRows.has(String(id)));
     if (missingId !== undefined) this.refuseMissing(missingId);
 
     const patches = new Map<string, Values>();
     const selectView = this.fieldSelector();
     for (const id of ids) {
-      const key = this.key.toText(id);
+      const key = String(id);
       patches.set(key, this.rows.toRow(applyUpdate(this.rows.fields, await change(selectView(lockedRows.get(key)!)))));
     }
     const writtenRows = await this.writeAll(ids, patches);
@@ -286,7 +283,7 @@ export class SqlStorage {
     return new Map([...writtenRows].map(([key, data]) => [key, selectFields(data)]));
   }
 
-  private async writeAll(ids: readonly Id[], patches: ReadonlyMap<string, Values>): Promise<Map<string, Values>> {
+  private async writeAll(ids: readonly string[], patches: ReadonlyMap<string, Values>): Promise<Map<string, Values>> {
     if (this.dialect.updatesFromValues && this.batchUpdate.supports(patches)) {
       const rows = await this.translateErrors(() => this.batchUpdate.run(this.db, patches));
 
@@ -295,7 +292,7 @@ export class SqlStorage {
 
     const writtenRows = new Map<string, Values>();
     for (const id of ids) {
-      const key = this.key.toText(id);
+      const key = String(id);
       writtenRows.set(key, (await this.write(id, patches.get(key)!))!);
     }
 
@@ -303,7 +300,7 @@ export class SqlStorage {
   }
 
   /** One row changed and read back; a change of nothing only reads it. */
-  private async write(id: Id, row: Values): Promise<Values | undefined> {
+  private async write(id: string, row: Values): Promise<Values | undefined> {
     const readBack = async (): Promise<Values | undefined> => this.key.where(this.selectAll(), id).executeTakeFirst();
     if (Object.keys(row).length === 0) return this.toEntity(await readBack());
 
@@ -318,7 +315,7 @@ export class SqlStorage {
     return row && this.rows.fromRow(row);
   }
 
-  private refuseMissing(id: Id): never {
+  private refuseMissing(id: string): never {
     throw new NotFoundError(`No row in ${this.table.name} for ${JSON.stringify(id)}.`);
   }
 

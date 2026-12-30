@@ -1,5 +1,5 @@
 import { BootError, type SourceView } from '@fougere/core';
-import { Lifecycle, lowerFirst, Role, UUID_GENERATORS, type Field, type SchemaView } from '@fougere/schema';
+import { FieldSet, Lifecycle, lowerFirst, Role, UUID_GENERATORS, type Field, type SchemaView } from '@fougere/schema';
 import { SqlName } from '../SqlName.js';
 import { Column } from './Column.js';
 import type { ColumnReference } from './ColumnReference.js';
@@ -70,6 +70,9 @@ export class ReferenceTargets {
   }
 
   private keyOf(target: Target): [string, Field] | undefined {
-    return Object.entries(target.getFields?.() ?? {}).find(([, field]) => Role.of(field).primary);
+    const fields = target.getFields?.() ?? {};
+    const name = FieldSet.of(fields).primary;
+
+    return name === undefined ? undefined : [name, fields[name]!];
   }
 }

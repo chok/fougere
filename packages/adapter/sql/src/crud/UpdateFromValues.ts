@@ -21,13 +21,13 @@ export class UpdateFromValues {
   /** Writes them, and answers each as it now is. */
   async run(db: Kysely<any>, patches: ReadonlyMap<string, Row>): Promise<Row[]> {
     const { name } = this.rows.table;
-    const [key] = this.key.columns;
+    const key = this.key.column;
     const columns = Object.keys([...patches.values()][0]!);
     const names = [key!, ...columns];
     const types = await (this.types ??= this.readTypes(db));
     const cast = (column: string, value: unknown) => sql`${value}::${sql.raw(types.get(column) ?? 'text')}`;
     const values = [...patches].map(([id, row]) =>
-      sql`(${sql.join(names.map((column) => cast(column, column === key ? this.rows.filterValue(this.key.fields[0]!, id) : row[column])))})`);
+      sql`(${sql.join(names.map((column) => cast(column, column === key ? this.rows.filterValue(this.key.field!, id) : row[column])))})`);
 
     const { rows } = await sql<Row>`
       update ${sql.table(name)} as "t"

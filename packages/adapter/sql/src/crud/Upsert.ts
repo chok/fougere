@@ -44,11 +44,11 @@ export class Upsert {
 
   private async write(db: Kysely<any>, rows: Values[], updates: Values): Promise<void> {
     const insert = db.insertInto(this.rows.table.name).values(rows);
-    const { columns } = this.key;
+    const key = this.key.column!;
     const updatesNothing = Object.keys(updates).length === 0;
     const statement = this.dialect.upsert === 'on conflict'
-      ? insert.onConflict((conflict) => (updatesNothing ? conflict.columns(columns).doNothing() : conflict.columns(columns).doUpdateSet(updates)))
-      : insert.onDuplicateKeyUpdate(updatesNothing ? { [columns[0]!]: sql.ref(columns[0]!) } : updates);
+      ? insert.onConflict((conflict) => (updatesNothing ? conflict.column(key).doNothing() : conflict.column(key).doUpdateSet(updates)))
+      : insert.onDuplicateKeyUpdate(updatesNothing ? { [key]: sql.ref(key) } : updates);
 
     await statement.execute();
   }

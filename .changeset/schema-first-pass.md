@@ -2,7 +2,7 @@
 '@fougere/schema': minor
 '@fougere/core': minor
 '@fougere/adapter-graphql': minor
-'@fougere/adapter-sql': patch
+'@fougere/adapter-sql': minor
 '@fougere/app': patch
 '@fougere/cli': patch
 '@fougere/admin': patch
@@ -13,6 +13,7 @@
 
 - Breaking: an axis is read with the words of its declaration. `Role.of(field).isPrimary()` is `.primary`, `isUnique()` is `.unique`, `isIndexed()` is `.index`, `isReference()` is `.relation?.kind === 'one'`, `target` is `.relation?.to()`. `Lifecycle.of(field).immutable()` is `.update === 'forbidden'`, `generator()` is `.create?.generate`, `literal?.value` is `.create?.value`. `Boundary.of(field).readOnly()` is `.in === 'closed'`, `writeOnly()` is `.out === 'closed'`.
 - Breaking: `vocabulary()` is `rule()`, and its type `FieldWord` is `Rule`. `Boundary.forShape()` and `Boundary.declared()` are gone.
+- Breaking: an entity has one `primary()`. A second one is refused as the entity is written; SQL alone made a composite key of the two, and no other source could read it. For a pair that must not repeat, write `unique: [['userId', 'groupId']]`. Two fronds giving one shared table two different primary fields refuse the boot (`table-contradicted`).
 - An object inside a field, `json(Line)`, is judged as an entity: a conversion or a text format named by one of its fields was ignored, and is applied. Its refusals say `Required` and `Unknown field`, as those of a row do.
 - A key an object inside a field does not name is no longer sent back to a caller.
 - `Post.extend({ note: text })`, the parentheses forgotten, is refused under the name of the field; it was accepted, and the first call failed.

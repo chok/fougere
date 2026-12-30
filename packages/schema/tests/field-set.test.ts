@@ -12,6 +12,16 @@ describe('FieldSet', () => {
       .toThrow(/'id' and 'externalId' are both primary\(\)/);
   });
 
+  it('refuses a second primary as the entity is written, and as one is added', () => {
+    expect(() => entity({ userId: primary(), groupId: primary() }))
+      .toThrow(/'userId' and 'groupId' are both primary\(\).*unique: \[\['userId', 'groupId'\]\]/);
+    expect(() => entity({ id: primary() }).extend({ code: primary() })).toThrow(/'id' and 'code' are both primary/);
+  });
+
+  it('lets an extension write its own key in place of the one it had', () => {
+    expect(FieldSet.of(entity({ id: primary() }).extend({ id: primary(text()) }).getFields()).primary).toBe('id');
+  });
+
   it('leaves a composite group to the schema, which is what it constrains', () => {
     class Account extends entity(
       { tenant: text(), email: text() },

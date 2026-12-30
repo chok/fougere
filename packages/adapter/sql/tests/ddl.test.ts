@@ -23,12 +23,6 @@ class Post extends entity({
   createdAt: created(),
 }) {}
 
-class Membership extends entity({
-  userId: primary(),
-  groupId: primary(),
-  role: text(),
-}) {}
-
 class Category extends entity({
   id: primary(),
   name: text({ min: 1 }),
@@ -96,12 +90,6 @@ describe('CREATE TABLE — sqlite parity', () => {
 
   it('drops a many relation', () => {
     expect(ddl('authors', Author)).not.toContain('"posts"');
-  });
-
-  it('emits a table constraint for a composite key', () => {
-    const sql = ddl('memberships', Membership);
-    expect(sql).toContain('constraint "memberships_pk" primary key ("user_id", "group_id")');
-    expect(sql).not.toMatch(/"user_id"[^,]*primary key,/);
   });
 });
 

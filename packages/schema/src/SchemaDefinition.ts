@@ -68,6 +68,7 @@ export class SchemaDefinition {
       ...Object.keys(declarations.previous ?? {}),
     ]);
     const split = FieldSet.split(this.fields, declarations);
+    FieldSet.of(split.fields).refuseSecondPrimary();
 
     return this.with({
       fields: split.fields,
@@ -137,8 +138,11 @@ export class SchemaDefinition {
   }
 
   extend(extra: Fields, root: SchemaView): SchemaDefinition {
+    const fields = { ...this.fields, ...FieldSet.judged(extra) };
+    FieldSet.of(fields).refuseSecondPrimary();
+
     return SchemaDefinition.cutFrom({
-      fields: { ...this.fields, ...FieldSet.judged(extra) },
+      fields,
       adapterSet: this.adapterSet,
       opts: this.opts,
       derivation: this.derivationFrom(root),

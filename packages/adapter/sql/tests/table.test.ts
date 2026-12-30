@@ -66,7 +66,6 @@ describe('Table', () => {
     const table = new Table('products', Product);
     expect(column(table, 'id').primary).toBe(true);
     expect(column(table, 'name').primary).toBe(false);
-    expect(table.compositePrimary).toEqual([]);
   });
 
   it('unwraps the nullable union so the type survives', () => {

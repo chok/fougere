@@ -44,6 +44,18 @@ describe('the table two fronds declare', () => {
     await expect(booting).rejects.toThrow(/'blog' and 'shop' both declare author\.name, differently/);
   });
 
+  it('refuses a table two fronds do not give the same primary field, naming both', async () => {
+    const boot = (shop: ReturnType<typeof entity>) => createApp({ storageFactory: memory, migrates: true, fronds: [
+      frond('blog', { entities: [BlogAuthor] }),
+      frond('shop', { entities: [named(shop, 'Author')] }),
+    ] } as never);
+
+    await expect(boot(class extends entity({ email: primary(text()), vat: text() }) {} as never))
+      .rejects.toThrow(/'blog' with id as its primary\(\) and 'shop' with email as its primary\(\)/);
+    await expect(boot(class extends entity({ vat: text() }) {} as never))
+      .rejects.toThrow(/'blog' with id as its primary\(\) and 'shop' with no primary\(\)/);
+  });
+
   it('is published on the card once per frond, each its own view', async () => {
     class AuthorHandler extends Crud<never> {}
     class SellerHandler extends Crud<never> {}

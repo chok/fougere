@@ -1,10 +1,13 @@
-import { entity, optional, type Field, type SchemaView } from '@fougere/schema';
+import { entity, FieldSet, optional, type Field, type SchemaView } from '@fougere/schema';
 import type { EntityEntry } from './EntityEntry.js';
 
-/** Two fronds declaring one field of a table differently — one column has one shape. */
+/** Two fronds declaring one table in two ways that do not hold together. */
 export interface Contradiction {
   entity: string;
-  field: string;
+  /** The field they declare differently. */
+  field?: string;
+  /** The primary field each gives the table, when it is not the same. */
+  primaries?: readonly [string | undefined, string | undefined];
   fronds: readonly [string, string];
   /** Where the second declaration is — what a refusal names. */
   filePath: string;
@@ -35,6 +38,15 @@ export class SharedTables {
   }
 
   private union(name: string, views: readonly View[]): SchemaView {
+    const [first, ...others] = views as [View, ...View[]];
+    const primary = SharedTables.primaryOf(first);
+    const other = others.find((view) => SharedTables.primaryOf(view) !== primary);
+    if (other) {
+      this.contradictions.push({ entity: name, primaries: [primary, SharedTables.primaryOf(other)], fronds: [first.frond, other.frond], filePath: other.filePath });
+
+      return first.schema;
+    }
+
     const columns = new Map<string, { frond: string; field: Field }>();
     for (const { frond, schema, filePath } of views) {
       for (const [key, field] of Object.entries(schema.getFields()) as [string, Field][]) {
@@ -61,6 +73,10 @@ export class SharedTables {
     }
 
     return views;
+  }
+
+  private static primaryOf({ schema }: View): string | undefined {
+    return FieldSet.of(schema.getFields()).primary;
   }
 
   /** What a field points at is a function, compared by the entity it names. */

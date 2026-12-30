@@ -213,14 +213,19 @@ export class AppBoot {
     return [...schemas.values()].find(isHiding)?.name;
   }
 
-  private contradicted({ entity, field, fronds: [one, other], filePath }: Contradiction): Diagnostic {
+  private contradicted({ entity, field, primaries, fronds: [one, other], filePath }: Contradiction): Diagnostic {
+    const [onePrimary, otherPrimary] = (primaries ?? []).map((name) => (name === undefined ? 'no primary()' : `${name} as its primary()`));
+
     return {
       severity: 'blocking',
       code: 'table-contradicted',
-      subject: `${entity}.${field}`,
+      subject: field === undefined ? entity : `${entity}.${field}`,
       filePath,
-      message: `The fronds '${one}' and '${other}' both declare ${entity}.${field}, differently. They are two views of one `
-        + `table, and one column has one shape: declare ${field} the same way in both, or leave it out of one.`,
+      message: field === undefined
+        ? `The fronds '${one}' and '${other}' both declare ${entity}, '${one}' with ${onePrimary} and '${other}' with ${otherPrimary}. `
+          + 'They are two views of one table, and a table has one primary field: declare the same one in both.'
+        : `The fronds '${one}' and '${other}' both declare ${entity}.${field}, differently. They are two views of one `
+          + `table, and one column has one shape: declare ${field} the same way in both, or leave it out of one.`,
     };
   }
 

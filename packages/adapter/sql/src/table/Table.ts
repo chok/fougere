@@ -12,9 +12,6 @@ import { ReferenceTargets } from './ReferenceTargets.js';
 export class Table {
   readonly columns: readonly Column[];
 
-  /** The columns of a key made of several, empty when one is enough. */
-  readonly compositePrimary: readonly string[];
-
   /** Columns unique together. */
   readonly uniqueGroups: readonly string[][];
 
@@ -27,8 +24,6 @@ export class Table {
       .filter(([, field]) => Role.of(field).relation?.kind !== 'many')
       .map(([fieldName, field]) => new Column(fieldName, field, targets, configuration?.[fieldName]));
 
-    const primaries = this.columns.filter((column) => column.primary).map((column) => column.name);
-    this.compositePrimary = primaries.length > 1 ? primaries : [];
     this.uniqueGroups = this.columnGroups(schema.getUnique());
     this.indexGroups = this.columnGroups(schema.getIndex());
   }
@@ -40,7 +35,7 @@ export class Table {
 
   /** Whether a key or an index holds this column. */
   isKeyed({ name, primary, unique, index }: Column): boolean {
-    return primary || unique || index || [this.compositePrimary, ...this.indexGroups, ...this.uniqueGroups].some((group) => group.includes(name));
+    return primary || unique || index || [...this.indexGroups, ...this.uniqueGroups].some((group) => group.includes(name));
   }
 
   /** A reference is of the type of the key it holds, unless the entity states its own. */
@@ -63,13 +58,13 @@ export class Table {
 
   /** `CREATE TABLE`, leaving out the foreign keys of `deferred`, whose target comes after it. */
   createSQL(dialect: Dialect, deferred: ReadonlySet<string> = new Set()): string {
-    const { name, columns, compositePrimary } = this;
+    const { name, columns } = this;
     let table = dialect.compiler.schema.createTable(name);
     if (dialect.skipsExistingTable) table = table.ifNotExists();
 
     for (const column of columns) {
       table = table.addColumn(column.name, sql.raw(this.typeOf(column, dialect)) as never, (builder) => {
-        const withKey = column.primary && compositePrimary.length === 0 ? builder.primaryKey() : builder;
+        const withKey = column.primary ? builder.primaryKey() : builder;
         const withNullability = column.nullable ? withKey : withKey.notNull();
         const withDefault = column.default === undefined ? withNullability : withNullability.defaultTo(dialect.defaultOf(column));
 
@@ -80,7 +75,6 @@ export class Table {
       const { table: target, column, onDelete } = references!;
       table = table.addForeignKeyConstraint(this.referenceName(own), [own as never], target, [column], (constraint) => (onDelete ? constraint.onDelete(onDelete) : constraint));
     }
-    if (compositePrimary.length > 0) table = table.addPrimaryKeyConstraint(`${name}_pk`, compositePrimary as never);
     for (const column of columns) {
       const check = column.check(dialect);
       if (check) table = table.addCheckConstraint(`${name}_${column.name}_check`, check);

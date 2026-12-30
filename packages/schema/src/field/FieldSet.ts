@@ -52,17 +52,22 @@ export class FieldSet<TFields extends Fields = Fields> {
   }
 
   get primary(): FieldName<TFields> | undefined {
-    const primaries = Object.entries(this.fields)
-      .filter(([, field]) => Role.of(field).primary)
-      .map(([name]) => name);
+    this.refuseSecondPrimary();
 
-    if (primaries.length > 1) {
-      throw new SchemaError(
-        `${primaries.map((name) => `'${name}'`).join(' and ')} are ${primaries.length === 2 ? 'both' : 'all'} primary(). An entity has one primary field.`,
-      );
-    }
-
-    return primaries[0] as FieldName<TFields> | undefined;
+    return this.primaries[0];
   }
 
+  refuseSecondPrimary(): void {
+    const { primaries } = this;
+    if (primaries.length < 2) return;
+
+    throw new SchemaError(
+      `${primaries.map((name) => `'${name}'`).join(' and ')} are ${primaries.length === 2 ? 'both' : 'all'} primary(). An entity has one primary field: `
+      + `keep one, and for a pair that must not repeat, write unique: [[${primaries.map((name) => `'${name}'`).join(', ')}]].`,
+    );
+  }
+
+  private get primaries(): FieldName<TFields>[] {
+    return Object.keys(this.fields).filter((name) => Role.of(this.fields[name]!).primary) as FieldName<TFields>[];
+  }
 }
