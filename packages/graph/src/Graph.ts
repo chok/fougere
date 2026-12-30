@@ -1,5 +1,5 @@
 import type { Edge } from './Edge.js';
-import { StrongComponents } from './StrongComponents.js';
+import { Traversal } from './Traversal.js';
 import { Node } from './Node.js';
 import { Nodes } from './Nodes.js';
 
@@ -50,7 +50,7 @@ export class Graph<N = string, L = string> {
    * Ex: `comment → post → user` gives `['user', 'post', 'comment']`.
    */
   order(): N[] {
-    return new StrongComponents(this.#nodes).ordered().flat();
+    return new Traversal(this.#nodes).run().order;
   }
 
   /**
@@ -58,7 +58,7 @@ export class Graph<N = string, L = string> {
    * Ex: `user → team → user` gives `[['user', 'team', 'user']]`.
    */
   cycles(): N[][] {
-    return new StrongComponents(this.#nodes).cycles();
+    return new Traversal(this.#nodes).run().cycles;
   }
 
   /**

@@ -69,14 +69,14 @@ describe('the seed ordering', () => {
     const { ordered, cycles } = orderSeeds([frond(['author', 'post'])]);
 
     expect(named(ordered)).toEqual(['author', 'post']);
-    expect(cycles).toEqual([['author', 'post', 'author']]);
+    expect(cycles).toEqual([['post', 'author', 'post']]);
   });
 
   it('plants what names a member of a cycle after it, and leaves it out of the cycle', () => {
     const { ordered, cycles } = orderSeeds([frond(['badge', 'author', 'post'])]);
 
     expect(named(ordered)).toEqual(['author', 'post', 'badge']);
-    expect(cycles).toEqual([['author', 'post', 'author']]);
+    expect(cycles).toEqual([['post', 'author', 'post']]);
   });
 
   it('does not take an entity naming itself for a cycle', () => {

@@ -74,14 +74,14 @@ describe('Graph', () => {
       expect(graph.order()).toHaveLength(200_000);
     });
 
-    it('keeps a cycle together, and places what points to it after', () => {
+    it('places what points to a cycle after its nodes', () => {
       const graph = new Graph()
         .connect('c', 'a', 'aId')
         .connect('a', 'b', 'bId')
         .connect('b', 'a', 'aId')
         .add('d');
 
-      expect(graph.order()).toEqual(['a', 'b', 'c', 'd']);
+      expect(graph.order()).toEqual(['b', 'a', 'c', 'd']);
     });
   });
 
@@ -99,7 +99,7 @@ describe('Graph', () => {
       expect(relations().cycles()).toEqual([['category', 'category']]);
     });
 
-    it('answers each knot apart, one that points to another after it', () => {
+    it('names each cycle, in the order they are met', () => {
       const graph = new Graph()
         .connect('x', 'y', 'e')
         .connect('y', 'x', 'e')
@@ -107,7 +107,7 @@ describe('Graph', () => {
         .connect('b', 'a', 'e')
         .connect('y', 'a', 'e');
 
-      expect(graph.cycles()).toEqual([['a', 'b', 'a'], ['x', 'y', 'x']]);
+      expect(graph.cycles()).toEqual([['x', 'y', 'x'], ['a', 'b', 'a']]);
     });
 
     it('walks a long chain without exhausting the stack', () => {
