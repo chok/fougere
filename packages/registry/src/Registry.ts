@@ -26,8 +26,9 @@ export class Registry<T> {
 
   private add(name: string, value: T, force: boolean): void {
     const existing = this.values.get(name);
+    const isTaken = this.values.has(name);
 
-    if (!force && existing !== undefined && existing !== value) {
+    if (!force && isTaken && existing !== value) {
       throw new RegistryError(
         `The ${this.label} '${name}' is registered twice, with two different values. Rename one, or pass { force: true } to take the place of the first. ` +
           'A file of your project is read again when it changes: there, export a term() from vocabulary/ instead.',
@@ -50,10 +51,9 @@ export class Registry<T> {
   }
 
   resolve(name: string): T {
-    const value = this.find(name);
-    if (value === undefined) throw this.unknown(name);
+    if (!this.values.has(name)) throw this.unknown(name);
 
-    return value;
+    return this.values.get(name) as T;
   }
 
   get names(): string[] {

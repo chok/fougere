@@ -86,3 +86,11 @@ describe('a registry that extends another', () => {
     expect(counted.names).toEqual(['a', 'b']);
   });
 });
+
+describe('a name whose value is undefined', () => {
+  it('is taken like another', () => {
+    const registry = new Registry<number | undefined>('source', undefined, [['none', undefined]]);
+    expect(registry.resolve('none')).toBeUndefined();
+    expect(() => registry.register('none', 1)).toThrow(/registered twice/);
+  });
+});
