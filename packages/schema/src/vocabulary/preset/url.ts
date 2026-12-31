@@ -1,5 +1,11 @@
+import type { Field } from '../../field/Field.js';
 import { text, type TextOptions } from '../primitive/text.js';
-import type { Primitive } from '../primitive.js';
 
+type UrlOptions = Omit<TextOptions, 'format'>;
+
+export function url(opts: UrlOptions & { default: string }): Field<string, 'filled'>;
+export function url(opts?: UrlOptions): Field<string>;
 /** Ex: `url({ max: 120 })`. */
-export const url: Primitive<string, Omit<TextOptions, 'format' | 'default' | 'description'>> = (opts?: Omit<TextOptions, 'format'>) => text({ ...opts, format: 'uri' }) as any;
+export function url(opts?: UrlOptions): Field<string, any> {
+  return text({ ...opts, format: 'uri' });
+}

@@ -1,8 +1,7 @@
 import { Field, type Described } from '../../field/Field.js';
 import { Generators, type GeneratorRef } from '../../axis/lifecycle/Generators.js';
 import { Format } from '../../lib/Format.js';
-import type { OptionsIn } from '../primitive.js';
-import { PrimitiveOptions } from '../PrimitiveOptions.js';
+import { PrimitiveOptions, type OptionsIn } from '../PrimitiveOptions.js';
 
 const KEYS = { generate: Format.anything.as<GeneratorRef | [name: string, fn: () => string]>() };
 const OPTIONS = new PrimitiveOptions('primary', KEYS, PrimitiveOptions.DESCRIPTION);

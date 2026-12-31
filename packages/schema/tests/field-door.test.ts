@@ -117,6 +117,13 @@ describe('the field facade', () => {
     expect(() => new Field({ shape, lifecycle: { create: { generate: 'ulid' } } } as never)).not.toThrow();
   });
 
+  it('refuses a default its own shape does not admit, named like any refusal', () => {
+    const declaration = { shape: { type: 'string', maxLength: 3 }, lifecycle: { create: { value: 'hello' } } } as const;
+
+    expect(FieldDeclarationValidator.of(declaration).verdict.success).toBe(false);
+    expect(() => new Field(declaration, 'code')).toThrow(/Field 'code': the default "hello" is not valid/);
+  });
+
   it('reports every fault at once, not the first', () => {
     const verdict = FieldDeclarationValidator.of({ shape: 42, lifecycle: { update: 'nawak' }, nawak: 7 }).verdict;
     expect(verdict.success).toBe(false);

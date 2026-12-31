@@ -1,4 +1,4 @@
-import { Format } from '../lib/Format.js';
+import { Format, type Accepted } from '../lib/Format.js';
 import type { JsonSchema } from '../lib/JsonSchema.js';
 import { isObject } from '../lib/utils.js';
 import { dotted } from '../lib/ValidationResult.js';
@@ -6,6 +6,8 @@ import { SchemaError } from '../SchemaError.js';
 import { JsonSchemaValidator } from '../validator/JsonSchemaValidator.js';
 
 type Keys = Readonly<Record<string, Format<unknown>>>;
+
+export type OptionsIn<TKeys extends Record<string, Format<any>>> = { [K in keyof TKeys]?: Accepted<TKeys[K]> };
 
 export class PrimitiveOptions {
   static readonly DESCRIPTION: Keys = { description: Format.text };

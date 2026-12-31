@@ -2,9 +2,7 @@ import { Shapes, type Shape } from '../axis/shape/Shape.js';
 import { Axes } from '../axis/Axes.js';
 import type { FougereFieldAxes } from '../FougereFieldAxes.js';
 import { FieldDeclarationValidator } from '../validator/FieldDeclarationValidator.js';
-import { FieldValueValidator } from '../validator/FieldValueValidator.js';
 import { isObject } from '../lib/utils.js';
-import { dotted } from '../lib/ValidationResult.js';
 import { SchemaError } from '../SchemaError.js';
 
 export interface Described {
@@ -34,31 +32,10 @@ export class Field<T = unknown, Marks extends string = never> {
   readonly shape: Shape;
 
   constructor(init: FieldDeclaration, key?: string) {
-    const verdict = FieldDeclarationValidator.of(init).verdict;
-
-    if (!verdict.success) {
-      throw new SchemaError(
-        `${key ? `Field '${key}': ` : ''}` +
-          verdict.errors.map((e) => (e.path.length > 0 ? `${dotted(e.path)}: ${e.message}` : e.message)).join('; '),
-      );
-    }
+    FieldDeclarationValidator.of(init).assert(key);
 
     this.shape = init.shape;
-
-    for (const name of Field.axisNames) {
-      Object.defineProperty(this, name, {
-        value: init[name], writable: true, enumerable: true, configurable: true,
-      });
-    }
-
-    const create = this.lifecycle?.create;
-    if (typeof create === 'object' && create !== null && 'value' in create) {
-      const defaultVerdict = FieldValueValidator.of(this).validate(create.value);
-      if ('message' in defaultVerdict)
-        throw new SchemaError(
-          `${key ? `Field '${key}': ` : ''}the default ${JSON.stringify(create.value)} is not valid: ${defaultVerdict.message}.`,
-        );
-    }
+    Object.assign(this, Object.fromEntries(Field.axisNames.map((name) => [name, init[name]])));
   }
 
   private static get axisNames(): (keyof FieldDeclaration)[] {

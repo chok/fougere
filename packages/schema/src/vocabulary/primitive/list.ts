@@ -1,8 +1,7 @@
 import { Field, type Described, type Shared } from '../../field/Field.js';
 import { SchemaError } from '../../SchemaError.js';
 import { Format } from '../../lib/Format.js';
-import type { OptionsIn } from '../primitive.js';
-import { PrimitiveOptions } from '../PrimitiveOptions.js';
+import { PrimitiveOptions, type OptionsIn } from '../PrimitiveOptions.js';
 
 const KEYS = { min: Format.count, max: Format.count };
 const OPTIONS = new PrimitiveOptions('list', KEYS);

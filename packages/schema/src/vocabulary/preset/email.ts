@@ -1,5 +1,11 @@
+import type { Field } from '../../field/Field.js';
 import { text, type TextOptions } from '../primitive/text.js';
-import type { Primitive } from '../primitive.js';
 
+type EmailOptions = Omit<TextOptions, 'format'>;
+
+export function email(opts: EmailOptions & { default: string }): Field<string, 'filled'>;
+export function email(opts?: EmailOptions): Field<string>;
 /** Ex: `email({ max: 120 })`. */
-export const email: Primitive<string, Omit<TextOptions, 'format' | 'default' | 'description'>> = (opts?: Omit<TextOptions, 'format'>) => text({ ...opts, format: 'email' }) as any;
+export function email(opts?: EmailOptions): Field<string, any> {
+  return text({ ...opts, format: 'email' });
+}
