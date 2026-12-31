@@ -40,3 +40,27 @@ describe('an error that is not public', () => {
     expect(received).not.toBeInstanceOf(PublicError);
   });
 });
+
+describe('one failure, however deep it is', () => {
+  it('keeps the id of what a native error was thrown for', () => {
+    const missing = new NotFoundError('no row');
+    expect(FougereError.from(new Error('while reading', { cause: missing })).id).toBe(missing.id);
+    expect(FougereError.from(new Error('a', { cause: new Error('b', { cause: missing }) })).id).toBe(missing.id);
+  });
+
+  it('is read once when what was thrown is no error', () => {
+    const thrown = { reason: 'boom' };
+    expect(FougereError.from(thrown).id).toBe(FougereError.from(thrown).id);
+  });
+
+  it('ends when a cause leads back to itself', () => {
+    const loop = new Error('a');
+    loop.cause = loop;
+    expect(FougereError.from(loop).id).toMatch(/^[0-9a-f]{8}$/);
+  });
+
+  it('is made of a value nothing can be read of', () => {
+    const closed = { toString() { throw new Error('no'); }, get [Symbol.toStringTag]() { throw new Error('no'); } };
+    expect(typeof FougereError.from(closed).message).toBe('string');
+  });
+});
