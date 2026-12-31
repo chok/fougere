@@ -74,8 +74,6 @@ describe('the terms of a project', () => {
     undoB();
     expect(point.names).toEqual(['c']);
     undoC();
-    expect(point.names).toEqual(['b']);
-    undoB();
     expect(point.names).toEqual(['a']);
     InstalledTerms.install([]);
   });

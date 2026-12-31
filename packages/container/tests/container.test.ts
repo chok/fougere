@@ -573,3 +573,22 @@ describe('a registration built by two scopes at once', () => {
     expect(child.resolve<{ zone: { clock: { zone: unknown } } }>('Clock').zone.clock.zone).toBe('base');
   });
 });
+
+describe('a container that closes', () => {
+  it('builds nothing more that it would have to close', async () => {
+    let isOpen = false;
+    const container = new Container();
+    container.register('Pool', class {
+      constructor() { isOpen = true; }
+
+      [Symbol.dispose]() { isOpen = false; }
+    }, { lifetime: 'singleton' });
+    const closing = container.dispose();
+    let refusal: unknown;
+    try { container.resolve('Pool'); } catch (error) { refusal = error; }
+    await closing;
+
+    expect(isOpen).toBe(false);
+    expect(String(refusal)).toContain("'Pool' is asked for while its container closes");
+  });
+});

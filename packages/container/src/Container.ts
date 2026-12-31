@@ -145,6 +145,10 @@ export class Container {
       throw new ContainerError(`dependency cycle: ${this.pathTo(name)}`);
     }
 
+    if (registration.singleton && this.disposal) {
+      throw new ContainerError(`'${name}' is asked for while its container closes, so nothing would close it.`);
+    }
+
     this.resolving.push({ name, registration, scope: this });
     try {
       const value = registration.build(this);
