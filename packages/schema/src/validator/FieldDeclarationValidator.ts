@@ -1,4 +1,5 @@
 import { Axes } from '../axis/Axes.js';
+import { Shapes } from '../axis/shape/Shape.js';
 import type { Field } from '../field/Field.js';
 import { isObject } from '../lib/utils.js';
 import { SchemaError } from '../SchemaError.js';
@@ -51,12 +52,18 @@ export class FieldDeclarationValidator {
       errors.push(...(axis.refusals?.(declaration[name], declaration) ?? []));
     }
 
-    if (errors.length === 0) errors.push(...this.defaultRefusals(declaration as unknown as Field));
+    if (errors.length === 0) errors.push(...this.boundRefusals(declaration as unknown as Field), ...this.defaultRefusals(declaration as unknown as Field));
 
     return errors.length
       ? { success: false, errors }
       : { success: true, data: declaration };
   }
+  private boundRefusals({ shape }: Field): ValidationError[] {
+    const message = Shapes.crossedBounds(shape);
+
+    return message ? [{ path: ['shape'], message }] : [];
+  }
+
   private defaultRefusals(field: Field): ValidationError[] {
     const create = field.lifecycle?.create;
     if (!isObject(create) || !('value' in create)) return [];

@@ -1,12 +1,10 @@
 import { Field, type Described } from '../../field/Field.js';
 import { Generators, type GeneratorRef } from '../../axis/lifecycle/Generators.js';
-import { Format } from '../../lib/Format.js';
-import { PrimitiveOptions, type OptionsIn } from '../PrimitiveOptions.js';
+import { optionsOf } from '../../lib/optionsOf.js';
 
-const KEYS = { generate: Format.anything.as<GeneratorRef | [name: string, fn: () => string]>() };
-const OPTIONS = new PrimitiveOptions('primary', KEYS, PrimitiveOptions.DESCRIPTION);
-
-type PrimaryOptions = OptionsIn<typeof KEYS> & Described;
+interface PrimaryOptions extends Described {
+  generate?: GeneratorRef | [name: string, fn: () => string];
+}
 
 export function primary(opts?: PrimaryOptions): Field<string, 'primary' | 'filled' | 'immutable'>;
 export function primary<T, Marks extends string>(field: Field<T, Marks>): Field<T, Marks | 'primary' | 'immutable'>;
@@ -24,23 +22,12 @@ export function primary(fieldOrOptions?: Field | PrimaryOptions): Field {
     });
   }
 
-  const opts: PrimaryOptions = fieldOrOptions ?? {};
-  OPTIONS.check(fieldOrOptions);
-
-  let generate: GeneratorRef;
-  if (Array.isArray(opts.generate)) {
-    const [name, fn] = opts.generate;
-
-    Generators.register(name, fn);
-
-    generate = name;
-  } else {
-    generate = opts.generate ?? 'uuidv7';
-  }
+  const { generate = 'uuidv7', ...described } = optionsOf(fieldOrOptions);
+  if (Array.isArray(generate)) Generators.register(...generate);
 
   return new Field<string>({
     shape: { type: 'string' },
     role: { primary: true },
-    lifecycle: { create: { generate }, update: 'forbidden' },
-  }).setShared(opts);
+    lifecycle: { create: { generate: Array.isArray(generate) ? generate[0] : generate }, update: 'forbidden' },
+  }).setShared(described);
 }

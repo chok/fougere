@@ -44,20 +44,20 @@ describe('what every word admits', () => {
 
   it('offers no value where the word has none to hold — and refuses one at run time too', () => {
     // @ts-expect-error a collection is not a value a caller writes
-    expect(() => many(Target, { default: [] })).toThrow(/many\(\)\.default/);
+    expect(() => many(Target, { default: [] })).toThrow(/many\(\) has no column of its own, so it takes no default/);
     // @ts-expect-error a generated key already states how it is born
-    expect(() => primary({ default: 'x' })).toThrow(/primary\(\)\.default/);
+    expect(() => primary({ default: 'x' })).toThrow(/The server fills this field, so it takes no default/);
     // @ts-expect-error a stamp states `create: 'now'`, so there is no value to offer
-    expect(() => created({ default: new Date(0) })).toThrow(/created\(\)\.default/);
+    expect(() => created({ default: new Date(0) })).toThrow(/The server fills this field/);
   });
 
-  it('refuses an option a word does not know, under its own name', () => {
+  it('refuses an option a word does not know, naming it', () => {
     // @ts-expect-error `minn` is not a key of `text`
-    expect(() => text({ minn: 1 })).toThrow(/text\(\)\.minn: Unknown key/);
+    expect(() => text({ minn: 1 })).toThrow("Unknown option 'minn'");
     // @ts-expect-error a boundary is a rule, written `writeOnly(text())`
-    expect(() => text({ boundary: 'writeOnly' })).toThrow(/text\(\)\.boundary/);
+    expect(() => text({ boundary: 'writeOnly' })).toThrow("Unknown option 'boundary'");
     // @ts-expect-error `minimum` is the keyword, `min` the option
-    expect(() => number({ minimum: 1 })).toThrow(/number\(\)\.minimum/);
+    expect(() => number({ minimum: 1 })).toThrow("Unknown option 'minimum'");
   });
 
 });

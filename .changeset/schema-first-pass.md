@@ -21,3 +21,4 @@
 - GraphQL no longer offers a field the server fills, `created()`, which it refused each time.
 - A field that takes `null`, left blank in a terminal or in GraphQL, is sent as `null` to create a row; it was refused as `Required`.
 - `field.canBeEmpty()` says whether a person may leave it blank.
+- A minimum above its maximum is refused on any field, not only on one made by `text()`, `number()` or `list()`. An option a word does not know is refused as `Unknown option 'mx'`.

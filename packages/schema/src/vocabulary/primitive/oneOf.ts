@@ -2,9 +2,6 @@ import { Field, type Defaulted, type Shared } from '../../field/Field.js';
 import type { Shape } from '../../axis/shape/Shape.js';
 import { isArrayOf, isObject } from '../../lib/utils.js';
 import { SchemaError } from '../../SchemaError.js';
-import { PrimitiveOptions } from '../PrimitiveOptions.js';
-
-const OPTIONS = new PrimitiveOptions('oneOf');
 
 type Values = readonly [string, ...string[]] | readonly [number, ...number[]];
 
@@ -32,8 +29,6 @@ export function oneOf<const T extends Values>(
     throw new SchemaError(
       'oneOf() takes strings or numbers, then an optional object of options', { received: items },
     );
-
-  OPTIONS.check(opts);
 
   return new Field<T[number]>({ shape }).setShared(opts);
 }

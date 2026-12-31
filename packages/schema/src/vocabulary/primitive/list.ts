@@ -1,14 +1,13 @@
-import { Field, type Described, type Shared } from '../../field/Field.js';
+import { Field, type Default, type Shared } from '../../field/Field.js';
 import { SchemaError } from '../../SchemaError.js';
-import { Format } from '../../lib/Format.js';
-import { PrimitiveOptions, type OptionsIn } from '../PrimitiveOptions.js';
+import { optionsOf } from '../../lib/optionsOf.js';
 
-const KEYS = { min: Format.count, max: Format.count };
-const OPTIONS = new PrimitiveOptions('list', KEYS);
+export interface ListOptions<T = unknown> extends Shared<T[]> {
+  min?: number;
+  max?: number;
+}
 
-export type ListOptions<T = unknown> = OptionsIn<typeof KEYS> & Shared<T[]>;
-
-export function list<T>(field: Field<T>, opts: OptionsIn<typeof KEYS> & Described & { default: T[] }): Field<T[], 'filled'>;
+export function list<T>(field: Field<T>, opts: ListOptions<T> & Default<T[]>): Field<T[], 'filled'>;
 export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[]>;
 
 /**
@@ -16,18 +15,13 @@ export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[]>;
  * Ex: `list(text(), { max: 5 })`.
  */
 export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[], any> {
-  OPTIONS.check(opts);
+  const { min, max, ...shared } = optionsOf(opts);
   if (field.hasAxes())
     throw new SchemaError(
       'list() takes a value, not a rule. Put the rule on the list: unique(list(text())).',
     );
 
   return new Field<T[]>({
-    shape: {
-      type: 'array',
-      items: field.shape,
-      minItems: opts?.min,
-      maxItems: opts?.max,
-    },
-  }).setShared(opts);
+    shape: { type: 'array', items: field.shape, minItems: min, maxItems: max },
+  }).setShared(shared);
 }

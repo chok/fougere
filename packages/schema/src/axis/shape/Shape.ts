@@ -75,6 +75,15 @@ export class Shapes {
     for (const member of Object.values(value)) Shapes.collectPatterns(member, found);
   }
 
+  private static readonly BOUNDS = [['minLength', 'maxLength'], ['minimum', 'maximum'], ['minItems', 'maxItems']] as const;
+
+  /** Ex: `minLength 120 is above maxLength 1, so nothing fits`. */
+  static crossedBounds(shape: Shape): string | undefined {
+    const crossed = this.BOUNDS.find(([min, max]) => Number(shape[min]) > Number(shape[max]));
+
+    return crossed && `${crossed.map((bound) => `${bound} ${shape[bound]}`).join(' is above ')}, so nothing fits`;
+  }
+
   static nullable(shape: Shape): Shape {
     if (typeof shape.type !== 'string') return shape;
 

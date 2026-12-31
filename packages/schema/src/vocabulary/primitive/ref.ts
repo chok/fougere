@@ -1,13 +1,11 @@
 import type { Entity } from '../../entity/Entity.js';
-import { ON_DELETE, Relation } from '../../axis/role/Relation.js';
+import { Relation, type OnDelete } from '../../axis/role/Relation.js';
 import { Field, type Shared } from '../../field/Field.js';
-import { Format } from '../../lib/Format.js';
-import { PrimitiveOptions, type OptionsIn } from '../PrimitiveOptions.js';
+import { optionsOf } from '../../lib/optionsOf.js';
 
-const KEYS = { onDelete: Format.tokens(ON_DELETE) };
-const OPTIONS = new PrimitiveOptions('ref', KEYS);
-
-export type RefOptions = OptionsIn<typeof KEYS> & Shared<string>;
+export interface RefOptions extends Shared<string> {
+  onDelete?: OnDelete;
+}
 
 /**
  * Points to a row of another entity.
@@ -17,10 +15,10 @@ export function ref<E extends Entity>(
   target: E | (() => E),
   opts?: RefOptions,
 ): Field<string> {
-  OPTIONS.check(opts);
+  const { onDelete, ...shared } = optionsOf(opts);
 
   return new Field<string>({
     shape: { type: 'string' },
-    role: { relation: Relation.one(target, opts?.onDelete) },
-  }).setShared(opts);
+    role: { relation: Relation.one(target, onDelete) },
+  }).setShared(shared);
 }

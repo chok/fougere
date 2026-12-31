@@ -19,9 +19,9 @@ describe('the options of a primitive', () => {
   });
 
   it('leave something to admit', () => {
-    expect(() => text({ min: 120, max: 1 })).toThrow('text(): min 120 is above max 1');
-    expect(() => number({ min: 2, max: 1 })).toThrow('number()');
-    expect(() => list(text(), { min: 2, max: 1 })).toThrow('list()');
+    expect(() => text({ min: 120, max: 1 })).toThrow('minLength 120 is above maxLength 1, so nothing fits');
+    expect(() => number({ min: 2, max: 1 })).toThrow('minimum 2 is above maximum 1');
+    expect(() => list(text(), { min: 2, max: 1 })).toThrow('minItems 2 is above maxItems 1');
     expect(number({ min: 1, max: 1 }).shape).toMatchObject({ minimum: 1, maximum: 1 });
   });
 

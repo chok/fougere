@@ -3,6 +3,7 @@ import { Shapes, type Shape } from '../axis/shape/Shape.js';
 import { Axes } from '../axis/Axes.js';
 import type { FougereFieldAxes } from '../FougereFieldAxes.js';
 import { FieldDeclarationValidator } from '../validator/FieldDeclarationValidator.js';
+import { optionsOf } from '../lib/optionsOf.js';
 import { isObject } from '../lib/utils.js';
 import { SchemaError } from '../SchemaError.js';
 
@@ -10,9 +11,11 @@ export interface Described {
   description?: string;
 }
 
-export interface Shared<T> extends Described {
-  default?: T;
+export interface Default<T> {
+  default: T;
 }
+
+export interface Shared<T> extends Described, Partial<Default<T>> {}
 
 export interface FieldDeclaration extends FougereFieldAxes {
   shape: Shape;
@@ -97,20 +100,17 @@ export class Field<T = unknown, Marks extends string = never> {
     return { ...current, ...added };
   }
 
-  setShared<O extends Shared<T> = never>(opts?: O): Field<T, Marks | Defaulted<O>> {
-    if (opts === undefined) return this;
+  setShared(opts?: Shared<T>): Field<T, Marks> {
+    const { default: value, description, ...unknown } = optionsOf(opts);
+    const [name] = Object.keys(unknown).filter((key) => (unknown as Record<string, unknown>)[key] !== undefined);
+    if (name !== undefined) throw new SchemaError(`Unknown option '${name}'.`);
+    if (value !== undefined && this.lifecycle?.create !== undefined) throw new SchemaError('The server fills this field, so it takes no default.');
 
-    if (!isObject(opts)) throw new SchemaError('Options must go in an object, like { max: 200 }', { received: opts });
+    if (value === undefined && description === undefined) return this;
 
-    const overrides: Partial<FieldDeclaration> = {
-      ...(opts.description !== undefined
-        ? { shape: { ...this.shape, description: opts.description } }
-        : {}),
-      ...(opts.default !== undefined
-        ? { lifecycle: { ...this.lifecycle, create: { value: opts.default } } }
-        : {}),
-    };
-
-    return Object.keys(overrides).length ? this.with<T, Defaulted<O>>(overrides) : this;
+    return this.with({
+      ...(description !== undefined && { shape: { ...this.shape, description } }),
+      ...(value !== undefined && { lifecycle: { ...this.lifecycle, create: { value } } }),
+    });
   }
 }

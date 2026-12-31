@@ -26,6 +26,7 @@ export class Role {
     .closed();
 
   static refusals(value: unknown, declaration: Record<string, unknown> = {}): ValidationError[] {
+    const { lifecycle } = declaration;
     const role = Role.of({ role: isObject(value) ? (value as RoleRules) : undefined });
     const errors: ValidationError[] = [];
     const relation = isObject(value) ? value.relation : undefined;
@@ -47,6 +48,9 @@ export class Role {
         path: ['role', role.unique ? 'unique' : 'index'],
         message: 'many() has no column of its own, so it cannot be unique or indexed',
       });
+
+    if (role.relation?.kind === 'many' && isObject(lifecycle) && isObject(lifecycle.create) && 'value' in lifecycle.create)
+      errors.push({ path: ['lifecycle', 'create'], message: 'many() has no column of its own, so it takes no default' });
 
     return errors;
   }
