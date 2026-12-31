@@ -196,3 +196,9 @@ describe('Graph', () => {
     expect(performance.now() - start).toBeLessThan(1_000);
   });
 });
+
+describe('a node that is not equal to itself', () => {
+  it('is in a loop like another', () => {
+    expect(new Graph<number>().connect(Number.NaN, Number.NaN, 'self').cycles()).toEqual([[Number.NaN, Number.NaN]]);
+  });
+});

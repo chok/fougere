@@ -48,7 +48,7 @@ export class Traversal<N, L> {
 
   private pathBetween(start: N, end: N): N[] {
     const path = [end];
-    while (path.at(-1) !== start) path.push(this.previous.get(path.at(-1)!)!);
+    while (!Object.is(path.at(-1), start)) path.push(this.previous.get(path.at(-1)!)!);
 
     return path.reverse();
   }
