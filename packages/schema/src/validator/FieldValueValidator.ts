@@ -44,8 +44,7 @@ export class FieldValueValidator {
     if (Number.isNaN(value)) return { message: 'Expected a number' };
     if (value instanceof Date && Shapes.typeOf(shape) === 'date') return Number.isNaN(value.getTime()) ? { message: 'Invalid date' } : undefined;
     if (this.options.isPart) return undefined;
-    const judged = this.options.patch ? FieldValueValidator.withoutRequired(shape) : shape;
-    const refusal = JsonSchemaValidator.of(judged as JsonSchema).refusalOf(FieldValueValidator.withoutDates(shape, value), []);
+    const refusal = JsonSchemaValidator.of(FieldValueValidator.withoutRequired(shape) as JsonSchema).refusalOf(FieldValueValidator.withoutDates(shape, value), []);
 
     return refusal && (refusal.path.length > 0 ? refusal : { message: refusal.message });
   }
@@ -72,7 +71,7 @@ export class FieldValueValidator {
     return accepts && !accepts(value) ? { message: `String does not match format "${name}".` } : undefined;
   }
 
-  /** In a change, an entity that is stored may be sent in part: `RowLifecycle` says what is missing of the others. */
+  /** Which field may be missing depends on who writes it and when: `refusalInside` says it, as it does of a row. */
   private static withoutRequired(shape: Shape): Shape {
     const known = this.partial.get(shape);
     if (known) return known;

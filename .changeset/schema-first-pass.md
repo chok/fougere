@@ -36,3 +36,4 @@
 - A text format is checked in a list, `list(text({ format: 'slug' }))`, and a date that is none is refused there instead of failing.
 - Whether an entity in a field is new or there is told by the row that is stored, by its key, a date included: `immutable()` holds in a change whoever writes the key. One that says no key is asked for whole.
 - A filter whose value cannot be converted is refused.
+- A field the server fills is asked of the server in an entity kept in a field too: left out, it was stored missing. An `immutable()` field that is hidden is refused even when its value is the same.

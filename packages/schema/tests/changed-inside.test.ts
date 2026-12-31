@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EmbeddedShape, RowLifecycle, created, date, entity, immutable, json, list, number, optional, primary, readOnly, text, updated } from '../src/index.js';
+import { EmbeddedShape, InputValidator, RowLifecycle, created, date, entity, immutable, json, list, number, optional, primary, readOnly, text, updated, writeOnly } from '../src/index.js';
 
 class Line extends entity({ id: primary(), label: text(), note: optional(text()), added: created(), touched: updated(), cost: readOnly(optional(number())) }) {}
 class Address extends entity({ city: text(), floor: optional(text()), since: created() }) {}
@@ -70,9 +70,26 @@ describe('a field written once, in an entity in a field', () => {
     expect(() => rooms.upsert(patch, row)).not.toThrow();
   });
 
-  it('stays when it is left out, or sent as it was', () => {
+  it('stays when it is left out, or written as it was', () => {
     expect(rooms.update({ coded: [{ code: 'A', label: 'b' }] }, row).coded).toEqual([{ code: 'A', label: 'b', number: '2' }]);
     expect(rooms.update({ coded: [{ code: 'A', label: 'b', number: '2' }] }, row).coded).toEqual([{ code: 'A', label: 'b', number: '2' }]);
+  });
+
+  it('is never confirmed to who guesses a hidden one', () => {
+    class Safe extends entity({ id: primary(), pin: writeOnly(immutable(text())) }) {}
+    class Bank extends entity({ id: primary(), safes: list(json(Safe)) }) {}
+    const guess = (pin: string) => () => new RowLifecycle(Bank.getFields()).update({ safes: [{ id: 's', pin }] }, { id: 'b', safes: [{ id: 's', pin: '1234' }] });
+    expect(guess('0000')).toThrow('safes.0.pin: Immutable');
+    expect(guess('1234')).toThrow('safes.0.pin: Immutable');
+  });
+
+  it('is asked for in a line the server fills too', () => {
+    class Item extends entity({ id: primary(), label: text(), stock: readOnly(number()) }) {}
+    class Shelf extends entity({ id: primary(), items: list(json(Item)) }) {}
+    const said = (byServer: boolean, item: object) => InputValidator.of(Shelf.getFields(), { byServer }).validate({ items: [item] });
+    expect(said(false, { label: 'a' }).success).toBe(true);
+    expect(said(true, { label: 'a' })).toMatchObject({ errors: [{ path: ['items', '0', 'stock'], message: 'Required' }] });
+    expect(said(true, { label: 'a', stock: 1 }).success).toBe(true);
   });
 
   it('is written in a new one, and asked for', () => {

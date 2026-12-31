@@ -7,6 +7,7 @@ import type { Fields } from '../../field/Fields.js';
 import { dotted } from '../../lib/ValidationResult.js';
 import { InputRefusal } from '../../lib/InputRefusal.js';
 import { Boundary } from '../boundary/Boundary.js';
+import { Role } from '../role/Role.js';
 import { Lifecycle } from './Lifecycle.js';
 
 type Row = Record<string, unknown>;
@@ -88,7 +89,7 @@ export class RowLifecycle {
     const stays = Object.entries(this.fields)
       .filter(([name, field]) => row[name] === undefined && stored[name] !== undefined && (key !== undefined || Boundary.of(field).in === 'closed'));
     const next = this.whole(this.fill({ ...row, ...Object.fromEntries(stays.map(([name]) => [name, stored[name]])) }, stored, instant));
-    if (dequal(RowLifecycle.asJson(next), RowLifecycle.asJson(stored))) return next;
+    if (RowLifecycle.isSame(next, stored)) return next;
 
     for (const [name, field] of stays) if (Lifecycle.of(field).update === 'now') next[name] = new Date(instant);
 
@@ -97,16 +98,17 @@ export class RowLifecycle {
 
   /** One sent in part, that nothing stored completes. */
   private whole(row: Row): Row {
-    this.refuse(InputRefusal.required, (name, field) => row[name] === undefined && field.lifecycle?.create === undefined && Boundary.of(field).in !== 'closed');
+    this.refuse(InputRefusal.required, (name, field) => row[name] === undefined && field.lifecycle?.create === undefined);
 
     return row;
   }
 
+  /** The same value written again changes nothing, but would tell a caller it guessed a hidden one. */
   private refuseRewritten(row: Row, stored: Row): void {
     if (this.isUpsert) return;
     this.refuse(InputRefusal.immutable, (name, field) =>
-      row[name] !== undefined && Boundary.of(field).in !== 'closed' && Lifecycle.of(field).update === 'forbidden'
-        && !dequal(RowLifecycle.asJson([row[name]]), RowLifecycle.asJson([stored[name] ?? null])));
+      row[name] !== undefined && !Role.of(field).primary && Boundary.of(field).in !== 'closed' && Lifecycle.of(field).update === 'forbidden'
+        && (Boundary.of(field).out === 'closed' || !RowLifecycle.isSame(row[name], stored[name])));
   }
 
   private refuse(message: string, isRefused: (name: string, field: Field) => boolean): void {
@@ -116,7 +118,10 @@ export class RowLifecycle {
     throw new ValidationFailedError(refused.map(({ path }) => `${dotted(path)}: ${message}`).join(', '), { details: refused });
   }
 
-  private static asJson(value: unknown): unknown {
-    return JSON.parse(JSON.stringify(value));
+  /** As they are stored: a date is one with its text. */
+  private static isSame(one: unknown, other: unknown): boolean {
+    const stored = (value: unknown): unknown => JSON.parse(JSON.stringify(value ?? null));
+
+    return dequal(stored(one), stored(other));
   }
 }
