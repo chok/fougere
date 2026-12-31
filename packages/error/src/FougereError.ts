@@ -8,6 +8,9 @@ import type { FougereErrorOptions } from './FougereErrorOptions.js';
 export class FougereError extends Error {
   static readonly kind: ErrorKind = 'INTERNAL_ERROR';
 
+  /** The id of an error already read: the log and the caller name the same one. */
+  private static readonly ids = new WeakMap<Error, string>();
+
   static get code(): string {
     return this.kind;
   }
@@ -31,21 +34,24 @@ export class FougereError extends Error {
     this.details = details;
 
     this.id = id ?? this.forwardedId() ?? this.newId();
+    if (cause instanceof Error) FougereError.ids.set(cause, this.id);
   }
 
   protected forwardedId(): string | undefined {
-    return this.cause instanceof FougereError ? this.cause.id : undefined;
+    if (this.cause instanceof FougereError) return this.cause.id;
+
+    return this.cause instanceof Error ? FougereError.ids.get(this.cause) : undefined;
   }
 
   protected newId(): string {
-    return Math.random().toString(16).slice(2, 10);
+    return Math.random().toString(16).slice(2, 10).padEnd(8, '0');
   }
 
   static from(thrown: unknown): FougereError {
     if (thrown instanceof FougereError) return thrown;
 
     if (!(thrown instanceof Error))
-      return new FougereError(String(thrown), { cause: thrown });
+      return new FougereError(FougereError.textOf(thrown), { cause: thrown });
 
     const error = new FougereError(thrown.message, { cause: thrown });
 
@@ -54,6 +60,14 @@ export class FougereError extends Error {
     error.stack = thrown.stack;
 
     return error;
+  }
+
+  private static textOf(thrown: unknown): string {
+    try {
+      return String(thrown);
+    } catch {
+      return Object.prototype.toString.call(thrown);
+    }
   }
 
   override get name(): string {
@@ -65,7 +79,7 @@ export class FougereError extends Error {
   }
 
   get kind(): ErrorKind {
-    return (this.constructor as typeof FougereError).kind;
+    return 'INTERNAL_ERROR';
   }
 
   isRefusal(): boolean {
