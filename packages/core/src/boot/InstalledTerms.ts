@@ -10,14 +10,16 @@ interface Installed {
 export class InstalledTerms {
   private static installed: Installed[] = [];
 
-  /** Puts these in place of those before them, all or none, and hands back how to undo it. */
+  /** Puts these in place of those before them, all or none, and hands back how to undo it: nothing, once another project has put its own. */
   static install(terms: readonly Term<unknown>[]): () => void {
     const former = InstalledTerms.installed.map(({ term }) => term);
-    const undo = () => InstalledTerms.replaceBy(former);
+    const undo = () => {
+      if (InstalledTerms.isInPlace(terms)) InstalledTerms.replaceBy(former);
+    };
     try {
       InstalledTerms.replaceBy(terms);
     } catch (refusal) {
-      undo();
+      InstalledTerms.replaceBy(former);
       throw refusal;
     }
 
@@ -33,6 +35,12 @@ export class InstalledTerms {
       undo();
       throw failure;
     }
+  }
+
+  private static isInPlace(terms: readonly Term<unknown>[]): boolean {
+    const { installed } = InstalledTerms;
+
+    return installed.length === terms.length && installed.every(({ term }, index) => term === terms[index]);
   }
 
   private static replaceBy(terms: readonly Term<unknown>[]): void {

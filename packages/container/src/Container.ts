@@ -1,6 +1,12 @@
 import { ContainerError } from './ContainerError.js';
 import type { RegisterOptions } from './RegisterOptions.js';
 
+interface Building {
+  name: string;
+  registration: Registration;
+  scope: Container;
+}
+
 interface Registration {
   build: (scope: Container) => unknown;
   dependencies: readonly string[];
@@ -15,13 +21,14 @@ export class Container {
   private readonly instances = new Map<string, unknown>();
   private readonly children: Container[] = [];
   private readonly toDispose: (AsyncDisposable | Disposable)[] = [];
-  private readonly resolving: Map<Registration, string>;
+  private readonly resolving: Building[];
   private fallback?: (name: string) => unknown;
   private base?: Container;
   private disposal?: Promise<void>;
 
   constructor(private readonly parent?: Container) {
-    this.resolving = parent?.resolving ?? new Map();
+    this.resolving = parent?.resolving ?? [];
+    parent?.children.push(this);
   }
 
   /** The container builds it. */
@@ -77,10 +84,7 @@ export class Container {
   }
 
   createScope(): Container {
-    const child = new Container(this);
-    this.children.push(child);
-
-    return child;
+    return new Container(this);
   }
 
   extend(): Container {
@@ -137,11 +141,11 @@ export class Container {
   }
 
   private build(name: string, registration: Registration): unknown {
-    if (this.resolving.has(registration)) {
+    if (this.resolving.some((one) => one.registration === registration && one.scope === this)) {
       throw new ContainerError(`dependency cycle: ${this.pathTo(name)}`);
     }
 
-    this.resolving.set(registration, name);
+    this.resolving.push({ name, registration, scope: this });
     try {
       const value = registration.build(this);
       if (registration.singleton) {
@@ -151,14 +155,14 @@ export class Container {
 
       return value;
     } finally {
-      this.resolving.delete(registration);
+      this.resolving.pop();
     }
   }
 
   private resolveFallback(name: string): unknown {
     const value = this.fallback?.(name);
     if (value === undefined) {
-      const path = this.resolving.size > 0 ? ` (resolving: ${this.pathTo(name)})` : '';
+      const path = this.resolving.length > 0 ? ` (resolving: ${this.pathTo(name)})` : '';
 
       throw new ContainerError(`'${name}' is not registered${path}`);
     }
@@ -169,7 +173,7 @@ export class Container {
   }
 
   private pathTo(name: string): string {
-    return [...this.resolving.values(), name].join(' → ');
+    return [...this.resolving.map((one) => one.name), name].join(' → ');
   }
 
   private forget(child: Container): void {

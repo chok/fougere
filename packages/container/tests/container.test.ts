@@ -546,3 +546,30 @@ describe('a scope closes what it opened', () => {
     expect(isClosed).toBe(true);
   });
 });
+
+describe('a scope made by hand', () => {
+  it('is closed by its parent, like one of createScope()', async () => {
+    let isClosed = false;
+    const parent = new Container();
+    const child = new Container(parent);
+    child.register('Socket', class { [Symbol.dispose]() { isClosed = true; } }, { lifetime: 'singleton' });
+    child.resolve('Socket');
+    await parent.dispose();
+
+    expect(isClosed).toBe(true);
+  });
+});
+
+describe('a registration built by two scopes at once', () => {
+  it('is no cycle: each builds its own', () => {
+    const base = new Container();
+    base.register('Clock', class { constructor(readonly zone: unknown) {} }, { deps: ['Zone'] });
+    base.registerValue('Zone', 'base');
+    const child = base.extend();
+    child.register('Zone', class {
+      readonly clock = base.resolve<{ zone: unknown }>('Clock');
+    });
+
+    expect(child.resolve<{ zone: { clock: { zone: unknown } } }>('Clock').zone.clock.zone).toBe('base');
+  });
+});
