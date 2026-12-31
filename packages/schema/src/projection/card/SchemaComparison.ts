@@ -7,7 +7,6 @@ import type { DiffOptions } from './DiffOptions.js';
 import type { FieldDescriptor } from './FieldDescriptor.js';
 import type { RenameCandidate } from './RenameCandidate.js';
 import type { SchemaDescriptor } from './SchemaDescriptor.js';
-import type { TypeSet } from './TypeSet.js';
 
 class DescribedFields {
   readonly names: readonly string[];
@@ -93,7 +92,7 @@ export class SchemaComparison {
       .sort((one, other) => distance(one) - distance(other));
   }
 
-  private typesOf(descriptor: FieldDescriptor): TypeSet {
+  private typesOf(descriptor: FieldDescriptor): string[] {
     return [...Shapes.typesOf(descriptor)].sort();
   }
 

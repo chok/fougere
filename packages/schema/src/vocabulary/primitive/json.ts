@@ -1,7 +1,6 @@
 import { Field, type Described, type Shared } from '../../field/Field.js';
 import type { Entity } from '../../entity/Entity.js';
-import { Boundary } from '../../axis/boundary/Boundary.js';
-import { InputValidator } from '../../validator/InputValidator.js';
+import { EmbeddedShape } from '../../field/EmbeddedShape.js';
 import { SchemaError } from '../../SchemaError.js';
 import { PrimitiveOptions } from '../PrimitiveOptions.js';
 
@@ -30,19 +29,5 @@ export function json(
 
   if (!schema) return new Field({ shape: { type: 'object' } }).setShared(shared);
 
-  const fields = schema.getFields();
-  const validator = InputValidator.of(fields);
-  const properties: Record<string, unknown> = {};
-  const required: string[] = [];
-
-  for (const [key, field] of Object.entries(fields)) {
-    const boundary = Boundary.rulesOf(field);
-    properties[key] = { ...field.shape, ...(boundary.out === 'closed' ? { writeOnly: true } : {}), ...(boundary.in === 'closed' ? { readOnly: true } : {}), ...(field.boundary && Boundary.hasCodec(boundary) ? { 'x-fougere': { boundary: field.boundary } } : {}) };
-
-    if (validator.requires(field)) required.push(key);
-  }
-
-  return new Field({
-    shape: { type: 'object', properties, ...(required.length ? { required } : {}), propertyNames: { type: 'string', enum: Object.keys(fields) } },
-  }).setShared(shared);
+  return new Field({ shape: EmbeddedShape.of(schema.getFields()) }).setShared(shared);
 }

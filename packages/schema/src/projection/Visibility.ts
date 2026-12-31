@@ -2,6 +2,7 @@ import { Boundary } from '../axis/boundary/Boundary.js';
 import { RowBoundary } from '../axis/boundary/RowBoundary.js';
 import { Role } from '../axis/role/Role.js';
 import { Shapes } from '../axis/shape/Shape.js';
+import type { Field } from '../field/Field.js';
 import type { Fields } from '../field/Fields.js';
 
 /**
@@ -16,22 +17,15 @@ export class Visibility {
   }
 
   get input(): Fields {
-    const result: Fields = {};
-    for (const [name, field] of Object.entries(this.fields)) {
-      if (!Role.of(field).primary && Boundary.of(field).in !== 'closed') result[name] = field;
-    }
-
-    return result;
+    return this.fieldsWhere((field) => !Role.of(field).primary && Boundary.of(field).in !== 'closed');
   }
 
   get output(): Fields {
-    const result: Fields = {};
-    for (const [name, field] of Object.entries(this.fields)) {
-      if (Boundary.of(field).out === 'closed') continue;
-      result[name] = field;
-    }
+    return this.fieldsWhere((field) => Boundary.of(field).out !== 'closed');
+  }
 
-    return result;
+  private fieldsWhere(isKept: (field: Field) => boolean): Fields {
+    return Object.fromEntries(Object.entries(this.fields).filter(([, field]) => isKept(field)));
   }
 
   withBlanks(input: Record<string, unknown>): Record<string, unknown> {

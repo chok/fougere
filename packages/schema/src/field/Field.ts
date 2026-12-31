@@ -1,3 +1,4 @@
+import { dequal } from 'dequal';
 import { Shapes, type Shape } from '../axis/shape/Shape.js';
 import { Axes } from '../axis/Axes.js';
 import type { FougereFieldAxes } from '../FougereFieldAxes.js';
@@ -72,6 +73,28 @@ export class Field<T = unknown, Marks extends string = never> {
 
   with<U = T, Added extends string = never>(overrides: Partial<FieldDeclaration>): Field<U, Marks | Added> {
     return new Field<U, Marks | Added>({ ...this, ...overrides });
+  }
+
+  withRule(rule: string, changes: Partial<FieldDeclaration>): Field {
+    const { shape = this.shape, ...axes } = changes;
+    const merged = Object.entries(axes).map(([axis, value]) => [axis, this.mergedAxis(rule, axis as keyof FougereFieldAxes, value)]);
+
+    return this.with({ shape, ...Object.fromEntries(merged) });
+  }
+
+  private mergedAxis(rule: string, axis: keyof FougereFieldAxes, added: unknown): unknown {
+    const current = this.axis(axis);
+    if (!isObject(added) || !isObject(current)) return added ?? current;
+
+    for (const [key, value] of Object.entries(added)) {
+      if (current[key] === undefined || dequal(current[key], value)) continue;
+      throw new SchemaError(
+        `rule: \`${rule}\` states ${axis}.${key} = ${JSON.stringify(value)}, but the field already states ${JSON.stringify(current[key])}. `
+        + 'Apply one or the other, not both.',
+      );
+    }
+
+    return { ...current, ...added };
   }
 
   setShared<O extends Shared<T> = never>(opts?: O): Field<T, Marks | Defaulted<O>> {

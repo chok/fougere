@@ -69,10 +69,6 @@ export class Boundary {
     return alias;
   }
 
-  static hasCodec(rules: BoundaryRules): boolean {
-    return typeof rules.in === 'object' || typeof rules.out === 'object';
-  }
-
   private static fromWire(shape: Shape | undefined, value: unknown): Verdict {
     if (Shapes.typeOf(shape) === 'date') return Boundaries.decoders.resolve('isoDate')(value);
     const embedded = EmbeddedFields.of(shape);

@@ -2,7 +2,6 @@ import { Lifecycle } from '../axis/lifecycle/Lifecycle.js';
 import { Generators } from '../axis/lifecycle/Generators.js';
 import { Shapes } from '../axis/shape/Shape.js';
 import { Boundaries } from '../axis/boundary/Boundaries.js';
-import type { BoundaryRules } from '../axis/boundary/Boundary.js';
 import type { Field } from '../field/Field.js';
 import type { SchemaView } from '../SchemaView.js';
 import { FieldValueValidator } from './FieldValueValidator.js';
@@ -33,25 +32,18 @@ export class NamedTerm {
   }
 
   private static of(field: Field): [Kind, string][] {
-    const base = Shapes.of(field.shape).base;
-    const format = base?.type === 'string' ? base.format : undefined;
-    const generator = Lifecycle.of(field).create?.generate;
-    const boundary = field.boundary;
+    const { base } = Shapes.of(field.shape);
+    const { boundary } = field;
     const rules = typeof boundary === 'string' ? Boundaries.aliases.find(boundary) : boundary;
+    const names: Record<Kind, string | undefined> = {
+      format: base?.type === 'string' ? base.format : undefined,
+      generator: Lifecycle.of(field).create?.generate,
+      boundary: typeof boundary === 'string' ? boundary : undefined,
+      decoder: typeof rules?.in === 'object' ? rules.in.decode : undefined,
+      encoder: typeof rules?.out === 'object' ? rules.out.encode : undefined,
+    };
 
-    return [
-      ...(format === undefined ? [] : [['format', format] as [Kind, string]]),
-      ...(generator === undefined ? [] : [['generator', generator] as [Kind, string]]),
-      ...(typeof boundary === 'string' ? [['boundary', boundary] as [Kind, string]] : []),
-      ...NamedTerm.codecsOf(rules),
-    ];
-  }
-
-  private static codecsOf(rules: BoundaryRules | undefined): [Kind, string][] {
-    return [
-      ...(typeof rules?.in === 'object' ? [['decoder', rules.in.decode] as [Kind, string]] : []),
-      ...(typeof rules?.out === 'object' ? [['encoder', rules.out.encode] as [Kind, string]] : []),
-    ];
+    return (Object.entries(names) as [Kind, string | undefined][]).filter((entry): entry is [Kind, string] => entry[1] !== undefined);
   }
 
   isRegistered(): boolean {

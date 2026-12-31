@@ -1,9 +1,7 @@
-import type { BoundaryRef } from '../axis/boundary/Boundary.js';
 import { Shapes, type Shape } from '../axis/shape/Shape.js';
 import type { Field } from './Field.js';
 import type { Fields } from './Fields.js';
-
-type Property = Shape & { readOnly?: boolean; writeOnly?: boolean; 'x-fougere'?: { boundary?: BoundaryRef } };
+import type { EmbeddedProperty } from './EmbeddedShape.js';
 
 /**
  * An object inside a field, read as an entity with no name.
@@ -19,7 +17,7 @@ export class EmbeddedFields {
 
   private constructor({ properties, required, additionalProperties, propertyNames }: Partial<Shape>) {
     this.isClosed = additionalProperties === false || propertyNames !== undefined;
-    this.fields = Object.fromEntries(Object.entries(properties as Record<string, Property>)
+    this.fields = Object.fromEntries(Object.entries(properties as Record<string, EmbeddedProperty>)
       .map(([key, property]) => [key, EmbeddedFields.fieldOf(property, required?.includes(key) ?? false)]));
   }
 
@@ -47,7 +45,7 @@ export class EmbeddedFields {
     return alone;
   }
 
-  private static fieldOf({ readOnly, writeOnly, 'x-fougere': axes, ...shape }: Property, isRequired: boolean): Field {
+  private static fieldOf({ readOnly, writeOnly, 'x-fougere': axes, ...shape }: EmbeddedProperty, isRequired: boolean): Field {
     const codec = typeof axes?.boundary === 'object' ? axes.boundary : {};
 
     return {
