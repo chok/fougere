@@ -62,3 +62,10 @@ describe('Registry', () => {
       .toThrow("Unknown source type 'redis'. Known: sqlite. To add one, import the adapter that answers it.");
   });
 });
+
+describe('the entries a registry starts with', () => {
+  it('follow the rule of those that come after: one answer per name', () => {
+    expect(() => new Registry('source', undefined, [['sqlite', 1], ['sqlite', 2]])).toThrow(/registered twice/);
+    expect(new Registry('source', undefined, [['sqlite', 1], ['sqlite', 1]]).names).toEqual(['sqlite']);
+  });
+});
