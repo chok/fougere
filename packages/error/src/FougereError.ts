@@ -8,7 +8,6 @@ import type { FougereErrorOptions } from './FougereErrorOptions.js';
 export class FougereError extends Error {
   static readonly kind: ErrorKind = 'INTERNAL_ERROR';
 
-  /** The id of an error already read: the log and the caller name the same one. */
   private static readonly ids = new WeakMap<Error, string>();
 
   static get code(): string {
