@@ -9,7 +9,7 @@ export class FougereError extends Error {
   static readonly kind: ErrorKind = 'INTERNAL_ERROR';
 
   /** The id of an error already read: the log and the caller name the same one. */
-  private static readonly ids = new WeakMap<object, string>();
+  private static readonly ids = new WeakMap<Error, string>();
 
   static get code(): string {
     return this.kind;
@@ -34,16 +34,13 @@ export class FougereError extends Error {
     this.details = details;
 
     this.id = id ?? this.forwardedId() ?? this.newId();
-    for (const known of this.causes()) if (!FougereError.ids.has(known)) FougereError.ids.set(known, this.id);
+    if (cause instanceof Error) FougereError.ids.set(cause, this.id);
   }
 
   protected forwardedId(): string | undefined {
-    for (const cause of this.causes()) {
-      const id = cause instanceof FougereError ? cause.id : FougereError.ids.get(cause);
-      if (id !== undefined) return id;
-    }
+    if (this.cause instanceof FougereError) return this.cause.id;
 
-    return undefined;
+    return this.cause instanceof Error ? FougereError.ids.get(this.cause) : undefined;
   }
 
   protected newId(): string {
@@ -65,19 +62,11 @@ export class FougereError extends Error {
     return error;
   }
 
-  /** What it was thrown for, then what that was thrown for, each once. */
-  private causes(): ReadonlySet<object> {
-    const causes = new Set<object>();
-    for (let cause = this.cause; typeof cause === 'object' && cause !== null && !causes.has(cause); cause = cause instanceof Error ? cause.cause : undefined) causes.add(cause);
-
-    return causes;
-  }
-
   private static textOf(thrown: unknown): string {
     try {
       return String(thrown);
     } catch {
-      return 'Something was thrown that is no error, and nothing can be read of it.';
+      return Object.prototype.toString.call(thrown);
     }
   }
 
