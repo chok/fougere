@@ -23,11 +23,12 @@ export function primary(fieldOrOptions?: Field | PrimaryOptions): Field {
   }
 
   const { generate = 'uuidv7', ...described } = optionsOf(fieldOrOptions);
-  if (Array.isArray(generate)) Generators.register(...generate);
-
-  return new Field<string>({
+  const field = new Field<string>({
     shape: { type: 'string' },
     role: { primary: true },
     lifecycle: { create: { generate: Array.isArray(generate) ? generate[0] : generate }, update: 'forbidden' },
   }).setShared(described);
+  if (Array.isArray(generate)) Generators.register(...generate);
+
+  return field;
 }

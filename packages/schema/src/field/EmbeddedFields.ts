@@ -9,14 +9,13 @@ import type { EmbeddedProperty } from './EmbeddedShape.js';
  */
 export class EmbeddedFields {
   private static readonly known = new WeakMap<object, EmbeddedFields>();
-  private static readonly lists = new WeakMap<object, Shape>();
 
   readonly fields: Fields;
 
   readonly isClosed: boolean;
 
   private constructor({ properties, required, additionalProperties, propertyNames }: Partial<Shape>) {
-    this.isClosed = additionalProperties === false || propertyNames !== undefined;
+    this.isClosed = additionalProperties === false || propertyNames?.enum !== undefined;
     this.fields = Object.fromEntries(Object.entries(properties as Record<string, EmbeddedProperty>)
       .map(([key, property]) => [key, EmbeddedFields.fieldOf(property, required?.includes(key) ?? false)]));
   }
@@ -35,14 +34,6 @@ export class EmbeddedFields {
     const items = base?.type === 'array' ? base.items as Shape | undefined : undefined;
 
     return ['date', 'object', 'array'].includes(Shapes.typeOf(items) ?? '') ? { shape: items } as Field : undefined;
-  }
-
-  static listAlone(shape: Shape): Shape {
-    const { items: _items, ...list } = shape;
-    const alone = this.lists.get(shape) ?? list as Shape;
-    this.lists.set(shape, alone);
-
-    return alone;
   }
 
   private static fieldOf({ readOnly, writeOnly, 'x-fougere': axes, ...shape }: EmbeddedProperty, isRequired: boolean): Field {

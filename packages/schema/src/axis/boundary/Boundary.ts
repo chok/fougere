@@ -43,10 +43,10 @@ export class Boundary {
   private constructor({ in: incoming, out: outgoing }: BoundaryRules, shape: Shape | undefined, closed?: 'closed') {
     this.in = closed ?? incoming;
     this.out = outgoing;
-    const encode = typeof outgoing === 'object' ? Boundaries.encoders.resolve(outgoing.encode) : (value: unknown) => Boundary.toWire(shape, value);
+    const encode = typeof outgoing === 'object' ? Boundaries.encoders.resolve(outgoing.encode) : (value: unknown) => value;
 
     this.decode = typeof incoming === 'object' ? Boundaries.decoders.resolve(incoming.decode) : (value) => Boundary.fromWire(shape, value);
-    this.encode = outgoing === 'closed' ? (value) => value : encode;
+    this.encode = outgoing === 'closed' ? encode : (value) => Boundary.toWire(shape, encode(value));
   }
 
   /** A date the server sets and rows another table holds are closed to a caller too. */

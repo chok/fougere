@@ -23,6 +23,7 @@ interface ShapePlan {
 /** Checks the value of one field. */
 export class FieldValueValidator {
   private static readonly plans = new WeakMap<object, ShapePlan>();
+  private static readonly withoutContent = new WeakMap<object, Shape>();
 
   private constructor(private readonly field: Field, private readonly options: ValidateOptions) {}
 
@@ -37,39 +38,70 @@ export class FieldValueValidator {
   }
 
   validate(value: unknown): Verdict {
+    return this.refusalInside(value) ?? this.refusalOfShape(value) ?? { value };
+  }
+
+  /** An object is judged as a row of an entity is, a list item by item. */
+  private refusalInside(value: unknown): Verdict | undefined {
     const { shape } = this.field;
     const embedded = EmbeddedFields.of(shape);
-    if (embedded?.isClosed && isObject(value)) return this.verdictOn(value, embedded.fields);
+    if (embedded && isObject(value)) {
+      const named = Object.entries(value).filter(([key]) => embedded.isClosed || Object.hasOwn(embedded.fields, key));
 
-    const item = EmbeddedFields.itemOf(shape);
-    if (item && Array.isArray(value)) {
-      const items = Object.fromEntries(value.map((_, index) => [index, item]));
-      const alone = EmbeddedFields.listAlone(shape);
-
-      return this.validateAlone(value, alone) ?? this.verdictOn(Object.fromEntries(value.entries()), items, value);
+      return this.refusalOfRow(Object.fromEntries(named), embedded.fields);
     }
 
-    return this.validateAlone(value, shape) ?? { value };
+    const item = EmbeddedFields.itemOf(shape);
+    if (!item || shape.prefixItems || !Array.isArray(value)) return undefined;
+    const items = Object.fromEntries(value.entries());
+
+    return this.refusalOfRow(items, Object.fromEntries(Object.keys(items).map((index) => [index, item])));
   }
 
-  private verdictOn(row: Record<string, unknown>, fields: Fields, value: unknown = row): Verdict {
+  private refusalOfRow(row: Record<string, unknown>, fields: Fields): Verdict | undefined {
     const result = InputValidator.of(fields, this.options).validate(row);
 
-    return result.success ? { value } : result.errors[0]!;
+    return result.success ? undefined : result.errors[0];
   }
 
-  private validateAlone(value: unknown, shape: Shape): Verdict | undefined {
+  /** What the shape says of the value itself, what it holds being judged already. */
+  private refusalOfShape(value: unknown): Verdict | undefined {
+    const { shape } = this.field;
     const type = Shapes.typeOf(shape);
     if (type === 'date' && value instanceof Date) return Number.isNaN(value.getTime()) ? { message: 'Invalid date' } : undefined;
     if (Number.isNaN(value)) return { message: 'Expected a number' };
 
     const isNested = type === 'object' || type === 'array';
-    const refusal = JsonSchemaValidator.of(shape as JsonSchema).refusalOf(isNested ? Boundary.of({ shape } as Field).encode(value) : value, []);
+    const refusal = JsonSchemaValidator.of(FieldValueValidator.alone(shape) as JsonSchema).refusalOf(isNested ? FieldValueValidator.withoutDates(shape, value) : value, []);
     if (refusal) return refusal.path.length > 0 ? refusal : { message: refusal.message };
 
     const { custom, formatName } = FieldValueValidator.planFor(shape);
 
     return custom && typeof value === 'string' && !custom(value) ? { message: `String does not match format "${formatName}".` } : undefined;
+  }
+
+  /** The shape of an object without that of its fields, of a list without that of its items. */
+  private static alone(shape: Shape): Shape {
+    const embedded = EmbeddedFields.of(shape);
+    if (!embedded && (!EmbeddedFields.itemOf(shape) || shape.prefixItems)) return shape;
+    const alone = this.withoutContent.get(shape) ?? {
+      ...shape,
+      ...(embedded ? { properties: Object.fromEntries(Object.keys(embedded.fields).map((name) => [name, true])) } : { items: undefined }),
+    };
+    this.withoutContent.set(shape, alone);
+
+    return alone;
+  }
+
+  /** The value with its dates as text, the only form JSON Schema judges. */
+  private static withoutDates(shape: Shape | undefined, value: unknown): unknown {
+    if (Shapes.typeOf(shape) === 'date') return value instanceof Date ? value.toISOString() : value;
+    const embedded = EmbeddedFields.of(shape);
+    if (embedded && isObject(value))
+      return Object.fromEntries(Object.entries(value).map(([key, member]) => [key, FieldValueValidator.withoutDates(embedded.fields[key]?.shape, member)]));
+    const item = EmbeddedFields.itemOf(shape);
+
+    return item && Array.isArray(value) ? value.map((one) => FieldValueValidator.withoutDates(item.shape, one)) : value;
   }
 
   private static planFor(shape: Shape): ShapePlan {
