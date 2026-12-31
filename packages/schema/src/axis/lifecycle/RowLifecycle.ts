@@ -74,15 +74,15 @@ export class RowLifecycle {
   /** Each item of a list, under its position now, as it was stored. */
   private static byPosition(items: Row, stored: readonly unknown[], key: string | undefined): Row {
     if (key === undefined) return {};
-    const byKey = new Map(stored.map((item) => [(item as Row | null)?.[key], item]));
+    const byKey = new Map(stored.map((item) => [EmbeddedFields.keyText((item as Row | null)?.[key]), item]));
 
-    return Object.fromEntries(Object.entries(items).map(([position, item]) => [position, byKey.get((item as Row | null | undefined)?.[key])]));
+    return Object.fromEntries(Object.entries(items).map(([position, item]) => [position, byKey.get(EmbeddedFields.keyText((item as Row | null | undefined)?.[key]))]));
   }
 
   private change(row: Row, stored: Row, instant: number): Row {
     const key = FieldSet.of(this.fields).primary;
     const isStored = Object.keys(stored).length > 0;
-    if (!isStored || (key !== undefined && row[key] !== stored[key])) return this.whole(this.fill(row, {}, instant));
+    if (!isStored || (key !== undefined && EmbeddedFields.keyText(row[key]) !== EmbeddedFields.keyText(stored[key]))) return this.whole(this.fill(row, {}, instant));
     this.refuseRewritten(row, stored);
 
     const stays = Object.entries(this.fields)

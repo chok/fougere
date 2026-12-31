@@ -39,9 +39,10 @@ export class InputValidator {
 
     const errors: ValidationError[] = this.unknownIn(input);
     const row: Record<string, unknown> = {};
+    const mayBeStored = this.mayBeStored(input);
 
     for (const [key, field] of Object.entries(this.fields)) {
-      const verdict = this.admit(field, input[key]);
+      const verdict = this.admit(field, input[key], mayBeStored);
       if (verdict === undefined) continue;
       if ('message' in verdict)
         errors.push({ path: [key, ...(verdict.path ?? [])], message: verdict.message });
@@ -59,8 +60,15 @@ export class InputValidator {
       .map((key) => ({ path: [key], message: InputRefusal.unknownField }));
   }
 
-  private admit(field: Field, value: unknown): Verdict | undefined {
-    if (value === undefined) return this.whenAbsent(field);
+  /** What a change leaves out stays: of the row itself, or of an entity inside that its key tells from another. */
+  private mayBeStored(input: Record<string, unknown>): boolean {
+    if (!this.options.patch || !this.options.isPart) return this.options.patch ?? false;
+
+    return Object.entries(this.fields).some(([name, field]) => Role.of(field).primary && input[name] !== undefined);
+  }
+
+  private admit(field: Field, value: unknown, mayBeStored: boolean): Verdict | undefined {
+    if (value === undefined) return mayBeStored || !this.requires(field) ? undefined : { message: InputRefusal.required };
 
     if (!this.options.byServer && Boundary.of(field).in === 'closed') return { message: InputRefusal.readOnly };
     if (Role.of(field).relation?.kind === 'many') return { message: InputRefusal.readOnly };
@@ -70,11 +78,5 @@ export class InputValidator {
     const validator = FieldValueValidator.of(field, this.options);
 
     return isPart ? validator.validate(value) : validator.parse(value);
-  }
-
-  private whenAbsent(field: Field): Verdict | undefined {
-    if (this.options.patch) return undefined;
-
-    return this.requires(field) ? { message: InputRefusal.required } : undefined;
   }
 }

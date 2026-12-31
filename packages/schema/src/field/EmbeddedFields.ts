@@ -69,12 +69,17 @@ export class EmbeddedFields {
 
     const seen = new Set<unknown>();
     for (const [position, item] of Object.entries(row)) {
-      const value = isObject(item) ? item[key] : undefined;
+      const value = isObject(item) ? EmbeddedFields.keyText(item[key]) : undefined;
       if (value !== undefined && seen.has(value)) return { path: [position, key], message: InputRefusal.givenTwice };
       seen.add(value);
     }
 
     return undefined;
+  }
+
+  /** A key as it is compared: a date is one with the text it is stored under. */
+  static keyText(key: unknown): string | undefined {
+    return JSON.stringify(key);
   }
 
   /** The fields of the entity it holds, one or several of it. */

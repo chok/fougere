@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EmbeddedShape, RowLifecycle, created, entity, immutable, json, list, number, optional, primary, readOnly, text, updated } from '../src/index.js';
+import { EmbeddedShape, RowLifecycle, created, date, entity, immutable, json, list, number, optional, primary, readOnly, text, updated } from '../src/index.js';
 
 class Line extends entity({ id: primary(), label: text(), note: optional(text()), added: created(), touched: updated(), cost: readOnly(optional(number())) }) {}
 class Address extends entity({ city: text(), floor: optional(text()), since: created() }) {}
@@ -102,6 +102,23 @@ describe('an entity sent in part, in a change', () => {
     expect(said({ lines: [{ id: 'chair' }] })).toEqual([]);
     expect(() => change({ lines: [{ note: 'x' }] })).toThrow('lines.0.label: Required');
     expect(said({ lines: [{ id: 'chair', nope: 1 }] })).toEqual(['lines.0.nope: Unknown field']);
+  });
+
+  it('is asked for whole when nothing says which one it is', () => {
+    expect(said({ lines: [{ note: 'x' }] })).toEqual(['lines.0.label: Required']);
+    expect(said({ address: {} })).toEqual(['address.city: Required']);
+  });
+
+  it('is known by a key that is a date, in code or in text', () => {
+    class Day extends entity({ day: primary(date()), seat: immutable(text()), label: text(), issued: created() }) {}
+    class Calendar extends entity({ id: primary(), days: list(json(Day)) }) {}
+    const lifecycle = new RowLifecycle(Calendar.getFields());
+    for (const kept of [march, march.toISOString()]) {
+      const row = { id: 'c', days: [{ day: kept, seat: 'A', label: 'a', issued: march }] };
+      expect((lifecycle.update({ days: [{ day: new Date(march), label: 'b' }] }, row) as any).days[0]).toMatchObject({ seat: 'A', label: 'b', issued: march });
+      expect(() => lifecycle.update({ days: [{ day: new Date(march), seat: 'B' }] }, row)).toThrow('days.0.seat: Immutable');
+    }
+    expect(Calendar.partial().validate({ days: [march, march].map((day) => ({ day: day.toISOString(), label: 'a' })) }).success).toBe(false);
   });
 
   it('is refused when nothing stored has that key', () => {
