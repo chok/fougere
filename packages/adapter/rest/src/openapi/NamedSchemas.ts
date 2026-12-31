@@ -1,3 +1,4 @@
+import { ErrorDescriptor } from '@fougere/core';
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView } from '@fougere/schema';
 import type { JsonObject } from './OpenApiDocument.js';
 
@@ -8,18 +9,7 @@ interface LifecycleRules {
 
 /** The schemas a document names once and refers to. */
 export class NamedSchemas {
-  private static readonly REFUSAL: JsonObject = {
-    type: 'object',
-    properties: {
-      code: { type: 'string' },
-      message: { type: 'string' },
-      details: {},
-      trackingId: { type: 'string', description: 'What the logs name it by.' },
-    },
-    required: ['code', 'message'],
-  };
-
-  readonly all: Record<string, JsonObject> = { Refusal: NamedSchemas.REFUSAL };
+  readonly all: Record<string, JsonObject> = { Refusal: ErrorDescriptor };
 
   private readonly nameOf = new Map<SchemaView, string>();
 
