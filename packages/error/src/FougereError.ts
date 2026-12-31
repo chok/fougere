@@ -8,8 +8,6 @@ import type { FougereErrorOptions } from './FougereErrorOptions.js';
 export class FougereError extends Error {
   static readonly kind: ErrorKind = 'INTERNAL_ERROR';
 
-  private static readonly trackingIds = new WeakMap<Error, string>();
-
   static get code(): string {
     return this.kind;
   }
@@ -33,24 +31,21 @@ export class FougereError extends Error {
     this.details = details;
 
     this.trackingId = trackingId ?? this.forwardedTrackingId() ?? this.newTrackingId();
-    if (cause instanceof Error) FougereError.trackingIds.set(cause, this.trackingId);
   }
 
   protected forwardedTrackingId(): string | undefined {
-    if (this.cause instanceof FougereError) return this.cause.trackingId;
-
-    return this.cause instanceof Error ? FougereError.trackingIds.get(this.cause) : undefined;
+    return this.cause instanceof FougereError ? this.cause.trackingId : undefined;
   }
 
   protected newTrackingId(): string {
-    return Math.random().toString(16).slice(2, 10).padEnd(8, '0');
+    return Math.random().toString(16).slice(2, 10);
   }
 
   static from(thrown: unknown): FougereError {
     if (thrown instanceof FougereError) return thrown;
 
     if (!(thrown instanceof Error))
-      return new FougereError(FougereError.textOf(thrown), { cause: thrown });
+      return new FougereError(String(thrown), { cause: thrown });
 
     const error = new FougereError(thrown.message, { cause: thrown });
 
@@ -59,14 +54,6 @@ export class FougereError extends Error {
     error.stack = thrown.stack;
 
     return error;
-  }
-
-  private static textOf(thrown: unknown): string {
-    try {
-      return String(thrown);
-    } catch {
-      return Object.prototype.toString.call(thrown);
-    }
   }
 
   override get name(): string {
