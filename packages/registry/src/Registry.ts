@@ -9,14 +9,14 @@ export interface RegisterOptions {
  * Ex: `Sources.register('sqlite', …)` from a package, `Generators.term('ulid', …)` from a project.
  */
 export class Registry<T> {
-  private readonly values: Map<string, T>;
+  private readonly values = new Map<string, T>();
 
   constructor(
     readonly label: string,
     private readonly hint?: string,
-    entries?: Iterable<readonly [string, T]>,
+    entries: Iterable<readonly [string, T]> = [],
   ) {
-    this.values = new Map(entries);
+    for (const [name, value] of entries) this.register(name, value);
   }
 
   /** `force` registers the value even when the name has another; without it, a second value is refused. */
