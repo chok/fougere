@@ -8,7 +8,8 @@ export class Traversal<N, L> {
   readonly order: N[] = [];
   readonly cycles: N[][] = [];
   private readonly visited = new Set<N>();
-  private readonly path = new Set<N>();
+  private readonly path: N[] = [];
+  private readonly positions = new Map<N, number>();
   private readonly inCycle = new Set<N>();
 
   constructor(nodes: Nodes<N, L>) {
@@ -24,7 +25,7 @@ export class Traversal<N, L> {
 
       this.enter(name);
       for (const target of nodes.get(name).targets()) {
-        if (this.path.has(target)) this.addCycle(target);
+        if (this.positions.has(target)) this.addCycle(target);
         if (!this.visited.has(target)) stack.push(target);
       }
     }
@@ -32,18 +33,21 @@ export class Traversal<N, L> {
 
   private enter(name: N): void {
     this.visited.add(name);
-    this.path.add(name);
+    this.positions.set(name, this.path.length);
+    this.path.push(name);
   }
 
   private leave(name: N): void {
-    if (this.path.delete(name)) this.order.push(name);
+    if (!this.positions.delete(name)) return;
+
+    this.path.pop();
+    this.order.push(name);
   }
 
   private addCycle(start: N): void {
     if (this.inCycle.has(start)) return;
 
-    const path = [...this.path];
-    const cycle = path.slice(path.indexOf(start));
+    const cycle = this.path.slice(this.positions.get(start));
     for (const name of cycle) this.inCycle.add(name);
     this.cycles.push([...cycle, start]);
   }
