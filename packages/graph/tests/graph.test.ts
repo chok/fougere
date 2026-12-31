@@ -174,4 +174,13 @@ describe('Graph', () => {
       expect(graph.deepSources('draft')).toEqual(['review']);
     });
   });
+
+  it('orders a long chain where every node points to itself', () => {
+    const graph = new Graph<number>();
+    for (let node = 0; node < 100_000; node++) graph.connect(node, node, 'self');
+    for (let node = 1; node < 100_000; node++) graph.connect(node - 1, node, 'next');
+
+    expect(graph.order()).toHaveLength(100_000);
+    expect(graph.cycles()).toHaveLength(100_000);
+  });
 });
