@@ -414,6 +414,30 @@ describe('Container', () => {
         .toThrow("'A' is not registered (resolving: A → B → A)");
     });
 
+    it.each<[string, (parent: Container) => void]>([
+      ['a value', (parent) => parent.registerValue('A', 'of the parent')],
+      ['a class', (parent) => parent.register('A', class {})],
+      ['a singleton', (parent) => parent.register('A', class {}, { lifetime: 'singleton' })],
+    ])('tells the A of a scope from the A of its parent: %s', (_kind, registerA) => {
+      const parent = new Container();
+      registerA(parent);
+      parent.register('B', class { constructor(readonly a: unknown) {} }, { deps: ['A'] });
+      const child = parent.createScope();
+      child.register('A', class { constructor(readonly b: { a: unknown }) {} }, { deps: ['B'] });
+
+      expect(child.resolve<{ b: { a: unknown } }>('A').b.a).toBeDefined();
+    });
+
+    it('finds a cycle through what a scope takes from the one it extends', () => {
+      const base = new Container();
+      base.register('A', class { constructor(_b: unknown) {} }, { deps: ['B'] });
+      base.register('B', class {});
+      const child = base.extend();
+      child.register('B', class { constructor(_a: unknown) {} }, { deps: ['A'] });
+
+      expect(() => child.resolve('A')).toThrow('dependency cycle: A → B → A');
+    });
+
     it('forgets a name whose constructor threw — the next resolution is not a cycle', () => {
       const container = new Container();
       container.register('Boom', class { constructor() { throw new Error('db down'); } });
@@ -469,5 +493,56 @@ describe('a scope closes what it opened', () => {
 
     await expect(root.dispose()).rejects.toThrow(AggregateError);
     expect(reached).toBe(true);
+  });
+
+  describe('closed twice at once', () => {
+    class Database {
+      isOpen = true;
+      async [Symbol.asyncDispose]() { this.isOpen = false; }
+    }
+    const saved: boolean[] = [];
+    class Journal {
+      constructor(private readonly database: Database) {}
+      async [Symbol.asyncDispose]() {
+        await new Promise((done) => setTimeout(done, 5));
+        saved.push(this.database.isOpen);
+      }
+    }
+    const opened = () => {
+      const parent = new Container();
+      parent.register('Database', Database, { lifetime: 'singleton' });
+      const child = parent.createScope();
+      child.register('Journal', Journal, { deps: ['Database'], lifetime: 'singleton' });
+      child.resolve('Journal');
+
+      return { parent, child };
+    };
+
+    it('closes once, each value after those that use it', async () => {
+      saved.length = 0;
+      const { parent } = opened();
+      await Promise.all([parent.dispose(), parent.dispose()]);
+      expect(saved).toEqual([true]);
+    });
+
+    it('waits for a scope that is closing on its own', async () => {
+      saved.length = 0;
+      const { parent, child } = opened();
+      await Promise.all([child.dispose(), parent.dispose()]);
+      expect(saved).toEqual([true]);
+    });
+  });
+
+  it('closes a value by what it can do, not by a name it carries', async () => {
+    const container = new Container();
+    let isClosed = false;
+    container.register('Port', class {
+      [Symbol.asyncDispose] = undefined;
+      [Symbol.dispose]() { isClosed = true; }
+    }, { lifetime: 'singleton' });
+    container.resolve('Port');
+    await container.dispose();
+
+    expect(isClosed).toBe(true);
   });
 });

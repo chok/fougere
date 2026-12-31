@@ -45,4 +45,22 @@ describe('the terms of a project', () => {
     expect(() => InstalledTerms.install([mine(), mine()])).toThrow(/Two files of this project state the generator 'ulid'/);
     expect(point.resolve('ulid')).toBe(ulid);
   });
+
+  it('leaves what a package had registered itself, a term saying the same included', () => {
+    const point = new Registry<() => string>('generator', undefined, [['ulid', ulid], ['uuid', ulid]]);
+
+    expect(() => InstalledTerms.install([point.term('ulid', ulid), point.term('uuid', other)])).toThrow(/registered twice/);
+    expect(point.names.sort()).toEqual(['ulid', 'uuid']);
+
+    InstalledTerms.install([point.term('ulid', ulid)])();
+    expect(point.find('ulid')).toBe(ulid);
+  });
+
+  it('brings back what was there when one term is listed twice', () => {
+    const point = new Registry<() => string>('generator', undefined, [['ulid', ulid]]);
+    const mine = point.term('ulid', other, { force: true });
+    InstalledTerms.install([mine, mine])();
+
+    expect(point.resolve('ulid')).toBe(ulid);
+  });
 });

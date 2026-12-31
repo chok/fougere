@@ -15,12 +15,13 @@ export class Container {
   private readonly instances = new Map<string, unknown>();
   private readonly children: Container[] = [];
   private readonly toDispose: (AsyncDisposable | Disposable)[] = [];
-  private readonly resolving: string[];
+  private readonly resolving: Map<Registration, string>;
   private fallback?: (name: string) => unknown;
   private base?: Container;
+  private disposal?: Promise<void>;
 
   constructor(private readonly parent?: Container) {
-    this.resolving = parent?.resolving ?? [];
+    this.resolving = parent?.resolving ?? new Map();
   }
 
   /** The container builds it. */
@@ -89,9 +90,15 @@ export class Container {
     return child;
   }
 
-  async dispose(): Promise<void> {
-    this.parent?.forget(this);
+  dispose(): Promise<void> {
+    this.disposal ??= this.disposeAll().finally(() => {
+      this.disposal = undefined;
+    });
 
+    return this.disposal;
+  }
+
+  private async disposeAll(): Promise<void> {
     const failures = [
       ...(await Container.closeEach(this.children, (child) => child.dispose())),
       ...(await Container.closeEach(this.toDispose, Container.close)),
@@ -99,6 +106,7 @@ export class Container {
     this.registrations.clear();
     this.instances.clear();
     this.base = undefined;
+    this.parent?.forget(this);
 
     if (this.children.length > 0) {
       failures.push(
@@ -129,11 +137,11 @@ export class Container {
   }
 
   private build(name: string, registration: Registration): unknown {
-    if (this.resolving.includes(name)) {
+    if (this.resolving.has(registration)) {
       throw new ContainerError(`dependency cycle: ${this.pathTo(name)}`);
     }
 
-    this.resolving.push(name);
+    this.resolving.set(registration, name);
     try {
       const value = registration.build(this);
       if (registration.singleton) {
@@ -143,14 +151,14 @@ export class Container {
 
       return value;
     } finally {
-      this.resolving.pop();
+      this.resolving.delete(registration);
     }
   }
 
   private resolveFallback(name: string): unknown {
     const value = this.fallback?.(name);
     if (value === undefined) {
-      const path = this.resolving.length > 0 ? ` (resolving: ${this.pathTo(name)})` : '';
+      const path = this.resolving.size > 0 ? ` (resolving: ${this.pathTo(name)})` : '';
 
       throw new ContainerError(`'${name}' is not registered${path}`);
     }
@@ -161,7 +169,7 @@ export class Container {
   }
 
   private pathTo(name: string): string {
-    return [...this.resolving, name].join(' → ');
+    return [...this.resolving.values(), name].join(' → ');
   }
 
   private forget(child: Container): void {
@@ -187,15 +195,15 @@ export class Container {
   }
 
   private static async close(value: AsyncDisposable | Disposable): Promise<void> {
-    if (Symbol.asyncDispose in value) await value[Symbol.asyncDispose]();
+    if (Container.isAsyncDisposable(value)) await value[Symbol.asyncDispose]();
     else value[Symbol.dispose]();
   }
 
   private static isDisposable(value: unknown): value is AsyncDisposable | Disposable {
-    return (
-      typeof value === 'object' &&
-      value !== null &&
-      (Symbol.asyncDispose in value || Symbol.dispose in value)
-    );
+    return Container.isAsyncDisposable(value) || typeof (value as Disposable | null | undefined)?.[Symbol.dispose] === 'function';
+  }
+
+  private static isAsyncDisposable(value: unknown): value is AsyncDisposable {
+    return typeof (value as AsyncDisposable | null | undefined)?.[Symbol.asyncDispose] === 'function';
   }
 }

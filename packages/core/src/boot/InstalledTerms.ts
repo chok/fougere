@@ -36,7 +36,7 @@ export class InstalledTerms {
   }
 
   private static replaceBy(terms: readonly Term<unknown>[]): void {
-    for (const installed of InstalledTerms.installed.splice(0)) InstalledTerms.remove(installed);
+    for (const installed of InstalledTerms.installed.splice(0).reverse()) InstalledTerms.remove(installed);
     for (const term of terms) InstalledTerms.add(term);
   }
 
@@ -45,12 +45,12 @@ export class InstalledTerms {
     const other = InstalledTerms.installed.find((one) => one.term.registry === registry && one.term.name === name);
     if (other && other.term !== term) throw new RegistryError(`Two files of this project state the ${registry.label} '${name}'. Keep one.`);
 
-    const original = options?.force ? registry.find(name) : undefined;
+    const original = registry.find(name);
     registry.register(name, value, options);
     InstalledTerms.installed.push({ term, original });
   }
 
-  /** What Fougere had under that name comes back. */
+  /** What the registry had under that name comes back. */
   private static remove({ term: { registry, name }, original }: Installed): void {
     if (original === undefined) registry.remove(name);
     else registry.register(name, original, { force: true });
