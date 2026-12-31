@@ -74,7 +74,7 @@ export class EmbeddedFields {
     return {
       shape,
       boundary: readOnly || writeOnly ? { ...codec, ...(readOnly && { in: 'closed' }), ...(writeOnly && { out: 'closed' }) } : axes?.boundary,
-      ...(!isRequired && { lifecycle: { create: 'optional' } }),
+      lifecycle: axes?.lifecycle ?? (isRequired ? undefined : { create: 'optional' }),
     } as Field;
   }
 }

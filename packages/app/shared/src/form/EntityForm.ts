@@ -23,7 +23,7 @@ export class EntityForm<E extends SchemaView> {
 
   /** What the form opens on: `initial`, a `null` included, else the declared defaults; a date as its control shows it. */
   opening(row?: object | null): FormValues<E> {
-    const initial = (row ?? {}) as Record<string, unknown>;
+    const initial = Visibility.of(this.entity.getFields()).toSend({ ...row });
 
     return Object.fromEntries(this.fields.map(({ name, control, default: born }) => {
       const value = initial[name] === undefined ? born : initial[name];

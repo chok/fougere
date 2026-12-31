@@ -261,3 +261,10 @@ describe('boundary · what an entity inside another says is heard', () => {
     expect(Order.validate({ lines: Object.assign([{ price: 1099 }], { hasMore: false }) }).success).toBe(true);
   });
 });
+
+describe('what a person fills', () => {
+  it('has the key when nobody makes it, and not when it is made', () => {
+    expect(Object.keys(Visibility.of({ slug: primary(text()), title: text() }).input)).toEqual(['slug', 'title']);
+    expect(Object.keys(Visibility.of({ id: primary(), title: text() }).input)).toEqual(['title']);
+  });
+});

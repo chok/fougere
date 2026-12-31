@@ -50,16 +50,13 @@ export class Bundle {
   }
 
   toSchemas(): Record<string, SchemaView> {
-    const byName: Record<string, Entity> = {};
-    const resolve: Resolver = (name) => byName[name.toLowerCase()];
-    const schemas: Record<string, SchemaView> = {};
+    const schemas = new Map<string, Entity>();
+    const resolve: Resolver = (name) => schemas.get(name);
     for (const [name, descriptor] of Object.entries(this.descriptor.$defs)) {
-      const schema = Card.fromDescriptor(descriptor).toSchema(resolve, name);
-      byName[name.toLowerCase()] = schema;
-      schemas[name] = schema;
+      schemas.set(name, Card.fromDescriptor(descriptor).toSchema(resolve, name));
     }
 
-    return schemas;
+    return Object.fromEntries(schemas);
   }
 
   diff(other: Bundle, options: SetDiffOptions = {}): SetDiff {

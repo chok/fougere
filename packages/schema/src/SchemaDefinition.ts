@@ -67,17 +67,15 @@ export class SchemaDefinition {
       ...adapterSet.fieldNames,
       ...Object.keys(declarations.previous ?? {}),
     ]);
-    const split = FieldSet.split(this.fields, declarations);
+    const { unique = this.constraints.unique, index = this.constraints.index } = declarations;
+    const split = FieldSet.split(this.fields, { unique, index });
     FieldSet.of(split.fields).refuseSecondPrimary();
 
     return this.with({
       fields: split.fields,
       adapterSet: EntityAdapterSet.merge([this.adapterSet, adapterSet]),
       previous: declarations.previous ?? this.previous,
-      constraints:
-        declarations.unique === undefined && declarations.index === undefined
-          ? this.constraints
-          : SchemaConstraints.of(split),
+      constraints: SchemaConstraints.of(split),
     });
   }
 

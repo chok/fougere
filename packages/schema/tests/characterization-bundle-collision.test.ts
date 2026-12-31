@@ -1,5 +1,5 @@
 import { describe as group, expect, it } from 'vitest';
-import { Bundle, entity, primary, text } from '../src/index.js';
+import { Bundle, Role, entity, primary, ref, text } from '../src/index.js';
 
 class Post extends entity({
   id: primary(),
@@ -17,5 +17,16 @@ group('bundle registration collisions', () => {
     expect(() => Bundle.fromSchemas([first, second])).toThrow(
       "Two schemas are registered as 'post' ('Post' and 'Post')",
     );
+  });
+});
+
+group('two entities whose names differ by a capital', () => {
+  class UserID extends entity({ code: primary(text()) }) {}
+  class UserId extends entity({ id: primary() }) {}
+  class Post extends entity({ id: primary(), owner: ref(UserID) }) {}
+
+  it.each([[[UserID, UserId, Post]], [[UserId, UserID, Post]]])('are told apart by a relation', (schemas) => {
+    const { post } = Bundle.fromSchemas(schemas).toSchemas();
+    expect(Object.keys(Role.of(post!.getFields().owner!).relation!.to().getFields())).toEqual(['code']);
   });
 });

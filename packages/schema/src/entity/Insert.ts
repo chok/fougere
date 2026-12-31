@@ -1,3 +1,4 @@
+import type { StoredInside } from './InsideTypes.js';
 import type { Marked, FieldsOf, NotAnEntity } from './Marked.js';
 
 type Stored<E> = Exclude<keyof FieldsOf<E>, Marked<E, 'collection'>>;
@@ -8,5 +9,5 @@ type Stored<E> = Exclude<keyof FieldsOf<E>, Marked<E, 'collection'>>;
  * Documented: [repositories](https://fougere.dev/docs/concepts/repository).
  */
 export type Insert<E> = [FieldsOf<E>] extends [never] ? NotAnEntity :
-  & { [K in Exclude<Stored<E>, Marked<E, 'filled'>> & keyof E]: E[K] }
-  & { [K in Extract<Stored<E>, Marked<E, 'filled'>> & keyof E]?: E[K] };
+  & { [K in Exclude<Stored<E>, Marked<E, 'filled'>> & keyof E]: StoredInside<E[K]> }
+  & { [K in Extract<Stored<E>, Marked<E, 'filled'>> & keyof E]?: StoredInside<E[K]> };

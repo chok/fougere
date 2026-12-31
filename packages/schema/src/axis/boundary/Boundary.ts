@@ -39,8 +39,8 @@ export class Boundary {
   readonly in: BoundaryRules['in'];
   readonly out: BoundaryRules['out'];
 
-  private constructor({ in: incoming, out: outgoing }: BoundaryRules, shape: Shape | undefined, closed?: 'closed') {
-    this.in = closed ?? incoming;
+  private constructor({ in: incoming, out: outgoing }: BoundaryRules, shape: Shape | undefined) {
+    this.in = incoming;
     this.out = outgoing;
     const encode = typeof outgoing === 'object' ? Boundaries.encoders.resolve(outgoing.encode) : (value: unknown) => value;
 
@@ -48,19 +48,22 @@ export class Boundary {
     this.encode = outgoing === 'closed' ? encode : (value) => Boundary.toWire(shape, encode(value));
   }
 
-  /** A date the server sets and rows another table holds are closed to a caller too. */
   static of(field: Field): Boundary {
-    const isClosed = Lifecycle.of(field).create?.now || Role.of(field).relation?.kind === 'many';
+    return new Boundary(Boundary.rulesOf(field), field.shape);
+  }
 
-    return new Boundary(Boundary.rulesOf(field), field.shape, isClosed ? 'closed' : undefined);
+  /** A date the server sets and rows another table holds are closed to a caller too. */
+  static rulesOf(field: Field): BoundaryRules {
+    const isFilled = Lifecycle.of(field).create?.now || Role.of(field).relation?.kind === 'many';
+
+    return isFilled ? { ...Boundary.declaredBy(field), in: 'closed' } : Boundary.declaredBy(field);
   }
 
   static closing(field: Field, way: 'in' | 'out'): BoundaryRules {
-    return { ...Boundary.rulesOf(field), [way]: 'closed' };
+    return { ...Boundary.declaredBy(field), [way]: 'closed' };
   }
 
-  /** What the field itself declares, without what `of` deduces. */
-  static rulesOf({ boundary }: Field): BoundaryRules {
+  private static declaredBy({ boundary }: Field): BoundaryRules {
     if (typeof boundary !== 'string') return boundary ?? {};
     const alias = Boundaries.aliases.find(boundary);
     if (!alias) throw new SchemaError(`Unknown boundary alias: '${boundary}'`);

@@ -160,3 +160,17 @@ describe('`entity(fields, …)` is the short form of the same statement', () => 
     expect(() => entity({ id: primary() }).declares({ previous: { nope: 'old' } })).toThrow(/unknown field `nope`/);
   });
 });
+
+describe('declares() on an entity that has groups already', () => {
+  const Stock = entity({ shop: text(), sku: text() }, { unique: [['shop', 'sku']] });
+
+  it('keeps those of the kind it does not mention', () => {
+    const indexed = Stock.declares({ index: [['sku', 'shop']] });
+    expect(indexed.getUnique()).toEqual([['shop', 'sku']]);
+    expect(indexed.getIndex()).toEqual([['sku', 'shop']]);
+  });
+
+  it('takes them away when told so', () => {
+    expect(Stock.declares({ unique: [] }).getUnique()).toEqual([]);
+  });
+});

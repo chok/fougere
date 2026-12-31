@@ -19,7 +19,7 @@ describe('what a signed-in call carries', () => {
   });
 
   it('rebuilds the dates a session crossed a process with', () => {
-    const judged = InputValidator.of(state!).validate({
+    const judged = InputValidator.of(state!, { byServer: true }).validate({
       user: { id: 'u1', name: 'Ada', email: 'ada@example.com', emailVerified: true, createdAt: '2026-09-23T00:00:00.000Z', updatedAt: '2026-09-23T00:00:00.000Z' },
       session: { id: 's1', userId: 'u1', expiresAt: '2026-10-23T00:00:00.000Z', createdAt: '2026-09-23T00:00:00.000Z', updatedAt: '2026-09-23T00:00:00.000Z' },
     });
