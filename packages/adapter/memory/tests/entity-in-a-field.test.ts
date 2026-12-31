@@ -31,4 +31,18 @@ describe('an order whose lines are in it, corrected in a form', () => {
 
     expect((await storage.findById(order.id)).lines).toEqual(JSON.parse(JSON.stringify(order.lines)).map((line: any) => ({ ...line, added: expect.anything() })));
   });
+
+  it.each(['upsert', 'upsertAll'])('keeps the same of a line when the order is written by %s', async (gesture) => {
+    const storage = await orders();
+    const march = new Date('2026-03-03T00:00:00.000Z');
+    const order = await storage.create({ title: 'Desk', lines: [{ label: 'Chair', added: march, cost: 40 }] });
+    const input = { id: order.id, title: 'Desk 2', lines: [{ id: order.lines[0].id, label: 'Armchair' }, { label: 'Lamp' }] };
+    await storage[gesture](gesture === 'upsert' ? input : [input, { id: 'other', title: 'Shelf', lines: [{ label: 'Board' }] }]);
+    const { title, lines } = await storage.findById(order.id);
+
+    expect(title).toBe('Desk 2');
+    expect(lines[0]).toMatchObject({ label: 'Armchair', cost: 40 });
+    expect(new Date(lines[0].added)).toEqual(march);
+    expect(lines[1]).toMatchObject({ label: 'Lamp', id: expect.any(String) });
+  });
 });

@@ -14,6 +14,7 @@ export { type SchemaView } from './SchemaView.js';
 export { Field } from './field/Field.js';
 export { type Fields } from './field/Fields.js';
 export { FieldSet } from './field/FieldSet.js';
+export { EmbeddedShape } from './field/EmbeddedShape.js';
 export { type Shape } from './axis/shape/Shape.js';
 export { type ShapeType } from './axis/shape/ShapeType.js';
 export { Shapes } from './axis/shape/Shape.js';

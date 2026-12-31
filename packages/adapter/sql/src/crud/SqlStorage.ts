@@ -151,10 +151,13 @@ export class SqlStorage {
   async upsert(input: Values, options?: SelectOption): Promise<Values> {
     this.key.refuseUnnamed();
     this.upsertStatement.refuseUnsupported('upsert', 'Use findById, then create or update (the two steps are not atomic).');
-    const data = this.rows.lifecycle.create(this.rows.lifecycle.update(input));
-    await this.upsertStatement.one(this.db, data, input);
 
-    return (await this.findById(this.key.idOf(data)!, options))!;
+    return this.changingInside([input], async (storage, [changed]) => {
+      const data = this.rows.lifecycle.create(this.rows.lifecycle.update(changed!));
+      await this.upsertStatement.one(storage.db, data, changed!);
+
+      return (await storage.findById(this.key.idOf(data)!, options))!;
+    });
   }
 
   /** Upsert a whole page in one statement — what an import writes through. */
@@ -162,7 +165,7 @@ export class SqlStorage {
     this.key.refuseUnnamed();
     this.upsertStatement.refuseUnsupported('upsertAll', 'Write the rows one by one with create or update (not atomic).');
 
-    return this.upsertStatement.all(this.db, inputs);
+    return this.changingInside(inputs, (storage, changed) => this.upsertStatement.all(storage.db, changed));
   }
 
   async update(id: string, input: Values | Change<Values>, options?: SelectOption): Promise<Values> {
@@ -223,6 +226,33 @@ export class SqlStorage {
 
   private toAnswer(row: Values | undefined, options?: SelectOption): Values | undefined {
     return row && this.fieldSelector(options)(this.rows.fromRow(row));
+  }
+
+  /** The rows to upsert, an entity in a field of one that is there changed rather than replaced. */
+  private async changingInside<Result>(
+    inputs: readonly Values[],
+    write: (storage: SqlStorage, changed: readonly Values[]) => Promise<Result>,
+  ): Promise<Result> {
+    const ids = inputs.filter((input) => this.key.idOf(input) !== undefined && this.rows.lifecycle.needsStored(input)).map((input) => this.key.textOfRow(input));
+    if (ids.length === 0) return write(this, inputs);
+    if (this.host.transacts && !this.db.isTransaction) return this.inTransaction((storage) => storage.changingInside(inputs, write));
+
+    const stored = this.db.isTransaction ? await this.lockAll(ids) : await this.findByKeys(ids);
+
+    return write(this, inputs.map((input) => {
+      const known = this.key.idOf(input) === undefined ? undefined : stored.get(this.key.textOfRow(input));
+
+      return known ? this.rows.lifecycle.update(input, known) : input;
+    }));
+  }
+
+  private async lockAll(ids: readonly string[]): Promise<ReadonlyMap<string, Values>> {
+    const locked = new Map<string, Values>();
+    for (const slice of Slices.of([...ids], this.dialect.maxBindings)) {
+      for (const [key, data] of await this.locks.acquire(this.db, slice)) locked.set(key, data);
+    }
+
+    return locked;
   }
 
   private inTransaction<Result>(work: (storage: SqlStorage) => Promise<Result>): Promise<Result> {

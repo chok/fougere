@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RowLifecycle, created, entity, json, list, number, optional, primary, readOnly, text, updated } from '../src/index.js';
+import { EmbeddedShape, RowLifecycle, Visibility, created, entity, immutable, json, list, number, optional, primary, readOnly, text, updated } from '../src/index.js';
 
 class Line extends entity({ id: primary(), label: text(), note: optional(text()), added: created(), touched: updated(), cost: readOnly(optional(number())) }) {}
 class Address extends entity({ city: text(), floor: optional(text()), since: created() }) {}
@@ -48,5 +48,42 @@ describe('an entity in a field, when its row is changed', () => {
     expect(lifecycle.needsStored({ title: 'a' })).toBe(false);
     expect(lifecycle.needsStored({ lines: [] })).toBe(true);
     expect(lifecycle.needsStored({ address: null })).toBe(false);
+  });
+});
+
+describe('a field written once, in an entity in a field', () => {
+  class Seat extends entity({ id: primary(), label: text(), number: immutable(text()) }) {}
+  class Room extends entity({ id: primary(), name: text(), seats: list(json(Seat)), first: optional(json(Seat)) }) {}
+  const refusals = (schema: { validate(input: unknown): any }, input: unknown) => {
+    const verdict = schema.validate(input);
+
+    return verdict.success ? [] : verdict.errors.map(({ path, message }: any) => `${path.join('.')}: ${message}`);
+  };
+
+  it('is refused in one that was there, as in a row', () => {
+    expect(refusals(Seat.partial(), { number: '2' })).toEqual(['number: Immutable']);
+    expect(refusals(Room.partial(), { seats: [{ id: 's1', label: 'a', number: '2' }] })).toEqual(['seats.0.number: Immutable']);
+    expect(refusals(Room.partial(), { first: { id: 's1', label: 'a', number: '2' } })).toEqual(['first.number: Immutable']);
+  });
+
+  it('is written in a new one, by a change or by a creation', () => {
+    expect(refusals(Room.partial(), { seats: [{ label: 'a', number: '2' }] })).toEqual([]);
+    expect(refusals(Room, { name: 'r', seats: [{ id: 's1', label: 'a', number: '2' }] })).toEqual([]);
+  });
+
+  it('is not sent back by a form, and stays', () => {
+    const row = { id: 'r', name: 'r', seats: [{ id: 's1', label: 'a', number: '2' }], first: null };
+    const { id: _id, ...sent } = Visibility.of(Room.getFields()).toSend(row) as Record<string, any>;
+    expect(sent.seats).toEqual([{ id: 's1', label: 'a' }]);
+    expect((new RowLifecycle(Room.getFields()).update({ seats: [{ id: 's1', label: 'b' }] }, row) as any).seats).toEqual([{ id: 's1', label: 'b', number: '2' }]);
+  });
+});
+
+describe('the entities kept in a field', () => {
+  class Box extends entity({ id: primary(), order: optional(json(Order)), note: optional(text()) }) {}
+
+  it('are known from the entity that holds them, at any depth', () => {
+    expect(EmbeddedShape.entitiesIn(Box).map(({ path, entity: kept }) => [path.join('.'), kept.name]))
+      .toEqual([['order', 'Order'], ['order.lines', 'Line'], ['order.address', 'Address']]);
   });
 });

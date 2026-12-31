@@ -1,6 +1,6 @@
 import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
-import { lowerFirst, type SchemaView } from '@fougere/schema';
+import { EmbeddedShape, lowerFirst, Role, type SchemaView } from '@fougere/schema';
 import type { EntityEntry } from '../descriptor/EntityEntry.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
@@ -75,6 +75,7 @@ export class FrondStorages {
       log.debug(`${frond.entities.length} entity storage(s): ${frond.entities.map((entity) => entity.name).join(', ')}`);
     }
     this.warnUnenforced(entitiesHere);
+    this.warnInsideFields(entitiesHere);
   }
 
   /** The storage of an entity on a surface, narrowed to what its handler shows there. */
@@ -161,6 +162,26 @@ export class FrondStorages {
     });
 
     return false;
+  }
+
+  /** A field is a place like another, which keeps no two rows apart and follows no reference. */
+  private warnInsideFields(entities: readonly EntityEntry[]): void {
+    const { frond, assembly: { findings } } = this.installed;
+    const unkept = entities.flatMap(({ name, entityClass }) => EmbeddedShape.entitiesIn(entityClass).flatMap(({ path, entity }) =>
+      [...new Set([
+        ...entity.getUnique().flat(),
+        ...Object.entries(entity.getFields()).filter(([, field]) => Role.of(field).unique || Role.of(field).relation?.kind === 'one').map(([field]) => field),
+      ])].map((field) => [name, ...path, field].join('.'))));
+    if (unkept.length === 0) return;
+
+    findings.push({
+      severity: 'warning',
+      code: 'rule-inside-a-field',
+      frond: frond.name,
+      subject: unkept.join(', '),
+      message: 'It is unique() or ref(), but its entity is kept in a field of another, where nothing enforces it: two rows may hold one value, '
+        + 'and what it points to may be missing. Give the entity rows of its own, and point to them, to have it kept.',
+    });
   }
 
   private warnUnenforced(entities: readonly EntityEntry[]): void {

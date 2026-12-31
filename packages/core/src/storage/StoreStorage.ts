@@ -167,7 +167,7 @@ export class StoreStorage implements Storage {
       if (created[primary] === undefined) throw new Error(`${this.name}.upsert() needs a ${primary}.`);
 
       const known = await this.store.get(this.keyOf(created));
-      const row = known ? { ...known, ...this.lifecycle.update(input) } : created;
+      const row = known ? { ...known, ...this.lifecycle.update(input, known) } : created;
       await this.refuseTaken(row, [], this.keyOf(created));
       await this.store.set(this.keyOf(created), row);
 

@@ -39,9 +39,10 @@ export class InputValidator {
 
     const errors: ValidationError[] = this.unknownIn(input);
     const row: Record<string, unknown> = {};
+    const isChange = this.changes(input);
 
     for (const [key, field] of Object.entries(this.fields)) {
-      const verdict = this.admit(field, input[key]);
+      const verdict = this.admit(field, input[key], isChange);
       if (verdict === undefined) continue;
       if ('message' in verdict)
         errors.push({ path: [key, ...(verdict.path ?? [])], message: verdict.message });
@@ -59,22 +60,31 @@ export class InputValidator {
       .map((key) => ({ path: [key], message: InputRefusal.unknownField }));
   }
 
-  private admit(field: Field, value: unknown): Verdict | undefined {
+  /** A patch changes a row; inside one, an entity that carries the key it was given is one that is there. */
+  private changes(input: Record<string, unknown>): boolean {
+    if (!this.options.patch || !this.options.isPart) return this.options.patch ?? false;
+
+    return Object.entries(this.fields).some(([name, field]) =>
+      Role.of(field).primary && Lifecycle.of(field).create?.generate !== undefined && input[name] !== undefined);
+  }
+
+  private admit(field: Field, value: unknown, isChange: boolean): Verdict | undefined {
     if (value === undefined) return this.whenAbsent(field);
 
     if (!this.options.byServer && Boundary.of(field).in === 'closed') return { message: InputRefusal.readOnly };
     if (Role.of(field).relation?.kind === 'many') return { message: InputRefusal.readOnly };
-    if (this.options.patch && !this.options.byServer && Lifecycle.of(field).update === 'forbidden')
+    const isKeyInside = this.options.isPart && Role.of(field).primary;
+    if (isChange && !this.options.byServer && !isKeyInside && Lifecycle.of(field).update === 'forbidden')
       return { message: InputRefusal.immutable };
 
-    const { byServer, isPart } = this.options;
-    const validator = FieldValueValidator.of(field, { byServer, isPart });
+    const { isPart } = this.options;
+    const validator = FieldValueValidator.of(field, this.options);
 
     return isPart ? validator.validate(value) : validator.parse(value);
   }
 
   private whenAbsent(field: Field): Verdict | undefined {
-    if (this.options.patch) return undefined;
+    if (this.options.patch && !this.options.isPart) return undefined;
 
     return this.requires(field) ? { message: InputRefusal.required } : undefined;
   }

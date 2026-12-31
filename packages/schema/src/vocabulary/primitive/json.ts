@@ -24,5 +24,5 @@ export function json(
 
   if (!schema) return new Field({ shape: { type: 'object' } }).setShared(shared);
 
-  return new Field({ shape: EmbeddedShape.of(schema.getFields()) }).setShared(shared);
+  return new Field({ shape: EmbeddedShape.of(schema) }).setShared(shared);
 }

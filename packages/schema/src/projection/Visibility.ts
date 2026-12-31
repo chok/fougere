@@ -37,12 +37,19 @@ export class Visibility {
   }
 
   /** A row that was read, as a caller may send it back: without what the server writes, at any depth. */
-  toSend(row: Record<string, unknown>): Record<string, unknown> {
+  toSend(row: Record<string, unknown>, isInside = false): Record<string, unknown> {
     const { fields } = this;
 
     return Object.fromEntries(Object.entries(row)
-      .filter(([key]) => !Object.hasOwn(fields, key) || Boundary.of(fields[key]!).in !== 'closed')
+      .filter(([key]) => !Object.hasOwn(fields, key) || Visibility.isSentBack(fields[key]!, isInside))
       .map(([key, value]) => [key, Visibility.toSendInside(fields[key], value)]));
+  }
+
+  /** Inside, an entity that was there is changed, so what is written once stays out, its key apart. */
+  private static isSentBack(field: Field, isInside: boolean): boolean {
+    if (Boundary.of(field).in === 'closed') return false;
+
+    return !isInside || Role.of(field).primary || field.lifecycle?.update !== 'forbidden';
   }
 
   private static toSendInside(field: Field | undefined, value: unknown): unknown {
@@ -50,7 +57,7 @@ export class Visibility {
     if (!embedded?.holds(value)) return value;
     const row = embedded.toRow(value);
 
-    return embedded.toValue(Visibility.of(embedded.fieldsOf(row)).toSend(row));
+    return embedded.toValue(Visibility.of(embedded.fieldsOf(row)).toSend(row, true));
   }
 
   /** What another process sent; a value it cannot convert stays as it is. */
