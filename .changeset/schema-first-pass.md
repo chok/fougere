@@ -37,3 +37,5 @@
 - Whether an entity in a field is new or there is told by the row that is stored, by its key, a date included: `immutable()` holds in a change whoever writes the key. One that says no key is asked for whole.
 - A filter whose value cannot be converted is refused.
 - A field the server fills is asked of the server in an entity kept in a field too: left out, it was stored missing. An `immutable()` field that is hidden is refused even when its value is the same.
+- An operation that states no output is refused when an entity of the app keeps a field from its callers at any depth, `json(Box)` included.
+- The default of a field that holds an entity is filled like one that is sent.

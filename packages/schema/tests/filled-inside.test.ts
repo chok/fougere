@@ -51,6 +51,15 @@ describe('an entity in a field, as it is stored', () => {
     expect(new Set([first.id, lines[0].id, lines[1].id]).size).toBe(3);
   });
 
+  it('is filled too when it is the default of its field', () => {
+    class Tag extends entity({ id: primary(), label: text(), count: number({ default: 1 }), at: created() }) {}
+    class Page extends entity({ id: primary(), tag: json(Tag, { default: { label: 'new' } as never }), tags: list(json(Tag), { default: [{ label: 'a' }] as never }) }) {}
+    const { tag, tags } = new RowLifecycle(Page.getFields()).create({}) as Record<string, any>;
+
+    expect(tag).toEqual({ label: 'new', id: expect.any(String), count: 1, at: expect.any(Date) });
+    expect(tags).toEqual([{ label: 'a', id: expect.any(String), count: 1, at: expect.any(Date) }]);
+  });
+
   it('holds at any depth, and at one instant', () => {
     const { order } = fill(Parcel, { order: { first: { label: 'a' }, lines: [{ label: 'b' }] } });
     expect(order.id).toEqual(expect.any(String));

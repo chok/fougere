@@ -51,7 +51,7 @@ export class RowLifecycle {
       if (row[name] !== undefined) row[name] = this.inside(name, field, row[name], stored[name], instant);
       else {
         const initial = Lifecycle.of(field).initialValue(instant);
-        if (initial) row[name] = initial.value;
+        if (initial) row[name] = this.inside(name, field, initial.value, undefined, instant);
       }
     }
 
@@ -88,7 +88,7 @@ export class RowLifecycle {
 
     const stays = Object.entries(this.fields)
       .filter(([name, field]) => row[name] === undefined && stored[name] !== undefined && (key !== undefined || Boundary.of(field).in === 'closed'));
-    const next = this.whole(this.fill({ ...row, ...Object.fromEntries(stays.map(([name]) => [name, stored[name]])) }, stored, instant));
+    const next = this.whole({ ...this.fill(row, stored, instant), ...Object.fromEntries(stays.map(([name]) => [name, stored[name]])) });
     if (RowLifecycle.isSame(next, stored)) return next;
 
     for (const [name, field] of stays) if (Lifecycle.of(field).update === 'now') next[name] = new Date(instant);

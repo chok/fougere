@@ -1,5 +1,5 @@
 import ts from '@typescript/typescript6';
-import { Boundary } from '@fougere/schema';
+import { Visibility } from '@fougere/schema';
 import type { ScannedClass } from '../source/ScannedClass.js';
 import { isSchema } from '../type/isSchema.js';
 
@@ -38,7 +38,7 @@ export class MethodReturnType {
     const values = await Promise.all([...classes].map((symbol) => this.scanned.modules.valueOf(symbol)));
 
     return values.filter(isSchema)
-      .filter((schema) => Object.values(schema.getFields()).some((field) => Boundary.of(field).out === 'closed'))
+      .filter((schema) => Visibility.of(schema.getFields()).hides())
       .map((schema) => schema.name!);
   }
 

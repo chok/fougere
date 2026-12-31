@@ -25,6 +25,12 @@ export class Visibility {
     return this.fieldsWhere((field) => Boundary.of(field).out !== 'closed');
   }
 
+  /** Whether a field is kept from callers, in the entities it holds too. */
+  hides(): boolean {
+    return Object.values(this.fields).some((field) =>
+      Boundary.of(field).out === 'closed' || Visibility.of(EmbeddedFields.of(field.shape)?.entityFields ?? {}).hides());
+  }
+
   private fieldsWhere(isKept: (field: Field) => boolean): Fields {
     return Object.fromEntries(Object.entries(this.fields).filter(([, field]) => isKept(field)));
   }

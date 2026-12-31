@@ -1,7 +1,7 @@
 import { Findings } from '../Findings.js';
 import { Container } from '@fougere/container';
 import type { Registry } from '@fougere/registry';
-import { Boundary, lowerFirst, type SchemaView } from '@fougere/schema';
+import { lowerFirst, Visibility, type SchemaView } from '@fougere/schema';
 import { LineBuffer } from '../builtin/LineBuffer.js';
 import { Logger } from '../builtin/Logger.js';
 import LogLine, { LOG_LINE } from '../builtin/LogLine.js';
@@ -208,9 +208,7 @@ export class AppBoot {
   }
 
   private hidingEntity(schemas: ReadonlyMap<string, SchemaView>): string | undefined {
-    const isHiding = (schema: SchemaView) => Object.values(schema.getFields()).some((field) => Boundary.of(field).out === 'closed');
-
-    return [...schemas.values()].find(isHiding)?.name;
+    return [...schemas.values()].find((schema) => Visibility.of(schema.getFields()).hides())?.name;
   }
 
   private contradicted({ entity, field, primaries, fronds: [one, other], filePath }: Contradiction): Diagnostic {

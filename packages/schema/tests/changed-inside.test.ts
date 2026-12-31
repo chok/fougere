@@ -83,6 +83,17 @@ describe('a field written once, in an entity in a field', () => {
     expect(guess('1234')).toThrow('safes.0.pin: Immutable');
   });
 
+  it('is left alone when what holds it is changed', () => {
+    class Inner extends entity({ id: primary(), pin: writeOnly(immutable(text())) }) {}
+    class Middle extends entity({ id: primary(), label: text(), inner: json(Inner), others: list(json(Inner)) }) {}
+    class Outer extends entity({ id: primary(), middle: json(Middle) }) {}
+    const inner = { id: 'i', pin: '1234' };
+    const kept = { id: 'o', middle: { id: 'm', label: 'a', inner, others: [inner] } };
+    const changed = new RowLifecycle(Outer.getFields()).update({ middle: { id: 'm', label: 'b' } }, kept);
+
+    expect(changed.middle).toEqual({ id: 'm', label: 'b', inner, others: [inner] });
+  });
+
   it('is asked for in a line the server fills too', () => {
     class Item extends entity({ id: primary(), label: text(), stock: readOnly(number()) }) {}
     class Shelf extends entity({ id: primary(), items: list(json(Item)) }) {}
