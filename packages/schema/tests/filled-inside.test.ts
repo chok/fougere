@@ -81,11 +81,14 @@ describe('an entity in a field, as it is typed', () => {
     expectTypeOf<{ lines: ({ id: string } | { label: string })[] }>().toExtend<Update<Order>>();
     // @ts-expect-error a line sent in part says which one it is
     const _part: Update<Order> = { lines: [{ count: 1 }] };
+    void _part;
     // @ts-expect-error a code is written once
     const _code: Update<Order> = { lines: [{ id: 'a', code: 'b', count: 1 }] };
+    void _code;
     expectTypeOf<Create<Parcel>['order']['lines']>().toEqualTypeOf<Sent[]>();
     // @ts-expect-error `at` is written by the server
     const _sent: Create<Order> = { first: { label: 'a', at: new Date() }, lines: [] };
+    void _sent;
   });
 
   it('lets the server write every field, and leave out what is filled', () => {

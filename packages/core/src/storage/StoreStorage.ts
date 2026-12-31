@@ -163,11 +163,11 @@ export class StoreStorage implements Storage {
     const primary = this.refuseUnnamed();
 
     return this.keepingUnique(async () => {
-      const created = this.lifecycle.create(this.lifecycle.update(input));
+      const created = this.lifecycle.create(this.lifecycle.upsert(input));
       if (created[primary] === undefined) throw new Error(`${this.name}.upsert() needs a ${primary}.`);
 
       const known = await this.store.get(this.keyOf(created));
-      const row = known ? { ...known, ...this.lifecycle.update(input, known) } : created;
+      const row = known ? { ...known, ...this.lifecycle.upsert(input, known) } : created;
       await this.refuseTaken(row, [], this.keyOf(created));
       await this.store.set(this.keyOf(created), row);
 

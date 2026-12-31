@@ -72,7 +72,7 @@ export class FieldValueValidator {
     return accepts && !accepts(value) ? { message: `String does not match format "${name}".` } : undefined;
   }
 
-  /** In a change, an entity that is there may be sent in part: `refusalInside` says which of its fields are missing. */
+  /** In a change, an entity that is stored may be sent in part: `RowLifecycle` says what is missing of the others. */
   private static withoutRequired(shape: Shape): Shape {
     const known = this.partial.get(shape);
     if (known) return known;

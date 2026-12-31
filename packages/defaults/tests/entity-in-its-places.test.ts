@@ -3,32 +3,45 @@
  * from the call of a caller to the row, it obeys the same rules and answers the same thing.
  */
 import { describe, expect, it } from 'vitest';
-import { Boundaries, Field, Visibility, created, date, entity, immutable, json, list, number, optional, primary, readOnly, text, updated, writeOnly, type SchemaView } from '@fougere/schema';
+import { Boundaries, Field, Visibility, created, date, entity, immutable, json, list, lowerFirst, number, optional, primary, readOnly, text, updated, writeOnly, type SchemaView } from '@fougere/schema';
 import { Crud, Invocation, createApp, createLocalRunner, crud, frond } from '@fougere/core';
 import { createMemoryStorage } from '@fougere/adapter-memory';
 import { createSqliteSource } from '@fougere/adapter-sql';
 
-Boundaries.decoders.register('placeFromCents', (value) => ({ value: (value as number) / 100 }));
+Boundaries.decoders.register('placeFromCents', (value) => ((value as number) < 0 ? { message: 'Expected cents' } : { value: (value as number) / 100 }));
 Boundaries.encoders.register('placeToCents', (value) => Math.round((value as number) * 100));
 const euros = () => new Field<number>({ shape: { type: 'number', minimum: 0 }, boundary: { in: { decode: 'placeFromCents' }, out: { encode: 'placeToCents' } } });
 
-class Ticket extends entity({
-  id: primary(), label: text({ min: 1 }), note: optional(text()), price: euros(), day: date(), count: number({ default: 1 }),
+const others = () => ({
+  label: text({ min: 1 }), note: optional(text()), price: euros(), day: date(), count: number({ default: 1 }),
   secret: writeOnly(text()), stock: readOnly(optional(number())), seat: immutable(text()), at: created(), seen: updated(),
-}) {}
+});
+class Ticket extends entity({ id: primary(), ...others() }) {}
+class Named extends entity({ id: primary(text()), ...others() }) {}
 class Board extends entity({ id: primary(), name: text(), tickets: list(json(Ticket)) }) {}
+class NamedBoard extends entity({ id: primary(), name: text(), tickets: list(json(Named)) }) {}
 class Frame extends entity({ id: primary(), name: text(), ticket: json(Ticket) }) {}
+class NamedFrame extends entity({ id: primary(), name: text(), ticket: json(Named) }) {}
 
 type Row = Record<string, any>;
 interface Place {
   entity: SchemaView;
+  /** The key its caller writes, when nobody makes it. */
+  key?: Row;
   holding(ticket: Row): Row;
   held(row: Row): Row;
 }
+const itself = { holding: (ticket: Row) => ticket, held: (row: Row) => row };
+const listed = { holding: (ticket: Row) => ({ name: 'b', tickets: [ticket] }), held: (row: Row) => row.tickets[0] };
+const alone = { holding: (ticket: Row) => ({ name: 'f', ticket }), held: (row: Row) => row.ticket };
+const key = { id: 'A' };
 const places: Record<string, Place> = {
-  'its own rows': { entity: Ticket, holding: (ticket) => ticket, held: (row) => row },
-  'a list of another': { entity: Board, holding: (ticket) => ({ name: 'b', tickets: [ticket] }), held: (row) => row.tickets[0] },
-  'a field of another': { entity: Frame, holding: (ticket) => ({ name: 'f', ticket }), held: (row) => row.ticket },
+  'its own rows': { entity: Ticket, ...itself },
+  'its own rows, under a key written by hand': { entity: Named, key, ...itself },
+  'a list of another': { entity: Board, ...listed },
+  'a list of another, under a key written by hand': { entity: NamedBoard, key, ...listed },
+  'a field of another': { entity: Frame, ...alone },
+  'a field of another, under a key written by hand': { entity: NamedFrame, key, ...alone },
 };
 
 type Factory = (schema: SchemaView, name: string) => any;
@@ -36,7 +49,7 @@ const storages: Record<string, () => Promise<Factory>> = {
   memory: async () => createMemoryStorage as unknown as Factory,
   sqlite: async () => {
     const source = createSqliteSource({ path: ':memory:' });
-    await source.migrate({ entities: new Map<string, SchemaView>([['ticket', Ticket], ['board', Board], ['frame', Frame]]) } as never);
+    await source.migrate({ entities: new Map<string, SchemaView>([Ticket, Named, Board, NamedBoard, Frame, NamedFrame].map((one) => [lowerFirst(one.name), one])) } as never);
 
     return source.storageFactory as unknown as Factory;
   },
@@ -44,7 +57,7 @@ const storages: Record<string, () => Promise<Factory>> = {
 
 const journey = async (place: Place, storage: string): Promise<Row> => {
   const factory = await storages[storage]!();
-  const name = place.entity.name.toLowerCase();
+  const name = lowerFirst(place.entity.name);
   const kept = new Map<string, any>();
   const storageFactory = (schema: SchemaView, address: string) => kept.get(address) ?? kept.set(address, factory(schema, address)).get(address);
   class PlaceHandler extends Crud<never> {}
@@ -59,8 +72,9 @@ const journey = async (place: Place, storage: string): Promise<Row> => {
       return { refused: ((refusal as { details?: { path: string[]; message: string }[] }).details ?? []).map(({ path, message }) => `${path.at(-1)}: ${message}`) };
     }
   };
+  const isItself = place.held === itself.held;
   const day = '2026-03-03T00:00:00.000Z';
-  const sent = { label: 'a', price: 1099, day, secret: 's', seat: '12' };
+  const sent = { ...place.key, label: 'a', price: 1099, day, secret: 's', seat: '12' };
   const said = (row: Row) => (row.refused ? row : place.held(row));
   const stored = async () => place.held(await kept.get(name).findById(id));
 
@@ -70,11 +84,11 @@ const journey = async (place: Place, storage: string): Promise<Row> => {
   const row = await call('create', { input: place.holding(sent) });
   const { id } = row;
   const first = place.held(row);
-  const change = (ticket: Row) => call('update', { params: { id }, input: place.entity === Ticket ? ticket : place.holding({ id: first.id, ...ticket }) }).then(said);
+  const change = (ticket: Row) => call('update', { params: { id }, input: isItself ? ticket : place.holding({ id: first.id, ...ticket }) }).then(said);
   const known = (ticket: Row) => ({ ...ticket, id: ticket.id === first.id, at: ticket.at === first.at, seen: typeof ticket.seen });
 
   const before = await stored();
-  await kept.get(name).update(id, place.entity === Ticket ? { stock: 5 } : place.holding({ ...before, stock: 5 }));
+  await kept.get(name).update(id, isItself ? { stock: 5 } : place.holding({ ...before, stock: 5 }));
   const renamed = known(await change({ label: 'b' }));
   const priced = known(await change({ price: 250 }));
   const read = known(said(await call('findById', { params: { id } })));
@@ -121,6 +135,7 @@ describe.each(Object.keys(storages))('a list filtered on a value that is convert
     const prices = async (query: Row) => (await call('list', { query })).items.map((ticket: Row) => ticket.price);
 
     expect(await prices({ price: '1099' })).toEqual([1099]);
+    await expect(call('list', { query: { price: '-1' } })).rejects.toThrow('price: Expected cents');
     expect(await prices({ where: { price: { gte: 300 } } })).toEqual([1099]);
     expect(await prices({ where: { price: [250, 1099] } })).toHaveLength(2);
     expect((await app.storageFor('ticket')!.list({ where: { price: { lt: 3 } } } as never)).map((ticket: Row) => ticket.price)).toEqual([2.5]);

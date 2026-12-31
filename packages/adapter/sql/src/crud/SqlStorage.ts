@@ -153,7 +153,7 @@ export class SqlStorage {
     this.upsertStatement.refuseUnsupported('upsert', 'Use findById, then create or update (the two steps are not atomic).');
 
     return this.changingInside([input], async (storage, [changed]) => {
-      const data = this.rows.lifecycle.create(this.rows.lifecycle.update(changed!));
+      const data = this.rows.lifecycle.create(this.rows.lifecycle.upsert(changed!));
       await this.upsertStatement.one(storage.db, data, changed!);
 
       return (await storage.findById(this.key.idOf(data)!, options))!;
@@ -242,7 +242,7 @@ export class SqlStorage {
     return write(this, inputs.map((input) => {
       const known = this.key.idOf(input) === undefined ? undefined : stored.get(this.key.textOfRow(input));
 
-      return known ? this.rows.lifecycle.update(input, known) : input;
+      return known ? this.rows.lifecycle.upsert(input, known) : input;
     }));
   }
 

@@ -16,13 +16,13 @@ export class Upsert {
   }
 
   async one(db: Kysely<any>, data: Values, input: Values): Promise<void> {
-    await this.write(db, [this.rows.toRow(data)], this.rows.toRow(this.rows.lifecycle.update(input)));
+    await this.write(db, [this.rows.toRow(data)], this.rows.toRow(this.rows.lifecycle.upsert(input)));
   }
 
   /** Every row, in as few statements as their columns allow: those of one replace the same ones. */
   async all(db: Kysely<any>, inputs: readonly Values[]): Promise<number> {
     const { lifecycle } = this.rows;
-    const pages = Map.groupBy(inputs.map((input) => lifecycle.update(input)), (data) => Object.keys(this.rows.toRow(data)).sort().join());
+    const pages = Map.groupBy(inputs.map((input) => lifecycle.upsert(input)), (data) => Object.keys(this.rows.toRow(data)).sort().join());
 
     for (const page of pages.values()) {
       const rows = page.map((data) => this.rows.toRow(lifecycle.create(data)));

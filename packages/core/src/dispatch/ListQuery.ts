@@ -68,16 +68,18 @@ export class ListQuery {
 
   /** A caller says a value as it reads it: `price: 1099` is compared as the 10.99 a row holds. */
   private static converted(where: Record<string, unknown>, fields: Fields): Record<string, unknown> {
-    const convert = (field: Field, value: unknown): unknown => {
-      if (Array.isArray(value)) return value.map((one) => convert(field, one));
+    const convert = (name: string, field: Field, value: unknown): unknown => {
+      if (Array.isArray(value)) return value.map((one) => convert(name, field, one));
       const comparison = comparisonOf(field, value);
-      if (comparison) return Object.fromEntries(Object.entries(comparison).map(([name, bound]) => [name, ListQuery.IN_WORDS.has(name) ? bound : convert(field, bound)]));
+      if (comparison) return Object.fromEntries(Object.entries(comparison).map(([comparing, bound]) => [comparing, ListQuery.IN_WORDS.has(comparing) ? bound : convert(name, field, bound)]));
       const verdict = value === null || value === undefined ? { value } : Boundary.of(field).decode(value);
 
-      return 'value' in verdict ? verdict.value : value;
+      if ('value' in verdict) return verdict.value;
+
+      throw new ValidationFailedError(`${name}: ${verdict.message}`, { details: [{ path: [name], message: verdict.message }] });
     };
 
-    return Object.fromEntries(Object.entries(where).map(([name, value]) => [name, fields[name] ? convert(fields[name], value) : value]));
+    return Object.fromEntries(Object.entries(where).map(([name, value]) => [name, fields[name] ? convert(name, fields[name], value) : value]));
   }
 
   private static readonly IN_WORDS: ReadonlySet<string> = new Set(['contains', 'isNull']);

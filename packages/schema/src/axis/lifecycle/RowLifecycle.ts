@@ -16,7 +16,7 @@ type Row = Record<string, unknown>;
  * Ex: `new RowLifecycle(Post.getFields()).create({ title: 'Hello' })` adds the id and the dates.
  */
 export class RowLifecycle {
-  constructor(private readonly fields: Fields, private readonly path: readonly string[] = []) {}
+  constructor(private readonly fields: Fields, private readonly path: readonly string[] = [], private readonly isUpsert = false) {}
 
   create(input: Row): Row {
     return this.fill(input, {}, Date.now());
@@ -32,6 +32,11 @@ export class RowLifecycle {
     }
 
     return row;
+  }
+
+  /** A change that writes everything it states, what is written once included. */
+  upsert(input: Row, stored?: Row): Row {
+    return new RowLifecycle(this.fields, this.path, true).update(input, stored);
   }
 
   /** The patch changes an entity in a field: what is stored says what stays of it. */
@@ -57,7 +62,7 @@ export class RowLifecycle {
     const embedded = EmbeddedFields.of(shape);
     if (!embedded?.holds(value)) return value;
     const row = embedded.toRow(value);
-    const lifecycle = new RowLifecycle(embedded.fieldsOf(row), [...this.path, name]);
+    const lifecycle = new RowLifecycle(embedded.fieldsOf(row), [...this.path, name], this.isUpsert);
     const before = embedded.holds(stored) ? embedded.toRow(stored) : {};
     const next = embedded.isList
       ? lifecycle.fill(row, RowLifecycle.byPosition(row, Object.values(before), embedded.keyOfItems), instant)
@@ -76,11 +81,13 @@ export class RowLifecycle {
 
   private change(row: Row, stored: Row, instant: number): Row {
     const key = FieldSet.of(this.fields).primary;
-    if (key !== undefined && (row[key] === undefined || row[key] !== stored[key])) return this.whole(this.fill(row, {}, instant));
+    const isStored = Object.keys(stored).length > 0;
+    if (!isStored || (key !== undefined && row[key] !== stored[key])) return this.whole(this.fill(row, {}, instant));
+    this.refuseRewritten(row, stored);
 
     const stays = Object.entries(this.fields)
       .filter(([name, field]) => row[name] === undefined && stored[name] !== undefined && (key !== undefined || Boundary.of(field).in === 'closed'));
-    const next = this.fill({ ...row, ...Object.fromEntries(stays.map(([name]) => [name, stored[name]])) }, stored, instant);
+    const next = this.whole(this.fill({ ...row, ...Object.fromEntries(stays.map(([name]) => [name, stored[name]])) }, stored, instant));
     if (dequal(RowLifecycle.asJson(next), RowLifecycle.asJson(stored))) return next;
 
     for (const [name, field] of stays) if (Lifecycle.of(field).update === 'now') next[name] = new Date(instant);
@@ -88,17 +95,28 @@ export class RowLifecycle {
     return next;
   }
 
-  /** One sent in part, under a key nothing stored answers, is not a change. */
+  /** One sent in part, that nothing stored completes. */
   private whole(row: Row): Row {
-    const missing = Object.entries(this.fields)
-      .filter(([name, field]) => row[name] === undefined && field.lifecycle?.create === undefined && Boundary.of(field).in !== 'closed')
-      .map(([name]) => ({ path: [...this.path, name], message: InputRefusal.required }));
-    if (missing.length === 0) return row;
+    this.refuse(InputRefusal.required, (name, field) => row[name] === undefined && field.lifecycle?.create === undefined && Boundary.of(field).in !== 'closed');
 
-    throw new ValidationFailedError(missing.map(({ path, message }) => `${dotted(path)}: ${message}`).join(', '), { details: missing });
+    return row;
   }
 
-  private static asJson(row: Row): unknown {
-    return JSON.parse(JSON.stringify(row));
+  private refuseRewritten(row: Row, stored: Row): void {
+    if (this.isUpsert) return;
+    this.refuse(InputRefusal.immutable, (name, field) =>
+      row[name] !== undefined && Boundary.of(field).in !== 'closed' && Lifecycle.of(field).update === 'forbidden'
+        && !dequal(RowLifecycle.asJson([row[name]]), RowLifecycle.asJson([stored[name] ?? null])));
+  }
+
+  private refuse(message: string, isRefused: (name: string, field: Field) => boolean): void {
+    const refused = Object.entries(this.fields).filter(([name, field]) => isRefused(name, field)).map(([name]) => ({ path: [...this.path, name], message }));
+    if (refused.length === 0) return;
+
+    throw new ValidationFailedError(refused.map(({ path }) => `${dotted(path)}: ${message}`).join(', '), { details: refused });
+  }
+
+  private static asJson(value: unknown): unknown {
+    return JSON.parse(JSON.stringify(value));
   }
 }
