@@ -3,6 +3,8 @@ import { isObject } from '../lib/utils.js';
 import type { Field } from './Field.js';
 import type { Fields } from './Fields.js';
 import type { EmbeddedProperty } from './EmbeddedShape.js';
+import { InputRefusal } from '../lib/InputRefusal.js';
+import type { ValidationError } from '../lib/ValidationError.js';
 
 type Row = Record<string, unknown>;
 
@@ -60,11 +62,36 @@ export class EmbeddedFields {
     return { ...this.fields, ...Object.fromEntries(Object.keys(row).filter((key) => !Object.hasOwn(this.fields, key)).map((key) => [key, others])) };
   }
 
-  /** Nothing to read in a list of texts, however long. */
+  /** Two items of a list under one key: which one is there would not be known. */
+  givenTwice(row: Row): ValidationError | undefined {
+    const key = this.isList ? this.keyOfItems : undefined;
+    if (key === undefined) return undefined;
+
+    const seen = new Set<unknown>();
+    for (const [position, item] of Object.entries(row)) {
+      const value = isObject(item) ? item[key] : undefined;
+      if (value !== undefined && seen.has(value)) return { path: [position, key], message: InputRefusal.givenTwice };
+      seen.add(value);
+    }
+
+    return undefined;
+  }
+
+  /** The fields of the entity it holds, one or several of it. */
+  get entityFields(): Fields {
+    return this.isList ? EmbeddedFields.of(this.others?.shape)?.fields ?? {} : this.fields;
+  }
+
+  /** The field an item of the list is known by. */
+  get keyOfItems(): string | undefined {
+    return Object.entries(this.entityFields).find(([, field]) => field.role?.primary)?.[0];
+  }
+
+  /** Nothing to read in a list of plain texts, however long. */
   private static toRead(shape: unknown): Field | undefined {
     const isRead = isObject(shape) && ['date', 'object', 'array'].includes(Shapes.typeOf(shape as unknown as Shape) ?? '');
 
-    return isRead || (isObject(shape) && ('readOnly' in shape || 'writeOnly' in shape)) ? EmbeddedFields.fieldOf(shape, false) : undefined;
+    return isRead || (isObject(shape) && ['readOnly', 'writeOnly', 'format'].some((keyword) => shape[keyword] !== undefined)) ? EmbeddedFields.fieldOf(shape, false) : undefined;
   }
 
   private static fieldOf(property: unknown, isRequired: boolean): Field {

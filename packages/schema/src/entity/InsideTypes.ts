@@ -10,6 +10,15 @@ export type SentInside<T> = T extends readonly (infer Item)[] ? SentInside<Item>
   : [FieldsOf<T>] extends [never] ? T
   : { [K in keyof Given<T, Exclude<Written<T>, Marked<T, 'readOnly'>>>]: SentInside<Given<T, Exclude<Written<T>, Marked<T, 'readOnly'>>>[K]> };
 
+/** A value a caller sends in a change: an entity inside it that is there, told by its key, may be sent in part. */
+export type ChangedInside<T> = T extends readonly (infer Item)[] ? ChangedInside<Item>[]
+  : [FieldsOf<T>] extends [never] ? T
+  : SentInside<T> | ([Marked<T, 'primary'> & Marked<T, 'filled'>] extends [never] ? never : InPart<T, Marked<T, 'primary'> & keyof T>);
+
+type InPart<T, Key extends keyof T> =
+  & { [K in Key]: T[K] }
+  & { [K in Exclude<Written<T>, Key | Marked<T, 'readOnly'> | Marked<T, 'immutable'>> & keyof T]?: ChangedInside<T[K]> };
+
 /** A value the server writes: an entity inside it may leave out what is filled. */
 export type StoredInside<T> = T extends readonly (infer Item)[] ? StoredInside<Item>[]
   : [FieldsOf<T>] extends [never] ? T

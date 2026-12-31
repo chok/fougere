@@ -87,3 +87,27 @@ describe('the entities kept in a field', () => {
       .toEqual([['order', 'Order'], ['order.lines', 'Line'], ['order.address', 'Address']]);
   });
 });
+
+describe('an entity sent in part, in a change', () => {
+  const patch = Order.partial();
+  const said = (input: unknown) => {
+    const verdict = patch.validate(input);
+
+    return verdict.success ? [] : verdict.errors.map(({ path, message }) => `${path.join('.')}: ${message}`);
+  };
+
+  it('may leave out what stays, when it carries its key', () => {
+    expect(said({ lines: [{ id: 'chair' }] })).toEqual([]);
+    expect(said({ lines: [{ note: 'x' }] })).toEqual(['lines.0.label: Required']);
+    expect(said({ lines: [{ id: 'chair', nope: 1 }] })).toEqual(['lines.0.nope: Unknown field']);
+  });
+
+  it('is refused when nothing stored has that key', () => {
+    expect(() => change({ lines: [{ id: 'chair' }, { id: 'ghost', note: 'x' }] })).toThrow('lines.1.label: Required');
+  });
+
+  it('is refused under a key given twice, sent or stored', () => {
+    expect(said({ lines: [chair, chair].map(({ id, label }) => ({ id, label })) })).toEqual(['lines.1.id: Given twice']);
+    expect(Order.validate({ title: 'a', lines: [{ label: 'a' }, { label: 'a' }] }).success).toBe(true);
+  });
+});

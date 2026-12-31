@@ -9,7 +9,7 @@ import type { Verdict } from '../lib/Verdict.js';
 import type { ValidationError } from '../lib/ValidationError.js';
 import type { ValidationResult } from '../lib/ValidationResult.js';
 import { FieldValueValidator } from './FieldValueValidator.js';
-import { InputRefusal } from './InputRefusal.js';
+import { InputRefusal } from '../lib/InputRefusal.js';
 import type { ValidateOptions } from './ValidateOptions.js';
 
 /** Checks what a caller sends for an entity. */
@@ -69,7 +69,7 @@ export class InputValidator {
   }
 
   private admit(field: Field, value: unknown, isChange: boolean): Verdict | undefined {
-    if (value === undefined) return this.whenAbsent(field);
+    if (value === undefined) return this.whenAbsent(field, isChange);
 
     if (!this.options.byServer && Boundary.of(field).in === 'closed') return { message: InputRefusal.readOnly };
     if (Role.of(field).relation?.kind === 'many') return { message: InputRefusal.readOnly };
@@ -83,8 +83,8 @@ export class InputValidator {
     return isPart ? validator.validate(value) : validator.parse(value);
   }
 
-  private whenAbsent(field: Field): Verdict | undefined {
-    if (this.options.patch && !this.options.isPart) return undefined;
+  private whenAbsent(field: Field, isChange: boolean): Verdict | undefined {
+    if (isChange) return undefined;
 
     return this.requires(field) ? { message: InputRefusal.required } : undefined;
   }

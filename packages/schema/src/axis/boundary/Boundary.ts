@@ -71,12 +71,17 @@ export class Boundary {
     return alias;
   }
 
-  private static fromWire(shape: Shape | undefined, value: unknown): Verdict {
+  /** A value the code wrote is converted already: only a date may still be a text. */
+  static readDates(shape: Shape | undefined, value: unknown): Verdict {
+    return Boundary.fromWire(shape, value, (field, member) => Boundary.readDates(field.shape, member));
+  }
+
+  private static fromWire(shape: Shape | undefined, value: unknown, read = (field: Field, member: unknown) => Boundary.of(field).decode(member)): Verdict {
     if (Shapes.typeOf(shape) === 'date') return Boundaries.decoders.resolve('isoDate')(value);
     const embedded = EmbeddedFields.of(shape);
     if (!embedded?.holds(value)) return { value };
     const row = embedded.toRow(value);
-    const verdict = new RowBoundary(embedded.fieldsOf(row)).decode(row);
+    const verdict = new RowBoundary(embedded.fieldsOf(row)).decode(row, read);
 
     return 'value' in verdict ? { value: embedded.toValue(verdict.value as Record<string, unknown>) } : verdict;
   }

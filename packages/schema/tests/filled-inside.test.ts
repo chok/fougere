@@ -76,7 +76,13 @@ describe('an entity in a field, as it is typed', () => {
     expectTypeOf<Create<Order>['first']>().toEqualTypeOf<Sent>();
     expectTypeOf<Create<Order>['lines']>().toEqualTypeOf<Sent[]>();
     expectTypeOf<Create<Order>['former']>().toEqualTypeOf<Sent | null | undefined>();
-    expectTypeOf<Update<Order>['first']>().toEqualTypeOf<Sent | undefined>();
+    expectTypeOf<{ label: string }>().toExtend<NonNullable<Update<Order>['first']>>();
+    expectTypeOf<{ id: string; count: number }>().toExtend<NonNullable<Update<Order>['first']>>();
+    expectTypeOf<{ lines: ({ id: string } | { label: string })[] }>().toExtend<Update<Order>>();
+    // @ts-expect-error a line sent in part says which one it is
+    const _part: Update<Order> = { lines: [{ count: 1 }] };
+    // @ts-expect-error a code is written once
+    const _code: Update<Order> = { lines: [{ id: 'a', code: 'b', count: 1 }] };
     expectTypeOf<Create<Parcel>['order']['lines']>().toEqualTypeOf<Sent[]>();
     // @ts-expect-error `at` is written by the server
     const _sent: Create<Order> = { first: { label: 'a', at: new Date() }, lines: [] };

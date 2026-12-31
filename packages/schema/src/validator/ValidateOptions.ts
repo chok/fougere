@@ -4,4 +4,6 @@ export interface ValidateOptions {
   byServer?: boolean;
   /** The row is inside a value already judged whole. */
   isPart?: boolean;
+  /** That value is refused, and its parts say why in our words. */
+  isRefused?: boolean;
 }

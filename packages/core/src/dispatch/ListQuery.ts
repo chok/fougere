@@ -1,5 +1,6 @@
 import { ValidationFailedError } from '@fougere/error';
-import { ANONYMOUS_SCHEMA_NAME, InputRefusal, Shapes, Visibility, type SchemaView, type Shape } from '@fougere/schema';
+import { ANONYMOUS_SCHEMA_NAME, Boundary, EmbeddedFields, InputRefusal, Shapes, Visibility, type Field, type Fields, type SchemaView, type Shape } from '@fougere/schema';
+import { comparisonOf } from '../storage/Comparison.js';
 import type { ListOptions } from '../storage/ListOptions.js';
 import { anchorOf } from '../wire/anchorOf.js';
 import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/Storage.js';
@@ -58,6 +59,29 @@ export class ListQuery {
     );
   }
 
+  /** The fields a criterion may name, those of the entities an answer holds included. */
+  private static fieldsOf(output: SchemaView): Fields {
+    const inside = Object.values(output.getFields()).map(({ shape }) => EmbeddedFields.of(shape)?.entityFields ?? {});
+
+    return { ...Object.assign({}, ...inside) as Fields, ...anchorOf(output).getFields() };
+  }
+
+  /** A caller says a value as it reads it: `price: 1099` is compared as the 10.99 a row holds. */
+  private static converted(where: Record<string, unknown>, fields: Fields): Record<string, unknown> {
+    const convert = (field: Field, value: unknown): unknown => {
+      if (Array.isArray(value)) return value.map((one) => convert(field, one));
+      const comparison = comparisonOf(field, value);
+      if (comparison) return Object.fromEntries(Object.entries(comparison).map(([name, bound]) => [name, ListQuery.IN_WORDS.has(name) ? bound : convert(field, bound)]));
+      const verdict = value === null || value === undefined ? { value } : Boundary.of(field).decode(value);
+
+      return 'value' in verdict ? verdict.value : value;
+    };
+
+    return Object.fromEntries(Object.entries(where).map(([name, value]) => [name, fields[name] ? convert(fields[name], value) : value]));
+  }
+
+  private static readonly IN_WORDS: ReadonlySet<string> = new Set(['contains', 'isNull']);
+
   static read(query: Record<string, unknown> | undefined, output: SchemaView | undefined): Record<string, unknown> | undefined {
     if (!query) return query;
     const seen = output && ListQuery.seenIn(output);
@@ -75,7 +99,7 @@ export class ListQuery {
     const asked = Object.keys(criteria).length === 0 ? options : { ...options, where: criteria };
     if (seen) ListQuery.refuseHidden(asked, seen);
 
-    return asked;
+    return output && asked.where ? { ...asked, where: ListQuery.converted(asked.where as Record<string, unknown>, ListQuery.fieldsOf(output)) } : asked;
   }
 }
 

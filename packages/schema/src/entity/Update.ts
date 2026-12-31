@@ -1,6 +1,6 @@
 import type { TypeNode } from './TypeNode.js';
 import type { SchemaView } from '../SchemaView.js';
-import type { SentInside } from './InsideTypes.js';
+import type { ChangedInside } from './InsideTypes.js';
 import type { Marked, FieldsOf, NotAnEntity } from './Marked.js';
 
 /**
@@ -10,7 +10,7 @@ import type { Marked, FieldsOf, NotAnEntity } from './Marked.js';
  * Documented: [entities](https://fougere.dev/docs/concepts/entity).
  */
 export type Update<E> = [FieldsOf<E>] extends [never] ? NotAnEntity :
-  { [K in Exclude<keyof FieldsOf<E>, Marked<E, 'readOnly'> | Marked<E, 'immutable'>> & keyof E]?: SentInside<E[K]> };
+  { [K in Exclude<keyof FieldsOf<E>, Marked<E, 'readOnly'> | Marked<E, 'immutable'>> & keyof E]?: ChangedInside<E[K]> };
 
 /** `Update<Post>` in a `fronds.ts` written by hand. */
 export function Update(entity: SchemaView): TypeNode {

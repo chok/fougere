@@ -31,3 +31,6 @@
 - A form, a terminal and GraphQL ask for a key nobody makes, `slug: primary(text())`.  A form opened on a row sends the entities it holds back without what the server writes.
 - `.declares({ index })` keeps the `unique` groups the entity had.
 - Two entities whose names differ by a capital are told apart when read from a card.
+- A value with a conversion of its own (`boundary: { in: { decode } }`) is converted once, where a caller sends it: it was converted again before being stored, so 1099 cents were kept as 0.1099. A decoder no longer has to know a value it made. A filter is converted the same way, `?price=1099`.
+- In a change, a line that carries its key may be sent in part. Two items of a list under one key are refused, `Given twice`.
+- A text format is checked in a list, `list(text({ format: 'slug' }))`, and a date that is none is refused there instead of failing.

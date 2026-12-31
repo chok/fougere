@@ -1644,7 +1644,8 @@ A choice and what it costs, so nobody repairs it. One that a user meets is in th
 - **Core never depends on the compiler, not even in a test**: it closes a cycle pnpm 12 refuses to
   build. A core test states its fronds with `frond()`; what the scan deduces is tested in the compiler.
 - **`OperationsMap` stays an alias**: eleven files read better for it than for `Map<string, OperationContract>`.
-- **A decoder answers a value it already produced**, since the façade and `StorageGuard` both decode.
+- **A value is converted once, where a caller sends it.** What code writes is the value itself: `StorageGuard` judges it and
+  only reads a date written as a text.
 - **No link secret between processes**: a receiver establishes its caller with `verify`, and refuses to
   start beyond loopback without one.
 - **In a test, `schema.getTypeMap()` and never `printSchema()`**: `graphql` loaded twice, ESM and CJS.

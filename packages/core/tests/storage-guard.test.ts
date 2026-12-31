@@ -150,7 +150,7 @@ describe('StorageGuard', () => {
     });
   });
 
-  it('judges a row once, whatever the gesture it arrived by', async () => {
+  it('converts nothing the code wrote: it holds the value already, and only a date may be a text', async () => {
     let decoded = 0;
     Boundaries.decoders.register('guardCents', (value) => {
       decoded += 1;
@@ -173,9 +173,9 @@ describe('StorageGuard', () => {
     const storage = storageOver(() => store)({ getFields: () => priced, getUnique: () => [] } as never, 'money');
     const guarded = new StorageGuard(priced, 'money').guard(storage);
 
-    await guarded.upsertAll([{ id: 'a', amount: 10000 }]);
+    await guarded.upsertAll([{ id: 'a', amount: 100 }]);
 
-    expect(decoded).toBe(1);
+    expect(decoded).toBe(0);
     expect(rows.get('a')?.amount).toBe(100);
   });
 });
