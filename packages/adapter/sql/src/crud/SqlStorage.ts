@@ -166,7 +166,9 @@ export class SqlStorage {
   }
 
   async update(id: string, input: Values | Change<Values>, options?: SelectOption): Promise<Values> {
-    if (isChange(input)) return [...(await this.updateLocked([id], input, options)).values()][0]!;
+    if (isChange(input) || this.rows.lifecycle.needsStored(input)) {
+      return [...(await this.updateLocked([id], isChange(input) ? input : () => input, options)).values()][0]!;
+    }
 
     const updated = await this.write(id, this.rows.toRow(this.rows.lifecycle.update(input)));
     if (!updated) this.refuseMissing(id);
@@ -256,7 +258,7 @@ export class SqlStorage {
   /** One row changed from what it is, on an engine that holds none between a read and a write. */
   private async updateSwapped(id: string, change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
     const selectView = this.fieldSelector();
-    const written = await this.translateErrors(() => this.swap.run(this.db, id, async (data) => this.rows.toRow(this.rows.lifecycle.update(await change(selectView(data))))));
+    const written = await this.translateErrors(() => this.swap.run(this.db, id, async (data) => this.rows.toRow(this.rows.lifecycle.update(await change(selectView(data)), data))));
     if (written === 'missing') return this.refuseMissing(id);
     if (written === 'contended') throw new ConflictError(`Other writes kept changing this row of ${this.table.name}; try again.`);
 
@@ -275,7 +277,7 @@ export class SqlStorage {
     const selectView = this.fieldSelector();
     for (const id of ids) {
       const key = String(id);
-      patches.set(key, this.rows.toRow(this.rows.lifecycle.update(await change(selectView(lockedRows.get(key)!)))));
+      patches.set(key, this.rows.toRow(this.rows.lifecycle.update(await change(selectView(lockedRows.get(key)!)), lockedRows.get(key)!)));
     }
     const writtenRows = await this.writeAll(ids, patches);
     const selectFields = this.fieldSelector(options);

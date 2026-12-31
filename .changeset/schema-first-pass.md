@@ -24,7 +24,8 @@
 - A minimum above its maximum is refused on any field, not only on one made by `text()`, `number()` or `list()`. An option a word does not know is refused as `Unknown option 'mx'`.
 - `readOnly` and `writeOnly` are heard at a position of a list (`prefixItems`) and in a dictionary (`additionalProperties`), where a hidden field went out.
 - A text format replaced while the process runs is applied to the fields already used.
-- Breaking: an entity in a field, `json(Line)`, is filled like a row: its `primary()`, `created()`, `updated()` and defaults, when the row is created and when a change replaces it. A caller may no longer send a `created()`, an `updated()` or a `many()` of it, and `Create`, `Update` and `Insert` say so. The description of an entity holding such a field changes: freeze it again.
+- Breaking: an entity in a field, `json(Line)`, is filled like a row: its `primary()`, `created()`, `updated()` and defaults, when it is new. A caller may no longer send a `created()`, an `updated()` or a `many()` of it, and `Create`, `Update` and `Insert` say so. The description of an entity holding such a field changes: freeze it again.
+- A row changed with the entities it holds sent back keeps what the server wrote in them, a `readOnly` field and a `created()`, which were lost: a line is known by its `primary()`, and what is not sent of it stays.
 - A form, a terminal and GraphQL ask for a key nobody makes, `slug: primary(text())`.  A form opened on a row sends the entities it holds back without what the server writes.
 - `.declares({ index })` keeps the `unique` groups the entity had.
 - Two entities whose names differ by a capital are told apart when read from a card.

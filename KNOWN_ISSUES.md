@@ -39,9 +39,6 @@ the page of what it is about, and a missing feature is not a problem.
 - **A `Transaction` opened in a frond with no view of a shared entity writes through the whole table** — `Frames.memberOf`
   (`core/src/module/frame/Frames.ts`). With one view in the process the frame takes it; with several, a frond its family
   inherits from has none of its own and reaches the union, every field optional. Stated 2026-12-14.
-- **A caller replacing a `json(Line)` field loses what the server wrote in it** — a `readOnly` field inside is
-  refused, and a patch replaces the value whole. A `created()` inside starts again at the moment of the change. Stated
-  2026-12-14.
 - **`updateByKeys(ids, change)` over several rows cannot run on D1**, which has no transaction to change them all or none in. One row,
   `update(id, change)`, is written if it is still what was read, and read again otherwise.
 

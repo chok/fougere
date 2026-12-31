@@ -17,7 +17,7 @@ export class EmbeddedFields {
 
   readonly isClosed: boolean;
 
-  private readonly isList: boolean;
+  readonly isList: boolean;
 
   /** The field of what is not named: the items of a list, the values of a dictionary. */
   private readonly others: Field | undefined;
@@ -74,6 +74,7 @@ export class EmbeddedFields {
     return {
       shape,
       boundary: readOnly || writeOnly ? { ...codec, ...(readOnly && { in: 'closed' }), ...(writeOnly && { out: 'closed' }) } : axes?.boundary,
+      role: axes?.role,
       lifecycle: axes?.lifecycle ?? (isRequired ? undefined : { create: 'optional' }),
     } as Field;
   }

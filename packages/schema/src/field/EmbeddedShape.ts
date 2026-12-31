@@ -4,7 +4,7 @@ import { InputValidator } from '../validator/InputValidator.js';
 import type { Field, FieldDeclaration } from './Field.js';
 import type { Fields } from './Fields.js';
 
-export type EmbeddedProperty = Shape & { readOnly?: boolean; writeOnly?: boolean; 'x-fougere'?: Pick<FieldDeclaration, 'boundary' | 'lifecycle'> };
+export type EmbeddedProperty = Shape & { readOnly?: boolean; writeOnly?: boolean; 'x-fougere'?: Pick<FieldDeclaration, 'role' | 'boundary' | 'lifecycle'> };
 
 /** The fields of an entity written as one shape, which `EmbeddedFields` reads back. */
 export class EmbeddedShape {
@@ -24,14 +24,16 @@ export class EmbeddedShape {
   private static propertyOf(field: Field): EmbeddedProperty {
     const { in: incoming, out: outgoing } = Boundary.rulesOf(field);
     const hasCodec = typeof incoming === 'object' || typeof outgoing === 'object';
-    const { lifecycle } = field;
+    const { lifecycle, role } = field;
     const isFilled = lifecycle?.update === 'now' || (lifecycle?.create !== undefined && lifecycle.create !== 'optional');
 
     return {
       ...field.shape,
       ...(incoming === 'closed' && { readOnly: true }),
       ...(outgoing === 'closed' && { writeOnly: true }),
-      ...((hasCodec || isFilled) && { 'x-fougere': { ...(hasCodec && { boundary: field.boundary }), ...(isFilled && { lifecycle }) } }),
+      ...((role?.primary || hasCodec || isFilled) && {
+        'x-fougere': { ...(role?.primary && { role: { primary: true } }), ...(hasCodec && { boundary: field.boundary }), ...(isFilled && { lifecycle }) },
+      }),
     };
   }
 }

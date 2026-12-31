@@ -177,7 +177,7 @@ export class StoreStorage implements Storage {
 
   private change(row: Values, patch: Partial<Values>): Promise<Values> {
     const primary = this.refuseUnnamed();
-    const changed = { ...row, ...this.lifecycle.update(patch), [primary]: row[primary] };
+    const changed = { ...row, ...this.lifecycle.update(patch, row), [primary]: row[primary] };
 
     return this.keepingUnique(async () => {
       await this.refuseTaken(changed);
