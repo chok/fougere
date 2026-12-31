@@ -25,7 +25,6 @@ export class ListQuery {
     return { ...ListQuery.nestedShapes(seen), ...seen };
   }
 
-  /** The seen fields rows are kept with: a view's own additions and what an answer says beside its rows are not. */
   static visibleShapesOf(output: SchemaView): Record<string, Shape> {
     const seen = ListQuery.seenIn(output);
     if (output.name === ANONYMOUS_SCHEMA_NAME && !output.derivation) {
@@ -48,7 +47,6 @@ export class ListQuery {
     return Object.fromEntries(properties.filter(([, { writeOnly }]) => !writeOnly));
   }
 
-  /** Each answer to a question about a hidden field would tell one more letter of it. */
   private static refuseHidden({ where, orderBy }: ListOptions, seen: Record<string, Shape>): void {
     const hidden = [...Object.keys(where ?? {}), ...(orderBy === undefined ? [] : [orderBy])].find((name) => !Object.hasOwn(seen, name));
     if (hidden === undefined) return;
@@ -59,14 +57,12 @@ export class ListQuery {
     );
   }
 
-  /** The fields a criterion may name, those of the entities an answer holds included. */
   private static fieldsOf(output: SchemaView): Fields {
     const inside = Object.values(output.getFields()).map(({ shape }) => EmbeddedFields.of(shape)?.entityFields ?? {});
 
     return { ...Object.assign({}, ...inside) as Fields, ...anchorOf(output).getFields() };
   }
 
-  /** A caller says a value as it reads it: `price: 1099` is compared as the 10.99 a row holds. */
   private static converted(where: Record<string, unknown>, fields: Fields): Record<string, unknown> {
     const convert = (name: string, field: Field, value: unknown): unknown => {
       if (Array.isArray(value)) return value.map((one) => convert(name, field, one));

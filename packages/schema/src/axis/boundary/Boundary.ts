@@ -52,7 +52,6 @@ export class Boundary {
     return new Boundary(Boundary.rulesOf(field), field.shape);
   }
 
-  /** A date the server sets and rows another table holds are closed to a caller too. */
   static rulesOf(field: Field): BoundaryRules {
     const isFilled = Lifecycle.of(field).create?.now || Role.of(field).relation?.kind === 'many';
 
@@ -71,7 +70,6 @@ export class Boundary {
     return alias;
   }
 
-  /** A value the code wrote is converted already: only a date may still be a text. */
   static readDates(shape: Shape | undefined, value: unknown): Verdict {
     return Boundary.fromWire(shape, value, (field, member) => Boundary.readDates(field.shape, member));
   }

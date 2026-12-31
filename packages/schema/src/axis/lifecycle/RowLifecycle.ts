@@ -23,7 +23,6 @@ export class RowLifecycle {
     return this.fill(input, {}, Date.now());
   }
 
-  /** Takes the row as it is stored when `needsStored` says so. */
   update(patch: Row, stored: Row = {}): Row {
     const row: Row = { ...patch };
     const instant = Date.now();
@@ -35,12 +34,10 @@ export class RowLifecycle {
     return row;
   }
 
-  /** A change that writes everything it states, what is written once included. */
   upsert(input: Row, stored?: Row): Row {
     return new RowLifecycle(this.fields, this.path, true).update(input, stored);
   }
 
-  /** The patch changes an entity in a field: what is stored says what stays of it. */
   needsStored(patch: Row): boolean {
     return Object.entries(this.fields).some(([name, { shape }]) => EmbeddedFields.of(shape)?.holds(patch[name]) ?? false);
   }
@@ -58,7 +55,6 @@ export class RowLifecycle {
     return row;
   }
 
-  /** An entity in a field is filled when it is new, and changed when it was there. */
   private inside(name: string, { shape }: Field, value: unknown, stored: unknown, instant: number): unknown {
     const embedded = EmbeddedFields.of(shape);
     if (!embedded?.holds(value)) return value;
@@ -72,7 +68,6 @@ export class RowLifecycle {
     return Object.keys(next).some((key) => next[key] !== row[key]) ? embedded.toValue(next) : value;
   }
 
-  /** Each item of a list, under its position now, as it was stored. */
   private static byPosition(items: Row, stored: readonly unknown[], key: string | undefined): Row {
     if (key === undefined) return {};
     const byKey = new Map(stored.map((item) => [EmbeddedFields.keyText((item as Row | null)?.[key]), item]));
@@ -96,14 +91,12 @@ export class RowLifecycle {
     return next;
   }
 
-  /** One sent in part, that nothing stored completes. */
   private whole(row: Row): Row {
     this.refuse(InputRefusal.required, (name, field) => row[name] === undefined && field.lifecycle?.create === undefined);
 
     return row;
   }
 
-  /** The same value written again changes nothing, but would tell a caller it guessed a hidden one. */
   private refuseRewritten(row: Row, stored: Row): void {
     if (this.isUpsert) return;
     this.refuse(InputRefusal.immutable, (name, field) =>
@@ -118,7 +111,6 @@ export class RowLifecycle {
     throw new ValidationFailedError(refused.map(({ path }) => `${dotted(path)}: ${message}`).join(', '), { details: refused });
   }
 
-  /** As they are stored: a date is one with its text. */
   private static isSame(one: unknown, other: unknown): boolean {
     const stored = (value: unknown): unknown => JSON.parse(JSON.stringify(value ?? null));
 

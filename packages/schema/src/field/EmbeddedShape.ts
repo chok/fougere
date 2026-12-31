@@ -8,7 +8,6 @@ export type EmbeddedProperty = Shape & { readOnly?: boolean; writeOnly?: boolean
 
 /** The fields of an entity written as one shape, which `EmbeddedFields` reads back. */
 export class EmbeddedShape {
-  /** The entity a shape was written from, by its `properties`: `optional()` keeps those and copies the rest. */
   private static readonly entities = new WeakMap<object, SchemaView>();
 
   /**

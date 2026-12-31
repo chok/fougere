@@ -21,7 +21,6 @@ export class EmbeddedFields {
 
   readonly isList: boolean;
 
-  /** The field of what is not named: the items of a list, the values of a dictionary. */
   private readonly others: Field | undefined;
 
   private constructor({ type, properties = {}, required, additionalProperties, propertyNames, prefixItems = [], items }: Partial<Shape>) {
@@ -45,7 +44,6 @@ export class EmbeddedFields {
     return this.isList ? Array.isArray(value) : isObject(value);
   }
 
-  /** The value as a row, the items of a list under their position. */
   toRow(value: Row | unknown[]): Row {
     return Array.isArray(value) ? Object.fromEntries(value.entries()) : value;
   }
@@ -54,7 +52,6 @@ export class EmbeddedFields {
     return this.isList ? Object.values(row) : row;
   }
 
-  /** The fields of a row, those it does not name included. */
   fieldsOf(row: Row): Fields {
     const { others } = this;
     if (!others) return this.fields;
@@ -62,7 +59,6 @@ export class EmbeddedFields {
     return { ...this.fields, ...Object.fromEntries(Object.keys(row).filter((key) => !Object.hasOwn(this.fields, key)).map((key) => [key, others])) };
   }
 
-  /** Two items of a list under one key: which one is there would not be known. */
   givenTwice(row: Row): ValidationError | undefined {
     const key = this.isList ? this.keyOfItems : undefined;
     if (key === undefined) return undefined;
@@ -77,22 +73,18 @@ export class EmbeddedFields {
     return undefined;
   }
 
-  /** A key as it is compared: a date is one with the text it is stored under. */
   static keyText(key: unknown): string | undefined {
     return JSON.stringify(key);
   }
 
-  /** The fields of the entity it holds, one or several of it. */
   get entityFields(): Fields {
     return this.isList ? EmbeddedFields.of(this.others?.shape)?.fields ?? {} : this.fields;
   }
 
-  /** The field an item of the list is known by. */
   get keyOfItems(): string | undefined {
     return Object.entries(this.entityFields).find(([, field]) => field.role?.primary)?.[0];
   }
 
-  /** Nothing to read in a list of plain texts, however long. */
   private static toRead(shape: unknown): Field | undefined {
     const isRead = isObject(shape) && ['date', 'object', 'array'].includes(Shapes.typeOf(shape as unknown as Shape) ?? '');
 

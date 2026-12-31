@@ -60,7 +60,6 @@ export class InputValidator {
       .map((key) => ({ path: [key], message: InputRefusal.unknownField }));
   }
 
-  /** What a change leaves out stays: of the row itself, or of an entity inside that its key tells from another. */
   private mayBeStored(input: Record<string, unknown>): boolean {
     if (!this.options.patch || !this.options.isPart) return this.options.patch ?? false;
 

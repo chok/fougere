@@ -25,7 +25,6 @@ export class Visibility {
     return this.fieldsWhere((field) => Boundary.of(field).out !== 'closed');
   }
 
-  /** Whether a field is kept from callers, in the entities it holds too. */
   hides(): boolean {
     return Object.values(this.fields).some((field) =>
       Boundary.of(field).out === 'closed' || Visibility.of(EmbeddedFields.of(field.shape)?.entityFields ?? {}).hides());
@@ -42,7 +41,6 @@ export class Visibility {
     return { ...input, ...Object.fromEntries(blank.map(([key]) => [key, null])) };
   }
 
-  /** A row that was read, as a caller may send it back: without what the server writes, at any depth. */
   toSend(row: Record<string, unknown>): Record<string, unknown> {
     const { fields } = this;
 
@@ -59,7 +57,6 @@ export class Visibility {
     return embedded.toValue(Visibility.of(embedded.fieldsOf(row)).toSend(row));
   }
 
-  /** What another process sent; a value it cannot convert stays as it is. */
   decode(record: Record<string, unknown>): Record<string, unknown> {
     const row: Record<string, unknown> = { ...record };
     for (const [key, field] of Object.entries(this.fields)) {

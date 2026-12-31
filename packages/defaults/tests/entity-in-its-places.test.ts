@@ -1,7 +1,3 @@
-/**
- * One entity kept in three places, a table of its own, a list of another and a field of another, on two storages:
- * from the call of a caller to the row, it obeys the same rules and answers the same thing.
- */
 import { describe, expect, it } from 'vitest';
 import { Boundaries, Field, Visibility, created, date, entity, immutable, json, list, lowerFirst, number, optional, primary, readOnly, text, updated, writeOnly, type SchemaView } from '@fougere/schema';
 import { Crud, Invocation, createApp, createLocalRunner, crud, frond } from '@fougere/core';
@@ -26,7 +22,6 @@ class NamedFrame extends entity({ id: primary(), name: text(), ticket: json(Name
 type Row = Record<string, any>;
 interface Place {
   entity: SchemaView;
-  /** The key its caller writes, when nobody makes it. */
   key?: Row;
   holding(ticket: Row): Row;
   held(row: Row): Row;

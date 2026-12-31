@@ -38,7 +38,6 @@ export class FieldValueValidator {
     return this.refusalInside(value, this.options.isRefused || refusal !== undefined) ?? refusal ?? this.refusalOfFormat(value) ?? { value };
   }
 
-  /** What JSON Schema says of the whole value, once: a part of it is judged with it. */
   private refusalOfShape(value: unknown): Verdict | undefined {
     const { shape } = this.field;
     if (Number.isNaN(value)) return { message: 'Expected a number' };
@@ -49,7 +48,6 @@ export class FieldValueValidator {
     return refusal && (refusal.path.length > 0 ? refusal : { message: refusal.message });
   }
 
-  /** What an object or a list holds, judged as the row of an entity: who may write it, and its formats. */
   private refusalInside(value: unknown, isRefused: boolean): Verdict | undefined {
     const embedded = EmbeddedFields.of(this.field.shape);
     if (!embedded?.holds(value)) return undefined;
@@ -71,7 +69,6 @@ export class FieldValueValidator {
     return accepts && !accepts(value) ? { message: `String does not match format "${name}".` } : undefined;
   }
 
-  /** Which field may be missing depends on who writes it and when: `refusalInside` says it, as it does of a row. */
   private static withoutRequired(shape: Shape): Shape {
     const known = this.partial.get(shape);
     if (known) return known;
@@ -89,7 +86,6 @@ export class FieldValueValidator {
     return partial;
   }
 
-  /** The value with its dates as text, the only form JSON Schema judges. */
   private static withoutDates(shape: Shape | undefined, value: unknown): unknown {
     if (Shapes.typeOf(shape) === 'date') return value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : value;
     const embedded = EmbeddedFields.of(shape);
