@@ -22,3 +22,5 @@
 - A field that takes `null`, left blank in a terminal or in GraphQL, is sent as `null` to create a row; it was refused as `Required`.
 - `field.canBeEmpty()` says whether a person may leave it blank.
 - A minimum above its maximum is refused on any field, not only on one made by `text()`, `number()` or `list()`. An option a word does not know is refused as `Unknown option 'mx'`.
+- `readOnly` and `writeOnly` are heard at a position of a list (`prefixItems`) and in a dictionary (`additionalProperties`), where a hidden field went out.
+- A text format replaced while the process runs is applied to the fields already used.

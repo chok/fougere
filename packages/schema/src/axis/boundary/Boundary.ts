@@ -1,6 +1,5 @@
 import { EmbeddedFields } from '../../field/EmbeddedFields.js';
 import type { Field } from '../../field/Field.js';
-import { isObject } from '../../lib/utils.js';
 import { Format, type Accepted } from '../../lib/Format.js';
 import type { Verdict } from '../../lib/Verdict.js';
 import { SchemaError } from '../../SchemaError.js';
@@ -72,21 +71,20 @@ export class Boundary {
   private static fromWire(shape: Shape | undefined, value: unknown): Verdict {
     if (Shapes.typeOf(shape) === 'date') return Boundaries.decoders.resolve('isoDate')(value);
     const embedded = EmbeddedFields.of(shape);
-    if (embedded && isObject(value)) return new RowBoundary(embedded.fields).decode(value);
-    const item = EmbeddedFields.itemOf(shape);
-    if (!item || !Array.isArray(value)) return { value };
-    const verdict = RowBoundary.ofList(item, value).decode(Object.fromEntries(value.entries()));
+    if (!embedded?.holds(value)) return { value };
+    const row = embedded.toRow(value);
+    const verdict = new RowBoundary(embedded.fieldsOf(row)).decode(row);
 
-    return 'value' in verdict ? { value: Object.values(verdict.value as object) } : verdict;
+    return 'value' in verdict ? { value: embedded.toValue(verdict.value as Record<string, unknown>) } : verdict;
   }
 
   private static toWire(shape: Shape | undefined, value: unknown): unknown {
     if (Shapes.typeOf(shape) === 'date') return Boundaries.encoders.resolve('isoDate')(value);
     const embedded = EmbeddedFields.of(shape);
-    if (embedded && isObject(value)) return new RowBoundary(embedded.fields).encode(value, embedded.isClosed);
-    const item = EmbeddedFields.itemOf(shape);
+    if (!embedded?.holds(value)) return value;
+    const row = embedded.toRow(value);
 
-    return item && Array.isArray(value) ? Object.values(RowBoundary.ofList(item, value).encode(Object.fromEntries(value.entries()))) : value;
+    return embedded.toValue(new RowBoundary(embedded.fieldsOf(row)).encode(row, embedded.isClosed));
   }
 }
 

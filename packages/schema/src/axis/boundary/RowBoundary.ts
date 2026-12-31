@@ -1,4 +1,3 @@
-import type { Field } from '../../field/Field.js';
 import type { Fields } from '../../field/Fields.js';
 import type { Verdict } from '../../lib/Verdict.js';
 import { Boundary } from './Boundary.js';
@@ -7,10 +6,6 @@ type Row = Record<string, unknown>;
 
 export class RowBoundary {
   constructor(private readonly fields: Fields) {}
-
-  static ofList(item: Field, { length }: readonly unknown[]): RowBoundary {
-    return new RowBoundary(Object.fromEntries(Array.from({ length }, (_, index) => [index, item])));
-  }
 
   decode(row: Row): Verdict {
     const decoded: Row = { ...row };

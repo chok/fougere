@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Boundaries, Field, Generators, InputValidator, Visibility, created, date, entity, json, list, primary, readOnly, ref, text, writeOnly, type Shape } from '../src/index.js';
+import { Boundaries, Field, Generators, InputValidator, StringFormats, Visibility, created, date, entity, json, list, primary, readOnly, ref, text, writeOnly, type Shape } from '../src/index.js';
 
 class Person extends entity({ name: text(), password: writeOnly(text()) }) {}
 class Team extends entity({ boss: json(Person), members: list(json(Person)) }) {}
@@ -29,6 +29,11 @@ describe('a writeOnly field of an object in a field never goes out', () => {
     isHidden(json(Team).with(copied), { boss: anne, members: [anne] });
   });
 
+  it('at a position of a list, and in a dictionary', () => {
+    isHidden(new Field({ shape: { type: 'array', prefixItems: [json(Person).shape] } }), [anne]);
+    isHidden(new Field({ shape: { type: 'object', additionalProperties: json(Person).shape } }), { boss: anne });
+  });
+
   it('with an encoder of one\'s own on the object that holds it', () => {
     class Company extends entity({ team: json(Team).with(copied) }) {}
     isHidden(json(Company), { team: { boss: anne, members: [anne] } });
@@ -53,6 +58,21 @@ describe('an object written in JSON Schema, open to other keys', () => {
 
   it('keeps the keys it does not name', () => {
     expect(send(product, { pin: '1234', color: 'red' })).toEqual({ success: true, data: { field: { pin: '1234', color: 'red' } } });
+  });
+
+  it('refuses a key it forbids', () => {
+    expect(refusal({ type: 'object', properties: { x: false } }, { x: 1 })).toBeDefined();
+    expect(refusal({ type: 'object', properties: { x: false } }, {})).toBeUndefined();
+  });
+
+  it('follows a reference to a definition', () => {
+    const measured: Shape = { type: 'object', properties: { size: { $ref: '#/$defs/size' } }, $defs: { size: { type: 'number' } } };
+    expect(refusal(measured, { size: 1 })).toBeUndefined();
+    expect(refusal(measured, { size: 'big' })).toBe('field.size: Expected number, got string.');
+  });
+
+  it('accepts a format it does not know, which JSON Schema takes for a note', () => {
+    expect(refusal({ type: 'object', properties: { color: { type: 'string', format: 'color' } } }, { color: 'red' })).toBeUndefined();
   });
 
   it('refuses a key required and not described', () => {
@@ -122,5 +142,17 @@ describe('a declaration refused', () => {
   it('leaves no generator behind', () => {
     expect(() => primary({ generate: ['left', () => 'x'], nope: 1 } as never)).toThrow("Unknown option 'nope'");
     expect(Generators.find('left')).toBeUndefined();
+  });
+});
+
+describe('a text format', () => {
+  it('is the one registered now, for a field already used', () => {
+    StringFormats.register('letter', (value) => value === 'A');
+    const field = text({ format: 'letter' });
+    const accepts = (value: string) => InputValidator.of({ field }).validate({ field: value }).success;
+    expect([accepts('A'), accepts('B')]).toEqual([true, false]);
+
+    StringFormats.register('letter', (value) => value === 'B', { force: true });
+    expect([accepts('A'), accepts('B')]).toEqual([false, true]);
   });
 });

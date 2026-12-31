@@ -67,7 +67,10 @@ export class InputValidator {
     if (this.options.patch && !this.options.byServer && Lifecycle.of(field).update === 'forbidden')
       return { message: InputRefusal.immutable };
 
-    return FieldValueValidator.of(field, { byServer: this.options.byServer }).parse(value);
+    const { byServer, isPart } = this.options;
+    const validator = FieldValueValidator.of(field, { byServer, isPart });
+
+    return isPart ? validator.validate(value) : validator.parse(value);
   }
 
   private whenAbsent(field: Field): Verdict | undefined {
