@@ -1,5 +1,7 @@
-import type { ErrorDescriptor } from './ErrorDescriptor.js';
-
-export interface FougereErrorOptions extends Omit<ErrorDescriptor, 'code' | 'kind' | 'message'> {
+export interface FougereErrorOptions {
   cause?: unknown;
+  details?: unknown;
+  address?: string;
+  operation?: string;
+  trackingId?: string;
 }
