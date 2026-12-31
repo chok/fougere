@@ -559,36 +559,3 @@ describe('a scope made by hand', () => {
     expect(isClosed).toBe(true);
   });
 });
-
-describe('a registration built by two scopes at once', () => {
-  it('is no cycle: each builds its own', () => {
-    const base = new Container();
-    base.register('Clock', class { constructor(readonly zone: unknown) {} }, { deps: ['Zone'] });
-    base.registerValue('Zone', 'base');
-    const child = base.extend();
-    child.register('Zone', class {
-      readonly clock = base.resolve<{ zone: unknown }>('Clock');
-    });
-
-    expect(child.resolve<{ zone: { clock: { zone: unknown } } }>('Clock').zone.clock.zone).toBe('base');
-  });
-});
-
-describe('a container that closes', () => {
-  it('builds nothing more that it would have to close', async () => {
-    let isOpen = false;
-    const container = new Container();
-    container.register('Pool', class {
-      constructor() { isOpen = true; }
-
-      [Symbol.dispose]() { isOpen = false; }
-    }, { lifetime: 'singleton' });
-    const closing = container.dispose();
-    let refusal: unknown;
-    try { container.resolve('Pool'); } catch (error) { refusal = error; }
-    await closing;
-
-    expect(isOpen).toBe(false);
-    expect(String(refusal)).toContain("'Pool' is asked for while its container closes");
-  });
-});

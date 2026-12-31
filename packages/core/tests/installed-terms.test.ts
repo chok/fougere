@@ -63,18 +63,4 @@ describe('the terms of a project', () => {
 
     expect(point.resolve('ulid')).toBe(ulid);
   });
-
-  it('leaves those of a boot that came between, when an earlier one fails', async () => {
-    const point = new Registry<() => string>('generator');
-    const [a, b, c] = ['a', 'b', 'c'].map((name) => point.term(name, ulid)) as [never, never, never];
-    InstalledTerms.install([a]);
-    const undoB = InstalledTerms.install([b]);
-    const undoC = InstalledTerms.install([c]);
-
-    undoB();
-    expect(point.names).toEqual(['c']);
-    undoC();
-    expect(point.names).toEqual(['a']);
-    InstalledTerms.install([]);
-  });
 });

@@ -10,14 +10,10 @@ interface Installed {
 export class InstalledTerms {
   private static installed: Installed[] = [];
 
-  /** The terms of each project that started, the last one's being in place. */
-  private static readonly projects: { terms: readonly Term<unknown>[] }[] = [];
-
   /** Puts these in place of those before them, all or none, and hands back how to undo it. */
   static install(terms: readonly Term<unknown>[]): () => void {
-    const project = { terms };
-    InstalledTerms.projects.push(project);
-    const undo = () => InstalledTerms.leave(project);
+    const former = InstalledTerms.installed.map(({ term }) => term);
+    const undo = () => InstalledTerms.replaceBy(former);
     try {
       InstalledTerms.replaceBy(terms);
     } catch (refusal) {
@@ -26,16 +22,6 @@ export class InstalledTerms {
     }
 
     return undo;
-  }
-
-  private static leave(project: { terms: readonly Term<unknown>[] }): void {
-    const { projects } = InstalledTerms;
-    const position = projects.indexOf(project);
-    if (position === -1) return;
-
-    const isInPlace = position === projects.length - 1;
-    projects.splice(position, 1);
-    if (isInPlace) InstalledTerms.replaceBy(projects.at(-1)?.terms ?? []);
   }
 
   /** Installs them for what `run` starts; when it fails, those before them come back. */
