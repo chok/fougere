@@ -183,4 +183,16 @@ describe('Graph', () => {
     expect(graph.order()).toHaveLength(100_000);
     expect(graph.cycles()).toHaveLength(100_000);
   });
+
+  it('orders without reading the loops, however they overlap', () => {
+    const graph = new Graph<number>();
+    const size = 20_000;
+    for (let node = size - 1; node >= 0; node--) graph.add(node);
+    for (let node = size - 1; node >= 0; node--) graph.connect(size - 1, node, 'back');
+    for (let node = 1; node < size; node++) graph.connect(node - 1, node, 'next');
+    const start = performance.now();
+
+    expect(graph.order()).toHaveLength(size);
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
 });
