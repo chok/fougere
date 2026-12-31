@@ -16,12 +16,16 @@ export class Registry<T> {
     private readonly hint?: string,
     entries: Iterable<readonly [string, T]> = [],
   ) {
-    for (const [name, value] of entries) this.register(name, value);
+    for (const [name, value] of entries) this.add(name, value, false);
   }
 
   /** `force` registers the value even when the name has another; without it, a second value is refused. */
   register(name: string, value: T, { force = false }: RegisterOptions = {}): void {
-    const existing = this.find(name);
+    this.add(name, value, force);
+  }
+
+  private add(name: string, value: T, force: boolean): void {
+    const existing = this.values.get(name);
 
     if (!force && existing !== undefined && existing !== value) {
       throw new RegistryError(

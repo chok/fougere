@@ -69,3 +69,20 @@ describe('the entries a registry starts with', () => {
     expect(new Registry('source', undefined, [['sqlite', 1], ['sqlite', 1]]).names).toEqual(['sqlite']);
   });
 });
+
+describe('a registry that extends another', () => {
+  it('starts with its entries before its own register() can answer', () => {
+    class Counted extends Registry<number> {
+      readonly #registered: string[] = [];
+
+      override register(name: string, value: number): void {
+        this.#registered.push(name);
+        super.register(name, value);
+      }
+    }
+    const counted = new Counted('source', undefined, [['a', 1]]);
+    counted.register('b', 2);
+
+    expect(counted.names).toEqual(['a', 'b']);
+  });
+});
