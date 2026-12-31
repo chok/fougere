@@ -3,5 +3,5 @@ export interface FougereErrorOptions {
   details?: unknown;
   address?: string;
   operation?: string;
-  id?: string;
+  trackingId?: string;
 }

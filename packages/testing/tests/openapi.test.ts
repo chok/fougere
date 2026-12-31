@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { openApiOf, PublishedApi } from '@fougere/adapter-rest';
 import { answered } from './web.js';
-import { createApp, frond, type App } from '@fougere/core';
+import { ConflictError, createApp, frond, type App } from '@fougere/core';
 import { testApp } from '../src/index.js';
 
 const app = await testApp({ root: join(import.meta.dirname, 'fixtures'), fronds: ['press'] });
@@ -56,6 +56,12 @@ describe('the OpenAPI document', () => {
     expect(created['404']).toBeUndefined();
     expect(codesOf(created['400'])).toEqual(['BAD_REQUEST']);
     expect(codesOf(created['422'])).toEqual(['VALIDATION_FAILED']);
+  });
+
+  it('describes a refusal by the names it is answered under', () => {
+    const { Refusal: refusal } = document.components.schemas as Record<string, { properties: object }>;
+
+    expect(Object.keys(refusal!.properties)).toEqual(expect.arrayContaining(Object.keys(new ConflictError('taken').toJSON())));
   });
 
   it('writes a schema once, as the card writes it, and says who writes each field', () => {

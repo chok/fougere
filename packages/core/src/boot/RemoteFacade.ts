@@ -1,7 +1,7 @@
 import { FougereError } from '@fougere/error';
 import { decoded } from '../dispatch/decoded.js';
 import { OperationCall } from '../dispatch/OperationCall.js';
-import { codeOf, type DeclaredError } from '../wire/refusals.js';
+import { codeOf, kindOf, type DeclaredError } from '../wire/refusals.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { StateShape } from '../wire/StateShape.js';
@@ -42,14 +42,14 @@ export class RemoteFacade {
   /** An error of the project under its own class, so `instanceof` answers as it does in one process. */
   private asDeclared(error: unknown, operation: string): unknown {
     if (!(error instanceof FougereError)) return error;
-    const errorClass = this.errorsOf(operation).find((declared) => codeOf(declared) === error.code);
+    const errorClass = this.errorsOf(operation).find((declared) => codeOf(declared) === error.code && kindOf(declared) === error.kind);
 
     return typeof errorClass === 'function' && !(error instanceof errorClass) ? RemoteFacade.recreate(error, errorClass) : error;
   }
 
   /** The same error under its own class, whose constructor is not run: what it was given stayed in the other process. */
-  private static recreate({ message, cause, details, address, operation, id }: FougereError, errorClass: abstract new (...args: never[]) => FougereError): FougereError {
-    const error = Reflect.construct(FougereError, [message, { cause, details, address, operation, id }], errorClass) as FougereError;
+  private static recreate({ message, cause, details, address, operation, trackingId }: FougereError, errorClass: abstract new (...args: never[]) => FougereError): FougereError {
+    const error = Reflect.construct(FougereError, [message, { cause, details, address, operation, trackingId }], errorClass) as FougereError;
     error.stack = `${error.name}: ${message}`;
 
     return error;

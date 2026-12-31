@@ -76,7 +76,7 @@ export class ErrorParser {
       address: this.text('address'),
       operation: this.text('operation'),
       details: this.raw.details,
-      id: this.text('id'),
+      trackingId: this.text('trackingId'),
     };
   }
 

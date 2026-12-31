@@ -9,6 +9,10 @@ import { FougereError } from './FougereError.js';
 export class PublicError extends FougereError {
   static override readonly kind: ErrorKind = 'BAD_REQUEST';
 
+  override get kind(): ErrorKind {
+    return (this.constructor as typeof PublicError).kind;
+  }
+
   override isRefusal(): boolean {
     return true;
   }

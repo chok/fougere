@@ -14,7 +14,7 @@ export class NamedSchemas {
       code: { type: 'string' },
       message: { type: 'string' },
       details: {},
-      id: { type: 'string', description: 'What the logs name it by.' },
+      trackingId: { type: 'string', description: 'What the logs name it by.' },
     },
     required: ['code', 'message'],
   };

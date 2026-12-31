@@ -6,11 +6,11 @@ export class ErrorFormat {
 
   /** Ex: `['#3fa9c1d2', TypeError]`, with `'could not list'` between them when it was thrown for another one. */
   parts(): unknown[] {
-    const { id, message } = this.error;
+    const { trackingId, message } = this.error;
     const cause = this.firstCause();
     const isSaidByCause = (cause as { message?: unknown }).message === message;
 
-    return isSaidByCause ? [`#${id}`, cause] : [`#${id}`, message, cause];
+    return isSaidByCause ? [`#${trackingId}`, cause] : [`#${trackingId}`, message, cause];
   }
 
   /** What broke first, however many errors were thrown for it. */

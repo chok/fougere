@@ -81,7 +81,7 @@ export default class LogsCommand extends Command {
 
     return [
       [pc.dim(lead), depth === 0 ? pc.bold(name) : name, call.ms! >= LogsCommand.SLOW_MS ? pc.yellow(took) : pc.dim(took), this.outcome(call, depth)].join('  ').trimEnd(),
-      ...(call.refusal?.at ? [`${' '.repeat(lead.length + LogsCommand.NAME_WIDTH + took.length + 6)}${pc.dim(`${call.refusal.at}  #${call.refusal.id}`)}`] : []),
+      ...(call.refusal?.at ? [`${' '.repeat(lead.length + LogsCommand.NAME_WIDTH + took.length + 6)}${pc.dim(`${call.refusal.at}  #${call.refusal.trackingId}`)}`] : []),
       ...made.flatMap((node) => this.lines(node, source, depth + 1)),
     ];
   }

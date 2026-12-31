@@ -20,7 +20,7 @@ const snapshot: PanelSnapshot = {
     call(2, 'send', { parent: 1, startedAt: 1_005, ms: 400 }),
     call(3, 'mail', { parent: 1, startedAt: 1_006, ms: 900, isAnnounced: true }),
     call(4, 'place', { status: 'refused', refusal: { code: 'VALIDATION_FAILED', message: 'nte: Unknown field', fields: [{ path: 'nte', message: 'Unknown field' }] } }),
-    call(5, 'summary', { status: 'failed', refusal: { code: 'TypeError', message: 'no <b>customer</b>', at: 'fronds/shop/OrderHandler.ts:45', id: '7484ebd1' } }),
+    call(5, 'summary', { status: 'failed', refusal: { code: 'TypeError', message: 'no <b>customer</b>', at: 'fronds/shop/OrderHandler.ts:45', trackingId: '7484ebd1' } }),
   ],
   statements: [select(1, 1_002), select(1, 1_003), select(1, 1_004)],
   lines: [

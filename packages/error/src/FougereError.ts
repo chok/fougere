@@ -18,11 +18,11 @@ export class FougereError extends Error {
 
   readonly details?: unknown;
 
-  readonly id: string;
+  readonly trackingId: string;
 
   constructor(
     message: string,
-    { cause, details, address, operation, id }: FougereErrorOptions = {},
+    { cause, details, address, operation, trackingId }: FougereErrorOptions = {},
   ) {
     super(message, cause === undefined ? undefined : { cause });
 
@@ -30,14 +30,14 @@ export class FougereError extends Error {
     this.operation = operation;
     this.details = details;
 
-    this.id = id ?? this.forwardedId() ?? this.newId();
+    this.trackingId = trackingId ?? this.forwardedTrackingId() ?? this.newTrackingId();
   }
 
-  protected forwardedId(): string | undefined {
-    return this.cause instanceof FougereError ? this.cause.id : undefined;
+  protected forwardedTrackingId(): string | undefined {
+    return this.cause instanceof FougereError ? this.cause.trackingId : undefined;
   }
 
-  protected newId(): string {
+  protected newTrackingId(): string {
     return Math.random().toString(16).slice(2, 10);
   }
 
@@ -65,7 +65,7 @@ export class FougereError extends Error {
   }
 
   get kind(): ErrorKind {
-    return (this.constructor as typeof FougereError).kind;
+    return 'INTERNAL_ERROR';
   }
 
   isRefusal(): boolean {
@@ -87,7 +87,7 @@ export class FougereError extends Error {
       ...(this.address && { address: this.address }),
       ...(this.operation && { operation: this.operation }),
       ...(this.details !== undefined && { details: this.details }),
-      id: this.id,
+      trackingId: this.trackingId,
     };
   }
 }

@@ -21,18 +21,18 @@ describe('an error in a line', () => {
   it('is what broke, under the id of the FougereError that holds it', () => {
     const error = FougereError.from(bug);
 
-    expect(printed(error)).toEqual(['cart.list', `#${error.id}`, bug]);
+    expect(printed(error)).toEqual(['cart.list', `#${error.trackingId}`, bug]);
   });
 
   it('keeps the words of the one thrown for it', () => {
     const error = new FougereError('Could not list', { cause: FougereError.from(bug) });
 
-    expect(printed(error)).toEqual(['cart.list', `#${error.id}`, 'Could not list', bug]);
+    expect(printed(error)).toEqual(['cart.list', `#${error.trackingId}`, 'Could not list', bug]);
   });
 
   it('is itself when it holds none', () => {
     const error = new ConflictError('taken');
 
-    expect(printed(error)).toEqual(['cart.list', `#${error.id}`, error]);
+    expect(printed(error)).toEqual(['cart.list', `#${error.trackingId}`, error]);
   });
 });
