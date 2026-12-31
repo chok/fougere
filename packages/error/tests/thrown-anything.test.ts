@@ -64,3 +64,13 @@ describe('one failure, however deep it is', () => {
     expect(typeof FougereError.from(closed).message).toBe('string');
   });
 });
+
+describe('two native errors, one thrown for the other', () => {
+  it.each(['the outer first', 'the inner first'])('have one id, %s', (order) => {
+    const inner = new Error('inner');
+    const outer = new Error('outer', { cause: inner });
+    const [one, other] = order === 'the outer first' ? [outer, inner] : [inner, outer];
+
+    expect(FougereError.from(one).id).toBe(FougereError.from(other).id);
+  });
+});

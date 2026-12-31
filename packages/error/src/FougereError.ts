@@ -34,13 +34,11 @@ export class FougereError extends Error {
     this.details = details;
 
     this.id = id ?? this.forwardedId() ?? this.newId();
-    if (typeof cause === 'object' && cause !== null) FougereError.ids.set(cause, this.id);
+    for (const known of this.causes()) if (!FougereError.ids.has(known)) FougereError.ids.set(known, this.id);
   }
 
   protected forwardedId(): string | undefined {
-    const seen = new Set<unknown>();
-    for (let cause = this.cause; typeof cause === 'object' && cause !== null && !seen.has(cause); cause = FougereError.causeOf(cause)) {
-      seen.add(cause);
+    for (const cause of this.causes()) {
       const id = cause instanceof FougereError ? cause.id : FougereError.ids.get(cause);
       if (id !== undefined) return id;
     }
@@ -67,8 +65,12 @@ export class FougereError extends Error {
     return error;
   }
 
-  private static causeOf(thrown: object): unknown {
-    return thrown instanceof Error ? thrown.cause : undefined;
+  /** What it was thrown for, then what that was thrown for, each once. */
+  private causes(): ReadonlySet<object> {
+    const causes = new Set<object>();
+    for (let cause = this.cause; typeof cause === 'object' && cause !== null && !causes.has(cause); cause = cause instanceof Error ? cause.cause : undefined) causes.add(cause);
+
+    return causes;
   }
 
   private static textOf(thrown: unknown): string {
