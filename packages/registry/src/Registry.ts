@@ -16,19 +16,14 @@ export class Registry<T> {
     private readonly hint?: string,
     entries: Iterable<readonly [string, T]> = [],
   ) {
-    for (const [name, value] of entries) this.add(name, value, false);
+    for (const [name, value] of entries) this.register(name, value);
   }
 
   /** `force` registers the value even when the name has another; without it, a second value is refused. */
   register(name: string, value: T, { force = false }: RegisterOptions = {}): void {
-    this.add(name, value, force);
-  }
+    const existing = this.find(name);
 
-  private add(name: string, value: T, force: boolean): void {
-    const existing = this.values.get(name);
-    const isTaken = this.values.has(name);
-
-    if (!force && isTaken && existing !== value) {
+    if (!force && existing !== undefined && existing !== value) {
       throw new RegistryError(
         `The ${this.label} '${name}' is registered twice, with two different values. Rename one, or pass { force: true } to take the place of the first. ` +
           'A file of your project is read again when it changes: there, export a term() from vocabulary/ instead.',
@@ -51,9 +46,10 @@ export class Registry<T> {
   }
 
   resolve(name: string): T {
-    if (!this.values.has(name)) throw this.unknown(name);
+    const value = this.find(name);
+    if (value === undefined) throw this.unknown(name);
 
-    return this.values.get(name) as T;
+    return value;
   }
 
   get names(): string[] {
