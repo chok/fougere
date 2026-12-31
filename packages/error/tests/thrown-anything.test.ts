@@ -14,10 +14,10 @@ describe('an error made of anything thrown', () => {
 
   it('has one id, however many times the same error is read', () => {
     const thrown = new Error('boom');
-    const { id } = FougereError.from(thrown);
-    expect(FougereError.from(thrown).id).toBe(id);
-    expect(new NotFoundError('no row', { cause: thrown }).id).toBe(id);
-    expect(FougereError.from(new Error('boom')).id).not.toBe(id);
+    const { trackingId } = FougereError.from(thrown);
+    expect(FougereError.from(thrown).trackingId).toBe(trackingId);
+    expect(new NotFoundError('no row', { cause: thrown }).trackingId).toBe(trackingId);
+    expect(FougereError.from(new Error('boom')).trackingId).not.toBe(trackingId);
   });
 
   describe('its id', () => {
@@ -25,7 +25,7 @@ describe('an error made of anything thrown', () => {
 
     it.each([0, 0.5, 0.1])('has eight characters when the draw is %d', (draw) => {
       vi.spyOn(Math, 'random').mockReturnValue(draw);
-      expect(new FougereError('boom').id).toMatch(/^[0-9a-f]{8}$/);
+      expect(new FougereError('boom').trackingId).toMatch(/^[0-9a-f]{8}$/);
     });
   });
 });

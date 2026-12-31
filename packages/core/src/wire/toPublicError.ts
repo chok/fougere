@@ -6,8 +6,8 @@ const log = new Logger('error');
 /** What a caller may read of anything thrown: all of a `PublicError`, and of any other the id the log names it by. */
 export function toPublicError(thrown: unknown): ErrorDescriptor {
   const error = FougereError.from(thrown);
-  const { address, operation, id } = error;
+  const { address, operation, trackingId } = error;
   if (!error.isRefusal()) log.error([address, operation].filter(Boolean).join('.') || 'internal', error);
 
-  return (error instanceof PublicError ? error : new FougereError('Internal error', { address, operation, id })).toJSON();
+  return (error instanceof PublicError ? error : new FougereError('Internal error', { address, operation, trackingId })).toJSON();
 }

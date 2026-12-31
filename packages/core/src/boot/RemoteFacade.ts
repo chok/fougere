@@ -48,8 +48,8 @@ export class RemoteFacade {
   }
 
   /** The same error under its own class, whose constructor is not run: what it was given stayed in the other process. */
-  private static recreate({ message, cause, details, address, operation, id }: FougereError, errorClass: abstract new (...args: never[]) => FougereError): FougereError {
-    const error = Reflect.construct(FougereError, [message, { cause, details, address, operation, id }], errorClass) as FougereError;
+  private static recreate({ message, cause, details, address, operation, trackingId }: FougereError, errorClass: abstract new (...args: never[]) => FougereError): FougereError {
+    const error = Reflect.construct(FougereError, [message, { cause, details, address, operation, trackingId }], errorClass) as FougereError;
     error.stack = `${error.name}: ${message}`;
 
     return error;

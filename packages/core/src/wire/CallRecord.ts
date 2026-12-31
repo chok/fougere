@@ -5,7 +5,7 @@ export interface CallRefusal {
   code?: string;
   message: string;
   /** What its caller was told of a failure, and what the logs name it by. */
-  id?: string;
+  trackingId?: string;
   /** The fields a validation refused. */
   fields?: { path: string; message: string }[];
   /** The line of the project a failure comes from, `fronds/shop/handlers/OrderHandler.ts:45`. */

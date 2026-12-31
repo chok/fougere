@@ -58,7 +58,7 @@ describe('a call', () => {
 
     expect(refused!.refusal).toMatchObject({ code: 'VALIDATION_FAILED', fields: [{ path: 'title', message: 'Required' }] });
     expect(refused!.refusal).not.toHaveProperty('at');
-    expect(failed!.refusal).toMatchObject({ at: expect.stringMatching(/^tests\/app\.ts:\d+$/), id: expect.any(String) });
+    expect(failed!.refusal).toMatchObject({ at: expect.stringMatching(/^tests\/app\.ts:\d+$/), trackingId: expect.any(String) });
   });
 
   it('says that an event called it, where nobody asked', async () => {

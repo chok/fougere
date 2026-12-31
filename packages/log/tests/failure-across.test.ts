@@ -55,10 +55,10 @@ describe('a failure in a process another one calls', () => {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'cart.checkout', params: {} }),
     });
-    const { error } = await response.json() as { error: { data: { message: string; id: string } } };
+    const { error } = await response.json() as { error: { data: { message: string; trackingId: string } } };
 
-    expect(error.data).toMatchObject({ code: 'INTERNAL_ERROR', message: 'Internal error', id: expect.stringMatching(/^[0-9a-f]{8}$/) });
-    expect(lines.map((line) => line.text)).toEqual(lines.map(() => expect.stringContaining(`#${error.data.id}`)));
+    expect(error.data).toMatchObject({ code: 'INTERNAL_ERROR', message: 'Internal error', trackingId: expect.stringMatching(/^[0-9a-f]{8}$/) });
+    expect(lines.map((line) => line.text)).toEqual(lines.map(() => expect.stringContaining(`#${error.data.trackingId}`)));
     expect(lines.flatMap((line) => line.args as Error[]).filter(({ stack }) => /\n\s+at /.test(stack ?? ''))).toEqual([expect.objectContaining({ message: 'no such column: price' })]);
     expect(lines.length).toBeGreaterThanOrEqual(2);
     expect(JSON.stringify(error)).not.toContain('price');

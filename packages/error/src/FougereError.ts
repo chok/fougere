@@ -8,7 +8,7 @@ import type { FougereErrorOptions } from './FougereErrorOptions.js';
 export class FougereError extends Error {
   static readonly kind: ErrorKind = 'INTERNAL_ERROR';
 
-  private static readonly ids = new WeakMap<Error, string>();
+  private static readonly trackingIds = new WeakMap<Error, string>();
 
   static get code(): string {
     return this.kind;
@@ -20,11 +20,11 @@ export class FougereError extends Error {
 
   readonly details?: unknown;
 
-  readonly id: string;
+  readonly trackingId: string;
 
   constructor(
     message: string,
-    { cause, details, address, operation, id }: FougereErrorOptions = {},
+    { cause, details, address, operation, trackingId }: FougereErrorOptions = {},
   ) {
     super(message, cause === undefined ? undefined : { cause });
 
@@ -32,17 +32,17 @@ export class FougereError extends Error {
     this.operation = operation;
     this.details = details;
 
-    this.id = id ?? this.forwardedId() ?? this.newId();
-    if (cause instanceof Error) FougereError.ids.set(cause, this.id);
+    this.trackingId = trackingId ?? this.forwardedTrackingId() ?? this.newTrackingId();
+    if (cause instanceof Error) FougereError.trackingIds.set(cause, this.trackingId);
   }
 
-  protected forwardedId(): string | undefined {
-    if (this.cause instanceof FougereError) return this.cause.id;
+  protected forwardedTrackingId(): string | undefined {
+    if (this.cause instanceof FougereError) return this.cause.trackingId;
 
-    return this.cause instanceof Error ? FougereError.ids.get(this.cause) : undefined;
+    return this.cause instanceof Error ? FougereError.trackingIds.get(this.cause) : undefined;
   }
 
-  protected newId(): string {
+  protected newTrackingId(): string {
     return Math.random().toString(16).slice(2, 10).padEnd(8, '0');
   }
 
@@ -100,7 +100,7 @@ export class FougereError extends Error {
       ...(this.address && { address: this.address }),
       ...(this.operation && { operation: this.operation }),
       ...(this.details !== undefined && { details: this.details }),
-      id: this.id,
+      trackingId: this.trackingId,
     };
   }
 }
