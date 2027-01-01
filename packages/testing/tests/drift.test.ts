@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
 import { createPeerRunner, type IdentityCard } from '@fougere/core';
 import { Invocation } from '@fougere/core/contract';
-import { testApp, driftOf, agrees, explain } from '../src/index.js';
+import { testApp, CardDrift } from '../src/index.js';
 
 /** Asked the way a consumer asks: `rpc.discover`, through the facade, not through an import. */
 const cardOf = async (fixture: string): Promise<IdentityCard> => {
@@ -25,32 +25,32 @@ describe('a card against the one it was copied from', () => {
   it('agrees with itself', async () => {
     const mine = await cardOf('fixtures-drift-old');
 
-    expect(agrees(driftOf(mine, mine, 'blog'))).toBe(true);
+    expect(new CardDrift(mine, mine, 'blog').isEmpty()).toBe(true);
   });
 
   it('names the operation the producer no longer serves', async () => {
-    const drift = driftOf(await cardOf('fixtures-drift-old'), await cardOf('fixtures-drift-new'), 'blog');
+    const drift = new CardDrift(await cardOf('fixtures-drift-old'), await cardOf('fixtures-drift-new'), 'blog');
 
     expect(drift.missingOps).toEqual([{ facade: 'post', ops: ['publish'] }]);
   });
 
   it('names the bound that moved under a facade still called', async () => {
-    const drift = driftOf(await cardOf('fixtures-drift-old'), await cardOf('fixtures-drift-new'), 'blog');
+    const drift = new CardDrift(await cardOf('fixtures-drift-old'), await cardOf('fixtures-drift-new'), 'blog');
 
     expect(drift.shapes.flatMap((one) => one.changes.map((change) => change.kind))).toContain('reshaped');
   });
 
   it('names the required field added to an event, which its readers leave out', async () => {
-    const drift = driftOf(await cardOf('fixtures-drift-old'), await cardOf('fixtures-drift-new'), 'blog');
+    const drift = new CardDrift(await cardOf('fixtures-drift-old'), await cardOf('fixtures-drift-new'), 'blog');
 
     expect(drift.events.map((one) => one.event)).toContain('postPublished');
-    expect(explain(drift).join('\n')).toMatch(/the readers leave it out until they re-sync/);
+    expect(drift.lines.join('\n')).toMatch(/the readers leave it out until they re-sync/);
   });
 
   it('reads as lines a deploy can act on', async () => {
-    const drift = driftOf(await cardOf('fixtures-drift-old'), await cardOf('fixtures-drift-new'), 'blog');
+    const drift = new CardDrift(await cardOf('fixtures-drift-old'), await cardOf('fixtures-drift-new'), 'blog');
 
-    expect(agrees(drift)).toBe(false);
-    expect(explain(drift).length).toBeGreaterThan(0);
+    expect(drift.isEmpty()).toBe(false);
+    expect(drift.lines.length).toBeGreaterThan(0);
   });
 });

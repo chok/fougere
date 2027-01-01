@@ -1,5 +1,5 @@
 export { Cases, type ValidationCase } from '@fougere/schema';
-export { driftOf, agrees, explain, type CardDrift } from '@fougere/core';
+export { CardDrift } from '@fougere/core';
 export { testApp, type TestApp } from './app/TestApp.js';
 export type { TestAppOptions } from './app/TestAppOptions.js';
 export { sampleInput } from './sample/sampleInput.js';

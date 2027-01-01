@@ -1,4 +1,4 @@
-import { kebabOf, RouteAddress, wordsOf, type ProtocolConfig } from '@fougere/core';
+import { kebabOf, RouteAddress, OperationName, type ProtocolConfig } from '@fougere/core';
 import type { HttpMethod } from '@fougere/http';
 import { pluralOf, Shapes } from '@fougere/schema';
 import type { RestRoute } from '../RestProtocol.js';
@@ -8,7 +8,6 @@ import { RestPath } from './RestPath.js';
 import { RowChange } from './RowChange.js';
 
 const CRUD = new Set(['list', 'findById', 'create', 'update', 'delete']);
-const REMOVING = new Set(['delete', 'remove']);
 
 /** Where an operation answers on REST: what was stated, else what its contract derives. */
 export class OperationAddress {
@@ -53,7 +52,7 @@ export class OperationAddress {
       );
     }
     if (kind === 'query') return 'GET';
-    if (REMOVING.has(wordsOf(this.operation)[0] ?? '')) return 'DELETE';
+    if (new OperationName(this.operation).isRemoval()) return 'DELETE';
 
     const change = RowChange.in(this.meta);
     if (!change) return 'POST';

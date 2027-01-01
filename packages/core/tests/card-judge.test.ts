@@ -10,7 +10,7 @@ const judged = (op: Record<string, unknown>, format?: string) => () => IdentityC
 
 describe('an op on a card is judged, whoever wrote the card', () => {
   it('lets a whole op through', () => {
-    expect(judged({ name: 'find', kind: 'query', cardinality: 'one', output: post, errors: ['NOT_FOUND'] })).not.toThrow();
+    expect(judged({ name: 'find', kind: 'query', cardinality: 'one', output: post, errors: [{ code: 'NOT_FOUND', kind: 'NOT_FOUND' }] })).not.toThrow();
   });
 
   it.each([
@@ -28,9 +28,9 @@ describe('an op on a card is judged, whoever wrote the card', () => {
   it('sets aside the words a newer minor added, and judges the rest', () => {
     const [major, minor] = CARD_FORMAT.split('.').map(Number);
     const newer = `${major}.${minor! + 1}`;
-    const read = IdentityCardReader.read(cardOf({ name: 'find', kind: 'query', cardinality: 'beaucoup', errors: ['NOT_FOUND', 'NAWAK'], retries: 3 }, newer), 'The card');
+    const read = IdentityCardReader.read(cardOf({ name: 'find', kind: 'query', cardinality: 'beaucoup', errors: [{ code: 'NOT_FOUND', kind: 'NOT_FOUND' }, { code: 'NAWAK', kind: 'NAWAK' }], retries: 3 }, newer), 'The card');
 
-    expect(read.fronds[0]?.facades[0]?.ops[0]).toEqual({ name: 'find', kind: 'query', errors: ['NOT_FOUND', 'NAWAK'], params: [] });
+    expect(read.fronds[0]?.facades[0]?.ops[0]).toEqual({ name: 'find', kind: 'query', errors: [{ code: 'NOT_FOUND', kind: 'NOT_FOUND' }, { code: 'NAWAK', kind: 'NAWAK' }], params: [] });
     expect(judged({ name: 'find' }, newer)).toThrow(/ops\.'find'/);
   });
 

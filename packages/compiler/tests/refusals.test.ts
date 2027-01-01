@@ -7,13 +7,13 @@
  */
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { codeOf, EffectiveOperationModel, type DeclaredError } from '@fougere/core';
+import { EffectiveOperationModel, type DeclaredError } from '@fougere/core';
 import { Refusals } from '../src/operation/Refusals.js';
 import { ScanContext } from '../src/source/ScanContext.js';
 import { emitAppOptions, scanProject } from '../src/index.js';
 
 const handler = join(import.meta.dirname, 'fixtures-refusals/fronds/shop/handlers/OrderHandler.ts');
-const codesOf = (errors: readonly DeclaredError[] | undefined) => errors?.map(codeOf);
+const codesOf = (errors: readonly DeclaredError[] | undefined) => errors?.map(({ code }) => code);
 const walked = async () => {
   const context = new ScanContext(join(import.meta.dirname, 'fixtures-refusals'));
   const scanned = context.classIn(handler);

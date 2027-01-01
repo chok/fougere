@@ -102,6 +102,16 @@ export class Key {
     return surface ? `${surface}:${key}` : key;
   }
 
+  /**
+   * The address a handler answers at, read off its class name or the key of its facade.
+   * Ex: `PostHandler` → `post`.
+   */
+  static address(name: string): string {
+    const handler = new Key(name).handler() ?? name;
+
+    return lowerFirst(handler.endsWith(Key.HANDLER) ? handler.slice(0, -Key.HANDLER.length) : handler);
+  }
+
   static contracts(address: string, surface?: string): string {
     return `${Key.facade(address, surface)}:contracts`;
   }

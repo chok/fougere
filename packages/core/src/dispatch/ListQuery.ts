@@ -1,6 +1,6 @@
 import { ValidationFailedError } from '@fougere/error';
 import { ANONYMOUS_SCHEMA_NAME, Boundary, EmbeddedFields, InputRefusal, Shapes, Visibility, type Field, type Fields, type SchemaView, type Shape } from '@fougere/schema';
-import { comparisonOf } from '../storage/Comparison.js';
+import { Criterion } from '../storage/Criterion.js';
 import type { ListOptions } from '../storage/ListOptions.js';
 import { anchorOf } from '../wire/anchorOf.js';
 import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/Storage.js';
@@ -66,7 +66,7 @@ export class ListQuery {
   private static converted(where: Record<string, unknown>, fields: Fields): Record<string, unknown> {
     const convert = (name: string, field: Field, value: unknown): unknown => {
       if (Array.isArray(value)) return value.map((one) => convert(name, field, one));
-      const comparison = comparisonOf(field, value);
+      const comparison = Criterion.in(field, value)?.comparison;
       if (comparison) return Object.fromEntries(Object.entries(comparison).map(([comparing, bound]) => [comparing, ListQuery.IN_WORDS.has(comparing) ? bound : convert(name, field, bound)]));
       const verdict = value === null || value === undefined ? { value } : new Boundary(field).decode(value);
 

@@ -1,4 +1,4 @@
-import { codeOf, eachOnce, ErrorRecord, ErrorParser, kindOf, refusalsOf, type TypeRef } from '@fougere/core';
+import { ErrorParser, ErrorRecord, NotFoundError, OperationRefusals, type TypeRef } from '@fougere/core';
 import { statusOf } from '@fougere/http';
 import { upperFirst } from '@fougere/schema';
 import type { OperationMeta } from '../route/OperationMeta.js';
@@ -60,10 +60,10 @@ export class OperationResponses {
     const { kind, input, errors, placement, reach, cardinality } = this.meta;
     const mayMiss = this.designatesRow && (this.route.method === 'DELETE' || cardinality === 'one' || cardinality === 'maybe');
     const remote = placement === 'remote' || (reach?.hops ?? 0) > 0;
-    const refusals = eachOnce([...refusalsOf({ kind, input, errors, remote }), ...(mayMiss ? ['NOT_FOUND'] : [])]);
-    const byStatus = Map.groupBy(refusals, (error) => statusOf(ErrorParser.parse({ code: codeOf(error), kind: kindOf(error) })));
+    const refusals = OperationRefusals.once([...new OperationRefusals({ kind, input, errors, remote }).all, ...(mayMiss ? [NotFoundError] : [])]);
+    const byStatus = Map.groupBy(refusals, ({ code, kind: family }) => statusOf(ErrorParser.parse({ code, kind: family })));
 
-    return Object.fromEntries([...byStatus].map(([status, sameStatus]) => [String(status), this.refusal(sameStatus.map(codeOf))]));
+    return Object.fromEntries([...byStatus].map(([status, sameStatus]) => [String(status), this.refusal(sameStatus.map(({ code }) => code))]));
   }
 
   private refusal(codes: string[]): JsonObject {

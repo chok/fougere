@@ -1,9 +1,7 @@
-import type { DeclaredError } from './refusals.js';
+import type { DeclaredError } from './OperationRefusals.js';
 import type { SchemaView } from '@fougere/schema';
 import type { BindingPlan } from './binding.js';
 import type { Signature } from './Signature.js';
-import type { OperationKind } from './OperationKind.js';
-import { Verbs } from './Verbs.js';
 import type { Cardinality } from './Cardinality.js';
 
 /** The contract of one operation — everything the façade needs to serve a call. */
@@ -22,29 +20,4 @@ export interface OperationContract {
   signature?: Signature;
   /** The refusals this operation can reach, walked from every `throw` upward; the framework's are not here. */
   errors?: DeclaredError[];
-}
-
-const COMPOUND_CONNECTORS = new Set(['and', 'or', 'then']);
-
-/** `getOrCreatePost` → `['get', 'or', 'create', 'post']`; `hash` never becomes `has`. */
-export function wordsOf(name: string): string[] {
-  return name
-    .replace(/([a-z\d])([A-Z])/g, '$1 $2')
-    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-    .split(/[^A-Za-z\d]+/)
-    .filter(Boolean)
-    .map((word) => word.toLowerCase());
-}
-
-/**
- * An operation reads when every verb its name uses is a read verb; anything else is a command.
- * Ex: `listAndCount` reads, `listAndPurge` is a command.
- *
- * Documented: [business logic](https://fougere.dev/tutorial/3-a-rule).
- */
-export function inferOperationKind(name: string): OperationKind {
-  const words = wordsOf(name);
-  const verbs = words.filter((_, at) => at === 0 || COMPOUND_CONNECTORS.has(words[at - 1]!));
-
-  return verbs.length > 0 && verbs.every((verb) => Verbs.find(verb) === 'query') ? 'query' : 'command';
 }

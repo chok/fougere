@@ -1,6 +1,6 @@
-import { inferOperationKind, wordsOf } from '../wire/OperationContract.js';
+import { OperationName } from '../wire/OperationName.js';
 import type { BindingSource } from '../wire/binding.js';
-import { codeOf, refusalsOf, type Refusable } from '../wire/refusals.js';
+import { OperationRefusals, type Refusable } from '../wire/OperationRefusals.js';
 
 /** The little of an operation its type is written from, of a scan as of a card. */
 export interface TypedOperation extends Refusable {
@@ -16,8 +16,6 @@ export interface TypedOperation extends Refusable {
  * Ex: `{ errors: 'NOT_FOUND'; params: { id: 0 }; input: 1; writes: true }`.
  */
 export class OperationType {
-  private static readonly REMOVING = new Set(['delete', 'remove']);
-
   constructor(private readonly operation: TypedOperation) {}
 
   get name(): string {
@@ -43,11 +41,11 @@ export class OperationType {
   }
 
   private get kind(): Refusable['kind'] {
-    return this.operation.kind ?? inferOperationKind(this.name);
+    return this.operation.kind ?? new OperationName(this.name).kind;
   }
 
   private get errors(): string {
-    return refusalsOf({ ...this.operation, kind: this.kind }).map((error) => OperationType.literal(codeOf(error))).join(' | ') || 'never';
+    return new OperationRefusals({ ...this.operation, kind: this.kind }).all.map((error) => OperationType.literal(error.code)).join(' | ') || 'never';
   }
 
   private get params(): string {
@@ -64,6 +62,6 @@ export class OperationType {
 
   /** Known to change something: a command that removes, or that is handed a row. A command by its name alone may only read, `post.mine`. */
   private isWriting(): boolean {
-    return this.kind === 'command' && (OperationType.REMOVING.has(wordsOf(this.name)[0]!) || this.operation.takesEntity === true);
+    return this.kind === 'command' && (new OperationName(this.name).isRemoval() || this.operation.takesEntity === true);
   }
 }

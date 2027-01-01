@@ -1,4 +1,4 @@
-import { addressOf, type EffectiveOperation } from '@fougere/core';
+import { Key, type EffectiveOperation } from '@fougere/core';
 
 /**
  * An operation as a person names it, its frond and its surface when the name alone is not enough.
@@ -18,7 +18,7 @@ export class OperationName {
     if (!operation) throw new Error(`'${typed}' names no operation. Write post.publish, blog/post.publish or blog/public/post.publish.`);
 
     [this.frond, this.surface] = qualifiers.split('/').filter(Boolean);
-    this.address = addressOf(address);
+    this.address = Key.address(address);
     this.operation = operation;
   }
 

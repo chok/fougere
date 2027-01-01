@@ -1,6 +1,6 @@
 import { BadRequestError, FougereError } from '@fougere/error';
 import { dotted, FieldSet, FieldValueValidator, InputRefusal, InputValidator, type Fields, type Verdict } from '@fougere/schema';
-import { COMPARISONS, comparisonOf, unknownIn } from '../storage/Comparison.js';
+import { Criterion } from '../storage/Criterion.js';
 import { ListOptionsCheck } from '../storage/ListOptionsCheck.js';
 import { StorageWrite } from '../storage/StorageWrite.js';
 import type { GuardReport } from './GuardReport.js';
@@ -76,13 +76,13 @@ export class StorageGuard {
     const field = this.fields[key];
     if (!field) return { message: InputRefusal.unknownField };
 
-    const comparison = comparisonOf(field, asked);
-    if (comparison) {
-      const unknown = unknownIn(comparison);
+    const criterion = Criterion.in(field, asked);
+    if (criterion) {
+      const unknown = criterion.unknownNames;
 
       return unknown.length
-        ? { message: `unknown comparison ${unknown.join(', ')} — one of ${COMPARISONS.join(', ')}` }
-        : { value: comparison };
+        ? { message: `unknown comparison ${unknown.join(', ')} — one of ${Criterion.COMPARISONS.join(', ')}` }
+        : { value: criterion.comparison };
     }
 
     const values = Array.isArray(asked) ? asked : [asked];

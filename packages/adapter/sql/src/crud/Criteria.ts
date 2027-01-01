@@ -1,4 +1,4 @@
-import { comparisonOf, comparisonsIn, type Comparison } from '@fougere/core/contract';
+import { Criterion } from '@fougere/core/contract';
 import { sql, type RawBuilder } from 'kysely';
 import { Slices } from './Slices.js';
 import type { RowMapping } from './RowMapping.js';
@@ -22,8 +22,8 @@ export class Criteria {
 
   apply<Query extends FilterableQuery<Query>>(query: Query): Query {
     return Object.entries(this.criteria).reduce((filtered, [field, value]) => {
-      const comparison = comparisonOf(this.rows.fields[field], value);
-      if (comparison) return this.whereCompares(filtered, field, comparison);
+      const criterion = Criterion.in(this.rows.fields[field], value);
+      if (criterion) return this.whereCompares(filtered, field, criterion);
 
       return this.whereIn(filtered, field, Array.isArray(value) ? value : [value]);
     }, query);
@@ -60,11 +60,11 @@ export class Criteria {
       .filter(([, values]) => values.size > this.maxBindings);
   }
 
-  private whereCompares<Query extends FilterableQuery<Query>>(query: Query, field: string, comparison: Comparison): Query {
+  private whereCompares<Query extends FilterableQuery<Query>>(query: Query, field: string, criterion: Criterion): Query {
     const column = this.rows.column(field);
     const filterValue = (value: unknown) => this.rows.filterValue(field, value);
 
-    return comparisonsIn(comparison).reduce((filtered, [name, value]) => {
+    return criterion.entries.reduce((filtered, [name, value]) => {
       switch (name) {
         case 'gte':
         case 'lte':

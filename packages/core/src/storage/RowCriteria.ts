@@ -1,5 +1,5 @@
 import type { Fields } from '@fougere/schema';
-import { comparisonOf, comparisonsIn, type Comparison, type ComparisonName } from './Comparison.js';
+import { Criterion, type ComparisonName } from './Criterion.js';
 import { RowOrder } from './RowOrder.js';
 import type { Values } from './Values.js';
 
@@ -14,17 +14,13 @@ export class RowCriteria {
 
   matches(row: Values): boolean {
     return Object.entries(this.criteria).every(([field, expected]) => {
-      const comparison = comparisonOf(this.fields[field], expected);
-      if (comparison) return this.compares(row[field], comparison);
+      const criterion = Criterion.in(this.fields[field], expected);
+      if (criterion) return criterion.entries.every(([name, bound]) => this.holds(name, row[field] ?? null, bound));
 
       const value = row[field] ?? null;
 
       return Array.isArray(expected) ? expected.some((one) => RowCriteria.isSame(value, one)) : RowCriteria.isSame(value, expected);
     });
-  }
-
-  private compares(value: unknown, comparison: Comparison): boolean {
-    return comparisonsIn(comparison).every(([name, expected]) => this.holds(name, value ?? null, expected));
   }
 
   private holds(name: ComparisonName, value: unknown, expected: unknown): boolean {

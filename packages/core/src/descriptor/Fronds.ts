@@ -1,6 +1,6 @@
 import { Key } from '../wire/Key.js';
 import type { SchemaView } from '@fougere/schema';
-import type { DeclaredError } from '../wire/refusals.js';
+import type { DeclaredError } from '../wire/OperationRefusals.js';
 import { Collectors } from './Collectors.js';
 import type { EntityEntry } from './EntityEntry.js';
 import { Frond } from './Frond.js';

@@ -213,7 +213,7 @@ describe('remote frond sync', () => {
             name: 'post',
             ops: [
               { name: 'list', kind: 'query', params: [] },
-              { name: 'publish', kind: 'command', params: [], errors: ['CONFLICT', 'FORBIDDEN', { code: 'SOLD_OUT', kind: 'CONFLICT' }, "it's"] },
+              { name: 'publish', kind: 'command', params: [], errors: [{ code: 'CONFLICT', kind: 'CONFLICT' }, { code: 'FORBIDDEN', kind: 'FORBIDDEN' }, { code: 'SOLD_OUT', kind: 'CONFLICT' }, { code: "it's", kind: 'CONFLICT' }] },
             ],
           }],
           entities: [{

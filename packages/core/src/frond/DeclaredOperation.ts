@@ -1,4 +1,4 @@
-import type { DeclaredError } from '../wire/refusals.js';
+import type { DeclaredError } from '../wire/OperationRefusals.js';
 import type { SchemaView } from '@fougere/schema';
 import type { DeclaredOutput, DeclaredParams } from '../wire/DeclaredType.js';
 

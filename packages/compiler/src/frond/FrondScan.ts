@@ -1,6 +1,6 @@
 import { basename, join } from 'node:path';
 import type { Conventions } from '@fougere/core';
-import { addressOf, AppClass, FrondConfigReading, isExtension, Key, Term, type CollectorEntry, type EntityEntry, type Extended, type ExtensionEntry, type FrondDescriptor, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type VocabularyEntry } from '@fougere/core/descriptor';
+import { Key, AppClass, FrondConfigReading, isExtension, Term, type CollectorEntry, type EntityEntry, type Extended, type ExtensionEntry, type FrondDescriptor, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type VocabularyEntry } from '@fougere/core/descriptor';
 import { FrondConfigFile } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME, lowerFirst } from '@fougere/schema';
 import { ComputedFields } from '../operation/ComputedFields.js';
@@ -178,7 +178,7 @@ export class FrondScan {
 
     return {
       name: lowerFirst(ctor.name),
-      address: addressOf(ctor.name),
+      address: Key.address(ctor.name),
       ctor,
       operations,
       ...classSource,

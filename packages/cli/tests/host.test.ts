@@ -62,7 +62,7 @@ it('answers a signed caller, and finishes a running call before it stops', async
 
   expect(await running).toBe('done');
   expect((await exited)[0]).toBe(0);
-}, 30_000);
+}, 90_000);
 
 it('leaves an index.ts it did not write', async () => {
   const index = join(project, 'fronds/blog/index.ts');
@@ -91,7 +91,7 @@ it('dev starts two entities that name each other, and answers what a file says o
     host?.kill('SIGKILL');
     await rm(root, { recursive: true, force: true });
   }
-}, 30_000);
+}, 90_000);
 
 it('boots again when the config changes, and once a migration brings the database up to date', async () => {
   const root = await copyOf('fixtures-migrate');

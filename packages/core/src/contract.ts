@@ -5,8 +5,8 @@ import type { FrondCall } from './wire/FrondCall.js';
 
 export * from '@fougere/error';
 export { validationErrorsOf } from './wire/validationErrorsOf.js';
-export { comparisonOf, comparisonsIn } from './storage/Comparison.js';
-export type { Comparison } from './storage/Comparison.js';
+export { Criterion } from './storage/Criterion.js';
+export type { Comparison } from './storage/Criterion.js';
 export { UnnamedRowError } from './storage/UnnamedRowError.js';
 export { BrokenReferenceError } from './storage/BrokenReferenceError.js';
 export { isChange } from './storage/Change.js';
@@ -27,11 +27,10 @@ export { RPC_ADDRESS } from './wire/RpcAnswer.js';
 export type { CallPage } from './wire/CallPage.js';
 export { Page } from './wire/Page.js';
 export type { CallRecord, CallRefusal } from './wire/CallRecord.js';
-export { driftOf, agrees, explain } from './wire/drift.js';
-export type { CardDrift } from './wire/card/CardComparison.js';
+export { CardDrift } from './wire/card/CardDrift.js';
 
 /** What `rpc.discover` answers. */
-export { codeOf, eachOnce, errorOnCard, kindOf, refusalsOf, type DeclaredError, type Refusable } from './wire/refusals.js';
+export { OperationRefusals, type DeclaredError, type Refusable } from './wire/OperationRefusals.js';
 export type { Addresses } from './wire/Addresses.js';
 export type { Answer } from './wire/Answer.js';
 export type { AnyHandler } from './wire/AnyHandler.js';

@@ -3,7 +3,6 @@ import { Module, type AppEvents } from '../../boot/Module.js';
 import LogLine, { CARRIES_LINE, LOG_LINE } from '../../builtin/LogLine.js';
 import { Logger } from '../../builtin/Logger.js';
 import type { Emit } from '../../wire/Emit.js';
-import { addressOf } from '../../wire/Facade.js';
 import { Key } from '../../wire/Key.js';
 import { Emissions } from './Emissions.js';
 
@@ -30,7 +29,7 @@ export class EventModule extends Module {
     for (const handler of fronds.flatMap((frond) => frond.handlers)) {
       this.emissions.note(operationModel.forHandler(handler), Key.facade(handler.address, handler.surface));
     }
-    this.emissions.register((facade) => membership.facadeFor(addressOf(facade)));
+    this.emissions.register((facade) => membership.facadeFor(Key.address(facade)));
     this.markLineCarriers();
   }
 
@@ -53,7 +52,7 @@ export class EventModule extends Module {
   /** What carries a log line writes none, or carrying one would announce the next. */
   private markLineCarriers(): void {
     for (const facade of this.emissions.facadesFor(LOG_LINE)) {
-      CARRIES_LINE.add(addressOf(facade));
+      CARRIES_LINE.add(Key.address(facade));
       CARRIES_LINE.add(facade);
     }
   }

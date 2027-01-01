@@ -22,7 +22,6 @@ export { type TypeRef } from '../wire/TypeRef.js';
 export { type BindingPlan } from '../wire/binding.js';
 export type { Signature } from '../wire/Signature.js';
 export { Key } from '../wire/Key.js';
-export { addressOf } from '../wire/Facade.js';
 export { AppClass } from '../prefab/AppClass.js';
 export type { Extended } from '../prefab/Extended.js';
 export type { Dependency } from '../wire/Dependency.js';

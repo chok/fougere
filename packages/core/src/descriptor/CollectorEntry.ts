@@ -1,4 +1,4 @@
-import type { DeclaredError } from '../wire/refusals.js';
+import type { DeclaredError } from '../wire/OperationRefusals.js';
 import type { Subject } from './Subject.js';
 /** A discovered collector (resolves handler input params from invocation context). */
 export interface CollectorEntry extends Subject {

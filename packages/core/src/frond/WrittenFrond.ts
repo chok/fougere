@@ -10,7 +10,7 @@ import type { PresenterEntry } from '../descriptor/PresenterEntry.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { SeedEntry } from '../descriptor/SeedEntry.js';
 import { AppClass } from '../prefab/AppClass.js';
-import { addressOf } from '../wire/Facade.js';
+import { Key } from '../wire/Key.js';
 import type { OperationContract } from '../wire/OperationContract.js';
 import { DeclaredClass } from './DeclaredClass.js';
 import type { DeclaredHandler } from './DeclaredHandler.js';
@@ -61,7 +61,7 @@ export class WrittenFrond {
     return (this.declared.handlers ?? []).map((declared) => {
       const handler = new DeclaredClass<DeclaredHandler>(declared as DeclaredHandler);
       const { ctor, written: { surface } } = handler;
-      const address = addressOf(ctor.name);
+      const address = Key.address(ctor.name);
       const view = handler.view();
 
       return {

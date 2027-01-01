@@ -1,4 +1,4 @@
-import { codeOf, FougereError, type App } from '@fougere/core';
+import { FougereError, type App } from '@fougere/core';
 import { FieldSet, lowerFirst, type SchemaView } from '@fougere/schema';
 
 type Operations = NonNullable<ReturnType<App['operationsFor']>>;
@@ -41,6 +41,6 @@ export class EntityAddress {
   declines(operation: string, error: unknown): error is FougereError {
     if (!(error instanceof FougereError) || error.code === 'VALIDATION_FAILED') return false;
 
-    return this.contractOf(operation)?.errors?.some((declared) => codeOf(declared) === error.code) ?? false;
+    return this.contractOf(operation)?.errors?.some((declared) => declared.code === error.code) ?? false;
   }
 }

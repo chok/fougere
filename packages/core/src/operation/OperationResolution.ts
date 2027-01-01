@@ -10,7 +10,8 @@ import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import { OperationOverrides, type OperationOverrideEntry } from '../descriptor/OperationOverrides.js';
 import type { Diagnostic } from '../diagnostic.js';
 import { Protocols } from '../extension/Protocol.js';
-import { inferOperationKind, type OperationContract } from '../wire/OperationContract.js';
+import type { OperationContract } from '../wire/OperationContract.js';
+import { OperationName } from '../wire/OperationName.js';
 import type { Param } from '../wire/Param.js';
 import type { Binding } from './Binding.js';
 import type { EffectiveOperation } from './EffectiveOperation.js';
@@ -83,7 +84,7 @@ export class OperationResolution {
       id: `${frond.name}/${handler.surface ?? 'default'}/${className}.${this.name}`,
       operation: `${className}.${this.name}`,
       name: this.name,
-      kind: this.override?.kind ?? inferOperationKind(this.name),
+      kind: this.override?.kind ?? new OperationName(this.name).kind,
       kindSource: this.override?.kind ? 'explicit' : 'convention',
       protocols: this.protocols(),
       handler: { className: handler.ctor.name, address: handler.address, filePath: handler.filePath },

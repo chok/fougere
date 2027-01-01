@@ -18,7 +18,7 @@ const card = {
     facades: [{
       name: 'post',
       ops: [
-        { name: 'find', kind: 'query', params: [], cardinality: 'one', output: post, errors: ['NOT_FOUND'] },
+        { name: 'find', kind: 'query', params: [], cardinality: 'one', output: post, errors: [{ code: 'NOT_FOUND', kind: 'NOT_FOUND' }] },
         { name: 'count', kind: 'query', params: [] },
       ],
     }],

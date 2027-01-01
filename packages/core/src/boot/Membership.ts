@@ -8,7 +8,6 @@ import type { AppDispatch } from './AppDispatch.js';
 import type { Remotes } from './Remotes.js';
 import type { Dispatcher } from '../dispatch/Dispatcher.js';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
-import { addressOf } from '../wire/Facade.js';
 import { JOURNAL, type Journal } from '../wire/Journal.js';
 import { OperationCalls } from '../entry/OperationCalls.js';
 import { decoded } from '../dispatch/decoded.js';
@@ -43,7 +42,7 @@ export class Membership {
     try {
       return this.serving.container.resolve<T>(name);
     } catch (err) {
-      if (new Key(name).handler() && !this.serving.remotes) throw new Error(Membership.notLoaded(addressOf(name)), { cause: err });
+      if (new Key(name).handler() && !this.serving.remotes) throw new Error(Membership.notLoaded(Key.address(name)), { cause: err });
       throw err;
     }
   }

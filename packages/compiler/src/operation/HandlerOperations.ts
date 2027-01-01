@@ -1,6 +1,6 @@
 import ts from '@typescript/typescript6';
 import { Markers, RouteAddress, type Diagnostic } from '@fougere/core';
-import { addressOf, type OperationContract, type OperationsMap } from '@fougere/core/descriptor';
+import { Key, type OperationContract, type OperationsMap } from '@fougere/core/descriptor';
 import { isTypeNode, WrittenOperation, type DeclaredOperation, type DeclaredParam } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME } from '@fougere/schema';
 import { Heritage } from '../source/Heritage.js';
@@ -186,7 +186,7 @@ export class HandlerOperations {
 
   /** Ex: `post.publish`. */
   private addressOf({ name }: HandlerMethod): string {
-    return new RouteAddress({ address: addressOf(this.handler), operation: name }).toString();
+    return new RouteAddress({ address: Key.address(this.handler), operation: name }).toString();
   }
 
   /** The line of `frond.config.ts` that settles it. */

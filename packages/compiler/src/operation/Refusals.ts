@@ -1,5 +1,5 @@
 import ts from '@typescript/typescript6';
-import { eachOnce, type DeclaredError } from '@fougere/core';
+import { OperationRefusals, type DeclaredError } from '@fougere/core';
 import type { ErrorClasses } from '../source/ErrorClasses.js';
 
 /**
@@ -40,7 +40,7 @@ export class Refusals {
     const symbols = [...this.errorsByMethod.get(this.declarationOf(method)) ?? []];
     const errors = await Promise.all(symbols.map((symbol) => classes.classFor(symbol)));
 
-    return eachOnce(errors.filter((error) => error !== undefined));
+    return OperationRefusals.once(errors.filter((error) => error !== undefined));
   }
 
   private visit(node: ts.Node): void {

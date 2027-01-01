@@ -1,4 +1,4 @@
-import type { Comparison } from '../storage/Comparison.js';
+import type { Comparison } from '../storage/Criterion.js';
 import type { ListOptions } from '../storage/ListOptions.js';
 import type { Answer } from '../wire/Answer.js';
 import type { FougereOperations } from '../wire/FougereOperations.js';

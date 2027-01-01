@@ -609,7 +609,7 @@ repository publishes its refusals on ITS card. A `catch` that absorbs a code is 
 the same over-approximation. Pinned by `compiler/tests/refusals.test.ts` (`crosses the facade of
 another frond`).
 
-The FRAMEWORK's half does not travel (`wire/refusals.ts`, `refusalsOf`). `VALIDATION_FAILED`
+The FRAMEWORK's half does not travel (`OperationRefusals`, `core/src/wire/`). `VALIDATION_FAILED`
 follows from `input`, `SERVICE_UNAVAILABLE` from being dispatched at all, `BAD_REQUEST` from
 being a command, the gateway pair from a remote placement — every one already on the card, so
 writing them per op would be one fact in two places. The two halves are put together where they
@@ -627,7 +627,7 @@ the app knew was wrong, `PublicError` what its caller may read, one class per ki
 kind and stating `static override readonly code`: nothing is registered, and there is no list of codes, since `ErrorCode`
 was an enum and a closed enum is what kept a package from naming its case. The scan finds the class of a `new`
 through the checker (`Refusals.errorsIn`, `compiler/src/operation/`) and hands over the class itself, imported by the generated `fronds.ts`; one its file
-does not export refuses (`error-not-exported`). The card writes `{ code, kind }` off it (`errorOnCard`, `core/src/wire/`). The class
+does not export refuses (`error-not-exported`). The card writes `{ code, kind }` off it (`core/src/boot/AppCard.ts`). The class
 does not cross a process and the kind does: `ErrorParser.parse` rebuilds a `ConflictError` whose `code` is `SOLD_OUT`. Inside one project the class comes back: a process keeps the fronds the others run
 (`CreateAppOptions.elsewhere`), and `RemoteFacade.asDeclared` finds the class by its code among what the operation declares, then `FougereError.as`
 makes one without running its constructor. Pinned by `testing/tests/error-apart.test.ts`. A failure has a `trackingId`
@@ -1239,7 +1239,7 @@ Post)` (`core/src/frond/crud.ts`).
 **A test states what it expects** — `@fougere/testing`. The CASES come from `InputRefusal`'s
 closed set read against the four axes (`Cases`, in `@fougere/schema` because deriving them
 reads the axes and nothing else), the DOUBLES from a port's prototype (`stubOf`), and the
-LEVEL from where the file sits. `checkDoors` compares REST against GraphQL; `driftOf`
+LEVEL from where the file sits. `checkDoors` compares REST against GraphQL; `CardDrift`
 compares two `rpc.discover` cards through `Card.diff`. What an op CALLS is judged by watching,
 never published: `app.called('comment.list')` is read off the `received` dispatches and the
 `operation` slot they are made inside, the dual of `app.announced(event)`, and a call to a frond
@@ -1367,7 +1367,7 @@ door of no real kind.
 **What REST serves, it can publish, and only on request** — `openApiOf`
 (`OpenApi`, `adapter/rest/src/openapi/`) reads OpenAPI 3.1 off `generateRoutes` and `operationsFor`,
 never off a declaration of its own: the status `responseOf` answers, the `responses` a wrapper at REST's door declares,
-and `refusalsOf` at the status of its kind (`statusOf`, `http/src/`), each status narrowing `ErrorRecord.code` to its own. A schema is the card's
+and `OperationRefusals` at the status of its kind (`statusOf`, `http/src/`), each status narrowing `ErrorRecord.code` to its own. A schema is the card's
 descriptor — JSON Schema already — named by the entity, and a view cut from it by its use
 (`PostUpdateInput`). `protocols: { rest: { openapi: {} } }` serves it at `{prefix}/openapi.json`, and `ui`
 adds a page at `{prefix}/docs` — `true` for Swagger UI, `'scalar'` for Scalar with its telemetry off —
@@ -1446,7 +1446,7 @@ one signature. A list holds no place in a path and stays in the query. Two opera
 refuse the boot (`rest-route-taken`, `RouteTable`). Pinned by `adapter/rest/tests/routes.test.ts` and `compiler/tests/identifies.test.ts`.
 
 **The METHOD is read off the contract too, and the name only for a removal** — `OperationAddress` and
-`RowChange` (`adapter/rest/src/route/`). A query is a `GET`; a name whose first word (`wordsOf`, core's
+`RowChange` (`adapter/rest/src/route/`). A query is a `GET`; a name whose first word (`OperationName`, core's
 reading) is `delete` or `remove` a `DELETE`; an op designating one row and taking a `patch` view
 (`Partial<Post>`, which the scan reads as `Post.partial()`, alias included) or only FIELDS of that
 row (`retitle(id: Post['id'], title: Post['title'])`) a `PATCH`; one taking the entity whole a

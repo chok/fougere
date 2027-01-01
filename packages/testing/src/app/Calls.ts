@@ -1,4 +1,4 @@
-import { addressOf, ambient, DispatchTransition, type App } from '@fougere/core';
+import { Key, ambient, DispatchTransition, type App } from '@fougere/core';
 
 /** The operations each operation this process ran called, wherever the one called answers. */
 export class Calls {
@@ -38,6 +38,6 @@ export class Calls {
     const dot = running.lastIndexOf('.');
     const handler = running.slice(0, dot);
 
-    return `${this.addresses.get(handler) ?? addressOf(handler.slice(handler.indexOf(':') + 1))}.${running.slice(dot + 1)}`;
+    return `${this.addresses.get(handler) ?? Key.address(handler.slice(handler.indexOf(':') + 1))}.${running.slice(dot + 1)}`;
   }
 }

@@ -5,7 +5,6 @@ import { OperationRoute } from '../dispatch/OperationRoute.js';
 import { OperationCalls } from '../entry/OperationCalls.js';
 import { Transports, transportsOf } from '../extension/Transports.js';
 import { identityFromEnv } from '../identity/CallIdentity.js';
-import { addressOf } from '../wire/Facade.js';
 import type { RouteAddress } from '../wire/RouteAddress.js';
 import type { StateShape } from '../wire/StateShape.js';
 import type { Transport } from '../wire/Transport.js';
@@ -47,7 +46,7 @@ export class Remotes {
     const facadeAt = ({ address, surface }: RouteAddress) =>
       new RemoteFacade(address, this.router, () => dispatch.middlewaresOf(address), state, (operation) => this.elsewhere.errorsOf(address, operation, surface), surface);
 
-    container.setFallback((key) => (this.servesFacade(key) ? new OperationCalls(dispatch.dispatcher, addressOf(key)).byArguments() : undefined));
+    container.setFallback((key) => (this.servesFacade(key) ? new OperationCalls(dispatch.dispatcher, Key.address(key)).byArguments() : undefined));
     dispatch.routes.addResolver((at) => (at.surface === undefined || this.servesFacade(Key.facade(at.address))
       ? new OperationRoute('remote', at, (call) => facadeAt(at).execute(at.operation, call.invocation))
       : undefined));
@@ -55,7 +54,7 @@ export class Remotes {
 
   servesFacade(key: string): boolean {
     if (!new Key(key).handler()) return false;
-    const owner = this.fronds.owner(addressOf(key));
+    const owner = this.fronds.owner(Key.address(key));
 
     return owner === undefined || owner.isRemote();
   }

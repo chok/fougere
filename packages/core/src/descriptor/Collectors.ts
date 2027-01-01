@@ -1,4 +1,4 @@
-import { eachOnce, type DeclaredError } from '../wire/refusals.js';
+import { OperationRefusals, type DeclaredError } from '../wire/OperationRefusals.js';
 import { Key } from '../wire/Key.js';
 import type { BindingPlan } from '../wire/binding.js';
 import type { CollectorEntry } from './CollectorEntry.js';
@@ -29,7 +29,7 @@ export class Collectors {
       (source.kind === 'collector' ? this.refusalsOf(source.typeName, optional === true) : []));
     if (collected.length === 0) return errors ? [...errors] : undefined;
 
-    return eachOnce([...(errors ?? []), ...collected]);
+    return OperationRefusals.once([...(errors ?? []), ...collected]);
   }
 
   private refusalsOf(typeName: string, optional: boolean): DeclaredError[] {
