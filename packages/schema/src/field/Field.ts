@@ -14,6 +14,11 @@ export interface Shared<T> extends Described {
   default?: T;
 }
 
+/** Options that give a value when the caller gives none. */
+export interface DefaultOptions<T> {
+  default: T;
+}
+
 export interface FieldDeclaration extends FougereFieldAxes {
   shape: Shape;
 }
@@ -31,7 +36,7 @@ export interface Default {
   lifecycle: { create: { value: unknown } };
 }
 
-export type Defaulted<O> = O extends { default: unknown } ? Default : unknown;
+export type Defaulted<O> = O extends DefaultOptions<unknown> ? Default : unknown;
 
 /** The value a field holds. Ex: `string | null` for `nullable(text())`. */
 export type ValueOf<F> = F extends Field<infer T> ? T | (F extends { shape: { type: readonly [unknown, 'null'] } } ? null : never) : never;

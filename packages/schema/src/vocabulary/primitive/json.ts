@@ -1,11 +1,11 @@
-import { Field, type Default, type Described, type Shared } from '../../field/Field.js';
+import { Field, type Default, type DefaultOptions, type Described, type Shared } from '../../field/Field.js';
 import type { Entity } from '../../entity/Entity.js';
 import { EmbeddedShape } from '../../field/EmbeddedShape.js';
 import { SchemaError } from '../../SchemaError.js';
 
-export function json<E extends Entity>(of: E, opts: Described & { default: InstanceType<E> }): Field<InstanceType<E>> & Default;
+export function json<E extends Entity>(of: E, opts: Described & DefaultOptions<InstanceType<E>>): Field<InstanceType<E>> & Default;
 export function json<E extends Entity>(of: E, opts?: Shared<InstanceType<E>>): Field<InstanceType<E>>;
-export function json<T = unknown>(opts: Described & { default: T }): Field<T> & Default;
+export function json<T = unknown>(opts: Described & DefaultOptions<T>): Field<T> & Default;
 export function json<T = unknown>(opts?: Shared<T>): Field<T>;
 
 /**

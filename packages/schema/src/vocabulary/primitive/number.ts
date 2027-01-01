@@ -1,4 +1,4 @@
-import { Field, type Default, type Shared } from '../../field/Field.js';
+import { Field, type Default, type DefaultOptions, type Shared } from '../../field/Field.js';
 import { SchemaError } from '../../SchemaError.js';
 
 export interface NumberOptions extends Shared<number> {
@@ -7,7 +7,7 @@ export interface NumberOptions extends Shared<number> {
   integer?: boolean;
 }
 
-export function number(opts: NumberOptions & { default: number }): Field<number> & Default;
+export function number(opts: NumberOptions & DefaultOptions<number>): Field<number> & Default;
 export function number(opts?: NumberOptions): Field<number>;
 /** Ex: `number({ integer: true, min: 1 })`. */
 export function number(opts?: NumberOptions): Field<number> {
