@@ -92,8 +92,8 @@ export class Field<T = unknown> {
     return Field.axisNames.some((name) => this.axis(name) !== undefined);
   }
 
-  with<const Added extends Partial<FieldDeclaration>>(overrides: Added): Field<T> & Stated<Added> {
-    return new Field<T>({ ...this, ...overrides }) as Field<T> & Stated<Added>;
+  with(overrides: Partial<FieldDeclaration>): Field<T> {
+    return new Field<T>({ ...this, ...overrides });
   }
 
   withRule(rule: string, changes: Partial<FieldDeclaration>): Field {

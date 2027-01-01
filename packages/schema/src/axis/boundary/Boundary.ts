@@ -52,11 +52,7 @@ export class Boundary {
     return isFilled ? { ...Boundary.declaredBy(field), in: 'closed' } : Boundary.declaredBy(field);
   }
 
-  static closing<Way extends 'in' | 'out'>(field: Field, way: Way): BoundaryRules & Record<Way, 'closed'> {
-    return { ...Boundary.declaredBy(field), [way]: 'closed' } as BoundaryRules & Record<Way, 'closed'>;
-  }
-
-  private static declaredBy({ boundary }: Field): BoundaryRules {
+  static declaredBy({ boundary }: Field): BoundaryRules {
     if (typeof boundary !== 'string') return boundary ?? {};
     const alias = Boundaries.aliases.find(boundary);
     if (!alias) throw new SchemaError(`Unknown boundary alias: '${boundary}'`);

@@ -13,6 +13,6 @@ export interface WriteOnly {
 export const writeOnly: <F extends Field>(field: F) => F & WriteOnly = rule(
   'writeOnly',
   (field) => ({
-    boundary: Boundary.closing(field, 'out'),
+    boundary: { ...Boundary.declaredBy(field), out: 'closed' },
   }),
 );

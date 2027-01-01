@@ -13,6 +13,6 @@ export interface ReadOnly {
 export const readOnly: <F extends Field>(field: F) => F & ReadOnly = rule(
   'readOnly',
   (field) => ({
-    boundary: Boundary.closing(field, 'in'),
+    boundary: { ...Boundary.declaredBy(field), in: 'closed' },
   }),
 );
