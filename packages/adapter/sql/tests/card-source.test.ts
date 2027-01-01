@@ -74,8 +74,8 @@ suite('a table is described from a card as from a class', () => {
     class AuthorUser extends entity({ id: primary(), name: text() }) {}
     class Note extends entity({ id: primary(), authorUserId: ref(AuthorUser) }) {}
 
-    const fks = (app: Parameters<typeof Tables.of>[0]) =>
-      Tables.of(app).all.flatMap((t) =>
+    const fks = (app: Parameters<typeof Tables.fromView>[0]) =>
+      Tables.fromView(app).all.flatMap((t) =>
         t.columns.filter((c) => c.references).map((c) => `${t.name}.${c.name} -> ${c.references!.table}`));
 
     const live = fks({ entities: new Map<string, SchemaView>([['authorUser', AuthorUser], ['note', Note]]) });

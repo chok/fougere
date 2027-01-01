@@ -130,7 +130,7 @@ export class FrondStorages {
     const rows = this.rowsOf(this.rowsIn(entity), { view: handler && this.viewOf(entity, handler) });
     scope.registerValue(Key.storage(name), rows);
 
-    const owner = this.owners.of(name);
+    const owner = this.owners.ownerOf(name);
     if (owner) log.debug(`${name} — owned by ${owner}, no default repository`);
     else if (!scope.has(Key.repository(name))) scope.registerValue(Key.repository(name), rows);
   }

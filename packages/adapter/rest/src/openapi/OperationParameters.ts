@@ -18,7 +18,7 @@ export class OperationParameters {
   constructor(private readonly route: RouteDefinition, private readonly meta: OperationMeta, private readonly schemas: NamedSchemas) {
     this.inPath = new Set(new RestPath(route.path).parameters);
     this.parameters = (meta.binding ?? []).flatMap(({ source, optional }) => (source.kind === 'param' ? [{ ...source, optional }] : []));
-    this.inBody = new Set(RowChange.of(meta)?.fields);
+    this.inBody = new Set(RowChange.in(meta)?.fields);
   }
 
   /** Whether the path names a row, which may then be missing. */

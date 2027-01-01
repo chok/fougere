@@ -75,7 +75,7 @@ describe('the arity is the declaration', () => {
     const owners = (ctor: typeof One | typeof Two, deps: string[]) => {
       const aggregates = new AggregateOwners({ name: 'bank', providers: [{ ctor, deps, filePath: 'Bank.ts' }], classes: [] } as never, new Findings(new Logger('test')));
 
-      return [aggregates.of('account'), aggregates.of('ledger')];
+      return [aggregates.ownerOf('account'), aggregates.ownerOf('ledger')];
     };
 
     expect(owners(One, ['Storage<Account>'])).toEqual([undefined, undefined]);

@@ -25,7 +25,7 @@ export class Caller {
   ) {}
 
   /** Nobody when no session answers the cookie; a session nothing could read is an outage, never nobody. */
-  static async of(app: App, headers: Headers, { extend = true }: CallerOptions = {}): Promise<Caller | undefined> {
+  static async in(app: App, headers: Headers, { extend = true }: CallerOptions = {}): Promise<Caller | undefined> {
     const auth = authOf(app);
     if (!auth || !headers.get('cookie')) return undefined;
 

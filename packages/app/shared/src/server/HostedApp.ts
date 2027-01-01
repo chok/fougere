@@ -80,7 +80,7 @@ export class HostedApp {
   private async appOptions(config: FougereConfig, { fronds = [], vocabulary }: Pick<CreateAppOptions, 'fronds' | 'vocabulary'>): Promise<CreateAppOptions> {
     const { app, remoteTransport, extensions = [], storage: given } = this.options;
     const name = app ?? appRunningIn(this.directory);
-    const placement = Topology.of(config).placement(undefined, name);
+    const placement = new Topology(config).placement(undefined, name);
     const { fronds: fromConfig } = await configModules(config.fronds);
     const storage = given ?? resolveStorage(config.sources, this.root);
 

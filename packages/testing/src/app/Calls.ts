@@ -24,7 +24,7 @@ export class Calls {
   }
 
   /** What `operation` called, in order, as `address.op`. */
-  of(operation: string): string[] {
+  madeBy(operation: string): string[] {
     return this.calls.filter(({ caller }) => caller === operation).map((call) => call.operation);
   }
 

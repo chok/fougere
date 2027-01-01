@@ -47,7 +47,7 @@ export class OperationResolution {
     private readonly name: string,
     private readonly contract: OperationContract,
   ) {
-    this.override = OperationOverrides.of(context.frond).get(context.handler.address, name);
+    this.override = new OperationOverrides(context.frond).get(context.handler.address, name);
     this.subject = `${context.handler.ctor.name}.${name}`;
   }
 
@@ -271,7 +271,7 @@ export class OperationResolution {
 
     return Protocols.entries.flatMap(([door, { port }]) => {
       if (!port) return [];
-      const keys = handlers.map((name) => Key.of(port, name));
+      const keys = handlers.map((name) => Key.join(port, name));
 
       return frond.providers
         .filter((provider) => provider.implements?.some((key) => keys.includes(key)))

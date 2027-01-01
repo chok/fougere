@@ -26,7 +26,7 @@ export class HttpRequest {
     if (published) return responseOf(published);
 
     try {
-      const match = RouteTable.of(this.app).match(this.method, this.url.pathname);
+      const match = RouteTable.for(this.app).match(this.method, this.url.pathname);
       if (match === null) return undefined;
 
       return match.kind === 'match' ? await this.call(match) : this.refuseMethod(match.allow);

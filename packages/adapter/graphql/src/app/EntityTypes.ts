@@ -22,11 +22,11 @@ export class EntityTypes {
 
   constructor(private readonly draft: SchemaDraft, private readonly app: AppLike) {
     this.declarations = app.fronds.flatMap((frond) => frond.entities.map((entity) =>
-      ({ entity, frond, name: new FrondTypeNames(frond.name).of(entity.name) })));
+      ({ entity, frond, name: new FrondTypeNames(frond.name).nameFor(entity.name) })));
   }
 
   /** The entity a schema is, when it is one. */
-  of(view: SchemaView): EntityType | undefined {
+  find(view: SchemaView): EntityType | undefined {
     const declaration = this.declarationOf(view);
 
     return declaration && this.build(declaration);
@@ -34,7 +34,7 @@ export class EntityTypes {
 
   /** The type of any schema an operation answers, called `name` when it is no entity. */
   typeOf(view: SchemaView, name: string): any {
-    return this.of(view)?.type ?? this.viewType(view, name);
+    return this.find(view)?.type ?? this.viewType(view, name);
   }
 
   /** The type whose choices an input shares: that of the entity it is, or is cut from. */

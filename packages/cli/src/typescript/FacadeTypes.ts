@@ -13,11 +13,7 @@ export interface FacadeTypesOptions {
 
 /** The operations of a handler as the interface a caller is typed by, from a card. */
 export class FacadeTypes {
-  private constructor(private readonly operations: readonly OpDescriptor[]) {}
-
-  static of(operations: readonly OpDescriptor[]): FacadeTypes {
-    return new FacadeTypes(operations);
-  }
+  constructor(private readonly operations: readonly OpDescriptor[]) {}
 
   render({ name = 'Facade', exported = true, rows = {} }: FacadeTypesOptions = {}): string {
     const members = this.operations.map((operation) =>

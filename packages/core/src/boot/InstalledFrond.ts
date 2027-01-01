@@ -90,7 +90,7 @@ export class InstalledFrond {
   private registerSteps(): void {
     for (const step of [CallStep.DISPATCHER, ...DoorStep.all()]) {
       this.registerCoreAnswer(step.port, step.rest, step.innermost);
-      for (const handler of this.frond.handlerNames) this.scope.registerValue(Key.of(step.port, handler), step.rest);
+      for (const handler of this.frond.handlerNames) this.scope.registerValue(Key.join(step.port, handler), step.rest);
     }
   }
 

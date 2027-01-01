@@ -26,7 +26,7 @@ export class HandlerOperations {
     }
 
     const fieldArguments = new OperationArguments(this.draft, operation);
-    const answer = OperationAnswer.of(operation, (rowType) => this.pageType(rowType, name));
+    const answer = OperationAnswer.fromOperation(operation, (rowType) => this.pageType(rowType, name));
     const owner = { origin: `${this.config.origin ?? this.config.name}.${name}`, key: `${lowerFirst(this.config.name)}.${name}` };
 
     this.draft.addRootField(kind, rootField, owner, (t) => t.field({

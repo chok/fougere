@@ -22,7 +22,7 @@ export class FileFormat {
     return FileFormat.all[name];
   }
 
-  static of(file: string): FileFormat | undefined {
+  static for(file: string): FileFormat | undefined {
     return Object.values(FileFormat.all).find(({ extensions }) => extensions.includes(extname(file)));
   }
 

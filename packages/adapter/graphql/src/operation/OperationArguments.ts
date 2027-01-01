@@ -38,7 +38,7 @@ export class OperationArguments {
     const criteriaOwner = this.criteriaOwner();
 
     return {
-      ...Object.fromEntries(this.parameters.map(({ name, shape, required }) => [name, t.arg({ type: this.types.of(shape), required })])),
+      ...Object.fromEntries(this.parameters.map(({ name, shape, required }) => [name, t.arg({ type: this.types.typeFor(shape), required })])),
       ...(this.input?.type ? { [INPUT]: t.arg(this.input) } : {}),
       ...Object.fromEntries(this.criteria.map(([name, shape]) => [name, t.arg({ type: this.types.ofField(shape, name, criteriaOwner), required: false })])),
       ...(this.isPaged ? { [PAGINATION]: t.arg({ type: this.pagination() }) } : {}),
@@ -134,7 +134,7 @@ export class OperationArguments {
       return this.draft.inputType('Pagination', (t) => Object.fromEntries(LIST_OPTION_KEYS.flatMap((name) => {
         const shape = LIST_OPTION_SHAPES[name];
 
-        return shape ? [[name, t.field({ type: this.types.of(shape as Shape) })]] : [];
+        return shape ? [[name, t.field({ type: this.types.typeFor(shape as Shape) })]] : [];
       })));
     });
   }

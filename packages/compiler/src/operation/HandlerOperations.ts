@@ -47,7 +47,7 @@ export class HandlerOperations {
       await this.refuseHidden(method, signature);
     }
 
-    const errors = this.isOwn(method) ? await Refusals.in(this.scanned.program).of(method.declaration, this.context.errorClasses) : [];
+    const errors = this.isOwn(method) ? await Refusals.in(this.scanned.program).thrownBy(method.declaration, this.context.errorClasses) : [];
     const operation = { ...signature, params: this.resolveBody(method, signature, isConfigured), ...(errors.length > 0 ? { errors } : {}) };
     const contract = new WrittenOperation(method.name, operation, this.frond.collectorTypes).contract();
     OperationSource.record(contract, operation);

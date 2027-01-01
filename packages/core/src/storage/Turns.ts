@@ -2,7 +2,7 @@
 export class Turns {
   private static byStore = new WeakMap<object, Turns>();
 
-  static of(store: object): Turns {
+  static for(store: object): Turns {
     const found = Turns.byStore.get(store);
     if (found) return found;
 

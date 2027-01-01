@@ -20,7 +20,7 @@ const walked = async () => {
   const refusals = Refusals.in(scanned.program);
 
   return new Map(await Promise.all(scanned.ownMethods().map(async (method) =>
-    [method.name.getText(), codesOf(await refusals.of(method, context.errorClasses))] as const)));
+    [method.name.getText(), codesOf(await refusals.thrownBy(method, context.errorClasses))] as const)));
 };
 
 describe('the walk', () => {
@@ -52,7 +52,7 @@ describe('the walk', () => {
    */
   it('crosses a port to every realization and wrapper standing behind it', async () => {
     const { fronds } = await scanProject(join(import.meta.dirname, 'fixtures-refusals'));
-    const { operations } = EffectiveOperationModel.of(fronds, { diagnostics: [] });
+    const { operations } = EffectiveOperationModel.fromDescriptors(fronds, { diagnostics: [] });
 
     expect(codesOf(operations.find((op) => op.name === 'pay')!.errors)).toEqual(['FORBIDDEN', 'UNPROCESSABLE_ENTITY']);
   }, 30_000);
@@ -60,7 +60,7 @@ describe('the walk', () => {
   /** A refusal of the frond it calls reaches its own caller, so it is promised there too. */
   it('crosses the facade of another frond', async () => {
     const { fronds } = await scanProject(join(import.meta.dirname, 'fixtures-refusals'));
-    const { operations } = EffectiveOperationModel.of(fronds, { diagnostics: [] });
+    const { operations } = EffectiveOperationModel.fromDescriptors(fronds, { diagnostics: [] });
 
     expect(codesOf(operations.find((op) => op.name === 'add')!.errors)).toEqual(['NOT_FOUND']);
   }, 30_000);

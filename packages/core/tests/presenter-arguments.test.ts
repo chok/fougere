@@ -16,7 +16,7 @@ const meta = {
 
 describe('a presenter reads its plan once and its values per call', () => {
   it('plans only the fields that declare invocation-dependent parameters', () => {
-    const { plans } = FieldArguments.of(meta, new Set());
+    const { plans } = FieldArguments.fromPresenter(meta, new Set());
 
     expect([...plans.keys()]).toEqual(['viewerLabel']);
     expect(plans.get('viewerLabel')).toEqual([
@@ -25,14 +25,14 @@ describe('a presenter reads its plan once and its values per call', () => {
   });
 
   it('resolves those plans against the invocation it is handed', async () => {
-    await expect(FieldArguments.of(meta, new Set()).resolve(
+    await expect(FieldArguments.fromPresenter(meta, new Set()).resolve(
       Invocation.from({ query: { prefix: '#' } }),
       new ArgumentResolver(),
     )).resolves.toEqual({ viewerLabel: ['#'] });
   });
 
   it('answers two invocations from one plan without carrying the first over', async () => {
-    const args = FieldArguments.of(meta, new Set());
+    const args = FieldArguments.fromPresenter(meta, new Set());
     const resolver = new ArgumentResolver();
 
     const first = await args.resolve(Invocation.from({ query: { prefix: '#' } }), resolver);

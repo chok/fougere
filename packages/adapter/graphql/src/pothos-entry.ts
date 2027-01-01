@@ -9,15 +9,15 @@ import type { TypeConfig } from './type/TypeConfig.js';
 
 /** The GraphQL type a schema is read as. */
 export function registerType(builder: PothosBuilder, config: TypeConfig): any {
-  return new ObjectType(SchemaDraft.of(builder), config).register();
+  return new ObjectType(SchemaDraft.for(builder), config).register();
 }
 
 /** The GraphQL input for exactly this view — or none, when the view asks for nothing. */
 export function registerInput(builder: PothosBuilder, config: InputConfig): any {
-  return new InputType(SchemaDraft.of(builder), config).register();
+  return new InputType(SchemaDraft.for(builder), config).register();
 }
 
 /** Register a handler's GraphQL operations from its signatures. */
 export function registerOperations(builder: PothosBuilder, config: OperationsConfig): void {
-  new HandlerOperations(SchemaDraft.of(builder), config).register();
+  new HandlerOperations(SchemaDraft.for(builder), config).register();
 }

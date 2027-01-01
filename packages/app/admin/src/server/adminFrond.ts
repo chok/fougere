@@ -22,6 +22,6 @@ export default function adminFrond(): FrondDescriptor {
         open: { cardinality: 'none', binding: [{ name: 'call', optional: false, source: { kind: 'value', type: 'InvocationContext' } }] },
       },
     }],
-    extensions: [{ name: 'admin', mount: new AdminPages(name), up: (app: App) => { SettingsCheck.of(app, name)?.refuse(); } }],
+    extensions: [{ name: 'admin', mount: new AdminPages(name), up: (app: App) => { SettingsCheck.in(app, name)?.refuse(); } }],
   });
 }

@@ -13,7 +13,7 @@ const app = await testApp({ root: join(import.meta.dirname, 'fixtures-checked') 
 afterAll(() => app.dispose());
 
 const documentOf = (entity: SchemaView, address: string, op: string) =>
-  GraphQLDocument.of(schemaOf(app) as never, rootFieldOf(app, { address, op })!, entity)!;
+  GraphQLDocument.forField(schemaOf(app) as never, rootFieldOf(app, { address, op })!, entity)!;
 
 describe('a GraphQL document', () => {
   it('asks the entity its operation answers, whatever another is called', () => {
@@ -38,6 +38,6 @@ describe('a GraphQL document', () => {
   });
 
   it('is none for a root field the schema does not have', () => {
-    expect(GraphQLDocument.of(schemaOf(app) as never, 'nothing', Author)).toBeUndefined();
+    expect(GraphQLDocument.forField(schemaOf(app) as never, 'nothing', Author)).toBeUndefined();
   });
 });

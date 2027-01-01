@@ -24,7 +24,7 @@ export class Database {
   ) {}
 
   tables(view: SourceView): Tables {
-    return Tables.of(view, this.tableName);
+    return Tables.fromView(view, this.tableName);
   }
 
   /** The storage of an entity, on this connection or on a transaction of it. */

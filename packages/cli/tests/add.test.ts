@@ -80,10 +80,10 @@ describe('fougere add app', () => {
   });
 
   it('moves where the other commands look for the project', async () => {
-    expect(AppAddress.of(root, {})).toBe('http://127.0.0.1:4100');
+    expect(AppAddress.url(root, {})).toBe('http://127.0.0.1:4100');
     await new ProjectWriter(new RecordedShell()).addTo(new Workspace(root), 'react', 'web', new PackageManager('npm'));
 
-    expect(AppAddress.of(root, {})).toBe('http://127.0.0.1:3000');
-    expect(AppAddress.of(root, { FOUGERE_URL: 'http://shop.test/' })).toBe('http://shop.test');
+    expect(AppAddress.url(root, {})).toBe('http://127.0.0.1:3000');
+    expect(AppAddress.url(root, { FOUGERE_URL: 'http://shop.test/' })).toBe('http://shop.test');
   });
 });

@@ -200,7 +200,7 @@ async function refusedIfBusy(pages: Map<string, string>): Promise<void> {
 
 async function walked(name: PackageManager['name'], tarball: Record<string, string>): Promise<void> {
   const agent = agentOf(name);
-  const manager = PackageManager.of(agent);
+  const manager = PackageManager.fromAgent(agent);
   const pages = await tutorialPages(STEPS, JSON.parse(readFileSync(path.join(ROOT, 'packages/cli/package.json'), 'utf8')).version);
   await refusedIfBusy(pages);
   const home = mkdtempSync(path.join(work, `${name}-`));

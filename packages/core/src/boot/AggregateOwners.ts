@@ -26,7 +26,7 @@ export class AggregateOwners {
     for (const entity of conflictingEntities) this.byEntity.delete(entity);
   }
 
-  of(entity: string): string | undefined {
+  ownerOf(entity: string): string | undefined {
     return this.byEntity.get(entity);
   }
 
@@ -69,7 +69,7 @@ export class AggregateOwners {
   }
 
   private refuseOwned(declared: Declared, dependency: string, entity: string): boolean {
-    const owner = this.of(entity);
+    const owner = this.ownerOf(entity);
     if (!owner || owner === declared.ctor.name) return false;
 
     this.refuse('aggregate-storage-reached', declared.filePath, `${declared.ctor.name}(${dependency})`,

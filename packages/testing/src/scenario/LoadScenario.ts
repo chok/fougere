@@ -22,7 +22,7 @@ export class LoadScenario {
 
   /** Every operation a caller reaches: neither those of a named surface, nor those an announcement calls. */
   operations(): LoadedOperation[] {
-    const { operations } = EffectiveOperationModel.of(this.fronds, { remotes: this.options.remotes ?? {} });
+    const { operations } = EffectiveOperationModel.fromDescriptors(this.fronds, { remotes: this.options.remotes ?? {} });
     const hops = new Map(operations.map(({ handler, name, reach }) => [`${handler.address}.${name}`, reach.hops]));
 
     return this.fronds.flatMap(({ handlers }) => handlers.filter(({ surface }) => !surface)).flatMap(({ address, operations: contracts }) => {

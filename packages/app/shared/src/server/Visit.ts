@@ -12,7 +12,7 @@ export class Visit {
   /** What the host resolved itself, else what the cookie says. */
   readonly state = async (): Promise<State> => {
     if (this.given) return this.given;
-    this.caller ??= Caller.of(this.app, this.headers);
+    this.caller ??= Caller.in(this.app, this.headers);
 
     return (await this.caller)?.state ?? {};
   };

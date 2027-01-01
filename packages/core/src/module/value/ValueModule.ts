@@ -24,7 +24,7 @@ export class ValueModule extends Module {
 
     findings.push(...new ValueUses(frond, new Set(entityByName.keys()), isValue).refusals());
     for (const { name, entityClass } of frond.entities.filter((entity) => isValue(entity.name))) {
-      scope.registerValue(Key.of('Env', entityClass.name), { read: () => values!.read(name, entityClass) });
+      scope.registerValue(Key.join('Env', entityClass.name), { read: () => values!.read(name, entityClass) });
     }
   }
 }

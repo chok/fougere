@@ -27,7 +27,7 @@ States.register('session', {
   format: SESSION,
   fronds: [frond('session', { entities: [StateSession] })],
   read: async (carrier, names, storageFor) => {
-    const session = await Session.of(carrier, names as Names, storageFor);
+    const session = await Session.open(carrier, names as Names, storageFor);
     sessions.set(carrier as object, session);
 
     return session.tokens(names as Names);

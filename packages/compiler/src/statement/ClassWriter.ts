@@ -52,7 +52,7 @@ export class ClassWriter {
 
   /** An error by its class, one of Fougere's under the name `@fougere/core` gives it. */
   private error(error: DeclaredError): string {
-    const origin = typeof error === 'function' ? Origin.of(error) : undefined;
+    const origin = typeof error === 'function' ? Origin.for(error) : undefined;
     if (!origin) return this.value(error);
     const { name, from } = this.imports.packageFactoryOf(error as object) ?? {};
 
@@ -101,7 +101,7 @@ export class ClassWriter {
 
   /** An entity or a view by its own name, which a container key is spelled with. */
   private importedName(schema: SchemaView): string {
-    const origin = Origin.of(schema);
+    const origin = Origin.for(schema);
 
     return this.imports.nameOf(schema) ?? (origin ? this.imports.byName(schema, origin.filePath, origin.name) : this.schema(schema));
   }
@@ -123,7 +123,7 @@ export class ClassWriter {
     if (!name) return undefined;
     const value = this.imports.valueOf(name);
     if (value) return this.imports.nameOf(value);
-    const origin = Origin.of(schema);
+    const origin = Origin.for(schema);
 
     return name === ANONYMOUS_SCHEMA_NAME ? undefined : this.imports.byName(schema, origin?.filePath ?? this.filePath, origin?.name ?? name);
   }

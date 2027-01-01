@@ -141,7 +141,7 @@ describe('saturation and topology', () => {
 });
 
 const published = (service: string) =>
-  (MetricDocument.of(new Resource(service), measured.snapshot()) as any).resourceMetrics[0].scopeMetrics[0].metrics as Record<string, any>[];
+  (MetricDocument.fromSnapshot(new Resource(service), measured.snapshot()) as any).resourceMetrics[0].scopeMetrics[0].metrics as Record<string, any>[];
 
 describe('what leaves as OTLP', () => {
   it('publishes both metrics, with cumulative temporality and matching bucket counts', async () => {

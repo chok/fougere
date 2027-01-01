@@ -30,7 +30,7 @@ export class Doubles {
     return doubles;
   }
 
-  of<T>(port: Port): Stub<T> {
+  for<T>(port: Port): Stub<T> {
     const double = this.byPort.get(port);
     if (!double) throw new Error(`[stub] ${port.name} was not stubbed — name it: testApp({ stub: [${port.name}] }).`);
 

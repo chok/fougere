@@ -26,7 +26,7 @@ export class CommandLine {
 
   /** `root` is where `app/commands/` holds how each command prints. */
   constructor(private readonly app: App, private readonly root = new URL('../..', import.meta.url).pathname) {
-    this.commands = CliCommand.of(app);
+    this.commands = CliCommand.in(app);
   }
 
   async run([name, ...words]: readonly string[] = process.argv.slice(2)): Promise<void> {

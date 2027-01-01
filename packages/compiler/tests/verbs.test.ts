@@ -12,7 +12,7 @@ describe('a verb taught in vocabulary/', () => {
     const { fronds, vocabulary } = await scanProject(join(import.meta.dirname, 'fixtures-verbs'));
     // What `createApp` does with a scan's vocabulary, before it reads an op.
     await createApp({ fronds: [], vocabulary: vocabulary!.map(({ term }) => term) });
-    const model = EffectiveOperationModel.of(fronds);
+    const model = EffectiveOperationModel.fromDescriptors(fronds);
     const price = fronds[0]!.handlers.find((one) => one.address === 'price')!;
 
     expect(model.diagnostics.map((one) => one.code)).toEqual([]);

@@ -22,7 +22,7 @@ function reread(command: string): Plan | undefined {
     else flags[rest[at]!.slice(2)] = rest[++at]!;
   }
 
-  return ProjectPlan.of({ name, ...flags });
+  return ProjectPlan.fromFlags({ name, ...flags });
 }
 
 describe('a plan', () => {
@@ -39,11 +39,11 @@ describe('a plan', () => {
   });
 
   it('leaves the asking to the composer when the flags compose nothing', () => {
-    expect(ProjectPlan.of({ name: 'shop' })).toBeUndefined();
+    expect(ProjectPlan.fromFlags({ name: 'shop' })).toBeUndefined();
   });
 
   it('refuses a piece with two names', () => {
-    expect(() => ProjectPlan.of({ name: 'shop', frond: 'blog:news:old' })).toThrow("one colon at most");
+    expect(() => ProjectPlan.fromFlags({ name: 'shop', frond: 'blog:news:old' })).toThrow("one colon at most");
   });
 
   it('names what stops it, before anything is written', () => {

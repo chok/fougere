@@ -41,14 +41,8 @@ export interface ProcessPlacement {
  * Documented: [processes](https://fougere.dev/docs/concepts/configuration).
  */
 export class Topology {
-
-  private constructor(private readonly statement: TopologyStatement) {}
-
-  static of(statement: TopologyStatement): Topology {
-    const topology = new Topology(statement);
-    topology.refuseFrondTwice();
-
-    return topology;
+  constructor(private readonly statement: TopologyStatement) {
+    this.refuseFrondTwice();
   }
 
   /** Where each frond `processes:` places answers. */

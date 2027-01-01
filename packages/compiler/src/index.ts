@@ -27,7 +27,7 @@ export function emitAppOptions(scan: ScanResult, { outFile }: { outFile?: string
 /** Writes `.fougere/fronds.generated.ts` from the scan, for a project that wrote no `fronds.ts`. */
 export async function writeAppOptions(root: string, conventions?: ConventionsInput): Promise<{ file: string; diagnostics: Diagnostic[] }> {
   const { GeneratedFiles } = await import('./statement/GeneratedFiles.js');
-  const files = await GeneratedFiles.of(root, conventions);
+  const files = await GeneratedFiles.scan(root, conventions);
   await files.writeFronds();
 
   return { file: files.fronds, diagnostics: files.scan.diagnostics };
@@ -51,7 +51,7 @@ export async function writeDerived(root: string): Promise<void> {
 export async function compileProject(root: string, scan: ScanResult, out: string): Promise<Compiled> {
   const { ProjectBuild } = await import('./build/ProjectBuild.js');
 
-  return (await ProjectBuild.of(root, scan, out)).write();
+  return (await ProjectBuild.load(root, scan, out)).write();
 }
 
 /** The adapter names this project depends on — empty when it has no package.json to read. */

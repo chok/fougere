@@ -42,7 +42,7 @@ export class EntityNames {
   }
 
   private warnOfUnknown(): void {
-    if (Object.keys(Topology.of(this.project.config).addresses()).length === 0) return;
+    if (Object.keys(new Topology(this.project.config).addresses()).length === 0) return;
 
     useLogger('fougere').warn(
       'fougere: a frond runs elsewhere, and its entity names are unknown here, so the production build may rename them '

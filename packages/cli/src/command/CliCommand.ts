@@ -17,7 +17,7 @@ export class CliCommand {
     this.arguments = new CommandArguments(entity.entityClass.getFields(), positional);
   }
 
-  static of(app: App): CliCommand[] {
+  static in(app: App): CliCommand[] {
     return app.fronds.flatMap((frond) => frond.entities.flatMap((entity) => {
       const handler = frond.handlers.find(({ address }) => address === entity.name);
       if (!handler || typeof app.facadeFor(entity.name)?.execute !== 'function') return [];

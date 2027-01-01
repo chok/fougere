@@ -39,7 +39,7 @@ export class StoreStorage implements Storage {
     this.lifecycle = new RowLifecycle(this.fields);
     this.primary = new FieldSet(this.fields).primary;
     this.unique = this.uniqueGroups();
-    this.turns = Turns.of(store);
+    this.turns = Turns.for(store);
     this.order = new RowOrder(this.primary ?? '');
   }
 

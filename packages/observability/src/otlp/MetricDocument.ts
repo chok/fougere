@@ -33,7 +33,7 @@ export class MetricDocument {
     this.since = Otlp.nanoseconds(snapshot.since);
   }
 
-  static of(resource: Resource, snapshot: MetricsSnapshot): object {
+  static fromSnapshot(resource: Resource, snapshot: MetricsSnapshot): object {
     return Otlp.document('Metrics', resource, { metrics: new MetricDocument(snapshot).metrics() });
   }
 

@@ -36,9 +36,9 @@ export class Refusals {
   }
 
   /** The classes of what it refuses, each once, sorted by code. */
-  async of(method: ts.Node, classes: ErrorClasses): Promise<DeclaredError[]> {
+  async thrownBy(method: ts.Node, classes: ErrorClasses): Promise<DeclaredError[]> {
     const symbols = [...this.errorsByMethod.get(this.declarationOf(method)) ?? []];
-    const errors = await Promise.all(symbols.map((symbol) => classes.of(symbol)));
+    const errors = await Promise.all(symbols.map((symbol) => classes.classFor(symbol)));
 
     return eachOnce(errors.filter((error) => error !== undefined));
   }

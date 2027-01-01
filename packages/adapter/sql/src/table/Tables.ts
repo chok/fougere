@@ -15,7 +15,7 @@ export class Tables {
     this.byName = new Map(all.map((table) => [table.name, table]));
   }
 
-  static of({ entities, inOtherSources }: SourceView, tableName: (entity: string) => string = SqlName.table): Tables {
+  static fromView({ entities, inOtherSources }: SourceView, tableName: (entity: string) => string = SqlName.table): Tables {
     const entitiesByName = new Map<string, readonly [string, SchemaView]>();
     for (const [name, entity] of entities) {
       const isTable = !entity.derivation || entity.anchored;

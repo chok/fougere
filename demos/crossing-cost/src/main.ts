@@ -32,7 +32,7 @@ const shelf = () => ({
   output() { return this; },
 }) as unknown as Storage;
 
-const remotes = Topology.of(await loadConfig(root)).addresses();
+const remotes = new Topology(await loadConfig(root)).addresses();
 
 /** `ledger` is placed and served by nobody, on purpose — every other placed frond answers. */
 const LEDGER = 'ledger';
@@ -62,7 +62,7 @@ const answering = await Promise.all(Object.entries(remotes)
 await using app = await boot(statement, remotes);
 
 const declared = declaredTopologyOf(app);
-const { operations } = EffectiveOperationModel.of(app.fronds, { remotes });
+const { operations } = EffectiveOperationModel.fromDescriptors(app.fronds, { remotes });
 
 console.log('\n  Declared — what the config says\n');
 for (const frond of declared.fronds) {

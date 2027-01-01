@@ -68,7 +68,7 @@ export class Imports {
 
   /** The package the function behind a type comes from, `undefined` for one of the project. */
   packageFactoryOf(type: object): { name: string; from: string; isCall: boolean } | undefined {
-    const origin = Origin.of(type);
+    const origin = Origin.for(type);
     const from = origin && this.isOutside(origin.filePath) ? this.packageOf(origin.filePath) : undefined;
 
     return origin && from ? { name: origin.name, from, isCall: origin.isCallResult } : undefined;

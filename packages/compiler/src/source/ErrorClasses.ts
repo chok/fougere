@@ -8,7 +8,7 @@ export class ErrorClasses {
 
   constructor(private readonly context: ScanContext) {}
 
-  of(symbol: ts.Symbol): Promise<DeclaredError | undefined> {
+  classFor(symbol: ts.Symbol): Promise<DeclaredError | undefined> {
     const known = this.bySymbol.get(symbol) ?? this.load(symbol);
     this.bySymbol.set(symbol, known);
 

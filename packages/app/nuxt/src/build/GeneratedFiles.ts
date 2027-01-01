@@ -26,7 +26,7 @@ export class GeneratedFiles {
   private writeFacade(buildDir: string): string {
     const filename = 'fougere-facade.ts';
     const outFile = join(buildDir, filename);
-    const remotes = Topology.of(this.project.config).addresses();
+    const remotes = new Topology(this.project.config).addresses();
 
     return this.write(filename, emitFacade(this.project.fronds.scan, { outFile, remotes }));
   }

@@ -51,7 +51,7 @@ export default class ServeCommand extends Command {
     const running = typed.process as string | undefined;
     const root = this.projectRoot();
     const hosting = await this.hosting(root, running);
-    const { url } = Topology.of(hosting.config).placement(running);
+    const { url } = new Topology(hosting.config).placement(running);
     const host = (typed.host as string | undefined) ?? LOOPBACK_HOSTS[0]!;
     const port = typed.port == null ? ServeCommand.portOf(url) : Number(typed.port);
 

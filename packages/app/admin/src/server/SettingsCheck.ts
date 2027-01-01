@@ -7,7 +7,7 @@ export class SettingsCheck {
   constructor(private readonly app: App, private readonly admin: Admin) {}
 
   /** `undefined` when no class says who enters, which the boot refuses in its own words. */
-  static of(app: App, extended: string): SettingsCheck | undefined {
+  static in(app: App, extended: string): SettingsCheck | undefined {
     const name = app.fronds.find((frond) => frond.extends === extended)?.name;
     const scope = name === undefined ? undefined : app.container.resolve<App['container']>(`frond:${name}`);
 

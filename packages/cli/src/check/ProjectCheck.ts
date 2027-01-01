@@ -58,7 +58,7 @@ export class ProjectCheck {
   private operations(): readonly Diagnostic[] {
     const { fronds, diagnostics, config } = this.project;
 
-    return EffectiveOperationModel.of(fronds, { diagnostics, remotes: Topology.of(config).addresses(), protocols: config.protocols }).diagnostics;
+    return EffectiveOperationModel.fromDescriptors(fronds, { diagnostics, remotes: new Topology(config).addresses(), protocols: config.protocols }).diagnostics;
   }
 
   private separateDomains(): Warning[] {

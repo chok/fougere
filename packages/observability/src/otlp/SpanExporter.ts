@@ -10,8 +10,8 @@ import { SpanDocument } from './SpanDocument.js';
 export class SpanExporter extends Exporter<FinishedSpan> {
   constructor(collector: Collector, resource: Resource, metrics: Pick<Metrics, 'snapshot'>) {
     super((spans) => Promise.all([
-      spans.length > 0 && collector.send('traces', () => SpanDocument.of(resource, spans)),
-      collector.send('metrics', () => MetricDocument.of(resource, metrics.snapshot())),
+      spans.length > 0 && collector.send('traces', () => SpanDocument.fromSpans(resource, spans)),
+      collector.send('metrics', () => MetricDocument.fromSnapshot(resource, metrics.snapshot())),
     ]));
   }
 

@@ -11,17 +11,17 @@ const processes = {
 
 describe('a config with no processes:', () => {
   it('runs as one process, holding every frond', () => {
-    expect(Topology.of({}).placement(undefined)).toEqual({ remotes: {}, platform: [] });
+    expect(new Topology({}).placement(undefined)).toEqual({ remotes: {}, platform: [] });
   });
 
   it('refuses a process named, since it states none', () => {
-    expect(() => Topology.of({}).placement('blog'))
+    expect(() => new Topology({}).placement('blog'))
       .toThrow("It states no processes:, so this project runs as one process — start it without naming 'blog'.");
   });
 });
 
 describe('a config that places fronds in other processes', () => {
-  const topology = Topology.of({ processes });
+  const topology = new Topology({ processes });
 
   it('runs, as an app, every frond it places nowhere, and reaches the others at their url', () => {
     expect(topology.placement(undefined).remotes)
@@ -42,7 +42,7 @@ describe('a config that places fronds in other processes', () => {
   });
 
   it('refuses a frond run by two processes', () => {
-    expect(() => Topology.of({ processes: { a: { url: 'http://a', fronds: ['blog'] }, b: { url: 'http://b', fronds: ['blog'] } } }))
+    expect(() => new Topology({ processes: { a: { url: 'http://a', fronds: ['blog'] }, b: { url: 'http://b', fronds: ['blog'] } } }))
       .toThrow("It runs 'blog', which processes.a runs too. A frond runs in one process.");
   });
 });
@@ -50,7 +50,7 @@ describe('a config that places fronds in other processes', () => {
 describe('what each one carries', () => {
   const base = [named('log')];
   const observed = [...base, named('traces')];
-  const topology = Topology.of({
+  const topology = new Topology({
     platform: base,
     apps: { web: { platform: observed } },
     processes: { search: { url: 'http://127.0.0.1:4200', fronds: ['search'], platform: observed }, blog: processes.blog },

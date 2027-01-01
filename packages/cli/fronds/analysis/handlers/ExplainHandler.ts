@@ -15,7 +15,7 @@ export default class ExplainHandler {
   async list(input: { root?: string }): Promise<ExplainListing> {
     const project = await this.projectScan.at(input.root);
     const { operations } = this.modelOf(project);
-    const remotes = Topology.of(project.config).addresses();
+    const remotes = new Topology(project.config).addresses();
     const protocols = Object.keys(project.config.protocols ?? {}).flatMap((name) => {
       const protocol = Protocols.find(name);
 
@@ -56,7 +56,7 @@ export default class ExplainHandler {
   }
 
   private modelOf({ fronds, diagnostics, config }: Project): EffectiveOperationModel {
-    return EffectiveOperationModel.of(fronds, { diagnostics, remotes: Topology.of(config).addresses(), protocols: config.protocols });
+    return EffectiveOperationModel.fromDescriptors(fronds, { diagnostics, remotes: new Topology(config).addresses(), protocols: config.protocols });
   }
 
   /** Whether a refusal is this operation's: its subject starts with the method, `PostHandler.cut(one)`. */

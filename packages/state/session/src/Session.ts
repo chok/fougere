@@ -24,7 +24,7 @@ export class Session {
   ) {}
 
   /** The session a caller's cookie names; one that expired is none. */
-  static async of(carrier: unknown, names: Names, storageFor: StorageFor): Promise<Session> {
+  static async open(carrier: unknown, names: Names, storageFor: StorageFor): Promise<Session> {
     const rows = storageFor('stateSession') as Storage<StateSession> | undefined;
     if (!rows) throw new Error('StateSession has no storage here — the session frond was not brought into this app.');
 

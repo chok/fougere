@@ -20,24 +20,24 @@ export class Key {
     this.subjects = port === undefined ? [] : Key.topLevel(inside!);
   }
 
-  static of(port: string, ...subjects: readonly string[]): string {
+  static join(port: string, ...subjects: readonly string[]): string {
     return `${port}<${subjects.join(', ')}>`;
   }
 
   static storage(entity: string): string {
-    return Key.of('Storage', upperFirst(entity));
+    return Key.join('Storage', upperFirst(entity));
   }
 
   static repository(entity: string): string {
-    return Key.of('Repository', upperFirst(entity));
+    return Key.join('Repository', upperFirst(entity));
   }
 
   static present(entity: string): string {
-    return Key.of('Present', upperFirst(entity));
+    return Key.join('Present', upperFirst(entity));
   }
 
   static collect(type: string): string {
-    return Key.of('Collect', upperFirst(type));
+    return Key.join('Collect', upperFirst(type));
   }
 
   /** What a collector answers is judged by the class filed here. */
@@ -47,17 +47,17 @@ export class Key {
 
   /** Ex: `Emit<PostPublished>`, and `Emit<CanBook, Verdict>` when the announcer waits for answers. */
   static emit(event: string, answer?: string): string {
-    return Key.of('Emit', ...[event, answer].filter((one) => one !== undefined).map(upperFirst));
+    return Key.join('Emit', ...[event, answer].filter((one) => one !== undefined).map(upperFirst));
   }
 
   /** Ex: `Transaction<[Account, Ledger]>`. */
   static transaction(entities: readonly string[]): string {
-    return Key.of('Transaction', `[${entities.map(upperFirst).join(', ')}]`);
+    return Key.join('Transaction', `[${entities.map(upperFirst).join(', ')}]`);
   }
 
   /** Ex: `Facade<PostHandler>`, `admin:Facade<PostHandler>` on a surface. */
   static facade(address: string, surface?: string): string {
-    const key = Key.of('Facade', `${upperFirst(address)}${Key.HANDLER}`);
+    const key = Key.join('Facade', `${upperFirst(address)}${Key.HANDLER}`);
 
     return surface ? `${surface}:${key}` : key;
   }

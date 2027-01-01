@@ -25,7 +25,7 @@ export default class ProjectWriter {
   constructor(private shell: Shell = new Shell()) {}
 
   /** Writes the whole plan or nothing; `replace` removes what the destination held only once every piece landed. */
-  async write(plan: Plan, directory: string, { local = false, replace = false, manager = PackageManager.of(), progress = () => {} }: WriteOptions = {}): Promise<void> {
+  async write(plan: Plan, directory: string, { local = false, replace = false, manager = PackageManager.fromAgent(), progress = () => {} }: WriteOptions = {}): Promise<void> {
     if (existsSync(directory) && !replace) throw new Error(`${basename(directory)}/ already exists.`);
 
     const staged = mkdtempSync(join(dirname(directory), `.${basename(directory)}-`));
@@ -44,7 +44,7 @@ export default class ProjectWriter {
   }
 
   /** The root: `fougere.config.ts`, the fronds' tsconfig, the agents' guidance in the words of the package manager. */
-  createWorkspace(directory: string, name: string, manager: PackageManager = PackageManager.of()): Workspace {
+  createWorkspace(directory: string, name: string, manager: PackageManager = PackageManager.fromAgent()): Workspace {
     Starters.workspace.copyTo(directory, { rewrite: (text) => text.replace(/__run__ ([\w:]+)/g, (_, script: string) => manager.script(script)) });
     const workspace = new Workspace(directory);
     workspace.manifest.change((content) => { content.name = name; });

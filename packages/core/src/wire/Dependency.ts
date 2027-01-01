@@ -23,7 +23,7 @@ export function keyOf(dependency: Argument): string {
   if (isSchema(dependency)) return dependency.name;
   const [type, ...args] = dependency;
 
-  return Key.of(type, ...args.map((one) => keyOf(isSchema(one) && READS_ROWS.has(type) ? anchorOf(one) : one)));
+  return Key.join(type, ...args.map((one) => keyOf(isSchema(one) && READS_ROWS.has(type) ? anchorOf(one) : one)));
 }
 
 /** A dependency written as one text, `'Repository<Post>'`, with its arguments apart. */

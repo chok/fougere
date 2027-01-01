@@ -120,7 +120,7 @@ describe('CREATE TABLE — across dialects', () => {
 });
 
 const statementsOf = (view: SourceView, { dialect = 'sqlite', tableName }: { dialect?: DialectName; tableName?: (name: string) => string } = {}) =>
-  new MissingSchema(Tables.of(view, tableName).all, dialects[dialect]).statements();
+  new MissingSchema(Tables.fromView(view, tableName).all, dialects[dialect]).statements();
 
 const indexesOf = (table: Table, dialect: DialectName) => table.indexes().map((index) => table.createIndexSQL(index, dialects[dialect]));
 

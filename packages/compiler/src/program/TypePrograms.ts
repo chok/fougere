@@ -40,7 +40,7 @@ export class TypePrograms {
   }
 
   /** The program a file belongs to. */
-  of(filePath: string): ts.Program {
+  for(filePath: string): ts.Program {
     this.cover([filePath]);
     const key = this.configOf(filePath) ?? this.root;
     const project = this.projects.get(key)!;

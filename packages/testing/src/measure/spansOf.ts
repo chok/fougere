@@ -7,5 +7,5 @@ import { Spans } from './Spans.js';
  * Ex: `expect(op.selfMs).toBeLessThan(0.1 * op.ms)`.
  */
 export async function spansOf(app: App, run: () => Promise<unknown>): Promise<FinishedSpan[]> {
-  return (await Spans.of(app)).during(run);
+  return (await Spans.for(app)).during(run);
 }

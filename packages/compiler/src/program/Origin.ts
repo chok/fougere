@@ -11,7 +11,7 @@ export class Origin {
     readonly isCallResult = false,
   ) {}
 
-  static of(value: object): Origin | undefined {
+  static for(value: object): Origin | undefined {
     return Origin.origins.get(value);
   }
 

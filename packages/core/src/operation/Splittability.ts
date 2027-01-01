@@ -30,7 +30,7 @@ export class Splittability {
       frond.collectors.map((collector) => [collector.typeName, frond.name] as const)));
   }
 
-  static of(app: { fronds: readonly FrondDescriptor[] }): Splittability {
+  static fromApp(app: { fronds: readonly FrondDescriptor[] }): Splittability {
     return new Splittability(Fronds.list(app.fronds));
   }
 
@@ -71,8 +71,8 @@ export class Splittability {
 
   /** A parameter read from the request though another frond has a collector for its type. */
   private collectorsAcross(frond: Frond): Misplaced[] {
-    const collectors = Collectors.of(frond);
-    const overrides = OperationOverrides.of(frond);
+    const collectors = new Collectors(frond);
+    const overrides = new OperationOverrides(frond);
 
     return frond.handlers.flatMap((handler) => [...handler.operations].flatMap(([operation, { signature }]) => {
       const boundNames = overrides.get(handler.address, operation)?.binding?.map((entry) => entry.name) ?? [];

@@ -9,7 +9,7 @@ export class OperationAnswer {
   private constructor(readonly type: any, readonly nullable: boolean, readonly read: (answer: unknown) => unknown = (answer) => answer) {}
 
   /** `pageOf` gives the page of a row type. */
-  static of(operation: ServedOperation, pageOf: (rowType: any) => any): OperationAnswer {
+  static fromOperation(operation: ServedOperation, pageOf: (rowType: any) => any): OperationAnswer {
     const { name, config, meta: { output, cardinality, signature: { returnType } } } = operation;
     const isAbsent = returnType?.nullable === true || returnType?.undefined === true || cardinality === 'maybe';
     const isList = returnType?.array === true || cardinality === 'many';

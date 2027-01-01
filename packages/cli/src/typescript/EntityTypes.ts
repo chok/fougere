@@ -9,11 +9,7 @@ export interface EntityTypesOptions {
 
 /** An entity as the class a project writes for it, from its card. */
 export class EntityTypes {
-  private constructor(private readonly descriptor: SchemaDescriptor) {}
-
-  static of(descriptor: SchemaDescriptor): EntityTypes {
-    return new EntityTypes(descriptor);
-  }
+  constructor(private readonly descriptor: SchemaDescriptor) {}
 
   render({ name = upperFirst(this.descriptor.title ?? 'Schema'), exported = true }: EntityTypesOptions = {}): string {
     if (!isIdentifier(name)) throw new Error(`'${name}' is not a TypeScript identifier — it cannot name a generated declaration`);

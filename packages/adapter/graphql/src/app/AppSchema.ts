@@ -41,9 +41,9 @@ export class AppSchema {
 
     const names = new FrondTypeNames(frond.name);
     const name = upperFirst(address);
-    const typeName = names.of(address);
+    const typeName = names.nameFor(address);
     const rows = operations.get('list')?.output ?? operations.get('findById')?.output;
-    const entity = rows && this.entities.of(rows);
+    const entity = rows && this.entities.find(rows);
     if (entity) entity.facade ??= facade;
 
     new HandlerOperations(this.draft, {

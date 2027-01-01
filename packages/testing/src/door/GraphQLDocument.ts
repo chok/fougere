@@ -10,7 +10,7 @@ export class GraphQLDocument {
   ) {}
 
   /** `undefined` when the schema has no such root field. */
-  static of(schema: GraphQLSchema, rootField: string, entity: SchemaView): GraphQLDocument | undefined {
+  static forField(schema: GraphQLSchema, rootField: string, entity: SchemaView): GraphQLDocument | undefined {
     const query = schema.getQueryType()?.getFields()[rootField];
     if (query) return new GraphQLDocument('query', query, entity);
     const mutation = schema.getMutationType()?.getFields()[rootField];

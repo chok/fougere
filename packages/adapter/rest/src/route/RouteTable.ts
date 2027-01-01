@@ -36,7 +36,7 @@ export class RouteTable {
     this.rows = this.paths.map(({ path, route }) => ({ segments: [...path.segments], route }));
   }
 
-  static of(app: AppLike): RouteTable {
+  static for(app: AppLike): RouteTable {
     const table = RouteTable.byApp.get(app) ?? new RouteTable(new AppRoutes(app).all);
     RouteTable.byApp.set(app, table);
 

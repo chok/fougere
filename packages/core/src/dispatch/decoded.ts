@@ -17,7 +17,7 @@ export function decoded(schema: SchemaView | undefined, answer: unknown, cardina
     ? visibility.decode(one as Record<string, unknown>)
     : one);
 
-  const rows = ResultRows.of(answer, fields, cardinality);
+  const rows = ResultRows.fromAnswer(answer, fields, cardinality);
 
   return rows.with(rows.rows.map(row));
 }

@@ -15,7 +15,7 @@ export class AppSchemas {
 
   private constructor(private readonly app: AppLike) {}
 
-  static of(app: AppLike): AppSchemas {
+  static for(app: AppLike): AppSchemas {
     const schemas = AppSchemas.byApp.get(app) ?? new AppSchemas(app);
     AppSchemas.byApp.set(app, schemas);
 
@@ -44,7 +44,7 @@ export class AppSchemas {
 
   private build(surface: Surface): GraphQLSchema {
     const builder = new SchemaBuilder({});
-    const draft = SchemaDraft.of(builder as never);
+    const draft = SchemaDraft.for(builder as never);
     builder.queryType({});
     new AppSchema(draft, this.app, { surface }).register();
     if (draft.serves('command')) builder.mutationType({});

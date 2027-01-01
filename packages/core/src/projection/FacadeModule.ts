@@ -21,8 +21,8 @@ export function emitFacade(scan: ScanResult, options: FacadeOptions): string {
   const served: Served[] = [];
 
   for (const frond of Fronds.list(scan.fronds, options.remotes)) {
-    const collectors = Collectors.of(frond);
-    const overrides = OperationOverrides.of(frond);
+    const collectors = new Collectors(frond);
+    const overrides = new OperationOverrides(frond);
     for (const handler of frond.handlers) {
       const remote = [frond, ...frond.reachedBy(handler.deps)].some((one) => one.isRemote());
       const ops = [...(handler.operations ?? [])].map(([name, { binding = [], input, errors }]) => new OperationType({

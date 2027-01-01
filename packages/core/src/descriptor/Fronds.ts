@@ -107,7 +107,7 @@ export class Fronds extends Array<Frond> {
     for (const frond of this) {
       const handler = frond.handlers.find((one) => one.address === address && frond.surfacesOf(one).includes(surface));
       const contract = handler?.operations.get(operation);
-      if (contract) return Collectors.of(frond).refusals(contract.errors, contract.binding ?? []) ?? [];
+      if (contract) return new Collectors(frond).refusals(contract.errors, contract.binding ?? []) ?? [];
     }
 
     return [];

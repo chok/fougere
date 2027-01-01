@@ -56,7 +56,7 @@ function appOf(options: { exposed?: boolean; overrides?: Record<string, { kind?:
   } as never;
 }
 
-const table = RouteTable.of(appOf());
+const table = RouteTable.for(appOf());
 const match = (method: string, path: string) => table.match(method, `/api/${path}`);
 
 describe('the verb decides, not the operation name', () => {
@@ -127,7 +127,7 @@ describe('frond.config.ts still decides an op kind', () => {
     // `bySlug` matches no read prefix, so the convention makes it a POST. Stating the
     // kind is the sanctioned way back to GET — and it goes through `deriveMethod`,
     // never through a second rule written here.
-    const stated = RouteTable.of(appOf({ overrides: { bySlug: { kind: 'query' } } }));
+    const stated = RouteTable.for(appOf({ overrides: { bySlug: { kind: 'query' } } }));
 
     expect(stated.match('GET', '/api/blog/posts/by-slug'))
       .toMatchObject({ kind: 'match', route: { operationName: 'bySlug' } });
@@ -157,7 +157,7 @@ describe('two operations at one address', () => {
         ['list', { kind: 'query', binding: [{ name: 'tag', source: { kind: 'param', name: 'tag' }, optional: false }] }],
         ['findById', { kind: 'query', binding: byId }],
       ]) } as never;
-    const [reason] = RouteTable.of(app).conflicts();
+    const [reason] = RouteTable.for(app).conflicts();
 
     expect(reason).toMatchObject({ code: 'rest-route-taken' });
     expect(reason!.message).toContain('post.list and post.findById answer the same REST address');

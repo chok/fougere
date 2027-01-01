@@ -20,8 +20,8 @@ export default class LoadTestHandler {
   /** Write a k6 load test of every operation. */
   async execute(input: { root?: string; facade?: string; out?: string; force?: boolean; json?: boolean }): Promise<LoadScenario> {
     const { root, fronds, config } = await this.projectScan.at(input.root);
-    const facade = input.facade?.trim() || `${AppAddress.of(root)}/_fougere/call`;
-    const remotes = Topology.of(config).addresses();
+    const facade = input.facade?.trim() || `${AppAddress.url(root)}/_fougere/call`;
+    const remotes = new Topology(config).addresses();
     const script = loadScript({ fronds }, { facade, remotes });
 
     const file = input.out === undefined ? (input.json ? null : join(root, 'load.js')) : input.out || null;

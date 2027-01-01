@@ -166,7 +166,7 @@ export class Frond {
   }
 
   private realizing({ ctor, asks, deps, filePath }: Subject, port: string, subject: string): ProviderEntry {
-    return { ctor, asks, deps, filePath, name: ctor.name, implements: [Key.of(port, upperFirst(subject))] };
+    return { ctor, asks, deps, filePath, name: ctor.name, implements: [Key.join(port, upperFirst(subject))] };
   }
 
   private hasHandlerOn(surface: string, address: string): boolean {

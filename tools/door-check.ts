@@ -107,7 +107,7 @@ function zipped(tarball: Record<string, string>): { bin: string; options: string
 /** Scaffold one host from the tarballs, boot, and ask the domain — or throw saying where it stopped. */
 async function open(host: string, name: PackageManager['name'], tarball: Record<string, string>): Promise<void> {
   const agent = agentOf(name);
-  const manager = PackageManager.of(agent);
+  const manager = PackageManager.fromAgent(agent);
   const where = `${host} × ${name}`;
   const project = `door-${host}-${name}`;
   const app = path.join(work, project);

@@ -16,7 +16,7 @@ export class GeneratedFiles {
     this.fronds = join(root, '.fougere', 'fronds.generated.ts');
   }
 
-  static async of(root: string, conventions?: ConventionsInput): Promise<GeneratedFiles> {
+  static async scan(root: string, conventions?: ConventionsInput): Promise<GeneratedFiles> {
     return new GeneratedFiles(root, await new Scan(root, conventions).read());
   }
 
@@ -26,9 +26,9 @@ export class GeneratedFiles {
     const config = await loadConfig(root);
     GeneratedFiles.loadWith(await frondAliases(root, resolveConventions(config.conventions)));
 
-    const files = await GeneratedFiles.of(root, config.conventions);
+    const files = await GeneratedFiles.scan(root, config.conventions);
     await files.writeFronds();
-    await files.write(FACADE, emitFacade(files.scan, { outFile: join(root, FACADE), remotes: Topology.of(config).addresses() }));
+    await files.write(FACADE, emitFacade(files.scan, { outFile: join(root, FACADE), remotes: new Topology(config).addresses() }));
     await files.write(NAMES, emitNames(files.scan));
   }
 

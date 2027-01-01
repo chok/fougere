@@ -6,7 +6,7 @@ import { Caller, useFougereApp } from '@fougere/app';
 export default defineEventHandler(async (event) => {
   if (!event.headers.get('cookie')) return;
 
-  const caller = await Caller.of(await useFougereApp(), event.headers).catch((failure: Error) => {
+  const caller = await Caller.in(await useFougereApp(), event.headers).catch((failure: Error) => {
     throw createError({ statusCode: statusOf(failure), message: failure.message, cause: failure });
   });
   if (!caller) return;

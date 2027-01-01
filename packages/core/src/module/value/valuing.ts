@@ -32,7 +32,7 @@ export function valuing(values?: ValueSources): Valuing {
         for (const { name, entityClass } of frond.entities) {
           if (values.sourceOf(name) === undefined) continue;
           const fields = entityClass.getFields();
-          const env = scope.has(Key.of('Env', entityClass.name)) ? scope.resolve<Env<unknown>>(Key.of('Env', entityClass.name)) : undefined;
+          const env = scope.has(Key.join('Env', entityClass.name)) ? scope.resolve<Env<unknown>>(Key.join('Env', entityClass.name)) : undefined;
           const read = env ? await env.read() as Record<string, unknown> | undefined : await values.read(name, entityClass);
           const verdict = new InputValidator(fields).validate(read ?? {});
           if (!verdict.success) {

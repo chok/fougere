@@ -8,12 +8,12 @@ export class DoorResponses {
 
   /** Every `status` written as a literal, with its `headers`, by the method answering it. */
   byMethod(): Record<string, DeclaredAnswer[]> {
-    const read = this.scanned.ownMethods().map((method) => [method.name.getText(), this.of(method)] as const);
+    const read = this.scanned.ownMethods().map((method) => [method.name.getText(), this.answersOf(method)] as const);
 
     return Object.fromEntries(read.filter(([, answers]) => answers.length > 0));
   }
 
-  private of(method: ts.MethodDeclaration): DeclaredAnswer[] {
+  private answersOf(method: ts.MethodDeclaration): DeclaredAnswer[] {
     const { checker } = this.scanned;
     const signature = checker.getSignatureFromDeclaration(method);
     if (!signature) return [];

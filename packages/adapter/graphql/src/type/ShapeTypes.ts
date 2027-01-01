@@ -14,11 +14,11 @@ export class ShapeTypes {
     const values = ShapeTypes.choicesOf(shape);
 
     return (values && this.draft.enumType(enumOwner, fieldName, values))
-      ?? this.of(shape, owner && `${owner}${upperFirst(fieldName)}`);
+      ?? this.typeFor(shape, owner && `${owner}${upperFirst(fieldName)}`);
   }
 
   /** `name` is what an object it holds is called; without one, that object is a text. */
-  of(shape: Shape | undefined, name?: string): any {
+  typeFor(shape: Shape | undefined, name?: string): any {
     const base = Shapes.withoutNull(shape);
 
     return base?.type === 'array' ? [this.single(base.items as Shape | undefined, name && `${name}Item`)] : this.single(base, name);
@@ -54,7 +54,7 @@ export class ShapeTypes {
     const required = ShapeTypes.requiredIn(shape);
 
     return Object.fromEntries(Object.entries(ShapeTypes.propertiesOf(shape)).map(([key, property]) =>
-      [key, t.field({ type: this.of(property, `${name}${upperFirst(key)}`), required: required.has(key) })]));
+      [key, t.field({ type: this.typeFor(property, `${name}${upperFirst(key)}`), required: required.has(key) })]));
   }
 
   private outputFields(t: any, shape: Shape, name: string): Record<string, any> {
@@ -62,7 +62,7 @@ export class ShapeTypes {
     const properties = Object.entries(ShapeTypes.propertiesOf(shape)).filter(([, property]) => !property.writeOnly);
 
     return Object.fromEntries(properties.map(([key, property]) => {
-      const type = this.of(property, `${name}${upperFirst(key)}`);
+      const type = this.typeFor(property, `${name}${upperFirst(key)}`);
       const nullable = Shapes.isNullable(property) || !required.has(key);
 
       return [key, t.field({ type, nullable, resolve: (parent: any) => ShapeTypes.write(property, type, parent[key]) })];

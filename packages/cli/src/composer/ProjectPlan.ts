@@ -26,7 +26,7 @@ export class ProjectPlan implements Plan {
   }
 
   /** The flags, read as a plan — or `undefined` when they state no composition and the composer should ask. */
-  static of({ name = '', frond = '', app = '', blank = false }: { name?: string; frond?: string; app?: string; blank?: boolean }): ProjectPlan | undefined {
+  static fromFlags({ name = '', frond = '', app = '', blank = false }: { name?: string; frond?: string; app?: string; blank?: boolean }): ProjectPlan | undefined {
     if (!blank && !frond && !app) return undefined;
 
     return new ProjectPlan({ name, fronds: ProjectPlan.piecesOf(frond), apps: ProjectPlan.piecesOf(app) });

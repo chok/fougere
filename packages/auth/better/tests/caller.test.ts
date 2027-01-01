@@ -49,7 +49,7 @@ describe('who a request comes from', () => {
     const cookie = await signedInDaysAgo();
     fixture.breaks('session.findBy');
 
-    await expect(Caller.of(fixture.app, new Headers({ cookie }))).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+    await expect(Caller.in(fixture.app, new Headers({ cookie }))).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
     expect(await (await answer(fixture.app, call(cookie)))!.json()).toMatchObject({ error: { data: { code: 'SERVICE_UNAVAILABLE' } } });
   });
 });

@@ -3,7 +3,7 @@ export class LineData {
   private readonly above: object[] = [];
 
   /** An object, since a line holds a list of them. */
-  static of(value: unknown): object {
+  static fromValue(value: unknown): object {
     const data = new LineData().read(value);
 
     return typeof data === 'object' && data !== null && !Array.isArray(data) ? data : { value: data };

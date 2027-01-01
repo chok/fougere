@@ -55,7 +55,7 @@ describe('a statement written from the scan', () => {
   it('keeps the contracts frond.config.ts states, a view included', async () => {
     const { scanned, written } = await stated('fixtures-config-contract');
     const opsOf = (frond: FrondDescriptor) =>
-      EffectiveOperationModel.of([frond]).forHandler(frond.handlers.find((one) => one.address === 'note')!);
+      EffectiveOperationModel.fromDescriptors([frond]).forHandler(frond.handlers.find((one) => one.address === 'note')!);
 
     expect(Object.keys(opsOf(written).get('retitle')!.input!.getFields())).toEqual(Object.keys(opsOf(scanned).get('retitle')!.input!.getFields()));
     expect(opsOf(written).get('archive')?.kind).toBe('command');

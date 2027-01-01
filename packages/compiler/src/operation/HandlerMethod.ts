@@ -16,7 +16,7 @@ export class HandlerMethod {
 
   /** What it hands back, as TypeScript resolves it. */
   returnType(): MethodReturnType | undefined {
-    return MethodReturnType.of(this.declaration, this.scanned);
+    return MethodReturnType.in(this.declaration, this.scanned);
   }
 
   /** Its signature, copied as the values an author writes. */

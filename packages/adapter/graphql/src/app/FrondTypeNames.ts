@@ -8,7 +8,7 @@ export class FrondTypeNames {
    * An entity or an address.
    * Ex: `post` of `blog` is `BlogPost`.
    */
-  of(name: string): string {
+  nameFor(name: string): string {
     return `${upperFirst(this.frond)}${upperFirst(name)}`;
   }
 
@@ -17,6 +17,6 @@ export class FrondTypeNames {
    * Ex: `post.digest` of `blog` is `BlogPostDigest`.
    */
   ofAnswer(address: string, operation: string): string {
-    return `${this.of(address)}${upperFirst(operation)}`;
+    return `${this.nameFor(address)}${upperFirst(operation)}`;
   }
 }

@@ -9,11 +9,7 @@ export type OperationOverrideEntry = NonNullable<FrondDescriptor['operationsOver
  * Ex: `'post.list'`.
  */
 export class OperationOverrides {
-  private constructor(private readonly frond: FrondDescriptor) {}
-
-  static of(frond: FrondDescriptor): OperationOverrides {
-    return new OperationOverrides(frond);
-  }
+  constructor(private readonly frond: FrondDescriptor) {}
 
   /** What is said about the ops one address answers, by op name. */
   forAddress(address: string): Map<string, OperationOverrideEntry> {

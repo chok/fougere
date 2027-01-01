@@ -8,7 +8,7 @@ export class LogDocument {
   /** The number OTLP orders each level by. */
   private static readonly SEVERITY: Readonly<Record<LogRecord['level'], number>> = { debug: 5, info: 9, warn: 13, error: 17 };
 
-  static of(resource: Resource, lines: readonly CapturedLog[]): object {
+  static fromLines(resource: Resource, lines: readonly CapturedLog[]): object {
     return Otlp.document('Logs', resource, { logRecords: lines.map(LogDocument.record) });
   }
 

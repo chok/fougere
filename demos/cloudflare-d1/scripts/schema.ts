@@ -29,7 +29,7 @@ const app = await createApp({
   storageFactory: () => ({}) as unknown as Storage,
 });
 
-const statements = new MissingSchema(Tables.of(sourceViewOf(app.fronds)).all, dialects.sqlite).statements();
+const statements = new MissingSchema(Tables.fromView(sourceViewOf(app.fronds)).all, dialects.sqlite).statements();
 const out = new URL('../.fougere/schema.sql', import.meta.url).pathname;
 await mkdir(new URL('../.fougere/', import.meta.url).pathname, { recursive: true });
 await writeFile(out, statements.map((statement) => `${statement};\n`).join(''));

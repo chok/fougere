@@ -56,7 +56,7 @@ say('ArchivedCard', ['ArchivedCard', ...chain(ArchivedCard)].join(' → '));
 console.log('  Two walks over one field, and only one of them stops at the first anchor.');
 
 line('What SQL emits — an anchor is an entity, so it gets an entity\'s table');
-for (const table of Tables.of(blog, (name) => name.toLowerCase()).all) {
+for (const table of Tables.fromView(blog, (name) => name.toLowerCase()).all) {
   console.log(`  ${table.createSQL(dialects.sqlite).replace(/\s+/g, ' ')}`);
 }
 console.log('  No foreign key between them: two anchors are two entities that share a shape,');
@@ -64,12 +64,12 @@ console.log('  never a hierarchy. A relation between them is `ref()`, declared l
 
 line('A shape may widen too — nothing is asked of it');
 class Excerpted extends Post.extend({ excerpt: text() }) {}
-say('Excerpted', `${Tables.of({ entities: new Map([['Excerpted', Excerpted]]) }).all.length} table — a presenter fills \`excerpt\``);
+say('Excerpted', `${Tables.fromView({ entities: new Map([['Excerpted', Excerpted]]) }).all.length} table — a presenter fills \`excerpt\``);
 
 line('An anchor need not be addressable — a key is a separate question');
 class Membership extends entity({ userId: text(), groupId: text() }, { unique: [['userId', 'groupId']] }) {}
 class MemberOf extends Membership.pick('userId') {}
-for (const table of Tables.of({ entities: new Map([['Membership', Membership]]) }, (n) => n.toLowerCase()).all) {
+for (const table of Tables.fromView({ entities: new Map([['Membership', Membership]]) }, (n) => n.toLowerCase()).all) {
   console.log(`  ${table.createSQL(dialects.sqlite).replace(/\s+/g, ' ')}`);
 }
 say('MemberOf', `answers ${MemberOf.derivation!.anchor.name} all the same`);

@@ -14,7 +14,7 @@ export class PresenterExecutor {
       return result;
     }
 
-    const answeredRows = ResultRows.of(result, contract?.output?.getFields() ?? {}, contract?.cardinality);
+    const answeredRows = ResultRows.fromAnswer(result, contract?.output?.getFields() ?? {}, contract?.cardinality);
     const rows = [...answeredRows.rows];
     const values = new Map<string, unknown[]>();
     for (const name of this.fieldNames) {

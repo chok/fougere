@@ -55,7 +55,7 @@ export class OperationAddress {
     if (kind === 'query') return 'GET';
     if (REMOVING.has(wordsOf(this.operation)[0] ?? '')) return 'DELETE';
 
-    const change = RowChange.of(this.meta);
+    const change = RowChange.in(this.meta);
     if (!change) return 'POST';
 
     return change.isWhole ? 'PUT' : 'PATCH';
@@ -63,7 +63,7 @@ export class OperationAddress {
 
   /** What designates a row comes before the operation, what it requires besides after it; a list holds no place in a path. */
   private derivedPath(): string {
-    const inBody = RowChange.of(this.meta)?.fields ?? [];
+    const inBody = RowChange.in(this.meta)?.fields ?? [];
     const required = (this.meta.binding ?? []).flatMap(({ source, optional }) =>
       (source.kind === 'param' && !optional && !inBody.includes(source.name) && Shapes.withoutNull(source.shape)?.type !== 'array' ? [source] : []));
     const segments = (parameters: typeof required) => parameters.map(({ name }) => `:${name}`);

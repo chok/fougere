@@ -24,12 +24,12 @@ export interface AppQuery {
 
 /** Auto-register GraphQL types and operations from a fougere App. */
 export function registerAll(builder: PothosBuilder, app: AppLike, options?: RegisterAllOptions): void {
-  new AppSchema(SchemaDraft.of(builder), app, options).register();
+  new AppSchema(SchemaDraft.for(builder), app, options).register();
 }
 
 /** The schema of a surface the app declares, derived and kept; any other name is refused. */
 export function schemaOf(app: AppLike, surface?: string): GraphQLSchema {
-  return AppSchemas.of(app).at(surface);
+  return AppSchemas.for(app).at(surface);
 }
 
 /**
@@ -63,7 +63,7 @@ export function graphqlSurfaceOf(path: string, mountPath?: string): string | und
 /** What GraphQL answers to a `POST` or a `GET` on its path, or `undefined` for any other request. */
 export async function answer(app: AppLike & Pick<App, 'answer'>, request: Request, state: () => Promise<Record<string, unknown>>): Promise<Response | undefined> {
   const received = new GraphQLRequest(request);
-  if (!received.isAddressed() || !AppSchemas.of(app).surfaces.includes(received.surface)) return undefined;
+  if (!received.isAddressed() || !AppSchemas.for(app).surfaces.includes(received.surface)) return undefined;
 
   const result = await app.answer(graphqlDoor(schemaOf(app, received.surface)), received.received(await state()));
   if (result.status === 200) return responseOf(result);

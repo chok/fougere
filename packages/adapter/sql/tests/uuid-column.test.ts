@@ -23,7 +23,7 @@ const view = sourceViewOf([{ entities: [
 
 describe('the column a generated key gets', () => {
   it('is uuid on Postgres for a UUID generator and for a ref to one, text otherwise', () => {
-    const statements = new MissingSchema(Tables.of(view).all, dialects.pg).statements().join('\n');
+    const statements = new MissingSchema(Tables.fromView(view).all, dialects.pg).statements().join('\n');
 
     expect(statements).toMatch(/"tickets" \("id" uuid not null primary key/);
     expect(statements).toMatch(/"replies" \("id" text not null primary key/);
@@ -32,7 +32,7 @@ describe('the column a generated key gets', () => {
   });
 
   it('stays text where the engine has no uuid type', () => {
-    expect(new MissingSchema(Tables.of(view).all, dialects.sqlite).statements().join('\n')).not.toContain(' uuid ');
+    expect(new MissingSchema(Tables.fromView(view).all, dialects.sqlite).statements().join('\n')).not.toContain(' uuid ');
   });
 });
 

@@ -27,7 +27,7 @@ export class AppLifecycle {
 
   /** Read off the members that stay, so an extension replaced by name declares nothing. */
   state(): StateShape {
-    return StateShape.of(this.members);
+    return StateShape.fromDeclarations(this.members);
   }
 
   /** What answers under a path of its own, in the order it was declared. */

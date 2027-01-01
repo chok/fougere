@@ -19,7 +19,7 @@ export class CallFailure {
   private silentProcess({ address }: FougereError): string | undefined {
     const { app, config } = this.project;
     const frond = app.fronds.find(({ handlers }) => handlers.some((handler) => handler.address === address))?.name;
-    const url = frond && Topology.of(config).addresses()[frond];
+    const url = frond && new Topology(config).addresses()[frond];
     if (!url) return undefined;
 
     const process = Object.entries(config.processes ?? {}).find(([, { fronds }]) => fronds.includes(frond))?.[0] ?? frond;

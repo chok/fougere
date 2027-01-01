@@ -56,8 +56,8 @@ export default class LogsHandler {
 
   private async addresses(root?: string): Promise<{ url: string; fronds?: string[] }[]> {
     const { config, root: project } = await this.projectScan.at(root);
-    const here = AppAddress.of(project);
-    const byUrl = Map.groupBy(Object.entries(Topology.of(config).addresses()), ([, url]) => this.trimmed(url));
+    const here = AppAddress.url(project);
+    const byUrl = Map.groupBy(Object.entries(new Topology(config).addresses()), ([, url]) => this.trimmed(url));
     const remotes = [...byUrl].map(([url, placed]) => ({ url, fronds: placed.map(([frond]) => frond) }));
 
     return [{ url: here }, ...remotes.filter((one) => one.url !== here)];

@@ -50,7 +50,7 @@ export class StepPort {
   standing(frond: Frond, plugged: readonly Plugged[]): Standing[] {
     const chained = (key: string) => plugged.some((one) => one.frond === frond.name && one.point === key);
     const byHandler = frond.handlerNames.flatMap((name) => {
-      const key = Key.of(this.port, name);
+      const key = Key.join(this.port, name);
 
       return chained(key) ? [{ key, at: new Set(frond.handlers.filter((one) => one.name === name).map((one) => one.address)) }] : [];
     });

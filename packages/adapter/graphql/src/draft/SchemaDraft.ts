@@ -25,7 +25,7 @@ export class SchemaDraft {
 
   private constructor(private readonly builder: any) {}
 
-  static of(builder: PothosBuilder): SchemaDraft {
+  static for(builder: PothosBuilder): SchemaDraft {
     const draft = SchemaDraft.byBuilder.get(builder) ?? new SchemaDraft(builder);
     SchemaDraft.byBuilder.set(builder, draft);
 

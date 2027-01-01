@@ -49,7 +49,7 @@ export class Separation {
 
   /** What one side asks for that only the other holds, which no process hands to another. */
   private outOfReach(): string[] {
-    return Splittability.of(this.app).violations()
+    return Splittability.fromApp(this.app).violations()
       .filter(({ frond, dependsOn }) => (frond === this.frond) !== (dependsOn.frond === this.frond))
       .map(({ message }) => message);
   }

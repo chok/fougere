@@ -131,14 +131,14 @@ describe('what an op reaches', () => {
    */
   it('counts a hop when the frond it reaches answers from another process', async () => {
     const fronds = crossFrond;
-    const { operations } = EffectiveOperationModel.of(fronds, { remotes: { stock: 'http://127.0.0.1:4100' } });
+    const { operations } = EffectiveOperationModel.fromDescriptors(fronds, { remotes: { stock: 'http://127.0.0.1:4100' } });
     const servable = operations.find((op) => op.name === 'servable')!;
 
     expect(servable.reach).toEqual({ fronds: [{ frond: 'stock', placement: 'remote' }], hops: 1 });
   });
 
   it('counts none when everything it reaches runs here', async () => {
-    const { operations } = EffectiveOperationModel.of(crossFrond, {});
+    const { operations } = EffectiveOperationModel.fromDescriptors(crossFrond, {});
     const servable = operations.find((op) => op.name === 'servable')!;
 
     expect(servable.reach).toEqual({ fronds: [{ frond: 'stock', placement: 'local' }], hops: 0 });
@@ -146,7 +146,7 @@ describe('what an op reaches', () => {
 
   /** Answering from elsewhere is not reaching elsewhere — `placement` already says the first. */
   it('says nothing of the op that is itself remote but reaches nobody', async () => {
-    const { operations } = EffectiveOperationModel.of(crossFrond, { remotes: { stock: 'http://127.0.0.1:4100' } });
+    const { operations } = EffectiveOperationModel.fromDescriptors(crossFrond, { remotes: { stock: 'http://127.0.0.1:4100' } });
     const onHand = operations.find((op) => op.name === 'onHand')!;
 
     expect(onHand.placement).toBe('remote');

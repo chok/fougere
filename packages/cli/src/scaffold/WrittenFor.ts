@@ -13,9 +13,9 @@ export async function writtenFor(named: string | undefined, cwd: string, agent =
 
     return new PackageManager(name);
   }
-  if (agent) return PackageManager.of(agent);
+  if (agent) return PackageManager.fromAgent(agent);
 
   const around = await detect({ cwd });
 
-  return around ? PackageManager.of(`${around.name}/${around.version ?? ''}`) : undefined;
+  return around ? PackageManager.fromAgent(`${around.name}/${around.version ?? ''}`) : undefined;
 }

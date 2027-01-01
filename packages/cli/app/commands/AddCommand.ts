@@ -44,7 +44,7 @@ export default class AddCommand extends Command {
 
   private async addApp(typed: string): Promise<void> {
     const root = this.projectRoot();
-    const [{ template, name }] = ProjectPlan.of({ app: typed })!.apps as [{ template: string; name: string }];
+    const [{ template, name }] = ProjectPlan.fromFlags({ app: typed })!.apps as [{ template: string; name: string }];
     ProjectPlan.refusePiece('apps', name);
     if (!Starters.hosts.includes(template)) throw new Error(`No app is written for '${template}'. There is ${Starters.hosts.join(', ')}.`);
     if (existsSync(join(root, 'apps', name))) throw new Error(`apps/${name}/ already exists. Name it otherwise: fougere add app ${template}:web`);

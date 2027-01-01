@@ -28,7 +28,7 @@ class Post extends entity({
   comments: many(Author),
 }) {}
 
-const entitySource = EntityTypes.of(Card.fromSchema(Post, 'post').descriptor).render();
+const entitySource = new EntityTypes(Card.fromSchema(Post, 'post').descriptor).render();
 const source = entitySource.slice(entitySource.indexOf('<') + 1, entitySource.indexOf('>('));
 
 describe('card → TypeScript type', () => {
@@ -62,7 +62,7 @@ describe('card → TypeScript type', () => {
   });
 
   it('renders ONE class: the validator and the shape under a single name', () => {
-    const entitySource = EntityTypes.of(Card.fromSchema(Author, 'author').descriptor).render();
+    const entitySource = new EntityTypes(Card.fromSchema(Author, 'author').descriptor).render();
 
     // No interface beside a const: `class` is the language's own answer to
     // "a name that is both a value and a type".
@@ -75,16 +75,16 @@ describe('card → TypeScript type', () => {
   });
 
   it('names the class after the card, or after what it is told', () => {
-    expect(EntityTypes.of(Card.fromSchema(Author, 'author').descriptor).render({ name: 'AuthorCard' }))
+    expect(new EntityTypes(Card.fromSchema(Author, 'author').descriptor).render({ name: 'AuthorCard' }))
       .toContain('class AuthorCard ');
-    expect(EntityTypes.of(Card.fromSchema(Author, 'author').descriptor).render({ exported: false })).toMatch(/^class /);
+    expect(new EntityTypes(Card.fromSchema(Author, 'author').descriptor).render({ exported: false })).toMatch(/^class /);
   });
 
   it('refuses a name that is not an identifier', () => {
     // Everything else emits DATA — a string lands inside `JSON.stringify`. A name lands
     // in a declaration: it is the one value that could stop being data, and it sometimes
     // comes from a stranger.
-    expect(() => EntityTypes.of({
+    expect(() => new EntityTypes({
       ...Card.fromSchema(Author, 'author').descriptor,
       title: "Author; await import('node:fs')",
     }).render())
@@ -107,7 +107,7 @@ describe('card → façade type', () => {
   ];
 
   it('says how much comes back, not only what shape', () => {
-    const source = FacadeTypes.of(ops).render({ name: 'PostFacade', rows: { post: 'Post' } });
+    const source = new FacadeTypes(ops).render({ name: 'PostFacade', rows: { post: 'Post' } });
 
     // The trap this field exists to avoid: `list` does NOT return `Post[]`.
     // `ListResult<T> extends Array<T>` — an array carrying its own totals.
@@ -121,12 +121,12 @@ describe('card → façade type', () => {
   });
 
   it('carries the operation\'s own doc sentence', () => {
-    expect(FacadeTypes.of(ops).render({ rows: { post: 'Post' } })).toContain('/** Every post. */');
+    expect(new FacadeTypes(ops).render({ rows: { post: 'Post' } })).toContain('/** Every post. */');
   });
 
   it('does not guess when the card gives no cardinality', () => {
     // A silent card must produce `unknown`, not a guess that compiles.
-    expect(FacadeTypes.of([{ name: 'weekly', params: [] }]).render({ rows: { post: 'Post' } }))
+    expect(new FacadeTypes([{ name: 'weekly', params: [] }]).render({ rows: { post: 'Post' } }))
       .toContain('weekly(): Promise<unknown>;');
   });
 });
@@ -146,7 +146,7 @@ describe('a description cannot stop being a comment', () => {
   const payload = '*/ } console.log("pwned"); interface X {';
 
   it('escapes the terminator in a field description', () => {
-    const entitySource = EntityTypes.of({
+    const entitySource = new EntityTypes({
       type: 'object',
       title: 'post',
       properties: { title: { type: 'string', description: payload } },
@@ -160,13 +160,13 @@ describe('a description cannot stop being a comment', () => {
   });
 
   it('never writes a parameter name that is no identifier', () => {
-    const source = FacadeTypes.of([{ name: 'list', params: [{ name: 'a): void } console.log(1); interface X { b(', from: 'param', schema: { type: 'string' } }] }]).render();
+    const source = new FacadeTypes([{ name: 'list', params: [{ name: 'a): void } console.log(1); interface X { b(', from: 'param', schema: { type: 'string' } }] }]).render();
 
     expect(source).toContain('list(arg0: string): Promise<unknown>;');
   });
 
   it('escapes the terminator in an operation description', () => {
-    const source = FacadeTypes.of([{ name: 'list', cardinality: 'many', description: payload, params: [] }]).render({
+    const source = new FacadeTypes([{ name: 'list', cardinality: 'many', description: payload, params: [] }]).render({
       rows: { post: 'Post' },
     });
 
@@ -175,7 +175,7 @@ describe('a description cannot stop being a comment', () => {
   });
 
   it('leaves the whole generated entity with no way out of its comments', () => {
-    const source = EntityTypes.of({
+    const source = new EntityTypes({
       type: 'object',
       title: 'post',
       properties: {

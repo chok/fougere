@@ -26,8 +26,8 @@ class GraphQLProtocol {
     return `${root} ${ServedOperation.rootFieldOf(operation.name, upperFirst(operation.handler.address), operation)}`;
   }
 
-  static refusals(app: Parameters<typeof AppSchemas.of>[0]): Reason[] {
-    const schemas = AppSchemas.of(app);
+  static refusals(app: Parameters<typeof AppSchemas.for>[0]): Reason[] {
+    const schemas = AppSchemas.for(app);
 
     return schemas.surfaces.flatMap((surface) => {
       try {

@@ -65,7 +65,7 @@ export class Logger {
 
     const during = this.during?.();
     const record: LogRecord = { level, name: this.name, message, args, at: Date.now(), ...(during ? { during } : {}) };
-    this.lineBuffer?.push({ ...record, args: args.map((arg) => LineData.of(arg)) });
+    this.lineBuffer?.push({ ...record, args: args.map((arg) => LineData.fromValue(arg)) });
     if (!isPrinted) return;
 
     const { method, text } = new LineFormat(this.color).format(record);

@@ -80,7 +80,7 @@ Protocols.register('rest', {
   format: REST,
   port: 'Rest',
   refusals: RestProtocol.refusals,
-  built: (app) => RouteTable.of(app).conflicts(),
+  built: (app) => RouteTable.for(app).conflicts(),
   answersAt: RestProtocol.answersAt,
   mountedAt: (options: RestOptions) => OperationAddress.prefixOf({ rest: options }),
   answer,

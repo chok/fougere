@@ -28,7 +28,7 @@ export interface TestApp extends App {
 
 /** An app to ask questions of, wired the conventional way. */
 export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
-  const boot = await TestBoot.of(options);
+  const boot = await TestBoot.open(options);
   const announcements: { event: string; payload: unknown }[] = [];
   const app = await boot.start((event, payload) => { announcements.push({ event: lowerFirst(event), payload }); });
   const doubles = Doubles.install(app, boot.ports);
@@ -37,13 +37,13 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   const run = createAppRunner(app);
 
   return Object.assign(app, {
-    stub: <T>(port: abstract new (...args: never[]) => T): Stub<T> => doubles.of<T>(port as Port),
+    stub: <T>(port: abstract new (...args: never[]) => T): Stub<T> => doubles.for<T>(port as Port),
     announced: (event: { name: string } | string): unknown[] => {
       const name = lowerFirst(typeof event === 'string' ? event : event.name);
 
       return announcements.filter((announcement) => announcement.event === name).map(({ payload }) => payload);
     },
-    called: (operation: Operation): string[] => calls.of(operation),
+    called: (operation: Operation): string[] => calls.madeBy(operation),
     call: async <Name extends Operation>(operation: Name, sent: Partial<InvocationContext> = {}): Promise<Answered<Name>> => {
       const dot = operation.lastIndexOf('.');
       if (dot <= 0) throw new Error(`[call] '${operation}' names no operation: write it 'address.op', as in 'post.create'.`);

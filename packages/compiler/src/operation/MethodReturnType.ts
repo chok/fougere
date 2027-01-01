@@ -12,7 +12,7 @@ export class MethodReturnType {
 
   private constructor(private readonly type: ts.Type, private readonly scanned: ScannedClass) {}
 
-  static of(method: ts.SignatureDeclaration, scanned: ScannedClass): MethodReturnType | undefined {
+  static in(method: ts.SignatureDeclaration, scanned: ScannedClass): MethodReturnType | undefined {
     const returnType = scanned.checker.getSignatureFromDeclaration(method)?.getReturnType();
 
     return returnType && new MethodReturnType(scanned.checker.getAwaitedType(returnType) ?? returnType, scanned);

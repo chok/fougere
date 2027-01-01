@@ -41,7 +41,7 @@ async function run(name: string, chain: Transport) {
   await using near = await createApp({
     ...statement,
     storageFactory: shelf,
-    remotes: Topology.of(await loadConfig(root)).addresses(),
+    remotes: new Topology(await loadConfig(root)).addresses(),
     remoteTransport: () => chain,
     extensions: [log()],
   });

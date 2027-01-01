@@ -12,7 +12,7 @@ export class OutputView {
   encode(result: unknown, cardinality?: Cardinality): unknown {
     if (result === null || result === undefined) return result;
 
-    const rows = ResultRows.of(result, this.fields, cardinality);
+    const rows = ResultRows.fromAnswer(result, this.fields, cardinality);
     if (!rows.isAlone) return rows.with(rows.rows.map((row) => this.encode(row)));
 
     if (typeof result !== 'object') return result;

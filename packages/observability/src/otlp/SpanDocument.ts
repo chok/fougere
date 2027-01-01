@@ -8,7 +8,7 @@ export class SpanDocument {
 
   private static readonly STATUS = { ok: 1, error: 2 };
 
-  static of(resource: Resource, spans: readonly FinishedSpan[]): object {
+  static fromSpans(resource: Resource, spans: readonly FinishedSpan[]): object {
     return Otlp.document('Spans', resource, { spans: spans.map(SpanDocument.span) });
   }
 

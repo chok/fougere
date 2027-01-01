@@ -32,7 +32,7 @@ export class ProjectBuild {
     this.keys = namedModules(config.fronds).map(({ key }) => key);
   }
 
-  static async of(root: string, scan: ScanResult, out: string): Promise<ProjectBuild> {
+  static async load(root: string, scan: ScanResult, out: string): Promise<ProjectBuild> {
     const config = await loadConfig(root);
 
     return new ProjectBuild(root, out, scan, await frondAliases(root, resolveConventions(config.conventions)), config);

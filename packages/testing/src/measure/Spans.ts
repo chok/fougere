@@ -9,7 +9,7 @@ export class Spans {
 
   private constructor() {}
 
-  static of(app: App): Promise<Spans> {
+  static for(app: App): Promise<Spans> {
     const spans = Spans.byApp.get(app) ?? Spans.install(app);
     Spans.byApp.set(app, spans);
 

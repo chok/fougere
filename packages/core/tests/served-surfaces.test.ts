@@ -95,14 +95,14 @@ describe('the surfaces a handler answers on', () => {
 
     expect(surfacesOf(frond, handler)).toEqual([undefined, 'default']);
 
-    const model = EffectiveOperationModel.of([frond]);
+    const model = EffectiveOperationModel.fromDescriptors([frond]);
     expect(model.forHandler(handler).get('list')!.exposure.surfaces).toEqual(['default', 'default']);
   });
 
   it('is what the effective model exposes, with the absence spelled `default`', () => {
     const handler = handlerFor('post');
     const frond = frondWith([handler], { public: ['post'] });
-    const model = EffectiveOperationModel.of([frond]);
+    const model = EffectiveOperationModel.fromDescriptors([frond]);
 
     expect(model.forHandler(handler).get('list')!.exposure.surfaces).toEqual(['default', 'public']);
   });

@@ -30,7 +30,7 @@ export class FileStore implements Store {
     const file = this.fileOf(key) ?? join(this.directory, FileStore.nameOf(key) + this.format.extensions[0]);
     const draft = join(this.directory, `.${randomUUID()}.tmp`);
     try {
-      await writeFile(draft, FileFormat.of(file)!.write(values), 'utf8');
+      await writeFile(draft, FileFormat.for(file)!.write(values), 'utf8');
       await rename(draft, file);
     } catch (failure) {
       await rm(draft, { force: true });
@@ -47,7 +47,7 @@ export class FileStore implements Store {
   }
 
   async all(): Promise<Values[]> {
-    const files = (await this.names()).filter((name) => FileFormat.of(name) !== undefined);
+    const files = (await this.names()).filter((name) => FileFormat.for(name) !== undefined);
     const keys = new Set(files.map(FileStore.keyOf));
     const rows = await Promise.all([...keys].map((key) => this.get(key)));
 
@@ -78,7 +78,7 @@ export class FileStore implements Store {
   /** What a file holds, nothing when it was deleted meanwhile. */
   private async read(file: string, key: string): Promise<Values | undefined> {
     try {
-      return this.valuesOf(FileFormat.of(file)!.parse(await readFile(file, 'utf8')), key);
+      return this.valuesOf(FileFormat.for(file)!.parse(await readFile(file, 'utf8')), key);
     } catch (failure) {
       if (FileStore.isAbsence(failure)) return undefined;
       throw new Error(`source 'file': ${file} cannot be read. ${(failure as Error).message}`, { cause: failure });

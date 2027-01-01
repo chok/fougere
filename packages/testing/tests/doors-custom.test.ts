@@ -44,7 +44,7 @@ async function viaRest(id: string): Promise<unknown> {
 }
 
 async function viaGraphql(id: string): Promise<unknown> {
-  const document = GraphQLDocument.of(schemaOf(app) as never, rootFieldOf(app, { address: 'article', op: 'publish' })!, Article)!;
+  const document = GraphQLDocument.forField(schemaOf(app) as never, rootFieldOf(app, { address: 'article', op: 'publish' })!, Article)!;
   const answered = await executeOn(app, { query: document.text({ id }), state: {} });
   if (answered.errors?.length) throw new Error(answered.errors[0]!.message);
 

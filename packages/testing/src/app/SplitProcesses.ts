@@ -21,7 +21,7 @@ export class SplitProcesses implements Surroundings {
       port,
       remotes: Object.fromEntries(Object.entries(remotes).filter(([frond]) => !fronds.includes(frond))),
       transport,
-      platform: hasPlatform ? Topology.of(project.config).placement(name).platform : [],
+      platform: hasPlatform ? new Topology(project.config).placement(name).platform : [],
     })));
     const processes = started.flatMap((outcome) => (outcome.status === 'fulfilled' ? [outcome.value] : []));
     const refused = started.find((outcome) => outcome.status === 'rejected');

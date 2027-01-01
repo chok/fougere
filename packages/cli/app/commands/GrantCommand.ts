@@ -22,6 +22,6 @@ export default class GrantCommand extends Command {
     const config = await loadConfig(this.projectRoot());
     const scanned = await readdir(join(this.projectRoot(), resolveConventions(config.conventions).fronds)).catch(() => []);
 
-    return [...scanned, ...Object.keys(config.fronds ?? {}), ...Object.keys(Topology.of(config).addresses())];
+    return [...scanned, ...Object.keys(config.fronds ?? {}), ...Object.keys(new Topology(config).addresses())];
   }
 }

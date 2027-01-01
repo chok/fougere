@@ -9,7 +9,7 @@ import type { InvocationContext } from '../../wire/InvocationContext.js';
 export class FieldArguments {
   private constructor(readonly plans: ReadonlyMap<string, BindingPlan>) {}
 
-  static of(presenter: Pick<PresenterEntry, 'fieldMeta'>, collected: Collected): FieldArguments {
+  static fromPresenter(presenter: Pick<PresenterEntry, 'fieldMeta'>, collected: Collected): FieldArguments {
     return new FieldArguments(new Map(presenter.fieldMeta
       .filter(({ params }) => params && Object.keys(params).length > 0)
       .map(({ name, params }) => [name, new WrittenOperation(name, { params: params! }, collected).binding()] as const)));

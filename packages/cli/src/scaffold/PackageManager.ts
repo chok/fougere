@@ -20,7 +20,7 @@ export class PackageManager {
   }
 
   /** yarn 1 is not the `yarn` these commands are written for — no `dlx`, no `workspaces foreach` — so it writes an npm project. */
-  static of(agent = process.env.npm_config_user_agent): PackageManager {
+  static fromAgent(agent = process.env.npm_config_user_agent): PackageManager {
     const [name, version] = agent?.split(' ')[0]?.split('/') ?? [];
     const known = PackageManager.names.find((candidate) => candidate === name);
     if (!known || (known === 'yarn' && version?.startsWith('1.'))) return new PackageManager('npm');

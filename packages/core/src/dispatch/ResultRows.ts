@@ -5,7 +5,7 @@ export class ResultRows {
   private constructor(readonly rows: readonly unknown[], private readonly refill: (rows: unknown[]) => unknown, readonly isAlone: boolean) {}
 
   /** An array of `items` belongs to a page when declared as such or when the row has no `items` field. */
-  static of(answer: unknown, fields: Record<string, unknown>, cardinality?: Cardinality): ResultRows {
+  static fromAnswer(answer: unknown, fields: Record<string, unknown>, cardinality?: Cardinality): ResultRows {
     if (Array.isArray(answer)) return new ResultRows(answer, (rows) => Object.assign(rows, ResultRows.saidBeside(answer)), false);
 
     const { items } = (answer ?? {}) as { items?: unknown };

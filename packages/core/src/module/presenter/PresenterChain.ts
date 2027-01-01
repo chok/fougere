@@ -21,7 +21,7 @@ export class PresenterChain implements Presentation {
     private readonly fields: readonly string[],
     private readonly scope: Container,
   ) {
-    this.args = FieldArguments.of(presenter, { has: (type) => scope.has(Key.collect(type)) });
+    this.args = FieldArguments.fromPresenter(presenter, { has: (type) => scope.has(Key.collect(type)) });
   }
 
   async present(answer: unknown, invocation: InvocationContext, resolver: ArgumentResolver, contract: OperationContract): Promise<unknown> {

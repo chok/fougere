@@ -16,9 +16,9 @@ export class HandlerContracts {
   constructor(
     private readonly frond: Frond,
     private readonly handler: HandlerEntry,
-    private readonly collectors: Collectors = Collectors.of(frond),
+    private readonly collectors: Collectors = new Collectors(frond),
   ) {
-    this.overrides = OperationOverrides.of(frond).forAddress(handler.address);
+    this.overrides = new OperationOverrides(frond).forAddress(handler.address);
   }
 
   resolve(): OperationsMap {

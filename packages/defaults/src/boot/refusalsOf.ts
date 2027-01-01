@@ -19,7 +19,7 @@ async function reasonsOf(root: string, config: FougereConfig, { fronds, vocabula
   try {
     const fromConfig = await configModules(config.fronds, new ProjectModules(root).load);
     const all = [...fronds, ...fromConfig.fronds];
-    const elsewhere = Object.entries(Topology.of(config).addresses()).filter(([name]) => !all.some((frond) => frond.name === name));
+    const elsewhere = Object.entries(new Topology(config).addresses()).filter(([name]) => !all.some((frond) => frond.name === name));
 
     return [...ofSources, ...await bootRefusals(new ProcessOptions({
       config,

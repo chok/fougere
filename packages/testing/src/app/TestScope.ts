@@ -13,7 +13,7 @@ export class TestScope {
   ) {}
 
   /** `undefined` for a file under no project. */
-  static async of(path: string): Promise<TestScope | undefined> {
+  static async find(path: string): Promise<TestScope | undefined> {
     const root = TestScope.rootOf(dirname(path));
     if (root === undefined) return undefined;
     const { fronds } = resolveConventions((await loadConfig(root)).conventions);

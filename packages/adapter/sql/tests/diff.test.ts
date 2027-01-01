@@ -33,7 +33,7 @@ let setup: SqliteSource;
 
 /** What a database holding `live` lacks of these entities. */
 const lacking = (view: SourceView, live = new DatabaseSchema(), engine: DialectName = 'sqlite') =>
-  new MissingSchema(Tables.of(view).all, dialects[engine], live);
+  new MissingSchema(Tables.fromView(view).all, dialects[engine], live);
 
 beforeEach(() => {
   setup = createSqliteSource({ path: ':memory:' });

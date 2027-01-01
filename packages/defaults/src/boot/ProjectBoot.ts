@@ -89,7 +89,7 @@ export class ProjectBoot {
 
   private placement(config: FougereConfig): ProcessStart['placement'] {
     const { only, remotes, process: name, app } = this.options;
-    if (only === undefined && remotes === undefined) return Topology.of(config).placement(name, app);
+    if (only === undefined && remotes === undefined) return new Topology(config).placement(name, app);
 
     return { only, remotes: remotes ?? {}, platform: config.platform ?? [] };
   }

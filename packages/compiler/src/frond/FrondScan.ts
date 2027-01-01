@@ -107,12 +107,12 @@ export class FrondScan {
   private async provider(scanned: ScannedClass, ctor: ProviderEntry['ctor']): Promise<ProviderEntry> {
     const classSource = await this.classSource(scanned);
     const { deps } = classSource;
-    const implementedPorts = ImplementedPort.of(scanned);
+    const implementedPorts = ImplementedPort.in(scanned);
     for (const port of implementedPorts.filter((one) => one.isClass && !deps.includes(one.key))) this.warnUnusedPort(ctor.name, port, scanned.filePath);
 
     const ports = [
       ...implementedPorts.filter((one) => one.isClass || one.isPartial).map((one) => one.key),
-      ...(classSource.extends ? [Key.of(...classSource.extends.map((one) => one.name) as [string, ...string[]])] : []),
+      ...(classSource.extends ? [Key.join(...classSource.extends.map((one) => one.name) as [string, ...string[]])] : []),
     ];
     const wrapped = ports.filter((port) => deps.includes(port));
     const answers = wrapped.some((port) => port.includes('<')) ? new DoorResponses(scanned).byMethod() : {};
@@ -232,7 +232,7 @@ export class FrondScan {
   private async errorsOf(scanned: ScannedClass): Promise<Pick<CollectorEntry, 'errors'>> {
     const refusals = Refusals.in(scanned.program);
     const read = await Promise.all(scanned.ownMethods().map(async (method) =>
-      [method.name.getText(), await refusals.of(method, this.context.errorClasses)] as const));
+      [method.name.getText(), await refusals.thrownBy(method, this.context.errorClasses)] as const));
     const errors = read.filter(([, refused]) => refused.length > 0);
 
     return errors.length > 0 ? { errors: Object.fromEntries(errors.sort()) } : {};

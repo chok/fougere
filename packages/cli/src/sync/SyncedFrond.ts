@@ -73,7 +73,7 @@ export class SyncedFrond {
       `import { Card } from '@fougere/schema';`,
       '',
       this.header,
-      EntityTypes.of(schema).render({ name: className }),
+      new EntityTypes(schema).render({ name: className }),
       '',
       `export default ${className};`,
       '',
@@ -93,7 +93,7 @@ export class SyncedFrond {
       ...imports,
       ...(imports.length > 0 ? [''] : []),
       this.header,
-      FacadeTypes.of(ops).render({ name: `${className}Handler`, rows }),
+      new FacadeTypes(ops).render({ name: `${className}Handler`, rows }),
       '',
     ].join('\n'));
   }

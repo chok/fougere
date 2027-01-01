@@ -9,14 +9,10 @@ import { PortChain } from './PortChain.js';
 export class Collectors {
   private readonly byType = new Map<string, readonly CollectorEntry[]>();
 
-  private constructor(private readonly frond: Frond) {
+  constructor(private readonly frond: Frond) {
     for (const { collectors } of [...frond.ancestors].reverse().concat(frond)) {
       for (const { typeName } of collectors) this.byType.set(typeName, collectors.filter((one) => one.typeName === typeName));
     }
-  }
-
-  static of(frond: Frond): Collectors {
-    return new Collectors(frond);
   }
 
   has(typeName: string): boolean {

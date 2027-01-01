@@ -27,7 +27,7 @@ declare module '../src/index.js' {
 
 describe('EffectiveOperation as the shared runtime contract', () => {
   it('carries the resolved handler, kind, provenance, placement, exposure and absence semantics', async () => {
-    const model = EffectiveOperationModel.of(fixture, {
+    const model = EffectiveOperationModel.fromDescriptors(fixture, {
       protocols: { rest: {} },
     });
     const handler = fixture[0]!.handlers[0]!;
@@ -174,7 +174,7 @@ describe('deterministic operation resolution', () => {
   };
 
   it('accepts one interpretation and normalizes an explicit binding by parameter name', () => {
-    const model = EffectiveOperationModel.of([frond], {
+    const model = EffectiveOperationModel.fromDescriptors([frond], {
       remotes: { blog: 'https://blog.internal' },
       protocols: { graphql: {}, rest: {} },
     });
@@ -194,7 +194,7 @@ describe('deterministic operation resolution', () => {
   });
 
   it('refuses a parameter with no provenance, and reads a name with no read verb as a command', () => {
-    const model = EffectiveOperationModel.of([frond]);
+    const model = EffectiveOperationModel.fromDescriptors([frond]);
 
     expect(model.forHandler(handler).has('execute')).toBe(false);
     expect(model.forHandler(handler).get('computeReport')?.kind).toBe('command');

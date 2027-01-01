@@ -9,7 +9,7 @@ export class AppAddress {
   static readonly FRONDS = 4100;
 
   /** `FOUGERE_URL` when it is set; an app under `apps/` is its host's to serve. */
-  static of(root: string, { FOUGERE_URL: url, PORT: port }: NodeJS.ProcessEnv = process.env): string {
+  static url(root: string, { FOUGERE_URL: url, PORT: port }: NodeJS.ProcessEnv = process.env): string {
     if (url) return url.replace(/\/$/, '');
     const apps = join(root, 'apps');
     const hasApp = existsSync(apps) && readdirSync(apps, { withFileTypes: true }).some((entry) => entry.isDirectory());

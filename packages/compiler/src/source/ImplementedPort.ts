@@ -12,7 +12,7 @@ export class ImplementedPort {
     readonly isPartial: boolean,
   ) {}
 
-  static of({ declaration, types }: ScannedClass): ImplementedPort[] {
+  static in({ declaration, types }: ScannedClass): ImplementedPort[] {
     const clauses = declaration?.heritageClauses?.filter((clause) => clause.token === ts.SyntaxKind.ImplementsKeyword) ?? [];
 
     return clauses.flatMap((clause) => clause.types).flatMap(({ expression, typeArguments }) => {
@@ -22,7 +22,7 @@ export class ImplementedPort {
       const subject = args?.length === 1 ? ImplementedPort.referenceIn(args)?.typeName.text : undefined;
       const isClass = types.symbolOf(name)?.declarations?.some(ts.isClassDeclaration) ?? false;
 
-      return [new ImplementedPort(subject ? Key.of(name.text, subject) : name.text, isClass, expression.text === 'Partial')];
+      return [new ImplementedPort(subject ? Key.join(name.text, subject) : name.text, isClass, expression.text === 'Partial')];
     });
   }
 

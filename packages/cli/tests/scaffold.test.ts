@@ -92,11 +92,11 @@ describe('workspace project scaffold', () => {
   });
 
   it('reads the package manager off whoever started the process, and npm when nobody says', () => {
-    expect(PackageManager.of('pnpm/12.6.0 npm/? node/v24.12.0 darwin arm64')).toEqual(new PackageManager('pnpm', '12.6.0'));
-    expect(PackageManager.of('bun/1.3.10 npm/? node/v24.3.0 darwin arm64').name).toBe('bun');
-    expect(PackageManager.of('yarn/4.9.1 npm/? node/v24.12.0 darwin arm64').inApp('web', 'dev')).toBe('yarn workspace web dev');
-    expect(PackageManager.of('')).toEqual(new PackageManager('npm'));
-    expect(PackageManager.of('yarn/1.22.22 npm/? node/v24.12.0 darwin arm64')).toEqual(new PackageManager('npm'));
+    expect(PackageManager.fromAgent('pnpm/12.6.0 npm/? node/v24.12.0 darwin arm64')).toEqual(new PackageManager('pnpm', '12.6.0'));
+    expect(PackageManager.fromAgent('bun/1.3.10 npm/? node/v24.3.0 darwin arm64').name).toBe('bun');
+    expect(PackageManager.fromAgent('yarn/4.9.1 npm/? node/v24.12.0 darwin arm64').inApp('web', 'dev')).toBe('yarn workspace web dev');
+    expect(PackageManager.fromAgent('')).toEqual(new PackageManager('npm'));
+    expect(PackageManager.fromAgent('yarn/1.22.22 npm/? node/v24.12.0 darwin arm64')).toEqual(new PackageManager('npm'));
   });
 
   it('says what a reader types — a package added, a binary run once, the project\u2019s own binary — in each tool\u2019s own words', () => {

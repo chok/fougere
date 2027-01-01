@@ -19,7 +19,7 @@ export class StateShape {
   private constructor(private readonly schema: SchemaView) {}
 
   /** Two extensions declaring one member refuse: the field that judges it would depend on wiring order. */
-  static of(declarations: readonly StateDeclaration[]): StateShape {
+  static fromDeclarations(declarations: readonly StateDeclaration[]): StateShape {
     const owners = new Map<string, string>();
     let schema: SchemaConstructor<Fields> = Schema.fromFields({ fields: {} as Fields });
     for (const { name, state } of declarations) {

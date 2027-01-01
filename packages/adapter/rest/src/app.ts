@@ -16,7 +16,7 @@ export function generateRoutes(app: AppLike, options?: GenerateRoutesOptions): R
 
 /** The same routes as a router reads them, computed once per app. */
 export function tableOf(app: AppLike): readonly Matchable[] {
-  return RouteTable.of(app).rows;
+  return RouteTable.for(app).rows;
 }
 
 /** What this process serves on REST, as OpenAPI 3.1. */

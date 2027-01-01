@@ -52,7 +52,7 @@ describe('Splittability', () => {
     const fronds = [...await hosted()].map((frond): FrondDescriptor =>
       (frond.name === 'cart' ? { ...frond, extends: 'shop' } : frond));
 
-    const violations = Splittability.of({ fronds }).violations();
+    const violations = Splittability.fromApp({ fronds }).violations();
 
     expect(violations.map((one) => one.frond)).toEqual(['blog']);
     expect(violations[0]?.dependsOn).toEqual({ key: 'Money', frond: 'shop', kind: 'provider' });

@@ -34,7 +34,7 @@ export default class NewCommand extends Command {
     }
     this.ui.intro();
     const named = typed.local ? new PackageManager('pnpm') : await writtenFor(typed.packageManager as string | undefined, this.cwd);
-    const planned = ProjectPlan.of(typed);
+    const planned = ProjectPlan.fromFlags(typed);
     const decision = planned ? await this.confirm(planned, Boolean(typed.force)) : await this.compose(typed, named);
     if (!decision) return;
 
@@ -86,7 +86,7 @@ export default class NewCommand extends Command {
       return new PackageManager('npm');
     }
 
-    return PackageManager.of(`${await this.ui.select({
+    return PackageManager.fromAgent(`${await this.ui.select({
       message: 'Which package manager installs it?',
       options: PackageManager.names.map((value) => ({ value })),
       initialValue: 'npm',

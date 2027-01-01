@@ -26,8 +26,8 @@ export class EffectiveOperationModel {
     const schemas = new Map(fronds.flatMap((frond) => frond.entities.map((entity) => [entity.name, entity.entityClass] as const)));
 
     for (const frond of fronds) {
-      const collectors = Collectors.of(frond);
-      diagnostics.push(...OperationOverrides.of(frond).refusals());
+      const collectors = new Collectors(frond);
+      diagnostics.push(...new OperationOverrides(frond).refusals());
       for (const handler of frond.handlers) {
         this.resolve({ frond, handler, collectors, schemas, protocols: Object.keys(protocols), conventions, diagnostics });
       }
@@ -39,7 +39,7 @@ export class EffectiveOperationModel {
   }
 
   /** Resolves it from descriptors, without starting the application. */
-  static of(fronds: readonly FrondDescriptor[], options: EffectiveOperationOptions = {}): EffectiveOperationModel {
+  static fromDescriptors(fronds: readonly FrondDescriptor[], options: EffectiveOperationOptions = {}): EffectiveOperationModel {
     return new EffectiveOperationModel(Fronds.list(fronds, options.remotes), options);
   }
 

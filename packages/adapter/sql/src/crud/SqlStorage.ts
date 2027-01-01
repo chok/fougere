@@ -248,7 +248,7 @@ export class SqlStorage {
 
   private async lockAll(ids: readonly string[]): Promise<ReadonlyMap<string, Values>> {
     const locked = new Map<string, Values>();
-    for (const slice of Slices.of([...ids], this.dialect.maxBindings)) {
+    for (const slice of Slices.cut([...ids], this.dialect.maxBindings)) {
       for (const [key, data] of await this.locks.acquire(this.db, slice)) locked.set(key, data);
     }
 

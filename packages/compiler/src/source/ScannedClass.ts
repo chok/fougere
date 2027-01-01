@@ -27,7 +27,7 @@ export class ScannedClass {
   }
 
   static in(filePath: string, programs: TypePrograms, modules: Modules): ScannedClass {
-    return new ScannedClass(filePath, programs.of(filePath), modules);
+    return new ScannedClass(filePath, programs.for(filePath), modules);
   }
 
   /** The class itself, or a refusal naming the file whose default export is none. */

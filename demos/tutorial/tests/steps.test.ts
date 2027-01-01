@@ -191,6 +191,6 @@ describe('what the steps say beside "try it"', () => {
   });
 
   it('step 8 places mail elsewhere', async () => {
-    expect(Topology.of(await loadConfig(join(STEPS, '8-split'))).addresses()).toEqual({ mail: 'http://127.0.0.1:4100' });
+    expect(new Topology(await loadConfig(join(STEPS, '8-split'))).addresses()).toEqual({ mail: 'http://127.0.0.1:4100' });
   });
 });

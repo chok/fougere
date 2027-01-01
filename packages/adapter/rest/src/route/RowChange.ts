@@ -13,7 +13,7 @@ export class RowChange {
   ) {}
 
   /** Nothing when the operation designates no row, or takes anything else than that row. */
-  static of({ binding = [], input }: OperationMeta): RowChange | undefined {
+  static in({ binding = [], input }: OperationMeta): RowChange | undefined {
     const entities = new Set(binding.flatMap(({ source }) => (source.kind === 'param' && source.identifies ? [source.identifies] : [])));
     if (entities.size !== 1) return undefined;
 

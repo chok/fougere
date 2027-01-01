@@ -15,7 +15,7 @@ export class ShellCompletion {
   private readonly commands: readonly { name: string; flags: string[]; completes?: Names }[];
 
   constructor(app: App) {
-    this.commands = CliCommand.of(app).map(({ name, arguments: accepted }) => ({
+    this.commands = CliCommand.in(app).map(({ name, arguments: accepted }) => ({
       name,
       flags: accepted.flags().map((flag) => `--${flag}`),
       completes: ShellCompletion.NAMES[accepted.positionals()[0] ?? ''],

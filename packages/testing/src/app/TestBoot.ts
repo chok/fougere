@@ -37,9 +37,9 @@ export class TestBoot {
     this.hasPlatform = options.platform ?? Worker.provided('fougerePlatform') ?? false;
   }
 
-  static async of(options: TestAppOptions): Promise<TestBoot> {
+  static async open(options: TestAppOptions): Promise<TestBoot> {
     const path = options.testPath ?? Worker.testPath;
-    const scope = (options.root && options.fronds) || !path ? undefined : await TestScope.of(path);
+    const scope = (options.root && options.fronds) || !path ? undefined : await TestScope.find(path);
     const root = options.root ?? scope?.root ?? projectRootOf(process.cwd());
 
     return new TestBoot(options, await TestProject.at(root, options.db), scope?.frond);

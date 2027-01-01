@@ -24,7 +24,7 @@ export default class GraphHandler {
 
     return {
       totalFronds: fronds.length,
-      declared: declaredTopologyOf({ fronds, remotes: Topology.of(config).addresses() }),
+      declared: declaredTopologyOf({ fronds, remotes: new Topology(config).addresses() }),
       nodes: Object.fromEntries(nodes),
       clusters: graph.domains(),
       totalEntities: nodes.size,

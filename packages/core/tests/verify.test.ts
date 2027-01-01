@@ -47,7 +47,7 @@ describe('Splittability — cross-frond dependency', () => {
       ],
     };
 
-    const violations = Splittability.of(app).violations();
+    const violations = Splittability.fromApp(app).violations();
 
     expect(violations).toHaveLength(1);
     expect(violations[0]!.code).toBe('cross-frond-dependency');
@@ -74,7 +74,7 @@ describe('Splittability — cross-frond dependency', () => {
       ],
     };
 
-    expect(Splittability.of(app).violations()).toEqual([]);
+    expect(Splittability.fromApp(app).violations()).toEqual([]);
   });
 
   it('leaves builtins alone — they are registered in the root, not in a frond', () => {
@@ -82,7 +82,7 @@ describe('Splittability — cross-frond dependency', () => {
       fronds: [frond('blog', { handlers: [handler(PostHandler, 'post', ['Logger'])] })],
     };
 
-    expect(Splittability.of(app).violations()).toEqual([]);
+    expect(Splittability.fromApp(app).violations()).toEqual([]);
   });
 
   it('catches a presenter reaching across, not only a handler', () => {
@@ -93,7 +93,7 @@ describe('Splittability — cross-frond dependency', () => {
       ],
     };
 
-    const violations = Splittability.of(app).violations();
+    const violations = Splittability.fromApp(app).violations();
 
     expect(violations).toHaveLength(1);
     expect(violations[0]!.subject).toBe('PostPresenter');
@@ -108,18 +108,18 @@ describe('Splittability — cross-frond dependency', () => {
       ],
     };
 
-    expect(() => Splittability.of(app).assert()).toThrow(/would break this app once its fronds run in separate processes/);
-    expect(() => Splittability.of(app).assert()).toThrow(/PostHandler/);
+    expect(() => Splittability.fromApp(app).assert()).toThrow(/would break this app once its fronds run in separate processes/);
+    expect(() => Splittability.fromApp(app).assert()).toThrow(/PostHandler/);
   });
 
   it('passes an app that has no frond boundary to cross', () => {
-    expect(() => Splittability.of({ fronds: [] }).assert()).not.toThrow();
+    expect(() => Splittability.fromApp({ fronds: [] }).assert()).not.toThrow();
   });
 });
 
 describe('Splittability — collector in another frond', () => {
   it('names each parameter read from the request while another frond collects its type', async () => {
-    const violations = Splittability.of({ fronds: split }).violations().filter((v) => v.code === 'collector-in-another-frond');
+    const violations = Splittability.fromApp({ fronds: split }).violations().filter((v) => v.code === 'collector-in-another-frond');
 
     // Two ops, same misplacement — the spelling of the param changes nothing.
     expect(violations).toHaveLength(2);
@@ -146,7 +146,7 @@ describe('Splittability — collector in another frond', () => {
     const withOp = (ctor: Function, entityName: string) =>
       ({ name: `${entityName}Handler`, entityName, ctor, operations: new Map([['draft', op]]), deps: [], filePath: `/app/${ctor.name}.ts` }) as never;
 
-    const violations = Splittability.of({
+    const violations = Splittability.fromApp({
       fronds: [
         frond('blog', { handlers: [withOp(PostHandler, 'post')] }),
         frond('identity', { collectors: [collector('authorUser', UserCollector)] }),

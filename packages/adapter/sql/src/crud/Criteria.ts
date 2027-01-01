@@ -41,7 +41,7 @@ export class Criteria {
     }
     const [field, values] = oversizedList;
 
-    return Slices.of([...values], this.maxBindings).map((slice) => new Criteria(this.rows, { ...this.criteria, [field]: slice }, this.maxBindings));
+    return Slices.cut([...values], this.maxBindings).map((slice) => new Criteria(this.rows, { ...this.criteria, [field]: slice }, this.maxBindings));
   }
 
   /** Refuses a list of values one page cannot be asked with. */
