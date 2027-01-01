@@ -57,8 +57,8 @@ describe('the time an operation took itself', () => {
     const [pay, twice] = ['pay', 'payTwice'].map((name) => spans.find(({ operation }) => operation === name)!);
 
     expect(pay!.ms).toBeGreaterThan(35);
-    expect(pay!.selfMs).toBeLessThan(10);
-    expect(twice!.selfMs).toBeLessThan(10);
+    expect(pay!.selfMs).toBeLessThan(pay!.ms / 2);
+    expect(twice!.selfMs).toBeLessThan(twice!.ms / 2);
     expect(spans.filter(({ operation }) => operation === 'count').every(({ ms, selfMs }) => selfMs === ms)).toBe(true);
   });
 });

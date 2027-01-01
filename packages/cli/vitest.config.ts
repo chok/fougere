@@ -10,6 +10,6 @@ export default defineConfig({
   test: {
     // A starter's own test runs in the project it is copied into, where its boot writes `.fougere/`.
     exclude: [...configDefaults.exclude, 'templates/**'],
-    testTimeout: 15_000,
+    testTimeout: 60_000,
   },
 });

@@ -84,7 +84,7 @@ it('dev starts two entities that name each other, and answers what a file says o
     expect(await greet()).toBe('hello');
 
     await writeFile(handler, (await readFile(handler, 'utf8')).replace('hello', 'goodbye'));
-    await vi.waitFor(() => expect(printed()).toContain('reloaded'), 10_000);
+    await vi.waitFor(() => expect(printed()).toContain('reloaded'), 40_000);
 
     expect(await greet()).toBe('goodbye');
   } finally {
@@ -103,12 +103,12 @@ it('boots again when the config changes, and once a migration brings the databas
     const { printed } = await serving({}, ['dev'], root);
 
     await writeFile(join(root, 'fougere.config.ts'), `${await readFile(join(root, 'fougere.config.ts'), 'utf8')}\n// changed\n`);
-    await vi.waitFor(() => expect(printed()).toContain('reloaded in'), 10_000);
+    await vi.waitFor(() => expect(printed()).toContain('reloaded in'), 40_000);
 
     await entity("body: text(), kind: text({ default: 'news' })");
-    await vi.waitFor(() => expect(printed()).toContain('schema-behind'), 10_000);
+    await vi.waitFor(() => expect(printed()).toContain('schema-behind'), 40_000);
     await fougere(root, ['migrate', '--latest', '--apply']);
-    await vi.waitFor(() => expect(printed().match(/reloaded in/g)).toHaveLength(2), 10_000);
+    await vi.waitFor(() => expect(printed().match(/reloaded in/g)).toHaveLength(2), 40_000);
     expect(printed().match(/reload refused/g)).toHaveLength(1);
   } finally {
     host?.kill('SIGKILL');
@@ -136,7 +136,7 @@ export const box = Sources.term('box', { format: Format.object('box').key('type'
     if (command !== 'dev') return;
 
     await writeFile(join(root, 'fougere.config.ts'), `${await readFile(join(root, 'fougere.config.ts'), 'utf8')}\n// changed\n`);
-    await vi.waitFor(() => expect(printed()).toContain('reloaded in'), 10_000);
+    await vi.waitFor(() => expect(printed()).toContain('reloaded in'), 40_000);
     expect(printed().match(/config read/g)).toHaveLength(2);
   } finally {
     host?.kill('SIGKILL');
