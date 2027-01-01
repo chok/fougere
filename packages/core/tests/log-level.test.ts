@@ -120,7 +120,7 @@ describe('applyConfig', () => {
   });
 });
 
-describe('loadConfig re-reading a file that changed', () => {
+describe('Project.config re-reading a file that changed', () => {
   it('answers the new content, which the module cache alone does not', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'fougere-reload-'));
     const file = join(dir, 'fougere.config.mjs');

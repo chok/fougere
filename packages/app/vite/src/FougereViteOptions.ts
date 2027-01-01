@@ -5,7 +5,7 @@ export interface FougereViteOptions {
   keepClassNames?: boolean;
   /** Extra identifiers to reserve, for entities that do not live under `fronds/`. */
   reserved?: string[];
-  /** Where the fronds are, when they sit elsewhere than `projectRootOf` finds. */
+  /** Where the fronds are, when they sit elsewhere than `Project.around` finds. */
   root?: string;
   /** Set false when the host serves the call envelope itself. */
   serve?: boolean;

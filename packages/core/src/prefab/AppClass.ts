@@ -4,14 +4,19 @@ import type { AbstractCtor } from '../Ctor.js';
 import { anchorOf } from '../wire/anchorOf.js';
 import { Key } from '../wire/Key.js';
 import type { Extended } from './Extended.js';
-import type { PresenterFieldMeta } from '../descriptor/PresenterFieldMeta.js';
 import { Present } from './Present.js';
+
+interface Method {
+  name: string;
+  isPrivate?: true;
+}
 
 interface ClassEntry {
   ctor: unknown;
   deps?: readonly string[];
   extends?: Extended;
-  fieldMeta?: readonly PresenterFieldMeta[];
+  /** The methods of a presenter, as far as TypeScript told of them. */
+  fieldMeta?: readonly Method[];
 }
 
 /**
@@ -25,7 +30,7 @@ export class AppClass {
 
   private readonly extended: Extended | undefined;
 
-  private readonly fieldMeta: readonly PresenterFieldMeta[];
+  private readonly fieldMeta: readonly Method[];
 
   constructor({ ctor, deps = [], extends: extended, fieldMeta = [] }: ClassEntry) {
     this.ctor = typeof ctor === 'function' ? ctor : undefined;

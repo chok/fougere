@@ -3,7 +3,7 @@ import { BootError, type FougereConfig } from '@fougere/core';
 import { Project } from '@fougere/core/node';
 
 export interface FougereModuleOptions extends FougereConfig {
-  /** Where `fronds/` lives, relative to the app's rootDir — found on its own (`projectRootOf`), so written only when it is elsewhere. */
+  /** Where `fronds/` lives, relative to the app's rootDir — found on its own (`Project.around`), so written only when it is elsewhere. */
   root?: string;
 }
 

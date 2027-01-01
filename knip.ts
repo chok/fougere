@@ -1,12 +1,12 @@
 import type { KnipConfig } from 'knip';
-import { DEFAULT_CONVENTIONS, frondDirsOf } from './packages/core/src/config/Conventions.js';
+import { Conventions } from './packages/core/src/config/Conventions.js';
 
 /**
  * Frond files are loaded by convention rather than imports. Derive their entry globs
  * from the same convention as the scanner so Knip does not report them as dead.
  */
 const frondEntry = (prefix: string): string[] =>
-  frondDirsOf(DEFAULT_CONVENTIONS).map((dir) => `${prefix}${dir}/**/*.ts`);
+  Conventions.default.directories.map((dir) => `${prefix}${dir}/**/*.ts`);
 
 const entry = [
   // A frond under `fronds/`, and the root frond — the root IS a frond.
