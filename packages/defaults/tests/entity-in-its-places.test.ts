@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Boundaries, Field, Visibility, created, date, entity, immutable, json, list, lowerFirst, number, optional, primary, readOnly, text, updated, writeOnly, type SchemaView } from '@fougere/schema';
-import { Crud, Invocation, createApp, createLocalRunner, crud, frond } from '@fougere/core';
+import { Crud, Invocation, createApp, createLocalRunner, crud, frond, validationErrorsOf } from '@fougere/core';
 import { createMemoryStorage } from '@fougere/adapter-memory';
 import { createSqliteSource } from '@fougere/adapter-sql';
 
@@ -62,9 +62,10 @@ const journey = async (place: Place, storage: string): Promise<Row> => {
     try {
       return await run({ address: 'place', op }, { ...Invocation.empty, ...parts } as never);
     } catch (refusal) {
-      if (!(refusal as { details?: unknown }).details) throw refusal;
+      const errors = validationErrorsOf(refusal);
+      if (!errors) throw refusal;
 
-      return { refused: ((refusal as { details?: { path: string[]; message: string }[] }).details ?? []).map(({ path, message }) => `${path.at(-1)}: ${message}`) };
+      return { refused: errors.map(({ path, message }) => `${path.at(-1)}: ${message}`) };
     }
   };
   const isItself = place.held === itself.held;

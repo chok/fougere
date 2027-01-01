@@ -72,7 +72,7 @@ export class ListQuery {
 
       if ('value' in verdict) return verdict.value;
 
-      throw new ValidationFailedError(`${name}: ${verdict.message}`, { details: [{ path: [name], message: verdict.message }] });
+      throw new ValidationFailedError(`${name}: ${verdict.message}`, { details: { errors: [{ path: [name], message: verdict.message }] } });
     };
 
     return Object.fromEntries(Object.entries(where).map(([name, value]) => [name, fields[name] ? convert(name, fields[name], value) : value]));

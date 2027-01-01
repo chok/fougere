@@ -105,10 +105,10 @@ export class RowLifecycle {
   }
 
   private refuse(message: string, isRefused: (name: string, field: Field) => boolean): void {
-    const refused = Object.entries(this.fields).filter(([name, field]) => isRefused(name, field)).map(([name]) => ({ path: [...this.path, name], message }));
-    if (refused.length === 0) return;
+    const errors = Object.entries(this.fields).filter(([name, field]) => isRefused(name, field)).map(([name]) => ({ path: [...this.path, name], message }));
+    if (errors.length === 0) return;
 
-    throw new ValidationFailedError(refused.map(({ path }) => `${dotted(path)}: ${message}`).join(', '), { details: refused });
+    throw new ValidationFailedError(errors.map(({ path }) => `${dotted(path)}: ${message}`).join(', '), { details: { errors } });
   }
 
   private static isSame(one: unknown, other: unknown): boolean {
