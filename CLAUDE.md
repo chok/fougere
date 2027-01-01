@@ -1219,9 +1219,10 @@ handler extending `Repository<Post>` now serves all thirteen, and the boot refus
 carries (`parameter-binding-unknown` on `findBy(criteria)`); one that only uses rows asks for them.
 What the five take is said by three TYPES of `@fougere/schema`, `Primary<E>`, `Create<E>` and
 `Update<E>` (`schema/src/entity/`), and a generic base needs them: `X.partial()` is a value, and `X` in
-`Crud<X>` is a type. They are computed from marks each word puts on its field's type — `'primary'`,
-`'filled'` (a `default` included, through `setShared`), `'readOnly'`, `'immutable'`. A mark is written beside the rule it mirrors, in the word's file, so
-`Create<E>` is pinned against `requires()` and `Update<E>` against `partial()`
+`Crud<X>` is a type. They are computed from what the type
+of a field states on its axes, in the words of the field itself: `created()` is `Field<Date> & Created`, and `Created` is
+`{ lifecycle: { create: 'now'; update: 'forbidden' } }`, written in the word's file and compared by TypeScript with the
+value the word builds. So `Create<E>` is pinned against `requires()` and `Update<E>` against `partial()`
 (`schema/tests/primary-create-update.test.ts`). The scan also reads a constructor a class inherits
 (`ConstructorDependencies`). `this.repository` writes what the server may write,
 a `readOnly` status included, where `update` takes only what a caller may change. A handler that wants

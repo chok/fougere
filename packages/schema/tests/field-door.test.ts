@@ -97,7 +97,7 @@ describe('the field facade', () => {
   });
 
   it('lets a rule word take a field written as a declaration', () => {
-    expect(unique({ shape: { type: 'string' } } as never).role).toEqual({ unique: true });
+    expect(unique({ shape: { type: 'string' } } as Field).role).toEqual({ unique: true });
     expect(() => unique({ shape: { type: 'string', minLenght: 1 } } as never)).toThrow('shape.minLenght');
   });
 

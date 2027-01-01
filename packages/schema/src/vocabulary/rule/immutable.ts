@@ -1,11 +1,15 @@
+import type { Field } from '../../field/Field.js';
 import { rule } from '../rule.js';
-import { Field } from '../../field/Field.js';
+
+export interface Immutable {
+  lifecycle: { update: 'forbidden' };
+}
 
 /**
  * Written once, and refused in a change.
  * Ex: `immutable(text())`.
  */
-export const immutable: <T, Marks extends string>(field: Field<T, Marks>) => Field<T, Marks | 'immutable'> = rule(
+export const immutable: <F extends Field>(field: F) => F & Immutable = rule(
   'immutable',
   () => ({
     lifecycle: { update: 'forbidden' },

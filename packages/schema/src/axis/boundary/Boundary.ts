@@ -52,8 +52,8 @@ export class Boundary {
     return isFilled ? { ...Boundary.declaredBy(field), in: 'closed' } : Boundary.declaredBy(field);
   }
 
-  static closing(field: Field, way: 'in' | 'out'): BoundaryRules {
-    return { ...Boundary.declaredBy(field), [way]: 'closed' };
+  static closing<Way extends 'in' | 'out'>(field: Field, way: Way): BoundaryRules & Record<Way, 'closed'> {
+    return { ...Boundary.declaredBy(field), [way]: 'closed' } as BoundaryRules & Record<Way, 'closed'>;
   }
 
   private static declaredBy({ boundary }: Field): BoundaryRules {

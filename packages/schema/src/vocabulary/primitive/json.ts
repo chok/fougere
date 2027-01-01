@@ -3,9 +3,9 @@ import type { Entity } from '../../entity/Entity.js';
 import { EmbeddedShape } from '../../field/EmbeddedShape.js';
 import { SchemaError } from '../../SchemaError.js';
 
-export function json<E extends Entity>(of: E, opts: Described & Default<InstanceType<E>>): Field<InstanceType<E>, 'filled'>;
+export function json<E extends Entity>(of: E, opts: Described & { default: InstanceType<E> }): Field<InstanceType<E>> & Default;
 export function json<E extends Entity>(of: E, opts?: Shared<InstanceType<E>>): Field<InstanceType<E>>;
-export function json<T = unknown>(opts: Described & Default<T>): Field<T, 'filled'>;
+export function json<T = unknown>(opts: Described & { default: T }): Field<T> & Default;
 export function json<T = unknown>(opts?: Shared<T>): Field<T>;
 
 /**
@@ -15,7 +15,7 @@ export function json<T = unknown>(opts?: Shared<T>): Field<T>;
 export function json(
   of?: Entity | Shared<unknown>,
   opts?: Shared<unknown>,
-): Field<any, any> {
+): Field<any> {
   const [schema, options] = typeof of === 'function' ? [of, opts] : [undefined, of];
   if (schema && typeof schema.getFields !== 'function')
     throw new SchemaError(

@@ -7,10 +7,10 @@ export interface NumberOptions extends Shared<number> {
   integer?: boolean;
 }
 
-export function number(opts: NumberOptions & Default<number>): Field<number, 'filled'>;
+export function number(opts: NumberOptions & { default: number }): Field<number> & Default;
 export function number(opts?: NumberOptions): Field<number>;
 /** Ex: `number({ integer: true, min: 1 })`. */
-export function number(opts?: NumberOptions): Field<number, any> {
+export function number(opts?: NumberOptions): Field<number> {
   return Field.create(opts, ({ min, max, integer = false, ...shared }) => {
     if (typeof integer !== 'boolean') throw new SchemaError('integer must be a boolean');
 

@@ -1,10 +1,14 @@
+import type { Field } from '../../field/Field.js';
 import { rule } from '../rule.js';
-import { Field } from '../../field/Field.js';
+
+export interface Unique {
+  role: { unique: true };
+}
 
 /**
  * Two rows may not have the same value.
  * Ex: `unique(email())`.
  */
-export const unique: <T, Marks extends string>(field: Field<T, Marks>) => Field<T, Marks> = rule('unique', () => ({
+export const unique: <F extends Field>(field: F) => F & Unique = rule('unique', () => ({
   role: { unique: true },
 }));

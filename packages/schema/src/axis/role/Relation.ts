@@ -16,7 +16,7 @@ export const Relation = {
     return { to: Relation.to(target), kind: 'one', ...(onDelete === undefined ? {} : { onDelete }) };
   },
 
-  many(target: Entity | (() => Entity)): Relation {
+  many(target: Entity | (() => Entity)): Relation & { kind: 'many' } {
     return { to: Relation.to(target), kind: 'many' };
   },
 

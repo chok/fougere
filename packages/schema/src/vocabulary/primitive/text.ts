@@ -8,10 +8,10 @@ export interface TextOptions extends Shared<string> {
   format?: StringFormat;
 }
 
-export function text(opts: TextOptions & Default<string>): Field<string, 'filled'>;
+export function text(opts: TextOptions & { default: string }): Field<string> & Default;
 export function text(opts?: TextOptions): Field<string>;
 /** Ex: `text({ min: 1, max: 160 })`. */
-export function text(opts?: TextOptions): Field<string, any> {
+export function text(opts?: TextOptions): Field<string> {
   return Field.create(opts, ({ min, max, pattern, format, ...shared }) => ({
     shape: { type: 'string', minLength: min, maxLength: max, pattern, format },
     shared,

@@ -29,6 +29,8 @@ interface Narrowed {
 
 export type Shape = Omit<Pick<Schema, Judged>, keyof Narrowed> & Narrowed;
 
+export type NullableShape = Shape & { type: readonly [Exclude<Shape['type'], readonly unknown[]>, 'null'] };
+
 export const SHAPE_TYPES = [
   'string',
   'number',
@@ -94,13 +96,14 @@ export class Shapes {
     return undefined;
   }
 
-  static nullable(shape: Shape): Shape {
-    if (typeof shape.type !== 'string') return shape;
+  static nullable(shape: Shape): NullableShape {
+    const { type, enum: choice } = shape;
 
-    const nullable: Shape = { ...shape, type: [shape.type, 'null'] };
-    if (shape.enum && !shape.enum.includes(null)) nullable.enum = [...shape.enum, null];
-
-    return nullable;
+    return {
+      ...shape,
+      type: [typeof type === 'string' ? type : type[0], 'null'],
+      ...(choice && { enum: choice.includes(null) ? choice : [...choice, null] }),
+    };
   }
 
   static typesOf(shape: { type?: string | readonly string[] }): readonly string[] {

@@ -45,7 +45,7 @@ describe('Shapes.nullable — null enters the grammar', () => {
   it('is idempotent', () => {
     const once = Shapes.nullable({ type: 'string', enum: ['a'] });
     const twice = Shapes.nullable(once);
-    expect(twice).toBe(once);
+    expect(twice).toEqual(once);
   });
 
   it('keeps constraints on the base type', () => {

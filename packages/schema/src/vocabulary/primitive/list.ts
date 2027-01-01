@@ -1,4 +1,4 @@
-import { Field, type Default, type Shared } from '../../field/Field.js';
+import { Field, type Default, type Shared, type ValueOf } from '../../field/Field.js';
 import { SchemaError } from '../../SchemaError.js';
 
 export interface ListOptions<T = unknown> extends Shared<T[]> {
@@ -6,14 +6,14 @@ export interface ListOptions<T = unknown> extends Shared<T[]> {
   max?: number;
 }
 
-export function list<T>(field: Field<T>, opts: ListOptions<T> & Default<T[]>): Field<T[], 'filled'>;
-export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[]>;
+export function list<F extends Field>(field: F, opts: ListOptions<ValueOf<F>> & { default: ValueOf<F>[] }): Field<ValueOf<F>[]> & Default;
+export function list<F extends Field>(field: F, opts?: ListOptions<ValueOf<F>>): Field<ValueOf<F>[]>;
 
 /**
  * A list of values of one kind.
  * Ex: `list(text(), { max: 5 })`.
  */
-export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[], any> {
+export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[]> {
   if (field.hasAxes())
     throw new SchemaError(
       'list() takes a value, not a rule. Put the rule on the list: unique(list(text())).',

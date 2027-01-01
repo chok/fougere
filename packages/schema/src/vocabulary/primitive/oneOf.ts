@@ -9,7 +9,7 @@ export function oneOf<const T extends Values>(...values: [...T]): Field<T[number
 
 export function oneOf<const T extends Values, O extends Shared<T[number]>>(
   ...args: [...T, O]
-): Field<T[number], Defaulted<O>>;
+): Field<T[number]> & Defaulted<O>;
 
 /**
  * One value of a fixed choice.

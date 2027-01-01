@@ -10,11 +10,9 @@ export interface Described {
   description?: string;
 }
 
-export interface Default<T> {
-  default: T;
+export interface Shared<T> extends Described {
+  default?: T;
 }
-
-export interface Shared<T> extends Described, Partial<Default<T>> {}
 
 export interface FieldDeclaration extends FougereFieldAxes {
   shape: Shape;
@@ -24,14 +22,24 @@ export interface FieldDeclaration extends FougereFieldAxes {
  * One field of an entity: its shape, and what each axis says of it.
  * Ex: `new Field({ shape: { type: 'string' }, role: { unique: true } })` is `unique(text())`.
  */
-export interface Field<T = unknown, Marks extends string = never> extends FougereFieldAxes {
+export interface Field<T = unknown> extends FougereFieldAxes {
   readonly _type?: T;
-  _marks?(marks: Marks): void;
 }
 
-export type Defaulted<O> = O extends { default: unknown } ? 'filled' : never;
+/** What `default` states on a field. */
+export interface Default {
+  lifecycle: { create: { value: unknown } };
+}
 
-export class Field<T = unknown, Marks extends string = never> {
+export type Defaulted<O> = O extends { default: unknown } ? Default : unknown;
+
+/** The value a field holds. Ex: `string | null` for `nullable(text())`. */
+export type ValueOf<F> = F extends Field<infer T> ? T | (F extends { shape: { type: readonly [unknown, 'null'] } } ? null : never) : never;
+
+/** What a declaration states, as the type of its field says it. */
+export type Stated<D> = { -readonly [K in keyof D & keyof FieldDeclaration]: D[K] };
+
+export class Field<T = unknown> {
   readonly shape: Shape;
 
   constructor(init: FieldDeclaration, key?: string) {
@@ -50,14 +58,14 @@ export class Field<T = unknown, Marks extends string = never> {
   }
 
   /** Ex: `Field.create(opts, ({ min, ...shared }) => ({ shape: { type: 'string', minLength: min }, shared }))`. */
-  static create<T, Options extends object>(
+  static create<T, Options extends object, const Declared extends FieldDeclaration & { shared: Shared<T> }>(
     options: Options | undefined,
-    declare: (options: Partial<Options>) => FieldDeclaration & { shared: Shared<T> },
-  ): Field<T, any> {
+    declare: (options: Partial<Options>) => Declared,
+  ): Field<T> & Stated<Declared> {
     if (options !== undefined && !isObject(options)) throw new SchemaError('Options must go in an object, like { max: 200 }', { received: options });
     const { shared, ...declaration } = declare(options ?? {});
 
-    return new Field<T>(declaration).withShared(shared);
+    return new Field<T>(declaration).withShared(shared) as Field<T> & Stated<Declared>;
   }
 
   axis(name: keyof FieldDeclaration): unknown {
@@ -84,8 +92,8 @@ export class Field<T = unknown, Marks extends string = never> {
     return Field.axisNames.some((name) => this.axis(name) !== undefined);
   }
 
-  with<U = T, Added extends string = never>(overrides: Partial<FieldDeclaration>): Field<U, Marks | Added> {
-    return new Field<U, Marks | Added>({ ...this, ...overrides });
+  with<const Added extends Partial<FieldDeclaration>>(overrides: Added): Field<T> & Stated<Added> {
+    return new Field<T>({ ...this, ...overrides }) as Field<T> & Stated<Added>;
   }
 
   withRule(rule: string, changes: Partial<FieldDeclaration>): Field {
@@ -110,7 +118,7 @@ export class Field<T = unknown, Marks extends string = never> {
     return { ...current, ...added };
   }
 
-  private withShared({ default: value, description, ...unknown }: Shared<T>): Field<T, Marks> {
+  private withShared({ default: value, description, ...unknown }: Shared<T>): Field<T> {
     const [name] = Object.keys(unknown).filter((key) => (unknown as Record<string, unknown>)[key] !== undefined);
     if (name !== undefined) throw new SchemaError(`Unknown option '${name}'.`);
     if (value !== undefined && this.lifecycle?.create !== undefined) throw new SchemaError('The server fills this field, so it takes no default.');

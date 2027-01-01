@@ -1,22 +1,22 @@
-import type { FieldsOf, Marked } from './Marked.js';
+import type { ReadOnlyOf, CollectionsOf, FieldsOf, OptionalOf, KeyOf, ImmutableOf } from './StatedFields.js';
 
-type Written<E> = Exclude<keyof FieldsOf<E>, Marked<E, 'collection'>>;
+type Written<E> = Exclude<keyof FieldsOf<E>, CollectionsOf<E>>;
 type Given<E, Name> =
-  & { [K in Exclude<Name, Marked<E, 'filled'>> & keyof E]: E[K] }
-  & { [K in Extract<Name, Marked<E, 'filled'>> & keyof E]?: E[K] };
+  & { [K in Exclude<Name, OptionalOf<E>> & keyof E]: E[K] }
+  & { [K in Extract<Name, OptionalOf<E>> & keyof E]?: E[K] };
 
 export type SentInside<T> = T extends readonly (infer Item)[] ? SentInside<Item>[]
   : [FieldsOf<T>] extends [never] ? T
-  : { [K in keyof Given<T, Exclude<Written<T>, Marked<T, 'readOnly'>>>]: SentInside<Given<T, Exclude<Written<T>, Marked<T, 'readOnly'>>>[K]> };
+  : { [K in keyof Given<T, Exclude<Written<T>, ReadOnlyOf<T>>>]: SentInside<Given<T, Exclude<Written<T>, ReadOnlyOf<T>>>[K]> };
 
 export type ChangedInside<T> = T extends readonly (infer Item)[] ? ChangedInside<Item>[]
   : [FieldsOf<T>] extends [never] ? T
-  : SentInside<T> | ([Marked<T, 'primary'>] extends [never] ? never : InPart<T, Marked<T, 'primary'> & keyof T>);
+  : SentInside<T> | ([KeyOf<T>] extends [never] ? never : InPart<T, KeyOf<T> & keyof T>);
 
 type InPart<T, Key extends keyof T> =
   & { [K in Key]: T[K] }
-  & { [K in Exclude<Marked<T, 'immutable'>, Key> & keyof T]?: never }
-  & { [K in Exclude<Written<T>, Key | Marked<T, 'readOnly'> | Marked<T, 'immutable'>> & keyof T]?: ChangedInside<T[K]> };
+  & { [K in Exclude<ImmutableOf<T>, Key> & keyof T]?: never }
+  & { [K in Exclude<Written<T>, Key | ReadOnlyOf<T> | ImmutableOf<T>> & keyof T]?: ChangedInside<T[K]> };
 
 export type StoredInside<T> = T extends readonly (infer Item)[] ? StoredInside<Item>[]
   : [FieldsOf<T>] extends [never] ? T
