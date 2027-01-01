@@ -546,3 +546,16 @@ describe('a scope closes what it opened', () => {
     expect(isClosed).toBe(true);
   });
 });
+
+describe('a scope made by hand', () => {
+  it('is closed by its parent, like one of createScope()', async () => {
+    let isClosed = false;
+    const parent = new Container();
+    const child = new Container(parent);
+    child.register('Socket', class { [Symbol.dispose]() { isClosed = true; } }, { lifetime: 'singleton' });
+    child.resolve('Socket');
+    await parent.dispose();
+
+    expect(isClosed).toBe(true);
+  });
+});

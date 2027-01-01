@@ -22,6 +22,7 @@ export class Container {
 
   constructor(private readonly parent?: Container) {
     this.resolving = parent?.resolving ?? new Map();
+    parent?.children.push(this);
   }
 
   /** The container builds it. */
@@ -77,10 +78,7 @@ export class Container {
   }
 
   createScope(): Container {
-    const child = new Container(this);
-    this.children.push(child);
-
-    return child;
+    return new Container(this);
   }
 
   extend(): Container {
