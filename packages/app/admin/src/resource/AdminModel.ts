@@ -56,7 +56,7 @@ export class AdminModel {
       const [listed, one] = [read('list'), read('findById')];
       const rows = listed ?? one;
       const row = one ?? listed;
-      if (!rows || !row || ![rows, row].some((entity) => FieldSet.of(entity.getFields()).primary)) return [];
+      if (!rows || !row || ![rows, row].some((entity) => new FieldSet(entity.getFields()).primary)) return [];
 
       return [new AdminResource({ frond, name, operations: ops, rows, row, schemaOf: (operation) => schemaOf(operation, 'input'), resolve: this.resolve }, settings[name])];
     });

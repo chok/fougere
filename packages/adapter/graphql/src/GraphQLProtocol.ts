@@ -5,7 +5,7 @@ import { AppSchemas } from './app/AppSchemas.js';
 import { ServedOperation } from './operation/ServedOperation.js';
 import { GRAPHQL_PATH } from './request/GraphQLRequest.js';
 
-const GRAPHQL = Format.of('protocol/graphql').closed();
+const GRAPHQL = Format.object('protocol/graphql').closed();
 
 declare module '@fougere/core' {
   interface FougereProtocols {

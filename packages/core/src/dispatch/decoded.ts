@@ -12,7 +12,7 @@ export function decoded(schema: SchemaView | undefined, answer: unknown, cardina
   if (!schema || answer === null || answer === undefined) return answer;
 
   const fields = schema.getFields();
-  const visibility = Visibility.of(fields);
+  const visibility = new Visibility(fields);
   const row = (one: unknown) => (one !== null && typeof one === 'object' && !Array.isArray(one)
     ? visibility.decode(one as Record<string, unknown>)
     : one);

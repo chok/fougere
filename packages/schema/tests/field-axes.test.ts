@@ -21,7 +21,7 @@ import {
 import { describe, it, expect } from 'vitest';
 // The read half is the framework's own business, so the barrel no longer carries it.
 
-// ─── `Shapes.nullable` / `Shapes.of` — the two gates of the union, per shape genre ──
+// ─── `Shapes.nullable` / `Shapes.withoutNull` — the two gates of the union, per shape genre ──
 
 describe('Shapes.nullable — null enters the grammar', () => {
   it('scalar: the type becomes the [T, null] union', () => {
@@ -53,27 +53,26 @@ describe('Shapes.nullable — null enters the grammar', () => {
   });
 });
 
-describe('Shapes.of — the single customs post for readers', () => {
+describe('Shapes.withoutNull — the single customs post for readers', () => {
   it('splits the union back into base + nullable', () => {
-    const { base, nullable } = Shapes.of({ type: ['integer', 'null'], minimum: 0 } as never);
-    expect(nullable).toBe(true);
-    expect(base).toEqual({ type: 'integer', minimum: 0 });
+    const shape = { type: ['integer', 'null'], minimum: 0 } as never;
+    expect(Shapes.isNullable(shape)).toBe(true);
+    expect(Shapes.withoutNull(shape)).toEqual({ type: 'integer', minimum: 0 });
   });
 
   it('a scalar shape is its own base, not nullable', () => {
     const shape = { type: 'string' as const };
-    const { base, nullable } = Shapes.of(shape);
-    expect(nullable).toBe(false);
-    expect(base).toBe(shape);
+    expect(Shapes.isNullable(shape)).toBe(false);
+    expect(Shapes.withoutNull(shape)).toBe(shape);
   });
 
   it('strips null from enum in the base', () => {
-    const { base } = Shapes.of(Shapes.nullable({ type: 'string', enum: ['a', 'b'] }));
+    const base = Shapes.withoutNull(Shapes.nullable({ type: 'string', enum: ['a', 'b'] }));
     expect((base as { enum?: readonly (string | null)[] }).enum).toEqual(['a', 'b']);
   });
 
   it('no shape → no base, not nullable (a many relation)', () => {
-    expect(Shapes.of(undefined)).toEqual({ base: undefined, nullable: false });
+    expect([Shapes.withoutNull(undefined), Shapes.isNullable(undefined)]).toEqual([undefined, false]);
   });
 
   it('isNullable is the sugar for the flag', () => {
@@ -114,44 +113,44 @@ describe('Shapes.of — the single customs post for readers', () => {
 describe('quadrant présence × nullité', () => {
   it('nullable(): null legal, field still REQUIRED (the new quadrant)', () => {
     const fields = { note: nullable(text()) };
-    expect(InputValidator.of(fields).validate({}).success).toBe(false); // absent → Required
-    expect(InputValidator.of(fields).validate({ note: null }).success).toBe(true); // explicit null legal
-    expect(InputValidator.of(fields).validate({ note: 'x' }).success).toBe(true);
+    expect(new InputValidator(fields).validate({}).success).toBe(false); // absent → Required
+    expect(new InputValidator(fields).validate({ note: null }).success).toBe(true); // explicit null legal
+    expect(new InputValidator(fields).validate({ note: 'x' }).success).toBe(true);
   });
 
   it('optional(): null legal AND absence permitted', () => {
     const fields = { note: optional(text()) };
-    const absent = InputValidator.of(fields).validate({});
+    const absent = new InputValidator(fields).validate({});
     expect(absent.success).toBe(true);
     if (absent.success) expect('note' in absent.data).toBe(false); // omitted, not nulled
-    expect(InputValidator.of(fields).validate({ note: null }).success).toBe(true);
+    expect(new InputValidator(fields).validate({ note: null }).success).toBe(true);
   });
 
   it('bare field: null illegal, absence illegal', () => {
     const fields = { note: text() };
-    expect(InputValidator.of(fields).validate({}).success).toBe(false);
-    expect(InputValidator.of(fields).validate({ note: null }).success).toBe(false);
+    expect(new InputValidator(fields).validate({}).success).toBe(false);
+    expect(new InputValidator(fields).validate({ note: null }).success).toBe(false);
   });
 
   it('nullable(oneOf(...)): null joins the enum, other values stay constrained', () => {
     const fields = { status: nullable(oneOf('pending', 'paid')) };
-    expect(InputValidator.of(fields).validate({ status: null }).success).toBe(true);
-    expect(InputValidator.of(fields).validate({ status: 'paid' }).success).toBe(true);
-    expect(InputValidator.of(fields).validate({ status: 'nope' }).success).toBe(false);
+    expect(new InputValidator(fields).validate({ status: null }).success).toBe(true);
+    expect(new InputValidator(fields).validate({ status: 'paid' }).success).toBe(true);
+    expect(new InputValidator(fields).validate({ status: 'nope' }).success).toBe(false);
   });
 
   it('nullable(number(...)): constraints apply to the base type only, null passes', () => {
     const fields = { n: nullable(number({ min: 0, integer: true })) };
-    expect(InputValidator.of(fields).validate({ n: null }).success).toBe(true);
-    expect(InputValidator.of(fields).validate({ n: 3 }).success).toBe(true);
-    expect(InputValidator.of(fields).validate({ n: -1 }).success).toBe(false);
-    expect(InputValidator.of(fields).validate({ n: 1.5 }).success).toBe(false);
+    expect(new InputValidator(fields).validate({ n: null }).success).toBe(true);
+    expect(new InputValidator(fields).validate({ n: 3 }).success).toBe(true);
+    expect(new InputValidator(fields).validate({ n: -1 }).success).toBe(false);
+    expect(new InputValidator(fields).validate({ n: 1.5 }).success).toBe(false);
   });
 
   it('nullable elements inside a list validate natively', () => {
     const fields = { tags: list(nullable(text({ min: 1 }))) };
-    expect(InputValidator.of(fields).validate({ tags: ['a', null] }).success).toBe(true);
-    expect(InputValidator.of(fields).validate({ tags: [''] }).success).toBe(false);
+    expect(new InputValidator(fields).validate({ tags: ['a', null] }).success).toBe(true);
+    expect(new InputValidator(fields).validate({ tags: [''] }).success).toBe(false);
   });
 });
 
@@ -201,13 +200,13 @@ describe('unique / indexed — declared here, enforced by the storage', () => {
   it('sets the role flag and leaves every other axis alone', () => {
     // `entity()` names the carrier, so a group of one arrives already resolved — the live
     // schema and a reconstructed one now answer the same thing.
-    expect(Role.of(fields.email!).unique).toBe(true);
+    expect(new Role(fields.email!).unique).toBe(true);
     expect(fields.city.role?.index).toBe(true);
-    expect(Role.of(fields.city).index).toBe(true);
-    expect(Role.of(fields.bio).index).toBe(false);
+    expect(new Role(fields.city).index).toBe(true);
+    expect(new Role(fields.bio).index).toBe(false);
     // The wrapper composes: `indexed(optional(...))` keeps the optionality.
     expect(fields.city.lifecycle?.create).toBe('optional');
-    expect(Role.of(fields.bio).unique).toBe(false);
+    expect(new Role(fields.bio).unique).toBe(false);
   });
 
   /**
@@ -228,7 +227,7 @@ describe('unique / indexed — declared here, enforced by the storage', () => {
     expect(card.properties.city!['x-fougere']).toMatchObject({ role: { index: [['city']] } });
 
     const rebuilt = Card.fromDescriptor(card).toSchema();
-    expect(Role.of(rebuilt.getFields().email!).unique).toBe(true);
+    expect(new Role(rebuilt.getFields().email!).unique).toBe(true);
     expect(rebuilt.getFields().city!.role?.index).toBe(true);
     // A constraint of one is not a composite — it is fully stated by the field itself.
     expect(rebuilt.getUnique()).toEqual([]);

@@ -16,8 +16,8 @@ export class ListQuery {
    */
   private static seenIn(output: SchemaView): Record<string, Shape> {
     const fields = anchorOf(output).getFields();
-    const visibleFields = Visibility.of(fields).output;
-    const seen = Object.fromEntries(Object.entries(Visibility.of(output.getFields()).output)
+    const visibleFields = new Visibility(fields).output;
+    const seen = Object.fromEntries(Object.entries(new Visibility(output.getFields()).output)
       .filter(([name]) => !Object.hasOwn(fields, name) || Object.hasOwn(visibleFields, name))
       .map(([name, field]) => [name, field.shape]));
     if (output.name !== ANONYMOUS_SCHEMA_NAME) return seen;
@@ -40,7 +40,7 @@ export class ListQuery {
   }
 
   private static propertiesOf(shape: Shape): Record<string, Shape> {
-    const base = Shapes.of(shape).base;
+    const base = Shapes.withoutNull(shape);
     if (base?.type === 'array' && base.items) return ListQuery.propertiesOf(base.items as Shape);
     const properties = Object.entries((base?.properties ?? {}) as Record<string, Shape & { writeOnly?: boolean }>);
 
@@ -58,7 +58,7 @@ export class ListQuery {
   }
 
   private static fieldsOf(output: SchemaView): Fields {
-    const inside = Object.values(output.getFields()).map(({ shape }) => EmbeddedFields.of(shape)?.entityFields ?? {});
+    const inside = Object.values(output.getFields()).map(({ shape }) => EmbeddedFields.in(shape)?.entityFields ?? {});
 
     return { ...Object.assign({}, ...inside) as Fields, ...anchorOf(output).getFields() };
   }
@@ -68,7 +68,7 @@ export class ListQuery {
       if (Array.isArray(value)) return value.map((one) => convert(name, field, one));
       const comparison = comparisonOf(field, value);
       if (comparison) return Object.fromEntries(Object.entries(comparison).map(([comparing, bound]) => [comparing, ListQuery.IN_WORDS.has(comparing) ? bound : convert(name, field, bound)]));
-      const verdict = value === null || value === undefined ? { value } : Boundary.of(field).decode(value);
+      const verdict = value === null || value === undefined ? { value } : new Boundary(field).decode(value);
 
       if ('value' in verdict) return verdict.value;
 
@@ -109,6 +109,6 @@ const COMPARED = new Set(['string', 'integer', 'number', 'boolean']);
  */
 export function criteriaOf(output: SchemaView): Record<string, Shape> {
   return Object.fromEntries(Object.entries(ListQuery.visibleShapesOf(output))
-    .filter(([, shape]) => COMPARED.has(String(Shapes.of(shape).base?.type)))
+    .filter(([, shape]) => COMPARED.has(String(Shapes.withoutNull(shape)?.type)))
     .map(([name, { readOnly: _written, ...shape }]: [string, Shape & { readOnly?: boolean }]) => [name, shape as Shape]));
 }

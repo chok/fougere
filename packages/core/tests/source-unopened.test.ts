@@ -3,7 +3,7 @@ import { Format } from '@fougere/schema';
 import { BootError, Sources } from '../src/index.js';
 
 Sources.register('unreachable', {
-  format: Format.of('source/unreachable').key('type', Format.tokens(['unreachable'])).closed(),
+  format: Format.object('source/unreachable').key('type', Format.tokens(['unreachable'])).closed(),
   open: () => { throw new Error('the directory does not exist'); },
 });
 

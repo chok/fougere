@@ -5,7 +5,7 @@ import { OPERATION_KINDS } from '../OperationKind.js';
 import type { CardOp } from './CardOp.js';
 import { CARD_FORMAT, type IdentityCard } from './IdentityCard.js';
 
-const param = Format.of()
+const param = Format.object()
   .key('name', Format.text)
   .key('from', Format.text)
   .key('optional', Format.flag)
@@ -14,24 +14,24 @@ const param = Format.of()
   .needs('name', 'from')
   .closed();
 
-const op = Format.of()
+const op = Format.object()
   .key('name', Format.text)
   .key('description', Format.text)
   .key('input', Format.anything)
   .key('output', Format.anything)
   .key('cardinality', Format.tokens(CARDINALITIES))
-  .key('errors', Format.listOf(Format.either(Format.text, Format.of().key('code', Format.text).key('kind', Format.text).needs('code', 'kind').closed())))
+  .key('errors', Format.listOf(Format.either(Format.text, Format.object().key('code', Format.text).key('kind', Format.text).needs('code', 'kind').closed())))
   .key('listens', Format.text)
   .key('params', Format.listOf(param))
   .key('kind', Format.tokens(OPERATION_KINDS))
   .needs('name', 'kind', 'params')
   .closed();
 
-const facade = Format.of().key('name', Format.text).key('ops', Format.listOf(op)).needs('name', 'ops').closed();
-const entity = Format.of().key('name', Format.text).key('schema', Format.anything).needs('name', 'schema').closed();
-const event = Format.of().key('name', Format.text).key('schema', Format.anything).needs('name').closed();
+const facade = Format.object().key('name', Format.text).key('ops', Format.listOf(op)).needs('name', 'ops').closed();
+const entity = Format.object().key('name', Format.text).key('schema', Format.anything).needs('name', 'schema').closed();
+const event = Format.object().key('name', Format.text).key('schema', Format.anything).needs('name').closed();
 
-const frond = Format.of()
+const frond = Format.object()
   .key('name', Format.text)
   .key('entities', Format.listOf(entity))
   .key('facades', Format.listOf(facade))
@@ -40,11 +40,11 @@ const frond = Format.of()
   .needs('name', 'entities', 'facades')
   .closed();
 
-const card = Format.of('card').key('x-fougere-card', Format.text).key('fronds', Format.listOf(frond)).needs('fronds').closed();
+const card = Format.object('card').key('x-fougere-card', Format.text).key('fronds', Format.listOf(frond)).needs('fronds').closed();
 
 /** Reads the card another process answered: judged whole at this version's format or below, its unknown words set aside when newer. */
 export class IdentityCardReader {
-  private static readonly judge = JsonSchemaValidator.of(card.schema as JsonSchema);
+  private static readonly judge = JsonSchemaValidator.for(card.schema as JsonSchema);
 
   private constructor(
     private readonly answer: unknown,

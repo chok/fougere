@@ -4,7 +4,7 @@ import type { HttpCarrier } from '@fougere/http';
 import { Format, type Accepted } from '@fougere/schema';
 import { Cookie } from './Cookie.js';
 
-const COOKIE = Format.of('state/cookie')
+const COOKIE = Format.object('state/cookie')
   .key('maxAge', Format.count)
   .key('path', Format.text)
   .key('domain', Format.text)

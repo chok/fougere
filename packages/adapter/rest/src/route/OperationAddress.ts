@@ -65,7 +65,7 @@ export class OperationAddress {
   private derivedPath(): string {
     const inBody = RowChange.of(this.meta)?.fields ?? [];
     const required = (this.meta.binding ?? []).flatMap(({ source, optional }) =>
-      (source.kind === 'param' && !optional && !inBody.includes(source.name) && Shapes.of(source.shape).base?.type !== 'array' ? [source] : []));
+      (source.kind === 'param' && !optional && !inBody.includes(source.name) && Shapes.withoutNull(source.shape)?.type !== 'array' ? [source] : []));
     const segments = (parameters: typeof required) => parameters.map(({ name }) => `:${name}`);
     const verb = CRUD.has(this.operation) ? [] : [kebabOf(this.operation)];
 

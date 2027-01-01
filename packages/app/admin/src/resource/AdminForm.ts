@@ -23,7 +23,7 @@ export class AdminForm {
   isConcealed({ name }: FormField): boolean {
     const field = this.entity.getFields()[name];
 
-    return field !== undefined && Boundary.of(field).out === 'closed';
+    return field !== undefined && new Boundary(field).out === 'closed';
   }
 
   /** Each value read as its field is, a list one by one. One left empty is not sent; one emptied by `isEdited` is, so the app refuses it where it must be filled. */
@@ -34,7 +34,7 @@ export class AdminForm {
       const shape = fields[name]?.shape;
       if (value !== undefined && value !== '' && value !== null) return [[name, Shapes.fromQuery(shape, EntityForm.read(shape, value))]];
 
-      return isEdited || Shapes.of(shape).nullable ? [[name, null]] : [];
+      return isEdited || Shapes.isNullable(shape) ? [[name, null]] : [];
     }));
   }
 }

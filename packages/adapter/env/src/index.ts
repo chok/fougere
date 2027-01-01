@@ -48,7 +48,7 @@ export class Env {
   }
 
   private read(entity: SchemaView, name: string, fields: (readonly [string, string])[]): Map<string, Values> {
-    const primary = FieldSet.of(entity.getFields()).primary;
+    const primary = new FieldSet(entity.getFields()).primary;
     const prefix = `${variableOf(name)}_`;
     const rows = new Map<string, Values>();
 
@@ -68,7 +68,7 @@ export class Env {
   }
 
   private static rowFields(fields: Fields, name: string): (readonly [string, string])[] {
-    const primary = FieldSet.of(fields).primary;
+    const primary = new FieldSet(fields).primary;
     const suffixes = Object.keys(fields).filter((field) => field !== primary).map((field) => [field, variableOf(field)] as const);
     for (const [field, suffix] of suffixes) {
       const longer = suffixes.find(([other, otherSuffix]) => other !== field && otherSuffix.endsWith(`_${suffix}`));
@@ -113,7 +113,7 @@ export function createEnvSource(variables?: Variables): Source {
   };
 }
 
-const ENV = Format.of('source/env')
+const ENV = Format.object('source/env')
   .key('type', Format.tokens(['env']))
   .needs('type')
   .closed();

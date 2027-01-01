@@ -32,7 +32,7 @@ export class StorageRecorder {
   }
 
   private requirePrimary(): string {
-    const { primary } = FieldSet.of(this.schema.getFields());
+    const { primary } = new FieldSet(this.schema.getFields());
     if (primary) return primary;
 
     throw new Error(

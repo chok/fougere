@@ -19,7 +19,7 @@ export class ShapeTypes {
 
   /** `name` is what an object it holds is called; without one, that object is a text. */
   of(shape: Shape | undefined, name?: string): any {
-    const { base } = Shapes.of(shape);
+    const base = Shapes.withoutNull(shape);
 
     return base?.type === 'array' ? [this.single(base.items as Shape | undefined, name && `${name}Item`)] : this.single(base, name);
   }
@@ -27,7 +27,7 @@ export class ShapeTypes {
   /** The value as its type says it: a date in ISO, and what has no type of its own as JSON. */
   static write(shape: Shape, type: any, value: unknown): unknown {
     if (value === null || value === undefined) return null;
-    const written = Boundary.of({ shape } as Field).encode(value);
+    const written = new Boundary({ shape } as Field).encode(value);
     if (type === TEXT) return ShapeTypes.textOf(written);
 
     return Array.isArray(type) && type[0] === TEXT && Array.isArray(written) ? written.map(ShapeTypes.textOf) : written;
@@ -38,7 +38,7 @@ export class ShapeTypes {
   }
 
   private single(shape: Shape | undefined, name: string | undefined): any {
-    const { base } = Shapes.of(shape);
+    const base = Shapes.withoutNull(shape);
     if (base && name && Object.keys(ShapeTypes.propertiesOf(base)).length > 0) return this.nested(base, name);
 
     return SCALARS[String(base?.type)] ?? TEXT;
@@ -63,7 +63,7 @@ export class ShapeTypes {
 
     return Object.fromEntries(properties.map(([key, property]) => {
       const type = this.of(property, `${name}${upperFirst(key)}`);
-      const nullable = Shapes.of(property).nullable || !required.has(key);
+      const nullable = Shapes.isNullable(property) || !required.has(key);
 
       return [key, t.field({ type, nullable, resolve: (parent: any) => ShapeTypes.write(property, type, parent[key]) })];
     }));
@@ -78,7 +78,7 @@ export class ShapeTypes {
   }
 
   private static choicesOf(shape: Shape): string[] | undefined {
-    const { base } = Shapes.of(shape);
+    const base = Shapes.withoutNull(shape);
     const values: readonly unknown[] = (base && 'enum' in base && base.enum) || [];
     const canBeSpelled = values.length > 0 && values.every((value) => typeof value === 'string' && GRAPHQL_NAME.test(value));
 

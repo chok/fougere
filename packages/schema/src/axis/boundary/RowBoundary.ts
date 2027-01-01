@@ -8,7 +8,7 @@ type Row = Record<string, unknown>;
 export class RowBoundary {
   constructor(private readonly fields: Fields) {}
 
-  decode(row: Row, read = (field: Field, value: unknown) => Boundary.of(field).decode(value)): Verdict {
+  decode(row: Row, read = (field: Field, value: unknown) => new Boundary(field).decode(value)): Verdict {
     const decoded: Row = { ...row };
     for (const [key, field] of Object.entries(this.fields)) {
       if (row[key] === null || row[key] === undefined) continue;
@@ -24,7 +24,7 @@ export class RowBoundary {
     const encoded: Row = isClosed ? Object.fromEntries(Object.entries(row).filter(([key]) => Object.hasOwn(this.fields, key))) : { ...row };
     for (const [key, field] of Object.entries(this.fields)) {
       if (!Object.hasOwn(row, key)) continue;
-      const boundary = Boundary.of(field);
+      const boundary = new Boundary(field);
       if (boundary.out === 'closed') delete encoded[key];
       else if (row[key] !== null && row[key] !== undefined) encoded[key] = boundary.encode(row[key]);
     }

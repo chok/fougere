@@ -5,13 +5,13 @@ import type { GeneratorRef } from './Generators.js';
 export type LifecycleRules = Accepted<typeof Lifecycle.format>;
 /**
  * What fills a field, when its row is created and when it changes.
- * Ex: `Lifecycle.of(field).update === 'forbidden'`.
+ * Ex: `new Lifecycle(field).update === 'forbidden'`.
  */
 export class Lifecycle {
   static readonly CREATE = ['now', 'optional'] as const;
   static readonly UPDATE = ['now', 'forbidden'] as const;
 
-  static readonly format = Format.of('axis/lifecycle')
+  static readonly format = Format.object('axis/lifecycle')
     .key(
       'create',
       Format.either(
@@ -28,17 +28,13 @@ export class Lifecycle {
   readonly create: { now?: true; optional?: true; value?: unknown; generate?: string } | undefined;
   readonly update: LifecycleRules['update'];
 
-  private constructor({ create, update }: LifecycleRules = {}) {
+  constructor({ lifecycle: { create, update } = {} }: { lifecycle?: LifecycleRules }) {
     this.create = typeof create === 'string' ? { [create]: true } : create;
     this.update = update;
   }
 
   static admitsAbsence(field: { lifecycle?: LifecycleRules }): boolean {
-    return this.of(field).create !== undefined;
-  }
-
-  static of(field: { lifecycle?: LifecycleRules }): Lifecycle {
-    return new Lifecycle(field.lifecycle);
+    return new Lifecycle(field).create !== undefined;
   }
 
   initialValue(instant: number): { value: unknown } | undefined {

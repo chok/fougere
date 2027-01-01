@@ -60,8 +60,8 @@ console.log(D(`
 
 // ── 3. the io projection ─────────────────────────────────────────────────────
 section('→', 'What a client may send, and what it gets back', 'the boundary axis — nobody listed these');
-const may = Object.keys(Visibility.of(Reading.getFields() as never).input);
-const gets = Object.keys(Visibility.of(Reading.getFields() as never).output);
+const may = Object.keys(new Visibility(Reading.getFields() as never).input);
+const gets = Object.keys(new Visibility(Reading.getFields() as never).output);
 console.log(`     ${D('a client may send   ')} ${may.join(', ')}`);
 console.log(`     ${D('a client receives   ')} ${gets.join(', ')}`);
 console.log(D(`

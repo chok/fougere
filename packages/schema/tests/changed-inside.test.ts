@@ -97,7 +97,7 @@ describe('a field written once, in an entity in a field', () => {
   it('is asked for in a line the server fills too', () => {
     class Item extends entity({ id: primary(), label: text(), stock: readOnly(number()) }) {}
     class Shelf extends entity({ id: primary(), items: list(json(Item)) }) {}
-    const said = (byServer: boolean, item: object) => InputValidator.of(Shelf.getFields(), { byServer }).validate({ items: [item] });
+    const said = (byServer: boolean, item: object) => new InputValidator(Shelf.getFields(), { byServer }).validate({ items: [item] });
     expect(said(false, { label: 'a' }).success).toBe(true);
     expect(said(true, { label: 'a' })).toMatchObject({ errors: [{ path: ['items', '0', 'stock'], message: 'Required' }] });
     expect(said(true, { label: 'a', stock: 1 }).success).toBe(true);

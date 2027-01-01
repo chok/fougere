@@ -78,8 +78,8 @@ async function main(): Promise<void> {
   title('3.', 'Card.toSchema() — le comportement se rebâtit côté TS');
 
   const Sensor = Card.fromDescriptor(descriptor).toSchema();
-  console.log(`   entrée (ce qu'un client peut fournir) : ${Object.keys(Visibility.of(Sensor.getFields()).input).join(', ')}`);
-  console.log(`   sortie (ce qu'un client peut lire)    : ${Object.keys(Visibility.of(Sensor.getFields()).output).join(', ')}`);
+  console.log(`   entrée (ce qu'un client peut fournir) : ${Object.keys(new Visibility(Sensor.getFields()).input).join(', ')}`);
+  console.log(`   sortie (ce qu'un client peut lire)    : ${Object.keys(new Visibility(Sensor.getFields()).output).join(', ')}`);
 
   // ─── 4. Le juge local ────────────────────────────────────────────
   title('4.', 'Le juge local refuse AVANT tout réseau — règles venues de Rust');

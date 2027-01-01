@@ -28,7 +28,7 @@ export class Relations implements Releasing {
   /** `set null` on a field that may not hold one — refused where the FIELD is, not in `ref()`. */
   static unwritableNulls({ entityClass, name, filePath }: Pick<EntityEntry, 'entityClass' | 'name' | 'filePath'>): Diagnostic[] {
     return Object.entries(entityClass.getFields())
-      .filter(([, field]) => Role.of(field).relation?.onDelete === 'set null' && !Shapes.isNullable(field.shape))
+      .filter(([, field]) => new Role(field).relation?.onDelete === 'set null' && !Shapes.isNullable(field.shape))
       .map(([field]) => ({
         severity: 'blocking',
         code: 'on-delete-null-refused',
@@ -42,7 +42,7 @@ export class Relations implements Releasing {
   /** Every `ref()` of an entity, each knowing whether the database keeps it. */
   checksOf(name: string, schema: SchemaView): RelationCheck[] {
     return Object.entries(schema.getFields()).flatMap(([field, declared]) => {
-      const role = Role.of(declared);
+      const role = new Role(declared);
 
       return role.relation?.kind === 'one' && role.relation?.to()?.name ? [this.checkOf({ entity: name, field, role }, lowerFirst(role.relation?.to().name))] : [];
     });
@@ -118,7 +118,7 @@ export class Relations implements Releasing {
   /** Every `many()` of these entities whose target declares no `ref()` back. */
   referencesWithoutPeer(entities: readonly EntityEntry[]): Diagnostic[] {
     return entities.flatMap(({ name, entityClass, filePath }) => Object.entries(entityClass.getFields())
-      .map(([field, declared]) => ({ field, role: Role.of(declared) }))
+      .map(([field, declared]) => ({ field, role: new Role(declared) }))
       .filter(({ role }) => role.relation?.kind === 'many' && role.relation?.to()?.name && !this.isPaired(name, role.relation?.to().name))
       .map(({ field, role }) => ({
         severity: 'blocking',
@@ -197,7 +197,7 @@ export class Relations implements Releasing {
   }
 
   private referenceOf(entity: string, field: string): Reference {
-    return { entity, field, role: Role.of(this.schemaOf(entity)!.getFields()[field]!) };
+    return { entity, field, role: new Role(this.schemaOf(entity)!.getFields()[field]!) };
   }
 
   private isPaired(name: string, target: string): boolean {
@@ -211,7 +211,7 @@ export class Relations implements Releasing {
     return this.rowHosts.relations().edgesTo(target).map(({ from, label }) => ({
       entity: from,
       field: label,
-      role: Role.of(this.schemaOf(from)!.getFields()[label]!),
+      role: new Role(this.schemaOf(from)!.getFields()[label]!),
     }));
   }
 
@@ -238,7 +238,7 @@ export class Relations implements Releasing {
 
   private referencesOtherSource(schema: SchemaView, source: string | undefined): boolean {
     return Object.values(schema.getFields())
-      .map((field) => Role.of(field))
+      .map((field) => new Role(field))
       .some((role) => role.relation?.kind === 'one' && this.rowHosts.sourceOf(lowerFirst(role.relation?.to()?.name ?? '')) !== source);
   }
 

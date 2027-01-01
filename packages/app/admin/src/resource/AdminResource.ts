@@ -68,7 +68,7 @@ export class AdminResource {
 
       return input && new AdminForm(input, source.name, settings);
     };
-    const primary = FieldSet.of(rows.getFields()).primary ?? FieldSet.of(row.getFields()).primary;
+    const primary = new FieldSet(rows.getFields()).primary ?? new FieldSet(row.getFields()).primary;
     if (primary === undefined) throw new Error(`The rows of '${source.name}' have no primary field.`);
 
     this.name = source.name;

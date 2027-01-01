@@ -18,13 +18,13 @@ export class EntityTable {
   readonly columns: TableColumn[];
 
   constructor(entity: SchemaView, private readonly key: string = lowerFirst(entity.name)) {
-    this.columns = Object.entries(Visibility.of(entity.getFields()).output)
-      .filter(([, field]) => Role.of(field).relation?.kind !== 'many')
+    this.columns = Object.entries(new Visibility(entity.getFields()).output)
+      .filter(([, field]) => new Role(field).relation?.kind !== 'many')
       .map(([name, field]) => this.column(name, field));
   }
 
   private column(name: string, field: Field): TableColumn {
-    const role = Role.of(field);
+    const role = new Role(field);
     const type = Shapes.typeOf(field.shape);
 
     return {

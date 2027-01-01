@@ -13,7 +13,7 @@ export type Accepted<F> = F extends Format<infer T> ? T : never;
 
 /**
  * What a configuration accepts, written once for the check and for the type.
- * Ex: `Format.of('tenancy').key('scope', Format.tokens(['team', 'user'])).closed()`.
+ * Ex: `Format.object('tenancy').key('scope', Format.tokens(['team', 'user'])).closed()`.
  */
 export class Format<T = unknown> {
   static readonly anything = new Format<unknown>(true);
@@ -78,7 +78,7 @@ export class Format<T = unknown> {
     });
   }
 
-  static of(id?: string): ObjectFormat<object> {
+  static object(id?: string): ObjectFormat<object> {
     return new ObjectFormat(id === undefined ? undefined : Format.absolute(id));
   }
 

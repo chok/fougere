@@ -28,7 +28,7 @@ export class RowLifecycle {
     const instant = Date.now();
     for (const [name, field] of Object.entries(this.fields)) {
       if (row[name] !== undefined) row[name] = this.inside(name, field, row[name], stored[name], instant);
-      else if (Lifecycle.of(field).update === 'now') row[name] = new Date(instant);
+      else if (new Lifecycle(field).update === 'now') row[name] = new Date(instant);
     }
 
     return row;
@@ -39,7 +39,7 @@ export class RowLifecycle {
   }
 
   needsStored(patch: Row): boolean {
-    return Object.entries(this.fields).some(([name, { shape }]) => EmbeddedFields.of(shape)?.holds(patch[name]) ?? false);
+    return Object.entries(this.fields).some(([name, { shape }]) => EmbeddedFields.in(shape)?.holds(patch[name]) ?? false);
   }
 
   private fill(input: Row, stored: Row, instant: number): Row {
@@ -47,7 +47,7 @@ export class RowLifecycle {
     for (const [name, field] of Object.entries(this.fields)) {
       if (row[name] !== undefined) row[name] = this.inside(name, field, row[name], stored[name], instant);
       else {
-        const initial = Lifecycle.of(field).initialValue(instant);
+        const initial = new Lifecycle(field).initialValue(instant);
         if (initial) row[name] = this.inside(name, field, initial.value, undefined, instant);
       }
     }
@@ -56,7 +56,7 @@ export class RowLifecycle {
   }
 
   private inside(name: string, { shape }: Field, value: unknown, stored: unknown, instant: number): unknown {
-    const embedded = EmbeddedFields.of(shape);
+    const embedded = EmbeddedFields.in(shape);
     if (!embedded?.holds(value)) return value;
     const row = embedded.toRow(value);
     const lifecycle = new RowLifecycle(embedded.fieldsOf(row), [...this.path, name], this.isUpsert);
@@ -76,17 +76,17 @@ export class RowLifecycle {
   }
 
   private change(row: Row, stored: Row, instant: number): Row {
-    const key = FieldSet.of(this.fields).primary;
+    const key = new FieldSet(this.fields).primary;
     const isStored = Object.keys(stored).length > 0;
     if (!isStored || (key !== undefined && EmbeddedFields.keyText(row[key]) !== EmbeddedFields.keyText(stored[key]))) return this.whole(this.fill(row, {}, instant));
     this.refuseRewritten(row, stored);
 
     const stays = Object.entries(this.fields)
-      .filter(([name, field]) => row[name] === undefined && stored[name] !== undefined && (key !== undefined || Boundary.of(field).in === 'closed'));
+      .filter(([name, field]) => row[name] === undefined && stored[name] !== undefined && (key !== undefined || new Boundary(field).in === 'closed'));
     const next = this.whole({ ...this.fill(row, stored, instant), ...Object.fromEntries(stays.map(([name]) => [name, stored[name]])) });
     if (RowLifecycle.isSame(next, stored)) return next;
 
-    for (const [name, field] of stays) if (Lifecycle.of(field).update === 'now') next[name] = new Date(instant);
+    for (const [name, field] of stays) if (new Lifecycle(field).update === 'now') next[name] = new Date(instant);
 
     return next;
   }
@@ -100,8 +100,8 @@ export class RowLifecycle {
   private refuseRewritten(row: Row, stored: Row): void {
     if (this.isUpsert) return;
     this.refuse(InputRefusal.immutable, (name, field) =>
-      row[name] !== undefined && !Role.of(field).primary && Boundary.of(field).in !== 'closed' && Lifecycle.of(field).update === 'forbidden'
-        && (Boundary.of(field).out === 'closed' || !RowLifecycle.isSame(row[name], stored[name])));
+      row[name] !== undefined && !new Role(field).primary && new Boundary(field).in !== 'closed' && new Lifecycle(field).update === 'forbidden'
+        && (new Boundary(field).out === 'closed' || !RowLifecycle.isSame(row[name], stored[name])));
   }
 
   private refuse(message: string, isRefused: (name: string, field: Field) => boolean): void {

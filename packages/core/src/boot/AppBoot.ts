@@ -208,7 +208,7 @@ export class AppBoot {
   }
 
   private hidingEntity(schemas: ReadonlyMap<string, SchemaView>): string | undefined {
-    return [...schemas.values()].find((schema) => Visibility.of(schema.getFields()).hides())?.name;
+    return [...schemas.values()].find((schema) => new Visibility(schema.getFields()).hides())?.name;
   }
 
   private contradicted({ entity, field, primaries, fronds: [one, other], filePath }: Contradiction): Diagnostic {

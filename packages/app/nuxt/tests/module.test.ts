@@ -90,7 +90,7 @@ describe('the boot the module writes', () => {
     const url = await served({
       'fougere.config.ts': `import { Sources } from '@fougere/core';
         import { Format } from '@fougere/schema';
-        if (!Sources.find('broken')) Sources.register('broken', { format: Format.of('source/broken').key('type', Format.tokens(['broken'])).closed(), open: () => { throw new Error('no such directory'); } });
+        if (!Sources.find('broken')) Sources.register('broken', { format: Format.object('source/broken').key('type', Format.tokens(['broken'])).closed(), open: () => { throw new Error('no such directory'); } });
         export default { sources: { main: { type: 'broken' } } };`,
     });
     const said = await (await fetch(`${url}/_fougere/call`, CALL)).text();

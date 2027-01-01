@@ -24,7 +24,7 @@ export class ShapeReader {
   async schema(node: ObjectType, typeArguments: TypeArguments): Promise<SchemaView | undefined> {
     const properties = await this.properties(node, typeArguments);
 
-    return properties && Schema.of({
+    return properties && Schema.fromFields({
       fields: Object.fromEntries(Object.entries(properties.shapes).map(([name, shape]) =>
         [name, new Field({ shape, ...(properties.required.includes(name) ? {} : { lifecycle: { create: 'optional' } }) }, name)])),
     });

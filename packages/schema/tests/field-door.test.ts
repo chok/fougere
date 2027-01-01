@@ -120,12 +120,12 @@ describe('the field facade', () => {
   it('refuses a default its own shape does not admit, named like any refusal', () => {
     const declaration = { shape: { type: 'string', maxLength: 3 }, lifecycle: { create: { value: 'hello' } } } as const;
 
-    expect(FieldDeclarationValidator.of(declaration).verdict.success).toBe(false);
+    expect(new FieldDeclarationValidator(declaration).verdict.success).toBe(false);
     expect(() => new Field(declaration, 'code')).toThrow(/Field 'code': the default "hello" is not valid/);
   });
 
   it('reports every fault at once, not the first', () => {
-    const verdict = FieldDeclarationValidator.of({ shape: 42, lifecycle: { update: 'nawak' }, nawak: 7 }).verdict;
+    const verdict = new FieldDeclarationValidator({ shape: 42, lifecycle: { update: 'nawak' }, nawak: 7 }).verdict;
     expect(verdict.success).toBe(false);
     if (!verdict.success) {
       expect(verdict.errors.map((e) => e.path)).toEqual([['nawak'], ['shape'], ['lifecycle', 'update']]);
@@ -164,7 +164,7 @@ describe('the field facade', () => {
 
   it('takes a plain role — the object a config or another language writes', () => {
     const f = new Field({ shape: { type: 'string' }, role: { unique: true } } as never, 'slug');
-    expect(Role.of(f).unique).toBe(true);
+    expect(new Role(f).unique).toBe(true);
   });
 
   it('takes a plain object — a config, plain JS, a card another language wrote', () => {

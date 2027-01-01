@@ -8,26 +8,22 @@ import type { Fields } from '../field/Fields.js';
 
 /**
  * What a caller may write and read of an entity.
- * Ex: `Visibility.of(Post.getFields()).input`.
+ * Ex: `new Visibility(Post.getFields()).input`.
  */
 export class Visibility {
-  private constructor(private readonly fields: Fields) {}
-
-  static of(fields: Fields): Visibility {
-    return new Visibility(fields);
-  }
+  constructor(private readonly fields: Fields) {}
 
   get input(): Fields {
-    return this.fieldsWhere((field) => Boundary.of(field).in !== 'closed' && !(Role.of(field).primary && field.lifecycle?.create));
+    return this.fieldsWhere((field) => new Boundary(field).in !== 'closed' && !(new Role(field).primary && field.lifecycle?.create));
   }
 
   get output(): Fields {
-    return this.fieldsWhere((field) => Boundary.of(field).out !== 'closed');
+    return this.fieldsWhere((field) => new Boundary(field).out !== 'closed');
   }
 
   hides(): boolean {
     return Object.values(this.fields).some((field) =>
-      Boundary.of(field).out === 'closed' || Visibility.of(EmbeddedFields.of(field.shape)?.entityFields ?? {}).hides());
+      new Boundary(field).out === 'closed' || new Visibility(EmbeddedFields.in(field.shape)?.entityFields ?? {}).hides());
   }
 
   private fieldsWhere(isKept: (field: Field) => boolean): Fields {
@@ -45,23 +41,23 @@ export class Visibility {
     const { fields } = this;
 
     return Object.fromEntries(Object.entries(row)
-      .filter(([key]) => !Object.hasOwn(fields, key) || Boundary.of(fields[key]!).in !== 'closed')
+      .filter(([key]) => !Object.hasOwn(fields, key) || new Boundary(fields[key]!).in !== 'closed')
       .map(([key, value]) => [key, Visibility.toSendInside(fields[key], value)]));
   }
 
   private static toSendInside(field: Field | undefined, value: unknown): unknown {
-    const embedded = EmbeddedFields.of(field?.shape);
+    const embedded = EmbeddedFields.in(field?.shape);
     if (!embedded?.holds(value)) return value;
     const row = embedded.toRow(value);
 
-    return embedded.toValue(Visibility.of(embedded.fieldsOf(row)).toSend(row));
+    return embedded.toValue(new Visibility(embedded.fieldsOf(row)).toSend(row));
   }
 
   decode(record: Record<string, unknown>): Record<string, unknown> {
     const row: Record<string, unknown> = { ...record };
     for (const [key, field] of Object.entries(this.fields)) {
       if (record[key] === null || record[key] === undefined) continue;
-      const verdict = Boundary.of(field).decode(record[key]);
+      const verdict = new Boundary(field).decode(record[key]);
       if ('value' in verdict) row[key] = verdict.value;
     }
 

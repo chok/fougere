@@ -89,10 +89,10 @@ export class FileStore implements Store {
   private valuesOf(written: unknown, key: string): Values {
     if (typeof written !== 'object' || written === null || Array.isArray(written)) throw new Error('It holds no fields.');
     const fields = this.entity.getFields();
-    const { primary } = FieldSet.of(fields);
+    const { primary } = new FieldSet(fields);
     const named = primary === undefined ? {} : { [primary]: Shapes.fromText(fields[primary]!.shape, key) };
 
-    return Visibility.of(fields).decode({ ...named, ...written });
+    return new Visibility(fields).decode({ ...named, ...written });
   }
 
   private static nameOf(key: string): string {

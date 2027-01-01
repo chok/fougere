@@ -76,7 +76,7 @@ derives the thirteen gestures of the storage port from four, so a new source sup
 rows are and nothing else:
 
 ```ts
-const REDIS = Format.of('source/redis').key('type', Format.tokens(['redis'])).key('url', Format.text)
+const REDIS = Format.object('source/redis').key('type', Format.tokens(['redis'])).key('url', Format.text)
   .needs('type', 'url').closed();
 
 declare module '@fougere/core' {

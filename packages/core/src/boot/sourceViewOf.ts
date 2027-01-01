@@ -17,7 +17,7 @@ export function sourceViewOf(
   if (!holds) return { entities: all };
 
   const entities = new Map([...all].filter(([name]) => holds(name)));
-  const references = [...entities.values()].flatMap((schema) => Object.values(schema.getFields())).map((field) => Role.of(field));
+  const references = [...entities.values()].flatMap((schema) => Object.values(schema.getFields())).map((field) => new Role(field));
   const referencesOtherSource = references.some((role) => role.relation?.kind === 'one' && !holds(lowerFirst(role.relation?.to()?.name ?? '')));
   if (locks && referencesOtherSource) entities.set(locks.table.name, locks.table.entityClass as SchemaView);
 

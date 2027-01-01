@@ -126,7 +126,7 @@ export default { sources: { main: { type: 'box' } } };
     await mkdir(join(root, 'fronds/shop/vocabulary'));
     await writeFile(join(root, 'fronds/shop/vocabulary/box.ts'), `import { Sources } from '@fougere/core';
 import { Format } from '@fougere/schema';
-export const box = Sources.term('box', { format: Format.of('box').key('type', Format.tokens(['box'])).closed(), open: () => Sources.open({ type: 'memory' }, 'sources.main') });
+export const box = Sources.term('box', { format: Format.object('box').key('type', Format.tokens(['box'])).closed(), open: () => Sources.open({ type: 'memory' }, 'sources.main') });
 `);
     for (const one of before) expect(await fougere(root, [one])).toMatchObject({ code: 0 });
     const { url, printed } = await serving({}, [command], root);

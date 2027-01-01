@@ -51,7 +51,7 @@ export class CommandShape {
   }
 
   private static itemOf(shape: CallField['shape']): string {
-    return CommandShape.kindOf(Shapes.typeOf(Shapes.of(shape).base?.items as CallField['shape']));
+    return CommandShape.kindOf(Shapes.typeOf(Shapes.withoutNull(shape)?.items as CallField['shape']));
   }
 
   /** What to type, a date being written whole. */
@@ -63,7 +63,7 @@ export class CommandShape {
 
   /** The values a closed set admits, as they are typed. */
   private static wordsOf(shape: CallField['shape']): string[] | undefined {
-    const words = Shapes.of(shape).base?.enum?.filter((word) => word !== null).map(String);
+    const words = Shapes.withoutNull(shape)?.enum?.filter((word) => word !== null).map(String);
 
     return words?.length ? words : undefined;
   }

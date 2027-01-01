@@ -22,5 +22,5 @@ export function json(
       'json() takes an entity, such as json(Address) — got a function that is not one',
     );
 
-  return Field.create(options, (shared) => ({ shape: schema ? EmbeddedShape.of(schema) : { type: 'object' }, shared }));
+  return Field.create(options, (shared) => ({ shape: schema ? EmbeddedShape.fromSchema(schema) : { type: 'object' }, shared }));
 }

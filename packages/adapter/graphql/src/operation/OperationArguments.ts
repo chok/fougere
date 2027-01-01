@@ -64,7 +64,7 @@ export class OperationArguments {
     const { input } = this.operation.meta;
     if (!input || input.getOpts().patch || typeof value !== 'object' || value === null) return value;
 
-    return Visibility.of(input.getFields()).withBlanks(value as Record<string, unknown>);
+    return new Visibility(input.getFields()).withBlanks(value as Record<string, unknown>);
   }
 
   private takes(kind: 'input' | 'query'): boolean {
@@ -85,7 +85,7 @@ export class OperationArguments {
       const type = this.typeOf(name);
       const shape = source.shape ?? PRIMITIVES[type?.name ?? ''] ?? PRIMITIVES.string!;
 
-      return [{ name, shape, required: !optional && !type?.nullable && !Shapes.of(shape).nullable }];
+      return [{ name, shape, required: !optional && !type?.nullable && !Shapes.isNullable(shape) }];
     });
   }
 
@@ -97,13 +97,13 @@ export class OperationArguments {
     const { config, inputPrefix, name } = this.operation;
     const type = this.typeOf(binding.name);
     const isSentByCaller = type?.sent === true || name === 'create' || name === 'update';
-    const fields = isSentByCaller ? Visibility.of(input.getFields()).input : input.getFields();
+    const fields = isSentByCaller ? new Visibility(input.getFields()).input : input.getFields();
 
     return {
       type: new InputType(this.draft, {
         name: `${inputPrefix}Input`,
         owner: config.inputOwner?.(input) ?? inputPrefix,
-        schema: Schema.of({ fields, opts: { patch: input.getOpts().patch ?? false } }),
+        schema: Schema.fromFields({ fields, opts: { patch: input.getOpts().patch ?? false } }),
       }).register(),
       required: !binding.optional && !type?.nullable,
     };

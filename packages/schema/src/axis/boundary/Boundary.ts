@@ -17,15 +17,15 @@ export type BoundaryRef = Accepted<typeof Boundary.format>;
 
 /**
  * What crosses between a caller and the code: whether a field may, and how its value is converted.
- * Ex: `Boundary.of(field).in === 'closed'` when a caller may not write it.
+ * Ex: `new Boundary(field).in === 'closed'` when a caller may not write it.
  */
 export class Boundary {
-  static readonly rules = Format.of().key('in', Boundary.closedOr('decode')).key('out', Boundary.closedOr('encode')).closed();
+  static readonly rules = Format.object().key('in', Boundary.closedOr('decode')).key('out', Boundary.closedOr('encode')).closed();
 
   static readonly format = Format.named('axis/boundary', Format.either(Format.text.as<'isoDate' | (string & {})>(), Boundary.rules));
 
   private static closedOr<Verb extends 'decode' | 'encode'>(verb: Verb) {
-    return Format.either(Format.tokens(['closed']), Format.of().key(verb, Format.text).needs(verb).closed());
+    return Format.either(Format.tokens(['closed']), Format.object().key(verb, Format.text).needs(verb).closed());
   }
 
   readonly decode: Decoder;
@@ -35,7 +35,9 @@ export class Boundary {
   readonly in: BoundaryRules['in'];
   readonly out: BoundaryRules['out'];
 
-  private constructor({ in: incoming, out: outgoing }: BoundaryRules, shape: Shape | undefined) {
+  constructor(field: Field) {
+    const { shape } = field;
+    const { in: incoming, out: outgoing } = Boundary.rulesOf(field);
     this.in = incoming;
     this.out = outgoing;
     const encode = typeof outgoing === 'object' ? Boundaries.encoders.resolve(outgoing.encode) : (value: unknown) => value;
@@ -44,12 +46,8 @@ export class Boundary {
     this.encode = outgoing === 'closed' ? encode : (value) => Boundary.toWire(shape, encode(value));
   }
 
-  static of(field: Field): Boundary {
-    return new Boundary(Boundary.rulesOf(field), field.shape);
-  }
-
   static rulesOf(field: Field): BoundaryRules {
-    const isFilled = Lifecycle.of(field).create?.now || Role.of(field).relation?.kind === 'many';
+    const isFilled = new Lifecycle(field).create?.now || new Role(field).relation?.kind === 'many';
 
     return isFilled ? { ...Boundary.declaredBy(field), in: 'closed' } : Boundary.declaredBy(field);
   }
@@ -70,9 +68,9 @@ export class Boundary {
     return Boundary.fromWire(shape, value, (field, member) => Boundary.readDates(field.shape, member));
   }
 
-  private static fromWire(shape: Shape | undefined, value: unknown, read = (field: Field, member: unknown) => Boundary.of(field).decode(member)): Verdict {
+  private static fromWire(shape: Shape | undefined, value: unknown, read = (field: Field, member: unknown) => new Boundary(field).decode(member)): Verdict {
     if (Shapes.typeOf(shape) === 'date') return Boundaries.decoders.resolve('isoDate')(value);
-    const embedded = EmbeddedFields.of(shape);
+    const embedded = EmbeddedFields.in(shape);
     if (!embedded?.holds(value)) return { value };
     const row = embedded.toRow(value);
     const verdict = new RowBoundary(embedded.fieldsOf(row)).decode(row, read);
@@ -82,7 +80,7 @@ export class Boundary {
 
   private static toWire(shape: Shape | undefined, value: unknown): unknown {
     if (Shapes.typeOf(shape) === 'date') return Boundaries.encoders.resolve('isoDate')(value);
-    const embedded = EmbeddedFields.of(shape);
+    const embedded = EmbeddedFields.in(shape);
     if (!embedded?.holds(value)) return value;
     const row = embedded.toRow(value);
 

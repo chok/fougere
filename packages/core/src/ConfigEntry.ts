@@ -23,7 +23,7 @@ export class ConfigEntry {
 
   /** Refuses a value its format does not admit, naming the key. */
   judge(value: unknown, format: Format<any>): void {
-    const refusal = JsonSchemaValidator.of(format.schema as JsonSchema).refusalOf(value, [this.path]);
+    const refusal = JsonSchemaValidator.for(format.schema as JsonSchema).refusalOf(value, [this.path]);
     if (refusal) new ConfigEntry(dotted(refusal.path)).refuse('config-invalid', refusal.message);
   }
 

@@ -17,7 +17,7 @@ export class EntityType {
   ) {}
 
   get primary(): string {
-    return FieldSet.of(this.fields).primary ?? 'id';
+    return new FieldSet(this.fields).primary ?? 'id';
   }
 
   lists(): boolean {

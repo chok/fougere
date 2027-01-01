@@ -39,7 +39,7 @@ export class SeedRows {
   /** A row naming a row of its own entity is written after it, never with it. */
   private namesItself(): boolean {
     return Object.values(this.schema?.getFields() ?? {}).some((field) => {
-      const role = Role.of(field);
+      const role = new Role(field);
 
       return role.relation?.kind === 'one' && lowerFirst(role.relation?.to()?.name ?? '') === lowerFirst(this.entity);
     });

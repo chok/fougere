@@ -41,18 +41,17 @@ export class Column {
     /** What the entity states of it for SQL. */
     readonly configuration?: SqlField,
   ) {
-    const { base, nullable } = Shapes.of(definition.shape);
-    const role = Role.of(definition);
+    const role = new Role(definition);
 
     this.name = SqlName.column(field);
     this.type = Shapes.typeOf(definition.shape);
-    this.nullable = nullable;
+    this.nullable = Shapes.isNullable(definition.shape);
     this.primary = role.primary;
     this.unique = role.unique && !this.primary;
     this.index = role.index && !this.primary && !this.unique;
-    const value = Lifecycle.of(definition).create?.value;
+    const value = new Lifecycle(definition).create?.value;
     this.default = typeof value === 'object' && value !== null && !(value instanceof Date) ? JSON.stringify(value) : value;
-    this.bounds = Check.boundsOf(base);
+    this.bounds = Check.boundsOf(Shapes.withoutNull(definition.shape));
     this.uuid = targets.holdsUuids(definition);
     this.references = targets.referenceOf(definition);
   }

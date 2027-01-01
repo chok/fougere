@@ -37,7 +37,7 @@ export class StoreStorage implements Storage {
   ) {
     this.fields = entity.getFields();
     this.lifecycle = new RowLifecycle(this.fields);
-    this.primary = FieldSet.of(this.fields).primary;
+    this.primary = new FieldSet(this.fields).primary;
     this.unique = this.uniqueGroups();
     this.turns = Turns.of(store);
     this.order = new RowOrder(this.primary ?? '');
@@ -245,7 +245,7 @@ export class StoreStorage implements Storage {
 
   private uniqueGroups(): readonly (readonly string[])[] {
     const single = Object.entries(this.fields)
-      .filter(([, field]) => Role.of(field).unique && !Role.of(field).primary)
+      .filter(([, field]) => new Role(field).unique && !new Role(field).primary)
       .map(([field]) => [field]);
 
     return [...single, ...this.entity.getUnique()];

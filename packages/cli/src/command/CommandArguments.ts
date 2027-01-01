@@ -14,7 +14,7 @@ export class CommandArguments {
   private readonly fieldOf: ReadonlyMap<string, string>;
 
   constructor(private readonly fields: Fields, positional?: readonly string[]) {
-    const written = Object.entries(CallFields.writtenIn(Schema.of({ fields })));
+    const written = Object.entries(CallFields.writtenIn(Schema.fromFields({ fields })));
     const byPosition = positional ?? written.filter(([name, field]) => this.canBePositional(name, field)).slice(0, 1).map(([name]) => name);
 
     this.fieldOf = new Map(Object.keys(fields).map((name) => [kebabOf(name), name]));
@@ -67,14 +67,14 @@ export class CommandArguments {
   }
 
   private optionsOf(field: Field): string[] | undefined {
-    const values = Shapes.of(field.shape).base?.enum?.filter((value) => value !== null).map(String);
+    const values = Shapes.withoutNull(field.shape)?.enum?.filter((value) => value !== null).map(String);
 
     return values?.length ? values : undefined;
   }
 
   private define(field: Field, isPositional: boolean): ArgDef {
     const type = Shapes.typeOf(field.shape);
-    const value = Lifecycle.of(field).create?.value;
+    const value = new Lifecycle(field).create?.value;
     const common = { description: field.shape?.description, required: CallFields.isRequired(field) };
     if (type === 'boolean') return { ...common, type, ...(value === undefined ? {} : { default: value as boolean }) };
 

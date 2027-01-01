@@ -13,5 +13,5 @@ export function entity<TFields extends Fields>(
   fields: TFields,
   declarations: EntityDeclarations<TFields> = {},
 ): SchemaConstructor<TFields> {
-  return Schema.of({ fields }).declares(declarations);
+  return Schema.fromFields({ fields }).declares(declarations);
 }

@@ -24,23 +24,23 @@ export class FieldCases {
 
   private absent(): ValidationCase[] {
     const { [this.name]: _value, ...input } = this.validRow;
-    const isRequired = InputValidator.of({ [this.name]: this.field }).requires(this.field);
+    const isRequired = new InputValidator({ [this.name]: this.field }).requires(this.field);
 
     return isRequired && this.name in this.validRow ? [this.caseOf('absent', input)] : [];
   }
 
   private notForTheCaller(): ValidationCase[] {
-    return Boundary.of(this.field).in === 'closed' ? [this.caseWith('supplied although a caller may not', this.wrongType())] : [];
+    return new Boundary(this.field).in === 'closed' ? [this.caseWith('supplied although a caller may not', this.wrongType())] : [];
   }
 
   private immutable(): ValidationCase[] {
-    if (Lifecycle.of(this.field).update !== 'forbidden' || Role.of(this.field).primary) return [];
+    if (new Lifecycle(this.field).update !== 'forbidden' || new Role(this.field).primary) return [];
 
     return [this.caseOf('supplied on an update', { [this.name]: this.validRow[this.name] ?? this.wrongType() }, true)];
   }
 
   private invalid(): ValidationCase[] {
-    if (!(this.name in this.validRow) || Role.of(this.field).relation?.kind === 'one') return [];
+    if (!(this.name in this.validRow) || new Role(this.field).relation?.kind === 'one') return [];
 
     return [{ why: 'of the wrong type', value: this.wrongType() }, ...this.outOfBounds()].map(({ why, value }) => this.caseWith(why, value));
   }
@@ -58,7 +58,7 @@ export class FieldCases {
   }
 
   private outOfBounds(): InvalidValue[] {
-    const shape = Shapes.of(this.field.shape).base;
+    const shape = Shapes.withoutNull(this.field.shape);
     switch (shape?.type) {
       case 'string': return [
         ...this.beyond(shape.minLength || undefined, 'shorter than min', (min) => 'x'.repeat(min - 1)),

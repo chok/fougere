@@ -12,7 +12,7 @@ export class EntityRelations {
 
   get fields(): Record<string, FieldDefinition> {
     return Object.fromEntries(Object.entries(this.entity.fields).flatMap(([name, field]) => {
-      const role = Role.of(field);
+      const role = new Role(field);
       const target = role.relation?.to() && this.targetOf(role.relation?.to());
       if (!target?.facade) return [];
       if (role.relation?.kind === 'one') return this.reference(name, field, target);
@@ -41,7 +41,7 @@ export class EntityRelations {
 
   private collection(name: string, target: EntityType): [string, FieldDefinition][] {
     const reference = Object.entries(target.fields).find(([, field]) =>
-      Role.of(field).relation?.kind === 'one' && this.targetOf(Role.of(field).relation?.to()) === this.entity)?.[0];
+      new Role(field).relation?.kind === 'one' && this.targetOf(new Role(field).relation?.to()) === this.entity)?.[0];
     if (!reference || !target.lists()) return [];
 
     return [[name, (t) => t.field({

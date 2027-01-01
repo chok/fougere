@@ -12,7 +12,7 @@ export const update: Marker = {
 export const primary: Marker = {
   request(entity) {
     const rows = anchorOf(entity!);
-    const named = FieldSet.of(rows.getFields()).primary;
+    const named = new FieldSet(rows.getFields()).primary;
     if (named === undefined) {
       throw new BootError({
         code: 'primary-missing',

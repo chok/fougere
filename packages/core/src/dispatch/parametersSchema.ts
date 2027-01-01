@@ -14,7 +14,7 @@ export function parametersSchema(plan: BindingPlan, entities?: EntityLookup): Sc
   const known = schemas.get(plan);
   if (known) return known;
 
-  const schema: SchemaView = Schema.of({
+  const schema: SchemaView = Schema.fromFields({
     fields: Object.fromEntries(plan.flatMap(({ source, optional }) =>
       (source.kind === 'param' ? [[source.name, fieldOf(source, optional, entities)] as const] : []))),
   });
@@ -27,10 +27,10 @@ export function parametersSchema(plan: BindingPlan, entities?: EntityLookup): Sc
 function fieldOf(source: ParamSource, optional: boolean, entities?: EntityLookup): Field {
   const borrowed = source.field && entities?.(source.field.entity)?.getFields()[source.field.name];
   const shape = borrowed?.shape ?? source.shape ?? { type: 'string' };
-  const boundary = borrowed && Boundary.of(borrowed).in !== 'closed' ? borrowed.boundary : undefined;
+  const boundary = borrowed && new Boundary(borrowed).in !== 'closed' ? borrowed.boundary : undefined;
 
   return new Field({
-    shape: Shapes.of(source.shape).nullable ? Shapes.nullable(shape) : shape,
+    shape: Shapes.isNullable(source.shape) ? Shapes.nullable(shape) : shape,
     ...(boundary ? { boundary } : {}),
     ...(optional ? { lifecycle: { create: 'optional' } } : {}),
   }, source.name);

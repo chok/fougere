@@ -13,7 +13,7 @@ export class InputType {
 
   register(): any | undefined {
     const { name, owner, schema } = this.config;
-    const fields = Object.entries(schema.getFields()).filter(([, field]) => Boundary.of(field).in !== 'closed');
+    const fields = Object.entries(schema.getFields()).filter(([, field]) => new Boundary(field).in !== 'closed');
     if (fields.length === 0) return undefined;
 
     const patch = schema.getOpts().patch ?? false;

@@ -21,7 +21,7 @@ export const ANONYMOUS_SCHEMA_NAME = 'Schema';
 
 /** What `entity()` returns: the base of every entity class. */
 export class Schema {
-  static definition: SchemaDefinition = SchemaDefinition.of({ fields: {} });
+  static definition: SchemaDefinition = SchemaDefinition.create({ fields: {} });
 
   static get derivation(): SchemaDerivation | undefined {
     return this.definition.derivation;
@@ -65,14 +65,14 @@ export class Schema {
   static validate(input: unknown) {
     const { fields, opts } = this.definition;
 
-    return InputValidator.of(fields, opts).validate(input);
+    return new InputValidator(fields, opts).validate(input);
   }
 
   static from(data: Record<string, unknown>) {
     const { fields } = this.definition;
     const known = Object.keys(fields).filter((key) => Object.hasOwn(data, key)).map((key) => [key, data[key]] as const);
 
-    return Visibility.of(fields).decode(Object.fromEntries(known));
+    return new Visibility(fields).decode(Object.fromEntries(known));
   }
 
   static get ['~standard'](): StandardSchemaV1.Props<Record<string, unknown>> {
@@ -82,7 +82,7 @@ export class Schema {
       version: 1,
       vendor: 'fougere',
       validate(value: unknown) {
-        const verdict = InputValidator.of(fields, opts).validate(value);
+        const verdict = new InputValidator(fields, opts).validate(value);
         if (verdict.success) return { value: verdict.data };
 
         return {
@@ -141,8 +141,8 @@ export class Schema {
     return Schema.subclass(SchemaDefinition.merge(sources));
   }
 
-  static of<TFields extends Fields>(declaration: SchemaDeclaration<TFields>): SchemaConstructor<TFields> {
-    return Schema.subclass(SchemaDefinition.of(declaration));
+  static fromFields<TFields extends Fields>(declaration: SchemaDeclaration<TFields>): SchemaConstructor<TFields> {
+    return Schema.subclass(SchemaDefinition.create(declaration));
   }
 
   private static subclass<TFields extends Fields = Fields>(

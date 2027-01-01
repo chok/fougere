@@ -8,14 +8,10 @@ import { SchemaConstraints, type ConstraintKind } from '../SchemaConstraints.js'
 
 /**
  * The fields of an entity, taken together.
- * Ex: `FieldSet.of(Post.getFields()).primary`.
+ * Ex: `new FieldSet(Post.getFields()).primary`.
  */
 export class FieldSet<TFields extends Fields = Fields> {
-  private constructor(private readonly fields: TFields) {}
-
-  static of<TFields extends Fields>(fields: TFields): FieldSet<TFields> {
-    return new FieldSet(fields);
-  }
+  constructor(private readonly fields: TFields) {}
 
   static judged(declaration: Fields): Fields {
     return Object.fromEntries(Object.entries(declaration).map(([key, field]) => [key, field instanceof Field ? field : new Field(field, key)]));
@@ -68,6 +64,6 @@ export class FieldSet<TFields extends Fields = Fields> {
   }
 
   private get primaries(): FieldName<TFields>[] {
-    return Object.keys(this.fields).filter((name) => Role.of(this.fields[name]!).primary) as FieldName<TFields>[];
+    return Object.keys(this.fields).filter((name) => new Role(this.fields[name]!).primary) as FieldName<TFields>[];
   }
 }

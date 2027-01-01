@@ -13,7 +13,7 @@ export class SampleRows {
 
   constructor(private readonly entity: SchemaView, private readonly given: Record<string, unknown> = {}, private readonly options: SampleOptions = {}) {
     const fields = Object.entries(entity.getFields());
-    const keys = fields.filter(([, field]) => Role.of(field).primary || Role.of(field).unique).map(([name]) => name);
+    const keys = fields.filter(([, field]) => new Role(field).primary || new Role(field).unique).map(([name]) => name);
     this.distinct = new Set([...keys, ...entity.getUnique().flat()]);
   }
 

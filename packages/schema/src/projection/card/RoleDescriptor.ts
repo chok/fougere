@@ -8,13 +8,13 @@ import type { CardForm } from './CardForm.js';
 
 const GROUPS = Format.listOf(Format.listOf(Format.text));
 
-const ROLE_ON_CARD = Format.of('card/role')
+const ROLE_ON_CARD = Format.object('card/role')
   .key('primary', Format.flag)
   .key('unique', GROUPS)
   .key('index', GROUPS)
   .key(
     'relation',
-    Format.of()
+    Format.object()
       .key('to', Format.text)
       .key('kind', Format.tokens(RELATION_KINDS))
       .key('onDelete', Format.tokens(ON_DELETE))

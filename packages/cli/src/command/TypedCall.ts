@@ -71,7 +71,7 @@ export class TypedCall {
   /** The word for what a flag holds, a list being the flag given several times. */
   private typeOf(shape: Shape | undefined): string {
     const type = Shapes.typeOf(shape) ?? 'text';
-    if (type === 'choice') return Shapes.of(shape).base!.enum!.filter((value) => value !== null).join('|');
+    if (type === 'choice') return Shapes.withoutNull(shape)!.enum!.filter((value) => value !== null).join('|');
 
     return type === 'array' ? 'list' : type;
   }

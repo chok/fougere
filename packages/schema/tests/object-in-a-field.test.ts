@@ -5,8 +5,8 @@ class Person extends entity({ name: text(), password: writeOnly(text()) }) {}
 class Team extends entity({ boss: json(Person), members: list(json(Person)) }) {}
 
 const anne = { name: 'Anne', password: 'secret' };
-const isHidden = (field: Field, value: unknown) => expect(JSON.stringify(Visibility.of({ field }).encode({ field: value }))).not.toContain('secret');
-const send = (shape: Shape, field: unknown) => InputValidator.of({ field: new Field({ shape }) }).validate({ field });
+const isHidden = (field: Field, value: unknown) => expect(JSON.stringify(new Visibility({ field }).encode({ field: value }))).not.toContain('secret');
+const send = (shape: Shape, field: unknown) => new InputValidator({ field: new Field({ shape }) }).validate({ field });
 const refusal = (shape: Shape, field: unknown) => {
   const verdict = send(shape, field);
 
@@ -104,8 +104,8 @@ describe('a rule on the whole object or the whole list', () => {
   it('tells two dates apart', () => {
     const field = new Field<Date[]>({ shape: { type: 'array', items: { type: 'string', format: 'date-time' }, uniqueItems: true } });
     const days = [new Date(0), new Date(1)];
-    expect(InputValidator.of({ field }).validate({ field: days }).success).toBe(true);
-    expect(InputValidator.of({ field }).validate({ field: [days[0], days[0]] }).success).toBe(false);
+    expect(new InputValidator({ field }).validate({ field: days }).success).toBe(true);
+    expect(new InputValidator({ field }).validate({ field: [days[0], days[0]] }).success).toBe(false);
   });
 
   it('reads the first items by their own shape', () => {
@@ -117,13 +117,13 @@ describe('a rule on the whole object or the whole list', () => {
   it('judges each text of a list by the format they have', () => {
     StringFormats.register('only-x', (value) => value === 'x');
     const field = list(text({ format: 'only-x' }));
-    expect(InputValidator.of({ field }).validate({ field: ['x', 'y'] })).toEqual({ success: false, errors: [{ path: ['field', '1'], message: 'String does not match format "only-x".' }] });
+    expect(new InputValidator({ field }).validate({ field: ['x', 'y'] })).toEqual({ success: false, errors: [{ path: ['field', '1'], message: 'String does not match format "only-x".' }] });
   });
 
   it('refuses a date that is none, wherever it stands', () => {
     const none = new Date(Number.NaN);
-    expect(InputValidator.of({ field: list(date()) }).validate({ field: [none] })).toEqual({ success: false, errors: [{ path: ['field', '0'], message: 'Invalid date' }] });
-    expect(InputValidator.of({ field: date() }).validate({ field: none }).success).toBe(false);
+    expect(new InputValidator({ field: list(date()) }).validate({ field: [none] })).toEqual({ success: false, errors: [{ path: ['field', '0'], message: 'Invalid date' }] });
+    expect(new InputValidator({ field: date() }).validate({ field: none }).success).toBe(false);
   });
 
   it('is judged on the dates of code too', () => {
@@ -140,7 +140,7 @@ describe('an entity in a field judges like that entity', () => {
   ];
 
   it.each(inputs.map((input) => [JSON.stringify(input), input]))('%s', (_text, input) => {
-    expect(InputValidator.of({ line: json(Line) }).validate({ line: input }).success).toBe(Line.validate(input).success);
+    expect(new InputValidator({ line: json(Line) }).validate({ line: input }).success).toBe(Line.validate(input).success);
   });
 });
 
@@ -161,7 +161,7 @@ describe('a text format', () => {
   it('is the one registered now, for a field already used', () => {
     StringFormats.register('letter', (value) => value === 'A');
     const field = text({ format: 'letter' });
-    const accepts = (value: string) => InputValidator.of({ field }).validate({ field: value }).success;
+    const accepts = (value: string) => new InputValidator({ field }).validate({ field: value }).success;
     expect([accepts('A'), accepts('B')]).toEqual([true, false]);
 
     StringFormats.register('letter', (value) => value === 'B', { force: true });

@@ -62,7 +62,7 @@ describe('Primary, Create and Update are read off the declaration', () => {
     expectTypeOf<Required<Create<Link>>>().toEqualTypeOf<(typeof CREATE_REQUIRED)[number]>();
     expectTypeOf<Optional<Create<Link>>>().toEqualTypeOf<(typeof CREATE_OPTIONAL)[number]>();
 
-    const validator = InputValidator.of(Link.getFields(), {});
+    const validator = new InputValidator(Link.getFields(), {});
     const required = Object.entries(Link.getFields()).filter(([, field]) => validator.requires(field)).map(([name]) => name);
 
     expect(required).toEqual([...CREATE_REQUIRED]);
@@ -76,7 +76,7 @@ describe('Primary, Create and Update are read off the declaration', () => {
     expectTypeOf<Optional<Update<Link>>>().toEqualTypeOf<(typeof UPDATE_ACCEPTED)[number]>();
     expectTypeOf<Required<Update<Link>>>().toEqualTypeOf<never>();
 
-    const validator = InputValidator.of(Link.partial().getFields(), Link.partial().getOpts());
+    const validator = new InputValidator(Link.partial().getFields(), Link.partial().getOpts());
     const accepted = Object.keys(SAMPLE).filter((key) => validator.validate({ [key]: SAMPLE[key] }).success);
 
     expect(accepted).toEqual([...UPDATE_ACCEPTED]);

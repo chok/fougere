@@ -8,7 +8,7 @@ export class PrimaryKey {
   readonly field: string | undefined;
 
   constructor(private readonly rows: RowMapping) {
-    this.field = FieldSet.of(rows.fields).primary;
+    this.field = new FieldSet(rows.fields).primary;
   }
 
   get column(): string | undefined {

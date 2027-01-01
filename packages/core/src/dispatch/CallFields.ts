@@ -60,7 +60,7 @@ export class CallFields {
   private withBlanks(values: Record<string, unknown>): Record<string, unknown> {
     const { input } = this.contract;
 
-    return !input || !this.takesBody || input.getOpts().patch ? values : Visibility.of(input.getFields()).withBlanks(values);
+    return !input || !this.takesBody || input.getOpts().patch ? values : new Visibility(input.getFields()).withBlanks(values);
   }
 
   private shapeOf(name: string): Shape | undefined {
@@ -81,7 +81,7 @@ export class CallFields {
       part: 'body' as const,
       shape: field.shape,
       description: field.shape?.description,
-      ...(input.getOpts().patch ? { isRequired: false } : { isRequired: CallFields.isRequired(field), default: Lifecycle.of(field).create?.value }),
+      ...(input.getOpts().patch ? { isRequired: false } : { isRequired: CallFields.isRequired(field), default: new Lifecycle(field).create?.value }),
     }));
   }
 
@@ -97,14 +97,14 @@ export class CallFields {
   static writtenIn(schema: SchemaView): Fields {
     const fields = schema.getFields();
     const { patch } = schema.getOpts();
-    const written = Object.entries(Visibility.of(fields).input)
-      .filter(([, field]) => Role.of(field).relation?.kind !== 'many' && !(patch && Lifecycle.of(field).update === 'forbidden'));
+    const written = Object.entries(new Visibility(fields).input)
+      .filter(([, field]) => new Role(field).relation?.kind !== 'many' && !(patch && new Lifecycle(field).update === 'forbidden'));
     if (written.length > 0) return Object.fromEntries(written);
 
-    return Object.fromEntries(Object.entries(fields).filter(([, field]) => Role.of(field).primary));
+    return Object.fromEntries(Object.entries(fields).filter(([, field]) => new Role(field).primary));
   }
 
   static isRequired(field: Field): boolean {
-    return Role.of(field).primary || !field.canBeEmpty();
+    return new Role(field).primary || !field.canBeEmpty();
   }
 }

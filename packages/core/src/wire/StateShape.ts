@@ -14,14 +14,14 @@ interface StateDeclaration {
  * Documented: [collectors](https://fougere.dev/docs/access/authentication#what-the-request-state-may-hold).
  */
 export class StateShape {
-  static readonly empty = new StateShape(Schema.of({ fields: {} }));
+  static readonly empty = new StateShape(Schema.fromFields({ fields: {} }));
 
   private constructor(private readonly schema: SchemaView) {}
 
   /** Two extensions declaring one member refuse: the field that judges it would depend on wiring order. */
   static of(declarations: readonly StateDeclaration[]): StateShape {
     const owners = new Map<string, string>();
-    let schema: SchemaConstructor<Fields> = Schema.of({ fields: {} as Fields });
+    let schema: SchemaConstructor<Fields> = Schema.fromFields({ fields: {} as Fields });
     for (const { name, state } of declarations) {
       const fields: Fields = {};
       for (const [member, field] of Object.entries(state ?? {})) {
@@ -74,6 +74,6 @@ export class StateShape {
   private static verdictOn(field: Field | undefined, value: unknown): ReturnType<FieldValueValidator['parse']> {
     if (!field) return { message: InputRefusal.unknownField };
 
-    return value === undefined ? { value } : FieldValueValidator.of(field).parse(value);
+    return value === undefined ? { value } : new FieldValueValidator(field).parse(value);
   }
 }

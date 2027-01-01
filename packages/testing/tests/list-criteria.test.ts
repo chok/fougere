@@ -19,7 +19,7 @@ class FeedHandler {
 }
 
 const options = { type: ListOptions, optional: true } as const;
-const held = Schema.of({ fields: {
+const held = Schema.fromFields({ fields: {
   posts: new Field({ shape: { type: 'array', items: json(Post).shape } } as never, 'posts'),
   total: number(),
 } });
@@ -122,7 +122,7 @@ describe('what a list is filtered by', () => {
         return [];
       }
     }
-    const asked = Schema.of({ fields: { title: text(), limit: number() } });
+    const asked = Schema.fromFields({ fields: { title: text(), limit: number() } });
     await using app = await boot([Post], [Post], [{ ctor: SearchHandler, operations: { find: { params: { input: asked, options }, output: [Post] } } }]);
     const searched = Object.values(openApiOf(app as never).paths).flatMap((path) => Object.values(path)).find((one) => one.operationId === 'search.find')!;
     const names = (searched.parameters as { name: string }[]).map((one) => one.name);

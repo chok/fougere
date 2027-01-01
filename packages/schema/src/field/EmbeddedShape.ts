@@ -27,9 +27,9 @@ export class EmbeddedShape {
     return shape && (shape.properties ? EmbeddedShape.entities.get(shape.properties) : EmbeddedShape.entityOf(shape.items));
   }
 
-  static of(schema: SchemaView): Shape {
+  static fromSchema(schema: SchemaView): Shape {
     const fields = schema.getFields();
-    const validator = InputValidator.of(fields, { byServer: true });
+    const validator = new InputValidator(fields, { byServer: true });
     const names = Object.keys(fields);
     const required = names.filter((name) => validator.requires(fields[name]!));
 

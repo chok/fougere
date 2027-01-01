@@ -40,13 +40,13 @@ export class AdminColumn implements TableColumn {
 
   /** Stamped when the row is created, and never after. */
   isCreationDate(): boolean {
-    const lifecycle = Lifecycle.of(this.field);
+    const lifecycle = new Lifecycle(this.field);
 
     return lifecycle.create?.now === true && lifecycle.update === 'forbidden';
   }
 
   fitsCell(): boolean {
-    return this.render !== 'json' && (Shapes.of(this.field.shape).base?.maxLength ?? 0) < AdminColumn.LONG_TEXT;
+    return this.render !== 'json' && (Shapes.withoutNull(this.field.shape)?.maxLength ?? 0) < AdminColumn.LONG_TEXT;
   }
 
   /** Whose the row is, where it stands, how much, when, then the rest. */
@@ -61,7 +61,7 @@ export class AdminColumn implements TableColumn {
     const { name, label, to } = this;
     if (to) return { kind: 'reference', name, label, to };
     if (this.type === 'boolean') return { kind: 'boolean', name, label };
-    if (this.isChoice()) return { kind: 'select', name, label, options: Shapes.of(this.field.shape).base!.enum!.filter((value) => value !== null) };
+    if (this.isChoice()) return { kind: 'select', name, label, options: Shapes.withoutNull(this.field.shape)!.enum!.filter((value) => value !== null) };
 
     return isTitle && this.type === 'text' ? { kind: 'search', name, label } : undefined;
   }

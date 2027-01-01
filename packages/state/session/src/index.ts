@@ -8,7 +8,7 @@ import StateSession from './StateSession.js';
 export { default as StateSession } from './StateSession.js';
 
 /** `maxAge`, in seconds, is how long a caller may stay away — 30 days when nothing says. */
-const SESSION = Format.of('state/session')
+const SESSION = Format.object('state/session')
   .key('maxAge', Format.count)
   .closed();
 

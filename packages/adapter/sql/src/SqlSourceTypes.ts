@@ -6,13 +6,13 @@ import { createD1Source } from './d1/D1Source.js';
 import { createKyselySource } from './source/SqlSource.js';
 import { dialects } from './dialect/dialects.js';
 
-const SQLITE = Format.of('source/sqlite')
+const SQLITE = Format.object('source/sqlite')
   .key('type', Format.tokens(['sqlite']))
   .key('path', Format.text)
   .needs('type', 'path')
   .closed();
 
-const server = <Name extends 'pg' | 'mysql' | 'mssql'>(name: Name) => Format.of(`source/${name}`)
+const server = <Name extends 'pg' | 'mysql' | 'mssql'>(name: Name) => Format.object(`source/${name}`)
   .key('type', Format.tokens([name]))
   .key('url', Format.text)
   .needs('type', 'url')
@@ -22,7 +22,7 @@ const PG = server('pg');
 const MYSQL = server('mysql');
 const MSSQL = server('mssql');
 
-const D1 = Format.of('source/d1')
+const D1 = Format.object('source/d1')
   .key('type', Format.tokens(['d1']))
   .key('binding', Format.text)
   .needs('type', 'binding')

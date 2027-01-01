@@ -115,8 +115,8 @@ describe('a door', () => {
 });
 
 /** What a door package declares: the port its wrappers stand in front of. */
-Protocols.register('line', { format: Format.of('protocol/line').closed(), port: 'Line' });
-Protocols.register('other', { format: Format.of('protocol/other').closed(), port: 'Other' });
+Protocols.register('line', { format: Format.object('protocol/line').closed(), port: 'Line' });
+Protocols.register('other', { format: Format.object('protocol/other').closed(), port: 'Other' });
 
 /** The port, as the package hands it out: one gesture, the answer to what arrived. */
 declare namespace Line { type Received = { line: string } }

@@ -29,12 +29,12 @@ const INPUT_TYPES: Partial<Record<FormField['control'], NonNullable<FormField['a
 export class InputField {
   private readonly role: Role;
   private readonly lifecycle: Lifecycle;
-  private readonly shape: ReturnType<typeof Shapes.of>;
+  private readonly shape: ReturnType<typeof Shapes.withoutNull>;
 
   constructor(private readonly name: string, private readonly field: Field) {
-    this.role = Role.of(field);
-    this.lifecycle = Lifecycle.of(field);
-    this.shape = Shapes.of(field.shape);
+    this.role = new Role(field);
+    this.lifecycle = new Lifecycle(field);
+    this.shape = Shapes.withoutNull(field.shape);
   }
 
   describe(entityKey: string): FormField {
@@ -47,7 +47,7 @@ export class InputField {
       required: this.isRequired(),
       ...new FieldLabel(entityKey, this.name),
       ...(this.field.shape?.description ? { description: this.field.shape.description } : {}),
-      ...(this.shape.base?.type === 'array' ? { list: true as const } : {}),
+      ...(this.shape?.type === 'array' ? { list: true as const } : {}),
       ...(options ? { options } : {}),
       ...(reference ? { reference } : {}),
       ...(Object.keys(attributes).length ? { attrs: attributes } : {}),
@@ -62,8 +62,8 @@ export class InputField {
     const type = Shapes.typeOf(this.field.shape);
     if (type && type !== 'text') return CONTROL_BY_TYPE[type];
 
-    const { base } = this.shape;
-    const format = base?.type === 'string' ? base.format : undefined;
+    const { shape } = this;
+    const format = shape?.type === 'string' ? shape.format : undefined;
 
     return (format && CONTROL_BY_FORMAT[format]) ?? 'text';
   }
@@ -73,9 +73,9 @@ export class InputField {
   }
 
   private get options(): FormField['options'] {
-    const { base } = this.shape;
+    const { shape } = this;
 
-    return base && 'enum' in base ? base.enum?.filter((value) => value !== null) : undefined;
+    return shape && 'enum' in shape ? shape.enum?.filter((value) => value !== null) : undefined;
   }
 
   private get reference(): FormReference | undefined {
@@ -83,23 +83,23 @@ export class InputField {
     if (!target) return undefined;
 
     const fields = (target as Partial<SchemaView>).getFields?.() ?? {};
-    const key = FieldSet.of(fields).primary ?? 'id';
-    const label = Object.entries(Visibility.of(fields).output).find(([, field]) => InputField.namesRow(field))?.[0];
+    const key = new FieldSet(fields).primary ?? 'id';
+    const label = Object.entries(new Visibility(fields).output).find(([, field]) => InputField.namesRow(field))?.[0];
 
     return { to: lowerFirst(target.name), key, label: label ?? key };
   }
 
   private static namesRow(field: Field): boolean {
-    const role = Role.of(field);
+    const role = new Role(field);
 
     return Shapes.typeOf(field.shape) === 'text' && !role.primary && !role.relation;
   }
 
   private get attributes(): NonNullable<FormField['attrs']> {
-    const { base } = this.shape;
+    const { shape } = this;
     const { control } = this;
-    const text = base?.type === 'string' ? base : undefined;
-    const number = base?.type === 'number' || base?.type === 'integer' ? base : undefined;
+    const text = shape?.type === 'string' ? shape : undefined;
+    const number = shape?.type === 'number' || shape?.type === 'integer' ? shape : undefined;
     const attributes = {
       type: INPUT_TYPES[control],
       step: control === 'date' ? 'any' : undefined,

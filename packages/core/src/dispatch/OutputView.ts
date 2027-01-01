@@ -26,6 +26,6 @@ export class OutputView {
         )
       : record;
 
-    return Visibility.of(this.fields).encode(scoped);
+    return new Visibility(this.fields).encode(scoped);
   }
 }

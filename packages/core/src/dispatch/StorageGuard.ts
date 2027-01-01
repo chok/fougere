@@ -46,7 +46,7 @@ export class StorageGuard {
   }
 
   private rowAt(row: unknown, index: number): string {
-    const primary = FieldSet.of(this.fields).primary;
+    const primary = new FieldSet(this.fields).primary;
     const key = primary === undefined ? undefined : (row as Record<string, unknown>)[primary];
 
     return key === undefined ? `row ${index} of this page` : `row ${primary} ${JSON.stringify(key)}`;
@@ -110,13 +110,13 @@ export class StorageGuard {
   private value(field: Fields[string], asked: unknown): Verdict {
     if (asked === null || asked === undefined) return { value: asked };
 
-    return FieldValueValidator.of(field).parse(asked);
+    return new FieldValueValidator(field).parse(asked);
   }
 
   private validated<T>(value: T, operation: string, index?: number): T {
     if (typeof value !== 'object' || value === null) return value;
 
-    const result = InputValidator.of(this.fields, { byServer: true, patch: StorageGuard.CHANGING.has(operation) }).validate(value);
+    const result = new InputValidator(this.fields, { byServer: true, patch: StorageGuard.CHANGING.has(operation) }).validate(value);
     if (result.success) return result.data as T;
 
     const where = index === undefined ? '' : `${this.rowAt(value, index)} — `;

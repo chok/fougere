@@ -13,7 +13,7 @@ export class InputView {
   judge(invocation: InvocationContext): InvocationContext {
     if (!this.schema || invocation.input === undefined || invocation.input === null) return invocation;
 
-    const validator = InputValidator.of(this.schema.getFields(), { patch: this.schema.getOpts().patch, byServer: this.isWrittenByCode });
+    const validator = new InputValidator(this.schema.getFields(), { patch: this.schema.getOpts().patch, byServer: this.isWrittenByCode });
     const result = validator.validate(invocation.input);
     if (result.success) return { ...invocation, input: result.data };
 

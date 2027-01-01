@@ -5,7 +5,7 @@
  * is built on it, and nothing demonstrated it. Two validates are genuinely independent:
  *
  *   - the FORM calls `Schema.validate(input)` in the browser (`useFormFor.ts:46`);
- *   - the FAÇADE calls `InputValidator.of(schema.getFields(), …).validate(inv.input)`.
+ *   - the FAÇADE calls `new InputValidator(schema.getFields(), …).validate(inv.input)`.
  *
  * REST and GraphQL are NOT a third and fourth: both resolve the façade and call it
  * (`routes.ts:214`, `pothos.ts:862`), so they are the same validator by construction.
@@ -65,7 +65,7 @@ async function verdictOfFacade(run: ReturnType<typeof createLocalRunner>, op: st
 const baseline = { title: 'Un titre', body: 'Un corps' };
 // `Cases` (`schema/src/projection/Cases.ts`) IS this table now. It was written here first,
 // against this very theorem, and lived in a test file where no other reader could have it.
-const table = Cases.of(Article, baseline).all.map((one) => ({ why: one.why, input: one.input }));
+const table = Cases.fromSchema(Article, baseline).all.map((one) => ({ why: one.why, input: one.input }));
 
 describe('un corps, deux juges', () => {
   it('énumère la table de décision plutôt que des exemples choisis', () => {

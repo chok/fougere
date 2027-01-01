@@ -13,7 +13,7 @@ export class EntityForm<E extends SchemaView> {
   readonly fields: FormField<FormFieldName<E>>[];
 
   constructor(private readonly entity: E, key: string = lowerFirst(entity.name)) {
-    this.fields = Object.entries(Visibility.of(entity.getFields()).input)
+    this.fields = Object.entries(new Visibility(entity.getFields()).input)
       .map(([name, field]) => new InputField(name, field).describe(key)) as FormField<FormFieldName<E>>[];
   }
 
@@ -23,7 +23,7 @@ export class EntityForm<E extends SchemaView> {
 
   /** What the form opens on: `initial`, a `null` included, else the declared defaults; a date as its control shows it. */
   opening(row?: object | null): FormValues<E> {
-    const initial = Visibility.of(this.entity.getFields()).toSend({ ...row });
+    const initial = new Visibility(this.entity.getFields()).toSend({ ...row });
 
     return Object.fromEntries(this.fields.map(({ name, control, default: born }) => {
       const value = initial[name] === undefined ? born : initial[name];
@@ -39,7 +39,7 @@ export class EntityForm<E extends SchemaView> {
     return Object.fromEntries(
       Object.entries(values).flatMap(([name, value]) => {
         const shape = fields[name]?.shape;
-        if (value === undefined || value === '') return Shapes.of(shape).nullable ? [[name, null]] : [];
+        if (value === undefined || value === '') return Shapes.isNullable(shape) ? [[name, null]] : [];
 
         return [[name, EntityForm.read(shape, value)]];
       }),

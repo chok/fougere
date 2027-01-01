@@ -9,7 +9,7 @@ const format: JsonSchema = {
   additionalProperties: false,
 };
 
-const validator = JsonSchemaValidator.of(format);
+const validator = JsonSchemaValidator.for(format);
 
 describe('JsonSchemaValidator', () => {
   it('accepts what the schema admits', () => {
@@ -17,7 +17,7 @@ describe('JsonSchemaValidator', () => {
   });
 
   it('compiles a schema once, whoever asks for it', () => {
-    expect(JsonSchemaValidator.of(format)).toBe(validator);
+    expect(JsonSchemaValidator.for(format)).toBe(validator);
   });
 
   it('names the key the schema does not admit, not the boolean schema under it', () => {

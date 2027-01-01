@@ -72,6 +72,6 @@ const ANNOTATIONS = {
 };
 
 export const SHAPE_FORMAT = Object.entries({ ...JUDGED, ...ANNOTATIONS })
-  .reduce((format, [keyword, admits]) => format.key(keyword, admits), Format.of(SHAPE))
+  .reduce((format, [keyword, admits]) => format.key(keyword, admits), Format.object(SHAPE))
   .closed()
   .as<Shape>();

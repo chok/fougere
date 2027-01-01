@@ -35,7 +35,7 @@ export class Field<T = unknown, Marks extends string = never> {
   readonly shape: Shape;
 
   constructor(init: FieldDeclaration, key?: string) {
-    FieldDeclarationValidator.of(init).assert(key);
+    new FieldDeclarationValidator(init).assert(key);
 
     this.shape = init.shape;
     Object.assign(this, Object.fromEntries(Field.axisNames.map((name) => [name, init[name]])));
@@ -46,7 +46,7 @@ export class Field<T = unknown, Marks extends string = never> {
   }
 
   static is(value: unknown): value is Field {
-    return FieldDeclarationValidator.of(value).verdict.success;
+    return new FieldDeclarationValidator(value).verdict.success;
   }
 
   /** Ex: `Field.create(opts, ({ min, ...shared }) => ({ shape: { type: 'string', minLength: min }, shared }))`. */

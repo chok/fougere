@@ -88,7 +88,7 @@ const journey = async (place: Place, storage: string): Promise<Row> => {
   const renamed = known(await change({ label: 'b' }));
   const priced = known(await change({ price: 250 }));
   const read = known(said(await call('findById', { params: { id } })));
-  const { seat: _seat, id: _id, ...form } = Visibility.of(Ticket.getFields()).toSend(place.held(await call('findById', { params: { id } })));
+  const { seat: _seat, id: _id, ...form } = new Visibility(Ticket.getFields()).toSend(place.held(await call('findById', { params: { id } })));
   const resent = known(await change(form));
   const after = await stored();
 

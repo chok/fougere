@@ -33,7 +33,7 @@ describe('an entity in a field, as a caller sends it', () => {
 describe('a row that was read, sent back', () => {
   it('goes without what the server writes, and is accepted', () => {
     const row = fill(Order, { first: { label: 'a', cost: 3, notes: [] }, lines: [{ label: 'b' }] });
-    const { id: _id, ...sent } = Visibility.of(Order.getFields()).toSend(row) as Record<string, any>;
+    const { id: _id, ...sent } = new Visibility(Order.getFields()).toSend(row) as Record<string, any>;
 
     expect(Object.keys(sent.lines[0]).sort()).toEqual(['count', 'day', 'id', 'label']);
     expect(Object.keys(sent.first)).not.toContain('cost');

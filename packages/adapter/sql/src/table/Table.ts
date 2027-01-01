@@ -21,7 +21,7 @@ export class Table {
   constructor(readonly name: string, schema: SchemaView, targets = new ReferenceTargets()) {
     const configuration = this.configurationOf(schema);
     this.columns = Object.entries(schema.getFields())
-      .filter(([, field]) => Role.of(field).relation?.kind !== 'many')
+      .filter(([, field]) => new Role(field).relation?.kind !== 'many')
       .map(([fieldName, field]) => new Column(fieldName, field, targets, configuration?.[fieldName]));
 
     this.uniqueGroups = this.columnGroups(schema.getUnique());

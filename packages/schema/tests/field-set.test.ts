@@ -3,12 +3,12 @@ import { entity, FieldSet, primary, text } from '../src/index.js';
 
 describe('FieldSet', () => {
   it('answers the primary field and keeps absence explicit', () => {
-    expect(FieldSet.of({ id: primary(), title: text() }).primary).toBe('id');
-    expect(FieldSet.of({ title: text() }).primary).toBeUndefined();
+    expect(new FieldSet({ id: primary(), title: text() }).primary).toBe('id');
+    expect(new FieldSet({ title: text() }).primary).toBeUndefined();
   });
 
   it('refuses two primary fields and names both', () => {
-    expect(() => FieldSet.of({ id: primary(), externalId: primary() }).primary)
+    expect(() => new FieldSet({ id: primary(), externalId: primary() }).primary)
       .toThrow(/'id' and 'externalId' are both primary\(\)/);
   });
 
@@ -19,7 +19,7 @@ describe('FieldSet', () => {
   });
 
   it('lets an extension write its own key in place of the one it had', () => {
-    expect(FieldSet.of(entity({ id: primary() }).extend({ id: primary(text()) }).getFields()).primary).toBe('id');
+    expect(new FieldSet(entity({ id: primary() }).extend({ id: primary(text()) }).getFields()).primary).toBe('id');
   });
 
   it('leaves a composite group to the schema, which is what it constrains', () => {

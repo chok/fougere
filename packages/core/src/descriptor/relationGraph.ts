@@ -9,7 +9,7 @@ export function relationGraph(entities: Iterable<readonly [string, SchemaView]>)
 
   for (const [name, entity] of declared) {
     for (const [field, value] of Object.entries(entity.getFields())) {
-      const role = Role.of(value);
+      const role = new Role(value);
       if (role.relation?.kind === 'one' && role.relation?.to()?.name) relations.connect(name, lowerFirst(role.relation?.to().name), field);
     }
   }

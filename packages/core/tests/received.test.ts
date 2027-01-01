@@ -1,7 +1,7 @@
 /**
  * What a caller receives, at both placements.
  *
- * `date-time` means a `Date` on both sides (`Boundary.of`), and only the outgoing half was
+ * `date-time` means a `Date` on both sides (`Boundary`), and only the outgoing half was
  * applied: the facade encoded `new Date(0)` into an ISO string and nobody put it back, so
  * `Facade<EntryHandler>` promised `at: Date` and handed over a string — here as well as across a
  * wire. These two tests are the same call, twice; if the second fails, a placement decides what a

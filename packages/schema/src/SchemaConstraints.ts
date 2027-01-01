@@ -7,24 +7,18 @@ export type ConstraintKind = (typeof SchemaConstraints.kinds)[number];
 export class SchemaConstraints<TFields extends Fields = Fields> {
   static readonly kinds = ['unique', 'index'] as const;
 
-  private constructor(
-    readonly unique: FieldGroups<TFields>,
-    readonly index: FieldGroups<TFields>,
-  ) {}
+  static readonly none = new SchemaConstraints({});
 
-  static readonly none = new SchemaConstraints([], []);
+  readonly unique: FieldGroups<TFields>;
+  readonly index: FieldGroups<TFields>;
 
-  static of<TFields extends Fields>(
-    groups: Pick<EntityDeclarations<TFields>, ConstraintKind>,
-  ): SchemaConstraints<TFields> {
-    return new SchemaConstraints(
-      SchemaConstraints.withoutDuplicates(groups.unique),
-      SchemaConstraints.withoutDuplicates(groups.index),
-    );
+  constructor({ unique, index }: Pick<EntityDeclarations<TFields>, ConstraintKind>) {
+    this.unique = SchemaConstraints.withoutDuplicates(unique);
+    this.index = SchemaConstraints.withoutDuplicates(index);
   }
 
   rename(newName: (field: string) => string | undefined): SchemaConstraints {
-    return SchemaConstraints.of({
+    return new SchemaConstraints({
       unique: SchemaConstraints.renameGroups(this.unique, newName),
       index: SchemaConstraints.renameGroups(this.index, newName),
     });

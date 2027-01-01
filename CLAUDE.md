@@ -251,7 +251,7 @@ What the OPERATOR decides is not stated here: it belongs in `fougere.config.ts` 
 (`schema/src/validator/JsonSchemaValidator.ts`) judges a field's value against its shape and a
 declaration against the format of its key, and it is the one place that picks which of the
 engine's refusals to report. What a key admits is stated in KEYS and never in JSON Schema:
-`Format.of('axis/lifecycle').key('create', …).closed()` (`schema/src/lib/Format.ts`), which
+`Format.object('axis/lifecycle').key('create', …).closed()` (`schema/src/lib/Format.ts`), which
 produces the `$id`, the `$ref`, the `$defs` and the closing. `Format.either` tells a word from
 anything else by TYPE rather than by `anyOf`, because the engine reports the LAST branch of an
 `anyOf` and `create: 'nawak'` then answered `Expected "object"`; `closed()` closes with
@@ -303,7 +303,7 @@ because what an axis writes on a field belongs to neither family: under `field/`
 axis cross a family to declare its own member, and `axis↔field` read 8 edges against 5. It is exported from `index.ts` for
 exactly that; it was not, so nothing outside could augment it and the class named the three in
 its place. What that bought is not a cast saved but a PORT: `Tenancy.of(field)` written the way
-`Lifecycle.of(field)` is — `{ tenancy?: … }` and never a `Field` — answered `TS2559, no
+`new Lifecycle(field)` is — `{ tenancy?: … }` and never a `Field` — answered `TS2559, no
 properties in common`, because a target whose members are all optional refuses a source sharing
 none. The core never met it, sharing `lifecycle`. Reading stays structural, which is why the
 three ports did not move. Where it registers is not free: a format is read
@@ -314,8 +314,8 @@ tests admit one. Pinned by `schema/tests/axis-registration.test.ts`.
 **An axis IS its class, and the registry key is its name** — `Lifecycle`, `Boundary`, `Role`.
 What it admits is `static format`, how a card writes it is the card's (`CardForms`, under
 `projection/card/`), and what it reads is the instance, in the
-words of the declaration: `Role.of(field).primary`, `Lifecycle.of(field).update === 'forbidden'`,
-`Boundary.of(field).in === 'closed'`. `of` answers the developed form, whichever way it was written: an alias
+words of the declaration: `new Role(field).primary`, `new Lifecycle(field).update === 'forbidden'`,
+`new Boundary(field).in === 'closed'`. The instance holds the developed form, whichever way it was written: an alias
 is its two codecs, `create: 'now'` is `{ now: true }`, and a field the server stamps or another table holds
 is closed like `readOnly()`. There is no predicate beside a key: a second name for one fact. The trio each had — rules,
 axis object, reading — was one subject cut in three, and `slot` was the name written a second

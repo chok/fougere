@@ -17,9 +17,8 @@ class Product extends entity({
 console.log('--- Fields ---');
 const fields = Product.getFields();
 for (const [name, field] of Object.entries(fields)) {
-  const { base, nullable } = Shapes.of(field.shape);
-  const kind = base?.type ?? (field.role?.relation ? `relation:${field.role.relation.kind}` : 'unknown');
-  console.log(`  ${name}: ${kind}${nullable ? ' (nullable)' : ''}`);
+  const kind = Shapes.withoutNull(field.shape)?.type ?? (field.role?.relation ? `relation:${field.role.relation.kind}` : 'unknown');
+  console.log(`  ${name}: ${kind}${Shapes.isNullable(field.shape) ? ' (nullable)' : ''}`);
 }
 
 // Validation — données valides

@@ -51,7 +51,7 @@ export class SchemaDefinition {
     return new SchemaDefinition({ ...this, ...state });
   }
 
-  static of(declaration: SchemaDeclaration<Fields>): SchemaDefinition {
+  static create(declaration: SchemaDeclaration<Fields>): SchemaDefinition {
     return SchemaDefinition.cutFrom({
       fields: FieldSet.judged(declaration.fields),
       adapterSet: EntityAdapterSet.none,
@@ -62,20 +62,20 @@ export class SchemaDefinition {
   }
 
   declare(declarations: EntityDeclarations<Fields>): SchemaDefinition {
-    const adapterSet = EntityAdapterSet.of(declarations.adapters);
+    const adapterSet = EntityAdapterSet.create(declarations.adapters);
     this.assertKnown('declares', [
       ...adapterSet.fieldNames,
       ...Object.keys(declarations.previous ?? {}),
     ]);
     const { unique = this.constraints.unique, index = this.constraints.index } = declarations;
     const split = FieldSet.split(this.fields, { unique, index });
-    FieldSet.of(split.fields).refuseSecondPrimary();
+    new FieldSet(split.fields).refuseSecondPrimary();
 
     return this.with({
       fields: split.fields,
       adapterSet: EntityAdapterSet.merge([this.adapterSet, adapterSet]),
       previous: declarations.previous ?? this.previous,
-      constraints: SchemaConstraints.of(split),
+      constraints: new SchemaConstraints(split),
     });
   }
 
@@ -137,7 +137,7 @@ export class SchemaDefinition {
 
   extend(extra: Fields, root: SchemaView): SchemaDefinition {
     const fields = { ...this.fields, ...FieldSet.judged(extra) };
-    FieldSet.of(fields).refuseSecondPrimary();
+    new FieldSet(fields).refuseSecondPrimary();
 
     return SchemaDefinition.cutFrom({
       fields,
@@ -162,11 +162,11 @@ export class SchemaDefinition {
     return SchemaDefinition.cutFrom({
       fields,
       adapterSet: EntityAdapterSet.merge(
-        views.map((view) => EntityAdapterSet.of(view.getAdapters())),
+        views.map((view) => EntityAdapterSet.create(view.getAdapters())),
       ),
       opts,
       derivation: undefined,
-      constraints: SchemaConstraints.of(groups),
+      constraints: new SchemaConstraints(groups),
     });
   }
 

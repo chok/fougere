@@ -11,7 +11,7 @@ export function checkContract(app: App, entity: SchemaView, options: CheckOption
   const address = new EntityAddress(app, entity);
   const operationOf = ({ patch }: { patch: boolean }) => (patch ? 'update' : 'create');
   if (!address.serves('create') && !address.serves('update')) return;
-  const cases = Cases.of(entity, new CreatedRows(address, options).body()).all.filter((one) => address.serves(operationOf(one)));
+  const cases = Cases.fromSchema(entity, new CreatedRows(address, options).body()).all.filter((one) => address.serves(operationOf(one)));
   const run = createLocalRunner(app);
 
   describe(`${entity.name} — the contract it declares`, () => {

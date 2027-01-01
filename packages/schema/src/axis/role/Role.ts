@@ -7,16 +7,16 @@ import { ON_DELETE, RELATION_KINDS } from './Relation.js';
 
 /**
  * What a field is for its entity: its key, unique, indexed, or a relation.
- * Ex: `Role.of(field).primary`.
+ * Ex: `new Role(field).primary`.
  */
 export class Role {
-  static readonly format = Format.of('axis/role')
+  static readonly format = Format.object('axis/role')
     .key('primary', Format.flag)
     .key('index', Format.flag)
     .key('unique', Format.flag)
     .key(
       'relation',
-      Format.of()
+      Format.object()
         .key('to', Format.anything.as<() => Entity>())
         .key('kind', Format.tokens(RELATION_KINDS))
         .key('onDelete', Format.tokens(ON_DELETE))
@@ -27,7 +27,7 @@ export class Role {
 
   static refusals(value: unknown, declaration: Record<string, unknown> = {}): ValidationError[] {
     const { lifecycle } = declaration;
-    const role = Role.of({ role: isObject(value) ? (value as RoleRules) : undefined });
+    const role = new Role({ role: isObject(value) ? (value as RoleRules) : undefined });
     const errors: ValidationError[] = [];
     const relation = isObject(value) ? value.relation : undefined;
 
@@ -60,7 +60,7 @@ export class Role {
   readonly index: boolean;
   readonly relation: RoleRules['relation'];
 
-  private constructor({ primary = false, unique = false, index = false, relation }: RoleRules = {}) {
+  constructor({ role: { primary = false, unique = false, index = false, relation } = {} }: { role?: RoleRules }) {
     this.primary = primary;
     this.unique = unique;
     this.index = index;
@@ -68,11 +68,7 @@ export class Role {
   }
 
   static admitsAbsence(field: { role?: RoleRules }): boolean {
-    return this.of(field).relation?.kind === 'many';
-  }
-
-  static of(field: { role?: RoleRules }): Role {
-    return new Role(field.role);
+    return new Role(field).relation?.kind === 'many';
   }
 }
 

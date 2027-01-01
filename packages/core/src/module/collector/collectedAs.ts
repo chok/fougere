@@ -14,7 +14,7 @@ export function collectedAs(collected: unknown, value: unknown, collector: objec
     readers.set(target, reader);
   }
 
-  const parsed = FieldValueValidator.of(reader).parse(value);
+  const parsed = new FieldValueValidator(reader).parse(value);
   if ('value' in parsed) return parsed.value;
 
   throw new ValidationFailedError(

@@ -28,16 +28,16 @@ export class NamedTerm {
 
   static in(schema: SchemaView): NamedTerm[] {
     return Object.entries(schema.getFields()).flatMap(([key, field]) =>
-      NamedTerm.of(field).map(([kind, name]) => new NamedTerm(key, kind, name)));
+      NamedTerm.namesIn(field).map(([kind, name]) => new NamedTerm(key, kind, name)));
   }
 
-  private static of(field: Field): [Kind, string][] {
-    const { base } = Shapes.of(field.shape);
+  private static namesIn(field: Field): [Kind, string][] {
+    const base = Shapes.withoutNull(field.shape);
     const { boundary } = field;
     const rules = typeof boundary === 'string' ? Boundaries.aliases.find(boundary) : boundary;
     const names: Record<Kind, string | undefined> = {
       format: base?.type === 'string' ? base.format : undefined,
-      generator: Lifecycle.of(field).create?.generate,
+      generator: new Lifecycle(field).create?.generate,
       boundary: typeof boundary === 'string' ? boundary : undefined,
       decoder: typeof rules?.in === 'object' ? rules.in.decode : undefined,
       encoder: typeof rules?.out === 'object' ? rules.out.encode : undefined,

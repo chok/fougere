@@ -9,11 +9,7 @@ import { FieldValueValidator } from './FieldValueValidator.js';
 import { JsonSchemaValidator } from './JsonSchemaValidator.js';
 
 export class FieldDeclarationValidator {
-  private constructor(private readonly declaration: unknown) {}
-
-  static of(declaration: unknown): FieldDeclarationValidator {
-    return new FieldDeclarationValidator(declaration);
-  }
+  constructor(private readonly declaration: unknown) {}
 
   assert(key?: string): void {
     const { verdict } = this;
@@ -46,7 +42,7 @@ export class FieldDeclarationValidator {
       errors.push({ path: ['shape'], message: 'A field states the type of its shape' });
     }
 
-    errors.push(...JsonSchemaValidator.of(Axes.fieldFormat).refusalsOf(declaration, []));
+    errors.push(...JsonSchemaValidator.for(Axes.fieldFormat).refusalsOf(declaration, []));
 
     for (const [name, axis] of Axes.entries) {
       errors.push(...(axis.refusals?.(declaration[name], declaration) ?? []));
@@ -67,7 +63,7 @@ export class FieldDeclarationValidator {
   private defaultRefusals(field: Field): ValidationError[] {
     const create = field.lifecycle?.create;
     if (!isObject(create) || !('value' in create)) return [];
-    const verdict = FieldValueValidator.of(field).validate(create.value);
+    const verdict = new FieldValueValidator(field).validate(create.value);
 
     return 'message' in verdict ? [{ path: [], message: `the default ${JSON.stringify(create.value)} is not valid: ${verdict.message}.` }] : [];
   }

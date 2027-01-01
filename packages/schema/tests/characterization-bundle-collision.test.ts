@@ -27,6 +27,6 @@ group('two entities whose names differ by a capital', () => {
 
   it.each([[[UserID, UserId, Post]], [[UserId, UserID, Post]]])('are told apart by a relation', (schemas) => {
     const { post } = Bundle.fromSchemas(schemas).toSchemas();
-    expect(Object.keys(Role.of(post!.getFields().owner!).relation!.to().getFields())).toEqual(['code']);
+    expect(Object.keys(new Role(post!.getFields().owner!).relation!.to().getFields())).toEqual(['code']);
   });
 });

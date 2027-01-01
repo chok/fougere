@@ -14,7 +14,7 @@ export class JsonSchemaValidator {
 
   private constructor(private readonly schema: JsonSchema) {}
 
-  static of(schema: JsonSchema): JsonSchemaValidator {
+  static for(schema: JsonSchema): JsonSchemaValidator {
     const validator = this.bySchema.get(schema) ?? new JsonSchemaValidator(schema);
     this.bySchema.set(schema, validator);
 

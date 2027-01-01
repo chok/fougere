@@ -11,7 +11,7 @@ export function checkOutput(app: App, entity: SchemaView, options: CheckOptions 
   if (!address.serves('create')) return;
   const rows = new CreatedRows(address, options);
   const fields = entity.getFields();
-  const visible = Visibility.of(fields).output;
+  const visible = new Visibility(fields).output;
   const closed = Object.keys(fields).filter((name) => !Object.hasOwn(visible, name));
 
   describe(`${entity.name} — what leaves it`, () => {

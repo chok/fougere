@@ -28,13 +28,13 @@ export class ObjectType {
 
     return Object.fromEntries(Object.entries(entity.getFields())
       .filter(([name, field]) => !exclude.includes(name) && !(name in relations)
-        && Role.of(field).relation?.kind !== 'many' && Boundary.of(field).out !== 'closed')
+        && new Role(field).relation?.kind !== 'many' && new Boundary(field).out !== 'closed')
       .map(([name, field]) => [name, this.ownField(t, name, field)]));
   }
 
   private ownField(t: any, name: string, { shape }: Field): any {
     const type = this.types.ofField(shape, name, this.config.name, this.config.name);
-    const nullable = Shapes.of(shape).nullable || this.isPartial();
+    const nullable = Shapes.isNullable(shape) || this.isPartial();
     const absent = Array.isArray(type) && !nullable ? [] : null;
 
     return t.field({

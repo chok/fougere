@@ -9,7 +9,7 @@ import { Protocols, Verbs, EffectiveOperationModel, type FrondDescriptor, type H
 
 const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
 
-Protocols.register('rest', { format: Format.of('protocol/rest').closed() });
+Protocols.register('rest', { format: Format.object('protocol/rest').closed() });
 
 declare module '../src/index.js' {
   interface FougereOperationProtocols {

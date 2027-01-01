@@ -5,12 +5,12 @@ import type { ValidationCase } from './ValidationCase.js';
 
 /**
  * The inputs an entity must accept or refuse, for a test to try.
- * Ex: `Cases.of(Post, { title: 'Hi' })`.
+ * Ex: `Cases.fromSchema(Post, { title: 'Hi' })`.
  */
 export class Cases {
   private constructor(readonly all: readonly ValidationCase[]) {}
 
-  static of(schema: SchemaView, validRow: Record<string, unknown>): Cases {
+  static fromSchema(schema: SchemaView, validRow: Record<string, unknown>): Cases {
     return new Cases([
       { why: 'a valid input', input: validRow, patch: false, expect: 'accept' },
       { why: 'a key outside the contract', input: { ...validRow, __unknown__: 'x' }, patch: false, expect: { reject: '__unknown__' } },

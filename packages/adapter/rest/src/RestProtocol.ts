@@ -6,30 +6,30 @@ import { OperationAddress } from './route/OperationAddress.js';
 import { RouteTable } from './route/RouteTable.js';
 
 /** Where one operation answers, when what its contract derives is not what it should be. */
-const RESPONSE = Format.of()
+const RESPONSE = Format.object()
   .key('status', Format.count)
   .key('headers', Format.listOf(Format.text))
   .closed();
 
-const ROUTE = Format.of('protocol/rest/route')
+const ROUTE = Format.object('protocol/rest/route')
   .key('method', Format.tokens(HTTP_METHODS))
   .key('path', Format.text)
   .key('status', Format.count)
   .key('responses', Format.listOf(RESPONSE))
   .closed();
 
-const OPENAPI = Format.of('protocol/rest/openapi')
+const OPENAPI = Format.object('protocol/rest/openapi')
   .key('ui', Format.either(Format.tokens(['swagger', 'scalar'] as const), Format.flag))
   .closed();
 
-const REST = Format.of('protocol/rest')
+const REST = Format.object('protocol/rest')
   .key('prefix', Format.text)
   /** Publish what REST serves at `{prefix}/openapi.json`. Nothing without it. */
   .key('openapi', OPENAPI)
   .key('overrides', Format.recordOf(ROUTE))
   .closed();
 
-const FROND = Format.of('protocol/rest/frond')
+const FROND = Format.object('protocol/rest/frond')
   .key('path', Format.text)
   .closed();
 

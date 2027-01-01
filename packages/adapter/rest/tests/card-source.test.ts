@@ -95,8 +95,8 @@ suite('a card is a schema source', () => {
     const before = Post.getFields() as Fields;
     const after = Card.fromSchema(Post).toSchema().getFields() as Fields;
 
-    expect(axesOf(Visibility.of(after).output)).toEqual(axesOf(Visibility.of(before).output));
-    expect(axesOf(Visibility.of(after).input)).toEqual(axesOf(Visibility.of(before).input));
+    expect(axesOf(new Visibility(after).output)).toEqual(axesOf(new Visibility(before).output));
+    expect(axesOf(new Visibility(after).input)).toEqual(axesOf(new Visibility(before).input));
   });
 
   it('emits the same card again after a round-trip', () => {

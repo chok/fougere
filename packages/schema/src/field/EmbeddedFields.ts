@@ -10,7 +10,7 @@ type Row = Record<string, unknown>;
 
 /**
  * An object or a list inside a field, read as an entity with no name.
- * Ex: `EmbeddedFields.of(json(Address).shape)` has the fields of `Address`.
+ * Ex: `EmbeddedFields.in(json(Address).shape)` has the fields of `Address`.
  */
 export class EmbeddedFields {
   private static readonly known = new WeakMap<object, EmbeddedFields>();
@@ -31,8 +31,8 @@ export class EmbeddedFields {
     this.isClosed = !this.isList && (additionalProperties === false || (propertyNames?.enum?.every((name) => Object.hasOwn(properties, String(name))) ?? false));
   }
 
-  static of(shape: Shape | undefined): EmbeddedFields | undefined {
-    const base = Shapes.of(shape).base as Shape | undefined;
+  static in(shape: Shape | undefined): EmbeddedFields | undefined {
+    const base = Shapes.withoutNull(shape) as Shape | undefined;
     if (base?.type !== 'object' && base?.type !== 'array') return undefined;
     const embedded = this.known.get(base) ?? new EmbeddedFields(base);
     this.known.set(base, embedded);
@@ -78,7 +78,7 @@ export class EmbeddedFields {
   }
 
   get entityFields(): Fields {
-    return this.isList ? EmbeddedFields.of(this.others?.shape)?.fields ?? {} : this.fields;
+    return this.isList ? EmbeddedFields.in(this.others?.shape)?.fields ?? {} : this.fields;
   }
 
   get keyOfItems(): string | undefined {

@@ -104,7 +104,7 @@ export class WrittenType {
       });
     }
 
-    const isDesignating = designates || FieldSet.of(fields).primary === name;
+    const isDesignating = designates || new FieldSet(fields).primary === name;
 
     return new WrittenType(
       { raw: `${entity.name}['${name}']`, name: WrittenType.primitiveOf(shape) },
@@ -117,6 +117,6 @@ export class WrittenType {
   }
 
   private static primitiveOf(shape: Shape | undefined): Primitive {
-    return WrittenType.PRIMITIVES[String(Shapes.of(shape).base?.type)] ?? 'string';
+    return WrittenType.PRIMITIVES[String(Shapes.withoutNull(shape)?.type)] ?? 'string';
   }
 }

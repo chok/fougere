@@ -11,7 +11,7 @@ export function createFileSource(options: FileSourceOptions): Source {
   return new FileSource(options);
 }
 
-const FILE = Format.of('source/file')
+const FILE = Format.object('source/file')
   .key('type', Format.tokens(['file']))
   .key('path', Format.text)
   .key('format', Format.tokens(FileFormat.NAMES))

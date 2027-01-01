@@ -76,7 +76,7 @@ export class SharedTables {
   }
 
   private static primaryOf({ schema }: View): string | undefined {
-    return FieldSet.of(schema.getFields()).primary;
+    return new FieldSet(schema.getFields()).primary;
   }
 
   /** What a field points at is a function, compared by the entity it names. */

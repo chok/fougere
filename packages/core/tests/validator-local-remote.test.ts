@@ -109,7 +109,7 @@ async function validator(run: ReturnType<typeof createLocalRunner>, op: string, 
  * contract, an input that is not an object, and one legal payload the run needs as a floor.
  */
 const baseline = { name: 'lampe', price: 10, status: 'draft' };
-const DERIVED = Cases.of(Product, baseline).all.map((one) => ({
+const DERIVED = Cases.fromSchema(Product, baseline).all.map((one) => ({
   name: one.why, op: 'create', input: one.input,
 }));
 

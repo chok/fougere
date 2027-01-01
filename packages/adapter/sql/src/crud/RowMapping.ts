@@ -76,11 +76,11 @@ export class RowMapping {
   }
 
   private referencesUuids(field: Field | undefined): boolean {
-    if (!field || Role.of(field).relation?.kind !== 'one') return false;
-    const target = Role.of(field).relation?.to() as Partial<SchemaView> | undefined;
+    if (!field || new Role(field).relation?.kind !== 'one') return false;
+    const target = new Role(field).relation?.to() as Partial<SchemaView> | undefined;
     const fields = target?.getFields?.() ?? {};
-    const key = fields[FieldSet.of(fields).primary ?? ''];
-    const generator = key && Lifecycle.of(key).create?.generate;
+    const key = fields[new FieldSet(fields).primary ?? ''];
+    const generator = key && new Lifecycle(key).create?.generate;
 
     return generator !== undefined && UUID_GENERATORS.has(generator);
   }

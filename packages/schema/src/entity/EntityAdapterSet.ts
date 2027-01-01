@@ -11,7 +11,7 @@ export class EntityAdapterSet {
 
   static readonly none = new EntityAdapterSet({});
 
-  static of(adapters?: EntityAdapters<Fields>): EntityAdapterSet {
+  static create(adapters?: EntityAdapters<Fields>): EntityAdapterSet {
     if (!adapters) return EntityAdapterSet.none;
 
     if (!isObject(adapters)) {

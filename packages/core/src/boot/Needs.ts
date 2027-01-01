@@ -28,7 +28,7 @@ export class Needs {
 
   private read(frond: Frond, { values }: CreateAppOptions): void {
     const fields = frond.entities.flatMap(({ entityClass }) =>
-      Object.entries(entityClass.getFields()).map(([field, declared]) => ({ at: `${entityClass.name}.${field}`, role: Role.of(declared) })));
+      Object.entries(entityClass.getFields()).map(([field, declared]) => ({ at: `${entityClass.name}.${field}`, role: new Role(declared) })));
     const events = [...frond.announcedEvents(), ...frond.awaitedEvents(), ...frond.heardEvents()];
 
     this.note('relation', fields.filter(({ role }) => role.relation?.kind === 'one' || role.relation?.kind === 'many').map(({ at }) => `${at} names another entity`));

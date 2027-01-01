@@ -17,7 +17,7 @@ import type { FieldExtension } from './FieldExtension.js';
 export class FieldCard {
   constructor(private readonly name: string, readonly descriptor: FieldDescriptor) {}
 
-  static of(name: string, field: Field): FieldCard {
+  static fromField(name: string, field: Field): FieldCard {
     const extension: Record<string, unknown> = {};
     for (const [axis, value] of Object.entries(field.axes)) {
       const form = CardForms.find(axis);
@@ -68,7 +68,7 @@ export class FieldCard {
   }
 
   private refuseInvalidAxis({ format }: CardForm, axis: string, value: unknown): void {
-    const refusal = JsonSchemaValidator.of(format.schema as JsonSchema).refusalOf(value, [axis]);
+    const refusal = JsonSchemaValidator.for(format.schema as JsonSchema).refusalOf(value, [axis]);
     if (refusal) throw new SchemaError(`Field '${this.name}': ${dotted(refusal.path)}: ${refusal.message}`);
   }
 

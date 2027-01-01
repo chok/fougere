@@ -16,7 +16,7 @@ interface Memo {
 
 States.register('memo', {
   over: 'line',
-  format: Format.of().closed(),
+  format: Format.object().closed(),
   read: (carrier, names) => new Map(names.flatMap(({ name }) => {
     const token = (carrier as Memo).arrived.get(name);
 

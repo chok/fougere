@@ -6,8 +6,8 @@ export class AnswerFields {
   private readonly fields: Fields;
 
   constructor(output: SchemaView) {
-    this.fields = Object.fromEntries(Object.entries(Visibility.of(output.getFields()).output)
-      .filter(([, field]) => Role.of(field).relation?.kind !== 'many' && !AnswerFields.isEncodedByName(field))
+    this.fields = Object.fromEntries(Object.entries(new Visibility(output.getFields()).output)
+      .filter(([, field]) => new Role(field).relation?.kind !== 'many' && !AnswerFields.isEncodedByName(field))
       .map(([name, field]) => [name, new Field({ shape: AnswerFields.open(field.shape) })]));
   }
 
@@ -15,7 +15,7 @@ export class AnswerFields {
   refusalsOf(answer: unknown, cardinality: OperationContract['cardinality']): string[] {
     return this.rowsOf(answer, cardinality).flatMap((row) =>
       Object.entries(this.fields).filter(([name]) => row[name] !== undefined).flatMap(([name, field]) => {
-        const verdict = FieldValueValidator.of(field).validate(row[name]);
+        const verdict = new FieldValueValidator(field).validate(row[name]);
 
         return 'message' in verdict ? [`${dotted([name, ...verdict.path ?? []])}: ${verdict.message}`] : [];
       }));

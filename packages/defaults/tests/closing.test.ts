@@ -7,7 +7,7 @@ import { resolveStorage } from '../src/index.js';
 
 const events: string[] = [];
 const register = (name: string, { open = () => {}, close = () => {} }: { open?: () => void; close?: () => void }) => Sources.register(name, {
-  format: Format.of(`source/${name}`).key('type', Format.tokens([name])).closed(),
+  format: Format.object(`source/${name}`).key('type', Format.tokens([name])).closed(),
   open: () => {
     open();
 

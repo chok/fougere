@@ -14,17 +14,13 @@ import type { ValidateOptions } from './ValidateOptions.js';
 
 /** Checks what a caller sends for an entity. */
 export class InputValidator {
-  private constructor(
+  constructor(
     private readonly fields: Fields,
-    private readonly options: ValidateOptions,
+    private readonly options: ValidateOptions = {},
   ) {}
 
-  static of(fields: Fields, options: ValidateOptions = {}): InputValidator {
-    return new InputValidator(fields, options);
-  }
-
   requires(field: Field): boolean {
-    if (!this.options.byServer && Boundary.of(field).in === 'closed') return false;
+    if (!this.options.byServer && new Boundary(field).in === 'closed') return false;
 
     return !Axes.admitsAbsence(field);
   }
@@ -63,18 +59,18 @@ export class InputValidator {
   private mayBeStored(input: Record<string, unknown>): boolean {
     if (!this.options.patch || !this.options.isPart) return this.options.patch ?? false;
 
-    return Object.entries(this.fields).some(([name, field]) => Role.of(field).primary && input[name] !== undefined);
+    return Object.entries(this.fields).some(([name, field]) => new Role(field).primary && input[name] !== undefined);
   }
 
   private admit(field: Field, value: unknown, mayBeStored: boolean): Verdict | undefined {
     if (value === undefined) return mayBeStored || !this.requires(field) ? undefined : { message: InputRefusal.required };
 
-    if (!this.options.byServer && Boundary.of(field).in === 'closed') return { message: InputRefusal.readOnly };
-    if (Role.of(field).relation?.kind === 'many') return { message: InputRefusal.readOnly };
+    if (!this.options.byServer && new Boundary(field).in === 'closed') return { message: InputRefusal.readOnly };
+    if (new Role(field).relation?.kind === 'many') return { message: InputRefusal.readOnly };
     const { patch, byServer, isPart } = this.options;
-    if (patch && !byServer && !isPart && Lifecycle.of(field).update === 'forbidden') return { message: InputRefusal.immutable };
+    if (patch && !byServer && !isPart && new Lifecycle(field).update === 'forbidden') return { message: InputRefusal.immutable };
 
-    const validator = FieldValueValidator.of(field, this.options);
+    const validator = new FieldValueValidator(field, this.options);
 
     return isPart ? validator.validate(value) : validator.parse(value);
   }

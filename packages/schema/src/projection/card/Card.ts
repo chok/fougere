@@ -31,13 +31,13 @@ export class Card<T = Values<Fields>> {
 
   static fromSchema<TFields extends Fields>(schema: SchemaView<TFields>, name?: string): Card<Values<TFields>> {
     const fields = Object.entries(schema.getFields());
-    const cards = new Map(fields.map(([key, field]) => [key, FieldCard.of(key, field)]));
+    const cards = new Map(fields.map(([key, field]) => [key, FieldCard.fromField(key, field)]));
     const groups = { unique: schema.getUnique(), index: schema.getIndex() };
     for (const kind of SchemaConstraints.kinds) {
       for (const group of groups[kind]) for (const member of group) cards.get(member)?.addGroup(kind, group);
     }
 
-    const validator = InputValidator.of(schema.getFields());
+    const validator = new InputValidator(schema.getFields());
     const required = schema.getOpts().patch ? [] : fields.filter(([, field]) => validator.requires(field)).map(([key]) => key);
     const title = name ?? Card.titleOf(schema);
     const origin = Card.originOf(schema);
@@ -67,9 +67,9 @@ export class Card<T = Values<Fields>> {
   toSchema(resolve?: Resolver, name?: string): SchemaConstructor<FieldsOf<T>> {
     const cards = Object.entries(this.properties(name)).map(([key, property]) => [key, new FieldCard(key, property)] as const);
     const groupsOf = (kind: 'unique' | 'index') => cards.flatMap(([, card]) => card.groupsOf(kind));
-    const schema = Schema.of({
+    const schema = Schema.fromFields({
       fields: Object.fromEntries(cards.map(([key, card]) => [key, card.toField(resolve)])),
-      constraints: SchemaConstraints.of({ unique: groupsOf('unique'), index: groupsOf('index') }),
+      constraints: new SchemaConstraints({ unique: groupsOf('unique'), index: groupsOf('index') }),
     });
     const title = name ?? this.descriptor.title;
     if (title) Object.defineProperty(schema, 'name', { value: title, configurable: true });

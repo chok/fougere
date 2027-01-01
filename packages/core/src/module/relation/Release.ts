@@ -268,7 +268,7 @@ export class Release {
   private primaryOf(entity: string): string {
     const schema = this.relations.schemaOf(entity);
 
-    return (schema && FieldSet.of(schema.getFields()).primary) ?? 'id';
+    return (schema && new FieldSet(schema.getFields()).primary) ?? 'id';
   }
 
   /** Nothing to ask and nobody to ask it to: the row goes in one statement. */

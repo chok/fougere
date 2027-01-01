@@ -5,7 +5,7 @@ interface TenancyRules {
   scope: 'tenant' | 'global';
 }
 
-const TENANCY_FORMAT = Format.of('https://acme.example/schema/axis/tenancy')
+const TENANCY_FORMAT = Format.object('https://acme.example/schema/axis/tenancy')
   .key('scope', Format.tokens(['tenant', 'global']))
   .needs('scope')
   .closed();

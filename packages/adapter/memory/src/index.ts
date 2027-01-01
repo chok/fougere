@@ -19,7 +19,7 @@ export function createMemorySource(): Source {
   return { storageFactory, name: 'memory', enforces: ['unique'] };
 }
 
-const MEMORY = Format.of('source/memory')
+const MEMORY = Format.object('source/memory')
   .key('type', Format.tokens(['memory']))
   .needs('type')
   .closed();

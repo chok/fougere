@@ -38,7 +38,7 @@ export class MethodReturnType {
     const values = await Promise.all([...classes].map((symbol) => this.scanned.modules.valueOf(symbol)));
 
     return values.filter(isSchema)
-      .filter((schema) => Visibility.of(schema.getFields()).hides())
+      .filter((schema) => new Visibility(schema.getFields()).hides())
       .map((schema) => schema.name!);
   }
 

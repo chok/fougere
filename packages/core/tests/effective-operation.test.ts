@@ -16,7 +16,7 @@ import overrideFixture from './fixtures-operation-override/fronds.js';
 
 const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
 
-for (const name of ['rest', 'graphql']) Protocols.register(name, { format: Format.of(`protocol/${name}`).closed() });
+for (const name of ['rest', 'graphql']) Protocols.register(name, { format: Format.object(`protocol/${name}`).closed() });
 
 declare module '../src/index.js' {
   interface FougereProtocols {

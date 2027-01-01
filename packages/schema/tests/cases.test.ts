@@ -31,9 +31,9 @@ const baseline = {
   title: 'A stated title', body: 'A body', status: 'draft', views: 3,
   featured: false, contact: 'a@b.co', tags: ['one'], reference: 'AB',
 };
-const table = Cases.of(Article, baseline).all;
+const table = Cases.fromSchema(Article, baseline).all;
 const verdict = (body: unknown, patch: boolean) =>
-  InputValidator.of(Article.getFields(), { patch }).validate(body);
+  new InputValidator(Article.getFields(), { patch }).validate(body);
 
 describe('the table', () => {
   it('is not empty — a table that silently drains proves nothing', () => {
@@ -70,8 +70,8 @@ describe('each case', () => {
   // while testing nothing about the set.
   it('gives a numeric set an outsider of its own type, so the set is what refuses it', () => {
     class Turn extends entity({ id: primary(), angle: oneOf(0, 90, 180, 270) }) {}
-    const outside = Cases.of(Turn, { angle: 90 }).all.find((one) => one.why === 'angle outside the stated set');
-    const result = InputValidator.of(Turn.getFields(), { patch: false }).validate(outside!.input);
+    const outside = Cases.fromSchema(Turn, { angle: 90 }).all.find((one) => one.why === 'angle outside the stated set');
+    const result = new InputValidator(Turn.getFields(), { patch: false }).validate(outside!.input);
 
     expect(typeof (outside!.input as { angle: unknown }).angle).toBe('number');
     expect(result.success).toBe(false);

@@ -181,8 +181,8 @@ describe('helpers', () => {
     expect(f.shape?.type).toBe('string');
     expect(f.role?.relation?.kind).toBe('one');
     expect(f.role?.relation?.to()).toBe(Customer);
-    expect(Role.of(f).relation?.kind === 'one').toBe(true);
-    expect(Role.of(f).relation?.to()).toBe(Customer);
+    expect(new Role(f).relation?.kind === 'one').toBe(true);
+    expect(new Role(f).relation?.to()).toBe(Customer);
   });
 
   it('ref() states what becomes of this row when the target goes', () => {
@@ -190,9 +190,9 @@ describe('helpers', () => {
 
     // Unstated is `restrict`, and it is stated NOWHERE: a foreign key already refuses a
     // delete that would orphan a row, so the absence is the same rule written by the engine.
-    expect(Role.of(ref(Customer)).relation?.onDelete).toBeUndefined();
+    expect(new Role(ref(Customer)).relation?.onDelete).toBeUndefined();
     for (const action of ON_DELETE) {
-      expect(Role.of(ref(Customer, { onDelete: action })).relation?.onDelete).toBe(action);
+      expect(new Role(ref(Customer, { onDelete: action })).relation?.onDelete).toBe(action);
     }
   });
 
@@ -204,9 +204,9 @@ describe('helpers', () => {
     expect(f.shape).toEqual({ type: 'array' });
     expect(f.role?.relation?.kind).toBe('many');
     expect(f.role?.relation?.to()).toBe(OrderLine);
-    expect(Role.of(f).relation?.kind === 'many').toBe(true);
-    expect(Role.of(f).relation?.to()).toBe(OrderLine);
-    expect(Role.of(text()).relation?.to()).toBeUndefined();
+    expect(new Role(f).relation?.kind === 'many').toBe(true);
+    expect(new Role(f).relation?.to()).toBe(OrderLine);
+    expect(new Role(text()).relation?.to()).toBeUndefined();
   });
 
   it('optional() puts null in the grammar and permits absence', () => {

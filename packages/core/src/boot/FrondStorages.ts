@@ -170,7 +170,7 @@ export class FrondStorages {
     const unkept = entities.flatMap(({ name, entityClass }) => EmbeddedShape.entitiesIn(entityClass).flatMap(({ path, entity }) =>
       [...new Set([
         ...entity.getUnique().flat(),
-        ...Object.entries(entity.getFields()).filter(([, field]) => Role.of(field).unique || Role.of(field).relation?.kind === 'one').map(([field]) => field),
+        ...Object.entries(entity.getFields()).filter(([, field]) => new Role(field).unique || new Role(field).relation?.kind === 'one').map(([field]) => field),
       ])].map((field) => [name, ...path, field].join('.'))));
     if (unkept.length === 0) return;
 

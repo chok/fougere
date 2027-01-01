@@ -109,7 +109,7 @@ export class Shapes {
     return typeof shape.type === 'string' ? [shape.type] : shape.type;
   }
 
-  static of(shape?: Shape): ShapeParts {
+  private static partsOf(shape?: Shape): ShapeParts {
     if (!shape) return this.none;
     let parts = this.cache.get(shape);
     if (!parts) {
@@ -132,11 +132,15 @@ export class Shapes {
   }
 
   static isNullable(shape?: Shape): boolean {
-    return this.of(shape).nullable;
+    return this.partsOf(shape).nullable;
+  }
+
+  static withoutNull(shape?: Shape): BaseShape | undefined {
+    return this.partsOf(shape).base;
   }
 
   static fromText(shape: Shape | undefined, value: unknown): unknown {
-    const type = this.of(shape).base?.type;
+    const type = this.withoutNull(shape)?.type;
     if (typeof value !== 'string' || value.trim() === '') return value;
 
     if (type === 'number' || type === 'integer') {
@@ -151,7 +155,7 @@ export class Shapes {
   }
 
   static fromQuery(shape: Shape | undefined, value: unknown): unknown {
-    const { base } = this.of(shape);
+    const base = this.withoutNull(shape);
     const read = this.fromText(shape, value);
     if (base?.type !== 'array' || read === undefined) return read;
 
@@ -169,7 +173,7 @@ export class Shapes {
   }
 
   static typeOf(shape?: Shape): ShapeType | undefined {
-    const base = this.of(shape).base;
+    const base = this.withoutNull(shape);
     if (!base) return undefined;
     if (base.type !== 'string') return base.type;
     if (base.format === 'date-time') return 'date';

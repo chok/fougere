@@ -12,7 +12,7 @@ export class Sample {
 
   /** What a client may send, `given` kept as it is. */
   input(given: Record<string, unknown> = {}): Record<string, unknown> {
-    const fields = Visibility.of(this.entity.getFields()).input;
+    const fields = new Visibility(this.entity.getFields()).input;
     this.refuseReferences(fields, given);
 
     return Object.fromEntries(Object.entries(fields).map(([name, field], position) => [name, name in given ? given[name] : this.draw(field, position)]));
@@ -20,12 +20,12 @@ export class Sample {
 
   /** What a server may answer. */
   output(): Record<string, unknown> {
-    return Object.fromEntries(Object.entries(Visibility.of(this.entity.getFields()).output).map(([name, field], position) => [name, this.draw(field, position)]));
+    return Object.fromEntries(Object.entries(new Visibility(this.entity.getFields()).output).map(([name, field], position) => [name, this.draw(field, position)]));
   }
 
   /** The fields of an input an update may change. */
   static changeable(entity: SchemaView, input: Record<string, unknown>): Record<string, unknown> {
-    return Object.fromEntries(Object.entries(input).filter(([name]) => Lifecycle.of(entity.getFields()[name]!).update !== 'forbidden'));
+    return Object.fromEntries(Object.entries(input).filter(([name]) => new Lifecycle(entity.getFields()[name]!).update !== 'forbidden'));
   }
 
   private draw(field: Field, position: number): unknown {
@@ -33,7 +33,7 @@ export class Sample {
   }
 
   private refuseReferences(fields: Fields, given: Record<string, unknown>): void {
-    const missing = Object.entries(fields).filter(([name, field]) => Role.of(field).relation?.kind === 'one' && !(name in given)).map(([name]) => name);
+    const missing = Object.entries(fields).filter(([name, field]) => new Role(field).relation?.kind === 'one' && !(name in given)).map(([name]) => name);
     if (missing.length === 0) return;
 
     throw new Error(
