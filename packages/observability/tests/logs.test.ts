@@ -5,7 +5,7 @@
 import { scannedAppOptions } from '@fougere/compiler';
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { join } from 'node:path';
-import { LineBuffer, createApp, Logger, setLogLevel } from '@fougere/core';
+import { LineBuffer, createApp, Logger, LogThreshold } from '@fougere/core';
 import type { App, LogRecord } from '@fougere/core';
 import type { FinishedSpan, SpanSink } from '../src/index.js';
 import { Collector } from '../src/export/Collector.js';
@@ -28,7 +28,7 @@ beforeAll(async () => {
   app.use(new Tracer(takers).middleware);
 }, 30_000);
 
-afterEach(() => { while (undo.length) undo.pop()!(); takers.length = 0; vi.restoreAllMocks(); setLogLevel('info'); });
+afterEach(() => { while (undo.length) undo.pop()!(); takers.length = 0; vi.restoreAllMocks(); LogThreshold.level = 'info'; });
 afterAll(async () => { await app?.dispose(); });
 
 /**
@@ -59,7 +59,7 @@ describe('the logger has a facade', () => {
 
   it('forwards a line the level keeps off the console', () => {
     const { log, seen } = watched('app');
-    setLogLevel('warn');
+    LogThreshold.level = 'warn';
     const quiet = vi.spyOn(console, 'info').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -82,7 +82,7 @@ describe('the logger has a facade', () => {
   it('sends each level to its own console method', () => {
     const methods = (['debug', 'info', 'warn', 'error'] as const)
       .map((m) => [m, vi.spyOn(console, m).mockImplementation(() => {})] as const);
-    setLogLevel('debug');
+    LogThreshold.level = 'debug';
 
     const log = new Logger('app');
     log.debug('d'); log.info('i'); log.warn('w'); log.error('e');

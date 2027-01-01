@@ -31,7 +31,7 @@ import { Modules } from './Modules.js';
 import { RemoteFrond } from './RemoteFrond.js';
 import { Remotes } from './Remotes.js';
 import { ScopeChecks } from './ScopeChecks.js';
-import { seeding } from './seed.js';
+import { seeding } from './seeding.js';
 import { ServedProtocols } from './ServedProtocols.js';
 
 /** One boot: what the options describe, read, installed, then raised — or released whole when anything refuses. */

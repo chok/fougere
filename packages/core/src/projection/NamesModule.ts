@@ -4,7 +4,8 @@ import { Project } from '../project/Project.js';
 /** Where the names sit, from the project's root: `include` of `@fougere/core/tsconfig` reads them there, beside the config. */
 export const NAMES = '.fougere/names.generated.d.ts';
 
-class NamesModule {
+/** The names a project declares, as the types its config is checked against. */
+export class NamesModule {
   constructor(private readonly scan: ScanResult) {}
 
   get text(): string {
@@ -56,8 +57,4 @@ class NamesModule {
   private static union(names: readonly string[]): string {
     return [...new Set(names)].sort().map((name) => `'${name}'`).join(' | ') || 'never';
   }
-}
-
-export function emitNames(scan: ScanResult): string {
-  return new NamesModule(scan).text;
 }

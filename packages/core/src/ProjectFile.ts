@@ -1,15 +1,23 @@
 import { BootError } from './BootError.js';
 import type { CreateAppOptions } from './boot/CreateAppOptions.js';
 import type { FrondDescriptor } from './descriptor/FrondDescriptor.js';
-import { getModuleLoader } from './loader.js';
+import { pathToFileURL } from 'node:url';
+import type { ModuleLoader } from './loader.js';
 
 /** A source file of the project, imported by the loader in force — or the boot stopped, naming the line that failed. */
 export class ProjectFile {
+  /** What imports every file of the project; a host that compiles puts its own. Ex: `ProjectFile.loader = (path) => jiti.import(path)`. */
+  static loader: ModuleLoader = async (path, options) => {
+    const url = pathToFileURL(path).href;
+
+    return await import(options?.fresh ? `${url}?v=${Date.now()}` : url);
+  };
+
   constructor(private readonly path: string) {}
 
   async load(options?: { fresh?: boolean }): Promise<Record<string, unknown>> {
     try {
-      return await getModuleLoader()(this.path, options);
+      return await ProjectFile.loader(this.path, options);
     } catch (cause) {
       if (cause instanceof BootError) throw cause;
       const message = cause instanceof Error ? cause.message : String(cause);

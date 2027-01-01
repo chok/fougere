@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { BootError, createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type App, type FougereConfig } from '@fougere/core';
+import { BootError, createLocalRunner, identityFromEnv, LogThreshold, Protocols, Topology, type App, type FougereConfig } from '@fougere/core';
 import { answer as webAnswer } from '@fougere/app/answer';
 import type { ProjectSources } from '@fougere/app/project';
 import { BUILD, Project, FrondAliases } from '@fougere/core/node';
@@ -87,11 +87,11 @@ export default class ServeCommand extends Command {
   /** The lines of the calls it serves are read at `info`, whatever its boot writes. */
   private async boot(hosting: Hosting): Promise<App> {
     const chosen = LogThreshold.fromEnvironment();
-    setLogLevel(chosen ?? this.bootLevel);
+    LogThreshold.level = chosen ?? this.bootLevel;
     try {
       return await hosting.boot();
     } finally {
-      setLogLevel(chosen ?? 'info');
+      LogThreshold.level = chosen ?? 'info';
     }
   }
 

@@ -1,7 +1,7 @@
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Conventions } from '@fougere/core';
-import { JITI_OPTIONS, Project, setModuleLoader } from '@fougere/core/node';
+import { JITI_OPTIONS, Project, ProjectFile } from '@fougere/core/node';
 
 /** How the TypeScript of a project is imported: by jiti, `@fronds/<name>` included. */
 export class ProjectLoader {
@@ -13,7 +13,7 @@ export class ProjectLoader {
     const { createJiti } = await import('jiti');
     const use = (options: Parameters<typeof createJiti>[1]): void => {
       const jiti = createJiti(from, { ...JITI_OPTIONS, ...options });
-      setModuleLoader((path) => jiti.import(path));
+      ProjectFile.loader = (path) => jiti.import(path);
     };
 
     use({});

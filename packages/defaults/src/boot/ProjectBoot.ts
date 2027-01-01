@@ -1,5 +1,5 @@
 import { type App, applyConfig, createApp, type CreateAppOptions, type Extension, type FougereConfig, InstalledTerms, Logger, Topology, type Transport } from '@fougere/core';
-import { configModules, Project } from '@fougere/core/node';
+import { ConfigModules, Project } from '@fougere/core/node';
 import type { ResolvedStorage } from '../storage/ResolvedStorage.js';
 import { ProcessOptions, type ProcessStart } from './ProcessOptions.js';
 import { ProjectFronds } from './ProjectFronds.js';
@@ -72,13 +72,13 @@ export class ProjectBoot {
   private async start(config: FougereConfig, { fronds, vocabulary }: FrondsRead): Promise<ProcessStart> {
     const { process: name, app, remoteTransport, onEmit, extensions } = this.options;
     const placement = this.placement(config);
-    const fromConfig = await configModules(config.fronds, new ProjectModules(this.root, this.options.built).load);
+    const fromConfig = await new ConfigModules(config.fronds, new ProjectModules(this.root, this.options.built).load).fronds();
 
     return {
       name: name ?? app ?? new Project(this.root).name,
       config,
       placement,
-      fronds: [...fronds, ...fromConfig.fronds],
+      fronds: [...fronds, ...fromConfig],
       vocabulary,
       remoteTransport,
       onEmit,

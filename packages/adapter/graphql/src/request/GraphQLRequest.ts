@@ -1,4 +1,4 @@
-import { BadRequestError, BodyReader, maxBodyBytes } from '@fougere/core';
+import { BadRequestError, BodyReader, BodyLimit } from '@fougere/core';
 import type { GraphQLReceived } from './GraphQLDoor.js';
 import type { GraphQLDocument } from './GraphQLRun.js';
 
@@ -39,7 +39,7 @@ export class GraphQLRequest {
     const { headers } = this.request;
     if (this.method === 'GET') return { document: async () => this.queriedDocument(), readOnly: true, state, headers };
 
-    return { document: async () => (await new BodyReader(maxBodyBytes()).jsonOf(this.request)) as GraphQLDocument | undefined, state, headers };
+    return { document: async () => (await new BodyReader(BodyLimit.bytes).jsonOf(this.request)) as GraphQLDocument | undefined, state, headers };
   }
 
   private queriedDocument(): GraphQLDocument {

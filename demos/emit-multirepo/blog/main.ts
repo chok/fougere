@@ -6,7 +6,7 @@
  */
 import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { Project, setModuleLoader } from '@fougere/core/node';
+import { Project, ProjectFile } from '@fougere/core/node';
 import type { App, InvocationContext } from '@fougere/core';
 
 const BROKER = `http://127.0.0.1:${process.env.BROKER_PORT ?? 4300}`;
@@ -26,7 +26,7 @@ async function main() {
     // `@fronds/<name>` is how a frond names its neighbour; the loader has to know it.
     alias: await new Project(import.meta.dirname).aliases(),
   });
-  setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
+  ProjectFile.loader = (path) => jiti.import(path) as Promise<Record<string, unknown>>;
 
   console.log(`\x1b[33m[blog · pid ${process.pid}]\x1b[0m repository A — knows only itself\n`);
 

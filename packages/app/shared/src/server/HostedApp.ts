@@ -1,7 +1,7 @@
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { applyConfig, createApp, InstalledTerms, Logger, migrating, Conventions, Topology } from '@fougere/core';
-import { JITI_OPTIONS, Project, ConfigFile, configModules, setModuleLoader } from '@fougere/core/node';
+import { JITI_OPTIONS, Project, ConfigFile, ConfigModules, ProjectFile } from '@fougere/core/node';
 import { appOptionsOf, ProcessOptions, resolveStorage, type ResolvedStorage } from '@fougere/defaults';
 import type { App, CreateAppOptions, FougereConfig } from '@fougere/core';
 import { HostedProject } from '../project/HostedProject.js';
@@ -81,7 +81,7 @@ export class HostedApp {
     const { app, remoteTransport, extensions = [], storage: given } = this.options;
     const name = app ?? Project.around(this.directory).appAt(this.directory);
     const placement = new Topology(config).placement(undefined, name);
-    const { fronds: fromConfig } = await configModules(config.fronds);
+    const fromConfig = await new ConfigModules(config.fronds).fronds();
     const storage = given ?? resolveStorage(config.sources, this.root);
 
     return new ProcessOptions({
@@ -110,6 +110,6 @@ export class HostedApp {
 
     const { createJiti } = await import('jiti');
     const jiti = createJiti(pathToFileURL(resolve(this.directory) + sep).href, { ...JITI_OPTIONS, ...(alias ? { alias } : {}) });
-    setModuleLoader((filePath) => jiti.import(filePath));
+    ProjectFile.loader = (filePath) => jiti.import(filePath);
   }
 }

@@ -8,7 +8,7 @@
  */
 import { createApp, createLocalRunner, FougereError } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { Project, setModuleLoader } from '@fougere/core/node';
+import { Project, ProjectFile } from '@fougere/core/node';
 import type { InvocationContext, Transport } from '@fougere/core';
 import { serve, createHttpTransport } from '@fougere/transport-http';
 import { createMemoryStorage } from '@fougere/adapter-memory';
@@ -45,7 +45,7 @@ async function main() {
     // `@fronds/<name>` is how a frond names its neighbour; the loader has to know it.
     alias: await new Project(import.meta.dirname).aliases(),
   });
-  setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
+  ProjectFile.loader = (path) => jiti.import(path) as Promise<Record<string, unknown>>;
 
   const app = await createApp({ ...(await appOptionsOf(import.meta.dirname)), storageFactory: createMemoryStorage });
 

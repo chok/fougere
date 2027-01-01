@@ -1,4 +1,4 @@
-import { createAppRunner, LogThreshold, setLogLevel, type App, type FougereConfig } from '@fougere/core';
+import { createAppRunner, LogThreshold, type App, type FougereConfig } from '@fougere/core';
 import { Project } from '@fougere/core/node';
 import { CallFailure } from '../../src/command/CallFailure.js';
 import { Command, type Typed } from '../../src/command/Command.js';
@@ -41,9 +41,9 @@ export default class CallCommand extends Command {
     const { bootApp } = await import('@fougere/defaults');
     const level = LogThreshold.fromEnvironment();
     const root = this.projectRoot();
-    setLogLevel(level ?? 'silent');
+    LogThreshold.level = level ?? 'silent';
     const app = await bootApp(root, { extensions: [{ name: 'calls' }, ...(level === undefined ? [{ name: 'log' }] : [])] });
-    setLogLevel(level ?? 'warn');
+    LogThreshold.level = level ?? 'warn';
     try {
       await use(app, await new Project(root).config());
     } finally {

@@ -3,7 +3,7 @@ import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createJiti } from 'jiti';
 import { Conventions, Topology, type ConventionsInput, type ScanResult } from '@fougere/core';
-import { JITI_OPTIONS, emitFacade, emitNames, FACADE, Project, NAMES, setModuleLoader } from '@fougere/core/node';
+import { JITI_OPTIONS, FacadeModule, NamesModule, FACADE, Project, NAMES, ProjectFile } from '@fougere/core/node';
 import { Scan } from '../scan/Scan.js';
 import { Statement } from './Statement.js';
 
@@ -29,8 +29,8 @@ export class GeneratedFiles {
 
     const files = await GeneratedFiles.scan(root, config.conventions);
     await files.writeFronds();
-    await files.write(FACADE, emitFacade(files.scan, { outFile: join(root, FACADE), remotes: new Topology(config).addresses() }));
-    await files.write(NAMES, emitNames(files.scan));
+    await files.write(FACADE, FacadeModule.fromScan(files.scan, { outFile: join(root, FACADE), remotes: new Topology(config).addresses() }).text);
+    await files.write(NAMES, new NamesModule(files.scan).text);
   }
 
   async writeFronds(): Promise<void> {
@@ -48,6 +48,6 @@ export class GeneratedFiles {
 
   private static loadWith(alias: Record<string, string>): void {
     const jiti = createJiti(import.meta.url, { ...JITI_OPTIONS, alias });
-    setModuleLoader((filePath: string) => jiti.import(filePath));
+    ProjectFile.loader = (filePath: string) => jiti.import(filePath);
   }
 }

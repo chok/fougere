@@ -1,7 +1,7 @@
 import ts from '@typescript/typescript6';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { namedModules, Conventions, type FougereConfig, type ScanResult } from '@fougere/core';
+import { FrondSettings, Conventions, type FougereConfig, type ScanResult } from '@fougere/core';
 import { BUILD, Project } from '@fougere/core/node';
 import { Statement } from '../statement/Statement.js';
 
@@ -29,7 +29,7 @@ export class ProjectBuild {
     private readonly aliases: Readonly<Record<string, string>>,
     config: FougereConfig,
   ) {
-    this.keys = namedModules(config.fronds).map(({ key }) => key);
+    this.keys = new FrondSettings(config.fronds).modules.map(({ key }) => key);
   }
 
   static async load(root: string, scan: ScanResult, out: string): Promise<ProjectBuild> {

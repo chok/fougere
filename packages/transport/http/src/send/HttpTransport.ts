@@ -1,4 +1,4 @@
-import { BadGatewayError, GatewayTimeoutError, maxBodyBytes, maxFrameBytes, PayloadTooLargeError, RPC_ADDRESS, ServiceUnavailableError, type FougereError, type FrondCall, type InvocationContext } from '@fougere/core/contract';
+import { BadGatewayError, GatewayTimeoutError, BodyLimit, PayloadTooLargeError, RPC_ADDRESS, ServiceUnavailableError, type FougereError, type FrondCall, type InvocationContext } from '@fougere/core/contract';
 import { CALL_PATH } from '../callPath.js';
 import { frameCall } from './frameCall.js';
 import type { HttpTransportOptions } from './HttpTransportOptions.js';
@@ -17,7 +17,7 @@ export class HttpTransport {
 
   async send(call: FrondCall, invocation: InvocationContext): Promise<unknown> {
     const body = JSON.stringify(frameCall(call, await this.signed(call, invocation), ++this.lastId));
-    if (new TextEncoder().encode(body).byteLength > maxFrameBytes()) throw this.tooLarge(call);
+    if (new TextEncoder().encode(body).byteLength > BodyLimit.frameBytes) throw this.tooLarge(call);
 
     const { status, isOk, text } = await this.post(call, body);
     if (status === 413) throw this.tooLarge(call);
@@ -85,7 +85,7 @@ export class HttpTransport {
   }
 
   private tooLarge({ address, op }: FrondCall): PayloadTooLargeError {
-    return new PayloadTooLargeError(`${address}.${op} carries more than the ${maxBodyBytes()} bytes a caller may send (maxBodyBytes).`, {
+    return new PayloadTooLargeError(`${address}.${op} carries more than the ${BodyLimit.bytes} bytes a caller may send (maxBodyBytes).`, {
       address, operation: op, cause: new Error(`refused for ${this.baseUrl}`),
     });
   }

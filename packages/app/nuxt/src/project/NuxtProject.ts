@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { createJiti } from 'jiti';
 import { Conventions, type FougereConfig } from '@fougere/core';
-import { JITI_OPTIONS, Project, ConfigFile, setModuleLoader } from '@fougere/core/node';
+import { JITI_OPTIONS, Project, ConfigFile, ProjectFile } from '@fougere/core/node';
 import type { ModuleOptions } from './ModuleOptions.js';
 import { ProjectFronds } from './ProjectFronds.js';
 
@@ -49,6 +49,6 @@ export class NuxtProject {
 
   private static loadModulesWith(alias: Record<string, string> = {}): void {
     const jiti = createJiti(import.meta.url, { ...JITI_OPTIONS, alias });
-    setModuleLoader((filePath) => jiti.import(filePath));
+    ProjectFile.loader = (filePath) => jiti.import(filePath);
   }
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { ErrorParser, ENVELOPE_BYTES, FougereError, Invocation, maxBodyBytes, setMaxBodyBytes, ConflictError, NotFoundError } from '@fougere/core';
+import { ErrorParser, BodyLimit, FougereError, Invocation, ConflictError, NotFoundError } from '@fougere/core';
 
-const DEFAULT_LIMIT = maxBodyBytes();
+const DEFAULT_LIMIT = BodyLimit.bytes;
 import type { Transport } from '@fougere/core';
 import { createHttpTransport, handleRpc, serve, unframeResponse, PARSE_ERROR } from '../src/index.js';
 import { INVALID_REQUEST } from '../src/jsonrpc/RpcErrorShape.js';
@@ -148,16 +148,16 @@ describe('sender ↔ receiver over real HTTP', () => {
   });
 
   it('rejects a frame larger than the configured limit and the envelope\'s room', async () => {
-    setMaxBodyBytes(1);
+    BodyLimit.bytes = 1;
     const limited = await serve(runner);
     try {
       const res = await fetch(`http://127.0.0.1:${limited.port}/_fougere/call`, {
         method: 'POST',
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'product.list', padding: 'x'.repeat(ENVELOPE_BYTES + 64) }),
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'product.list', padding: 'x'.repeat(BodyLimit.ENVELOPE + 64) }),
       });
       expect(res.status).toBe(413);
     } finally {
-      setMaxBodyBytes(DEFAULT_LIMIT);
+      BodyLimit.bytes = DEFAULT_LIMIT;
       await limited.close();
     }
   });
@@ -211,7 +211,7 @@ describe('an answer that is not a JSON-RPC response', () => {
 
 describe('a frame over the receiver limit', () => {
   const call = { address: 'post', op: 'create' };
-  const invocation = { params: {}, query: {}, input: { body: 'x'.repeat(maxBodyBytes() + ENVELOPE_BYTES) }, state: {} };
+  const invocation = { params: {}, query: {}, input: { body: 'x'.repeat(BodyLimit.bytes + BodyLimit.ENVELOPE) }, state: {} };
 
   it('is refused before any request leaves, as PAYLOAD_TOO_LARGE', async () => {
     let sent = 0;

@@ -14,7 +14,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { join } from 'node:path';
 import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { createApp, createLocalRunner, frond, Invocation, setLogLevel, type Logger } from '@fougere/core';
+import { createApp, createLocalRunner, frond, Invocation, LogThreshold, type Logger } from '@fougere/core';
 import { logFrond } from '../src/index.js';
 
 const here = import.meta.dirname;
@@ -106,7 +106,7 @@ describe('a line the frond announces', () => {
 
   it('receives what the level keeps off the terminal', async () => {
     const printed = vi.spyOn(console, 'info').mockImplementation(() => {});
-    setLogLevel('warn');
+    LogThreshold.level = 'warn';
     try {
       await using built = await app(file);
       built.container.resolve<Logger>('Logger').info('a line to audit');
@@ -115,7 +115,7 @@ describe('a line the frond announces', () => {
       expect(said(file)).toContain('a line to audit');
       expect(printed).not.toHaveBeenCalled();
     } finally {
-      setLogLevel('info');
+      LogThreshold.level = 'info';
       vi.restoreAllMocks();
     }
   });
@@ -221,7 +221,7 @@ describe('a line the frond announces', () => {
 
   it('says a boot line ONCE, whether or not a destination took it', async () => {
     const printed = vi.spyOn(console, 'debug').mockImplementation(() => {});
-    setLogLevel('debug');
+    LogThreshold.level = 'debug';
 
     // The console is never skipped, so the hold must not print on the way out. It did,
     // and every boot line of an app with no destination was said twice.
@@ -229,7 +229,7 @@ describe('a line the frond announces', () => {
 
     const once = printed.mock.calls.filter((call) => call.join(' ').includes('builtins registered'));
     expect(once).toHaveLength(1);
-    setLogLevel('info');
+    LogThreshold.level = 'info';
     vi.restoreAllMocks();
   });
   it('hands the held lines over AFTER the ascent, so a destination has what it depends on', async () => {

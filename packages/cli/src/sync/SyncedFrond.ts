@@ -1,7 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { IdentityCard } from '@fougere/core';
-import { facadeModule, OperationType } from '@fougere/core/node';
+import { FacadeModule, OperationType } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME, upperFirst, type SchemaDescriptor } from '@fougere/schema';
 import { EntityTypes } from '../typescript/EntityTypes.js';
 import { FacadeTypes } from '../typescript/FacadeTypes.js';
@@ -105,7 +105,7 @@ export class SyncedFrond {
       ops: ops.map((op) => new OperationType({ ...op, remote: true, parameters: op.params, takesEntity: op.input?.title !== undefined && op.input.title !== ANONYMOUS_SCHEMA_NAME })),
     }));
 
-    return facadeModule(served, [this.header]);
+    return new FacadeModule(served, [this.header]).text;
   }
 
   private index(): string {

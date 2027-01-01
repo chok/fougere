@@ -21,7 +21,7 @@ export { RouteAddress } from './wire/RouteAddress.js';
 export type { FrondCall } from './wire/FrondCall.js';
 export type { SignedCall } from './wire/SignedCall.js';
 export type { Transport } from './wire/Transport.js';
-export { ENVELOPE_BYTES, maxBodyBytes, maxFrameBytes, setMaxBodyBytes } from './wire/BodyLimit.js';
+export { BodyLimit } from './wire/BodyLimit.js';
 export { BodyReader } from './wire/BodyReader.js';
 export { RPC_ADDRESS } from './wire/RpcAnswer.js';
 export type { CallPage } from './wire/CallPage.js';

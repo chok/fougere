@@ -1,6 +1,7 @@
 import { Conventions } from '../config/Conventions.js';
-import { statesModule, type FrondEntries } from '../config/FrondEntries.js';
-import { keyedFrondEntries, type KeyedFrondEntry } from '../config/KeyedFrondEntry.js';
+import type { FrondEntries } from '../config/FrondEntries.js';
+import { FrondKey } from '../config/FrondKey.js';
+import { FrondSettings, type FrondSetting } from '../config/FrondSettings.js';
 import type { Frond } from '../descriptor/Frond.js';
 import { nameOf, type FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { Fronds } from '../descriptor/Fronds.js';
@@ -22,12 +23,12 @@ export class FrondTree {
 
   readonly refusals: Diagnostic[] = [];
 
-  private readonly entries: readonly KeyedFrondEntry[];
+  private readonly entries: readonly FrondSetting[];
 
   private readonly conventions: Conventions;
 
   constructor(entries: FrondEntries | undefined, private readonly fronds: Fronds, private readonly options: FrondTreeOptions = {}) {
-    this.entries = entries === undefined ? [] : keyedFrondEntries(entries);
+    this.entries = entries === undefined ? [] : new FrondSettings(entries).all;
     this.conventions = options.conventions ?? new Conventions();
 
     this.refuseSharedNames();
@@ -137,17 +138,17 @@ export class FrondTree {
   }
 
   /** A frond that only extends a package has a directory of its own as soon as the package asks it for a class. */
-  private absent({ key, path, extends: extended }: KeyedFrondEntry, names: string): string {
+  private absent({ key, path, extends: extended }: FrondSetting, names: string): string {
     const asked = this.fronds.named(extended ?? '')?.providers.filter(({ abstract }) => abstract).map(({ ctor }) => ctor.name) ?? [];
     if (asked.length === 0) return `No frond is named '${path}'. This project has: ${names}.`;
 
     return `'${extended}' asks for a class of yours that extends ${asked.join(', ')}. Write it in ${this.conventions.directoryOf(key, 'services')}.`;
   }
 
-  private isExpectedAbsent({ key }: KeyedFrondEntry): boolean {
+  private isExpectedAbsent({ key }: FrondSetting): boolean {
     const isPlacedElsewhere = this.options.remotes !== undefined && key in this.options.remotes;
 
-    return statesModule(key) || isPlacedElsewhere || this.fronds.length === 0 || this.options.isNarrowed === true;
+    return new FrondKey(key).isModule() || isPlacedElsewhere || this.fronds.length === 0 || this.options.isNarrowed === true;
   }
 
   private quoted(names: readonly string[]): string {

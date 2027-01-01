@@ -1,4 +1,4 @@
-import { getModuleLoader, setModuleLoader } from '@fougere/core/node';
+import { ProjectFile } from '@fougere/core/node';
 import { configureFougere, releaseFougere, type FougereServerConfig } from '@fougere/app';
 
 export interface NitroBootOptions extends Pick<FougereServerConfig, 'fronds' | 'vocabulary' | 'app' | 'config'> {
@@ -24,7 +24,7 @@ export class NitroBoot {
   }
 
   private answerImportsWith(modules: Record<string, Record<string, unknown>>): void {
-    const load = getModuleLoader();
-    setModuleLoader((id, options) => (id in modules ? Promise.resolve(modules[id]!) : load(id, options)));
+    const load = ProjectFile.loader;
+    ProjectFile.loader = (id, options) => (id in modules ? Promise.resolve(modules[id]!) : load(id, options));
   }
 }

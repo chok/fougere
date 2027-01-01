@@ -11,10 +11,10 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Logger, setLogLevel, logLevel, applyConfig } from '../src/index.js';
+import { Logger, LogThreshold, applyConfig } from '../src/index.js';
 import { Project } from '../src/node.js';
 
-afterEach(() => { setLogLevel('info'); vi.restoreAllMocks(); });
+afterEach(() => { LogThreshold.level = 'info'; vi.restoreAllMocks(); });
 
 /**
  * What the logger SAID, whichever console method carried it — one per level now, so a
@@ -36,20 +36,20 @@ describe('the log level', () => {
     const log = new Logger('app');
 
     expect(said(() => log.debug('quiet'))).toHaveLength(0);
-    setLogLevel('debug');
+    LogThreshold.level = 'debug';
     expect(said(() => log.debug('loud'))).toHaveLength(1);
   });
 
   it('reaches a child built before the change too', () => {
     const child = new Logger('app').child('blog');
 
-    setLogLevel('debug');
+    LogThreshold.level = 'debug';
     expect(said(() => child.debug('loud'))).toHaveLength(1);
   });
 
   it('silences everything, which is what a level of its own would have missed', () => {
     const log = new Logger('app');
-    setLogLevel('silent');
+    LogThreshold.level = 'silent';
 
     expect(said(() => { log.debug('a'); log.info('b'); })).toHaveLength(0);
   });
@@ -57,24 +57,24 @@ describe('the log level', () => {
 
 describe('applyConfig', () => {
   it('applies the level and says what it changed', () => {
-    setLogLevel('info');
+    LogThreshold.level = 'info';
     const out = applyConfig({ logLevel: 'warn' });
 
-    expect(logLevel()).toBe('warn');
+    expect(LogThreshold.level).toBe('warn');
     expect(out.applied).toEqual(['logLevel: info → warn']);
     expect(out.pending).toEqual([]);
   });
 
   it('leaves the level alone when the config declares none', () => {
-    setLogLevel('warn');
+    LogThreshold.level = 'warn';
     const out = applyConfig({ ports: { Payment: 'StripePayment' } });
 
-    expect(logLevel()).toBe('warn');
+    expect(LogThreshold.level).toBe('warn');
     expect(out.applied).toEqual([]);
   });
 
   it('reports what changed and did NOT take effect, rather than pretending', () => {
-    setLogLevel('warn');
+    LogThreshold.level = 'warn';
     const out = applyConfig(
       { logLevel: 'warn', sources: { main: {} as never }, ports: { Payment: 'OgonePayment' } },
       { logLevel: 'warn', ports: { Payment: 'StripePayment' } },
@@ -90,7 +90,7 @@ describe('applyConfig', () => {
    * so a re-read config that only moved its members reports nothing pending.
    */
   it('does not report a key as pending when only the member order moved', () => {
-    setLogLevel('warn');
+    LogThreshold.level = 'warn';
     const out = applyConfig(
       { logLevel: 'warn', fronds: { blog: { extends: 'a' }, shop: { extends: 'b' } } },
       { logLevel: 'warn', fronds: { shop: { extends: 'b' }, blog: { extends: 'a' } } },
@@ -100,7 +100,7 @@ describe('applyConfig', () => {
   });
 
   it('still reports a key whose value actually moved', () => {
-    setLogLevel('warn');
+    LogThreshold.level = 'warn';
     const out = applyConfig(
       { logLevel: 'warn', fronds: { blog: { extends: 'a' } } },
       { logLevel: 'warn', fronds: { blog: { extends: 'elsewhere' } } },
@@ -111,11 +111,11 @@ describe('applyConfig', () => {
 
   it('lets the environment win over the file — the CLI speaks that way', () => {
     vi.stubEnv('FOUGERE_LOG_LEVEL', 'error');
-    setLogLevel('info');
+    LogThreshold.level = 'info';
 
     applyConfig({ logLevel: 'debug' });
 
-    expect(logLevel()).toBe('error');
+    expect(LogThreshold.level).toBe('error');
     vi.unstubAllEnvs();
   });
 });
@@ -165,9 +165,9 @@ describe('a process started at a level', () => {
  * A level nobody knows.
  *
  * `applyConfig` read `FOUGERE_LOG_LEVEL` through a cast while `LogThreshold.fromEnvironment` — one module
- * away — already validated it. So `verbose` reached `setLogLevel`, the threshold became
+ * away — already validated it. So `verbose` was written, the threshold became
  * `undefined`, and every comparison against it was `NaN`: nothing filtered, and
- * `logLevel()` answered its own fallback rather than what was in force.
+ * `LogThreshold.level` answered its own fallback rather than what was in force.
  */
 describe('an unknown log level', () => {
   it('loses to the file, and does not open the floodgates', () => {
@@ -175,13 +175,13 @@ describe('an unknown log level', () => {
 
     applyConfig({ logLevel: 'error' }, {});
 
-    expect(logLevel()).toBe('error');
+    expect(LogThreshold.level).toBe('error');
     expect(said(() => { new Logger('t').debug('should not appear'); })).toEqual([]);
     vi.unstubAllEnvs();
   });
 
   it('is refused by name at the facade, so a cast cannot smuggle one in', () => {
-    expect(() => setLogLevel('verbose' as never)).toThrow(/Unknown log level: 'verbose'/);
-    expect(() => setLogLevel('verbose' as never)).toThrow(/debug, info, warn, error, silent/);
+    expect(() => LogThreshold.level = 'verbose' as never).toThrow(/Unknown log level: 'verbose'/);
+    expect(() => LogThreshold.level = 'verbose' as never).toThrow(/debug, info, warn, error, silent/);
   });
 });

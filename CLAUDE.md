@@ -378,7 +378,7 @@ class hierarchy at boot. `resolve` throws and lists what the process answers; `f
 **`Repository<…entities>` — the arity is the declaration.** At ONE, the repository forwards all
 thirteen gestures of the entity's rows. From TWO on — `Repository<Account, Ledger>`, four at most, the
 cap TypeScript itself refuses past — it is an aggregate: no default repository for any member, no
-forwarded gesture, `storages` the way in, and `ownersOf` refuses two aggregates over one entity. A
+forwarded gesture, `storages` the way in, and `AggregateOwners` refuses two aggregates over one entity. A
 class asking for `Repository<Ledger>` of an owned entity — a `Crud<Ledger>` does — is refused at boot
 naming the owner (`aggregate-storage-reached`, `AggregateOwners.refuseStorageReached`).
 `Repository` takes its storages in its constructor (`...storages`), so a class with none of its own
@@ -478,7 +478,7 @@ writes, `activeCalls()` counted log deliveries, and a hard-coded list missed a t
 party's destination. A reentrancy flag cannot see it: the carry is asynchronous.
 
 **`Collect<User>` and `Present<Post>` are ports, read at their own position** — a collector or a
-presenter REALIZES the key it extends (`InstalledFrond.registerCollectors`, `registerPresenters`, handed to `FrondPorts`
+presenter REALIZES the key it extends (`InstalledFrond`, handed to `FrondPorts`
 as realizations), so a wrapper stands in front of either the way it stands in front of `Payment`:
 `implements Partial<Collect<User>>` with `inner: Collect<User>` (a cache, an audit), or `implements
 Partial<Present<Post>>` with `inner` (fields of its own). Two realizations refuse like any port's
@@ -545,13 +545,13 @@ and is never merged into them. The counted half cannot report a frond that never
 it is absent from it, so a system with a node down reads as a smaller healthy one, and
 `demos/observability` at rest reported three processes as a monolith. A crossing is a dep
 equal to `Key.facade(address)` of an address ANOTHER frond serves, indexed FORWARD like
-`registrationsOf` (`verify.ts`) — never by reparsing a suffix — so an address nothing scanned
+`Frond.registrations` — never by reparsing a suffix — so an address nothing scanned
 resolves to nothing and is left out rather than guessed. A crossing is ALSO an announcement,
 and that one has no dep to read: a subscriber names nothing — accepting an `Event<T>` is the
 whole subscription — so it is found from BOTH ends, the announcer's deps (`Frond.announcedEvents`)
 and the listener's binding plan (`Frond.heardEvents`), which is what `Emissions`
 reads rather than a type name. Three readers that each held a
-piece: `rpc.topology`, `@fougere/calls`' `servedModel` (which had its own `declared:` and its
+piece: `rpc.topology`, `@fougere/calls`' `ServedModel` (which had its own `declared:` and its
 own `hostOf`), and `fougere graph`, which now prints the frond altitude above the entity one.
 Putting the two side by side found its first disagreement the same day: a frond whose code
 sits in the project is SCANNED, so `fronds:` leaves it in `app.fronds`, and `topologyOf`
@@ -683,7 +683,7 @@ handed a row) and not every command, since `post.mine` is one by its name alone.
 resolve, loudly; a STALE one is the silent case, which `fougere check` reports as
 `facade-stale`. Pinned by `compiler/tests/facade.test.ts` and `app/react/tests/facade.test.ts`.
 
-**A scan has a THIRD projection, and it is types** — `core/src/projection/FacadeModule.ts`, `emitFacade`,
+**A scan has a THIRD projection, and it is types** — `FacadeModule` (`core/src/projection/`),
 beside `emitAppOptions`. The runtime scan cannot serve as one: its operations
 travel in a `Map`, and a `Map` literal widens its key to `string`, so the association between an
 op and its refusals is exactly what TypeScript drops there. An interface keeps it. Of the file, only
@@ -695,7 +695,7 @@ three facts the module needs — the addresses, the operations, and what each on
 handler's CLASS is the one thing it cannot carry, so the synthetic interface `sync` already wrote
 stands in its place, its parameters written off `CardOp.params` so `Facade<PostHandler>` is called as it is here
 (`posts.findById(id)`; pinned by `demos/multi-frond/test.ts`), exported by NAME rather than by default — which is why `Served.handler` is
-the whole type EXPRESSION and not a path, and why `facadeModule` is shared rather than copied:
+the whole type EXPRESSION and not a path, and why `FacadeModule` is shared rather than copied:
 two spellings of one format drift the day either gains a member. A code the card names and this
 version has no member for is DROPPED, because the far side may be newer and a name resolving to
 nothing would stop the consumer's build. A host that never generates falls back to the whole
@@ -857,7 +857,7 @@ and `compiler/tests/scanner.test.ts` (the rename).
 **`dev` transpiles, `serve` starts what `build` wrote** — `fougere build` compiles what the config and
 `fronds.ts` reach into `.fougere/build/` (`compileProject`, `ProjectBuild` in `compiler/src/build/`), beside the
 alias table and a `modules.js` importing each module key of `fronds:` from the project. `fougere serve`
-boots it (`bootApp(root, { built })`) through `registerFrondAliases` — `module.registerHooks`, or
+boots it (`bootApp(root, { built })`) through `FrondAliases.register` — `module.registerHooks`, or
 `Bun.plugin` where Bun has no hook — and loads neither jiti nor TypeScript: measured by removing both,
 2026-10-20. `fougere dev` is what `serve --watch` was, watching the convention directories, since the
 fronds of a `fronds.ts` carry no `source.path` and `--watch` had watched nothing since boots moved to
@@ -913,15 +913,15 @@ about the right to CALL: two fronds still reach each other through a façade or 
 may not be placed at an address (`frond-parent-remote`), and may not declare rows
 (`frond-parent-entities`) — with no façade nothing can call it, so nothing can move it, and it stands
 in every process holding one of its children. A frond a PACKAGE brings is named by the package
-(`statesPackage`, `project/ConfigModules.ts`), and `mail: { extends: '@acme/mail' }` alone imports it:
-`namedModules` (`config/KeyedFrondEntry.ts`) lists every module key and every package an `extends`
-names, each once, and the three importers read it — `configModules`, Nuxt's `BootFile` and
+(`FrondKey.isPackage`, `config/`), and `mail: { extends: '@acme/mail' }` alone imports it:
+`FrondSettings.modules` (`config/`) lists every module key and every package an `extends`
+names, each once, and the three importers read it — `ConfigModules`, Nuxt's `BootFile` and
 `compileProject` — since one of them left out is a package Nuxt or `fougere build` never imports.
 Options stay on the package's own entry; on a frond they refuse. Two children of one package refuse
 (`frond-key-taken`) until each answers under its own name, a package listed in `fronds.ts` and imported
 again refuses (`frond-named-twice`), and an `extends` naming nothing says so (`frond-extends-unknown`).
 Pinned by `core/tests/extends-package.test.ts` and `core/tests/stated-modules.test.ts`. An entry is an object, never a string — `{ extends }` for a frond, `{ options }` for a
-module key — and `keyedFrondEntries` refuses a string, naming where an address is written now. A module key is imported by the HOST, never
+module key — and `FrondSettings` refuses a string, naming where an address is written now. A module key is imported by the HOST, never
 by core, and where it lands is read off its form — `up`/`down` means an extension. Pinned by
 `core/tests/{fronds-stated,nesting,stated-modules}.test.ts`.
 
@@ -933,7 +933,7 @@ nothing else: an app is named by its directory, so no host needs a variable to s
 with no `processes:` refuses, and so does a frond two processes run.
 `placement(name)` is what a boot reads: the fronds it runs, the `url` of every frond another process
 runs, and what it carries (`platform`). A frond they extend is CODE, not placement: the boot loads it
-beside them, and refuses a frond the project has none of (`loadedFronds`, `config/KeyedFrondEntry.ts`).
+beside them, and refuses a frond the project has none of (`FrondSettings.loaded`, `config/`).
 `fronds` is typed `NameOf<'frond'> | (string & {})`: the editor proposes the project's fronds and admits
 one whose code lives elsewhere. It was a YAML file for a day, read by every language; it came back
 here because no process outside TypeScript reads it yet, and the YAML cost the name completion, a
@@ -955,11 +955,11 @@ extension belongs to the PROCESS, so it is listed in `platform:` as an imported 
 and a process of `processes:` states its own list or carries the config's — exactly the list, nothing of
 the default merged, inheritance written `[...base, …]`. The placement hands it to the boot
 (`ProcessPlacement.platform`), and both hosts mount it before their own extensions. An extension under
-`fronds:` refuses (`configModules`, `project/ConfigModules.ts`), naming the `platform:` line: it rose
+`fronds:` refuses (`ConfigModules`, `project/`), naming the `platform:` line: it rose
 in EVERY process, so a process stating its own list would have carried it anyway. An app carries its own
-the same way, `apps.<name>.platform`, named by its directory under `apps/` (`appNameOf`,
-`project/Apps.ts`): the Nuxt module reads it off its `rootDir`, a terminal hands it to `bootApp`, any other
-host is the app it runs from (`appRunningIn`), and an entry naming no directory refuses. It replaced the `calls` and `observability` options of the Nuxt module,
+the same way, `apps.<name>.platform`, named by its directory under `apps/` (`Project.appAt`,
+`core/src/project/`): the Nuxt module reads it off its `rootDir`, a terminal hands it to `bootApp`, any other
+host is the app it runs from, and an entry naming no directory refuses. It replaced the `calls` and `observability` options of the Nuxt module,
 a closed list of two packages written into the plugin by name. `log()` installs
 `callLines`: two lines a call, under the frond that answers, `← <caller>` when a signed call came from
 another process. The file is another extension, `file(path)`: a destination, which every line of
@@ -1125,7 +1125,7 @@ adapter implements. Pinned by `defaults/tests/query.test.ts`.
 **`enforces?` is not a gesture but a promise** — the constraints a source refuses AT THE ROWS.
 Nothing at the door judges `unique`: the place rows live keeps it or nobody does.
 `declares(schema, 'unique')` is its dual, read by `StorageRecorder` (`module/frame/`) too. SQL states
-`sqlEnforces`. A source built on `storageOver` keeps `unique` in the frame (`StoreStorage`,
+both (`SqlSource`). A source built on `storageOver` keeps `unique` in the frame (`StoreStorage`,
 `core/src/storage/`), its writes on one entity taking turns in the process; memory states it, files do
 not, since two processes writing one directory still see the same absence. The boot names the
 entities a source that states nothing costs, rather than refusing them. Pinned by
@@ -1395,7 +1395,7 @@ collector refuses with `Required` too. The handler used to check it: `if (!user)
 in every op, a `requireUser` helper in the site. Because the check left the handler, the scan reads
 what `missing()` refuses — walked through its helpers like an op — onto `CollectorEntry.errors`, by method
 (stated by a `frond()` as `{ ctor, errors: { missing } }`, written into the emitted `fronds.ts`), and the operation
-model folds it into the `errors` of every op requiring that collector (`refusalsWithCollected`), so the
+model folds it into the `errors` of every op requiring that collector (`OperationResolution`), so the
 card and OpenAPI still promise the `401`. An input that arrived `undefined` used to reach the handler
 — `searchByTitle` answered 500, found by the smoke. Pinned by `core/tests/required-parameter.test.ts`
 and `compiler/tests/collector-refuses.test.ts`.
@@ -1460,7 +1460,7 @@ and `core/tests/argument-resolver.test.ts`.
 
 **What an entity keeps stays kept wherever it is** — the type of an ANSWER is read like that of an input
 (`TypeReader.answer`), so `Promise<{ user: User }>` is a schema with no name, closed on the fields its
-type says, and `Boundary.keyFilterFor` takes a `writeOnly` field out at any depth. An answer the scan cannot read
+type says, and `Boundary` takes a `writeOnly` field out at any depth. An answer the scan cannot read
 holding an entity with a field to keep refuses (`answer-unmasked`, `MethodReturnType.entitiesWithHiddenFields`) rather than let it out. The
 dual on the way in: `json(Line)` carries `readOnly` in its shape, refused from a caller by path
 (`InputValidator`), and a caller may not filter or sort on a field it does not see (`ListQuery.refuseHidden`), since

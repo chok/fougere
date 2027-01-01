@@ -1,8 +1,8 @@
-import { setLogLevel } from '@fougere/core';
+import { LogThreshold } from '@fougere/core';
 import { serve } from '@fougere/oclif';
 import { bootOps } from './boot.js';
 
-setLogLevel('error');
+LogThreshold.level = 'error';
 
 const app = await bootOps();
 await serve(app);

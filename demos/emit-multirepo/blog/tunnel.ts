@@ -12,7 +12,7 @@
 import { createServer, type Socket } from 'node:net';
 import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { Project, setModuleLoader } from '@fougere/core/node';
+import { Project, ProjectFile } from '@fougere/core/node';
 import type { InvocationContext } from '@fougere/core';
 
 const PORT = Number(process.env.TUNNEL_PORT ?? 4400);
@@ -28,7 +28,7 @@ async function main() {
     // `@fronds/<name>` is how a frond names its neighbour; the loader has to know it.
     alias: await new Project(import.meta.dirname).aliases(),
   });
-  setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
+  ProjectFile.loader = (path) => jiti.import(path) as Promise<Record<string, unknown>>;
 
   createServer((socket) => {
     socket.setEncoding('utf8');

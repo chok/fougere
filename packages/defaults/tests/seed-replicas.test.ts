@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { PostgresDialect, sql } from 'kysely';
-import { createApp, frond, runSeeds, sourceViewOf } from '@fougere/core';
+import { createApp, frond, Seeds, sourceViewOf } from '@fougere/core';
 import { createKyselySource, createSqliteSource, type SqlSource } from '@fougere/adapter-sql';
 import { entity, primary, ref, text } from '@fougere/schema';
 
@@ -45,7 +45,7 @@ describe.each(engines)('four replicas on %s', (_, open) => {
     await sql`drop table if exists depots`.execute(first.db);
     await first.migrate!(sourceViewOf(fronds));
 
-    await Promise.all(replicas.map(({ app }) => runSeeds(app, seeds)));
+    await Promise.all(replicas.map(({ app }) => new Seeds(seeds).plant(app)));
 
     expect((await replicas[0]!.app.storageFor('crate')!.list()).map((crate) => crate.title)).toEqual(['on c', 'on b', 'on a']);
     for (const { app, source } of replicas) {

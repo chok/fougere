@@ -14,7 +14,7 @@
  */
 import { createApp, createLocalRunner, type Storage } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { Project, setModuleLoader } from '@fougere/core/node';
+import { Project, ProjectFile } from '@fougere/core/node';
 import { serve } from '@fougere/transport-http';
 import { createJiti } from 'jiti';
 import { dirname, join } from 'node:path';
@@ -37,7 +37,7 @@ const jiti = createJiti(import.meta.url, {
   interopDefault: false,
   alias: await new Project(root).aliases(),
 });
-setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);
+ProjectFile.loader = (filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>;
 
 /**
  * Held in memory — this demo is about what is observed, not about where data lives.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { crud, Crud, createApp, frond, runSeeds, storageOver, type Store, type Values } from '../src/index.js';
+import { crud, Crud, createApp, frond, Seeds, storageOver, type Store, type Values } from '../src/index.js';
 
 class Note extends entity({ id: primary(), title: text() }) {}
 class NoteHandler extends Crud<Note> {}
@@ -29,8 +29,8 @@ describe('a seed', () => {
     const seeds = [{ entityName: 'note', data: [{ title: 'first' }], filePath: 'Note.seed.ts' }];
     const said: string[] = [];
 
-    await runSeeds(app, seeds, (line) => said.push(line));
-    await runSeeds(app, seeds, (line) => said.push(line));
+    await new Seeds(seeds).plant(app, (line) => said.push(line));
+    await new Seeds(seeds).plant(app, (line) => said.push(line));
 
     expect((await app.storageFor('note')!.list()).length).toBe(1);
     expect(said.join('\n')).toMatch(/note: skipped \(1 exist\)/);
@@ -60,7 +60,7 @@ describe('a seed', () => {
     await using one = await boot();
     await using other = await boot();
 
-    await Promise.all([one, other].map((app) => runSeeds(app, seeds)));
+    await Promise.all([one, other].map((app) => new Seeds(seeds).plant(app)));
 
     expect((await one.storageFor('leaf')!.list()).map((row) => row.title)).toEqual(['first', 'second']);
   });
@@ -71,6 +71,6 @@ describe('a seed', () => {
     });
     const seeds = [{ entityName: 'note', data: [{ id: 'a', title: 'x' }, { id: 'a', title: 'y' }], filePath: 'Note.seed.ts' }];
 
-    await expect(runSeeds(app, seeds)).rejects.toThrow(/Seed 'note' failed/);
+    await expect(new Seeds(seeds).plant(app)).rejects.toThrow(/Seed 'note' failed/);
   });
 });

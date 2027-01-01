@@ -1,9 +1,11 @@
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { ConfigEntry } from '../ConfigEntry.js';
 import { isExtension } from '../descriptor/ExtensionEntry.js';
-import { statesPackage, type FrondEntries } from '../config/FrondEntries.js';
-import { keyedFrondEntries, namedModules, type NamedModule } from '../config/KeyedFrondEntry.js';
-import { getModuleLoader, type ModuleLoader } from '../loader.js';
+import type { FrondEntries } from '../config/FrondEntries.js';
+import { FrondKey } from '../config/FrondKey.js';
+import { FrondSettings, type NamedModule } from '../config/FrondSettings.js';
+import type { ModuleLoader } from '../loader.js';
+import { ProjectFile } from '../ProjectFile.js';
 
 /** A module the config names, and the frond its export makes. */
 class ConfigModule {
@@ -20,7 +22,7 @@ class ConfigModule {
     const made = this.factoryIn(await this.load())(value);
     if (isExtension(made)) this.refuseExtension();
 
-    return statesPackage(key) ? { ...(made as FrondDescriptor), name: key } : made as FrondDescriptor;
+    return new FrondKey(key).isPackage() ? { ...(made as FrondDescriptor), name: key } : made as FrondDescriptor;
   }
 
   /** The export named after the file or the package: `mail` of `@acme/mail`. */
@@ -66,21 +68,30 @@ class ConfigModule {
 }
 
 /** The fronds a config hands over as code: its module keys and the fronds it built. An extension under `fronds:` refuses. */
-export async function configModules(
-  entries: FrondEntries | undefined,
-  loader: ModuleLoader = getModuleLoader(),
-): Promise<{ fronds: FrondDescriptor[] }> {
-  const fronds = keyedFrondEntries(entries).flatMap(({ key, path, descriptor }) => {
-    if (descriptor && descriptor.name !== key) {
-      new ConfigEntry(`fronds.${path}`).refuse(
-        'frond-entry-misnamed',
-        `The entry '${path}' holds the frond '${descriptor.name}'. Rename the entry '${descriptor.name}'.`,
-      );
-    }
+export class ConfigModules {
+  private readonly settings: FrondSettings;
 
-    return descriptor ? [descriptor] : [];
-  });
-  for (const module of namedModules(entries)) fronds.push(await new ConfigModule(module, loader).frond());
+  constructor(entries: FrondEntries | undefined, private readonly loader: ModuleLoader = ProjectFile.loader) {
+    this.settings = new FrondSettings(entries);
+  }
 
-  return { fronds };
+  async fronds(): Promise<FrondDescriptor[]> {
+    const fronds = this.built();
+    for (const module of this.settings.modules) fronds.push(await new ConfigModule(module, this.loader).frond());
+
+    return fronds;
+  }
+
+  private built(): FrondDescriptor[] {
+    return this.settings.all.flatMap(({ key, path, descriptor }) => {
+      if (descriptor && descriptor.name !== key) {
+        new ConfigEntry(`fronds.${path}`).refuse(
+          'frond-entry-misnamed',
+          `The entry '${path}' holds the frond '${descriptor.name}'. Rename the entry '${descriptor.name}'.`,
+        );
+      }
+
+      return descriptor ? [descriptor] : [];
+    });
+  }
 }

@@ -1,4 +1,4 @@
-import { createAppRunner, maxBodyBytes, type App, type FrondCall } from '@fougere/core';
+import { createAppRunner, BodyLimit, type App, type FrondCall } from '@fougere/core';
 import { HttpExchange, PageDoor } from '@fougere/transport-http/receive';
 import { CALL_PATH } from '@fougere/transport-http/client';
 import { PageRefusal } from './PageRefusal.js';
@@ -42,6 +42,6 @@ export class PageEnvelope {
       listens: (address, op) => app.listens(address, op, surface),
     });
 
-    return new HttpExchange(maxBodyBytes(), (message) => app.answer(door, message)).respond(this.request, headers);
+    return new HttpExchange(BodyLimit.bytes, (message) => app.answer(door, message)).respond(this.request, headers);
   }
 }

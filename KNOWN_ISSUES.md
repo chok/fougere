@@ -18,7 +18,7 @@ the page of what it is about, and a missing feature is not a problem.
 - **Two processes on SQLite whose rows name each other can wait on each other until the call times out**
   — each holds its one connection across its call to the other, which needs that connection to answer.
   Reasoned from `TransactionMarks`, not measured. Stated 2026-11-09.
-- **Seeds are ordered within a process, never across two** — `orderSeeds` (`core/src/boot/seed.ts`)
+- **Seeds are ordered within a process, never across two** — `Seeds.in` (`core/src/boot/Seeds.ts`)
   plants a `ref()` target before its referrer among the seeds THIS process hosts. A seed runs where
   its rows live (`app.storageFor`, absent elsewhere), so a referrer whose target is seeded by
   another process may be planted first, and the guard then refuses it. Stated 2026-09-23, not

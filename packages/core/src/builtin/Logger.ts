@@ -4,19 +4,8 @@ import type { LineBuffer } from './LineBuffer.js';
 import { LineData } from './LineData.js';
 import { LineFormat } from './LineFormat.js';
 import type { LoggerOptions } from './LoggerOptions.js';
-import type { LogLevel } from './LogLevel.js';
 import type { LogRecord } from './LogRecord.js';
 import { LogThreshold } from './LogThreshold.js';
-
-/** Set the level for every logger in this process, at once. */
-export function setLogLevel(level: LogLevel): void {
-  LogThreshold.level = level;
-}
-
-/** What the level is now — the dual, so a reload can report what it changed. */
-export function logLevel(): LogLevel {
-  return LogThreshold.level;
-}
 
 export class Logger {
   protected name: string;

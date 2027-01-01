@@ -1,13 +1,13 @@
 import { afterEach, describe, it, expect } from 'vitest';
-import { BodyReader, maxBodyBytes, setMaxBodyBytes } from '../src/index.js';
+import { BodyReader, BodyLimit } from '../src/index.js';
 
-const jsonBodyOf = (request: Request) => new BodyReader(maxBodyBytes()).jsonOf(request);
+const jsonBodyOf = (request: Request) => new BodyReader(BodyLimit.bytes).jsonOf(request);
 
 const post = (body: string, type = 'application/json') =>
   new Request('http://localhost/api/blog/posts', { method: 'POST', body, headers: { 'content-type': type } });
 
 afterEach(() => {
-  setMaxBodyBytes(2 * 1024 * 1024);
+  BodyLimit.bytes = 2 * 1024 * 1024;
 });
 
 describe('a web door reading a body', () => {
@@ -16,7 +16,7 @@ describe('a web door reading a body', () => {
   });
 
   it('refuses a body over maxBodyBytes with 413, counted when no length is declared', async () => {
-    setMaxBodyBytes(16);
+    BodyLimit.bytes = 16;
 
     await expect(jsonBodyOf(post(JSON.stringify({ query: '{ posts { id title body } }' })))).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
   });
@@ -25,7 +25,7 @@ describe('a web door reading a body', () => {
     const withoutStream = (request: Request) => Object.defineProperty(request, 'body', { value: undefined });
 
     expect(await jsonBodyOf(withoutStream(post('{"title":"Fern"}')))).toEqual({ title: 'Fern' });
-    setMaxBodyBytes(8);
+    BodyLimit.bytes = 8;
     await expect(jsonBodyOf(withoutStream(post('{"title":"Fern"}')))).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
   });
 

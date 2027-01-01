@@ -6,7 +6,7 @@
  * constructed at its first call and keeps the very Logger it was handed, because the
  * level is held for the process and consulted at each emission.
  */
-import { createLocalRunner, applyConfig, logLevel, Invocation } from '@fougere/core';
+import { createLocalRunner, applyConfig, LogThreshold, Invocation } from '@fougere/core';
 import { boot } from '@fougere/defaults';
 import { Project } from '@fougere/core/node';
 import { writeFileSync } from 'node:fs';
@@ -76,4 +76,4 @@ await app.drain();
 console.log(`   drained — in flight: ${app.inFlight()}, and the call answered: ${JSON.stringify(await pingSlow)}`);
 await app.dispose();
 
-console.log(`\nOne boot, one handler instance, one Logger object. Level now: ${logLevel()}.\n`);
+console.log(`\nOne boot, one handler instance, one Logger object. Level now: ${LogThreshold.level}.\n`);

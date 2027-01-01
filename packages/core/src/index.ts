@@ -1,6 +1,7 @@
 /** What a consumer writes, and nothing else. */
 export { bootRefusals, createApp } from './boot/bootstrap.js';
-export { orderSeeds, runSeeds, seeding } from './boot/seed.js';
+export { Seeds } from './boot/Seeds.js';
+export { seeding } from './boot/seeding.js';
 export { AppLifecycle, checking, migrating } from './boot/AppLifecycle.js';
 export type { Extension } from './boot/Extension.js';
 export type { Mount } from './Mount.js';
@@ -11,8 +12,9 @@ export type { FougereOperationProtocols } from './descriptor/FougereOperationPro
 export type { FougereFrondProtocols } from './descriptor/FougereFrondProtocols.js';
 export type { FougereConfig } from './config/FougereConfig.js';
 export type { ServerConfig, ServerMiddleware } from './config/ServerConfig.js';
-export { statesModule, type FrondEntries, type FrondEntry } from './config/FrondEntries.js';
-export { keyedFrondEntries, loadedFronds, namedModules, type KeyedFrondEntry, type NamedModule } from './config/KeyedFrondEntry.js';
+export type { FrondEntries, FrondEntry } from './config/FrondEntries.js';
+export { FrondKey } from './config/FrondKey.js';
+export { FrondSettings, type FrondSetting, type NamedModule } from './config/FrondSettings.js';
 export { Topology, type AppEntry, type ProcessEntry, type ProcessPlacement, type TopologyStatement } from './config/Topology.js';
 export { FrondTree } from './boot/FrondTree.js';
 export type { AnswerFor } from './extension/AnswerFor.js';
@@ -76,7 +78,7 @@ export { validationErrorsOf } from './contract.js';
 export type { AppMiddleware } from './wire/AppMiddleware.js';
 export type { AppNext } from './wire/AppNext.js';
 export type { OperationContext } from './wire/OperationContext.js';
-export { IdentityCardReader, CARD_FORMAT, RPC_ADDRESS, BodyReader, ENVELOPE_BYTES, maxBodyBytes, maxFrameBytes, setMaxBodyBytes } from './contract.js';
+export { IdentityCardReader, CARD_FORMAT, RPC_ADDRESS, BodyReader, BodyLimit } from './contract.js';
 export { OPERATION_KINDS, CARDINALITIES, PLACEMENTS, type OperationKind, type Cardinality, type Placement } from './contract.js';
 export { createLocalRunner, createPeerRunner, createAppRunner } from './boot/runner.js';
 
@@ -124,7 +126,7 @@ export { callValueOf } from './contract.js';
 export { default as ErrorRecord } from './wire/ErrorRecord.js';
 export { toPublicError } from './contract.js';
 export { LineBuffer } from './builtin/LineBuffer.js';
-export { Logger, logLevel, setLogLevel } from './builtin/Logger.js';
+export { Logger } from './builtin/Logger.js';
 export { LineFormat } from './builtin/LineFormat.js';
 export { LogThreshold } from './builtin/LogThreshold.js';
 export { LineData } from './builtin/LineData.js';

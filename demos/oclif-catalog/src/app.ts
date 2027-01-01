@@ -1,5 +1,5 @@
 import { bootApp } from '@fougere/defaults';
-import { setLogLevel, type App } from '@fougere/core';
+import { LogThreshold, type App } from '@fougere/core';
 import { join } from 'node:path';
 
 /**
@@ -11,7 +11,7 @@ import { join } from 'node:path';
  * reaches stderr where a shell expects it.
  */
 export function catalog(): Promise<App> {
-  setLogLevel('error');
+  LogThreshold.level = 'error';
 
   return bootApp(join(import.meta.dirname, '..'));
 }

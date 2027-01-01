@@ -11,7 +11,7 @@
  */
 import { createApp, createLocalRunner, Invocation } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { Project, setModuleLoader } from '@fougere/core/node';
+import { Project, ProjectFile } from '@fougere/core/node';
 import { logFrond } from '@fougere/log';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await new Project(root).aliases() });
-setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);
+ProjectFile.loader = (filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>;
 
 /** Rows in a Map: this demo is about where a LINE goes, not where a row lives. */
 const rows = new Map<string, Record<string, unknown>>();

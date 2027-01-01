@@ -11,7 +11,7 @@ import { connect, type Socket } from 'node:net';
 import { createApp, createLocalRunner } from '@fougere/core';
 import { layerOf, resolveStorage, appOptionsOf } from '@fougere/defaults';
 import '@fougere/adapter-env';
-import { Project, setModuleLoader } from '@fougere/core/node';
+import { Project, ProjectFile } from '@fougere/core/node';
 import type { App } from '@fougere/core';
 
 const PORT = Number(process.env.FLEET_PORT ?? 4500);
@@ -24,7 +24,7 @@ async function main() {
     // `@fronds/<name>` is how a frond names its neighbour; the loader has to know it.
     alias: await new Project(import.meta.dirname).aliases(),
   });
-  setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
+  ProjectFile.loader = (path) => jiti.import(path) as Promise<Record<string, unknown>>;
 
   let live: Socket | undefined;
 

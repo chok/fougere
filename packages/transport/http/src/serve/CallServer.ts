@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { NodeRequest, sendNodeResponse } from 'srvx/node';
-import { Logger, maxFrameBytes, type Transport } from '@fougere/core';
+import { Logger, BodyLimit, type Transport } from '@fougere/core';
 import { CALL_PATH } from '../callPath.js';
 import { handleRpc } from '../handleRpc.js';
 import { HttpExchange } from '../jsonrpc/HttpExchange.js';
@@ -79,7 +79,7 @@ export class CallServer {
       return;
     }
 
-    const exchange = new HttpExchange(maxFrameBytes(), (message) => handleRpc(this.runner, message, this.options));
+    const exchange = new HttpExchange(BodyLimit.frameBytes, (message) => handleRpc(this.runner, message, this.options));
     const { status, body } = await exchange.answer((reader) => reader.text(request, request.headers['content-length']));
     response.writeHead(status, { 'content-type': 'application/json' }).end(body);
   }

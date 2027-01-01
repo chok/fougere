@@ -5,12 +5,12 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { applyConfig } from '../src/boot/apply.js';
 import { Readable } from 'node:stream';
-import { ENVELOPE_BYTES, maxBodyBytes, maxFrameBytes, setMaxBodyBytes } from '../src/wire/BodyLimit.js';
+import { BodyLimit } from '../src/wire/BodyLimit.js';
 import { BodyReader } from '../src/wire/BodyReader.js';
 
-const DEFAULT_LIMIT = maxBodyBytes();
+const DEFAULT_LIMIT = BodyLimit.bytes;
 
-afterEach(() => setMaxBodyBytes(DEFAULT_LIMIT));
+afterEach(() => BodyLimit.bytes = DEFAULT_LIMIT);
 
 describe('maxBodyBytes', () => {
   it('is 2 MiB when the config says nothing', () => {
@@ -20,8 +20,8 @@ describe('maxBodyBytes', () => {
   it('is set by the config, and a hop keeps the envelope\'s room above it', () => {
     const out = applyConfig({ maxBodyBytes: 3 * 1024 * 1024 });
 
-    expect(maxBodyBytes()).toBe(3 * 1024 * 1024);
-    expect(maxFrameBytes()).toBe(3 * 1024 * 1024 + ENVELOPE_BYTES);
+    expect(BodyLimit.bytes).toBe(3 * 1024 * 1024);
+    expect(BodyLimit.frameBytes).toBe(3 * 1024 * 1024 + BodyLimit.ENVELOPE);
     expect(out.applied).toContain(`maxBodyBytes: ${DEFAULT_LIMIT} → ${3 * 1024 * 1024}`);
   });
 
@@ -29,12 +29,12 @@ describe('maxBodyBytes', () => {
     const out = applyConfig({ maxBodyBytes: 4096 }, { maxBodyBytes: 8192 });
 
     expect(out.pending).not.toContain('maxBodyBytes');
-    expect(maxBodyBytes()).toBe(4096);
+    expect(BodyLimit.bytes).toBe(4096);
   });
 
   it('refuses what is not a positive whole number of bytes', () => {
     expect(() => applyConfig({ maxBodyBytes: 0 })).toThrow('maxBodyBytes must be a positive whole number of bytes');
-    expect(() => setMaxBodyBytes(1.5)).toThrow();
+    expect(() => BodyLimit.bytes = 1.5).toThrow();
   });
 });
 

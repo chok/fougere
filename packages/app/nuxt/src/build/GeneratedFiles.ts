@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { addServerPlugin, addTemplate } from '@nuxt/kit';
 import type { Nuxt } from '@nuxt/schema';
 import { Topology } from '@fougere/core';
-import { NAMES, emitFacade, emitNames } from '@fougere/core/node';
+import { NAMES, FacadeModule, NamesModule } from '@fougere/core/node';
 import type { NuxtProject } from '../project/NuxtProject.js';
 import { BootFile } from './BootFile.js';
 
@@ -20,7 +20,7 @@ export class GeneratedFiles {
   private writeNames(): void {
     const file = join(this.project.root, NAMES);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, emitNames(this.project.fronds.scan));
+    writeFileSync(file, new NamesModule(this.project.fronds.scan).text);
   }
 
   private writeFacade(buildDir: string): string {
@@ -28,7 +28,7 @@ export class GeneratedFiles {
     const outFile = join(buildDir, filename);
     const remotes = new Topology(this.project.config).addresses();
 
-    return this.write(filename, emitFacade(this.project.fronds.scan, { outFile, remotes }));
+    return this.write(filename, FacadeModule.fromScan(this.project.fronds.scan, { outFile, remotes }).text);
   }
 
   private writeFronds(): string {

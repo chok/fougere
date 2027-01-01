@@ -2,7 +2,7 @@ import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import { Graph } from '@fougere/graph';
 import type { Conventions } from '../config/Conventions.js';
-import { statesPackage } from '../config/FrondEntries.js';
+import { FrondKey } from '../config/FrondKey.js';
 import type { Frond } from '../descriptor/Frond.js';
 import type { Fronds } from '../descriptor/Fronds.js';
 import type { Subject } from '../descriptor/Subject.js';
@@ -82,7 +82,7 @@ export class ScopeChecks {
   }
 
   private realizing(port: string, { name }: Frond): string {
-    if (!statesPackage(name)) return `Write a class that extends ${port} in ${this.conventions.directoryOf(name, 'services')}.`;
+    if (!new FrondKey(name).isPackage()) return `Write a class that extends ${port} in ${this.conventions.directoryOf(name, 'services')}.`;
 
     return `Extend it — mine: { extends: '${name}' } — and write a class that extends ${port} in fronds/mine/services/.`;
   }

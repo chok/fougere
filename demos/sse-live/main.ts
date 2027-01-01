@@ -7,7 +7,7 @@
  */
 import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { Project, setModuleLoader } from '@fougere/core/node';
+import { Project, ProjectFile } from '@fougere/core/node';
 import type { App, InvocationContext } from '@fougere/core';
 import { createMemoryStorage } from '@fougere/adapter-memory';
 import { json } from '@fougere/schema';
@@ -43,7 +43,7 @@ async function main() {
     interopDefault: false,
     alias: await new Project(import.meta.dirname).aliases(),
   });
-  setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
+  ProjectFile.loader = (path) => jiti.import(path) as Promise<Record<string, unknown>>;
 
   const live = await serveLive();
 

@@ -1,4 +1,4 @@
-import { maxFrameBytes, type Transport } from '@fougere/core/contract';
+import { BodyLimit, type Transport } from '@fougere/core/contract';
 import { CALL_PATH } from './callPath.js';
 import { handleRpc, type ReceiveOptions } from './handleRpc.js';
 import { HttpExchange } from './jsonrpc/HttpExchange.js';
@@ -25,7 +25,7 @@ export function receive(
   return async (request) => {
     if (request.method !== 'POST' || new URL(request.url).pathname !== path) return new Response(null, { status: 404 });
 
-    return new HttpExchange(maxFrameBytes(), (message) => handleRpc(runner, message, options)).respond(request);
+    return new HttpExchange(BodyLimit.frameBytes, (message) => handleRpc(runner, message, options)).respond(request);
   };
 }
 

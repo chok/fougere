@@ -1,7 +1,6 @@
 import type { FougereConfig } from '../config/FougereConfig.js';
-import { logLevel, setLogLevel } from '../builtin/Logger.js';
 import { LogThreshold } from '../builtin/LogThreshold.js';
-import { maxBodyBytes, setMaxBodyBytes } from '../wire/BodyLimit.js';
+import { BodyLimit } from '../wire/BodyLimit.js';
 import { dequal } from 'dequal';
 
 interface ConfigApplication {
@@ -22,17 +21,18 @@ export function applyConfig(next: FougereConfig, inForce?: FougereConfig): Confi
   const applied: string[] = [];
   const pending: string[] = [];
 
-  const level = LogThreshold.fromEnvironment() ?? next.logLevel ?? logLevel();
-  const before = logLevel();
+  const { level: before } = LogThreshold;
+  const level = LogThreshold.fromEnvironment() ?? next.logLevel ?? before;
   if (level !== before) {
-    setLogLevel(level);
+    LogThreshold.level = level;
     applied.push(`logLevel: ${before} → ${level}`);
   }
 
-  const limit = next.maxBodyBytes ?? maxBodyBytes();
-  if (limit !== maxBodyBytes()) {
-    applied.push(`maxBodyBytes: ${maxBodyBytes()} → ${limit}`);
-    setMaxBodyBytes(limit);
+  const { bytes } = BodyLimit;
+  const limit = next.maxBodyBytes ?? bytes;
+  if (limit !== bytes) {
+    applied.push(`maxBodyBytes: ${bytes} → ${limit}`);
+    BodyLimit.bytes = limit;
   }
 
   for (const key of new Set([...Object.keys(next), ...Object.keys(inForce ?? {})])) {

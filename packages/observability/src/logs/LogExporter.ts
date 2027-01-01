@@ -1,4 +1,4 @@
-import { logLevel, type LogSink } from '@fougere/core';
+import { LogThreshold, type LogSink } from '@fougere/core';
 import type { Collector } from '../export/Collector.js';
 import { Exporter } from '../export/Exporter.js';
 import type { Resource } from '../otlp/Resource.js';
@@ -14,7 +14,7 @@ export class LogExporter extends Exporter<CapturedLog> {
 
   /** A `debug` line leaves only from a process started to write them. */
   readonly sink: LogSink = (line) => {
-    if (line.level === 'debug' && logLevel() !== 'debug') return;
+    if (line.level === 'debug' && LogThreshold.level !== 'debug') return;
     const step = Step.current;
     this.add({ ...line, traceId: step?.traceId, spanId: step?.spanId });
   };

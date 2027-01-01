@@ -2,7 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import safeRegex from 'safe-regex';
 import { adaptersOf, crossFrondImports, handlerDeclarations, outsideConventions, testsReachingCode } from '@fougere/compiler';
-import { EffectiveOperationModel, logLevel, Conventions, setLogLevel, Topology, type Diagnostic } from '@fougere/core';
+import { EffectiveOperationModel, LogThreshold, Conventions, Topology, type Diagnostic } from '@fougere/core';
 import { Project, ProjectFile, FACADE } from '@fougere/core/node';
 import { Shapes } from '@fougere/schema';
 import type { ScannedProject } from '../ScannedProject.js';
@@ -46,12 +46,12 @@ export class ProjectCheck {
     const file = new Project(root).frondsFile;
     const read = file ? await new ProjectFile(file).appOptions() : { fronds: source, vocabulary: vocabulary.map(({ term }) => term) };
     const { refusalsOf } = await import('@fougere/defaults');
-    const level = logLevel();
-    setLogLevel('error');
+    const level = LogThreshold.level;
+    LogThreshold.level = 'error';
     try {
       return (await refusalsOf(root, config, read)).map((reason) => ({ severity: 'blocking', ...reason }));
     } finally {
-      setLogLevel(level);
+      LogThreshold.level = level;
     }
   }
 

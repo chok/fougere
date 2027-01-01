@@ -1,4 +1,4 @@
-import { loadedFronds, type CreateAppOptions, type FougereConfig, type ProcessPlacement } from '@fougere/core';
+import { FrondSettings, type CreateAppOptions, type FougereConfig, type ProcessPlacement } from '@fougere/core';
 import { layerOf } from '../storage/resolveStorage.js';
 import type { ResolvedStorage } from '../storage/ResolvedStorage.js';
 
@@ -25,7 +25,7 @@ export class ProcessOptions {
     return {
       ...beside,
       ...(storage && layerOf(storage)),
-      fronds: loadedFronds(this.start.fronds, only, config.fronds),
+      fronds: new FrondSettings(config.fronds).loaded(this.start.fronds, only),
       elsewhere: this.start.fronds.filter(({ name }) => Object.hasOwn(remotes, name)),
       remotes,
       narrowed: only !== undefined,

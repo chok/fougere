@@ -2,7 +2,7 @@
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CARRIES_LINE, createApp, createAppRunner, frond, Invocation, setLogLevel, type CreateAppOptions, type Extension, type Logger } from '@fougere/core';
+import { CARRIES_LINE, createApp, createAppRunner, frond, Invocation, LogThreshold, type CreateAppOptions, type Extension, type Logger } from '@fougere/core';
 import { Collector } from '../src/export/Collector.js';
 import { flushTelemetry, observability } from '../src/index.js';
 
@@ -48,7 +48,7 @@ beforeEach(async () => {
   await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', resolve); });
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); setLogLevel('info'); server.closeAllConnections(); server.close(); });
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); LogThreshold.level = 'info'; server.closeAllConnections(); server.close(); });
 
 const start = (options: Partial<CreateAppOptions> = {}) => createApp({
   name: 'shop',
@@ -154,7 +154,7 @@ describe('what a call leaves behind', () => {
     vi.stubEnv('OTEL_EXPORTER_OTLP_ENDPOINT', url);
     vi.spyOn(console, 'debug').mockImplementation(() => {});
     for (const level of ['info', 'debug'] as const) {
-      setLogLevel(level);
+      LogThreshold.level = level;
       received = [];
       await using app = await start();
       app.container.resolve<Logger>('Logger').debug('a detail');

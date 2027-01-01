@@ -1,4 +1,4 @@
-import { BodyReader, FougereError, maxBodyBytes, type App } from '@fougere/core';
+import { BodyReader, FougereError, BodyLimit, type App } from '@fougere/core';
 import { responseOf } from '@fougere/http';
 import { PublishedApi } from '../openapi/PublishedApi.js';
 import { RouteAnswer } from '../route/RouteAnswer.js';
@@ -49,7 +49,7 @@ export class HttpRequest {
       headers: this.request.headers,
       params,
       query: this.query,
-      body: () => new BodyReader(maxBodyBytes()).jsonOf(this.request),
+      body: () => new BodyReader(BodyLimit.bytes).jsonOf(this.request),
       state: await this.state(),
     }));
   }

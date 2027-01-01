@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { namedModules, type FougereConfig } from '@fougere/core';
+import { FrondSettings, type FougereConfig } from '@fougere/core';
 
 /** What the server of a Nuxt app boots on, as its build knows it. */
 export interface BootFileOptions {
@@ -47,7 +47,7 @@ export class BootFile {
   private get modules(): { key: string; path: string }[] {
     const { config, root } = this.options;
 
-    return namedModules(config.fronds).map(({ key }) => ({
+    return new FrondSettings(config.fronds).modules.map(({ key }) => ({
       key,
       path: key.startsWith('.') ? BootFile.specifier(resolve(root, key)) : JSON.stringify(key),
     }));

@@ -9,7 +9,7 @@
  */
 import { createApp, createAppRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { Project, setModuleLoader } from '@fougere/core/node';
+import { Project, ProjectFile } from '@fougere/core/node';
 import { serve } from '@fougere/transport-http';
 
 const PORT = Number(process.env.CARD_PORT ?? 4301);
@@ -21,7 +21,7 @@ async function main() {
     // `@fronds/<name>` is how a frond names its neighbour; the loader has to know it.
     alias: await new Project(import.meta.dirname).aliases(),
   });
-  setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
+  ProjectFile.loader = (path) => jiti.import(path) as Promise<Record<string, unknown>>;
 
   const app = await createApp(await appOptionsOf(import.meta.dirname));
 
