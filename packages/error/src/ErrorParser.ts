@@ -1,4 +1,3 @@
-import type { ErrorDescriptor } from './ErrorDescriptor.js';
 import { FougereError } from './FougereError.js';
 import type { FougereErrorOptions } from './FougereErrorOptions.js';
 import { PublicError } from './PublicError.js';
@@ -14,7 +13,7 @@ export class ErrorParser {
     ErrorParser.classes.map((Error) => [Error.kind, Error]),
   );
 
-  private readonly raw: Partial<Record<keyof ErrorDescriptor, unknown>>;
+  private readonly raw: Partial<Record<keyof FougereError, unknown>>;
 
   private constructor(json: object) {
     this.raw = json;
@@ -87,7 +86,7 @@ export class ErrorParser {
     return typeof details === 'object' && !Array.isArray(details) ? { ...details } : { received: details };
   }
 
-  private text(name: keyof ErrorDescriptor): string | undefined {
+  private text(name: keyof FougereError): string | undefined {
     const value = this.raw[name];
 
     return typeof value === 'string' ? value : undefined;

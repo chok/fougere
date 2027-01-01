@@ -59,7 +59,7 @@ describe('the OpenAPI document', () => {
   });
 
   it('describes a refusal by the names it is answered under', () => {
-    const { Refusal: refusal } = document.components.schemas as Record<string, { properties: object }>;
+    const { ErrorRecord: refusal } = document.components.schemas as Record<string, { properties: object }>;
 
     expect(Object.keys(refusal!.properties)).toEqual(expect.arrayContaining(Object.keys(new ConflictError('taken').toJSON())));
   });
