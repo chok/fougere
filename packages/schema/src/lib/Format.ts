@@ -5,9 +5,6 @@ type JsonFormat = JsonSchema | boolean;
 
 const BASE_URL = 'https://fougere.dev/schema/';
 
-const absolute = (id?: string): string | undefined =>
-  id === undefined || id.includes('://') ? id : `${BASE_URL}${id}`;
-
 /**
  * The type of the values a format accepts.
  * Ex: `Accepted<typeof Lifecycle.format>`.
@@ -56,7 +53,7 @@ export class Format<T = unknown> {
   }
 
   static ref(id: string): Format<unknown> {
-    return new Format({ $ref: absolute(id) as string });
+    return new Format({ $ref: Format.absolute(id) });
   }
 
   static either<Word, Other>(word: Format<Word>, otherwise: Format<Other>): Format<Word | Other> {
@@ -82,13 +79,17 @@ export class Format<T = unknown> {
   }
 
   static of(id?: string): ObjectFormat<object> {
-    return new ObjectFormat(absolute(id));
+    return new ObjectFormat(id === undefined ? undefined : Format.absolute(id));
   }
 
   static named<Value>(id: string, format: Format<Value>): Format<Value> {
-    const absoluteId = absolute(id) as string;
+    const absoluteId = Format.absolute(id);
 
     return new Format({ $id: absoluteId, ...(format.schema as JsonSchema) }, absoluteId);
+  }
+
+  private static absolute(id: string): string {
+    return id.includes('://') ? id : `${BASE_URL}${id}`;
   }
 
   as<Value>(): Format<Value> {

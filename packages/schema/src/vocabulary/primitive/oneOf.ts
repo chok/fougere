@@ -1,6 +1,6 @@
 import { Field, type Defaulted, type Shared } from '../../field/Field.js';
-import type { Shape } from '../../axis/shape/Shape.js';
-import { isArrayOf, isObject } from '../../lib/utils.js';
+import { Shapes } from '../../axis/shape/Shape.js';
+import { isObject } from '../../lib/utils.js';
 import { SchemaError } from '../../SchemaError.js';
 
 type Values = readonly [string, ...string[]] | readonly [number, ...number[]];
@@ -24,20 +24,11 @@ export function oneOf<const T extends Values>(
   const opts = isObject(last) ? last : undefined;
   const values = opts ? items.slice(0, -1) : items;
 
-  const shape = shapeOf(values);
+  const shape = Shapes.choice(values);
   if (!shape)
     throw new SchemaError(
       'oneOf() takes strings or numbers, then an optional object of options', { received: items },
     );
 
   return new Field<T[number]>({ shape }).setShared(opts);
-}
-
-function shapeOf(values: readonly unknown[]): Shape | undefined {
-  if (values.length === 0) return undefined;
-  if (isArrayOf(values, (value) => typeof value === 'string')) return { type: 'string', enum: values };
-  if (isArrayOf(values, (value) => typeof value === 'number'))
-    return { type: values.every(Number.isInteger) ? 'integer' : 'number', enum: values };
-
-  return undefined;
 }

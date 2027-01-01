@@ -3,7 +3,6 @@ import { Shapes, type Shape } from '../axis/shape/Shape.js';
 import { Axes } from '../axis/Axes.js';
 import type { FougereFieldAxes } from '../FougereFieldAxes.js';
 import { FieldDeclarationValidator } from '../validator/FieldDeclarationValidator.js';
-import { optionsOf } from '../lib/optionsOf.js';
 import { isObject } from '../lib/utils.js';
 import { SchemaError } from '../SchemaError.js';
 
@@ -48,6 +47,13 @@ export class Field<T = unknown, Marks extends string = never> {
 
   static is(value: unknown): value is Field {
     return FieldDeclarationValidator.of(value).verdict.success;
+  }
+
+  static optionsOf<Options extends object>(options: Options | undefined): Partial<Options> {
+    if (options === undefined) return {};
+    if (!isObject(options)) throw new SchemaError('Options must go in an object, like { max: 200 }', { received: options });
+
+    return options;
   }
 
   axis(name: keyof FieldDeclaration): unknown {
@@ -101,7 +107,7 @@ export class Field<T = unknown, Marks extends string = never> {
   }
 
   setShared(opts?: Shared<T>): Field<T, Marks> {
-    const { default: value, description, ...unknown } = optionsOf(opts);
+    const { default: value, description, ...unknown } = Field.optionsOf(opts);
     const [name] = Object.keys(unknown).filter((key) => (unknown as Record<string, unknown>)[key] !== undefined);
     if (name !== undefined) throw new SchemaError(`Unknown option '${name}'.`);
     if (value !== undefined && this.lifecycle?.create !== undefined) throw new SchemaError('The server fills this field, so it takes no default.');

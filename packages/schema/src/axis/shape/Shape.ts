@@ -2,6 +2,7 @@ import type { Schema } from '@cfworker/json-schema';
 import type { JSONSchema7TypeName } from 'json-schema';
 import type { StringFormat } from './StringFormat.js';
 import type { ShapeType } from './ShapeType.js';
+import { isArrayOf } from '../../lib/utils.js';
 
 type Exhaustive<All, Listed extends All> = [Exclude<All, Listed>] extends [never] ? Listed : never;
 
@@ -82,6 +83,15 @@ export class Shapes {
     const crossed = this.BOUNDS.find(([min, max]) => Number(shape[min]) > Number(shape[max]));
 
     return crossed && `${crossed.map((bound) => `${bound} ${shape[bound]}`).join(' is above ')}, so nothing fits`;
+  }
+
+  static choice(values: readonly unknown[]): Shape | undefined {
+    if (values.length === 0) return undefined;
+    if (isArrayOf(values, (value) => typeof value === 'string')) return { type: 'string', enum: values };
+    if (isArrayOf(values, (value) => typeof value === 'number'))
+      return { type: values.every(Number.isInteger) ? 'integer' : 'number', enum: values };
+
+    return undefined;
   }
 
   static nullable(shape: Shape): Shape {

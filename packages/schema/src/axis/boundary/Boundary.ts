@@ -11,26 +11,22 @@ import type { Decoder } from './Decoder.js';
 import type { Encoder } from './Encoder.js';
 import { RowBoundary } from './RowBoundary.js';
 
-const closedOrCodec = <Verb extends 'decode' | 'encode'>(verb: Verb) =>
-  Format.either(Format.tokens(['closed']), Format.of().key(verb, Format.text).needs(verb).closed());
+export type BoundaryRules = Accepted<typeof Boundary.rules>;
 
-const RULES = Format.of().key('in', closedOrCodec('decode')).key('out', closedOrCodec('encode')).closed();
-
-const BOUNDARY = Format.named(
-  'axis/boundary',
-  Format.either(Format.text.as<'isoDate' | (string & {})>(), RULES),
-);
-
-export type BoundaryRules = Accepted<typeof RULES>;
-
-export type BoundaryRef = Accepted<typeof BOUNDARY>;
+export type BoundaryRef = Accepted<typeof Boundary.format>;
 
 /**
  * What crosses between a caller and the code: whether a field may, and how its value is converted.
  * Ex: `Boundary.of(field).in === 'closed'` when a caller may not write it.
  */
 export class Boundary {
-  static readonly format = BOUNDARY;
+  static readonly rules = Format.of().key('in', Boundary.closedOr('decode')).key('out', Boundary.closedOr('encode')).closed();
+
+  static readonly format = Format.named('axis/boundary', Format.either(Format.text.as<'isoDate' | (string & {})>(), Boundary.rules));
+
+  private static closedOr<Verb extends 'decode' | 'encode'>(verb: Verb) {
+    return Format.either(Format.tokens(['closed']), Format.of().key(verb, Format.text).needs(verb).closed());
+  }
 
   readonly decode: Decoder;
 

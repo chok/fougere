@@ -1,6 +1,5 @@
 import { Field, type Described } from '../../field/Field.js';
 import { Generators, type GeneratorRef } from '../../axis/lifecycle/Generators.js';
-import { optionsOf } from '../../lib/optionsOf.js';
 
 interface PrimaryOptions extends Described {
   generate?: GeneratorRef | [name: string, fn: () => string];
@@ -22,7 +21,7 @@ export function primary(fieldOrOptions?: Field | PrimaryOptions): Field {
     });
   }
 
-  const { generate = 'uuidv7', ...described } = optionsOf(fieldOrOptions);
+  const { generate = 'uuidv7', ...described } = Field.optionsOf(fieldOrOptions);
   const field = new Field<string>({
     shape: { type: 'string' },
     role: { primary: true },
