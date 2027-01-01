@@ -1,7 +1,7 @@
 /** The scan: reading a project's source to produce the descriptors core boots from. Each door loads TypeScript when it is called. */
 import type { Conventions, ConventionsInput, CreateAppOptions, Diagnostic, ScanResult } from '@fougere/core';
 import type { FrondDescriptor, HandlerEntry } from '@fougere/core/descriptor';
-import { appOptionsIn } from '@fougere/core/node';
+import { ProjectFile } from '@fougere/core/node';
 import type { Compiled } from './build/ProjectBuild.js';
 import type { CrossFrondImport, TestReachingCode } from './check/FrondImports.js';
 import type { HandlerDeclaration } from './check/HandlerFile.js';
@@ -38,7 +38,7 @@ export async function scannedAppOptions(
   root: string,
   { only, conventions }: { only?: readonly string[]; conventions?: ConventionsInput } = {},
 ): Promise<Required<Pick<CreateAppOptions, 'fronds' | 'vocabulary'>>> {
-  return appOptionsIn((await writeAppOptions(root, conventions)).file, only);
+  return new ProjectFile((await writeAppOptions(root, conventions)).file).appOptions(only);
 }
 
 /** What a host writes when it starts: the fronds, the facade and the names, from one scan. */

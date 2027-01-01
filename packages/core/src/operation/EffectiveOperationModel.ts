@@ -1,4 +1,4 @@
-import { resolveConventions } from '../config/Conventions.js';
+import { Conventions } from '../config/Conventions.js';
 import { Collectors } from '../descriptor/Collectors.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { Fronds } from '../descriptor/Fronds.js';
@@ -21,7 +21,7 @@ export class EffectiveOperationModel {
 
   private readonly byHandler = new Map<HandlerEntry, Map<string, EffectiveOperation>>();
 
-  constructor(fronds: Fronds, { diagnostics: scanned = [], protocols = {}, conventions = resolveConventions() }: EffectiveOperationOptions = {}) {
+  constructor(fronds: Fronds, { diagnostics: scanned = [], protocols = {}, conventions = new Conventions() }: EffectiveOperationOptions = {}) {
     const diagnostics = scanned.filter(({ code }) => code === 'input-contract-ambiguous');
     const schemas = new Map(fronds.flatMap((frond) => frond.entities.map((entity) => [entity.name, entity.entityClass] as const)));
 

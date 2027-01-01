@@ -11,7 +11,7 @@
 import { appOptionsOf } from '@fougere/defaults';
 import { log } from '@fougere/log';
 import { createApp, createLocalRunner, Topology, type Storage, type Transport } from '@fougere/core';
-import { loadConfig } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import { join } from 'node:path';
 import { memory } from './transport/memory.js';
 import { journal, type Kept } from './transport/journal.js';
@@ -41,7 +41,7 @@ async function run(name: string, chain: Transport) {
   await using near = await createApp({
     ...statement,
     storageFactory: shelf,
-    remotes: new Topology(await loadConfig(root)).addresses(),
+    remotes: new Topology(await new Project(root).config()).addresses(),
     remoteTransport: () => chain,
     extensions: [log()],
   });

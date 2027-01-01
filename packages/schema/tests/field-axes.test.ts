@@ -1,23 +1,4 @@
-import {
-  Card,
-  created,
-  entity,
-  Generators,
-  immutable,
-  indexed,
-  InputValidator,
-  list,
-  nullable,
-  number,
-  oneOf,
-  optional,
-  primary,
-  Role,
-  Shapes,
-  text,
-  unique,
-  updated,
-} from '../src/index.js';
+import { Card, created, entity, Generators, immutable, indexed, InputValidator, list, nullable, number, oneOf, optional, primary, Role, Shapes, text, unique, updated } from '../src/index.js';
 import { describe, it, expect } from 'vitest';
 // The read half is the framework's own business, so the barrel no longer carries it.
 

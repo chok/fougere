@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { appNameOf, appRunningIn, appsIn, refuseUnknownApps } from '../src/project/Apps.js';
+import { Project } from '../src/node.js';
 
 function project(...apps: string[]): string {
   const root = mkdtempSync(join(tmpdir(), 'apps-'));
@@ -15,38 +15,38 @@ describe('an app', () => {
   it('is named by its directory under apps/, from anywhere inside it', () => {
     const root = project('web');
 
-    expect(appNameOf(root, join(root, 'apps', 'web'))).toBe('web');
-    expect(appNameOf(root, join(root, 'apps', 'web', 'src'))).toBe('web');
+    expect(new Project(root).appAt(join(root, 'apps', 'web'))).toBe('web');
+    expect(new Project(root).appAt(join(root, 'apps', 'web', 'src'))).toBe('web');
   });
 
   it('is read off the directory it runs from, the project found above it', () => {
     const root = project('web');
     mkdirSync(join(root, 'fronds'));
 
-    expect(appRunningIn(join(root, 'apps', 'web'))).toBe('web');
-    expect(appRunningIn(root)).toBeUndefined();
+    expect(Project.around(join(root, 'apps', 'web')).appAt(join(root, 'apps', 'web'))).toBe('web');
+    expect(Project.around(root).appAt(root)).toBeUndefined();
   });
 
   it('has no name outside apps/', () => {
     const root = project('web');
 
-    expect(appNameOf(root, root)).toBeUndefined();
-    expect(appNameOf(root, join(root, 'apps'))).toBeUndefined();
+    expect(new Project(root).appAt(root)).toBeUndefined();
+    expect(new Project(root).appAt(join(root, 'apps'))).toBeUndefined();
   });
 
   it('is every directory under apps/', () => {
-    expect(appsIn(project('web', 'ops'))).toEqual(['ops', 'web']);
-    expect(appsIn(project())).toEqual([]);
+    expect(new Project(project('web', 'ops')).apps).toEqual(['ops', 'web']);
+    expect(new Project(project()).apps).toEqual([]);
   });
 });
 
 describe('apps: in the config', () => {
   it('refuses an entry naming no directory under apps/, naming the ones there are', () => {
-    expect(() => refuseUnknownApps({ apps: { wbe: {} } }, project('web', 'ops')))
+    expect(() => new Project(project('web', 'ops')).refuseUnknownApps({ apps: { wbe: {} } }))
       .toThrow("apps.wbe names no directory under apps/. The project has 'ops', 'web'.");
   });
 
   it('accepts an entry for each app the project holds', () => {
-    expect(() => refuseUnknownApps({ apps: { web: {} } }, project('web'))).not.toThrow();
+    expect(() => new Project(project('web')).refuseUnknownApps({ apps: { web: {} } })).not.toThrow();
   });
 });

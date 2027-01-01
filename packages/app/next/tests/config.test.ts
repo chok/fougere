@@ -3,12 +3,12 @@ import { describe, it, expect, vi } from 'vitest';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DEFAULT_CONVENTIONS } from '@fougere/core';
+import { Conventions } from '@fougere/core';
 import { BuildConfig } from '../src/BuildConfig.js';
 import { withFougere as hosted } from '../src/config.js';
 import entityName from '../src/entity-name.js';
 
-const withFougere = (config = {}) => new BuildConfig(config, { root: process.cwd(), app: process.cwd(), conventions: DEFAULT_CONVENTIONS }).all;
+const withFougere = (config = {}) => new BuildConfig(config, { root: process.cwd(), app: process.cwd(), conventions: Conventions.default }).all;
 
 function runWebpack(config: ReturnType<typeof withFougere>, webpackConfig: any = {}) {
   const context = { isServer: true } as any;

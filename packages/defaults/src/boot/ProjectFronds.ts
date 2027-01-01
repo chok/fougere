@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { BootError, Findings, Logger, WITHOUT_GLOBAL_INSTALL, type CreateAppOptions, type FougereConfig } from '@fougere/core';
-import { appOptionsFileIn, appOptionsIn } from '@fougere/core/node';
+import { Project, ProjectFile } from '@fougere/core/node';
 
 type Compiler = typeof import('@fougere/compiler');
 
@@ -10,7 +10,7 @@ export class ProjectFronds {
   constructor(private readonly root: string, private readonly conventions?: FougereConfig['conventions']) {}
 
   async read(only?: readonly string[]): Promise<Required<Pick<CreateAppOptions, 'fronds' | 'vocabulary'>>> {
-    return appOptionsIn(appOptionsFileIn(this.root) ?? await this.generated(), only);
+    return new ProjectFile(new Project(this.root).frondsFile ?? await this.generated()).appOptions(only);
   }
 
   /** The `fronds.ts` a scan writes; in production, the one the build left. */

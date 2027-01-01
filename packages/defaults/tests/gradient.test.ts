@@ -13,9 +13,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import {
-  created, date, entity, json, oneOf, optional, primary, readOnly, ref, text, unique, updated, writeOnly,
-} from '@fougere/schema';
+import { created, date, entity, json, oneOf, optional, primary, readOnly, ref, text, unique, updated, writeOnly } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createMemorySource } from '@fougere/adapter-memory';
 import { crud, Crud, Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, frond, Invocation, migrating, Present, type App, type Call, type Dispatcher, type Storage, type Transport, Key } from '@fougere/core';

@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { compileProject, emitAppOptions } from '@fougere/compiler';
-import { BUILD_DIRECTORY, emitFacade, emitNames } from '@fougere/core/node';
+import { BUILD, emitFacade, emitNames } from '@fougere/core/node';
 import ProjectScan from '../services/ProjectScan.js';
 import type Build from '../entities/Build.js';
 
@@ -49,7 +49,7 @@ export default class BuildHandler {
     const names = join(dirname(out), NAMES_OUT);
     await writeFile(names, emitNames(scan));
 
-    const built = await compileProject(scan.root, scan, resolve(scan.root, BUILD_DIRECTORY));
+    const built = await compileProject(scan.root, scan, resolve(scan.root, BUILD.directory));
 
     return {
       out,

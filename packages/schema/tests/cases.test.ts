@@ -6,10 +6,7 @@
  * which one by carrying `why`.
  */
 import { describe, it, expect } from 'vitest';
-import {
-  entity, primary, text, number, oneOf, bool, email, created, immutable, readOnly, list, InputValidator,
-  Cases,
-} from '../src/index.js';
+import { entity, primary, text, number, oneOf, bool, email, created, immutable, readOnly, list, InputValidator, Cases } from '../src/index.js';
 
 class Article extends entity({
   id: primary(),

@@ -1,7 +1,4 @@
-import {
-  BadGatewayError, GatewayTimeoutError, maxBodyBytes, maxFrameBytes, PayloadTooLargeError, RPC_ADDRESS, ServiceUnavailableError,
-  type FougereError, type FrondCall, type InvocationContext,
-} from '@fougere/core/contract';
+import { BadGatewayError, GatewayTimeoutError, maxBodyBytes, maxFrameBytes, PayloadTooLargeError, RPC_ADDRESS, ServiceUnavailableError, type FougereError, type FrondCall, type InvocationContext } from '@fougere/core/contract';
 import { CALL_PATH } from '../callPath.js';
 import { frameCall } from './frameCall.js';
 import type { HttpTransportOptions } from './HttpTransportOptions.js';

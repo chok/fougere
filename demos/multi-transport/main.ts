@@ -8,7 +8,7 @@
  */
 import { createApp, createLocalRunner, FougereError } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { frondAliases, setModuleLoader } from '@fougere/core/node';
+import { Project, setModuleLoader } from '@fougere/core/node';
 import type { InvocationContext, Transport } from '@fougere/core';
 import { serve, createHttpTransport } from '@fougere/transport-http';
 import { createMemoryStorage } from '@fougere/adapter-memory';
@@ -43,7 +43,7 @@ async function main() {
   const jiti = createJiti(import.meta.url, {
     interopDefault: false,
     // `@fronds/<name>` is how a frond names its neighbour; the loader has to know it.
-    alias: await frondAliases(import.meta.dirname),
+    alias: await new Project(import.meta.dirname).aliases(),
   });
   setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
 
@@ -106,6 +106,5 @@ async function main() {
   paths.forEach(([, t]) => (t as { close?: () => void }).close?.());
   process.exit(0);
 }
-
 
 await main();

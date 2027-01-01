@@ -1,7 +1,7 @@
 import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import { Graph } from '@fougere/graph';
-import { directoryOf, type Conventions } from '../config/Conventions.js';
+import type { Conventions } from '../config/Conventions.js';
 import { statesPackage } from '../config/FrondEntries.js';
 import type { Frond } from '../descriptor/Frond.js';
 import type { Fronds } from '../descriptor/Fronds.js';
@@ -82,7 +82,7 @@ export class ScopeChecks {
   }
 
   private realizing(port: string, { name }: Frond): string {
-    if (!statesPackage(name)) return `Write a class that extends ${port} in ${directoryOf(name, 'services', this.conventions)}.`;
+    if (!statesPackage(name)) return `Write a class that extends ${port} in ${this.conventions.directoryOf(name, 'services')}.`;
 
     return `Extend it — mine: { extends: '${name}' } — and write a class that extends ${port} in fronds/mine/services/.`;
   }
@@ -92,7 +92,7 @@ export class ScopeChecks {
     if (handler) return `No frond this process loads serves ${handler}: load the one that does, or place it in processes:.`;
     if (asked.includes('<')) return 'Check the spelling of the type it asks for.';
 
-    return `Add a class named ${asked} in ${directoryOf(name, 'services', this.conventions)}, or check the spelling.`;
+    return `Add a class named ${asked} in ${this.conventions.directoryOf(name, 'services')}, or check the spelling.`;
   }
 
   private cyclesIn(scope: Container): string[][] {

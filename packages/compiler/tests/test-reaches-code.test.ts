@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { resolveConventions } from '@fougere/core';
+import { Conventions } from '@fougere/core';
 import { testsReachingCode } from '../src/index.js';
 
 const frond = (name: string, path: string) => ({ name, source: { path, package: `@fronds/${name}` } });
@@ -19,7 +19,7 @@ function project(test: string): string {
   return root;
 }
 
-const found = (root: string) => testsReachingCode(root, [frond('blog', join(root, 'fronds', 'blog'))], resolveConventions());
+const found = (root: string) => testsReachingCode(root, [frond('blog', join(root, 'fronds', 'blog'))], new Conventions());
 
 describe('a test outside the fronds sees the app from outside', () => {
   it('is refused a handler, by a relative path or by name', async () => {

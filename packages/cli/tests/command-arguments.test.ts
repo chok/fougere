@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  entity, primary, text, number, bool, date, oneOf, optional, ref, many, created,
-} from '@fougere/schema';
+import { entity, primary, text, number, bool, date, oneOf, optional, ref, many, created } from '@fougere/schema';
 import { CommandArguments } from '../src/command/CommandArguments.js';
 
 class Other extends entity({ id: primary() }) {}

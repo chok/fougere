@@ -1,5 +1,5 @@
 import { migrating, type App, type CreateAppOptions, type FougereConfig } from '@fougere/core';
-import { appRunningIn } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import type { ResolvedStorage } from '../storage/ResolvedStorage.js';
 import { resolveStorage } from '../storage/resolveStorage.js';
 import { ProjectBoot, type BootOptions } from './ProjectBoot.js';
@@ -8,7 +8,7 @@ import { ProjectFronds } from './ProjectFronds.js';
 export interface BootAppOptions extends Pick<BootOptions, 'process' | 'built'> {
   /**
    * The app this boot is, by its directory under `apps/`, when it is no process; absent, the one it runs from.
-   * Ex: `appNameOf(root, import.meta.dirname)`.
+   * Ex: `new Project(root).appAt(import.meta.dirname)`.
    */
   app?: string;
   /**
@@ -24,7 +24,7 @@ export interface BootAppOptions extends Pick<BootOptions, 'process' | 'built'> {
 }
 
 /** Boots the app at `root` the conventional way. */
-export async function bootApp(root: string, { migrates, extensions = [], app = appRunningIn(process.cwd()), ...options }: BootAppOptions = {}): Promise<App> {
+export async function bootApp(root: string, { migrates, extensions = [], app = Project.around(process.cwd()).appAt(process.cwd()), ...options }: BootAppOptions = {}): Promise<App> {
   let storage: ResolvedStorage | undefined;
 
   return boot({

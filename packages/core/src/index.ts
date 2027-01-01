@@ -169,7 +169,7 @@ export { default as FougereValue, FOUGERE_VALUE } from './module/value/FougereVa
 export type { ValueSources } from './extension/ValueSources.js';
 export { Env } from './module/value/Env.js';
 export { valuing } from './module/value/valuing.js';
-export { DEFAULT_CONVENTIONS, frondDirsOf, frondPackage, resolveConventions, type Conventions } from './config/Conventions.js';
+export { Conventions, type FrondDirectoryNames } from './config/Conventions.js';
 export { type ConventionsInput } from './config/ConventionsInput.js';
 export type { CollectorEntry } from './descriptor/CollectorEntry.js';
 export type { EntityEntry } from './descriptor/EntityEntry.js';

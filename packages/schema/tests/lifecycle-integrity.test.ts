@@ -6,16 +6,7 @@
  * at the declaration, because a static value against a static shape has a static answer.
  */
 import { describe, it, expect } from 'vitest';
-import {
-  RowLifecycle,
-  created,
-  entity,
-  list,
-  number,
-  primary,
-  text,
-  updated,
-} from '../src/index.js';
+import { RowLifecycle, created, entity, list, number, primary, text, updated } from '../src/index.js';
 
 class Doc extends entity({
   id: primary(),

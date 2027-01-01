@@ -18,14 +18,14 @@
  */
 import { createApp, createLocalRunner, Invocation } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { frondAliases, setModuleLoader } from '@fougere/core/node';
+import { Project, setModuleLoader } from '@fougere/core/node';
 import '@fougere/transport-http';
 import { createJiti } from 'jiti';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await frondAliases(root) });
+const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await new Project(root).aliases() });
 setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);
 
 /** The whole topology statement. Without it, the same three fronds run here. */

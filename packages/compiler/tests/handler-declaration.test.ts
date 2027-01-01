@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { handlerDeclarations } from '@fougere/compiler';
-import { DEFAULT_CONVENTIONS } from '@fougere/core';
+import { Conventions } from '@fougere/core';
 
 function frondOf(root: string, ...files: string[]) {
   mkdirSync(join(root, 'handlers'), { recursive: true });
@@ -41,7 +41,7 @@ describe('what a handler declares besides itself', () => {
         ``,
       ].join('\n'));
 
-      const found = await handlerDeclarations([frond], DEFAULT_CONVENTIONS);
+      const found = await handlerDeclarations([frond], Conventions.default);
 
       expect(found.map((one) => one.subject)).toEqual(['AGREED_WITHIN', 'Assessment', 'round']);
       expect(found.map((one) => one.kind)).toEqual(['value', 'shape', 'value']);
@@ -67,7 +67,7 @@ describe('what a handler declares besides itself', () => {
         ``,
       ].join('\n'));
 
-      const conventions = { ...DEFAULT_CONVENTIONS, dirs: { ...DEFAULT_CONVENTIONS.dirs, rules: 'lois' } };
+      const conventions = new Conventions({ dirs: { rules: 'lois' } });
       const found = await handlerDeclarations([frond], conventions);
 
       expect(found[0].message).toContain('`lois/`');
@@ -89,7 +89,7 @@ describe('what a handler declares besides itself', () => {
         ``,
       ].join('\n'));
 
-      expect(await handlerDeclarations([frond], DEFAULT_CONVENTIONS)).toEqual([]);
+      expect(await handlerDeclarations([frond], Conventions.default)).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -111,7 +111,7 @@ describe('what a handler declares besides itself', () => {
         ``,
       ].join('\n'));
 
-      expect(await handlerDeclarations([frond], DEFAULT_CONVENTIONS)).toEqual([]);
+      expect(await handlerDeclarations([frond], Conventions.default)).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -120,7 +120,7 @@ describe('what a handler declares besides itself', () => {
   it('reports a file it cannot read as nothing, the way an absent handler is nothing', async () => {
     const root = mkdtempSync(join(tmpdir(), 'fougere-declares-'));
     try {
-      expect(await handlerDeclarations([frondOf(root, 'GoneHandler')], DEFAULT_CONVENTIONS)).toEqual([]);
+      expect(await handlerDeclarations([frondOf(root, 'GoneHandler')], Conventions.default)).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

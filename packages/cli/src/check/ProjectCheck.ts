@@ -2,8 +2,8 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import safeRegex from 'safe-regex';
 import { adaptersOf, crossFrondImports, handlerDeclarations, outsideConventions, testsReachingCode } from '@fougere/compiler';
-import { EffectiveOperationModel, logLevel, resolveConventions, setLogLevel, Topology, type Diagnostic } from '@fougere/core';
-import { appOptionsFileIn, appOptionsIn, FACADE } from '@fougere/core/node';
+import { EffectiveOperationModel, logLevel, Conventions, setLogLevel, Topology, type Diagnostic } from '@fougere/core';
+import { Project, ProjectFile, FACADE } from '@fougere/core/node';
 import { Shapes } from '@fougere/schema';
 import type { ScannedProject } from '../ScannedProject.js';
 import { EntityGraph } from '../graph/EntityGraph.js';
@@ -43,8 +43,8 @@ export class ProjectCheck {
   /** What `fougere dev` would refuse to start on. */
   private async startRefusals(): Promise<Diagnostic[]> {
     const { root, config, source, vocabulary = [] } = this.project;
-    const file = appOptionsFileIn(root);
-    const read = file ? await appOptionsIn(file) : { fronds: source, vocabulary: vocabulary.map(({ term }) => term) };
+    const file = new Project(root).frondsFile;
+    const read = file ? await new ProjectFile(file).appOptions() : { fronds: source, vocabulary: vocabulary.map(({ term }) => term) };
     const { refusalsOf } = await import('@fougere/defaults');
     const level = logLevel();
     setLogLevel('error');
@@ -106,7 +106,7 @@ export class ProjectCheck {
   /** What the compiler reads in the files themselves. */
   private async fromSources(): Promise<Warning[]> {
     const { root, fronds, config } = this.project;
-    const conventions = resolveConventions(config.conventions);
+    const conventions = new Conventions(config.conventions);
     const [imports, tests, unplaced, declarations] = await Promise.all([
       crossFrondImports(fronds),
       testsReachingCode(root, fronds, conventions),

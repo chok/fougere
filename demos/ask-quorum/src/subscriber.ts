@@ -6,7 +6,7 @@
  */
 import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { frondAliases, setModuleLoader } from '@fougere/core/node';
+import { Project, setModuleLoader } from '@fougere/core/node';
 import { serve } from '@fougere/transport-http';
 import { createJiti } from 'jiti';
 import { dirname, join } from 'node:path';
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const [name, port] = process.argv.slice(2);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await frondAliases(root) });
+const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await new Project(root).aliases() });
 setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);
 
 const app = await createApp(await appOptionsOf(root, { only: [name!] }));

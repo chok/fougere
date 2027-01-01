@@ -1,23 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import {
-  created,
-  entity,
-  oneOf,
-  immutable,
-  InputValidator,
-  number,
-  optional,
-  primary,
-  readOnly,
-  ref,
-  text,
-  unique,
-  updated,
-  type Create,
-  type Insert,
-  type Primary,
-  type Update,
-} from '../src/index.js';
+import { created, entity, oneOf, immutable, InputValidator, number, optional, primary, readOnly, ref, text, unique, updated, type Create, type Insert, type Primary, type Update } from '../src/index.js';
 
 class Author extends entity({ id: primary(), name: text() }) {}
 

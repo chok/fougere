@@ -13,14 +13,7 @@
  */
 import { createHttpTransport } from '@fougere/transport-http/client';
 import { Card, Visibility } from '@fougere/schema';
-import {
-  FougereError,
-  type FrondCall,
-  type IdentityCard,
-  type InvocationContext,
-  type Transport,
-  Invocation,
-} from '@fougere/core/contract';
+import { FougereError, type FrondCall, type IdentityCard, type InvocationContext, type Transport, Invocation } from '@fougere/core/contract';
 
 const RUST_FROND = process.env.RUST_FROND_URL ?? 'http://localhost:4200';
 

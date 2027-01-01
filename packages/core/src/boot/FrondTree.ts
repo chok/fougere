@@ -1,4 +1,4 @@
-import { directoryOf, frondPackage, resolveConventions, type Conventions } from '../config/Conventions.js';
+import { Conventions } from '../config/Conventions.js';
 import { statesModule, type FrondEntries } from '../config/FrondEntries.js';
 import { keyedFrondEntries, type KeyedFrondEntry } from '../config/KeyedFrondEntry.js';
 import type { Frond } from '../descriptor/Frond.js';
@@ -28,7 +28,7 @@ export class FrondTree {
 
   constructor(entries: FrondEntries | undefined, private readonly fronds: Fronds, private readonly options: FrondTreeOptions = {}) {
     this.entries = entries === undefined ? [] : keyedFrondEntries(entries);
-    this.conventions = options.conventions ?? resolveConventions();
+    this.conventions = options.conventions ?? new Conventions();
 
     this.refuseSharedNames();
     this.refuseChains();
@@ -102,7 +102,7 @@ export class FrondTree {
     this.refuse('frond-parent-entities', rows[0]!.filePath, name,
       `The frond '${name}' is extended by ${this.quoted(children)}, so it cannot have entities `
       + `(${rows.map((entity) => entity.name).join(', ')}). Move them into one of them, `
-      + `and import them from there: import X from '${frondPackage(children[0]!, this.conventions)}/${this.conventions.dirs.entities}/X.js'.`, name);
+      + `and import them from there: import X from '${this.conventions.packageOf(children[0]!)}/${this.conventions.dirs.entities}/X.js'.`, name);
   }
 
   /** A class takes the place of its parent's by its name: one that does not extend it took it by accident. */
@@ -141,7 +141,7 @@ export class FrondTree {
     const asked = this.fronds.named(extended ?? '')?.providers.filter(({ abstract }) => abstract).map(({ ctor }) => ctor.name) ?? [];
     if (asked.length === 0) return `No frond is named '${path}'. This project has: ${names}.`;
 
-    return `'${extended}' asks for a class of yours that extends ${asked.join(', ')}. Write it in ${directoryOf(key, 'services', this.conventions)}.`;
+    return `'${extended}' asks for a class of yours that extends ${asked.join(', ')}. Write it in ${this.conventions.directoryOf(key, 'services')}.`;
   }
 
   private isExpectedAbsent({ key }: KeyedFrondEntry): boolean {

@@ -1,11 +1,7 @@
 import { basename, join } from 'node:path';
 import type { Conventions } from '@fougere/core';
-import {
-  addressOf, FrondConfigReading, getPresenterFields, isCollect, isExtension, isPresent, Key, keyOf, Term, viewIn, viewsOf,
-  type CollectorEntry, type EntityEntry, type Extended, type ExtensionEntry, type FrondDescriptor, type HandlerEntry,
-  type PresenterEntry, type ProviderEntry, type SeedEntry, type VocabularyEntry,
-} from '@fougere/core/descriptor';
-import { loadFrondConfig } from '@fougere/core/node';
+import { addressOf, FrondConfigReading, getPresenterFields, isCollect, isExtension, isPresent, Key, keyOf, Term, viewIn, viewsOf, type CollectorEntry, type EntityEntry, type Extended, type ExtensionEntry, type FrondDescriptor, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type VocabularyEntry } from '@fougere/core/descriptor';
+import { FrondConfigFile } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME, lowerFirst, type SchemaView } from '@fougere/schema';
 import { ComputedFields } from '../operation/ComputedFields.js';
 import { HandlerOperations, type FrondContext } from '../operation/HandlerOperations.js';
@@ -64,7 +60,7 @@ export class FrondScan {
     const extensions = await this.readEach('extensions', (filePath) => this.extension(filePath));
     const collectors = await readServices(isCollect, (scanned, ctor) => this.collector(scanned, ctor));
 
-    const config = await loadFrondConfig(this.source.path);
+    const config = await new FrondConfigFile(this.source.path).load();
     const context: FrondContext = {
       collectorTypes: new Set(collectors.map((collector) => collector.typeName)),
       configuredInputs: new Set(Object.entries(config?.operations ?? {}).filter(([, { input }]) => input !== undefined).map(([address]) => address)),

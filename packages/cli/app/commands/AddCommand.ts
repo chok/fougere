@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { resolveConventions } from '@fougere/core';
 import { lowerFirst } from '@fougere/core/contract';
-import { loadConfig } from '@fougere/core/node';
+import { Conventions } from '@fougere/core';
+import { Project } from '@fougere/core/node';
 import ProjectWriter from '../../fronds/scaffold/services/ProjectWriter.js';
 import { Command, type Typed } from '../../src/command/Command.js';
 import { ProjectPlan } from '../../src/composer/ProjectPlan.js';
@@ -26,8 +26,8 @@ export default class AddCommand extends Command {
 
   private async addFrond(name: string, entity: string | undefined): Promise<void> {
     const root = this.projectRoot();
-    const config = await loadConfig(root);
-    const source = new FrondSource(root, name, resolveConventions(config.conventions));
+    const config = await new Project(root).config();
+    const source = new FrondSource(root, name, new Conventions(config.conventions));
     ProjectPlan.refusePiece('fronds', name);
     if (source.exists()) throw new Error(`The project already has a frond ${name}.`);
     if (!entity) throw new Error(`What does ${name} hold? Name it: fougere add frond ${name} --entity Invoice`);

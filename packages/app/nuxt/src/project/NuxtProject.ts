@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { createJiti } from 'jiti';
-import { resolveConventions, type Conventions, type FougereConfig } from '@fougere/core';
-import { JITI_OPTIONS, appNameOf, configFileNear, frondAliases, loadNearestConfig, refuseUnknownApps, setModuleLoader } from '@fougere/core/node';
+import { Conventions, type FougereConfig } from '@fougere/core';
+import { JITI_OPTIONS, Project, ConfigFile, setModuleLoader } from '@fougere/core/node';
 import type { ModuleOptions } from './ModuleOptions.js';
 import { ProjectFronds } from './ProjectFronds.js';
 
@@ -25,19 +25,20 @@ export class NuxtProject {
   ) {}
 
   static async around(directory: string, options: ModuleOptions): Promise<NuxtProject> {
-    const root = options.rootFrom(directory);
+    const project = new Project(options.rootFrom(directory));
+    const configFile = ConfigFile.near(directory);
     NuxtProject.loadModulesWith();
     const overrides = options.config;
-    const config: FougereConfig = { ...await loadNearestConfig(directory), ...overrides };
-    refuseUnknownApps(config, root);
+    const config: FougereConfig = { ...await configFile?.load(), ...overrides };
+    project.refuseUnknownApps(config);
 
-    const conventions = resolveConventions(config.conventions);
-    const aliases = await frondAliases(root, conventions);
+    const conventions = new Conventions(config.conventions);
+    const aliases = await project.aliases(conventions);
     NuxtProject.loadModulesWith(aliases);
 
     return new NuxtProject(
-      root, appNameOf(root, directory), config, overrides, configFileNear(directory), conventions, aliases,
-      await ProjectFronds.in(root, conventions),
+      project.root, project.appAt(directory), config, overrides, configFile?.path, conventions, aliases,
+      await ProjectFronds.in(project.root, conventions),
     );
   }
 

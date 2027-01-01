@@ -1,7 +1,7 @@
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { resolveConventions, type Conventions } from '@fougere/core';
-import { JITI_OPTIONS, frondAliases, loadConfig, setModuleLoader } from '@fougere/core/node';
+import { Conventions } from '@fougere/core';
+import { JITI_OPTIONS, Project, setModuleLoader } from '@fougere/core/node';
 
 /** How the TypeScript of a project is imported: by jiti, `@fronds/<name>` included. */
 export class ProjectLoader {
@@ -17,8 +17,9 @@ export class ProjectLoader {
     };
 
     use({});
-    const conventions = resolveConventions((await loadConfig(root)).conventions);
-    use({ alias: await frondAliases(root, conventions) });
+    const project = new Project(root);
+    const conventions = await project.conventions();
+    use({ alias: await project.aliases(conventions) });
 
     return conventions;
   }

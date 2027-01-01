@@ -1,7 +1,7 @@
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { applyConfig, createApp, InstalledTerms, Logger, migrating, resolveConventions, Topology } from '@fougere/core';
-import { JITI_OPTIONS, appRunningIn, configFileNear, configModules, frondAliases, loadNearestConfig, projectNameOf, projectRootOf, setModuleLoader } from '@fougere/core/node';
+import { applyConfig, createApp, InstalledTerms, Logger, migrating, Conventions, Topology } from '@fougere/core';
+import { JITI_OPTIONS, Project, ConfigFile, configModules, setModuleLoader } from '@fougere/core/node';
 import { appOptionsOf, ProcessOptions, resolveStorage, type ResolvedStorage } from '@fougere/defaults';
 import type { App, CreateAppOptions, FougereConfig } from '@fougere/core';
 import { HostedProject } from '../project/HostedProject.js';
@@ -49,7 +49,7 @@ export class HostedApp {
   }
 
   private get root(): string {
-    return process.env.FOUGERE_ROOT ?? projectRootOf(this.directory);
+    return process.env.FOUGERE_ROOT ?? Project.around(this.directory).root;
   }
 
   private async readConfig(): Promise<FougereConfig> {
@@ -57,7 +57,7 @@ export class HostedApp {
 
     await this.loadSourcesWith();
 
-    return loadNearestConfig(configFileNear(this.directory) === undefined ? this.root : this.directory);
+    return await (ConfigFile.near(this.directory) ?? ConfigFile.near(this.root))?.load() ?? {};
   }
 
   private async boot(): Promise<App> {
@@ -67,7 +67,7 @@ export class HostedApp {
 
     const config = await this.configured();
     applyConfig(config);
-    if (this.readsSources()) await this.loadSourcesWith(await frondAliases(this.root, resolveConventions(config.conventions)));
+    if (this.readsSources()) await this.loadSourcesWith(await new Project(this.root).aliases(new Conventions(config.conventions)));
 
     const read = this.options.fronds ? this.options : await appOptionsOf(this.root, { conventions: config.conventions });
     const app = await InstalledTerms.installFor(read.vocabulary ?? [], async () => createApp(await this.appOptions(config, read)));
@@ -79,13 +79,13 @@ export class HostedApp {
 
   private async appOptions(config: FougereConfig, { fronds = [], vocabulary }: Pick<CreateAppOptions, 'fronds' | 'vocabulary'>): Promise<CreateAppOptions> {
     const { app, remoteTransport, extensions = [], storage: given } = this.options;
-    const name = app ?? appRunningIn(this.directory);
+    const name = app ?? Project.around(this.directory).appAt(this.directory);
     const placement = new Topology(config).placement(undefined, name);
     const { fronds: fromConfig } = await configModules(config.fronds);
     const storage = given ?? resolveStorage(config.sources, this.root);
 
     return new ProcessOptions({
-      name: name ?? projectNameOf(this.root),
+      name: name ?? new Project(this.root).name,
       config,
       placement,
       fronds: [...fronds, ...fromConfig],

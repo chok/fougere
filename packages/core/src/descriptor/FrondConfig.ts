@@ -1,7 +1,4 @@
-import { resolve } from 'node:path';
-import { ProjectFile } from '../ProjectFile.js';
 import type { NameOf } from '../NameOf.js';
-import { existsSync } from 'node:fs';
 import type { OperationOverride } from './OperationOverride.js';
 import type { FougereFrondProtocols } from './FougereFrondProtocols.js';
 
@@ -23,25 +20,7 @@ export interface FrondConfig {
   operations?: Record<`${string}.${string}`, OperationOverride>;
 }
 
-
 /** Define a frond configuration (typed identity helper). */
 export function defineFrond(config: FrondConfig): FrondConfig {
   return config;
-}
-
-
-const FROND_CONFIG_FILES = ['frond.config.ts', 'frond.config.js', 'frond.config.mjs'];
-
-/** A frond's `frond.config.{ts,js,mjs}`, or `undefined` when it has none. */
-export async function loadFrondConfig(frondPath: string): Promise<FrondConfig | undefined> {
-  const path = frondConfigFileIn(frondPath);
-  if (!path) return undefined;
-  const mod = await new ProjectFile(path).load();
-
-  return mod.default ?? mod;
-}
-
-/** The `frond.config.ts` a frond directory holds, if it holds one. */
-export function frondConfigFileIn(frondPath: string): string | undefined {
-  return FROND_CONFIG_FILES.map((file) => resolve(frondPath, file)).find((path) => existsSync(path));
 }

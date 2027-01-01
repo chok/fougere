@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { frondPackage, resolveConventions, type Conventions } from '@fougere/core';
-import { loadConfig, projectRootOf } from '@fougere/core/node';
+import { Conventions } from '@fougere/core';
+import { Project } from '@fougere/core/node';
 
 export default class PackHandler {
   private static readonly OPTIONS = {
@@ -19,15 +19,15 @@ export default class PackHandler {
 
   /** Compile a frond's entities into a package. */
   async execute(input: { frond: string }): Promise<{ path: string; entities: string[] }> {
-    const root = projectRootOf(process.cwd());
-    const conventions = resolveConventions((await loadConfig(root)).conventions);
-    const directory = join(root, conventions.fronds, input.frond);
+    const project = Project.around(process.cwd());
+    const conventions = await project.conventions();
+    const directory = join(project.root, conventions.fronds, input.frond);
     if (!existsSync(directory)) throw new Error(`Frond '${input.frond}' not found at ${directory}`);
 
     const entities = this.entitiesIn(join(directory, conventions.dirs.entities));
     this.writeIndex(directory, conventions, entities);
     this.compile(directory, conventions.dirs.entities);
-    this.writeManifest(directory, frondPackage(input.frond, conventions), conventions.dirs.entities);
+    this.writeManifest(directory, conventions.packageOf(input.frond), conventions.dirs.entities);
 
     return { path: join(directory, 'dist'), entities };
   }

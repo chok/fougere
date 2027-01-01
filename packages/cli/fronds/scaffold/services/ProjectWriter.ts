@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { DEFAULT_CONVENTIONS } from '@fougere/core';
+import { Conventions } from '@fougere/core';
 import { FACADE, REMOTES } from '@fougere/core/node';
 import type { Plan } from '../../../src/composer/Plan.js';
 import { AppShell } from '../../../src/scaffold/AppShell.js';
@@ -62,7 +62,7 @@ export default class ProjectWriter {
       mkdirSync(dirname(directory), { recursive: true });
       await this.shell.create(scaffold.create, dirname(directory), name, manager);
       progress(`Adding Fougere to apps/${name}`);
-      const [fronds, remotes, facade] = [DEFAULT_CONVENTIONS.fronds, REMOTES, FACADE].map((path) => join(workspace.directory, path)) as [string, string, string];
+      const [fronds, remotes, facade] = [Conventions.default.fronds, REMOTES, FACADE].map((path) => join(workspace.directory, path)) as [string, string, string];
       new AppShell(directory, { fronds, remotes, facade }).add(scaffold);
     }
 
@@ -92,7 +92,7 @@ export default class ProjectWriter {
     const workspace = this.createWorkspace(directory, plan.name, manager);
     for (const { template, name } of plan.fronds) {
       progress(`Adding the ${name} frond`);
-      Starters.frond(template).copyTo(join(directory, DEFAULT_CONVENTIONS.fronds, name));
+      Starters.frond(template).copyTo(join(directory, Conventions.default.fronds, name));
     }
     for (const { template, name } of plan.apps) await this.addApp(workspace, template, name, manager, progress);
     this.addExamples(directory, plan);

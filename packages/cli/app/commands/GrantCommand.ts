@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { resolveConventions, Topology } from '@fougere/core';
-import { loadConfig } from '@fougere/core/node';
+import { Conventions, Topology } from '@fougere/core';
+import { Project } from '@fougere/core/node';
 import { Command, type Typed } from '../../src/command/Command.js';
 import { RootKey } from '../../src/RootKey.js';
 
@@ -19,8 +19,8 @@ export default class GrantCommand extends Command {
   }
 
   private async fronds(): Promise<string[]> {
-    const config = await loadConfig(this.projectRoot());
-    const scanned = await readdir(join(this.projectRoot(), resolveConventions(config.conventions).fronds)).catch(() => []);
+    const config = await new Project(this.projectRoot()).config();
+    const scanned = await readdir(join(this.projectRoot(), new Conventions(config.conventions).fronds)).catch(() => []);
 
     return [...scanned, ...Object.keys(config.fronds ?? {}), ...Object.keys(new Topology(config).addresses())];
   }

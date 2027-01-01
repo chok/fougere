@@ -1,7 +1,7 @@
 import { existsSync, realpathSync, watch } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve, sep } from 'node:path';
-import { DEFAULT_CONVENTIONS, type Conventions } from '@fougere/core';
+import { Conventions } from '@fougere/core';
 import { REMOTES } from '@fougere/core/node';
 
 /** The files a project runs from in development, whose change starts it again. */
@@ -11,7 +11,7 @@ export class ProjectSources {
 
   private static readonly ROOT_FILE = /^(fougere\.config|fronds)\.m?[jt]s$/;
 
-  constructor(private readonly root: string, private readonly conventions: Conventions = DEFAULT_CONVENTIONS) {}
+  constructor(private readonly root: string, private readonly conventions: Conventions = Conventions.default) {}
 
   /** Calls `onChange` once per change of a frond or of the config, until what it answers is called; keeps no process alive by itself. */
   watch(onChange: () => void): () => void {

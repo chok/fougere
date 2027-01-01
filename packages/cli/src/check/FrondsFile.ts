@@ -1,5 +1,5 @@
 import type { Diagnostic, FrondDescriptor } from '@fougere/core';
-import { appOptionsFileIn, appOptionsIn } from '@fougere/core/node';
+import { Project, ProjectFile } from '@fougere/core/node';
 
 /** The fronds a project writes by hand in `fronds.ts`, against those its sources hold. */
 export class FrondsFile {
@@ -7,9 +7,9 @@ export class FrondsFile {
 
   /** The handlers and the operations the file leaves out, which the app starts without. */
   async missing(): Promise<Omit<Diagnostic, 'severity'>[]> {
-    const filePath = appOptionsFileIn(this.project.root);
+    const filePath = new Project(this.project.root).frondsFile;
     if (!filePath) return [];
-    const { fronds: writtenFronds } = await appOptionsIn(filePath);
+    const { fronds: writtenFronds } = await new ProjectFile(filePath).appOptions();
 
     return this.project.fronds.flatMap(({ name, handlers }) => handlers.flatMap(({ ctor, operations }) => {
       const handler = writtenFronds.find((frond) => frond.name === name)?.handlers.find((one) => one.ctor.name === ctor.name);

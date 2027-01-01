@@ -752,7 +752,7 @@ a host as a tarball and never runs its code. An app is a workspace member, so th
 `Shell` is injected: `cli/tests/fixtures-shell/` holds each tool's measured output, and
 `door:check` runs the real ones for every host of `CHECKED` (`cli/src/composer/Offered.ts`). The
 composer asks among `OFFERED` beside it, Nuxt alone: a host can be checked and reachable by `--app`
-without being one the project proposes. No starter names the workspace: `projectRootOf` (`core/src/config/FougereConfig.ts`) is
+without being one the project proposes. No starter names the workspace: `Project.around` (`core/src/project/Project.ts`) is
 the nearest directory, up from the app, holding `fronds/` — or a config file, holding none yet —
 and Nuxt, Vite, Next and the oclif starter all read it, so `root` is an EXCEPTION written only when
 the fronds sit elsewhere; every starter used to write `'../..'`, a fact the tree already stated.
@@ -816,7 +816,7 @@ because they cross a process boundary.
 
 **Every app boots from `fronds.ts`, and the scan only writes it** — a file beside
 `fougere.config.ts`: imports and `frond()` calls, the fronds as default export and the process's
-terms as `vocabulary`. `appOptionsIn` (`@fougere/core/node`) reads one, `writeAppOptions`
+terms as `vocabulary`. `ProjectFile.appOptions` (`@fougere/core/node`) reads one, `writeAppOptions`
 (`@fougere/compiler`) writes `.fougere/fronds.generated.ts` from the sources, and `appOptionsOf(root)`
 (`@fougere/defaults`) is the two end to end — the project's file when it wrote one, the scan's
 otherwise. `createApp` takes `fronds:` and nothing else: it took `scan:` too, and each host booted a
@@ -836,10 +836,10 @@ import. Pinned by `defaults/tests/statement.test.ts`, `compiler/tests/statement.
 `remotes/<name>`, the `paths` of `@fougere/core/tsconfig`. A tool that reads `paths` reads
 them there: TypeScript, Next, Vite 8 (`resolve.tsconfigPaths`, set by `fougere()`), Nuxt's pages
 (`prepare:types` writes the line into the tsconfig Nuxt generates). One that does not is handed a
-table at its start — `frondAliases` (`core/src/project/FrondAliases.ts`), for jiti, Nitro, `fougereTest()`
+table at its start — `Project.aliases` (`core/src/project/Project.ts`), for jiti, Nitro, `fougereTest()`
 and Next's two bundlers, whose `paths` never map a `.js` request onto the `.ts` beside it — and it
 reads the fronds only at that start anyway. A rename is a `paths` entry of the project's root `tsconfig.json`
-(`frondNamesOf`), since TypeScript is the reader no config reaches; `fougere.frond` in a
+(`FrondDirectories.names`), since TypeScript is the reader no config reaches; `fougere.frond` in a
 `package.json` is gone. A frond is not a workspace member and has no `package.json`: the starter's
 workspace holds the apps alone (`"workspaces": ["apps/*"]`), because Next writes `typescript ^5`
 where Vite writes `~6.0.2` and no single manifest holds both. It is written with the first app
@@ -1091,7 +1091,7 @@ are its own gestures and it writes no code; a source with a place of its own sta
 Required — sources.env, MEILI_KEY`). Text becomes a value through `Shapes.fromText`, the one reader
 a form, a flag, a query parameter and the environment share. It replaced the `Config` builtin, an
 untyped `env.get` nobody read, and the workspace→app cascade of config files: an app reads the
-nearest file (`loadNearestConfig`). Pinned by `core/tests/values.test.ts`,
+nearest file (`ConfigFile.near`). Pinned by `core/tests/values.test.ts`,
 `defaults/tests/values.test.ts` and `adapter/env/tests/`.
 
 **`protocols:` serves, an import makes available** — `FougereProtocols` and the `Protocols`

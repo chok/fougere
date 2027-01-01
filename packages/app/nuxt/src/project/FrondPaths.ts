@@ -1,7 +1,6 @@
 import { join, relative } from 'node:path';
 import type { Nuxt } from '@nuxt/schema';
-import { frondPackage } from '@fougere/core';
-import { REMOTES, frondNamesOf } from '@fougere/core/node';
+import { REMOTES, Project } from '@fougere/core/node';
 import type { NuxtProject } from './NuxtProject.js';
 
 /** `@fronds/<name>`, told to each tool of Nuxt that resolves an import. */
@@ -25,7 +24,7 @@ export class FrondPaths {
     const { root, conventions } = this.project;
     const local = join(root, conventions.fronds);
     const filesOf = (directory: string) => `${relative(buildDir, directory)}/*`;
-    const renamed = [...frondNamesOf(root, conventions)].map(([directory, name]) => [`${frondPackage(name, conventions)}/*`, [filesOf(join(local, directory))]]);
+    const renamed = [...new Project(root).frondDirectories(conventions).names()].map(([directory, name]) => [`${conventions.packageOf(name)}/*`, [filesOf(join(local, directory))]]);
 
     return { [`${conventions.scope}/*`]: [filesOf(local), filesOf(join(root, REMOTES))], ...Object.fromEntries(renamed) };
   }

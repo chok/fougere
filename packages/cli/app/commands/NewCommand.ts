@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { isProject, projectRootOf } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import ProjectWriter from '../../fronds/scaffold/services/ProjectWriter.js';
 import { Command, type Typed } from '../../src/command/Command.js';
 import { Composer } from '../../src/composer/Composer.js';
@@ -28,9 +28,9 @@ export default class NewCommand extends Command {
   private readonly hasTerminal = Boolean(process.stdin.isTTY);
 
   async run(typed: Typed): Promise<void> {
-    const around = projectRootOf(this.cwd);
-    if (isProject(around)) {
-      throw new Error(`You are inside the project ${basename(around)}.\nTo add to it: fougere add frond ${typed.name || 'billing'} --entity Invoice, or fougere add app next`);
+    const around = Project.around(this.cwd);
+    if (around.exists()) {
+      throw new Error(`You are inside the project ${basename(around.root)}.\nTo add to it: fougere add frond ${typed.name || 'billing'} --entity Invoice, or fougere add app next`);
     }
     this.ui.intro();
     const named = typed.local ? new PackageManager('pnpm') : await writtenFor(typed.packageManager as string | undefined, this.cwd);

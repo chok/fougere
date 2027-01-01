@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { BootError, bootRefusals, type CreateAppOptions, type FougereConfig, InstalledTerms, type Reason, Topology } from '@fougere/core';
-import { appsIn, configModules } from '@fougere/core/node';
+import { Project, configModules } from '@fougere/core/node';
 import { SourceEntry } from '../storage/SourceEntry.js';
 import { storageUnopened } from '../storage/resolveStorage.js';
 import { ProcessOptions } from './ProcessOptions.js';
@@ -14,7 +14,7 @@ export function refusalsOf(root: string, config: FougereConfig, read: Read): Pro
 }
 
 async function reasonsOf(root: string, config: FougereConfig, { fronds, vocabulary }: Read): Promise<readonly Reason[]> {
-  const directories = [root, ...appsIn(root).map((app) => join(root, 'apps', app))];
+  const directories = [root, ...new Project(root).apps.map((app) => join(root, 'apps', app))];
   const ofSources = Object.entries(config.sources ?? {}).flatMap(([name, entry]) => new SourceEntry(name, entry).refusals(directories));
   try {
     const fromConfig = await configModules(config.fronds, new ProjectModules(root).load);

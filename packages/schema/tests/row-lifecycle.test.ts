@@ -9,19 +9,7 @@
  * These tests are what a storage adapter no longer has to write.
  */
 import { describe, it, expect } from 'vitest';
-import {
-  RowLifecycle,
-  created,
-  date,
-  entity,
-  Generators,
-  number,
-  oneOf,
-  optional,
-  primary,
-  text,
-  updated,
-} from '../src/index.js';
+import { RowLifecycle, created, date, entity, Generators, number, oneOf, optional, primary, text, updated } from '../src/index.js';
 
 class Product extends entity({
   id: primary(),

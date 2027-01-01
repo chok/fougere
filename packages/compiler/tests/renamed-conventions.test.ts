@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
-import { resolveConventions } from '@fougere/core';
-import { loadConfig, frondAliases } from '@fougere/core/node';
+import { Conventions } from '@fougere/core';
+import { Project } from '@fougere/core/node';
 import { scanProject } from '../src/index.js';
 
 /**
@@ -39,11 +39,11 @@ describe('a project that renamed the convention', () => {
    * for as long as it existed; what stops that repeating is asserting the read.
    */
   it('is what the config file says', async () => {
-    expect((await loadConfig(renamed)).conventions).toEqual(conventions);
+    expect((await new Project(renamed).config()).conventions).toEqual(conventions);
   });
 
   it('resolves an import under the declared scope', async () => {
-    expect(await frondAliases(renamed, resolveConventions(conventions)))
+    expect(await new Project(renamed).aliases(new Conventions(conventions)))
       .toEqual({ '@presse/press': join(renamed, 'domains', 'press') });
   });
 

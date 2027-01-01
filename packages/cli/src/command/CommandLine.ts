@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { App } from '@fougere/core';
-import { isProject, projectRootOf } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import { defineCommand, runCommand } from 'citty';
 import { ProjectLoader } from '../ProjectLoader.js';
 import { Ui } from '../terminal/Ui.js';
@@ -60,7 +60,7 @@ export class CommandLine {
 
     const isHelp = words.some((word) => word === '--help' || word === '-h');
     if (!isHelp && CommandOf.readsProject) this.refuseOutside(words);
-    if (!CommandOf.runsBuild) await ProjectLoader.install(projectRootOf(process.cwd()));
+    if (!CommandOf.runsBuild) await ProjectLoader.install(Project.around(process.cwd()).root);
     if (!isHelp) return void await runCommand(definition, { rawArgs: [...words] });
 
     const word = words.find((one) => !one.startsWith('-'));
@@ -71,8 +71,8 @@ export class CommandLine {
   private refuseOutside(words: readonly string[]): void {
     const typed = new TypedFlags(words).entries(['root']).find(([name]) => name === 'root')?.[1];
     if (typeof typed === 'string') {
-      if (!isProject(resolve(typed))) throw new Error(`No Fougere project in ${typed}.`);
-    } else if (!isProject(projectRootOf(process.cwd()))) {
+      if (!new Project(resolve(typed)).exists()) throw new Error(`No Fougere project in ${typed}.`);
+    } else if (!Project.around(process.cwd()).exists()) {
       throw new Error('No Fougere project here, nor above.\nGo into one, or create it: fougere new shop');
     }
   }

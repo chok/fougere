@@ -1,14 +1,10 @@
-import { dirname, join, resolve } from 'node:path';
-import { existsSync } from 'node:fs';
 import type { LogLevel } from '../builtin/LogLevel.js';
 import type { ConventionsInput } from './ConventionsInput.js';
 import type { SourceConfig } from '../extension/SourceConfig.js';
 import type { PortChoice } from '../extension/PortChoice.js';
-import { ProjectFile } from '../ProjectFile.js';
 import type { ProtocolConfig } from '../extension/Protocol.js';
 import type { FrondEntries } from './FrondEntries.js';
 import type { NameOf } from '../NameOf.js';
-import { DEFAULT_CONVENTIONS } from './Conventions.js';
 import type { StateEntry } from '../extension/FougereStates.js';
 import type { ServerConfig } from './ServerConfig.js';
 import type { AppEntry, ProcessEntry } from './Topology.js';
@@ -51,63 +47,4 @@ export interface FougereConfig {
    * Ex: `{ use: [cors()] }`.
    */
   server?: ServerConfig;
-}
-
-const CONFIG_FILES = ['fougere.config.ts', 'fougere.config.js', 'fougere.config.mjs'];
-
-/** The config file a directory holds, if it holds one. */
-export function configFileIn(dir: string): string | undefined {
-  return CONFIG_FILES.map((file) => resolve(dir, file)).find((path) => existsSync(path));
-}
-
-const STATEMENT_FILES = ['fronds.ts', 'fronds.mts', 'fronds.js', 'fronds.mjs'];
-
-/** Where `fougere build` writes the project as JavaScript, and `fougere serve` starts it from. */
-export const BUILD_DIRECTORY = join('.fougere', 'build');
-
-/** The fronds a directory states by hand — `frond()` calls beside the config, booted with no scan. */
-export function appOptionsFileIn(dir: string): string | undefined {
-  return STATEMENT_FILES.map((file) => resolve(dir, file)).find((path) => existsSync(path));
-}
-
-/** The project an app belongs to: the nearest directory, from `dir` up, holding the fronds or a config file. */
-export function projectRootOf(dir: string): string {
-  const up = (holds: (at: string) => boolean): string | undefined => {
-    for (let at = resolve(dir); ; at = dirname(at)) {
-      if (holds(at)) return at;
-      if (dirname(at) === at) return undefined;
-    }
-  };
-
-  return up((at) => existsSync(join(at, DEFAULT_CONVENTIONS.fronds))) ?? up((at) => configFileIn(at) !== undefined) ?? resolve(dir);
-}
-
-/** Whether a directory is a project: it holds the fronds or a config file. */
-export function isProject(dir: string): boolean {
-  return existsSync(join(dir, DEFAULT_CONVENTIONS.fronds)) || configFileIn(dir) !== undefined;
-}
-
-/** The config a directory holds, empty when it holds none. */
-export async function loadConfig(root: string, { fresh }: { fresh?: boolean } = {}): Promise<FougereConfig> {
-  const path = configFileIn(root);
-  if (!path) return {};
-
-  const exported = await new ProjectFile(path).load(fresh ? { fresh } : undefined);
-
-  return exported.default ?? exported;
-}
-
-/** The config an app reads: the nearest file, from `dir` up. */
-export async function loadNearestConfig(dir: string): Promise<FougereConfig> {
-  const file = configFileNear(dir);
-
-  return file === undefined ? {} : loadConfig(dirname(file));
-}
-
-/** The nearest config file, from `dir` up — what an app reads. */
-export function configFileNear(dir: string): string | undefined {
-  for (let at = resolve(dir); ; at = dirname(at)) {
-    const file = configFileIn(at);
-    if (file !== undefined || dirname(at) === at) return file;
-  }
 }

@@ -27,7 +27,7 @@
  * not expose the compiler API this walks.
  *
  * A file under a CONVENTION directory — `entities/`, `handlers/`, the twelve of
- * `DEFAULT_CONVENTIONS.dirs` — is exempt from the second: the scan places it, so where it
+ * `Conventions.default.dirs` — is exempt from the second: the scan places it, so where it
  * sits is its declaration and no rule here may move it. The list is imported rather than
  * repeated, because a thirteenth directory would otherwise be a second copy going stale.
  *
@@ -53,13 +53,13 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import ts from '@typescript/typescript6';
-import { DEFAULT_CONVENTIONS } from '../packages/core/src/config/Conventions.ts';
+import { Conventions } from '../packages/core/src/config/Conventions.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SKIP = new Set(['node_modules', 'dist', 'tests', 'test', '__tests__', 'template', 'templates', '.fougere']);
 
 /** A file in one of these is placed by the scan, so where it sits IS its declaration. */
-const PLACED = new Set(Object.values(DEFAULT_CONVENTIONS.dirs));
+const PLACED = new Set(Object.values(Conventions.default.dirs));
 
 function sources(dir: string, found: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {

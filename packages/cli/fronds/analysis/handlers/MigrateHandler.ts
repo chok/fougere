@@ -1,5 +1,5 @@
-import { loadConfig } from '@fougere/core/node';
-import { resolveConventions, sourceViewOf } from '@fougere/core';
+import { Project } from '@fougere/core/node';
+import { Conventions, sourceViewOf } from '@fougere/core';
 import type { Database, Migration, StepChange } from '@fougere/adapter-sql';
 import type { SetDiff } from '@fougere/schema';
 import { EntityShapes } from '../../../src/frozen/EntityShapes.js';
@@ -33,7 +33,7 @@ export default class MigrateHandler {
   /** Bring the database up to the entities. */
   async execute(input: Omit<Migrate, 'json'>): Promise<MigrationPlan> {
     const scan = await this.projectScan.at(input.root ?? undefined);
-    const fronds = FrozenFrond.among(scan.fronds, resolveConventions(scan.config.conventions).dirs.versions);
+    const fronds = FrozenFrond.among(scan.fronds, new Conventions(scan.config.conventions).dirs.versions);
     const versions = await Promise.all(fronds.map((frond) => frond.versions.list()));
     const nothing: MigrationPlan = { chain: this.chainOf(versions.flat()), changes: [], losses: [], added: [], warnings: [], ran: [], checked: [], refusals: [] };
 
@@ -41,7 +41,7 @@ export default class MigrateHandler {
     if (refusals.length > 0) return { ...nothing, refusals };
 
     const { bootApp, resolveStorage } = await import('@fougere/defaults');
-    const storage = resolveStorage((await loadConfig(scan.root)).sources, scan.root);
+    const storage = resolveStorage((await new Project(scan.root).config()).sources, scan.root);
     try {
       const databases = (storage.sources?.() ?? []).flatMap((source) => {
         const database = storage.databaseOf?.(source) as Database | undefined;

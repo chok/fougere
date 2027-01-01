@@ -1,5 +1,5 @@
 import { nameOf, type Dependency, type Extended, type FrondDescriptor, type PresenterEntry } from '@fougere/core/descriptor';
-import { frondConfigFileIn } from '@fougere/core/node';
+import { FrondConfigFile } from '@fougere/core/node';
 import { lowerFirst } from '@fougere/schema';
 import { ClassWriter } from './ClassWriter.js';
 import type { Imports } from './Imports.js';
@@ -17,7 +17,7 @@ export class FrondWriter {
 
   render(): string {
     const { frond, imports } = this;
-    const config = frondConfigFileIn(frond.source.path);
+    const config = new FrondConfigFile(frond.source.path).path;
     const scope = frond.source.package?.split('/')[0];
     const members = [
       this.list('entities', frond.entities, ({ filePath, entityClass, name }) => {

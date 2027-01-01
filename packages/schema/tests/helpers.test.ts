@@ -1,31 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  bool,
-  created,
-  date,
-  email,
-  entity,
-  Field,
-  immutable,
-  indexed,
-  json,
-  list,
-  many,
-  nullable,
-  ON_DELETE,
-  number,
-  oneOf,
-  optional,
-  primary,
-  readOnly,
-  ref,
-  Role,
-  Shapes,
-  text,
-  unique,
-  updated,
-  url,
-} from '../src/index.js';
+import { bool, created, date, email, entity, Field, immutable, indexed, json, list, many, nullable, ON_DELETE, number, oneOf, optional, primary, readOnly, ref, Role, Shapes, text, unique, updated, url } from '../src/index.js';
 
 describe('helpers', () => {
   it('primary() creates an auto-generated id field (uuidv7 default)', () => {

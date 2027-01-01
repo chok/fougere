@@ -4,10 +4,7 @@
 import SchemaBuilder from '@pothos/core';
 import { registerType, registerInput, registerOperations } from '@fougere/adapter-graphql/pothos';
 import { categoryStorage, productStorage, customerStorage, orderLineStorage, orderStorage } from './db.js';
-import {
-  Category, Product, Customer, OrderLine, Order,
-  CreateProduct, UpdateProduct,
-} from './entities.js';
+import { Category, Product, Customer, OrderLine, Order, CreateProduct, UpdateProduct } from './entities.js';
 
 const builder = new SchemaBuilder<{}>({});
 

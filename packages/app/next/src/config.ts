@@ -2,8 +2,8 @@
 import { resolve } from 'node:path';
 import type { NextConfig } from 'next';
 import { HostedProject } from '@fougere/app/project';
-import { DEFAULT_CONVENTIONS } from '@fougere/core';
-import { projectRootOf } from '@fougere/core/node';
+import { Conventions } from '@fougere/core';
+import { Project } from '@fougere/core/node';
 import { BuildConfig } from './BuildConfig.js';
 
 const PRODUCTION_SERVER = 'phase-production-server';
@@ -15,9 +15,9 @@ const PRODUCTION_SERVER = 'phase-production-server';
 export function withFougere(config: NextConfig = {}, options: { root?: string } = {}): (phase: string) => Promise<NextConfig> {
   return async (phase) => {
     const app = process.cwd();
-    const root = options.root ? resolve(app, options.root) : projectRootOf(app);
+    const root = options.root ? resolve(app, options.root) : Project.around(app).root;
     process.env.FOUGERE_ROOT = root;
-    if (phase === PRODUCTION_SERVER) return new BuildConfig(config, { root, app, conventions: DEFAULT_CONVENTIONS }).all;
+    if (phase === PRODUCTION_SERVER) return new BuildConfig(config, { root, app, conventions: Conventions.default }).all;
 
     const project = new HostedProject(root);
     const [conventions] = await Promise.all([project.conventions(), project.writeDerived()]);

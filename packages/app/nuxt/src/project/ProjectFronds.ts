@@ -1,5 +1,5 @@
 import { BootError, Fronds, WITHOUT_GLOBAL_INSTALL, type Conventions, type ScanResult } from '@fougere/core';
-import { appOptionsFileIn, appOptionsIn } from '@fougere/core/node';
+import { Project, ProjectFile } from '@fougere/core/node';
 
 /** The fronds of a project: those its `fronds.ts` states, or those the scan finds and writes into one. */
 export class ProjectFronds {
@@ -12,13 +12,13 @@ export class ProjectFronds {
   ) {}
 
   static async in(root: string, conventions: Conventions): Promise<ProjectFronds> {
-    const file = appOptionsFileIn(root);
+    const file = new Project(root).frondsFile;
 
     return file === undefined ? ProjectFronds.fromScan(root, conventions) : ProjectFronds.fromFile(root, file);
   }
 
   private static async fromFile(root: string, file: string): Promise<ProjectFronds> {
-    const { fronds } = await appOptionsIn(file);
+    const { fronds } = await new ProjectFile(file).appOptions();
 
     return new ProjectFronds({ root, fronds: Fronds.list(fronds), diagnostics: [] }, file, '');
   }

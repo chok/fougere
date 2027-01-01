@@ -1,6 +1,5 @@
-import { resolve } from 'node:path';
 import { FrondTree, InstalledTerms } from '@fougere/core';
-import { loadConfig, projectRootOf } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import { scanProject } from '@fougere/compiler';
 import type { ScannedProject } from '../../../src/ScannedProject.js';
 import { ProjectLoader } from '../../../src/ProjectLoader.js';
@@ -9,10 +8,10 @@ import { ProjectLoader } from '../../../src/ProjectLoader.js';
 export default class ProjectScan {
   /** Scan the project at `root`, relative to where the command was invoked — the one around it when absent. */
   async at(root?: string): Promise<ScannedProject> {
-    const target = root ? resolve(root) : projectRootOf(process.cwd());
-    const conventions = await ProjectLoader.install(target, { from: import.meta.url });
-    const config = await loadConfig(target);
-    const scanned = await scanProject(target, undefined, conventions);
+    const project = root ? new Project(root) : Project.around(process.cwd());
+    const conventions = await ProjectLoader.install(project.root, { from: import.meta.url });
+    const config = await project.config();
+    const scanned = await scanProject(project.root, undefined, conventions);
 
     InstalledTerms.install((scanned.vocabulary ?? []).map(({ term }) => term));
 

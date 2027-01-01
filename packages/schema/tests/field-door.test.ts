@@ -1,22 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  created,
-  entity,
-  Field,
-  indexed,
-  list,
-  many,
-  nullable,
-  oneOf,
-  optional,
-  primary,
-  ref,
-  Role,
-  Schema,
-  text,
-  unique,
-  updated,
-} from '../src/index.js';
+import { created, entity, Field, indexed, list, many, nullable, oneOf, optional, primary, ref, Role, Schema, text, unique, updated } from '../src/index.js';
 import { FieldDeclarationValidator } from '../src/validator/FieldDeclarationValidator.js';
 
 /**

@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
-import { DEFAULT_CONVENTIONS, resolveConventions } from '@fougere/core';
-import { loadConfig } from '@fougere/core/node';
+import { Conventions } from '@fougere/core';
+import { Project } from '@fougere/core/node';
 
 /** What a test file says of its subject by where it sits: its project, and the frond it is under. */
 export class TestScope {
@@ -16,13 +16,13 @@ export class TestScope {
   static async find(path: string): Promise<TestScope | undefined> {
     const root = TestScope.rootOf(dirname(path));
     if (root === undefined) return undefined;
-    const { fronds } = resolveConventions((await loadConfig(root)).conventions);
+    const { fronds } = await new Project(root).conventions();
 
     return new TestScope(root, TestScope.frondIn(path, fronds));
   }
 
   private static rootOf(directory: string): string | undefined {
-    if (existsSync(join(directory, 'fougere.config.ts')) || existsSync(join(directory, DEFAULT_CONVENTIONS.fronds))) return directory;
+    if (existsSync(join(directory, 'fougere.config.ts')) || existsSync(join(directory, Conventions.default.fronds))) return directory;
     const parent = dirname(directory);
 
     return parent === directory ? undefined : TestScope.rootOf(parent);

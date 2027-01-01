@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { FACADE, frondNamesOf, REMOTES } from '@fougere/core/node';
+import { FACADE, Project, REMOTES } from '@fougere/core/node';
 import type { Conventions } from '@fougere/core';
 
 const FACADE_MODULE = '@fronds/facade';
@@ -42,7 +42,7 @@ export class FrondModules {
     const brought = (existsSync(remotes) ? readdirSync(remotes, { withFileTypes: true }) : [])
       .filter((entry) => entry.isDirectory() && !existsSync(join(this.local, entry.name)))
       .map(({ name }): [string, string] => [name, join(remotes, name)]);
-    const renamed = [...frondNamesOf(this.root, this.conventions)].map(([directory, name]): [string, string] => [name, join(this.local, directory)]);
+    const renamed = [...new Project(this.root).frondDirectories(this.conventions).names()].map(([directory, name]): [string, string] => [name, join(this.local, directory)]);
 
     return [...brought, ...renamed];
   }

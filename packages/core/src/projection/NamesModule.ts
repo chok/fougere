@@ -1,5 +1,5 @@
 import type { ScanResult } from '../scan.js';
-import { appsIn } from '../project/Apps.js';
+import { Project } from '../project/Project.js';
 
 /** Where the names sit, from the project's root: `include` of `@fougere/core/tsconfig` reads them there, beside the config. */
 export const NAMES = '.fougere/names.generated.d.ts';
@@ -19,7 +19,7 @@ class NamesModule {
       '  /** Every name this project declares, by kind. A config may write no other. */',
       '  interface FougereNames {',
       `    frond: ${NamesModule.union(fronds.map(({ name }) => name))};`,
-      `    app: ${NamesModule.union(appsIn(root))};`,
+      `    app: ${NamesModule.union(new Project(root).apps)};`,
       `    entity: ${NamesModule.union(entities)};`,
       `    handler: ${NamesModule.union(fronds.flatMap(({ handlers }) => handlers.map(({ ctor }) => ctor.name)))};`,
       `    provider: ${NamesModule.union(fronds.flatMap(({ providers }) => providers.map(({ ctor }) => ctor.name)))};`,

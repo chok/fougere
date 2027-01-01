@@ -12,7 +12,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Logger, setLogLevel, logLevel, applyConfig } from '../src/index.js';
-import { loadConfig } from '../src/node.js';
+import { Project } from '../src/node.js';
 
 afterEach(() => { setLogLevel('info'); vi.restoreAllMocks(); });
 
@@ -126,12 +126,12 @@ describe('loadConfig re-reading a file that changed', () => {
     const file = join(dir, 'fougere.config.mjs');
 
     await writeFile(file, "export default { logLevel: 'warn' };\n");
-    expect((await loadConfig(dir)).logLevel).toBe('warn');
+    expect((await new Project(dir).config()).logLevel).toBe('warn');
 
     await writeFile(file, "export default { logLevel: 'error' };\n");
     // Without `fresh`, the specifier is the same and the module is the one already read.
-    expect((await loadConfig(dir)).logLevel).toBe('warn');
-    expect((await loadConfig(dir, { fresh: true })).logLevel).toBe('error');
+    expect((await new Project(dir).config()).logLevel).toBe('warn');
+    expect((await new Project(dir).config({ fresh: true })).logLevel).toBe('error');
 
     await rm(dir, { recursive: true, force: true });
   });

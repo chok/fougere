@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { FACADE, frondAliases, RUNTIME_PACKAGES } from '@fougere/core/node';
+import { FACADE, Project, RUNTIME_PACKAGES } from '@fougere/core/node';
 import type { Conventions } from '@fougere/core';
 import type { HostedProject } from '@fougere/app/project';
 import type { UserConfig } from 'vite';
@@ -15,7 +15,7 @@ export class BuildConfig {
   async writeFor(project: HostedProject): Promise<void> {
     const conventions = await project.conventions();
     this.keepOutside();
-    this.resolveFronds({ '@fronds/facade': join(project.root, FACADE), ...await frondAliases(project.root, conventions) });
+    this.resolveFronds({ '@fronds/facade': join(project.root, FACADE), ...await new Project(project.root).aliases(conventions) });
     if (this.options.keepClassNames !== false) this.keepNames(this.namesOf(project, conventions));
   }
 

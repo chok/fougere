@@ -4,9 +4,9 @@ import fronds, * as statement from '../.fougere/fronds.generated.js';
 import { CommandLine } from './command/CommandLine.js';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { projectRootOf } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 
-const environmentFile = join(projectRootOf(process.cwd()), '.env');
+const environmentFile = join(Project.around(process.cwd()).root, '.env');
 if (existsSync(environmentFile)) process.loadEnvFile(environmentFile);
 
 setLogLevel(LogThreshold.fromEnvironment() ?? 'warn');

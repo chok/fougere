@@ -1,23 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  bool,
-  Bundle,
-  Card,
-  created,
-  entity,
-  immutable,
-  indexed,
-  many,
-  number,
-  optional,
-  primary,
-  readOnly,
-  ref,
-  text,
-  unique,
-  updated,
-  writeOnly,
-} from '../src/index.js';
+import { bool, Bundle, Card, created, entity, immutable, indexed, many, number, optional, primary, readOnly, ref, text, unique, updated, writeOnly } from '../src/index.js';
 
 class Author extends entity({
   id: primary(),

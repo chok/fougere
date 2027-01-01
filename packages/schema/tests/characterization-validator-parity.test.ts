@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  entity,
-  type Fields,
-  InputValidator,
-  primary,
-  readOnly,
-  type SchemaConstructor,
-  text,
-  type ValidationResult,
-} from '../src/index.js';
+import { entity, type Fields, InputValidator, primary, readOnly, type SchemaConstructor, text, type ValidationResult } from '../src/index.js';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 class Post extends entity({

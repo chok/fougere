@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveConventions, frondDirsOf, DEFAULT_CONVENTIONS } from '../src/index.js';
+import { Conventions } from '../src/index.js';
 
 /** Every name the scan reads, renamed: `fronds/` is `domains/`, and three directories move. */
 const conventions = {
@@ -8,14 +8,14 @@ const conventions = {
   dirs: { entities: 'models', handlers: 'usecases', services: 'helpers' },
 };
 
-describe('resolveConventions', () => {
+describe('Conventions', () => {
   it('answers the convention when nothing is declared', () => {
-    expect(resolveConventions()).toEqual(DEFAULT_CONVENTIONS);
-    expect(resolveConventions({})).toEqual(DEFAULT_CONVENTIONS);
+    expect(new Conventions()).toEqual(Conventions.default);
+    expect(new Conventions({})).toEqual(Conventions.default);
   });
 
   it('keeps the seven other directories when one is renamed', () => {
-    const resolved = resolveConventions({ dirs: { entities: 'models' } });
+    const resolved = new Conventions({ dirs: { entities: 'models' } });
     expect(resolved.dirs.entities).toBe('models');
     expect(resolved.dirs.handlers).toBe('handlers');
     expect(resolved.dirs.seeds).toBe('seeds');
@@ -29,12 +29,12 @@ describe('resolveConventions', () => {
    */
   /** `vocabulary` leads, and the order is load order: an entity may name what it registers. */
   it('derives the frond vocabulary from the names in force', () => {
-    expect(frondDirsOf(resolveConventions(conventions)))
+    expect(new Conventions(conventions).directories)
       .toEqual(['vocabulary', 'models', 'usecases', 'helpers', 'seeds', 'rules', 'versions', 'extensions']);
   });
 
   it('reads one directory once when two roles name the same one', () => {
-    expect(frondDirsOf(resolveConventions({ dirs: { services: 'code', handlers: 'code' } })))
+    expect(new Conventions({ dirs: { services: 'code', handlers: 'code' } }).directories)
       .toEqual(['vocabulary', 'entities', 'code', 'seeds', 'rules', 'versions', 'extensions']);
   });
 });

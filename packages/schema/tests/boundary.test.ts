@@ -1,19 +1,4 @@
-import {
-  Boundaries,
-  Boundary,
-  date,
-  entity,
-  Field,
-  InputValidator,
-  json,
-  list,
-  optional,
-  primary,
-  readOnly,
-  text,
-  Visibility,
-  writeOnly,
-} from '../src/index.js';
+import { Boundaries, Boundary, date, entity, Field, InputValidator, json, list, optional, primary, readOnly, text, Visibility, writeOnly } from '../src/index.js';
 import { describe, it, expect } from 'vitest';
 
 /** Cents on the wire, euros in the code — both describes below read this one alias. */

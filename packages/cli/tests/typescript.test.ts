@@ -6,9 +6,7 @@
  * one you would have written by hand.
  */
 import { describe, it, expect } from 'vitest';
-import {
-  Card, bool, date, entity, list, many, nullable, number, oneOf, optional, primary, ref, text,
-} from '@fougere/schema';
+import { Card, bool, date, entity, list, many, nullable, number, oneOf, optional, primary, ref, text } from '@fougere/schema';
 import { EntityTypes } from '../src/typescript/EntityTypes.js';
 import { ValueType } from '../src/typescript/ValueType.js';
 import { FacadeTypes } from '../src/typescript/FacadeTypes.js';

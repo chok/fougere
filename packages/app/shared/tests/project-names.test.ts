@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONVENTIONS } from '@fougere/core';
+import { Conventions } from '@fougere/core';
 import { HostedProject } from '../src/project.js';
 
 function projectWith(files: string[]): HostedProject {
@@ -15,7 +15,7 @@ function projectWith(files: string[]): HostedProject {
 
   return new HostedProject(root);
 }
-const namesOf = (files: string[]) => projectWith(files).entityNames(DEFAULT_CONVENTIONS).sort();
+const namesOf = (files: string[]) => projectWith(files).entityNames(Conventions.default).sort();
 
 describe('the entities of a project', () => {
   it('are named after their files, those of another project included', () => {

@@ -1,5 +1,5 @@
 import { createAppRunner, type App } from '@fougere/core';
-import { projectRootOf } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import type { Ui } from '../terminal/Ui.js';
 
 export type Typed = Record<string, unknown>;
@@ -33,7 +33,7 @@ export abstract class Command {
 
   /** The project around the directory the command is typed in. */
   protected projectRoot(): string {
-    return projectRootOf(process.cwd());
+    return Project.around(process.cwd()).root;
   }
 
   /** Calls an operation with what was typed, less the flags that only say how to print its answer, `--json` for one. */

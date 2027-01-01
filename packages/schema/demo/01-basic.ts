@@ -1,7 +1,7 @@
 /**
  * Demo 1 — Définition basique d'une entité
  */
-import { Shapes, entity, primary, text, number, bool, created, } from '../src/index.js';
+import { Shapes, entity, primary, text, number, bool, created } from '../src/index.js';
 
 // Une classe = une entité. Pas de decorators, pas de chaînage.
 class Product extends entity({

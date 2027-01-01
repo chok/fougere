@@ -2,8 +2,8 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createJiti } from 'jiti';
-import { type Conventions, FougereError, resolveConventions } from '@fougere/core';
-import { JITI_OPTIONS, REMOTES, configFileIn } from '@fougere/core/node';
+import { Conventions, FougereError, type FougereConfig } from '@fougere/core';
+import { JITI_OPTIONS, REMOTES, Project } from '@fougere/core/node';
 
 /** The project a host builds. */
 export class HostedProject {
@@ -13,12 +13,12 @@ export class HostedProject {
 
   /** The names its config changes, the others as they are. */
   async conventions(): Promise<Conventions> {
-    const file = configFileIn(this.root);
-    if (file === undefined) return resolveConventions();
+    const file = new Project(this.root).configFile;
+    if (!file) return new Conventions();
 
-    const config = await createJiti(import.meta.url, JITI_OPTIONS).import<{ default?: Config } & Config>(file);
+    const config = await createJiti(import.meta.url, JITI_OPTIONS).import<{ default?: Config } & Config>(file.path);
 
-    return resolveConventions((config.default ?? config).conventions);
+    return new Conventions((config.default ?? config).conventions);
   }
 
   /** The entities of its fronds, those of another project included, by the file each is written in: a build may not shorten these names. */
@@ -44,4 +44,4 @@ export class HostedProject {
   }
 }
 
-type Config = { conventions?: Parameters<typeof resolveConventions>[0] };
+type Config = Pick<FougereConfig, 'conventions'>;

@@ -1,25 +1,5 @@
 import { describe as group, it, expect } from 'vitest';
-import {
-  Bundle,
-  Card,
-  created,
-  email,
-  entity,
-  Field,
-  InputValidator,
-  json,
-  list,
-  many,
-  number,
-  ON_DELETE,
-  optional,
-  primary,
-  readOnly,
-  ref,
-  Role,
-  type SchemaView,
-  text,
-} from '../src/index.js';
+import { Bundle, Card, created, email, entity, Field, InputValidator, json, list, many, number, ON_DELETE, optional, primary, readOnly, ref, Role, type SchemaView, text } from '../src/index.js';
 import type { RoleRules } from '../src/axis/role/Role.js';
 import type { RelationDescriptor, RoleDescriptor } from '../src/projection/card/RoleDescriptor.js';
 import type { Entity } from '../src/entity/Entity.js';

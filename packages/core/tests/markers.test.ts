@@ -4,9 +4,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { Create, entity, primary, Primary, text, Update, type TypeNode } from '@fougere/schema';
-import {
-  createApp, createAppRunner, Event, frond, InvocationContext, Invocation, ListOptions, Markers, Page, State, type DeclaredOperation,
-} from '../src/index.js';
+import { createApp, createAppRunner, Event, frond, InvocationContext, Invocation, ListOptions, Markers, Page, State, type DeclaredOperation } from '../src/index.js';
 import { WrittenOperation } from '../src/frond/WrittenOperation.js';
 import { memory } from './memory.js';
 

@@ -1,8 +1,6 @@
 import { Box, Button, Card, Typography } from '@mui/material';
 import { useState, type ReactElement } from 'react';
-import {
-  Create, Datagrid, Edit, EditButton, Labeled, Pagination, ReferenceManyField, SaveButton, Show, SimpleForm, Toolbar, useCreatePath, useRecordContext, useTranslate,
-} from 'react-admin';
+import { Create, Datagrid, Edit, EditButton, Labeled, Pagination, ReferenceManyField, SaveButton, Show, SimpleForm, Toolbar, useCreatePath, useRecordContext, useTranslate } from 'react-admin';
 import { Link, useLocation } from 'react-router-dom';
 import type { AdminResource } from '../resource/AdminResource.js';
 import { useAdmin, useWords } from './AdminContext.js';

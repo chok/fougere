@@ -1,6 +1,6 @@
 import '@fougere/adapter-memory';
 import { IdentityCardReader, migrating, type App, type IdentityCard, type Transport } from '@fougere/core';
-import { projectRootOf } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import { boot } from '@fougere/defaults';
 import { createHttpTransport } from '@fougere/transport-http/client';
 import { Crossings } from '../fault/Crossings.js';
@@ -40,7 +40,7 @@ export class TestBoot {
   static async open(options: TestAppOptions): Promise<TestBoot> {
     const path = options.testPath ?? Worker.testPath;
     const scope = (options.root && options.fronds) || !path ? undefined : await TestScope.find(path);
-    const root = options.root ?? scope?.root ?? projectRootOf(process.cwd());
+    const root = options.root ?? scope?.root ?? Project.around(process.cwd()).root;
 
     return new TestBoot(options, await TestProject.at(root, options.db), scope?.frond);
   }

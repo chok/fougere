@@ -1,5 +1,5 @@
 import ts from '@typescript/typescript6';
-import { DEFAULT_CONVENTIONS } from '@fougere/core';
+import { Conventions } from '@fougere/core';
 import type { ProviderEntry } from '@fougere/core/descriptor';
 import { TypeReader } from '../type/TypeReader.js';
 import type { Modules } from '../program/Modules.js';
@@ -36,7 +36,7 @@ export class ScannedClass {
     if (typeof exported !== 'function' || !exported.prototype) {
       throw new Error(
         `${this.filePath}: the default export is not a class. Export a class, or move plain functions `
-        + `to the frond's \`${DEFAULT_CONVENTIONS.dirs.rules}/\`.`,
+        + `to the frond's \`${Conventions.default.dirs.rules}/\`.`,
       );
     }
 

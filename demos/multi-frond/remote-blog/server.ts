@@ -12,7 +12,7 @@ import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { frondAliases, setModuleLoader } from '@fougere/core/node';
+import { Project, setModuleLoader } from '@fougere/core/node';
 import { handleRpc } from '@fougere/transport-http';
 import { answer } from '@fougere/app/answer';
 import { createMemoryStorage } from '@fougere/adapter-memory';
@@ -25,7 +25,7 @@ async function main() {
   const jiti = createJiti(import.meta.url, {
     interopDefault: false,
     // `@fronds/<name>` is how a frond names its neighbour; the loader has to know it.
-    alias: await frondAliases(import.meta.dirname),
+    alias: await new Project(import.meta.dirname).aliases(),
   });
   setModuleLoader((p) => jiti.import(p) as Promise<Record<string, unknown>>);
 
@@ -58,6 +58,5 @@ async function main() {
     console.log('');
   });
 }
-
 
 await main();

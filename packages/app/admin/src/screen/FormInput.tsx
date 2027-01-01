@@ -1,7 +1,5 @@
 import { cloneElement, type ReactElement } from 'react';
-import {
-  AutocompleteInput, BooleanInput, DateTimeInput, NumberInput, ReferenceInput, SelectInput, TextArrayInput, TextInput, useTranslate,
-} from 'react-admin';
+import { AutocompleteInput, BooleanInput, DateTimeInput, NumberInput, ReferenceInput, SelectInput, TextArrayInput, TextInput, useTranslate } from 'react-admin';
 import { Choices, FieldLabel, type FormField } from '@fougere/app/client';
 import type { AdminForm } from '../resource/AdminForm.js';
 import type { AdminResource } from '../resource/AdminResource.js';

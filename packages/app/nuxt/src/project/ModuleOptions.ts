@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { BootError, type FougereConfig } from '@fougere/core';
-import { projectRootOf } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 
 export interface FougereModuleOptions extends FougereConfig {
   /** Where `fronds/` lives, relative to the app's rootDir — found on its own (`projectRootOf`), so written only when it is elsewhere. */
@@ -12,7 +12,7 @@ export class ModuleOptions {
   constructor(private readonly options: FougereModuleOptions) {}
 
   rootFrom(directory: string): string {
-    return this.options.root ? resolve(directory, this.options.root) : projectRootOf(directory);
+    return this.options.root ? resolve(directory, this.options.root) : Project.around(directory).root;
   }
 
   /**

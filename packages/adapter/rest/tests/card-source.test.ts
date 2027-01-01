@@ -8,13 +8,7 @@
  * axis that fails to travel shows up: the round-trip diff would stop being empty.
  */
 import { describe as suite, it, expect, vi } from 'vitest';
-import {
-  entity, primary, text, email, number, bool, date, list, json,
-  oneOf, ref, many, created, updated, immutable, optional, nullable,
-  unique, indexed, readOnly, writeOnly,
-  Card, Visibility,
-  type Fields,
-} from '@fougere/schema';
+import { entity, primary, text, email, number, bool, date, list, json, oneOf, ref, many, created, updated, immutable, optional, nullable, unique, indexed, readOnly, writeOnly, Card, Visibility, type Fields } from '@fougere/schema';
 import { generateRoutes } from '../src/index.js';
 
 class Author extends entity({

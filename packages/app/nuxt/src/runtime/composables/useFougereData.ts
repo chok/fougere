@@ -1,18 +1,6 @@
 import { useAsyncData, useRequestEvent, useRequestFetch, refreshNuxtData } from '#imports';
 import { ref, computed, toValue, onScopeDispose, type MaybeRef, type MaybeRefOrGetter } from 'vue';
-import {
-  FacadeOperation,
-  mountedReads,
-  ResultPage,
-  type CallInputOf,
-  type KnownCriteria,
-  type ReadOf,
-  type Answer,
-  type RefusedError,
-  type FacadeName,
-  type Rows,
-  type Fetcher,
-} from '@fougere/app/client';
+import { FacadeOperation, mountedReads, ResultPage, type CallInputOf, type KnownCriteria, type ReadOf, type Answer, type RefusedError, type FacadeName, type Rows, type Fetcher } from '@fougere/app/client';
 import { ReadFailure } from './ReadFailure.js';
 
 /**

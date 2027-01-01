@@ -1,7 +1,7 @@
 import { listens } from '../wire/Emit.js';
 import { Key } from '../wire/Key.js';
 import { ANONYMOUS_SCHEMA_NAME, upperFirst, type SchemaView } from '@fougere/schema';
-import { directoryOf, type Conventions } from '../config/Conventions.js';
+import type { Conventions } from '../config/Conventions.js';
 import type { Collectors } from '../descriptor/Collectors.js';
 import type { DeclaredAnswer } from '../descriptor/DeclaredAnswer.js';
 import type { FougereOperationProtocols } from '../descriptor/FougereOperationProtocols.js';
@@ -196,7 +196,7 @@ export class OperationResolution {
 
     this.refuse('collector-unavailable',
       `${this.subject} takes ${name}: ${typeName}, and no collector in the frond '${frond.name}' provides one. `
-      + `Add a class extending Collect<${typeName}> in ${directoryOf(frond.name, 'services', conventions)}.`,
+      + `Add a class extending Collect<${typeName}> in ${conventions.directoryOf(frond.name, 'services')}.`,
       `${this.subject}(${name})`);
   }
 

@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createJiti } from 'jiti';
-import { resolveConventions, Topology, type ConventionsInput, type ScanResult } from '@fougere/core';
-import { JITI_OPTIONS, emitFacade, emitNames, FACADE, frondAliases, loadConfig, NAMES, setModuleLoader } from '@fougere/core/node';
+import { Conventions, Topology, type ConventionsInput, type ScanResult } from '@fougere/core';
+import { JITI_OPTIONS, emitFacade, emitNames, FACADE, Project, NAMES, setModuleLoader } from '@fougere/core/node';
 import { Scan } from '../scan/Scan.js';
 import { Statement } from './Statement.js';
 
@@ -23,8 +23,9 @@ export class GeneratedFiles {
   /** Every file a host needs when it starts, from one scan, the project's aliases read first. */
   static async writeAll(root: string): Promise<void> {
     GeneratedFiles.loadWith({});
-    const config = await loadConfig(root);
-    GeneratedFiles.loadWith(await frondAliases(root, resolveConventions(config.conventions)));
+    const project = new Project(root);
+    const config = await project.config();
+    GeneratedFiles.loadWith(await project.aliases(new Conventions(config.conventions)));
 
     const files = await GeneratedFiles.scan(root, config.conventions);
     await files.writeFronds();

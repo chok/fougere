@@ -8,7 +8,7 @@
  */
 import { createLocalRunner, applyConfig, logLevel, Invocation } from '@fougere/core';
 import { boot } from '@fougere/defaults';
-import { loadConfig } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import { writeFileSync } from 'node:fs';
 import { log } from '@fougere/log';
 import { join } from 'node:path';
@@ -29,11 +29,11 @@ const call = createLocalRunner(app);
 //
 // The host also holds the config in force: `applyConfig` compares against it to say what
 // changed and did NOT take effect, instead of applying what it can and staying quiet.
-let inForce = await loadConfig(root);
+let inForce = await new Project(root).config();
 let reloaded: (() => void) | undefined;
 
 process.on('SIGHUP', async () => {
-  const next = await loadConfig(root, { fresh: true });
+  const next = await new Project(root).config({ fresh: true });
   const { applied, pending } = applyConfig(next, inForce);
   inForce = next;
   console.log(`   [SIGHUP] applied: ${applied.length ? applied.join(', ') : 'nothing'}`

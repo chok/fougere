@@ -21,7 +21,7 @@ const rest = await fromPackage('adapter/rest/dist/index.js');
 const { createJiti } = await import(createRequire(join(repository, 'packages/defaults/package.json')).resolve('jiti')) as Loose;
 
 await installLoader();
-const config = await coreNode.loadConfig(root) as Loose;
+const config = await new coreNode.Project(root).config() as Loose;
 const processes = [undefined, ...Object.keys(config.processes ?? {}).sort()];
 
 const boots: Record<string, unknown> = {};
@@ -33,8 +33,8 @@ process.exit(0);
 async function installLoader(): Promise<void> {
   const project = pathToFileURL(root + sep).href;
   coreNode.setModuleLoader((file: string) => createJiti(project, { interopDefault: false }).import(file));
-  const conventions = core.resolveConventions((await coreNode.loadConfig(root)).conventions);
-  const jiti = createJiti(project, { interopDefault: false, alias: await coreNode.frondAliases(root, conventions) });
+  const conventions = new core.Conventions((await new coreNode.Project(root).config()).conventions);
+  const jiti = createJiti(project, { interopDefault: false, alias: await new coreNode.Project(root).aliases(conventions) });
   coreNode.setModuleLoader((file: string) => jiti.import(file));
 }
 

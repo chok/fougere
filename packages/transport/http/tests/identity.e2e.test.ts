@@ -7,12 +7,7 @@
  * watch the same call go through.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import {
-  CallEnvelope,
-    type Transport,
-  type FrondIdentity,
-  Invocation,
-} from '@fougere/core';
+import { CallEnvelope, type Transport, type FrondIdentity, Invocation } from '@fougere/core';
 import { generateKeyPair, issueGrant } from '@fougere/core/node';
 import { createHttpTransport, serve } from '../src/index.js';
 import type { RunningReceiver } from '../src/index.js';

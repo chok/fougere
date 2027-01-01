@@ -1,7 +1,7 @@
 /** `@fougere/vite` — the one place a Vite-built host is told what a Fougere app needs. */
 import { resolve } from 'node:path';
 import { HostedProject } from '@fougere/app/project';
-import { projectRootOf } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import type { Plugin } from 'vite';
 import { BuildConfig } from './BuildConfig.js';
 import { DevDoors } from './DevDoors.js';
@@ -15,7 +15,7 @@ export type { FougereViteOptions };
  * Ex: `plugins: [fougere(), react()]`.
  */
 export function fougere(options: FougereViteOptions = {}): Plugin {
-  const projectOf = (app: string) => new HostedProject(options.root ? resolve(app, options.root) : projectRootOf(app));
+  const projectOf = (app: string) => new HostedProject(options.root ? resolve(app, options.root) : Project.around(app).root);
   let project = projectOf(process.cwd());
 
   return {

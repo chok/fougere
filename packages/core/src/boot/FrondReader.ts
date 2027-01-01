@@ -1,7 +1,7 @@
 import type { Modules } from './Modules.js';
 import { NamedTerm } from '@fougere/schema';
 import type { Logger } from '../builtin/Logger.js';
-import { directoryOf, resolveConventions, type Conventions } from '../config/Conventions.js';
+import { Conventions } from '../config/Conventions.js';
 import { Fronds } from '../descriptor/Fronds.js';
 import { BootError } from '../BootError.js';
 import type { Diagnostic } from '../diagnostic.js';
@@ -25,7 +25,7 @@ export class FrondReader {
     private readonly log: Logger,
     private readonly modules: Modules,
   ) {
-    this.conventions = resolveConventions(options.conventions);
+    this.conventions = new Conventions(options.conventions);
   }
 
   read(): FrondsRead {
@@ -91,7 +91,7 @@ export class FrondReader {
         subject: entityClass.name,
         filePath,
         message: `${entityClass.name}.${term.field} uses the ${term.kind} '${term.name}', which is not defined. `
-          + `Export it from ${directoryOf(frond.name, 'vocabulary', this.conventions)}.`,
+          + `Export it from ${this.conventions.directoryOf(frond.name, 'vocabulary')}.`,
       }))));
   }
 }

@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { BootError, createLocalRunner, identityFromEnv, LogThreshold, Protocols, setLogLevel, Topology, type App, type FougereConfig } from '@fougere/core';
 import { answer as webAnswer } from '@fougere/app/answer';
 import type { ProjectSources } from '@fougere/app/project';
-import { ALIASES, appOptionsFileIn, BUILD_DIRECTORY, loadConfig, registerFrondAliases } from '@fougere/core/node';
+import { BUILD, Project, FrondAliases } from '@fougere/core/node';
 import { LOOPBACK_HOSTS, serve, type RunningReceiver } from '@fougere/transport-http';
 import { AppAddress } from '../../src/AppAddress.js';
 import { Command, type Typed } from '../../src/command/Command.js';
@@ -73,15 +73,15 @@ export default class ServeCommand extends Command {
 
   /** The project `fougere build` wrote, booted by Node: `@fronds/<name>` resolves through the table it left. */
   protected async hosting(root: string, running: string | undefined): Promise<Hosting> {
-    const built = resolve(root, BUILD_DIRECTORY);
-    if (!appOptionsFileIn(built)) {
-      throw new Error(`Nothing built in ${BUILD_DIRECTORY}/. Run \`fougere build\` first — or \`fougere dev${running === undefined ? '' : ` ${running}`}\` to run the sources.`);
+    const built = resolve(root, BUILD.directory);
+    if (!new Project(built).frondsFile) {
+      throw new Error(`Nothing built in ${BUILD.directory}/. Run \`fougere build\` first — or \`fougere dev${running === undefined ? '' : ` ${running}`}\` to run the sources.`);
     }
-    const directories = JSON.parse(readFileSync(join(built, ALIASES), 'utf8')) as Record<string, string>;
-    registerFrondAliases(Object.fromEntries(Object.entries(directories).map(([alias, directory]) => [alias, join(built, directory)])));
+    const directories = JSON.parse(readFileSync(join(built, BUILD.aliases), 'utf8')) as Record<string, string>;
+    new FrondAliases(Object.fromEntries(Object.entries(directories).map(([alias, directory]) => [alias, join(built, directory)]))).register();
     const { bootApp } = await import('@fougere/defaults');
 
-    return { boot: () => bootApp(root, { process: running, built }), config: await loadConfig(built) };
+    return { boot: () => bootApp(root, { process: running, built }), config: await new Project(built).config() };
   }
 
   /** The lines of the calls it serves are read at `info`, whatever its boot writes. */

@@ -1,21 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  bool,
-  created,
-  date,
-  entity,
-  immutable,
-  json,
-  list,
-  many,
-  number,
-  oneOf,
-  optional,
-  primary,
-  ref,
-  text,
-  updated,
-} from '../src/index.js';
+import { bool, created, date, entity, immutable, json, list, many, number, oneOf, optional, primary, ref, text, updated } from '../src/index.js';
 
 /**
  * ONE statement of "absence is legal here", and it lives on the lifecycle:

@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { outsideConventions } from '@fougere/compiler';
-import { DEFAULT_CONVENTIONS } from '@fougere/core';
+import { Conventions } from '@fougere/core';
 
 const frondAt = (path: string) => ({ name: 'catalog', source: { path, package: '@fronds/catalog' } });
 
@@ -24,7 +24,7 @@ describe('a frond holding what no convention names', () => {
       writeFileSync(join(root, 'Quiet.ts'), 'export const bandOf = () => 1;\n');
       writeFileSync(join(root, 'frond.config.ts'), 'export default {};\n');
 
-      const found = await outsideConventions([frondAt(root)], DEFAULT_CONVENTIONS);
+      const found = await outsideConventions([frondAt(root)], Conventions.default);
 
       expect(found.map((one) => [one.kind, one.filePath.slice(root.length + 1)])).toEqual([
         ['file', 'Quiet.ts'],
@@ -47,7 +47,7 @@ describe('a frond holding what no convention names', () => {
       writeFileSync(join(root, 'rules', 'Quiet.ts'), 'export const bandOf = () => 1;\n');
       writeFileSync(join(root, 'frond.config.ts'), 'export default {};\n');
 
-      expect(await outsideConventions([frondAt(root)], DEFAULT_CONVENTIONS)).toEqual([]);
+      expect(await outsideConventions([frondAt(root)], Conventions.default)).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -63,7 +63,7 @@ describe('a frond holding what no convention names', () => {
       writeFileSync(join(root, 'package.json'), '{}\n');
       writeFileSync(join(root, 'README.md'), '#\n');
 
-      expect(await outsideConventions([frondAt(root)], DEFAULT_CONVENTIONS)).toEqual([]);
+      expect(await outsideConventions([frondAt(root)], Conventions.default)).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -75,7 +75,7 @@ describe('a frond holding what no convention names', () => {
       mkdirSync(join(root, 'lois'), { recursive: true });
       mkdirSync(join(root, 'rules'), { recursive: true });
 
-      const conventions = { ...DEFAULT_CONVENTIONS, dirs: { ...DEFAULT_CONVENTIONS.dirs, rules: 'lois' } };
+      const conventions = new Conventions({ dirs: { rules: 'lois' } });
       const found = await outsideConventions([frondAt(root)], conventions);
 
       expect(found.map((one) => one.filePath.slice(root.length + 1))).toEqual(['rules']);

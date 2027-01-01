@@ -7,15 +7,15 @@
  */
 import { bootApp } from '@fougere/defaults';
 import { setLogLevel } from '@fougere/core';
-import { appNameOf, projectRootOf } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import { serve } from '@fougere/oclif';
 
 // stdout is a protocol here — `--json` is meant to reach `jq`, and the boot writes with
 // `console.info`. A refusal still reaches stderr, where a shell expects it.
 setLogLevel('error');
 
-const root = projectRootOf(import.meta.dirname);
-const app = await bootApp(root, { app: appNameOf(root, import.meta.dirname), extensions: [{ name: 'calls' }] });
+const project = Project.around(import.meta.dirname);
+const app = await bootApp(project.root, { app: project.appAt(import.meta.dirname), extensions: [{ name: 'calls' }] });
 
 await serve(app);
 await app.dispose();

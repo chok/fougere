@@ -1,13 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  Call,
-  RouteAddress,
-  createApp,
-  createAppRunner,
-  createLocalRunner,
-  DispatchTransition,
-  type StorageFactory,
-} from '../src/index.js';
+import { Call, RouteAddress, createApp, createAppRunner, createLocalRunner, DispatchTransition, type StorageFactory } from '../src/index.js';
 import fronds from './fixtures/fronds.js';
 import { Invocation } from '../src/wire/Invocation.js';
 

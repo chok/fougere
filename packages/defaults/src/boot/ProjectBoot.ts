@@ -1,5 +1,5 @@
 import { type App, applyConfig, createApp, type CreateAppOptions, type Extension, type FougereConfig, InstalledTerms, Logger, Topology, type Transport } from '@fougere/core';
-import { configModules, loadConfig, projectNameOf, refuseUnknownApps } from '@fougere/core/node';
+import { configModules, Project } from '@fougere/core/node';
 import type { ResolvedStorage } from '../storage/ResolvedStorage.js';
 import { ProcessOptions, type ProcessStart } from './ProcessOptions.js';
 import { ProjectFronds } from './ProjectFronds.js';
@@ -60,9 +60,9 @@ export class ProjectBoot {
   }
 
   private async config(): Promise<FougereConfig> {
-    const config: FougereConfig = { ...await loadConfig(this.code), ...this.options.config };
+    const config: FougereConfig = { ...await new Project(this.code).config(), ...this.options.config };
     applyConfig(config);
-    refuseUnknownApps(config, this.root);
+    new Project(this.root).refuseUnknownApps(config);
     this.log.info('config loaded');
 
     return config;
@@ -75,7 +75,7 @@ export class ProjectBoot {
     const fromConfig = await configModules(config.fronds, new ProjectModules(this.root, this.options.built).load);
 
     return {
-      name: name ?? app ?? projectNameOf(this.root),
+      name: name ?? app ?? new Project(this.root).name,
       config,
       placement,
       fronds: [...fronds, ...fromConfig.fronds],

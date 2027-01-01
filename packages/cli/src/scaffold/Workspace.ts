@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEFAULT_CONVENTIONS } from '@fougere/core';
+import { Conventions } from '@fougere/core';
 import { CliPackage } from '../CliPackage.js';
 import { Manifest } from './Manifest.js';
 import { PackageManager } from './PackageManager.js';
@@ -48,7 +48,7 @@ export class Workspace {
 
   /** Every `package.json` of the project. */
   manifests(): Manifest[] {
-    const members = ['apps', DEFAULT_CONVENTIONS.fronds].map((kind) => join(this.directory, kind)).filter((directory) => existsSync(directory))
+    const members = ['apps', Conventions.default.fronds].map((kind) => join(this.directory, kind)).filter((directory) => existsSync(directory))
       .flatMap((directory) => readdirSync(directory, { withFileTypes: true })
         .filter((entry) => entry.isDirectory())
         .map((entry) => new Manifest(join(directory, entry.name))));

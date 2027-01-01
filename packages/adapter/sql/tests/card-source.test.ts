@@ -8,9 +8,7 @@
  * rather than left to be discovered: it is the one place the two paths legitimately differ.
  */
 import { describe as suite, it, expect } from 'vitest';
-import { entity, primary, text, number, bool, date, json, oneOf, ref,
-  created, updated, immutable, optional, nullable, unique, indexed,
-  Bundle, Card, type SchemaView } from '@fougere/schema';
+import { entity, primary, text, number, bool, date, json, oneOf, ref, created, updated, immutable, optional, nullable, unique, indexed, Bundle, Card, type SchemaView } from '@fougere/schema';
 import { Table, Tables } from '../src/index.js';
 
 class Author extends entity({

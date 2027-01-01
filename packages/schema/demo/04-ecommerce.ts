@@ -3,10 +3,7 @@
  *
  * Plusieurs entités, relations, dérivations pour API REST.
  */
-import {
-  entity, primary, text, number, bool, oneOf, ref, many, created, optional, json,
-  type Entity,
-} from '../src/index.js';
+import { entity, primary, text, number, bool, oneOf, ref, many, created, optional, json, type Entity } from '../src/index.js';
 
 // ─── Entités ─────────────────────────────────────
 

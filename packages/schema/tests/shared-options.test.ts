@@ -4,9 +4,7 @@
  * neither. A value is only offered by the words that shape one.
  */
 import { describe, expect, it } from 'vitest';
-import {
-  bool, created, date, entity, json, list, many, number, oneOf, primary, ref, text, updated,
-} from '../src/index.js';
+import { bool, created, date, entity, json, list, many, number, oneOf, primary, ref, text, updated } from '../src/index.js';
 
 class Target extends entity({ id: primary() }) {}
 

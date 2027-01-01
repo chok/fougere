@@ -14,12 +14,12 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { createApp, sourceViewOf, type Storage } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { frondAliases, setModuleLoader } from '@fougere/core/node';
+import { Project, setModuleLoader } from '@fougere/core/node';
 import { MissingSchema, dialects, Tables } from '@fougere/adapter-sql';
 import { createJiti } from 'jiti';
 
 const root = new URL('..', import.meta.url).pathname;
-const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await frondAliases(root) });
+const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await new Project(root).aliases() });
 setModuleLoader((filePath) => jiti.import(filePath));
 
 // No storage: generating DDL reads the entities and nothing else, so the app never

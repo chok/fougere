@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Shapes, entity, primary, text, bool, optional, } from '@fougere/schema';
+import { Shapes, entity, primary, text, bool, optional } from '@fougere/schema';
 import { dialects, Table } from '@fougere/adapter-sql';
 import { AuthUser } from '../src/entity/AuthUser.js';
 import { AuthVerification } from '../src/entity/AuthVerification.js';

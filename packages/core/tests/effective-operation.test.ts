@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WrittenOperation } from '../src/frond/WrittenOperation.js';
 import { Format, entity, primary, text } from '@fougere/schema';
-import {
-  Protocols,
-  createApp,
-  createAppRunner,
-  EffectiveOperationModel,
-  type FrondDescriptor,
-  type HandlerEntry,
-} from '../src/index.js';
+import { Protocols, createApp, createAppRunner, EffectiveOperationModel, type FrondDescriptor, type HandlerEntry } from '../src/index.js';
 import { EFFECTIVE_OPERATION_SEMANTICS } from '../src/operation/EffectiveOperationSemantics.js';
 import { AppCard } from '../src/boot/AppCard.js';
 import fixture from './fixtures-collector-input/fronds.js';

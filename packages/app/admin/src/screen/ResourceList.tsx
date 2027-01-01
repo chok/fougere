@@ -1,8 +1,6 @@
 import { Alert, Box, useMediaQuery, type Theme } from '@mui/material';
 import type { ReactElement } from 'react';
-import {
-  BulkDeleteWithConfirmButton, CreateButton, DatagridConfigurable, ExportButton, FilterButton, List, NullableBooleanInput, SearchInput, SelectColumnsButton, SelectInput, SimpleList, TopToolbar, useListContext, useRefresh, WrapperField, type RaRecord,
-} from 'react-admin';
+import { BulkDeleteWithConfirmButton, CreateButton, DatagridConfigurable, ExportButton, FilterButton, List, NullableBooleanInput, SearchInput, SelectColumnsButton, SelectInput, SimpleList, TopToolbar, useListContext, useRefresh, WrapperField, type RaRecord } from 'react-admin';
 import { FieldLabel } from '@fougere/app/client';
 import type { AdminResource } from '../resource/AdminResource.js';
 import { useAdmin, useWords } from './AdminContext.js';

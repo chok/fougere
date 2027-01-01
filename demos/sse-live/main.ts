@@ -7,7 +7,7 @@
  */
 import { createApp, createLocalRunner } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
-import { frondAliases, setModuleLoader } from '@fougere/core/node';
+import { Project, setModuleLoader } from '@fougere/core/node';
 import type { App, InvocationContext } from '@fougere/core';
 import { createMemoryStorage } from '@fougere/adapter-memory';
 import { json } from '@fougere/schema';
@@ -41,7 +41,7 @@ async function main() {
   const { createJiti } = await import('jiti');
   const jiti = createJiti(import.meta.url, {
     interopDefault: false,
-    alias: await frondAliases(import.meta.dirname),
+    alias: await new Project(import.meta.dirname).aliases(),
   });
   setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
 
@@ -117,6 +117,5 @@ async function main() {
   await app.dispose();
   process.exit(0);
 }
-
 
 main().catch((err) => { console.error(err); process.exit(1); });

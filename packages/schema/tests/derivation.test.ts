@@ -1,15 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  created,
-  entity,
-  number,
-  oneOf,
-  optional,
-  primary,
-  Schema,
-  Shapes,
-  text,
-} from '../src/index.js';
+import { created, entity, number, oneOf, optional, primary, Schema, Shapes, text } from '../src/index.js';
 
 class Order extends entity({
   id: primary(),

@@ -1,5 +1,5 @@
 import { lowerFirst, type SchemaView } from '@fougere/schema';
-import { DEFAULT_CONVENTIONS } from '../config/Conventions.js';
+import { Conventions } from '../config/Conventions.js';
 import type { CollectorEntry } from '../descriptor/CollectorEntry.js';
 import type { EntityEntry } from '../descriptor/EntityEntry.js';
 import type { ExtensionEntry } from '../descriptor/ExtensionEntry.js';
@@ -35,7 +35,7 @@ export class WrittenFrond {
 
     return {
       name: this.name,
-      source: { path: '', package: `${declared.scope ?? DEFAULT_CONVENTIONS.scope}/${this.name}` },
+      source: { path: '', package: `${declared.scope ?? Conventions.default.scope}/${this.name}` },
       ...config.members(),
       ...this.declaredMembers('operationsOverrides', 'protocols', 'ports', 'surfaces'),
       entities,

@@ -1,6 +1,6 @@
 import { writeDerived } from '@fougere/compiler';
-import { resolveConventions } from '@fougere/core';
-import { frondAliases, loadConfig, projectRootOf } from '@fougere/core/node';
+import { Conventions } from '@fougere/core';
+import { Project } from '@fougere/core/node';
 import { TestConfig } from './config/TestConfig.js';
 
 /**
@@ -8,15 +8,15 @@ import { TestConfig } from './config/TestConfig.js';
  * Ex: `fougereTest({ platform: true })` mounts what `platform:` gives each side, for a run whose services are up.
  */
 export async function fougereTest({ platform = false, ...added }: Record<string, unknown> & { platform?: boolean } = {}): Promise<Record<string, unknown>> {
-  const root = projectRootOf(process.cwd());
-  await writeDerived(root);
-  const config = await loadConfig(root);
-  const conventions = resolveConventions(config.conventions);
+  const project = Project.around(process.cwd());
+  await writeDerived(project.root);
+  const config = await project.config();
+  const conventions = new Conventions(config.conventions);
 
   return new TestConfig({
-    root,
+    root: project.root,
     fronds: conventions.fronds,
-    aliases: await frondAliases(root, conventions),
+    aliases: await project.aliases(conventions),
     isSplit: Object.keys(config.processes ?? {}).length > 0,
     hasPlatform: platform,
   }, added).settings();

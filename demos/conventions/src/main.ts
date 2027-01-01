@@ -1,11 +1,11 @@
-import { createLocalRunner, Invocation, resolveConventions } from '@fougere/core';
-import { loadConfig } from '@fougere/core/node';
+import { createLocalRunner, Invocation } from '@fougere/core';
+import { Project } from '@fougere/core/node';
 import { bootApp } from '@fougere/defaults';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
-const { dirs, fronds, scope } = resolveConventions((await loadConfig(root)).conventions);
+const { dirs, fronds, scope } = await new Project(root).conventions();
 
 const app = await bootApp(root, { migrates: true });
 const call = createLocalRunner(app);

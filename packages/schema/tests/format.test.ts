@@ -1,11 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { StringFormats,
-  entity,
-  text,
-  email,
-  optional,
-  Card,
-} from '../src/index.js';
+import { StringFormats, entity, text, email, optional, Card } from '../src/index.js';
 
 // A deliberately trivial predicate — what matters is that the NAME is what the
 // field declares and what the card carries, not what the closure does.

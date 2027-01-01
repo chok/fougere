@@ -12,7 +12,7 @@
 import { appOptionsOf } from '@fougere/defaults';
 import { log } from '@fougere/log';
 import { createApp, createLocalRunner, declaredTopologyOf, EffectiveOperationModel, Topology, type CreateAppOptions, type Storage } from '@fougere/core';
-import { loadConfig } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import { serve } from '@fougere/transport-http';
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
@@ -32,7 +32,7 @@ const shelf = () => ({
   output() { return this; },
 }) as unknown as Storage;
 
-const remotes = new Topology(await loadConfig(root)).addresses();
+const remotes = new Topology(await new Project(root).config()).addresses();
 
 /** `ledger` is placed and served by nobody, on purpose — every other placed frond answers. */
 const LEDGER = 'ledger';

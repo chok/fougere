@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { createJiti } from 'jiti';
 import { EffectiveOperationModel, type FrondDescriptor } from '@fougere/core';
 import { scanProject, emitAppOptions } from '../src/index.js';
-import { JITI_OPTIONS, frondAliases } from '@fougere/core/node';
+import { JITI_OPTIONS, Project } from '@fougere/core/node';
 
 async function stated(fixture: string): Promise<{ scanned: FrondDescriptor; written: FrondDescriptor; statement: string }> {
   const root = join(import.meta.dirname, fixture);
@@ -18,7 +18,7 @@ async function stated(fixture: string): Promise<{ scanned: FrondDescriptor; writ
   mkdirSync(join(root, '.fougere'), { recursive: true });
   const file = join(root, '.fougere', 'fronds.generated.ts');
   writeFileSync(file, statement);
-  const jiti = createJiti(pathToFileURL(root + '/').href, { ...JITI_OPTIONS, alias: await frondAliases(root) });
+  const jiti = createJiti(pathToFileURL(root + '/').href, { ...JITI_OPTIONS, alias: await new Project(root).aliases() });
   const [written] = await jiti.import(file, { default: true }) as FrondDescriptor[];
 
   return { scanned: scan.fronds[0]!, written: written!, statement };

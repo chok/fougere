@@ -1,4 +1,4 @@
-import { resolveConventions } from '@fougere/core';
+import { Conventions } from '@fougere/core';
 import type { SetDiff } from '@fougere/schema';
 import { FrozenFrond } from '../../../src/frozen/FrozenFrond.js';
 import ProjectScan from '../services/ProjectScan.js';
@@ -26,7 +26,7 @@ export default class FreezeHandler {
   /** Record the entities as a version. */
   async execute({ version, root, dropped, renamed: answers = {} }: { version: Freeze['version']; root?: string; dropped?: string; renamed?: Record<string, Record<string, string>> }): Promise<FreezeInspection> {
     const { fronds: scanned, config } = await this.projectScan.at(root);
-    const fronds = FrozenFrond.among(scanned, resolveConventions(config.conventions).dirs.versions);
+    const fronds = FrozenFrond.among(scanned, new Conventions(config.conventions).dirs.versions);
     const renamed = this.mergeRenames([...fronds.map(({ shapes }) => shapes.renames()), answers]);
     const drafts = await Promise.all(fronds.map(async ({ shapes, versions }) => {
       const previous = await versions.before(version);

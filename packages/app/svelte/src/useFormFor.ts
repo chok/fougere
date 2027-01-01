@@ -1,20 +1,7 @@
 /** The form contract — state, validation, submission, error mapping. */
 import { FougereError } from '@fougere/core/contract';
 import { writable, derived, get, type Readable, type Writable } from 'svelte/store';
-import {
-  Choices,
-  EntityForm,
-  facadeOf,
-  Submission,
-  fetcher,
-  type Choice,
-  type SchemaView,
-  type FormErrors,
-  type FormFieldName,
-  type FormRow,
-  type FormValues,
-  type FormOptions,
-} from '@fougere/app/client';
+import { Choices, EntityForm, facadeOf, Submission, fetcher, type Choice, type SchemaView, type FormErrors, type FormFieldName, type FormRow, type FormValues, type FormOptions } from '@fougere/app/client';
 import { useCommand } from './useFougereData/CommandStore.js';
 
 export type { FormOptions };

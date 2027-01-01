@@ -8,7 +8,7 @@ import { join, relative } from 'node:path';
 import { testApp } from '@fougere/testing';
 import { bootApp } from '@fougere/defaults';
 import { answer } from '@fougere/app/answer';
-import { loadConfig } from '@fougere/core/node';
+import { Project } from '@fougere/core/node';
 import { Topology, AppCard, type App } from '@fougere/core';
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -191,6 +191,6 @@ describe('what the steps say beside "try it"', () => {
   });
 
   it('step 8 places mail elsewhere', async () => {
-    expect(new Topology(await loadConfig(join(STEPS, '8-split'))).addresses()).toEqual({ mail: 'http://127.0.0.1:4100' });
+    expect(new Topology(await new Project(join(STEPS, '8-split')).config()).addresses()).toEqual({ mail: 'http://127.0.0.1:4100' });
   });
 });

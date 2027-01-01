@@ -1,8 +1,8 @@
 import ts from '@typescript/typescript6';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { namedModules, resolveConventions, type FougereConfig, type ScanResult } from '@fougere/core';
-import { ALIASES, appOptionsFileIn, configFileIn, frondAliases, loadConfig, MODULES } from '@fougere/core/node';
+import { namedModules, Conventions, type FougereConfig, type ScanResult } from '@fougere/core';
+import { BUILD, Project } from '@fougere/core/node';
 import { Statement } from '../statement/Statement.js';
 
 export interface Compiled {
@@ -33,9 +33,10 @@ export class ProjectBuild {
   }
 
   static async load(root: string, scan: ScanResult, out: string): Promise<ProjectBuild> {
-    const config = await loadConfig(root);
+    const project = new Project(root);
+    const config = await project.config();
 
-    return new ProjectBuild(root, out, scan, await frondAliases(root, resolveConventions(config.conventions)), config);
+    return new ProjectBuild(root, out, scan, await project.aliases(new Conventions(config.conventions)), config);
   }
 
   /** Writes the files the config and the statement reach, at the paths they had, and the two tables a start reads. */
@@ -46,17 +47,18 @@ export class ProjectBuild {
 
       return path;
     });
-    this.writeFile(ALIASES, `${JSON.stringify(Object.fromEntries(Object.entries(this.aliases).map(([alias, dir]) => [alias, relative(this.root, dir)])), null, 2)}\n`);
-    this.writeFile(MODULES, this.modulesText());
+    this.writeFile(BUILD.aliases, `${JSON.stringify(Object.fromEntries(Object.entries(this.aliases).map(([alias, dir]) => [alias, relative(this.root, dir)])), null, 2)}\n`);
+    this.writeFile(BUILD.modules, this.modulesText());
 
     return { out: this.out, files: files.sort() };
   }
 
   /** Every file reached from the config, the fronds and the modules of the project, with its text. */
   private sources(): Map<string, string> {
-    const statement = appOptionsFileIn(this.root) ?? join(this.root, 'fronds.ts');
+    const project = new Project(this.root);
+    const statement = project.frondsFile ?? join(this.root, 'fronds.ts');
     const modules = this.keys.filter((key) => key.startsWith('.')).map((key) => resolve(this.root, key));
-    const files = new Set([statement, configFileIn(this.root), ...modules].filter((path) => path !== undefined));
+    const files = new Set([statement, project.configFile?.path, ...modules].filter((path) => path !== undefined));
     const sources = new Map<string, string>();
 
     for (const file of files) {

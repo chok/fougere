@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { frondDirsOf, type Conventions } from '@fougere/core';
+import type { Conventions } from '@fougere/core';
 import type { FrondDescriptor } from '@fougere/core/descriptor';
 
 export interface OutsideConvention {
@@ -24,7 +24,7 @@ export class FrondDirectory {
   async outsideConventions(): Promise<OutsideConvention[]> {
     const { name: frond, source } = this.frond;
     const { rules, services } = this.conventions.dirs;
-    const known = frondDirsOf(this.conventions);
+    const known = this.conventions.directories;
     const entries = await readdir(source.path, { withFileTypes: true }).catch(() => []);
 
     return entries.flatMap((entry): OutsideConvention[] => {

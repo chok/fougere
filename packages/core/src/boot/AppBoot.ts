@@ -6,7 +6,7 @@ import { lowerFirst, Visibility, type SchemaView } from '@fougere/schema';
 import { LineBuffer } from '../builtin/LineBuffer.js';
 import { Logger } from '../builtin/Logger.js';
 import LogLine, { LOG_LINE } from '../builtin/LogLine.js';
-import { resolveConventions } from '../config/Conventions.js';
+import { Conventions } from '../config/Conventions.js';
 import type { Frond } from '../descriptor/Frond.js';
 import { Fronds } from '../descriptor/Fronds.js';
 import { SharedTables, type Contradiction } from '../descriptor/SharedTables.js';
@@ -96,7 +96,7 @@ export class AppBoot {
 
   /** What an extension's own frond asks for, and a value, come as the app rises: neither is missing yet. */
   private scopeRefusals({ container, fronds, remotes }: Assembly): Diagnostic[] {
-    const checks = new ScopeChecks(container, Fronds.list(fronds.filter((frond) => !frond.fromExtension)), remotes, resolveConventions(this.options.conventions), (key) => this.modules.holds(lowerFirst(key)));
+    const checks = new ScopeChecks(container, Fronds.list(fronds.filter((frond) => !frond.fromExtension)), remotes, new Conventions(this.options.conventions), (key) => this.modules.holds(lowerFirst(key)));
 
     return [...checks.cycles(), ...checks.missingDependencies()];
   }
@@ -166,7 +166,7 @@ export class AppBoot {
     this.modules.raise(app);
 
     await this.lifecycle.up(app);
-    const checks = new ScopeChecks(container, fronds, remotes, resolveConventions(options.conventions));
+    const checks = new ScopeChecks(container, fronds, remotes, new Conventions(options.conventions));
     BootError.refuse(checks.missingDependencies());
     BootError.refuse(checks.cycles());
     new ServedProtocols(options.protocols).build(app);
