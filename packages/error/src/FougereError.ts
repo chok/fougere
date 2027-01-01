@@ -64,7 +64,7 @@ export class FougereError extends Error {
   }
 
   get kind(): ErrorKind {
-    return 'INTERNAL_ERROR';
+    return (this.constructor as typeof FougereError).kind;
   }
 
   isRefusal(): boolean {

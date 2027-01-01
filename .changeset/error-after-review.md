@@ -9,5 +9,4 @@
 ---
 
 - Breaking: `id` of an error is `trackingId`, on the wire too: what wraps an error keeps it, so it names no error. Redeploy the processes together. A class that extends `FougereError` overrides `newTrackingId` and `forwardedTrackingId`.
-- An error that does not extend `PublicError` stays private in the process that receives it, whatever `kind` it states.
-- It stays private in the app that called too, when the operation declares a public error of the same code.
+- A private error of another process stays private in the app that called, when the operation declares a public error of the same code.
