@@ -5,7 +5,6 @@ import { anchorOf } from '../wire/anchorOf.js';
 import { Key } from '../wire/Key.js';
 import type { Extended } from './Extended.js';
 import { Present } from './Present.js';
-import type { PresenterViews } from './PresenterViews.js';
 
 interface ClassEntry {
   ctor: unknown;
@@ -74,11 +73,6 @@ export class AppClass {
     }
 
     return [...fields];
-  }
-
-  /** The view each computed field emits, when it declares any: `{ items: [OrderItemView] }`. */
-  get views(): PresenterViews | undefined {
-    return (this.ctor as { readonly __views?: PresenterViews } | undefined)?.__views;
   }
 
   /** One that closes is built once per scope, which closes it; any other is built for each class that asks for it. */

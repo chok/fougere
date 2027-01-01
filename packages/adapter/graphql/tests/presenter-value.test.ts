@@ -31,8 +31,7 @@ function excerptField(presenter: object) {
     name: 'Post',
     entity: Post,
     presenter: presenter as never,
-    presenterFields: ['excerpt'],
-    presenterFieldMeta: [{ name: 'excerpt', returnType: 'string' }],
+    presenterFields: [{ name: 'excerpt', output: 'string' }],
   });
 
   return (builder.toSchema().getTypeMap().Post as any).getFields().excerpt;

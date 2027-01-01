@@ -117,7 +117,7 @@ describe('the presenter — computed fields, added last', () => {
     excerpt: (rows: { input: string }[]) => rows.map((p) => p.input.slice(0, 5)),
     async authorName(rows: { authorId: string }[]) { return rows.map((p) => `author:${p.authorId}`); },
   };
-  const names = ['excerpt', 'authorName'];
+  const names = [{ name: 'excerpt' }, { name: 'authorName' }];
 
   it('adds one field per presenter method, on a single row', async () => {
     const out = await new PresenterExecutor(presenter, names).present({ id: '1', input: 'abcdefgh', authorId: 'a' });

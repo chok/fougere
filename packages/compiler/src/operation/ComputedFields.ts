@@ -1,14 +1,18 @@
 import ts from '@typescript/typescript6';
 import type { PresenterFieldMeta } from '@fougere/core/descriptor';
-import { WrittenOperation, type DeclaredParam } from '@fougere/core/node';
+import type { DeclaredParam } from '@fougere/core/node';
 import type { ScannedClass } from '../source/ScannedClass.js';
 import { NO_TYPE_ARGUMENTS } from '../type/TypeArguments.js';
+import { MethodReturnType } from './MethodReturnType.js';
+import { OperationSource } from './OperationSource.js';
 
 /** One computed field of a presenter: a method handed the page and answering one value per row. */
 export interface ComputedField {
   meta: PresenterFieldMeta;
   /** Its first parameter, which the page fills. */
   rows: { name: string; type: DeclaredParam; raw: string } | undefined;
+  /** The entities with a field no caller may see that it answers, where its type could not be read. */
+  hiding: readonly string[];
 }
 
 /** What each public method of a presenter computes. */
@@ -24,38 +28,42 @@ export class ComputedFields {
   }
 
   private async fieldOf(method: ts.MethodDeclaration): Promise<ComputedField> {
-    const { checker, types } = this.scanned;
+    const { types } = this.scanned;
     const name = method.name.getText();
-    const signature = checker.getSignatureFromDeclaration(method);
-    const { depth, rowType } = this.rowTypeOf(method.type ?? (signature && types.nodeOf(signature.getReturnType())));
-    const output = await types.answer(rowType, NO_TYPE_ARGUMENTS);
+    const output = await types.answer(this.rowType(method), NO_TYPE_ARGUMENTS);
     const [rows, ...parameters] = await Promise.all(method.parameters.map(async (param) =>
       ({ name: param.name.getText(), type: await types.param(param, NO_TYPE_ARGUMENTS), raw: param.type?.getText() ?? 'unknown' })));
-    const returnType = new WrittenOperation(name, { params: {}, output }).contract().signature!.returnType;
+    const isUnread = OperationSource.rawText(OperationSource.itemTypeOf(output)) !== undefined;
 
     return {
       rows,
+      hiding: isUnread ? await MethodReturnType.in(method, this.scanned)?.entitiesWithHiddenFields() ?? [] : [],
       meta: {
         name,
-        returnType: returnType?.name,
-        list: depth > 1,
-        ...(returnType?.nullable ? { nullable: true } : {}),
+        ...(output === undefined ? {} : { output }),
         ...(parameters.length > 0 ? { params: Object.fromEntries(parameters.map((param) => [param.name, param.type])) } : {}),
       },
     };
   }
 
-  /** What a field answers for one row, and how many lists deep it sits. */
-  private rowTypeOf(node: ts.TypeNode | undefined, depth = 0): { depth: number; rowType: ts.TypeNode | undefined } {
-    if (!node) return { depth, rowType: undefined };
-    if (ts.isParenthesizedTypeNode(node)) return this.rowTypeOf(node.type, depth);
-    if (ts.isArrayTypeNode(node)) return this.rowTypeOf(node.elementType, depth + 1);
+  /** What a field answers for one row: an item of the page it returns. */
+  private rowType(method: ts.MethodDeclaration): ts.TypeNode | undefined {
+    const { checker, types } = this.scanned;
+    const signature = checker.getSignatureFromDeclaration(method);
+
+    return this.itemOf(method.type ?? (signature && types.nodeOf(signature.getReturnType())));
+  }
+
+  private itemOf(node: ts.TypeNode | undefined): ts.TypeNode | undefined {
+    if (!node) return undefined;
+    if (ts.isParenthesizedTypeNode(node) || ts.isTypeOperatorNode(node)) return this.itemOf(node.type);
+    if (ts.isArrayTypeNode(node)) return node.elementType;
     if (ts.isTypeReferenceNode(node) && node.typeArguments?.length === 1) {
       const name = this.scanned.types.symbolOf(node.typeName)?.name;
-      if (name === 'Promise') return this.rowTypeOf(node.typeArguments[0], depth);
-      if (name === 'Array' || name === 'ReadonlyArray') return this.rowTypeOf(node.typeArguments[0], depth + 1);
+      if (name === 'Promise') return this.itemOf(node.typeArguments[0]);
+      if (name === 'Array' || name === 'ReadonlyArray') return node.typeArguments[0];
     }
 
-    return { depth, rowType: node };
+    return node;
   }
 }

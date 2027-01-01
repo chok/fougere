@@ -127,8 +127,8 @@ describe('scanProject', () => {
     const presenter = catalog.presenters[0];
     const displayPrice = presenter.fieldMeta.find((m) => m.name === 'displayPrice')!;
     const isExpensive = presenter.fieldMeta.find((m) => m.name === 'isExpensive')!;
-    expect(displayPrice.returnType).toBe('string');
-    expect(isExpensive.returnType).toBe('boolean');
+    expect(displayPrice.output).toBe('string');
+    expect(isExpensive.output).toBe('boolean');
   });
 
   /**
@@ -142,8 +142,8 @@ describe('scanProject', () => {
     const listes = result.fronds.find((f) => f.name === 'listes')!;
     const meta = (name: string) => listes.presenters[0].fieldMeta.find((m) => m.name === name)!;
 
-    expect(meta('tags')).toMatchObject({ returnType: 'string', list: true });
-    expect(meta('canEdit')).toMatchObject({ returnType: 'boolean', list: false });
+    expect(meta('tags')).toMatchObject({ output: ['string'] });
+    expect(meta('canEdit')).toMatchObject({ output: 'boolean' });
   });
 
   it('returns empty presenters for fronds that declare none', async () => {

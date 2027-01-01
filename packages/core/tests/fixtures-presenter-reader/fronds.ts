@@ -19,8 +19,8 @@ export default [{
   presenters: listes.presenters.map((presenter) => ({
     ...presenter,
     fieldMeta: [
-      { name: 'canEdit', returnType: 'boolean', params: { user: { type: User, optional: true } } },
-      { name: 'tags', returnType: 'string', list: true },
+      { name: 'canEdit', output: 'boolean', params: { user: { type: User, optional: true } } },
+      { name: 'tags', output: ['string'] },
     ],
   })),
 }] satisfies FrondDescriptor[];

@@ -127,7 +127,7 @@ export class WrittenFrond {
   private providers(): ProviderEntry[] {
     return (this.declared.providers ?? []).map((declared) => {
       const provider = new WrittenClass(declared);
-      const { name, abstract, generics, implements: ports, answers, errors } = provider.declared;
+      const { name, abstract, generics, implements: ports, answers, errors, fieldMeta } = provider.declared;
 
       return {
         ...(name ? { name } : {}),
@@ -138,6 +138,7 @@ export class WrittenFrond {
         ...(generics?.length ? { generics } : {}),
         ...(ports?.length ? { implements: ports } : {}),
         ...(answers ? { answers } : {}),
+        ...(fieldMeta ? { fieldMeta } : {}),
         ...(errors ? { errors } : {}),
       };
     });

@@ -35,7 +35,7 @@ describe('PresenterExecutor', () => {
         rows.map((row) => `${prefix}${row.name}`),
     };
 
-    const output = await new PresenterExecutor(presenter, ['label'])
+    const output = await new PresenterExecutor(presenter, [{ name: 'label' }])
       .present(input, { label: ['#'] }) as typeof input & { label: string }[];
 
     expect(output[0]).toEqual({ name: 'Fern', label: '#Fern' });
@@ -45,7 +45,7 @@ describe('PresenterExecutor', () => {
   it('asks nothing for a field every row already carries, and keeps what a row carried when one lacks it', async () => {
     let asked = 0;
     const presenter = { stock: (rows: { id: string }[]) => (asked++, rows.map(() => 0)) };
-    const executor = new PresenterExecutor(presenter, ['stock']);
+    const executor = new PresenterExecutor(presenter, [{ name: 'stock' }]);
 
     expect(await executor.present({ id: 'a', stock: 7 })).toEqual({ id: 'a', stock: 7 });
     expect(asked).toBe(0);
@@ -56,7 +56,7 @@ describe('PresenterExecutor', () => {
   it('names the computed field when its cardinality is invalid', async () => {
     const presenter = { label: () => [] };
 
-    await expect(new PresenterExecutor(presenter, ['label'])
+    await expect(new PresenterExecutor(presenter, [{ name: 'label' }])
       .present([{ name: 'Fern' }]))
       .rejects.toMatchObject({
         code: 'INTERNAL_ERROR',

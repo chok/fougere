@@ -1,6 +1,8 @@
 import type { Subject } from './Subject.js';
 import type { DeclaredAnswer } from './DeclaredAnswer.js';
 import type { CollectorEntry } from './CollectorEntry.js';
+import type { PresenterFieldMeta } from './PresenterFieldMeta.js';
+
 /** A class of `services/`, injected by type. */
 export interface ProviderEntry extends Subject, Pick<CollectorEntry, 'errors'> {
   /** The container key, as the source spells the class name. */
@@ -13,4 +15,6 @@ export interface ProviderEntry extends Subject, Pick<CollectorEntry, 'errors'> {
   implements?: string[];
   /** What a wrapper at a handler's door may answer in an op's place, by op. */
   answers?: Record<string, DeclaredAnswer[]>;
+  /** What a wrapper in front of a presenter computes, field by field. */
+  fieldMeta?: PresenterFieldMeta[];
 }

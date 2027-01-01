@@ -1,24 +1,14 @@
-import type { EntityEntry, HandlerEntry, ProviderEntry } from '@fougere/core';
+import type { EntityEntry, HandlerEntry, PresenterFieldMeta, ProviderEntry } from '@fougere/core';
 import type { OperationMeta } from '../operation/OperationMeta.js';
 
 export interface FrondHandler extends Pick<HandlerEntry, 'address' | 'surface' | 'exposed'> {
   ctor?: HandlerEntry['ctor'];
 }
 
-interface PresenterFieldMeta {
-  name: string;
-  returnType?: string;
-  /** The field emits a list per row, the page level of its return type removed. */
-  list?: boolean;
-  nullable?: boolean;
-}
-
 interface FrondPresenter {
   entityName: string;
   fields: string[];
   fieldMeta: PresenterFieldMeta[];
-  /** The view each computed field emits, when the presenter declares one. */
-  views?: Record<string, unknown>;
 }
 
 export interface FrondLike {

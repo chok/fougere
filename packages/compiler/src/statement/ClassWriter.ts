@@ -1,5 +1,5 @@
 import type { DeclaredError } from '@fougere/core';
-import { BootError, type Dependency, type Extended, type OperationsMap } from '@fougere/core/descriptor';
+import { BootError, type Dependency, type Extended, type OperationsMap, type PresenterFieldMeta } from '@fougere/core/descriptor';
 import { isTypeNode, type DeclaredOperation, type DeclaredParam, type DeclaredParams, type DeclaredType } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView, type TypeNode } from '@fougere/schema';
 import { OperationSource } from '../operation/OperationSource.js';
@@ -39,6 +39,17 @@ export class ClassWriter {
     const entries = Object.entries(params).map(([name, param]) => `${name}: ${this.param(param)}`);
 
     return entries.length > 0 ? `{ ${entries.join(', ')} }` : '{}';
+  }
+
+  /** `{ name: 'items', output: [_2] }`. */
+  computedField({ name, output, params = {} }: PresenterFieldMeta): string {
+    const parts = [
+      `name: ${this.value(name)}`,
+      ...(output === undefined ? [] : [`output: ${this.param(output)}`]),
+      ...(Object.keys(params).length > 0 ? [`params: ${this.params(params)}`] : []),
+    ];
+
+    return `{ ${parts.join(', ')} }`;
   }
 
   /** `{ missing: [UnauthorizedError] }`: what each method of a class refuses. */

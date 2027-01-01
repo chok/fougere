@@ -1,5 +1,4 @@
 import type { Subject } from './Subject.js';
-import type { PresenterViews } from '../prefab/PresenterViews.js';
 import type { PresenterFieldMeta } from './PresenterFieldMeta.js';
 
 /** A discovered presenter (computed fields for an entity's output). */
@@ -8,11 +7,5 @@ export interface PresenterEntry extends Subject {
   entityName: string;
   /** Computed field names (method names on prototype). */
   fields: string[];
-  /** Per-field type metadata (inferred from source via parser). */
   fieldMeta: PresenterFieldMeta[];
-  /**
-   * The view each computed field emits.
-   * Ex: `{ items: [OrderItemView] }`.
-   */
-  views?: PresenterViews;
 }

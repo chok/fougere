@@ -55,13 +55,13 @@ export class ObjectType {
   }
 
   private presentedFields(t: any): Record<string, any> {
-    const { presenter, presenterFieldMeta = [], presenterViews = {}, viewType } = this.config;
+    const { presenter, viewType } = this.config;
     if (!presenter) return {};
 
-    const names = this.config.presenterFields ?? Object.getOwnPropertyNames(Object.getPrototypeOf(presenter));
+    const fields = this.config.presenterFields ?? Object.getOwnPropertyNames(Object.getPrototypeOf(presenter)).map((name) => ({ name }));
 
-    return Object.fromEntries(names
-      .filter((name) => name !== 'constructor' && typeof presenter[name] === 'function')
-      .map((name) => [name, new PresentedField(name, presenterFieldMeta.find((meta) => meta.name === name), presenterViews[name]).define(t, viewType)]));
+    return Object.fromEntries(fields
+      .filter(({ name }) => name !== 'constructor' && typeof presenter[name] === 'function')
+      .map((field) => [field.name, new PresentedField(field).define(t, viewType)]));
   }
 }

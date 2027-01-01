@@ -44,4 +44,10 @@ describe('an answer holding an entity', () => {
     expect(scan.diagnostics).toMatchObject([{ code: 'answer-unmasked', subject: 'UserHandler.findEither', severity: 'blocking', message: expect.stringContaining('which holds User') }]);
     expect(() => emitAppOptions(scan)).toThrow(/answer-unmasked/);
   }, 30_000);
+
+  it('refuses a computed field of a type that cannot be read, when it holds a field to keep', async () => {
+    const scan = await scanProject(root('fixtures-computed-unread'));
+
+    expect(scan.diagnostics).toMatchObject([{ code: 'answer-unmasked', subject: 'TeamPresenter.lead', severity: 'blocking', message: expect.stringContaining('answers User') }]);
+  }, 30_000);
 });

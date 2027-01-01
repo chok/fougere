@@ -1,4 +1,5 @@
-import type { Entity, SchemaView } from '@fougere/schema';
+import type { PresenterFieldMeta } from '@fougere/core';
+import type { SchemaView } from '@fougere/schema';
 import type { PresenterInstance } from './PresenterInstance.js';
 import type { RelationConfig } from './RelationConfig.js';
 
@@ -13,12 +14,8 @@ export interface TypeConfig {
   relations?: Record<string, RelationConfig>;
   /** Presenter instance — adds computed fields as resolveFields on this type. */
   presenter?: PresenterInstance;
-  /** Presenter field names (methods to expose). If absent, all methods are exposed. */
-  presenterFields?: string[];
-  /** Per-field type metadata from source parsing. */
-  presenterFieldMeta?: { name: string; returnType?: string; list?: boolean; nullable?: boolean }[];
-  /** The view a computed field emits, when the presenter declared one. */
-  presenterViews?: Record<string, Entity | [Entity]>;
-  /** Builds (or reuses) the GraphQL object type for a declared view. */
-  viewType?: (view: Entity, fieldName: string) => any;
+  /** The fields it computes; absent, each of its methods is one. */
+  presenterFields?: readonly PresenterFieldMeta[];
+  /** The GraphQL type of an entity a computed field answers. */
+  viewType?: (view: SchemaView, fieldName: string) => any;
 }

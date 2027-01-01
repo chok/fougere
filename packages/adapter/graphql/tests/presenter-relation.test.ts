@@ -1,5 +1,6 @@
 import SchemaBuilder from '@pothos/core';
 import { describe, expect, it } from 'vitest';
+import type { PresenterFieldMeta } from '@fougere/core';
 import { entity, number, primary, ref, text } from '@fougere/schema';
 import { registerAll } from '../src/index.js';
 import { served } from './served.js';
@@ -18,7 +19,7 @@ class Line extends entity({ id: primary(), order_id: ref(Order), quantity: numbe
 /** La vue qu'un champ calculé émet — dérivée d'une entité, jamais écrite à la main. */
 class LineView extends entity({ id: primary(), quantity: number({ integer: true }) }) {}
 
-function fakeApp(presenterFields: string[], views?: Record<string, any>) {
+function fakeApp(presenterFields: string[], fieldMeta: PresenterFieldMeta[] = []) {
   const facade = {
     list: async () => [],
     findById: async () => undefined,
@@ -37,7 +38,7 @@ function fakeApp(presenterFields: string[], views?: Record<string, any>) {
         { address: 'order', operations: new Map() },
         { address: 'line', operations: new Map() },
       ],
-      presenters: [{ entityName: 'order', fields: presenterFields, views }],
+      presenters: [{ entityName: 'order', fields: presenterFields, fieldMeta }],
     }],
     // Une instance de classe, comme le vrai presenter : les méthodes sont sur le prototype,
     // et les dépendances injectées sont les seules propriétés propres.
@@ -56,11 +57,11 @@ function fakeApp(presenterFields: string[], views?: Record<string, any>) {
   } as never;
 }
 
-function build(presenterFields: string[], views?: Record<string, any>) {
+function build(presenterFields: string[], fieldMeta?: PresenterFieldMeta[]) {
   const builder = new SchemaBuilder({});
   builder.queryType({});
   builder.mutationType({});
-  registerAll(builder, fakeApp(presenterFields, views));
+  registerAll(builder, fakeApp(presenterFields, fieldMeta));
 
   return builder.toSchema();
 }
@@ -110,7 +111,7 @@ describe('un champ calculé qui déclare sa vue', () => {
     // Sans déclaration, la projection ne peut que sérialiser : un client demandant
     // `items { quantity }` reçoit « Field items must not have a selection since type
     // String has no subfields » sur un champ que REST servait entier.
-    const schema = build(['items'], { items: [LineView] });
+    const schema = build(['items'], [{ name: 'items', output: [LineView] }]);
     const items = fieldsOf(schema, 'OrdersOrder').items;
     expect(String(items.type)).toContain('OrdersOrderItems');
     expect(Object.keys(fieldsOf(schema, 'OrdersOrderItems'))).toEqual(

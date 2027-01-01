@@ -31,7 +31,6 @@ export { relationGraph } from './descriptor/relationGraph.js';
 export { Mirror } from './prefab/Mirror.js';
 export type { Refreshed } from './prefab/Refreshed.js';
 export { Present } from './prefab/Present.js';
-export type { PresenterViews } from './prefab/PresenterViews.js';
 export { PresentedFields } from './module/presenter/PresentedFields.js';
 export { Collect } from './prefab/Collect.js';
 export { Repository } from './prefab/Repository.js';
@@ -83,6 +82,7 @@ export { OPERATION_KINDS, CARDINALITIES, PLACEMENTS, type OperationKind, type Ca
 export { createLocalRunner, createPeerRunner, createAppRunner } from './boot/runner.js';
 
 export { frond } from './frond/frond.js';
+export { WrittenOutput } from './frond/WrittenOutput.js';
 export { crud } from './frond/crud.js';
 export type { Declared } from './frond/Declared.js';
 export type { Dependency } from './wire/Dependency.js';

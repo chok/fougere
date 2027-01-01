@@ -1,6 +1,7 @@
 import { listens } from '../wire/Emit.js';
 import { Key } from '../wire/Key.js';
-import { ANONYMOUS_SCHEMA_NAME, upperFirst, type SchemaView } from '@fougere/schema';
+import { upperFirst, type SchemaView } from '@fougere/schema';
+import { AnswerSchema } from '../wire/AnswerSchema.js';
 import type { Conventions } from '../config/Conventions.js';
 import type { Collectors } from '../descriptor/Collectors.js';
 import type { DeclaredAnswer } from '../descriptor/DeclaredAnswer.js';
@@ -217,18 +218,11 @@ export class OperationResolution {
   private output(): Output {
     const { frond, handler } = this.context;
     const { output } = this.contract;
-    if (output) return { schema: output, closed: this.isView(output) || output.name === ANONYMOUS_SCHEMA_NAME };
+    if (output) return { schema: output, closed: new AnswerSchema(output).isClosed() };
 
     const schema = handler.outputOverride ?? frond.entityOf(handler) ?? frond.entity(handler.address)?.entityClass;
 
     return { ...(schema ? { schema } : {}), closed: false };
-  }
-
-  /** A derivation that holds no rows: what it leaves out does not leave. */
-  private isView(schema: SchemaView): boolean {
-    const { derivation, anchored } = schema as unknown as { derivation?: unknown; anchored?: boolean };
-
-    return derivation !== undefined && !anchored;
   }
 
   private collected(parameters: readonly EffectiveParameter[]): EffectiveOperation['collectors'] {

@@ -1,9 +1,9 @@
 import { basename, join } from 'node:path';
 import type { Conventions } from '@fougere/core';
-import { Key, AppClass, FrondConfigReading, isExtension, Term, type CollectorEntry, type EntityEntry, type Extended, type ExtensionEntry, type FrondDescriptor, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type VocabularyEntry } from '@fougere/core/descriptor';
+import { Key, AppClass, FrondConfigReading, isExtension, Term, type CollectorEntry, type EntityEntry, type Extended, type ExtensionEntry, type FrondDescriptor, type HandlerEntry, type PresenterEntry, type PresenterFieldMeta, type ProviderEntry, type SeedEntry, type VocabularyEntry } from '@fougere/core/descriptor';
 import { FrondConfigFile } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME, lowerFirst } from '@fougere/schema';
-import { ComputedFields } from '../operation/ComputedFields.js';
+import { ComputedFields, type ComputedField } from '../operation/ComputedFields.js';
 import { HandlerOperations, type FrondContext } from '../operation/HandlerOperations.js';
 import { Refusals } from '../operation/Refusals.js';
 import { ConstructorDependencies } from '../source/ConstructorDependencies.js';
@@ -113,6 +113,7 @@ export class FrondScan {
     const wrapped = ports.filter((port) => deps.includes(port));
     const answers = wrapped.some((port) => port.includes('<')) ? new DoorResponses(scanned).byMethod() : {};
     const generics = scanned.generics();
+    const presented = wrapped.map((port) => new Key(port).presentedEntity()).find((entity) => entity !== undefined);
 
     return {
       name: ctor.name,
@@ -122,6 +123,7 @@ export class FrondScan {
       ...(generics.length > 0 ? { generics } : {}),
       ...(wrapped.length > 0 ? { implements: wrapped } : {}),
       ...(Object.keys(answers).length > 0 ? { answers } : {}),
+      ...(presented ? { fieldMeta: await this.computedFields(scanned, ctor.name, presented) } : {}),
       ...(wrapped.length > 0 ? await this.errorsOf(scanned) : {}),
     };
   }
@@ -149,25 +151,46 @@ export class FrondScan {
   private async presenter(scanned: ScannedClass, ctor: ProviderEntry['ctor']): Promise<PresenterEntry> {
     const classSource = await this.classSource(scanned);
     const target = this.subjectOf(classSource).name;
-    const fields = await new ComputedFields(scanned).read();
+    const fieldMeta = await this.computedFields(scanned, ctor.name, target);
 
-    for (const { rows, meta: { name } } of fields) {
-      if (rows && Array.isArray(rows.type)) continue;
-      this.context.record({
-        severity: 'blocking',
-        code: 'presenter-field-not-page',
-        filePath: scanned.filePath,
-        subject: `${ctor.name}.${name}`,
-        message: `${name}(${rows ? `${rows.name}: ${rows.raw}` : ''}) is a computed `
-          + `field: it receives all the rows of a page and returns one value per row. Declare `
-          + `${name}(${rows?.name ?? 'rows'}: ${target}[]) `
-          + 'and return an array of the same length.',
-      });
+    return { entityName: lowerFirst(target), ctor, fields: new AppClass({ ctor }).fields, fieldMeta, ...classSource };
+  }
+
+  /** What each method of a presenter computes, a wrapper in front of one included. */
+  private async computedFields(scanned: ScannedClass, className: string, target: string): Promise<PresenterFieldMeta[]> {
+    const fields = await new ComputedFields(scanned).read();
+    for (const field of fields) {
+      this.refuseNoPage(field, scanned.filePath, className, target);
+      this.refuseHidden(field, scanned.filePath, className);
     }
 
-    const presenter = new AppClass({ ctor });
+    return fields.map(({ meta }) => meta);
+  }
 
-    return { entityName: lowerFirst(target), ctor, fields: presenter.fields, fieldMeta: fields.map(({ meta }) => meta), views: presenter.views, ...classSource };
+  private refuseNoPage({ rows, meta: { name } }: ComputedField, filePath: string, className: string, target: string): void {
+    if (rows && Array.isArray(rows.type)) return;
+    this.context.record({
+      severity: 'blocking',
+      code: 'presenter-field-not-page',
+      filePath,
+      subject: `${className}.${name}`,
+      message: `${name}(${rows ? `${rows.name}: ${rows.raw}` : ''}) is a computed `
+        + `field: it receives all the rows of a page and returns one value per row. Declare `
+        + `${name}(${rows?.name ?? 'rows'}: ${target}[]) `
+        + 'and return an array of the same length.',
+    });
+  }
+
+  private refuseHidden({ hiding, meta: { name } }: ComputedField, filePath: string, className: string): void {
+    if (hiding.length === 0) return;
+    this.context.record({
+      severity: 'blocking',
+      code: 'answer-unmasked',
+      filePath,
+      subject: `${className}.${name}`,
+      message: `${className}.${name} answers ${hiding.join(', ')} in a type Fougere cannot read: `
+        + `a field ${hiding[0]} keeps from its callers would go out. Answer the entity, a view of it, or a plain object type.`,
+    });
   }
 
   private async handler(filePath: string, context: FrondContext, surface: string | undefined): Promise<HandlerEntry> {

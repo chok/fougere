@@ -116,6 +116,11 @@ export class Key {
     return `${Key.facade(address, surface)}:contracts`;
   }
 
+  /** The entity whose computed fields it names: `Post`, of `Present<Post>`. */
+  presentedEntity(): string | undefined {
+    return this.subjectsOf('Present')?.[0];
+  }
+
   /** The subjects of a key of that port, `undefined` for any other. */
   subjectsOf(port: string): readonly string[] | undefined {
     return this.port === port ? this.subjects : undefined;

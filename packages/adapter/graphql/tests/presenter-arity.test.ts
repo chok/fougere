@@ -1,5 +1,6 @@
 import SchemaBuilder from '@pothos/core';
 import { describe, expect, it } from 'vitest';
+import type { PresenterFieldMeta } from '@fougere/core';
 import { entity, primary, text } from '@fougere/schema';
 import { registerType } from '../src/pothos-entry.js';
 import { registerAll } from '../src/index.js';
@@ -14,21 +15,20 @@ import { served } from './served.js';
  * `excerpt(posts: Post[]): string[]` and both were announced as a lone `String`: a client
  * asking for `tags` got a schema saying one value where the row carried several.
  *
- * The scan measures it (`list` on the field meta); this file is
+ * The scan reads it (`output`, a list or not); this file is
  * the projection reading it.
  */
 class Post extends entity({ id: primary(), body: text() }) {}
 
-function fieldsOfPost(meta: { name: string; returnType?: string; list?: boolean }[]) {
+function fieldsOfPost(fields: PresenterFieldMeta[]) {
   const builder = new SchemaBuilder({});
   builder.queryType({ fields: (t: any) => ({ ok: t.boolean({ resolve: () => true }) }) });
   registerType(builder, {
     name: 'Post',
     entity: Post,
     // The instance is only read for `typeof … === 'function'`; the values come off the row.
-    presenter: Object.fromEntries(meta.map((m) => [m.name, () => []])) as never,
-    presenterFields: meta.map((m) => m.name),
-    presenterFieldMeta: meta,
+    presenter: Object.fromEntries(fields.map(({ name }) => [name, () => []])) as never,
+    presenterFields: fields,
   });
 
   return (builder.toSchema().getTypeMap().Post as any).getFields();
@@ -37,9 +37,9 @@ function fieldsOfPost(meta: { name: string; returnType?: string; list?: boolean 
 describe('the arity of a computed field', () => {
   it('announces a list where the field emits several values per row', () => {
     const fields = fieldsOfPost([
-      { name: 'tags', returnType: 'string', list: true },
-      { name: 'scores', returnType: 'number', list: true },
-      { name: 'flags', returnType: 'boolean', list: true },
+      { name: 'tags', output: ['string'] },
+      { name: 'scores', output: ['number'] },
+      { name: 'flags', output: ['boolean'] },
     ]);
 
     // The list is nullable, its items are not — the same shape an entity's own list field
@@ -51,9 +51,9 @@ describe('the arity of a computed field', () => {
 
   it('leaves a single value alone', () => {
     const fields = fieldsOfPost([
-      { name: 'excerpt', returnType: 'string', list: false },
-      { name: 'wordCount', returnType: 'number', list: false },
-      { name: 'isLong', returnType: 'boolean', list: false },
+      { name: 'excerpt', output: 'string' },
+      { name: 'wordCount', output: 'number' },
+      { name: 'isLong', output: 'boolean' },
     ]);
 
     expect(String(fields.excerpt.type)).toBe('String');
@@ -61,19 +61,8 @@ describe('the arity of a computed field', () => {
     expect(String(fields.isLong.type)).toBe('Boolean');
   });
 
-  /** A presenter scanned before this existed carries no `list` — it is a scalar, as before. */
-  it('treats an unmeasured field as a single value', () => {
-    const fields = fieldsOfPost([{ name: 'excerpt', returnType: 'string' }]);
-
-    expect(String(fields.excerpt.type)).toBe('String');
-  });
-
-  /**
-   * A declared view wins over the measured arity: `Presenter(Order, { items: [LineView] })`
-   * is the author stating both the shape and the count, and it is read before this.
-   */
   it('serves the value the row carries, list or not', async () => {
-    const fields = fieldsOfPost([{ name: 'tags', returnType: 'string', list: true }]);
+    const fields = fieldsOfPost([{ name: 'tags', output: ['string'] }]);
 
     expect(await fields.tags.resolve({ id: '1', tags: ['a', 'b'] }, {}, {}, {})).toEqual(['a', 'b']);
   });
@@ -94,8 +83,8 @@ describe('the arity of a computed field', () => {
           entityName: 'post',
           fields: ['tags', 'excerpt'],
           fieldMeta: [
-            { name: 'tags', returnType: 'string', list: true },
-            { name: 'excerpt', returnType: 'string', list: false },
+            { name: 'tags', output: ['string'] },
+            { name: 'excerpt', output: 'string' },
           ],
         }],
       }],

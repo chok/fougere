@@ -62,7 +62,7 @@ export default [
       { ctor: Bank, extends: [Repository, Account, Ledger], deps: ['Storage<Account>', 'Storage<Ledger>'] },
     ],
     collectors: [{ ctor: CurrentUser, extends: [Collect, User], errors: { missing: [UnauthorizedError] } }],
-    presenters: [{ ctor: NotePresenter, extends: [Present, Note], fieldMeta: [{ name: 'shouted', returnType: 'string' }] }],
+    presenters: [{ ctor: NotePresenter, extends: [Present, Note], fieldMeta: [{ name: 'shouted', output: 'string' }] }],
     seeds: [{ entityName: 'note', data: [] }],
   }),
 ];

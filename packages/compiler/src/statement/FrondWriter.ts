@@ -1,4 +1,4 @@
-import { nameOf, type Dependency, type Extended, type FrondDescriptor, type PresenterEntry } from '@fougere/core/descriptor';
+import { nameOf, type Dependency, type Extended, type FrondDescriptor, type PresenterFieldMeta } from '@fougere/core/descriptor';
 import { FrondConfigFile } from '@fougere/core/node';
 import { lowerFirst } from '@fougere/schema';
 import { ClassWriter } from './ClassWriter.js';
@@ -37,6 +37,7 @@ export class FrondWriter {
         generics: this.json(provider.generics),
         implements: provider.implements?.length ? this.json(provider.implements) : undefined,
         answers: this.json(provider.answers),
+        fieldMeta: provider.fieldMeta && this.fieldMeta({ fieldMeta: provider.fieldMeta, filePath: provider.filePath }),
         errors: provider.errors && this.writerOf(provider).errorsByMethod(provider.errors),
       }))),
       this.list('extensions', frond.extensions ?? [], ({ filePath, extension, name }) => {
@@ -70,15 +71,10 @@ export class FrondWriter {
     return parts.length > 0 ? `{ ctor: ${ctor}, ${parts.join(', ')} }` : ctor;
   }
 
-  private fieldMeta(presenter: PresenterEntry): string | undefined {
-    const fields = presenter.fieldMeta.filter((meta) => Object.keys(meta).length > 1).map(({ params = {}, ...meta }) => {
-      const members = Object.entries(meta).filter(([, value]) => value !== undefined).map(([member, value]) => `${member}: ${JSON.stringify(value)}`);
-      const paramsText = Object.keys(params).length > 0 ? [`params: ${this.writerOf(presenter).params(params)}`] : [];
+  private fieldMeta({ fieldMeta, filePath }: { fieldMeta: readonly PresenterFieldMeta[]; filePath: string }): string | undefined {
+    const fields = fieldMeta.filter((meta) => Object.keys(meta).length > 1);
 
-      return `{ ${[...members, ...paramsText].join(', ')} }`;
-    });
-
-    return fields.length > 0 ? `[${fields.join(', ')}]` : undefined;
+    return fields.length > 0 ? `[${fields.map((meta) => this.writerOf({ filePath }).computedField(meta)).join(', ')}]` : undefined;
   }
 
   private writerOf({ filePath }: { filePath: string }): ClassWriter {

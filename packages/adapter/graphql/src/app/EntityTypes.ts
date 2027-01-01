@@ -74,9 +74,9 @@ export class EntityTypes {
       name,
       entity: entity.entityClass,
       ...presenter,
-      viewType: (view, fieldName) => this.viewType(view, `${name}${upperFirst(fieldName)}`),
+      viewType: (view, fieldName) => this.typeOf(view, `${name}${upperFirst(fieldName)}`),
     }).register();
-    const entityType = new EntityType(type, entity.entityClass.getFields(), frond.name, new Set(presenter.presenterFields));
+    const entityType = new EntityType(type, entity.entityClass.getFields(), frond.name, new Set(presenter.presenterFields?.map((field) => field.name)));
     this.types.set(declaration, entityType);
 
     return entityType;
@@ -88,9 +88,7 @@ export class EntityTypes {
 
     return {
       presenter: this.app.presenterFor(entity.name) as TypeConfig['presenter'],
-      presenterFields: new PresentedFields(frond, presenter).names,
-      presenterFieldMeta: presenter.fieldMeta,
-      presenterViews: presenter.views as TypeConfig['presenterViews'],
+      presenterFields: new PresentedFields(frond, presenter).all,
     };
   }
 
