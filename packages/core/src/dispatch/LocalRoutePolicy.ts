@@ -3,7 +3,8 @@ import type { Call } from '../wire/Call.js';
 import { RPC_ADDRESS } from '../wire/RpcAnswer.js';
 import type { Route } from './Route.js';
 import type { RoutePolicy } from './RoutePolicy.js';
-import { routeNotFound, servedOperations } from './routeNotFound.js';
+import type { RouteRegistry } from './RouteRegistry.js';
+import { RouteUnknownError } from './RouteUnknownError.js';
 
 /** Incoming calls may execute here but never forward to another host. */
 export class LocalRoutePolicy implements RoutePolicy {
@@ -13,11 +14,11 @@ export class LocalRoutePolicy implements RoutePolicy {
     return route.kind !== 'remote';
   }
 
-  notFound(call: Call, routes: readonly Route[]): Error | undefined {
+  notFound(call: Call, routes: RouteRegistry): Error | undefined {
     if (call.address.address === RPC_ADDRESS) return undefined;
 
-    const served = servedOperations(call, routes, this);
-    if (served.length > 0) return routeNotFound(call, served);
+    const served = routes.servedAt(call, this);
+    if (served.length > 0) return new RouteUnknownError(call, served);
 
     const hosted = this.hostedNames(call.address.surface);
     const { address, surface } = call.address;

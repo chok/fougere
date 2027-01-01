@@ -1,7 +1,7 @@
 import ts from '@typescript/typescript6';
 import { Markers, RouteAddress, type Diagnostic } from '@fougere/core';
 import { Key, type OperationContract, type OperationsMap } from '@fougere/core/descriptor';
-import { isTypeNode, WrittenOperation, type DeclaredOperation, type DeclaredParam } from '@fougere/core/node';
+import { WrittenOperation, WrittenType, type DeclaredOperation, type DeclaredParam } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME } from '@fougere/schema';
 import { Heritage } from '../source/Heritage.js';
 import type { ScannedClass } from '../source/ScannedClass.js';
@@ -140,7 +140,7 @@ export class HandlerOperations {
   private refuseTwoEvents(method: HandlerMethod, { params }: DeclaredOperation): void {
     for (const [current, param] of Object.values(params).entries()) {
       const type = OperationSource.typeOf(param);
-      if (!isTypeNode(type) || type.args.length > 0 || !Markers.find(type.of)?.listens) continue;
+      if (!WrittenType.isMarker(type) || type.args.length > 0 || !Markers.find(type.of)?.listens) continue;
       this.record(method, 'blocking', 'event-contract-ambiguous',
         `${this.nameOf(method)} listens to ${method.declaration.parameters[current]?.type?.getText() ?? type.of}, and a parameter takes one event. `
         + 'Write one method per event.');

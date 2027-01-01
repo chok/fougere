@@ -1,6 +1,6 @@
 import type { DeclaredError } from '@fougere/core';
 import { BootError, type Dependency, type Extended, type OperationsMap, type PresenterFieldMeta } from '@fougere/core/descriptor';
-import { isTypeNode, type DeclaredOperation, type DeclaredParam, type DeclaredParams, type DeclaredType } from '@fougere/core/node';
+import { WrittenType, type DeclaredOperation, type DeclaredParam, type DeclaredParams, type DeclaredType } from '@fougere/core/node';
 import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView, type TypeNode } from '@fougere/schema';
 import { OperationSource } from '../operation/OperationSource.js';
 import { Origin } from '../program/Origin.js';
@@ -92,7 +92,7 @@ export class ClassWriter {
 
   private type(type: DeclaredType): string {
     if (typeof type === 'string') return this.value(type);
-    if (isTypeNode(type)) return this.markerText(type);
+    if (WrittenType.isMarker(type)) return this.markerText(type);
     if (Array.isArray(type)) return `[${type.map((one) => this.type(one as DeclaredType)).join(', ')}]`;
     if ('raw' in type) return this.value(type);
     if ('shape' in type) return `${this.imports.fromPackage('oneOf', '@fougere/core')}(${type.shape.enum!.map((one) => this.value(one)).join(', ')})`;

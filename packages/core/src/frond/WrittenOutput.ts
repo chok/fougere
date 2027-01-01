@@ -1,7 +1,7 @@
 import { BootError } from '../BootError.js';
 import type { SchemaView } from '@fougere/schema';
 import { Markers } from '../extension/Markers.js';
-import { isTypeNode, type DeclaredOutput } from '../wire/DeclaredType.js';
+import type { DeclaredOutput } from '../wire/DeclaredType.js';
 import type { OperationContract } from '../wire/OperationContract.js';
 import type { TypeRef } from '../wire/TypeRef.js';
 import { WrittenParam, type Written } from './WrittenParam.js';
@@ -31,7 +31,7 @@ export class WrittenOutput {
 
     if (typeof type === 'string' || WrittenType.isField(type)) return { cardinality: 'none' };
     if (WrittenType.isArray(type)) return { ...(this.isSchema(type[0]) ? { output: type[0] } : {}), cardinality: 'many' };
-    if (isTypeNode(type)) return this.answerOfMarker(type);
+    if (WrittenType.isMarker(type)) return this.answerOfMarker(type);
     if (WrittenType.isRaw(type)) return { cardinality: WrittenOutput.UNTOLD.includes(type.raw) ? 'none' : cardinality };
 
     return { output: type, cardinality };

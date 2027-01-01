@@ -1,6 +1,8 @@
 import { BootError } from '../BootError.js';
 import { RouteAddress } from '../wire/RouteAddress.js';
 import type { Route } from './Route.js';
+import type { Call } from '../wire/Call.js';
+import type { RoutePolicy } from './RoutePolicy.js';
 import type { RouteResolver } from './RouteResolver.js';
 
 /** Every operation this app declares; one another process serves is resolved at each call, and never kept. */
@@ -55,6 +57,14 @@ export class RouteRegistry {
 
   routes(): Route[] {
     return [...this.byAddress.values()];
+  }
+
+  /** The operations this call could have asked for at its address, those of `policy` when one restricts them. */
+  servedAt({ address: { address, surface } }: Call, policy?: RoutePolicy): string[] {
+    return this.routes()
+      .filter((route) => !policy || policy.accepts(route))
+      .filter((route) => route.address.address === address && (route.kind === 'system' || route.address.surface === surface))
+      .map((route) => route.address.operation);
   }
 
   operationNames(address: string, surface?: string): string[] {

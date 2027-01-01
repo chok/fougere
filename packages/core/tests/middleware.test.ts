@@ -1,35 +1,28 @@
 import { describe, it, expect, vi } from 'vitest';
-import { runMiddlewares, type AppMiddleware } from '../src/wire/AppMiddleware.js';
-import type { OperationContext } from '../src/wire/OperationContext.js';
+import { OperationCall } from '../src/dispatch/OperationCall.js';
+import type { AppMiddleware } from '../src/wire/AppMiddleware.js';
+import { StateShape } from '../src/wire/StateShape.js';
 import { FougereError, NotFoundError, ValidationFailedError } from '@fougere/error';
 
-function ctx(overrides?: Partial<OperationContext>): OperationContext {
-  return {
-    address: 'product',
-    operation: 'create',
-    kind: 'command',
-    args: [{ name: 'Fern' }],
-    state: {},
-    ...overrides,
-  };
-}
+const reached = { address: 'product', operation: 'create', kind: 'command' } as const;
 
-// ── runMiddlewares ──────────────────────────────
+const run = (middlewares: readonly AppMiddleware[], handler: () => Promise<unknown>): Promise<unknown> =>
+  OperationCall.receive(reached, {}, StateShape.empty).run(middlewares, handler);
 
-describe('runMiddlewares', () => {
+describe('the middlewares of a call', () => {
   it('runs the rest of the chain again when a middleware calls next twice', async () => {
     const ran: string[] = [];
     const twice: AppMiddleware = async (_ctx, next) => { await next(); return next(); };
     const inner: AppMiddleware = async (_ctx, next) => { ran.push('inner'); return next(); };
 
-    await runMiddlewares([twice, inner], ctx(), async () => { ran.push('handler'); });
+    await run([twice, inner], async () => { ran.push('handler'); });
 
     expect(ran).toEqual(['inner', 'handler', 'inner', 'handler']);
   });
 
   it('calls handler when no middlewares', async () => {
     const handler = vi.fn(async () => 'ok');
-    const result = await runMiddlewares([], ctx(), handler);
+    const result = await run([], handler);
     expect(result).toBe('ok');
     expect(handler).toHaveBeenCalledOnce();
   });
@@ -53,7 +46,7 @@ describe('runMiddlewares', () => {
       return result;
     };
 
-    await runMiddlewares([mw1, mw2], ctx(), async () => {
+    await run([mw1, mw2], async () => {
       order.push('handler');
 
       return 'done';
@@ -70,7 +63,7 @@ describe('runMiddlewares', () => {
     // Refusing needs no cast at all: a `throw` produces nothing.
     const blocker: AppMiddleware = async () => 'blocked' as never;
 
-    const result = await runMiddlewares([blocker], ctx(), handler);
+    const result = await run([blocker], handler);
     expect(result).toBe('blocked');
     expect(handler).not.toHaveBeenCalled();
   });
@@ -88,7 +81,7 @@ describe('runMiddlewares', () => {
     };
 
     await expect(
-      runMiddlewares([catcher], ctx(), async () => {
+      run([catcher], async () => {
         throw new Error('boom');
       }),
     ).rejects.toThrow('boom');
@@ -96,17 +89,14 @@ describe('runMiddlewares', () => {
     expect(caught).toHaveLength(1);
   });
 
-  it('passes context to all middlewares', async () => {
-    const mw: AppMiddleware = async (ctx, next) => {
-      ctx.state.touched = true;
+  it('hands every middleware the same context', async () => {
+    const seen: unknown[] = [];
+    const keep: AppMiddleware = async (context, next) => { seen.push(context); return next(); };
 
-      return next();
-    };
+    await run([keep, keep], async () => 'ok');
 
-    const c = ctx();
-    await runMiddlewares([mw], c, async () => c.state);
-
-    expect(c.state.touched).toBe(true);
+    expect(seen[0]).toBe(seen[1]);
+    expect(seen[0]).toMatchObject(reached);
   });
 });
 

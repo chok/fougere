@@ -1,7 +1,7 @@
 /** What a list offers to filter by, in GraphQL and in the OpenAPI document, is what its rows are kept with. */
 import { describe, expect, it, vi } from 'vitest';
 import { Field, Schema, entity, json, number, oneOf, primary, readOnly, text, writeOnly } from '@fougere/schema';
-import { Crud, ListOptions, createApp, criteriaOf, crud, frond, type App } from '@fougere/core';
+import { Crud, ListOptions, ListQuery, createApp, crud, frond, type App } from '@fougere/core';
 import { createMemorySource } from '@fougere/adapter-memory';
 import { openApiOf } from '@fougere/adapter-rest';
 import '@fougere/adapter-graphql';
@@ -47,8 +47,8 @@ const fieldsOf = async (app: App, type: string) => {
 
 describe('what a list is filtered by', () => {
   it('leaves out what a view adds and what an answer says beside its rows', () => {
-    expect(Object.keys(criteriaOf(card)).sort()).toEqual(['id', 'status']);
-    expect(Object.keys(criteriaOf(held as never)).sort()).toEqual(['id', 'status', 'title']);
+    expect(Object.keys(new ListQuery(card).criteria).sort()).toEqual(['id', 'status']);
+    expect(Object.keys(new ListQuery(held as never).criteria).sort()).toEqual(['id', 'status', 'title']);
   });
 
   it('keeps the fields an anchored entity adds, with the enum of its type', async () => {
@@ -65,7 +65,7 @@ describe('what a list is filtered by', () => {
     await using app = await boot([masked], [Post, Card]);
     await answered(app, 'GET', '/api/blog/feeds?pin=1234&id=a');
 
-    expect(Object.keys(criteriaOf(masked))).toEqual(['id']);
+    expect(Object.keys(new ListQuery(masked).criteria)).toEqual(['id']);
     expect(received.at(-1)!.where).toEqual({ id: 'a' });
   });
 

@@ -1,4 +1,4 @@
-import { decoded, FougereError, RPC_ADDRESS, ServiceUnavailableError, type FrondCall } from '@fougere/core/contract';
+import { FougereError, OutputView, RPC_ADDRESS, ServiceUnavailableError, type FrondCall } from '@fougere/core/contract';
 import { CALL_PATH, frameCall, unframeResponse, type RpcResponse } from '@fougere/transport-http/client';
 import { AnswerSchemas } from './AnswerSchemas.js';
 import type { CallInput } from './CallInput.js';
@@ -40,7 +40,7 @@ export class AppClient {
   private async decode(call: FrondCall, answer: unknown): Promise<unknown> {
     const contract = await this.schemas.contractOf(call, () => this.post(DISCOVER));
 
-    return decoded(contract?.output, answer, contract?.cardinality);
+    return OutputView.decode(contract, answer);
   }
 
   private async post(call: FrondCall, input?: CallInput): Promise<unknown> {

@@ -2,7 +2,7 @@ import { Key } from '../wire/Key.js';
 import type { Container } from '@fougere/container';
 import { lowerFirst } from '@fougere/schema';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
-import { decoded } from '../dispatch/decoded.js';
+import { OutputView } from '../dispatch/OutputView.js';
 import { HandlerFacade } from '../dispatch/HandlerFacade.js';
 import { OperationRoute } from '../dispatch/OperationRoute.js';
 import { OperationCalls } from '../entry/OperationCalls.js';
@@ -72,7 +72,7 @@ export class FrondFacades {
     const calls = new OperationCalls(surface ? dispatch.localDispatcher : dispatch.dispatcher, address, names, surface, (name, answer) => {
       const contract = facade.effectiveOperations.get(name);
 
-      return decoded(contract?.output, answer, contract?.cardinality);
+      return OutputView.decode(contract, answer);
     }).byArguments();
 
     container.registerValue(key, calls);

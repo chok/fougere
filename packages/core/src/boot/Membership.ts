@@ -10,7 +10,7 @@ import type { Dispatcher } from '../dispatch/Dispatcher.js';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
 import { JOURNAL, type Journal } from '../wire/Journal.js';
 import { OperationCalls } from '../entry/OperationCalls.js';
-import { decoded } from '../dispatch/decoded.js';
+import { OutputView } from '../dispatch/OutputView.js';
 
 /** What an app answers about what it serves is built from — every answer is about a SERVED entity. */
 export interface Serving {
@@ -161,7 +161,7 @@ export class Membership {
     return new OperationCalls(through, address, names, surface, (operation, answer) => {
       const contract = effective?.get(operation);
 
-      return decoded(contract?.output, answer, contract?.cardinality);
+      return OutputView.decode(contract, answer);
     }).byInvocation();
   }
 }

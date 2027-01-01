@@ -3,7 +3,7 @@ import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/ListOptions.js'
 import type { BindingSource } from '../wire/binding.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { OperationContract } from '../wire/OperationContract.js';
-import { criteriaOf } from './ListQuery.js';
+import { ListQuery } from './ListQuery.js';
 
 /** One value a caller gives an operation. */
 export interface CallField {
@@ -88,7 +88,7 @@ export class CallFields {
   private get list(): CallField[] {
     if (!this.takesList) return [];
     const options = LIST_OPTION_KEYS.map((name): [string, Shape | undefined] => [name, LIST_OPTION_SHAPES[name]]).filter(([, shape]) => shape);
-    const criteria = Object.entries(this.contract.output ? criteriaOf(this.contract.output) : {});
+    const criteria = Object.entries(new ListQuery(this.contract.output).criteria);
 
     return [...options, ...criteria].map(([name, shape]) => ({ name, part: 'list' as const, shape, isRequired: false, description: shape?.description }));
   }

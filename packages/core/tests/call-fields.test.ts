@@ -63,8 +63,8 @@ describe('the call it makes', () => {
   });
 
   it('filters by a yes or no, whether a door read it or sent its text', () => {
-    expect(ListQuery.read({ isOpen: true }, Post)).toEqual({ where: { isOpen: true } });
-    expect(ListQuery.read({ isOpen: 'true' }, Post)).toEqual({ where: { isOpen: true } });
+    expect(new ListQuery(Post).read({ isOpen: true })).toEqual({ where: { isOpen: true } });
+    expect(new ListQuery(Post).read({ isOpen: 'true' })).toEqual({ where: { isOpen: true } });
   });
 });
 

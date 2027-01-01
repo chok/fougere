@@ -2,7 +2,7 @@ import { BootError } from '../BootError.js';
 import { FieldSet, lowerFirst, Shapes, type Field, type SchemaView, type Shape, type TypeNode } from '@fougere/schema';
 import { Markers } from '../extension/Markers.js';
 import type { BindingSource } from '../wire/binding.js';
-import { isTypeNode, type DeclaredType, type Primitive, type RawType } from '../wire/DeclaredType.js';
+import type { DeclaredType, Primitive, RawType } from '../wire/DeclaredType.js';
 import type { TypeRef } from '../wire/TypeRef.js';
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
@@ -23,12 +23,19 @@ export class WrittenType {
 
   static read(type: DeclaredType): WrittenType {
     if (typeof type === 'string') return WrittenType.ofShape({ type }, type);
-    if (isTypeNode(type)) return WrittenType.ofMarker(type);
+    if (WrittenType.isMarker(type)) return WrittenType.ofMarker(type);
     if (WrittenType.isField(type)) return WrittenType.ofShape(type.shape, WrittenType.spell(type.shape));
     if (WrittenType.isArray(type)) return WrittenType.ofArray(type);
     if (WrittenType.isRaw(type)) return WrittenType.ofRaw(type);
 
     return new WrittenType({ raw: type.name, name: type.name }, { kind: 'input' }, type);
+  }
+
+  /** A type core has a marker for, as `Create(Post)` writes it. */
+  static isMarker(type: unknown): type is TypeNode {
+    if (type === null || (typeof type !== 'object' && typeof type !== 'function')) return false;
+
+    return 'of' in type && 'args' in type && typeof type.of === 'string' && Array.isArray(type.args);
   }
 
   static isRaw(type: DeclaredType): type is RawType {

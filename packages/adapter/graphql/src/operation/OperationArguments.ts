@@ -1,4 +1,4 @@
-import { anchorOf, criteriaOf, LIST_OPTION_KEYS, LIST_OPTION_SHAPES, Logger, type InvocationContext } from '@fougere/core';
+import { anchorOf, LIST_OPTION_KEYS, LIST_OPTION_SHAPES, ListQuery, Logger, type InvocationContext } from '@fougere/core';
 import { Schema, Shapes, Visibility, type Shape } from '@fougere/schema';
 import type { SchemaDraft } from '../draft/SchemaDraft.js';
 import { InputType } from '../type/InputType.js';
@@ -111,7 +111,7 @@ export class OperationArguments {
 
   private readCriteria(usedNames: ReadonlySet<string>): [string, Shape][] {
     const { output } = this.operation.meta;
-    const fields = this.takes('query') && output ? criteriaOf(output) : {};
+    const fields = this.takes('query') ? new ListQuery(output).criteria : {};
     if (this.isPaged && Object.hasOwn(fields, PAGINATION)) {
       new Logger('graphql').warn(`'${this.operation.rootField}' cannot be filtered by the field \`${PAGINATION}\`: `
         + 'GraphQL takes how a list is paged and sorted under that name.');

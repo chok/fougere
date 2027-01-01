@@ -104,7 +104,7 @@ export type { RefusedError } from './wire/RefusedError.js';
 export type { CallInputOf, KnownCriteria, ReadOf } from './projection/CallInputOf.js';
 export type { Rows } from './wire/Rows.js';
 export type { Facade } from './wire/Facade.js';
-export { criteriaOf } from './dispatch/ListQuery.js';
+export { ListQuery } from './dispatch/ListQuery.js';
 export { CallFields, type CallField } from './dispatch/CallFields.js';
 export { anchorOf } from './wire/anchorOf.js';
 export type {

@@ -1,5 +1,5 @@
 import { FougereError } from '@fougere/error';
-import { decoded } from '../dispatch/decoded.js';
+import { OutputView } from '../dispatch/OutputView.js';
 import { OperationCall } from '../dispatch/OperationCall.js';
 import type { DeclaredError } from '../wire/OperationRefusals.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
@@ -36,7 +36,7 @@ export class RemoteFacade {
       });
     const contract = outputs.get(operation);
 
-    return decoded(contract?.output, answer, contract?.cardinality);
+    return OutputView.decode(contract, answer);
   }
 
   /** An error of the project under its own class, so `instanceof` answers as it does in one process. */

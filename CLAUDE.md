@@ -1020,7 +1020,7 @@ needed, since a host port has no container key either. A wrapper that must reach
 parent is still a FROND that is everywhere, which `Extension.fronds` answers.
 
 The other two candidates were MEASURED and refused, 2026-09-11, because each already has its
-mechanism: an outgoing remote call runs `runMiddlewares` before the transport
+mechanism: an outgoing remote call runs its middlewares (`OperationCall`) before the transport
 (`boot/RemoteFacade.ts`) — what is missing there is not a host port but a scope,
 since a frond's middleware covers the addresses its handlers SERVE and not the ones they
 CALL, which is a different subject with no name yet. And HTTP is never held by the boot at all:
@@ -1468,8 +1468,8 @@ dual on the way in: `json(Line)` carries `readOnly` in its shape, refused from a
 each answer would tell one more letter of it. Code may, and `StorageGuard` warns. Pinned by
 `compiler/tests/answer-holding.test.ts` and `core/tests/hidden-fields.test.ts`.
 
-**What an op takes outside its body is ONE schema with no name** — `parametersSchema`
-(`core/src/dispatch/parametersSchema.ts`), a field per parameter, judged by the same `InputValidator` as a
+**What an op takes outside its body is ONE schema with no name** — `ParametersSchema`
+(`core/src/dispatch/`), a field per parameter, judged by the same `InputValidator` as a
 body, for a request and for code alike (`ArgumentResolver.judged`), so a call hears all that is wrong at
 once. A parameter carries its `shape` on the binding: a primitive, a list, a choice of words
 (`tri: 'date' | 'title'`, written `oneOf('date', 'title')`), or that of the field it borrows — `age:

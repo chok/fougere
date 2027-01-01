@@ -1,4 +1,4 @@
-import { criteriaOf, LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '@fougere/core';
+import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES, ListQuery } from '@fougere/core';
 import { Card, upperFirst } from '@fougere/schema';
 import type { OperationMeta } from '../route/OperationMeta.js';
 import { RestPath } from '../route/RestPath.js';
@@ -67,7 +67,7 @@ export class OperationParameters {
 
     const usedNames = new Set<unknown>([...this.parameters, ...this.inputFields].map(({ name }) => name));
     const options = Object.entries(LIST_OPTION_SHAPES).filter(([, shape]) => shape);
-    const criteria = Object.entries(output ? criteriaOf(output) : {}).filter(([name]) => !LIST_OPTION_KEYS.includes(name));
+    const criteria = Object.entries(new ListQuery(output).criteria).filter(([name]) => !LIST_OPTION_KEYS.includes(name));
 
     return [...options, ...criteria]
       .filter(([name]) => !usedNames.has(name))

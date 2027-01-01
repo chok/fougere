@@ -1,7 +1,7 @@
 /** A signature, copied from the source as values: what a type names, and never what it means. */
 import ts from '@typescript/typescript6';
 import type { Field, SchemaView, TypeNode } from '@fougere/schema';
-import { isTypeNode, type DeclaredOutput, type DeclaredParam, type DeclaredType } from '@fougere/core/node';
+import { WrittenType, type DeclaredOutput, type DeclaredParam, type DeclaredType } from '@fougere/core/node';
 import type { Modules } from '../program/Modules.js';
 import { Origin } from '../program/Origin.js';
 import type { TypeArguments } from './TypeArguments.js';
@@ -163,14 +163,14 @@ export class TypeReader {
   private async value(symbol: ts.Symbol, node: ts.TypeReferenceNode, typeArguments: TypeArguments): Promise<DeclaredType | undefined> {
     const value = await this.modules.valueOf(symbol);
     if (isSchema(value)) return value;
-    if (isTypeNode(value)) return value;
+    if (WrittenType.isMarker(value)) return value;
     if (typeof value !== 'function' || symbol.flags & ts.SymbolFlags.Class) return undefined;
 
     const sources = await Promise.all((node.typeArguments ?? []).map((argument) => this.readType(argument, typeArguments)));
     const args = sources.flatMap(({ type }) => (isSchema(type) ? [type] : []));
     const result: unknown = value(...args);
 
-    if (!isTypeNode(result)) return undefined;
+    if (!WrittenType.isMarker(result)) return undefined;
     const type: TypeNode = { of: result.of, args };
     Origin.recordCall(type, symbol);
 

@@ -55,7 +55,7 @@ export type { FrondPlacement } from './wire/topology/FrondPlacement.js';
 export type { TopologyReport } from './wire/topology/TopologyReport.js';
 export { CARD_FORMAT } from './wire/card/IdentityCard.js';
 export { IdentityCardReader } from './wire/card/IdentityCardReader.js';
-export { decoded } from './dispatch/decoded.js';
+export { OutputView } from './dispatch/OutputView.js';
 
 /** The key a class name is filed under — 'Post' → 'post'. */
 export { lowerFirst } from '@fougere/schema';

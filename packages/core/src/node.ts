@@ -17,5 +17,5 @@ export { NAMES, NamesModule } from './projection/NamesModule.js';
 export { RUNTIME_PACKAGES } from './project/RuntimePackages.js';
 export type { DeclaredOperation } from './frond/DeclaredOperation.js';
 export { WrittenOperation } from './frond/WrittenOperation.js';
-export { isTypeNode } from './wire/DeclaredType.js';
+export { WrittenType } from './frond/WrittenType.js';
 export type { DeclaredOutput, DeclaredParam, DeclaredParams, DeclaredType, RawType } from './wire/DeclaredType.js';

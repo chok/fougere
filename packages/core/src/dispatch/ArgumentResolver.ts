@@ -6,7 +6,7 @@ import type { Container } from '@fougere/container';
 import type { EntityLookup } from './EntityLookup.js';
 import { BindingSources } from '../extension/BindingSources.js';
 import { Markers } from '../extension/Markers.js';
-import { parametersSchema, type ParamSource } from './parametersSchema.js';
+import { ParametersSchema, type ParamSource } from './ParametersSchema.js';
 import { InputView } from './InputView.js';
 import { ListQuery } from './ListQuery.js';
 
@@ -39,7 +39,7 @@ export class ArgumentResolver {
           break;
         }
         case 'query': {
-          args.push(ListQuery.read(ctx.query, output));
+          args.push(ctx.query && new ListQuery(output).read(ctx.query));
           break;
         }
         default: {
@@ -114,7 +114,7 @@ export class ArgumentResolver {
       return source.kind === 'param' && value !== undefined ? [[source.name, value] as const] : [];
     }));
 
-    return new InputView(parametersSchema(plan, this.entities)).judge({ ...ctx, input }).input as Record<string, unknown>;
+    return new InputView(ParametersSchema.for(plan, this.entities)).judge({ ...ctx, input }).input as Record<string, unknown>;
   }
 
   private static refused(name: string, message: string): FougereError {

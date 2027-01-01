@@ -7,7 +7,7 @@ import type { DispatchPort } from './DispatchPort.js';
 import type { Route } from './Route.js';
 import type { RoutePolicy } from './RoutePolicy.js';
 import { RouteRegistry } from './RouteRegistry.js';
-import { routeNotFound, servedOperations } from './routeNotFound.js';
+import { RouteUnknownError } from './RouteUnknownError.js';
 import type { InFlight } from './InFlight.js';
 import type { Journal } from '../wire/Journal.js';
 
@@ -31,8 +31,7 @@ export class Dispatcher<H = never> implements DispatchPort {
     const resolved = known ?? await this.routes.resolve(call.address);
     const route = resolved && (!this.policy || this.policy.accepts(resolved)) ? resolved : undefined;
     if (!route) {
-      throw this.policy?.notFound?.(call, this.routes.routes())
-        ?? routeNotFound(call, servedOperations(call, this.routes.routes(), this.policy));
+      throw this.policy?.notFound?.(call, this.routes) ?? new RouteUnknownError(call, this.routes.servedAt(call, this.policy));
     }
 
     return route;

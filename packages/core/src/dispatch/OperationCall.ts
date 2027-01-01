@@ -1,5 +1,5 @@
 import { FougereError } from '@fougere/error';
-import { runMiddlewares, type AppMiddleware } from '../wire/AppMiddleware.js';
+import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import { Invocation } from '../wire/Invocation.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { OperationContext } from '../wire/OperationContext.js';
@@ -27,14 +27,19 @@ export class OperationCall {
   }
 
   /** Runs the middlewares, then `answer` with the invocation as they left it. */
-  run(middlewares: AppMiddleware[], answer: (invocation: InvocationContext) => Promise<unknown>): Promise<unknown> {
+  run(middlewares: readonly AppMiddleware[], answer: (invocation: InvocationContext) => Promise<unknown>): Promise<unknown> {
     const { context } = this;
 
-    return this.addressing(() => runMiddlewares(middlewares, context, () => this.addressing(async () => {
+    return this.addressing(() => this.through(middlewares, () => this.addressing(async () => {
       context.invocation = this.judgedInvocation();
 
       return answer(context.invocation);
     })));
+  }
+
+  /** The outermost first, each running the next. */
+  private through([first, ...others]: readonly AppMiddleware[], answer: () => Promise<unknown>): Promise<unknown> {
+    return first ? first(this.context, () => this.through(others, answer)) : answer();
   }
 
   /** The invocation once the middlewares had it: what they wrote in the state is judged, since that is where it entered. */
