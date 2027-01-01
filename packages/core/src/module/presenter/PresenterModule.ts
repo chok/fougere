@@ -34,6 +34,6 @@ export class PresenterModule extends Module {
   override presents({ frond, scope }: InstalledFrond, address: string): Presentation | undefined {
     const presenter = frond.presenters.findLast(({ entityName }) => entityName === address);
 
-    return presenter && new PresenterChain(address, new PresentedFields(frond, presenter).all, scope);
+    return presenter && new PresenterChain(address, new PresentedFields(frond, presenter).all, scope, this.assembly.hiding);
   }
 }

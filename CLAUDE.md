@@ -1462,7 +1462,8 @@ and `core/tests/argument-resolver.test.ts`.
 (`TypeReader.answer`), so `Promise<{ user: User }>` is a schema with no name, closed on the fields its
 type says, and `Boundary` takes a `writeOnly` field out at any depth. An answer the scan cannot read
 holding an entity with a field to keep refuses (`answer-unmasked`, `MethodReturnType.entitiesWithHiddenFields`) rather than let it out. So is a computed field read:
-its type travels as an operation's does (`PresenterFieldMeta.output`), and `PresenterExecutor` shows each value through it. The
+its type travels as an operation's does (`PresenterFieldMeta.output`), and one object says what leaves of either,
+`OutputView`: what is stated is masked, what a `fronds.ts` written by hand leaves unstated is refused. The
 dual on the way in: `json(Line)` carries `readOnly` in its shape, refused from a caller by path
 (`InputValidator`), and a caller may not filter or sort on a field it does not see (`ListQuery.refuseHidden`), since
 each answer would tell one more letter of it. Code may, and `StorageGuard` warns. Pinned by

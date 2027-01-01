@@ -10,6 +10,7 @@ import { entity, primary, text, writeOnly } from '@fougere/schema';
 import { createApp, createLocalRunner, Crud, frond } from '../src/index.js';
 import { op, crud } from './contract.js';
 import type { StorageFactory } from '../src/index.js';
+import { OutputView } from '../src/dispatch/OutputView.js';
 import { PresenterExecutor } from '../src/module/presenter/PresenterExecutor.js';
 
 const SECRET = '$2b$10$SUPERSECRET';
@@ -117,7 +118,7 @@ describe('the presenter — computed fields, added last', () => {
     excerpt: (rows: { input: string }[]) => rows.map((p) => p.input.slice(0, 5)),
     async authorName(rows: { authorId: string }[]) { return rows.map((p) => `author:${p.authorId}`); },
   };
-  const names = [{ name: 'excerpt' }, { name: 'authorName' }];
+  const names = new Map([['excerpt', new OutputView({})], ['authorName', new OutputView({})]]);
 
   it('adds one field per presenter method, on a single row', async () => {
     const out = await new PresenterExecutor(presenter, names).present({ id: '1', input: 'abcdefgh', authorId: 'a' });
@@ -137,7 +138,7 @@ describe('the presenter — computed fields, added last', () => {
 
   it('is a no-op without a presenter, and leaves scalars alone', async () => {
     expect(await new PresenterExecutor(undefined, names).present({ id: '1' })).toEqual({ id: '1' });
-    expect(await new PresenterExecutor(presenter, []).present({ id: '1' })).toEqual({ id: '1' });
+    expect(await new PresenterExecutor(presenter, new Map()).present({ id: '1' })).toEqual({ id: '1' });
     expect(await new PresenterExecutor(presenter, names).present(true)).toBe(true);
     expect(await new PresenterExecutor(presenter, names).present(null)).toBeNull();
   });

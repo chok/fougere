@@ -42,9 +42,10 @@ export class ClassWriter {
   }
 
   /** `{ name: 'items', output: [_2] }`. */
-  computedField({ name, output, params = {} }: PresenterFieldMeta): string {
+  computedField({ name, isPrivate, output, params = {} }: PresenterFieldMeta): string {
     const parts = [
       `name: ${this.value(name)}`,
+      ...(isPrivate ? ['isPrivate: true'] : []),
       ...(output === undefined ? [] : [`output: ${this.param(output)}`]),
       ...(Object.keys(params).length > 0 ? [`params: ${this.params(params)}`] : []),
     ];

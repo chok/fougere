@@ -92,13 +92,13 @@ export class WrittenFrond {
       const presenter = new WrittenClass(declared);
       const { ctor } = presenter;
       const { fieldMeta = [] } = presenter.declared;
-      const fields = new AppClass({ ctor }).fields;
+      const presenterClass = new AppClass({ ctor, fieldMeta });
 
       return {
         entityName: lowerFirst(presenter.subject('Present').name),
         ctor,
-        fields,
-        fieldMeta: fields.map((name) => fieldMeta.find((meta) => meta.name === name) ?? { name }),
+        fields: presenterClass.fields,
+        fieldMeta: [...fieldMeta, ...presenterClass.fields.filter((name) => !fieldMeta.some((meta) => meta.name === name)).map((name) => ({ name }))],
         ...presenter.asked(),
         filePath: this.fileOf(ctor),
       };

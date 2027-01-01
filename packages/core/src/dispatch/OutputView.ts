@@ -1,18 +1,25 @@
-import { isObject, Visibility, type Fields, type SchemaView } from '@fougere/schema';
+import { isObject, Visibility, type Fields } from '@fougere/schema';
 import { ResultRows } from './ResultRows.js';
-import { AnswerSchema } from '../wire/AnswerSchema.js';
 import type { Cardinality } from '../wire/Cardinality.js';
 import type { OperationContract } from '../wire/OperationContract.js';
+import { UndeclaredAnswer } from './UndeclaredAnswer.js';
 
-/** What one operation result may show. One of the two exits a validator watches. */
+type Answering = Pick<OperationContract, 'output' | 'signature'> & { outputClosed: boolean };
+
+/** What may leave of an answer, an operation's or a computed field's: what is stated is masked, what is not is refused. */
 export class OutputView {
   constructor(
     readonly fields: Fields,
     readonly closed = false,
+    private readonly undeclared?: UndeclaredAnswer,
   ) {}
 
-  static forSchema(schema: SchemaView): OutputView {
-    return new OutputView(schema.getFields(), new AnswerSchema(schema).isClosed());
+  /** `subject` names who answers, and `hiding` an entity of the app that keeps a field from its callers, when one does. */
+  static forContract(subject: string, { output, outputClosed, signature }: Answering, hiding: string | undefined): OutputView {
+    const fields = output?.getFields?.() ?? {};
+    const isUndeclared = signature !== undefined && signature.returnType === undefined;
+
+    return new OutputView(fields, outputClosed, hiding && isUndeclared ? new UndeclaredAnswer(subject, fields, hiding) : undefined);
   }
 
   /**
@@ -30,13 +37,18 @@ export class OutputView {
     return rows.with(rows.rows.map((row) => (isObject(row) ? visibility.decode(row) : row)));
   }
 
+  /** Refuses an answer nothing states, when it could hold a field no caller may see. */
+  judge(answer: unknown): void {
+    this.undeclared?.judge(answer);
+  }
+
   encode(result: unknown, cardinality?: Cardinality): unknown {
     if (result === null || result === undefined) return result;
 
     const rows = ResultRows.fromAnswer(result, this.fields, cardinality);
     if (!rows.isAlone) return rows.with(rows.rows.map((row) => this.encode(row)));
 
-    if (typeof result !== 'object') return result;
+    if (typeof result !== 'object' || (!this.closed && Object.keys(this.fields).length === 0)) return result;
 
     const record = result as Record<string, unknown>;
     const scoped = this.closed

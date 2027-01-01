@@ -4,12 +4,14 @@ import type { AbstractCtor } from '../Ctor.js';
 import { anchorOf } from '../wire/anchorOf.js';
 import { Key } from '../wire/Key.js';
 import type { Extended } from './Extended.js';
+import type { PresenterFieldMeta } from '../descriptor/PresenterFieldMeta.js';
 import { Present } from './Present.js';
 
 interface ClassEntry {
   ctor: unknown;
   deps?: readonly string[];
   extends?: Extended;
+  fieldMeta?: readonly PresenterFieldMeta[];
 }
 
 /**
@@ -23,10 +25,13 @@ export class AppClass {
 
   private readonly extended: Extended | undefined;
 
-  constructor({ ctor, deps = [], extends: extended }: ClassEntry) {
+  private readonly fieldMeta: readonly PresenterFieldMeta[];
+
+  constructor({ ctor, deps = [], extends: extended, fieldMeta = [] }: ClassEntry) {
     this.ctor = typeof ctor === 'function' ? ctor : undefined;
     this.deps = deps;
     this.extended = extended;
+    this.fieldMeta = fieldMeta;
   }
 
   isRepository(): boolean {
@@ -63,16 +68,23 @@ export class AppClass {
     return subject && others.length === 0 && AppClass.isView(subject) ? subject : undefined;
   }
 
-  /** The computed fields of a presenter: the methods written over `Present`, the classes between included. */
+  /** The computed fields of a presenter: its methods, those TypeScript keeps private left out. */
   get fields(): string[] {
-    const fields = new Set<string>();
+    const privateNames = new Set(this.fieldMeta.filter(({ isPrivate }) => isPrivate).map(({ name }) => name));
+
+    return this.methods.filter((name) => !privateNames.has(name));
+  }
+
+  /** The methods written over `Present`, the classes between included. */
+  private get methods(): string[] {
+    const methods = new Set<string>();
     for (let level = this.ctor?.prototype; level && level !== Object.prototype && level !== Present.prototype; level = Object.getPrototypeOf(level)) {
       for (const name of Object.getOwnPropertyNames(level)) {
-        if (name !== 'constructor' && typeof level[name] === 'function') fields.add(name);
+        if (name !== 'constructor' && typeof level[name] === 'function') methods.add(name);
       }
     }
 
-    return [...fields];
+    return [...methods];
   }
 
   /** One that closes is built once per scope, which closes it; any other is built for each class that asks for it. */

@@ -7,7 +7,6 @@ import type { Facade } from './Facade.js';
 import { EventView } from './EventView.js';
 import { InputView } from './InputView.js';
 import { OutputView } from './OutputView.js';
-import { UndeclaredAnswer } from './UndeclaredAnswer.js';
 
 type Instance = Record<string, (...args: unknown[]) => unknown>;
 
@@ -20,9 +19,6 @@ export class ServedOperation {
   /** What a call says of it to the middlewares. */
   readonly reached: Omit<OperationContext, 'args' | 'state' | 'invocation'>;
 
-  /** Judges what it answers when nothing states it. */
-  readonly undeclaredAnswer: UndeclaredAnswer | undefined;
-
   private instance: Instance | undefined;
 
   constructor(
@@ -33,8 +29,7 @@ export class ServedOperation {
     private readonly implementationKey: string,
   ) {
     this.input = this.inputView();
-    this.output = new OutputView(contract.output?.getFields?.() ?? {}, contract.outputClosed);
-    this.undeclaredAnswer = this.createUndeclaredAnswer();
+    this.output = OutputView.forContract(`${contract.handler.className}.${contract.name}`, contract, facade.hiding);
     this.reached = {
       address: contract.handler.address,
       frond: facade.frond,
@@ -59,14 +54,6 @@ export class ServedOperation {
     return heard && input
       ? new EventView(input, `${heard} → ${handler.address}.${name}`, new Logger(this.facade.frond))
       : new InputView(input);
-  }
-
-  private createUndeclaredAnswer(): UndeclaredAnswer | undefined {
-    const { hiding } = this.facade;
-    const { signature, handler } = this.contract;
-    if (!hiding || !signature || signature.returnType) return undefined;
-
-    return new UndeclaredAnswer(`${handler.className}.${this.contract.name}`, this.output.fields, hiding);
   }
 
   call(args: readonly unknown[]): unknown {

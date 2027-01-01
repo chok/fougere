@@ -153,18 +153,18 @@ export class FrondScan {
     const target = this.subjectOf(classSource).name;
     const fieldMeta = await this.computedFields(scanned, ctor.name, target);
 
-    return { entityName: lowerFirst(target), ctor, fields: new AppClass({ ctor }).fields, fieldMeta, ...classSource };
+    return { entityName: lowerFirst(target), ctor, fields: new AppClass({ ctor, fieldMeta }).fields, fieldMeta, ...classSource };
   }
 
   /** What each method of a presenter computes, a wrapper in front of one included. */
   private async computedFields(scanned: ScannedClass, className: string, target: string): Promise<PresenterFieldMeta[]> {
-    const fields = await new ComputedFields(scanned).read();
-    for (const field of fields) {
+    const { computed, privateNames } = await new ComputedFields(scanned).read();
+    for (const field of computed) {
       this.refuseNoPage(field, scanned.filePath, className, target);
       this.refuseHidden(field, scanned.filePath, className);
     }
 
-    return fields.map(({ meta }) => meta);
+    return [...computed.map(({ meta }) => meta), ...privateNames.map((name) => ({ name, isPrivate: true as const }))];
   }
 
   private refuseNoPage({ rows, meta: { name } }: ComputedField, filePath: string, className: string, target: string): void {

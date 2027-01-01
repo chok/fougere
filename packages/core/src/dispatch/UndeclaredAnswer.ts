@@ -2,14 +2,14 @@ import { FougereError } from '@fougere/error';
 import type { Fields } from '@fougere/schema';
 
 /**
- * The answer of an operation written by hand that states none: nothing says which of its fields a caller may see.
+ * What an operation or a computed field written by hand answers, when it states nothing of it: nothing says which of its fields a caller may see.
  * Only the rows of the handler's own entity are known, so any other object is refused.
  */
 export class UndeclaredAnswer {
   constructor(
     /** `PostHandler.publish`, as the refusal names it. */
     private readonly subject: string,
-    /** The fields of the handler's own entity, none when it has no entity. */
+    /** The fields of the handler's own entity, none when it has no entity, nor for a computed field. */
     private readonly fields: Fields,
     /** An entity of this app that keeps a field from its callers. */
     private readonly hiding: string,

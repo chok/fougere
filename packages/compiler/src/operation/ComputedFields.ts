@@ -1,8 +1,9 @@
 import ts from '@typescript/typescript6';
 import type { PresenterFieldMeta } from '@fougere/core/descriptor';
 import type { DeclaredParam } from '@fougere/core/node';
+import { Heritage } from '../source/Heritage.js';
 import type { ScannedClass } from '../source/ScannedClass.js';
-import { NO_TYPE_ARGUMENTS } from '../type/TypeArguments.js';
+import { NO_TYPE_ARGUMENTS, type TypeArguments } from '../type/TypeArguments.js';
 import { MethodReturnType } from './MethodReturnType.js';
 import { OperationSource } from './OperationSource.js';
 
@@ -15,24 +16,50 @@ export interface ComputedField {
   hiding: readonly string[];
 }
 
-/** What each public method of a presenter computes. */
+interface PresenterMethod {
+  declaration: ts.MethodDeclaration;
+  /** What stands for the generics of the class writing it. */
+  typeArguments: TypeArguments;
+}
+
+/** What each method of a presenter computes, those of the classes above it included; a private one is named, and no more. */
 export class ComputedFields {
-  private static readonly HIDDEN = ts.ModifierFlags.Private | ts.ModifierFlags.Protected | ts.ModifierFlags.Static;
+  private static readonly PRIVATE = ts.ModifierFlags.Private | ts.ModifierFlags.Protected;
 
   constructor(private readonly scanned: ScannedClass) {}
 
-  read(): Promise<ComputedField[]> {
-    return Promise.all(this.scanned.ownMethods()
-      .filter((method) => ts.isIdentifier(method.name) && !(ts.getCombinedModifierFlags(method) & ComputedFields.HIDDEN))
-      .map((method) => this.fieldOf(method)));
+  async read(): Promise<{ computed: ComputedField[]; privateNames: string[] }> {
+    const methods = this.methods();
+    const isPrivate = ({ declaration }: PresenterMethod) => Boolean(ts.getCombinedModifierFlags(declaration) & ComputedFields.PRIVATE);
+
+    return {
+      computed: await Promise.all(methods.filter((method) => !isPrivate(method)).map((method) => this.fieldOf(method))),
+      privateNames: methods.filter(isPrivate).map(({ declaration }) => declaration.name.getText()),
+    };
   }
 
-  private async fieldOf(method: ts.MethodDeclaration): Promise<ComputedField> {
+  private methods(): PresenterMethod[] {
+    const { declaration } = this.scanned;
+    const methods = new Map<string, PresenterMethod>();
+    let current = declaration && { declaration, typeArguments: NO_TYPE_ARGUMENTS };
+    while (current) {
+      const { typeArguments } = current;
+      for (const member of current.declaration.members.filter(ts.isMethodDeclaration)) {
+        const isStatic = Boolean(ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static);
+        if (ts.isIdentifier(member.name) && !isStatic && !methods.has(member.name.text)) methods.set(member.name.text, { declaration: member, typeArguments });
+      }
+      current = new Heritage(this.scanned).parentOf(current);
+    }
+
+    return [...methods.values()];
+  }
+
+  private async fieldOf({ declaration: method, typeArguments }: PresenterMethod): Promise<ComputedField> {
     const { types } = this.scanned;
     const name = method.name.getText();
-    const output = await types.answer(this.rowType(method), NO_TYPE_ARGUMENTS);
+    const output = await types.answer(this.rowType(method), typeArguments);
     const [rows, ...parameters] = await Promise.all(method.parameters.map(async (param) =>
-      ({ name: param.name.getText(), type: await types.param(param, NO_TYPE_ARGUMENTS), raw: param.type?.getText() ?? 'unknown' })));
+      ({ name: param.name.getText(), type: await types.param(param, typeArguments), raw: param.type?.getText() ?? 'unknown' })));
     const isUnread = OperationSource.rawText(OperationSource.itemTypeOf(output)) !== undefined;
 
     return {
