@@ -4,7 +4,7 @@ import type { Dialect } from '../dialect/Dialect.js';
 import { SqlName } from '../SqlName.js';
 import type { Column } from '../table/Column.js';
 import type { Table } from '../table/Table.js';
-import { requiredWithoutValue, type Refusal } from './Refusal.js';
+import { Refusal } from './Refusal.js';
 import type { StepChange } from './StepChange.js';
 
 type Of<Kind extends Change['kind']> = Extract<Change, { kind: Kind }>;
@@ -48,7 +48,7 @@ export class EntityStep {
   private added({ field, required }: Of<'added'>): Decision {
     if (!required || this.table.column(field)?.default !== undefined) return undefined;
 
-    return this.refuse(field, requiredWithoutValue());
+    return { refusal: Refusal.requiredWithoutValue(this.entity, field) };
   }
 
   private retyped(change: Of<'retyped'>): Decision {
@@ -109,6 +109,6 @@ export class EntityStep {
   }
 
   private refuse(field: string, reason: string): Decision {
-    return { refusal: { entity: this.entity, field, reason } };
+    return { refusal: new Refusal(this.entity, field, reason) };
   }
 }

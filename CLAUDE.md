@@ -1119,7 +1119,7 @@ brings. `EntityQuery` (`core/src/boot/EntityQuery.ts`) finds each entity by clas
 and refuses two sources. It is a way out, not the way to read. `NamedTables` (`adapter/sql/src/query/`) replaces each name
 in FROM and JOIN by a subselect of the entity's own columns: a CTE named after its own table is refused by
 SQLite. `into(Schema)` ends the query on a schema, and duckdb's `read` converts through the same
-`rowsInto`. The precise types of `output` and `client` sit on `Repository`, never on `Storage`, which every
+`QueriedRows`. The precise types of `output` and `client` sit on `Repository`, never on `Storage`, which every
 adapter implements. Pinned by `defaults/tests/query.test.ts`.
 
 **`enforces?` is not a gesture but a promise** — the constraints a source refuses AT THE ROWS.

@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { entity, primary, text, bool, date, list, json, optional } from '@fougere/schema';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
-import { codecFor } from '../src/values.js';
+import { ValueCodec } from '../src/ValueCodec.js';
 
 class Task extends entity({
   id: primary(),
@@ -87,15 +87,15 @@ describe('the values a driver can bind', () => {
 
 describe('which shapes get a conversion', () => {
   it('leaves text and numbers untouched — the driver already takes them', () => {
-    const plain = codecFor('text');
+    const plain = ValueCodec.forType('text');
     expect(plain.write('x')).toBe('x');
-    expect(codecFor('number').write(3.5)).toBe(3.5);
-    expect(codecFor(undefined).write('x')).toBe('x');
+    expect(ValueCodec.forType('number').write(3.5)).toBe(3.5);
+    expect(ValueCodec.forType(undefined).write('x')).toBe('x');
   });
 
   it('never invents a value out of null or undefined', () => {
     for (const type of ['boolean', 'date', 'array'] as const) {
-      const codec = codecFor(type);
+      const codec = ValueCodec.forType(type);
       expect(codec.write(null)).toBeNull();
       expect(codec.write(undefined)).toBeUndefined();
       expect(codec.read(null)).toBeNull();
@@ -104,21 +104,21 @@ describe('which shapes get a conversion', () => {
 
   it('leaves a value a richer driver already converted', () => {
     // Postgres hands back a real boolean and a real Date; nothing to redo.
-    expect(codecFor('boolean').read(true)).toBe(true);
+    expect(ValueCodec.forType('boolean').read(true)).toBe(true);
     const now = new Date();
-    expect(codecFor('date').read(now)).toBe(now);
-    expect(codecFor('object').read({ a: 1 })).toEqual({ a: 1 });
+    expect(ValueCodec.forType('date').read(now)).toBe(now);
+    expect(ValueCodec.forType('object').read({ a: 1 })).toEqual({ a: 1 });
   });
 });
 
 describe('a number a driver answers in another form', () => {
   it('reads a bigint as text, the way pg answers it, and a decimal as one', () => {
-    expect(codecFor('integer').read('300')).toBe(300);
-    expect(codecFor('number').read('1.5')).toBe(1.5);
-    expect(codecFor('integer').read(300n)).toBe(300);
+    expect(ValueCodec.forType('integer').read('300')).toBe(300);
+    expect(ValueCodec.forType('number').read('1.5')).toBe(1.5);
+    expect(ValueCodec.forType('integer').read(300n)).toBe(300);
   });
 
   it('refuses one that a JavaScript number would round', () => {
-    expect(() => codecFor('integer').read('9007199254740993')).toThrow(/too large/);
+    expect(() => ValueCodec.forType('integer').read('9007199254740993')).toThrow(/too large/);
   });
 });

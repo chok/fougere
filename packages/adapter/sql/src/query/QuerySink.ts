@@ -3,43 +3,41 @@ import type { QueryEvent } from './QueryEvent.js';
 
 export type QuerySink = (event: QueryEvent) => void;
 
-const sinks: QuerySink[] = [];
+/** The statements of one storage, told to every sink of this process. */
+export class QueryLog {
+  static readonly sinks = new Set<QuerySink>();
 
-/** Be told about every statement this process runs, and get the unsubscription back. */
-export function onQuery(sink: QuerySink): () => void {
-  sinks.push(sink);
+  private static readonly VERB = /^\s*(\w+)/;
 
-  return () => {
-    const at = sinks.indexOf(sink);
-    if (at !== -1) sinks.splice(at, 1);
+  private static readonly SUBJECT = /\b(?:from|into|update)\s+["`[]?([\w$.]+)/i;
+
+  constructor(private readonly storage: string) {}
+
+  /** The `log` a Kysely is built with. */
+  readonly tell = ({ query, queryDurationMillis, level }: LogEvent): void => {
+    if (QueryLog.sinks.size === 0) return;
+
+    const event: QueryEvent = {
+      storage: this.storage,
+      sql: query.sql,
+      subject: QueryLog.SUBJECT.exec(query.sql)?.[1] ?? this.storage,
+      verb: (QueryLog.VERB.exec(query.sql)?.[1] ?? 'statement').toLowerCase(),
+      parameters: query.parameters.length,
+      ms: Math.round(queryDurationMillis * 1000) / 1000,
+      failed: level === 'error',
+      at: Date.now(),
+    };
+    for (const sink of QueryLog.sinks) {
+      try { sink(event); } catch { /* observational */ }
+    }
   };
 }
 
-const VERB = /^\s*(\w+)/;
+/** Be told about every statement this process runs, and get the unsubscription back. */
+export function onQuery(sink: QuerySink): () => void {
+  QueryLog.sinks.add(sink);
 
-const SUBJECT = /\b(?:from|into|update)\s+["`[]?([\w$.]+)/i;
-
-function subjectOf(sql: string): string | undefined {
-  return SUBJECT.exec(sql)?.[1];
-}
-
-/** The `log` every Kysely is built with. Named by storage, since a sink sees them all. */
-export function logQueries(storage: string): (event: LogEvent) => void {
-  return (event) => {
-    if (sinks.length === 0) return;
-
-    const told: QueryEvent = {
-      storage,
-      sql: event.query.sql,
-      subject: subjectOf(event.query.sql) ?? storage,
-      verb: (VERB.exec(event.query.sql)?.[1] ?? 'statement').toLowerCase(),
-      parameters: event.query.parameters.length,
-      ms: Math.round(event.queryDurationMillis * 1000) / 1000,
-      failed: event.level === 'error',
-      at: Date.now(),
-    };
-    for (const sink of sinks) {
-      try { sink(told); } catch { /* observational */ }
-    }
+  return () => {
+    QueryLog.sinks.delete(sink);
   };
 }

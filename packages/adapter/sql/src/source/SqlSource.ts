@@ -4,7 +4,7 @@ import type { SqlStorage } from '../crud/SqlStorage.js';
 import { Database } from '../database/Database.js';
 import type { DialectName } from '../dialect/DialectName.js';
 import { dialects } from '../dialect/dialects.js';
-import { logQueries } from '../query/QuerySink.js';
+import { QueryLog } from '../query/QuerySink.js';
 import type { SqlSourceOptions } from './SqlSourceOptions.js';
 
 type Storages = (...asked: Parameters<Source['storageFactory']>) => SqlStorage;
@@ -25,7 +25,7 @@ export interface SqlSource extends Source {
 
 /** Wrap any Kysely dialect, `engine` naming the SQL it speaks. */
 export function createKyselySource(dialect: KyselyDialect, engine: DialectName, { name = engine, tableName, transacts }: SqlSourceOptions = {}): SqlSource {
-  const db = new Kysely<any>({ dialect, log: logQueries(name) });
+  const db = new Kysely<any>({ dialect, log: new QueryLog(name).tell });
   const database = new Database(db, dialects[engine], tableName, transacts);
   const storagesOn = (connection: Kysely<any>): Storages => (entity, entityName) => database.storageOf(entity, entityName, connection);
 

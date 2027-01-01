@@ -148,6 +148,7 @@ export type { Constraint } from './extension/Constraint.js';
 export type { Source } from './extension/Source.js';
 export type { SourceConfig } from './extension/SourceConfig.js';
 export type { SourceView } from './extension/SourceView.js';
+export { Runtime } from './Runtime.js';
 export { SourceTables } from './extension/SourceTables.js';
 export { Sources, type SourceType } from './extension/Source.js';
 export { Transports, type TransportType } from './extension/Transports.js';

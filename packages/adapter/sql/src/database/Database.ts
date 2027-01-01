@@ -7,7 +7,7 @@ import { Drift } from '../schema/Drift.js';
 import { DatabaseSchema } from '../schema/DatabaseSchema.js';
 import { MissingSchema, type Addition } from '../schema/MissingSchema.js';
 import { Migration } from '../migration/Migration.js';
-import { requiredWithoutValue, sharedValue, textTooLong, type Refusal } from '../migration/Refusal.js';
+import { Refusal } from '../migration/Refusal.js';
 import { SqlName } from '../SqlName.js';
 import { Tables } from '../table/Tables.js';
 
@@ -62,13 +62,13 @@ export class Database {
 
   /** The texts an index cannot take: something else reads the column, or a row holds a longer one than it may. */
   private async unboundable(missing: MissingSchema): Promise<Refusal[]> {
-    const kept = missing.unshortenable().map(({ table, column, reason }) => ({ entity: table.name, field: column.name, reason }));
+    const kept = missing.unshortenable().map(({ table, column, reason }) => new Refusal(table.name, column.name, reason));
     const long = await Promise.all(missing.bounded().map(async ({ table, column, length }) => {
       const row = await this.db.selectFrom(table.name).select(({ fn }) => fn.countAll().as('rows_long'))
         .where(this.dialect.textLength(sql.ref(column.name)), '>', length).executeTakeFirstOrThrow();
       const rows = Number(row.rows_long);
 
-      return rows > 0 ? [{ entity: table.name, field: column.name, reason: textTooLong(length, rows) }] : [];
+      return rows > 0 ? [Refusal.textTooLong(table.name, column.name, length, rows)] : [];
     }));
 
     return [...kept, ...long.flat()];
@@ -76,7 +76,7 @@ export class Database {
 
   private async unfilled(missing: MissingSchema): Promise<Refusal[]> {
     return [...await this.rowsWithout(missing)].filter(([, rows]) => rows > 0)
-      .map(([{ table, column }, rows]) => ({ entity: table.name, field: column.name, reason: requiredWithoutValue(rows) }));
+      .map(([{ table, column }, rows]) => Refusal.requiredWithoutValue(table.name, column.name, rows));
   }
 
   /** The first value several rows hold where one only may, by unique index. */
@@ -87,7 +87,7 @@ export class Database {
       const row = await held.select(({ fn }) => fn.countAll().as('rows_sharing')).groupBy(columns)
         .having(({ fn }) => fn.countAll(), '>', 1).executeTakeFirst();
 
-      return row && { entity: table.name, field: columns.join(' + '), reason: sharedValue(columns.map((column) => String(row[column])).join(' + '), Number(row.rows_sharing)) };
+      return row && Refusal.valueShared(table.name, columns.join(' + '), columns.map((column) => String(row[column])).join(' + '), Number(row.rows_sharing));
     }));
 
     return shared.filter((refusal) => refusal !== undefined);

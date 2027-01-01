@@ -1,5 +1,5 @@
 /** Read across an app's sources — one SQL query over what can be attached. */
-import { rowsInto } from '@fougere/adapter-sql';
+import { QueriedRows } from '@fougere/adapter-sql';
 import type { Entity } from '@fougere/schema';
 import { DuckDBInstance, type DuckDBConnection } from '@duckdb/node-api';
 import { EntityTables, type ConnectOptions } from './EntityTables.js';
@@ -40,7 +40,7 @@ export class Reads {
       const sql = parts.map((part, at) => part + (at < entities.length ? this.tables.tableOf(entities[at]) : '')).join('');
       const rows = (await this.connection.runAndReadAll(sql)).getRowObjects();
 
-      return rowsInto(shape, rows as Record<string, unknown>[], sql) as InstanceType<E>[];
+      return new QueriedRows(shape, sql).read(rows as Record<string, unknown>[]) as InstanceType<E>[];
     };
   }
 
