@@ -14,13 +14,13 @@ export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[]>;
  * Ex: `list(text(), { max: 5 })`.
  */
 export function list<T>(field: Field<T>, opts?: ListOptions<T>): Field<T[], any> {
-  const { min, max, ...shared } = Field.optionsOf(opts);
   if (field.hasAxes())
     throw new SchemaError(
       'list() takes a value, not a rule. Put the rule on the list: unique(list(text())).',
     );
 
-  return new Field<T[]>({
+  return Field.create(opts, ({ min, max, ...shared }) => ({
     shape: { type: 'array', items: field.shape, minItems: min, maxItems: max },
-  }).setShared(shared);
+    shared,
+  }));
 }

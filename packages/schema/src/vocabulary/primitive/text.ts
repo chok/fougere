@@ -12,9 +12,8 @@ export function text(opts: TextOptions & Default<string>): Field<string, 'filled
 export function text(opts?: TextOptions): Field<string>;
 /** Ex: `text({ min: 1, max: 160 })`. */
 export function text(opts?: TextOptions): Field<string, any> {
-  const { min, max, pattern, format, ...shared } = Field.optionsOf(opts);
-
-  return new Field<string>({
+  return Field.create(opts, ({ min, max, pattern, format, ...shared }) => ({
     shape: { type: 'string', minLength: min, maxLength: max, pattern, format },
-  }).setShared(shared);
+    shared,
+  }));
 }

@@ -4,5 +4,5 @@ export function date(opts: Described & Default<Date>): Field<Date, 'filled'>;
 export function date(opts?: Shared<Date>): Field<Date>;
 /** A `Date` in the code, a text in JSON. */
 export function date(opts?: Shared<Date>): Field<Date, any> {
-  return new Field<Date>({ shape: { type: 'string', format: 'date-time' } }).setShared(opts);
+  return Field.create(opts, (shared) => ({ shape: { type: 'string', format: 'date-time' }, shared }));
 }

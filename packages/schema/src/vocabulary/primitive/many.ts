@@ -10,8 +10,9 @@ export function many<E extends Entity>(
   target: E | (() => E),
   opts?: Described,
 ): Field<InstanceType<E>[], 'readOnly' | 'collection'> {
-  return new Field<InstanceType<E>[], 'readOnly' | 'collection'>({
+  return Field.create(opts, (shared) => ({
     shape: { type: 'array' },
     role: { relation: Relation.many(target) },
-  }).setShared(opts);
+    shared,
+  }));
 }

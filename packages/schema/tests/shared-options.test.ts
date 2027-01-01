@@ -1,5 +1,5 @@
 /**
- * What a word admits beyond its own shape is `Field.setShared`, so the ten words state it
+ * What a word admits beyond its own shape is `Field.create`, so the ten words state it
  * rather than each writing the two conversions — which is how six of them came to admit
  * neither. A value is only offered by the words that shape one.
  */

@@ -16,13 +16,11 @@ export function json(
   of?: Entity | Shared<unknown>,
   opts?: Shared<unknown>,
 ): Field<any, any> {
-  const [schema, shared] = typeof of === 'function' ? [of, opts] : [undefined, of];
+  const [schema, options] = typeof of === 'function' ? [of, opts] : [undefined, of];
   if (schema && typeof schema.getFields !== 'function')
     throw new SchemaError(
       'json() takes an entity, such as json(Address) — got a function that is not one',
     );
 
-  if (!schema) return new Field({ shape: { type: 'object' } }).setShared(shared);
-
-  return new Field({ shape: EmbeddedShape.of(schema) }).setShared(shared);
+  return Field.create(options, (shared) => ({ shape: schema ? EmbeddedShape.of(schema) : { type: 'object' }, shared }));
 }

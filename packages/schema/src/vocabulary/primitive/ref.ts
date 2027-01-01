@@ -14,10 +14,9 @@ export function ref<E extends Entity>(
   target: E | (() => E),
   opts?: RefOptions,
 ): Field<string> {
-  const { onDelete, ...shared } = Field.optionsOf(opts);
-
-  return new Field<string>({
+  return Field.create(opts, ({ onDelete, ...shared }) => ({
     shape: { type: 'string' },
     role: { relation: Relation.one(target, onDelete) },
-  }).setShared(shared);
+    shared,
+  }));
 }

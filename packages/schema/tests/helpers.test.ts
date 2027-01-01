@@ -137,7 +137,7 @@ describe('helpers', () => {
   // The two other words that sort their arguments by type before the door, and read a stray
   // one as options with nothing said.
   /**
-   * Options are read in ONE place — `Field.setShared` — so every word refuses the same way.
+   * Options are read in ONE place — `Field.create` — so every word refuses the same way.
    * Three of the twelve used to guard for themselves, and the nine others took `text(42)`
    * for a bare `text()`.
    */

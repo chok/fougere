@@ -30,5 +30,5 @@ export function oneOf<const T extends Values>(
       'oneOf() takes strings or numbers, then an optional object of options', { received: items },
     );
 
-  return new Field<T[number]>({ shape }).setShared(opts);
+  return Field.create(opts, (shared) => ({ shape, shared }));
 }

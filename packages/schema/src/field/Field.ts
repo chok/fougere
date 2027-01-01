@@ -49,11 +49,15 @@ export class Field<T = unknown, Marks extends string = never> {
     return FieldDeclarationValidator.of(value).verdict.success;
   }
 
-  static optionsOf<Options extends object>(options: Options | undefined): Partial<Options> {
-    if (options === undefined) return {};
-    if (!isObject(options)) throw new SchemaError('Options must go in an object, like { max: 200 }', { received: options });
+  /** Ex: `Field.create(opts, ({ min, ...shared }) => ({ shape: { type: 'string', minLength: min }, shared }))`. */
+  static create<T, Options extends object>(
+    options: Options | undefined,
+    declare: (options: Partial<Options>) => FieldDeclaration & { shared: Shared<T> },
+  ): Field<T, any> {
+    if (options !== undefined && !isObject(options)) throw new SchemaError('Options must go in an object, like { max: 200 }', { received: options });
+    const { shared, ...declaration } = declare(options ?? {});
 
-    return options;
+    return new Field<T>(declaration).withShared(shared);
   }
 
   axis(name: keyof FieldDeclaration): unknown {
@@ -106,8 +110,7 @@ export class Field<T = unknown, Marks extends string = never> {
     return { ...current, ...added };
   }
 
-  setShared(opts?: Shared<T>): Field<T, Marks> {
-    const { default: value, description, ...unknown } = Field.optionsOf(opts);
+  private withShared({ default: value, description, ...unknown }: Shared<T>): Field<T, Marks> {
     const [name] = Object.keys(unknown).filter((key) => (unknown as Record<string, unknown>)[key] !== undefined);
     if (name !== undefined) throw new SchemaError(`Unknown option '${name}'.`);
     if (value !== undefined && this.lifecycle?.create !== undefined) throw new SchemaError('The server fills this field, so it takes no default.');
