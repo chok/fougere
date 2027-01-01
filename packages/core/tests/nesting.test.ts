@@ -7,7 +7,7 @@
  */
 import nested from './fixtures-nesting/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { createApp, createLocalRunner, declaredTopologyOf, Splittability } from '../src/index.js';
+import { createApp, createLocalRunner, TopologyDeclaration, Splittability } from '../src/index.js';
 import { FrondTree } from '../src/boot/FrondTree.js';
 import type { FrondEntries } from '../src/config/FrondEntries.js';
 import { Fronds } from '../src/descriptor/Fronds.js';
@@ -139,7 +139,7 @@ describe('parentsFirst', () => {
 describe('the declared topology', () => {
   it('leaves out a frond its family inherits from — it answers at no address', async () => {
     const fronds = [...await hosted()];
-    const declared = declaredTopologyOf({ fronds, remotes: {} });
+    const declared = TopologyDeclaration.read({ fronds, remotes: {} });
 
     // `shop` holds what `cart` resolves and serves nothing, so it stands in every process
     // that carries one of its children — there is no one placement to report for it.

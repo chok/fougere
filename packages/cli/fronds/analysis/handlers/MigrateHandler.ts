@@ -1,5 +1,5 @@
 import { Project } from '@fougere/core/node';
-import { Conventions, sourceViewOf } from '@fougere/core';
+import { Conventions, SourceTables } from '@fougere/core';
 import type { Database, Migration, StepChange } from '@fougere/adapter-sql';
 import type { SetDiff } from '@fougere/schema';
 import { EntityShapes } from '../../../src/frozen/EntityShapes.js';
@@ -53,7 +53,7 @@ export default class MigrateHandler {
       const app = await bootApp(scan.root, { extensions: [{ name: 'schema' }, { name: 'seeds' }, { name: 'calls' }] });
       try {
         const step = await this.stepOf(versions.map((own) => own.flatMap((version) => version.step ?? [])), app.fronds.flatMap((frond) => frond.entities));
-        const view = sourceViewOf(app.fronds);
+        const view = new SourceTables(app.fronds).view();
         const sourceOf = storage.sourceOf ?? (() => databases[0]!.source);
         const migrations = await Promise.all(databases.map(({ source, database }) =>
           SourceMigration.read(source, database, this.onSource(step, source, sourceOf), view)));

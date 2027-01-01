@@ -31,7 +31,7 @@ export class FrondReader {
   read(): FrondsRead {
     const start = performance.now();
     const fronds = this.specialize(this.nest(this.declaredFronds()));
-    this.registerVocabulary(fronds);
+    BootError.refuse(this.missingTerms(fronds));
 
     const { remotes, protocols } = this.options;
     const operationModel = new EffectiveOperationModel(fronds, {
@@ -76,10 +76,6 @@ export class FrondReader {
 
   private specialize(fronds: Fronds): Fronds {
     return Fronds.list(fronds.map((frond) => new GenericClasses(frond).specialized()), this.options.remotes);
-  }
-
-  private registerVocabulary(fronds: Fronds): void {
-    BootError.refuse(this.missingTerms(fronds));
   }
 
   private missingTerms(fronds: Fronds): Diagnostic[] {

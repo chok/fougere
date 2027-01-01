@@ -1,4 +1,4 @@
-import { declaredTopologyOf, OperationTypes, Protocols, type App, type EffectiveOperation } from '@fougere/core';
+import { TopologyDeclaration, OperationTypes, Protocols, type App, type EffectiveOperation } from '@fougere/core';
 import { ANONYMOUS_SCHEMA_NAME, Lifecycle } from '@fougere/schema';
 
 type Frond = App['fronds'][number];
@@ -33,7 +33,7 @@ export class ServedModel {
   constructor(private readonly app: App) {}
 
   fronds(): ServedFrond[] {
-    const { fronds } = declaredTopologyOf(this.app);
+    const { fronds } = TopologyDeclaration.read(this.app);
 
     return this.app.fronds.filter((frond) => !frond.fromExtension).map((frond) => ({
       name: frond.name,

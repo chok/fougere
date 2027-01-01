@@ -1,6 +1,6 @@
 import fronds from './fixtures/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
-import { ErrorParser, createApp, createLocalRunner, createPeerRunner, callValueOf, FougereError, ConflictError } from '../src/index.js';
+import { ErrorParser, createApp, createLocalRunner, createPeerRunner, CallValue, FougereError, ConflictError } from '../src/index.js';
 import type { IdentityCard, StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
@@ -146,16 +146,16 @@ describe('createLocalRunner', () => {
   });
 });
 
-describe('callValueOf (fabrication of the call value)', () => {
+describe('CallValue (fabrication of the call value)', () => {
   it('class + verb: designation from the class name', () => {
     class Post {}
-    const { call, invocation } = callValueOf(Post, 'list', { query: { limit: '5' } });
+    const { call, invocation } = new CallValue(Post, 'list', { query: { limit: '5' } });
     expect(call).toEqual({ address: 'post', op: 'list' });
     expect(invocation).toEqual({ ...Invocation.empty, query: { limit: '5' } });
   });
 
   it('raw call passes through untouched', () => {
-    const { call, invocation } = callValueOf(
+    const { call, invocation } = new CallValue(
       { address: 'product', op: 'search' },
       { params: { id: '1' }, input: { q: 'fern' } },
     );
@@ -165,7 +165,7 @@ describe('callValueOf (fabrication of the call value)', () => {
 
   it('no input completes to the empty invocation', () => {
     class Post {}
-    expect(callValueOf(Post, 'list').invocation).toEqual(Invocation.empty);
-    expect(callValueOf({ address: 'post', op: 'list' }).invocation).toEqual(Invocation.empty);
+    expect(new CallValue(Post, 'list').invocation).toEqual(Invocation.empty);
+    expect(new CallValue({ address: 'post', op: 'list' }).invocation).toEqual(Invocation.empty);
   });
 });

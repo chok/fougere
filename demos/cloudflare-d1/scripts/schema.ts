@@ -12,7 +12,7 @@
  * the log and the DDL is a schema that fails at the driver on line one.
  */
 import { writeFile, mkdir } from 'node:fs/promises';
-import { createApp, sourceViewOf, type Storage } from '@fougere/core';
+import { createApp, SourceTables, type Storage } from '@fougere/core';
 import { appOptionsOf } from '@fougere/defaults';
 import { Project, ProjectFile } from '@fougere/core/node';
 import { MissingSchema, dialects, Tables } from '@fougere/adapter-sql';
@@ -29,7 +29,7 @@ const app = await createApp({
   storageFactory: () => ({}) as unknown as Storage,
 });
 
-const statements = new MissingSchema(Tables.fromView(sourceViewOf(app.fronds)).all, dialects.sqlite).statements();
+const statements = new MissingSchema(Tables.fromView(new SourceTables(app.fronds).view()).all, dialects.sqlite).statements();
 const out = new URL('../.fougere/schema.sql', import.meta.url).pathname;
 await mkdir(new URL('../.fougere/', import.meta.url).pathname, { recursive: true });
 await writeFile(out, statements.map((statement) => `${statement};\n`).join(''));

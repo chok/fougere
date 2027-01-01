@@ -1,3 +1,4 @@
+import { Runtime } from '../Runtime.js';
 import { crypto } from '#crypto';
 import { textOf, unb64 } from '../crypto/encoding.js';
 import type { SignedCall } from '../wire/SignedCall.js';
@@ -14,7 +15,7 @@ export interface CallIdentity {
 
 /** What the deployment injected, read once at boot. */
 export async function identityFromEnv(
-  env: Record<string, string | undefined> = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {},
+  env: Record<string, string | undefined> = Runtime.env,
 ): Promise<CallIdentity> {
   const pemOf = (value: string) => (value.trimStart().startsWith('-----') ? value : textOf(unb64(value)));
   const { FOUGERE_ROOT_KEY, FOUGERE_KEY, FOUGERE_GRANT: grant } = env;

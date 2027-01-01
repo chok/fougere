@@ -32,21 +32,3 @@ class TransportRegistry extends Registry<TransportType> {
 }
 
 export const Transports = new TransportRegistry('transport', 'import the package that provides it');
-
-/** One transport per address `remotes` names, opened at boot. */
-export function transportsOf(
-  remotes: Record<string, string>,
-  open: (address: string, label: string) => Transport,
-): (address: string) => Transport {
-  const opened = new Map<string, Transport>();
-  for (const [label, address] of Object.entries(remotes)) {
-    if (!opened.has(address)) opened.set(address, open(address, label));
-  }
-
-  return (address) => {
-    const transport = opened.get(address);
-    if (!transport) throw new Error(`No transport was opened for '${address}': \`processes:\` places no frond there.`);
-
-    return transport;
-  };
-}

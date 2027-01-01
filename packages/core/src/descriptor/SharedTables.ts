@@ -13,7 +13,8 @@ export interface Contradiction {
   filePath: string;
 }
 
-interface Declaring {
+/** The little of a frond its tables are read off. */
+export interface Declaring {
   readonly name?: string;
   readonly entities: readonly (Pick<EntityEntry, 'name' | 'entityClass'> & { filePath?: string })[];
 }

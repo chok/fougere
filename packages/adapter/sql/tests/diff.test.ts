@@ -12,7 +12,7 @@ import { dialects, type DialectName } from '../src/index.js';
 import { DatabaseSchema } from '../src/schema/DatabaseSchema.js';
 import { MissingSchema } from '../src/schema/MissingSchema.js';
 import { Tables } from '../src/table/Tables.js';
-import { sourceViewOf, type SourceView } from '@fougere/core';
+import { SourceTables, type SourceView } from '@fougere/core';
 
 class PostV1 extends entity({
   id: primary(),
@@ -201,7 +201,7 @@ class Product extends entity({
   name: text({ min: 1 }),
 }) {}
 
-const shopApp = (entities: { name: string; entityClass: any }[]) => sourceViewOf([{ entities }]);
+const shopApp = (entities: { name: string; entityClass: any }[]) => new SourceTables([{ entities }]).view();
 
 describe('foreign keys, enforced', () => {
   it('an invalid reference is now rejected on insert — it silently passed before this constraint existed', async () => {

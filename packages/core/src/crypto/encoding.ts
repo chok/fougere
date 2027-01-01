@@ -15,21 +15,13 @@ export function b64url(input: Uint8Array | string): string {
 }
 
 export function unb64url(input: string): Uint8Array {
-  const binary = atob(input.replace(/-/g, '+').replace(/_/g, '/'));
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-
-  return bytes;
+  return unb64(input.replace(/-/g, '+').replace(/_/g, '/'));
 }
 
 /** Plain base64, padded — what an environment variable carries a PEM as. */
-export const unb64 = (input: string): Uint8Array => {
-  const binary = atob(input);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-
-  return bytes;
-};
+export function unb64(input: string): Uint8Array {
+  return Uint8Array.from(atob(input), (char) => char.charCodeAt(0));
+}
 
 /** The DER a PEM wraps. */
 export function derOf(pem: string): Uint8Array {

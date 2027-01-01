@@ -1,3 +1,4 @@
+import { Runtime } from '../../Runtime.js';
 import { crypto } from '#crypto';
 import type { Findings } from '../../Findings.js';
 import { b64url } from '../../crypto/encoding.js';
@@ -38,7 +39,7 @@ export class StateKeeping {
   }
 
   private static secret(findings: Findings): string {
-    const declared = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.FOUGERE_STATE_KEY;
+    const declared = Runtime.env.FOUGERE_STATE_KEY;
     if (declared) return declared;
 
     findings.push({

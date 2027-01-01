@@ -7,7 +7,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { sql } from 'kysely';
 import { entity, primary, ref, text } from '@fougere/schema';
-import { sourceViewOf } from '@fougere/core';
+import { SourceTables } from '@fougere/core';
 import { MissingSchema, Tables, SqlName, createKyselySource } from '../src/index.js';
 import { dialects } from '../src/dialect/dialects.js';
 
@@ -15,11 +15,11 @@ class Ticket extends entity({ id: primary(), title: text() }) {}
 class Reply extends entity({ id: primary({ generate: 'cuid2' }), ticket: ref(Ticket), body: text() }) {}
 class Label extends entity({ code: primary(text()), name: text() }) {}
 
-const view = sourceViewOf([{ entities: [
+const view = new SourceTables([{ entities: [
   { name: 'ticket', entityClass: Ticket },
   { name: 'reply', entityClass: Reply },
   { name: 'label', entityClass: Label },
-] }]);
+] }]).view();
 
 describe('the column a generated key gets', () => {
   it('is uuid on Postgres for a UUID generator and for a ref to one, text otherwise', () => {
@@ -62,7 +62,7 @@ describe.skipIf(!postgres)('a uuid column on Postgres', () => {
     await sql`drop table if exists ${sql.table(SqlName.table('Reply'))}`.execute(source.db);
     await sql`drop table if exists ${sql.table(SqlName.table('Ticket'))}`.execute(source.db);
     await sql`create table tickets (id text primary key, title text not null)`.execute(source.db);
-    const view = sourceViewOf([{ entities: [{ name: 'ticket', entityClass: Ticket }] }]);
+    const view = new SourceTables([{ entities: [{ name: 'ticket', entityClass: Ticket }] }]).view();
 
     expect(await source.pending(view as never)).toEqual([
       "tickets.id — text, where the entity stores a uuid: convert the column, or keep the ids it holds with primary({ generate: 'cuid2' })",

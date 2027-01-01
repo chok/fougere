@@ -1,4 +1,4 @@
-import { argumentText, LineData, type LogRecord } from '@fougere/core';
+import { LineData, type LogRecord } from '@fougere/core';
 import type { CapturedLog } from './CapturedLog.js';
 import { Otlp } from '../otlp/Otlp.js';
 import type { Resource } from '../otlp/Resource.js';
@@ -21,7 +21,7 @@ export class LogDocument {
       observedTimeUnixNano: time,
       severityNumber: LogDocument.SEVERITY[level],
       severityText: level.toUpperCase(),
-      body: { stringValue: [message, ...args.map(argumentText)].join(' ') },
+      body: { stringValue: [message, ...args.map(LineData.text)].join(' ') },
       attributes: [...Otlp.attributes({ 'logger.name': name, 'fougere.during': during ?? undefined }), ...(thrown ? Otlp.exception(thrown) : [])],
       ...(traceId && { traceId }),
       ...(spanId && { spanId }),

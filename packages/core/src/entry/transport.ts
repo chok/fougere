@@ -4,14 +4,14 @@ import type { DispatchPort } from '../dispatch/DispatchPort.js';
 import { SurfaceAddress } from '../wire/SurfaceAddress.js';
 import type { Transport } from '../wire/Transport.js';
 
-/** Adapts the historical transport signature to the canonical dispatch port. */
+/** The transport whose calls a dispatcher of this process answers. */
 export function createTransportEntry(dispatcher: DispatchPort, surface?: string): Transport {
-  return (legacy, invocation) => dispatcher.dispatch(new Call(
+  return ({ address, op }, invocation) => dispatcher.dispatch(new Call(
     new RouteAddress({
-      operation: legacy.op,
+      operation: op,
       ...(surface === undefined && invocation.fromAnotherProcess
-        ? SurfaceAddress.read(legacy.address)
-        : { address: legacy.address, surface }),
+        ? SurfaceAddress.read(address)
+        : { address, surface }),
     }),
     invocation,
   ));

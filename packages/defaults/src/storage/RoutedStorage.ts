@@ -1,4 +1,4 @@
-import { ConfigEntry, FOUGERE_VALUE, FougereValue, sourceViewOf, type App, type Constraint, type Source, type SourceView, type StorageFactory, type ValueSources } from '@fougere/core';
+import { ConfigEntry, FOUGERE_VALUE, FougereValue, SourceTables, type App, type Constraint, type Source, type SourceView, type StorageFactory, type ValueSources } from '@fougere/core';
 import type { ResolvedStorage } from './ResolvedStorage.js';
 import type { SourceEntities } from './SourceEntities.js';
 import { SourceHomes } from './SourceHomes.js';
@@ -96,7 +96,7 @@ export class RoutedStorage {
   /** The tables of a source, the one its values are kept in included. */
   private viewOf(app: Viewed, name: string): SourceView {
     const { homes } = this;
-    const view = sourceViewOf(app.fronds, (entity) => homes.ofRows(entity) === name && homes.ofValue(entity) === undefined, app.targetLocks);
+    const view = new SourceTables(app.fronds).view((entity) => homes.ofRows(entity) === name && homes.ofValue(entity) === undefined, app.targetLocks);
     if (this.find(name)!.value || !homes.holdsValues(name)) return view;
 
     return { ...view, entities: new Map([...view.entities, [FOUGERE_VALUE, FougereValue]]) };

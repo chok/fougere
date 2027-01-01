@@ -1,6 +1,6 @@
 import type { Graph } from '@fougere/graph';
 import type { OnDelete, SchemaView } from '@fougere/schema';
-import { sourceViewOf } from '../../boot/sourceViewOf.js';
+import { SourceTables } from '../../extension/SourceTables.js';
 import { binding } from '../../slots.js';
 import type { Fronds } from '../../descriptor/Fronds.js';
 import type { Constraint } from '../../extension/Constraint.js';
@@ -10,7 +10,7 @@ import type { Storage } from '../../storage/Storage.js';
 import type { Journal } from '../../wire/Journal.js';
 import type { Transport } from '../../wire/Transport.js';
 import type { Peer } from './Peer.js';
-import { relationGraph } from '../../descriptor/relationGraph.js';
+import { RelationGraph } from '../../descriptor/RelationGraph.js';
 import { RemotePeer } from './RemotePeer.js';
 import type { RowHosts } from './RowHosts.js';
 
@@ -89,7 +89,7 @@ export class AppRowHosts implements RowHosts {
     const sources = new Set([...this.entities().keys()].map((name) => this.sourceOf(name)).filter((source) => source !== undefined));
     if (!references) return;
     for (const source of sources) {
-      const kept = await references(source, sourceViewOf(this.app.fronds, (name) => this.sourceOf(name) === source));
+      const kept = await references(source, new SourceTables(this.app.fronds).view((name) => this.sourceOf(name) === source));
       if (kept) this.kept.set(source, kept);
     }
   }
@@ -103,7 +103,7 @@ export class AppRowHosts implements RowHosts {
   }
 
   relations(): Graph {
-    return this.graph ??= relationGraph(this.app.entityByName);
+    return this.graph ??= new RelationGraph(this.app.entityByName);
   }
 
   async peersNaming(entity: string): Promise<readonly Peer[]> {

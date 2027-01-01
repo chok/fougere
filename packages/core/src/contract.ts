@@ -1,8 +1,3 @@
-import { lowerFirst } from '@fougere/schema';
-import { Invocation } from './wire/Invocation.js';
-import type { InvocationContext } from './wire/InvocationContext.js';
-import type { FrondCall } from './wire/FrondCall.js';
-
 export * from '@fougere/error';
 export { validationErrorsOf } from './wire/validationErrorsOf.js';
 export { Criterion } from './storage/Criterion.js';
@@ -61,27 +56,6 @@ export { OutputView } from './dispatch/OutputView.js';
 export { lowerFirst } from '@fougere/schema';
 export { kebabOf } from './wire/kebabOf.js';
 
-/** A call, fully fabricated: the designation and its completed invocation. */
-export interface CallValue {
-  call: FrondCall;
-  invocation: InvocationContext;
-}
-
-/**
- * The call value, from a facade or a class and a verb, or from a raw address.
- * Ex: `callValueOf(Post, 'list', { query })`.
- */
-export function callValueOf(
-  target: { name: string } | { address: string } | FrondCall,
-  opOrInput?: string | Partial<InvocationContext>,
-  input?: Partial<InvocationContext>,
-): CallValue {
-  const [call, given] =
-    typeof opOrInput === 'string'
-      ? [{ address: 'address' in target ? target.address : lowerFirst(target.name), op: opOrInput }, input]
-      : [target as FrondCall, opOrInput];
-
-  return { call, invocation: Invocation.from(given) };
-}
+export { CallValue } from './wire/CallValue.js';
 export { answerAt, type Answering, type Door, type DoorCycle, type DoorOutcome } from './entry/door.js';
 export { ListPage } from './storage/ListPage.js';

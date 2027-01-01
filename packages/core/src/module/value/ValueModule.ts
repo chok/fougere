@@ -4,14 +4,14 @@ import type { InstalledFrond } from '../../boot/InstalledFrond.js';
 import { Module } from '../../boot/Module.js';
 import { Key } from '../../wire/Key.js';
 import { ValueUses } from './ValueUses.js';
-import { valuing } from './valuing.js';
+import { RisingValues } from './RisingValues.js';
 
 /** An entity listed in `values:`: held as one value, read as the app rises, and handed to who asks for it. */
 export class ValueModule extends Module {
   static override readonly keeps = 'value';
 
   static override extension({ values }: CreateAppOptions): Extension {
-    return valuing(values);
+    return new RisingValues(values);
   }
 
   static override holds({ values }: CreateAppOptions, entity: string): boolean {

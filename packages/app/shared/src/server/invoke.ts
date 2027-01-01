@@ -1,4 +1,4 @@
-import { callValueOf, createAppRunner, type Answer, type App, type CallInputOf, type FacadeName, type FrondCall, type InvocationContext } from '@fougere/core';
+import { CallValue, createAppRunner, type Answer, type App, type CallInputOf, type FacadeName, type FrondCall, type InvocationContext } from '@fougere/core';
 import type { EntityClass } from '../page/EntityClass.js';
 
 type CallInput = Partial<InvocationContext>;
@@ -26,7 +26,7 @@ export async function invokeOn<T = unknown>(
   input?: CallInput,
   state: Record<string, unknown> = {},
 ): Promise<T> {
-  const { call, invocation } = callValueOf(target, opOrInput, input);
+  const { call, invocation } = new CallValue(target, opOrInput, input);
   const sent = { ...invocation, state: (typeof opOrInput === 'string' ? input : opOrInput)?.state ?? state };
   const operation = app.facadeFor(call.address)?.[call.op];
 

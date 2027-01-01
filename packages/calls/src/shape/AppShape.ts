@@ -1,4 +1,4 @@
-import { declaredTopologyOf, type App } from '@fougere/core';
+import { TopologyDeclaration, type App } from '@fougere/core';
 import type { FrondCrossings } from './FrondCrossings.js';
 import { Separation, type SeparationReport } from './Separation.js';
 import { ShapeDrawing, type Box, type Line } from './ShapeDrawing.js';
@@ -31,7 +31,7 @@ export class AppShape {
   constructor(private readonly app: App, private readonly crossings: FrondCrossings) {}
 
   report(): ShapeReport {
-    const declared = declaredTopologyOf(this.app);
+    const declared = TopologyDeclaration.read(this.app);
     const counted = this.crossings.between();
     const links = new Map([...declared.edges, ...counted].map(({ from, to }) => [`${from} ${to}`, { from, to }]));
     const drawing = new ShapeDrawing(declared.fronds.map(({ frond }) => frond), [...links.values()]);

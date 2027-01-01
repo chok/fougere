@@ -1,4 +1,4 @@
-import { declaredTopologyOf, Splittability, type App } from '@fougere/core';
+import { TopologyDeclaration, Splittability, type App } from '@fougere/core';
 import type { FrondCrossings } from './FrondCrossings.js';
 
 /** What changes when a frond moves to a process of its own, or comes back into this one. */
@@ -56,7 +56,7 @@ export class Separation {
 
   /** An event goes from a process to an address, and an app has none. */
   private unheardEvents(): string[] {
-    return declaredTopologyOf(this.app).edges
+    return TopologyDeclaration.read(this.app).edges
       .filter(({ from, to, events }) => from === this.frond && events && !this.isElsewhere(to))
       .map(({ to, events }) => `'${to}' listens to ${events!.join(', ')}, and a process that has no url cannot be reached: '${to}' would hear nothing. Give it a process too.`);
   }

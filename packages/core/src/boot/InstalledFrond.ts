@@ -9,7 +9,6 @@ import type { DoorAround } from '../entry/door.js';
 import { AppClass } from '../prefab/AppClass.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import { AggregateOwners } from './AggregateOwners.js';
-import { refuseArityDrift } from './arity.js';
 import type { Assembly } from './Assembly.js';
 import { CallStep } from './CallStep.js';
 import { DoorStep } from './DoorStep.js';
@@ -79,11 +78,28 @@ export class InstalledFrond {
   }
 
   private refuseMisdeclared(): void {
-    const { entityByName, findings, modules } = this.assembly;
+    const { entityByName, modules } = this.assembly;
 
     this.owners.refuseSharedNames();
-    refuseArityDrift(this.frond, findings);
+    this.refuseUntypedParameters();
     this.owners.refuseStorageReached((entity) => entityByName.has(entity) && !modules.holds(entity));
+  }
+
+  /** A constructor that takes more arguments than its `deps` name. */
+  private refuseUntypedParameters(): void {
+    for (const { ctor, deps, filePath } of this.frond.classes) {
+      if (ctor.length <= deps.length) continue;
+      this.assembly.findings.push({
+        severity: 'blocking',
+        code: 'constructor-arity',
+        filePath,
+        frond: this.frond.name,
+        subject: ctor.name,
+        message: `${ctor.name}'s constructor takes ${ctor.length} parameter(s), but only ${deps.length} `
+          + `${deps.length === 1 ? 'is' : 'are'} typed (${deps.join(', ') || 'none'}). Type each parameter, `
+          + 'or the others receive undefined.',
+      });
+    }
   }
 
   /** What core answers under the keys a wrapper stands in front of: `Dispatcher`, and each door's port. */

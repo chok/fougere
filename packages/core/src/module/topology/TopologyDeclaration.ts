@@ -9,14 +9,21 @@ interface Declaring {
   remotes: Readonly<Record<string, string>>;
 }
 
-class TopologyDeclaration {
+/** What the config and the scan say of where each frond runs and whom it reaches: nobody is called, so nothing has to answer. */
+export class TopologyDeclaration {
   private readonly fronds: Fronds;
 
-  constructor(private readonly declaring: Declaring) {
+  private constructor(private readonly declaring: Declaring) {
     this.fronds = Fronds.list(declaring.fronds, declaring.remotes).withoutExtensions();
   }
 
-  get placements(): DeclaredFrond[] {
+  static read(declaring: Declaring): DeclaredTopology {
+    const { placements, edges } = new TopologyDeclaration(declaring);
+
+    return { fronds: placements, edges };
+  }
+
+  private get placements(): DeclaredFrond[] {
     const local = this.fronds
       .filter((frond) => frond.handlers.length > 0 && !frond.isRemote())
       .map((frond) => ({ frond: frond.name, placement: 'local' as const }));
@@ -26,7 +33,7 @@ class TopologyDeclaration {
     return [...local, ...remote];
   }
 
-  get edges(): DeclaredEdge[] {
+  private get edges(): DeclaredEdge[] {
     const edges = new Map<string, DeclaredEdge>();
 
     for (const frond of this.fronds) {
@@ -53,11 +60,4 @@ class TopologyDeclaration {
       return address;
     }
   }
-}
-
-/** Read from the config and the scan, never from a call, so nothing has to answer for it. */
-export function declaredTopologyOf(declaring: Declaring): DeclaredTopology {
-  const { placements, edges } = new TopologyDeclaration(declaring);
-
-  return { fronds: placements, edges };
 }

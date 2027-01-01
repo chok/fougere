@@ -13,7 +13,7 @@ import { Database } from '../src/database/Database.js';
 import { dialects } from '../src/dialect/dialects.js';
 import { DatabaseSchema } from '../src/schema/DatabaseSchema.js';
 import { StepChain } from '../src/migration/StepChain.js';
-import { sourceViewOf } from '@fougere/core';
+import { SourceTables } from '@fougere/core';
 
 const bundle = (fields: Fields) => Bundle.fromSchemas({ post: class extends entity(fields) {} });
 const between = (before: Fields, after: Fields, options: SetDiffOptions = {}) =>
@@ -85,7 +85,7 @@ describe('a removal is realised, and only from a step', () => {
       { name: 'blog', entities: [{ name: 'post', entityClass: named(class extends entity(current) {}) }] },
       { name: 'archive', entities: [{ name: 'post', entityClass: named(class extends entity({ id: primary(), body: text() }) {}) }] },
     ];
-    const plan = database.plan(between(V1, current), sourceViewOf(fronds));
+    const plan = database.plan(between(V1, current), new SourceTables(fronds).view());
 
     await database.apply(plan);
 

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Card, entity, primary, text, number, bool, created, optional, many, ON_DELETE, ref, unique, indexed, type Entity } from '@fougere/schema';
 import { MissingSchema, dialects, Table, Tables, type DialectName } from '../src/index.js';
 import { ReferenceTargets } from '../src/table/ReferenceTargets.js';
-import { sourceViewOf, type SourceView } from '@fougere/core';
+import { SourceTables, type SourceView } from '@fougere/core';
 
 // ─── Fixtures ──────────────────────────────────────
 
@@ -52,7 +52,7 @@ class Captain extends entity({
   clubId: ref(Club),
 }) {}
 
-const fakeApp = (entities: { name: string; entityClass: any }[]) => sourceViewOf([{ entities }]);
+const fakeApp = (entities: { name: string; entityClass: any }[]) => new SourceTables([{ entities }]).view();
 
 const ddl = (name: string, e: any, dialect: DialectName = 'sqlite') => new Table(name, e).createSQL(dialects[dialect]);
 
@@ -203,7 +203,7 @@ describe('a foreign key added later', () => {
 // ─── every table of a source — FK ordering across engines ──────
 
 describe('every table of a source — FK ordering', () => {
-  const shopApp = (entities: { name: string; entityClass: any }[]) => sourceViewOf([{ entities }]);
+  const shopApp = (entities: { name: string; entityClass: any }[]) => new SourceTables([{ entities }]).view();
 
   it('SQLite keeps declaration order — lazy FK resolution needs no sort', () => {
     // Declared in reverse dependency order: Product before its Category.
@@ -237,7 +237,7 @@ describe('every table of a source — FK ordering', () => {
 });
 
 describe('every table of a source — a relation cycle', () => {
-  const clubApp = (entities: { name: string; entityClass: any }[]) => sourceViewOf([{ entities }]);
+  const clubApp = (entities: { name: string; entityClass: any }[]) => new SourceTables([{ entities }]).view();
 
   it('SQLite inlines both FKs — no cycle-breaking needed', () => {
     const statements = statementsOf(clubApp([

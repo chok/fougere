@@ -495,7 +495,7 @@ booting the app with the schema check and the seeds left out. Pinned by
 `core/tests/collect-present-ports.test.ts`, `core/tests/extension-points.test.ts`, `cli/tests/ports.test.ts`.
 
 **The ascent is ORDERED BY CORE, and a host hands over a gesture** — `createApp` puts
-`checking(options.pending)`, `valuing(values)` and `seeding()` before whatever `extensions:` carries. Four
+`checking(options.pending)`, the values (`RisingValues`) and `seeding()` before whatever `extensions:` carries. Four
 hosts assembled those two members themselves (`defaults/src/boot/`,
 `app/shared/src/server/HostedApp.ts`, the Nuxt codegen as a STRING, and a demo), and eight demos wrote
 nothing. Rows before a checked schema is not a host's preference to hold. `Source.pending` is
@@ -506,7 +506,7 @@ What a config gives `createApp` is
 written once too, `ProcessOptions` (`defaults/src/boot/`), for the terminal, a host and `fougere check`. Pinned by `tests/lifecycle.test.ts`.
 
 **The boot READS the schema and never writes it** — the `schema` member, `checking(pending)`
-(`boot/AppLifecycle.ts`), refuses a boot whose database is behind the entities, naming each
+(`boot/checking.ts`), refuses a boot whose database is behind the entities, naming each
 missing table and column and the command. Every other step of a boot checks and refuses; the one
 that wrote was where replicas raced the migration (6 of 40 refused under Postgres, 2026-09-17),
 where a key was believed on a table that never got it, and where `apps/nuxt` served an empty
@@ -537,8 +537,8 @@ refuse in opposite ways: `up` stops at the first refusal, `down` releases every 
 sends the refusals together in an `AggregateError`. An extension belongs to the PROCESS, not
 to a frond. Pinned by `tests/lifecycle.test.ts`.
 
-**A topology has two halves, and neither may be read as the other** — `module/topology/declared.ts`,
-`declaredTopologyOf`, the dual of `AppCard`: the card says what this app SERVES, this
+**A topology has two halves, and neither may be read as the other** — `TopologyDeclaration`
+(`module/topology/`), the dual of `AppCard`: the card says what this app SERVES, this
 says where the rest is supposed to be. It reads `app.remotes` and `handler.deps` and calls
 nobody, so `TopologyReport.declared` sits beside `fronds` and `edges` — which stay COUNTED —
 and is never merged into them. The counted half cannot report a frond that never answered:
@@ -1043,7 +1043,7 @@ default of `Storage<T = Record<string, unknown>>`, which the checker fills in, a
 was `RecordStorage`. Pinned by `tests/host-port.test.ts`.
 
 **One table, a view per frond** — `SharedTables` (`core/src/descriptor/`), read by `Fronds.schemas()`
-and `sourceViewOf`, the one place a source learns its tables. A frond declares the fields IT cares about,
+and `SourceTables` (`extension/`), the one place a source learns its tables. A frond declares the fields IT cares about,
 and two fronds declaring `Author` in one source are two views of one table: its union, a column some view
 leaves out optional there, since the required is each frond's to judge on its own writes. A field two
 declare differently is one column with two shapes, refused at boot (`table-contradicted`). A storage
@@ -1080,7 +1080,7 @@ reads its binding from `cloudflare:workers` at the driver's `init()`. Pinned by
 `adapter/sql/tests/driver.test.ts` and `defaults/tests/no-db.test.ts`.
 
 **An entity listed in `values:` is injected as ONE value** — `constructor(meili: Meili)`, read by
-`valuing` (`core/src/module/value/valuing.ts`), the ascent member between `schema` and `seeds`: it
+`RisingValues` (`core/src/module/value/`), the ascent member between `schema` and `seeds`: it
 reads the value, judges it with `InputValidator`, fills the defaults and registers it under the
 entity's name in the scope of the frond declaring it, so a family shares one through the frond it
 extends (which may hold values, never rows). A source holding rows keeps a value as the
@@ -1156,7 +1156,7 @@ collector where nothing consumes it, a frame whose member answers elsewhere).
 
 **Across two sources, a write and the delete of its target may cross, and `@fougere/lock` is what rules it out** — an
 extension answering `Extension.targetLocks` (`core/src/extension/TargetLock.ts`), which core reads for two things: the
-table the source naming the other keeps (`sourceViewOf`), and the lock of a source (`Relations.lockBetween`). With
+table the source naming the other keeps (`SourceTables`), and the lock of a source (`Relations.lockBetween`). With
 nobody answering, a reference is still checked before the write and a deletion still refused; the boot names what is
 left (`reference-not-locked`). It was in core, so every app with two sources took its table and paid 102 µs a write
 instead of 39 (SQLite, measured 2026-12-23) for a race a repair by hand settles. A write locks the mark of its target
@@ -1274,7 +1274,7 @@ own contract. A GraphQL TYPE is built from a schema an op returns, once per enti
 (`core/src/boot/ambient-port.ts`), `ambient.slot<T>(name)`: core keeps `operation` and `request`
 (`boot/slots.ts`) and the event chain, `@fougere/observability` its `span` (`traceContext.ts`), and a
 name answers the same slot each time it is asked. The realization is picked at RUN time, by
-what the runtime hands over (`nodeBuiltin`, `core/src/nodeBuiltin.ts`), and never by a build
+what the runtime hands over (`Runtime.builtin`, `core/src/`), and never by a build
 condition: `#ambient` takes `AsyncLocalStorage` where `process.getBuiltinModule` answers it — Node,
 Bun, a Worker with `nodejs_compat` — and nothing elsewhere, a browser included; `#crypto` takes
 `node:crypto` the same way and WebCrypto elsewhere, since Node signs faster through its own

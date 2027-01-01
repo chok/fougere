@@ -14,7 +14,7 @@ import { entity, primary, ref, text } from '@fougere/schema';
 import { Tables, createKyselySource, createSqliteSource, type Database as SqlDatabase } from '@fougere/adapter-sql';
 import { SqliteDialect } from 'kysely';
 import Database from 'better-sqlite3';
-import { sourceViewOf } from '@fougere/core';
+import { SourceTables } from '@fougere/core';
 import { resolveStorage, storageFrom } from '../src/storage/resolveStorage.js';
 
 class Reader extends entity({ id: primary(), name: text() }) {}
@@ -37,7 +37,7 @@ describe('the DDL of one source', () => {
     // `catalog` lives elsewhere: the column stays, the foreign key goes. Two databases
     // share no constraint — that is physics, not a limit of the framework.
     const tables = Tables.fromView(
-      { ...sourceViewOf(app.fronds.filter((f) => f.name !== 'catalog')), inOtherSources: ['book'] },
+      { ...new SourceTables(app.fronds.filter((f) => f.name !== 'catalog')).view(), inOtherSources: ['book'] },
       (name) => `${name}s`,
     ).all;
 
@@ -51,14 +51,14 @@ describe('the DDL of one source', () => {
     // The dangerous case: a bad registration looks EXACTLY like a cross-source target.
     // Silence would turn a typo into a silently dropped constraint.
     expect(() => Tables.fromView(
-      { ...sourceViewOf(app.fronds.filter((f) => f.name !== 'catalog')), inOtherSources: [] },
+      { ...new SourceTables(app.fronds.filter((f) => f.name !== 'catalog')).view(), inOtherSources: [] },
       (name) => `${name}s`,
     ).all).toThrow(/ref\(Book\)\n +No source holds Book/);
   });
 
   it('keeps every constraint when nothing is declared elsewhere', () => {
     // One database, no `sources:` — the behaviour an existing app must keep.
-    const tables = Tables.fromView(sourceViewOf(app.fronds), (name) => `${name}s`).all;
+    const tables = Tables.fromView(new SourceTables(app.fronds).view(), (name) => `${name}s`).all;
     expect(fkOf(tables, 'loans', 'book_id')).toMatchObject({ table: 'books', column: 'id' });
     expect(fkOf(tables, 'loans', 'reader_id')).toMatchObject({ table: 'readers', column: 'id' });
   });
@@ -255,10 +255,10 @@ describe('the same entity reached as two class objects', () => {
     class Visit extends entity({ id: primary(), readerId: ref(ReaderTwin) }) {}
 
     const tables = Tables.fromView({
-      ...sourceViewOf([
+      ...new SourceTables([
         { entities: [{ name: 'reader', entityClass: Reader }] },
         { entities: [{ name: 'visit', entityClass: Visit }] },
-      ]),
+      ]).view(),
       inOtherSources: [],
     }, (name) => `${name}s`).all;
 
@@ -293,7 +293,7 @@ describe('a derivation', () => {
   const named = (tables: readonly any[]) => tables.map((t) => t.name).sort();
 
   it('makes no table — it is a shape, not a source', () => {
-    expect(named(Tables.fromView(sourceViewOf(withCard.fronds), (n) => `${n}s`).all)).not.toContain('bookCards');
+    expect(named(Tables.fromView(new SourceTables(withCard.fronds).view(), (n) => `${n}s`).all)).not.toContain('bookCards');
   });
 
   it("makes one when the ENTITY anchors — never when a source names it", () => {
@@ -302,17 +302,17 @@ describe('a derivation', () => {
       fronds: [...app.fronds, { name: 'views', entities: [{ name: 'archive', entityClass: Archive }] }],
     };
 
-    expect(named(Tables.fromView(sourceViewOf(withArchive.fronds), (n) => `${n}s`).all)).toContain('archives');
+    expect(named(Tables.fromView(new SourceTables(withArchive.fronds).view(), (n) => `${n}s`).all)).toContain('archives');
   });
 
   it('is recognised through the chain, not the file — a class extending one is one too', () => {
     class Deeper extends BookCard.pick('title') {}
     const deep = { fronds: [{ name: 'views', entities: [{ name: 'deeper', entityClass: Deeper }] }] };
-    expect(Tables.fromView(sourceViewOf(deep.fronds), (n) => `${n}s`).all).toHaveLength(0);
+    expect(Tables.fromView(new SourceTables(deep.fronds).view(), (n) => `${n}s`).all).toHaveLength(0);
   });
 
   it('leaves an entity alone — it inherits from entity() directly and carries no origin', () => {
-    expect(named(Tables.fromView(sourceViewOf(app.fronds), (n) => `${n}s`).all)).toEqual(['books', 'loans', 'readers']);
+    expect(named(Tables.fromView(new SourceTables(app.fronds).view(), (n) => `${n}s`).all)).toEqual(['books', 'loans', 'readers']);
   });
 });
 

@@ -1,4 +1,4 @@
-import { Fronds, relationGraph, type FrondDescriptor } from '@fougere/core';
+import { Fronds, RelationGraph, type FrondDescriptor } from '@fougere/core';
 
 /** An entity, what it names and what names it. */
 export interface EntityNode {
@@ -21,10 +21,10 @@ export class EntityGraph {
 
   readonly nodes: ReadonlyMap<string, EntityNode>;
 
-  private readonly relations: ReturnType<typeof relationGraph>;
+  private readonly relations: RelationGraph;
 
   constructor(fronds: readonly FrondDescriptor[]) {
-    this.relations = relationGraph(Fronds.list(fronds).schemas());
+    this.relations = new RelationGraph(Fronds.list(fronds).schemas());
     this.nodes = new Map(fronds.flatMap((frond) => frond.entities.map(({ name }) => [name, this.nodeOf(name, frond.name)] as const)));
   }
 

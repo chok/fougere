@@ -1,4 +1,4 @@
-import { argumentText, type LogRecord } from '@fougere/core';
+import { LineData, type LogRecord } from '@fougere/core';
 import { Ring } from './Ring.js';
 
 /** One line this process wrote. */
@@ -16,6 +16,6 @@ export interface Line {
 
 export class LineRing extends Ring<Line> {
   record({ level, name, message, args, at }: LogRecord, call?: number): void {
-    this.add({ ...(call !== undefined && { call }), level, name, message, args: args.map(argumentText), at });
+    this.add({ ...(call !== undefined && { call }), level, name, message, args: args.map(LineData.text), at });
   }
 }

@@ -3,8 +3,6 @@ import type { TargetLocks } from '../extension/TargetLock.js';
 import type { Extension } from './Extension.js';
 import type { Mount } from '../Mount.js';
 import { StateShape } from '../wire/StateShape.js';
-import { BootError } from '../BootError.js';
-import { WITHOUT_GLOBAL_INSTALL } from '../command.js';
 
 /** Runs application extensions up in order and down in reverse order. */
 export class AppLifecycle {
@@ -45,66 +43,24 @@ export class AppLifecycle {
   }
 
   async down(app: App): Promise<void> {
-    await closeAll(
+    await AppLifecycle.closeAll(
       [...this.members].reverse().map((extension) => () => extension.down?.(app)),
       'extension(s) refused to release',
     );
   }
-}
 
-/** Closes every level even when one refuses; the refusals leave together in one `AggregateError`. */
-export async function closeAll(levels: readonly (() => unknown)[], refusals: string): Promise<void> {
-  const refused: unknown[] = [];
-  for (const level of levels) {
-    try {
-      await level();
-    } catch (error) {
-      if (error instanceof AggregateError) refused.push(...error.errors);
-      else refused.push(error);
+  /** Closes every level even when one refuses; the refusals leave together in one `AggregateError`. */
+  static async closeAll(levels: readonly (() => unknown)[], refusals: string): Promise<void> {
+    const refused: unknown[] = [];
+    for (const level of levels) {
+      try {
+        await level();
+      } catch (error) {
+        if (error instanceof AggregateError) refused.push(...error.errors);
+        else refused.push(error);
+      }
     }
+
+    if (refused.length > 0) throw new AggregateError(refused, `${refused.length} ${refusals}`);
   }
-
-  if (refused.length > 0) throw new AggregateError(refused, `${refused.length} ${refusals}`);
-}
-
-/**
- * The schema check every boot runs: the database is read against the entities, never written.
- *
- * Documented: [lifecycle](https://fougere.dev/docs/run/lifecycle).
- */
-export function checking(pending?: (app: App) => Promise<readonly string[]>): Extension {
-  if (!pending) return { name: 'schema' };
-
-  return {
-    name: 'schema',
-    up: async (app: App) => {
-      const pendingChanges = await pending(app);
-      if (pendingChanges.length === 0) return;
-
-      throw new BootError({
-        code: 'schema-behind',
-        message: `The database is missing ${pendingChanges.length} change(s) from the entities:\n`
-          + pendingChanges.map((line) => `  ${line}`).join('\n')
-          + '\nOn your machine: fougere migrate --latest --apply'
-          + '\nOn a shared database: fougere freeze, then fougere migrate --apply'
-          + `\n${WITHOUT_GLOBAL_INSTALL}`,
-      });
-    },
-  };
-}
-
-/** The schema slot filled by a process that writes its own schema — its database is born with it. */
-export function migrating(
-  migrate?: (app: App) => void | string | Promise<void | string>,
-  report?: (message: string) => void,
-): Extension {
-  if (!migrate) return { name: 'schema' };
-
-  return {
-    name: 'schema',
-    up: async (app: App) => {
-      const message = await migrate(app);
-      if (message) report?.(message);
-    },
-  };
 }

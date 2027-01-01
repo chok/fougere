@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { argumentText } from '../src/builtin/LogRecord.js';
+import { LineData } from '../src/builtin/LineData.js';
 
 describe('an argument of a log line, as text', () => {
   it.each([
@@ -8,13 +8,13 @@ describe('an argument of a log line, as text', () => {
     ['a value as JSON', { id: 1 }, '{"id":1}'],
     ['what JSON leaves out as itself', undefined, 'undefined'],
   ])('writes %s', (_, value, text) => {
-    expect(argumentText(value)).toBe(text);
+    expect(LineData.text(value)).toBe(text);
   });
 
   it('writes a value JSON cannot hold as itself', () => {
     const cycle: Record<string, unknown> = {};
     cycle.self = cycle;
 
-    expect(argumentText(cycle)).toBe('[object Object]');
+    expect(LineData.text(cycle)).toBe('[object Object]');
   });
 });

@@ -16,9 +16,10 @@ import type { Reason } from '../Reason.js';
 import { operation } from '../slots.js';
 import { App } from './App.js';
 import { AppDispatch } from './AppDispatch.js';
-import { AppLifecycle, checking, closeAll } from './AppLifecycle.js';
+import { AppLifecycle } from './AppLifecycle.js';
 import type { Assembly } from './Assembly.js';
 import { AppCard } from './AppCard.js';
+import { checking } from './checking.js';
 import type { CreateAppOptions } from './CreateAppOptions.js';
 import type { Extension } from './Extension.js';
 import { FrondReader } from './FrondReader.js';
@@ -179,7 +180,7 @@ export class AppBoot {
     this.modules.release();
     this.lineBuffer.drop();
 
-    await closeAll([
+    await AppLifecycle.closeAll([
       ...(app ? [() => this.lifecycle.down(app)] : []),
       () => this.container.dispose(),
       () => this.options.onDispose?.(),

@@ -3,7 +3,7 @@ import type { Container } from '@fougere/container';
 import { Fronds } from '../descriptor/Fronds.js';
 import { OperationRoute } from '../dispatch/OperationRoute.js';
 import { OperationCalls } from '../entry/OperationCalls.js';
-import { Transports, transportsOf } from '../extension/Transports.js';
+import { Transports } from '../extension/Transports.js';
 import { identityFromEnv } from '../identity/CallIdentity.js';
 import type { RouteAddress } from '../wire/RouteAddress.js';
 import type { StateShape } from '../wire/StateShape.js';
@@ -33,12 +33,27 @@ export class Remotes {
   static async open(fronds: Fronds, options: CreateAppOptions): Promise<Remotes | undefined> {
     const { remotes = {}, remoteTransport } = options;
     if (Object.keys(remotes).length === 0) return undefined;
-    if (remoteTransport) return new Remotes(fronds, options, transportsOf(remotes, (url) => remoteTransport(url)));
+    if (remoteTransport) return new Remotes(fronds, options, Remotes.opened(remotes, (url) => remoteTransport(url)));
 
     const identity = await identityFromEnv();
     const open = (url: string, label: string) => Transports.open(url, identity, `processes: the url of '${label}'`);
 
-    return new Remotes(fronds, options, transportsOf(remotes, open));
+    return new Remotes(fronds, options, Remotes.opened(remotes, open));
+  }
+
+  /** One transport per address, opened at boot. */
+  private static opened(urls: Record<string, string>, open: (url: string, label: string) => Transport): (url: string) => Transport {
+    const transports = new Map<string, Transport>();
+    for (const [label, url] of Object.entries(urls)) {
+      if (!transports.has(url)) transports.set(url, open(url, label));
+    }
+
+    return (url) => {
+      const transport = transports.get(url);
+      if (!transport) throw new Error(`No transport was opened for '${url}': \`processes:\` places no frond there.`);
+
+      return transport;
+    };
   }
 
   /** Answers, from the process that serves it, each facade and each call no frond here does. */

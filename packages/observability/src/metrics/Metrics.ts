@@ -1,4 +1,4 @@
-import { declaredTopologyOf, type App, type Edge, type FrondPlacement, type TopologyReport } from '@fougere/core';
+import { TopologyDeclaration, type App, type Edge, type FrondPlacement, type TopologyReport } from '@fougere/core';
 import type { FinishedSpan, SpanSink } from '../trace/FinishedSpan.js';
 import { Step } from '../trace/Step.js';
 import type { MetricsSnapshot } from './MetricsSnapshot.js';
@@ -44,7 +44,7 @@ export class Metrics {
     const report = (): TopologyReport => {
       const { since, active, topology, edges } = this.snapshot();
 
-      return { since, active, fronds: topology, edges, declared: declaredTopologyOf(app) };
+      return { since, active, fronds: topology, edges, declared: TopologyDeclaration.read(app) };
     };
     app.serveRpc('topology', report);
     app.container.registerValue('TopologyReport', report);

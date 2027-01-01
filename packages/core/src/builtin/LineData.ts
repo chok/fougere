@@ -16,6 +16,18 @@ export class LineData {
     return isBoxed ? (data as { value: unknown }).value : data;
   }
 
+  /** An argument of a line, as text. */
+  static text(this: void, argument: unknown): string {
+    const value = LineData.valueIn(argument);
+    if (typeof value === 'string') return value;
+    if (LineData.isError(value)) return `${value.name}: ${value.message}`;
+    try {
+      return JSON.stringify(value) ?? String(value);
+    } catch {
+      return String(value);
+    }
+  }
+
   /** Whether what a line carries is an error, or was one before the line was kept. */
   static isError(value: unknown): value is Error {
     if (value instanceof Error) return true;

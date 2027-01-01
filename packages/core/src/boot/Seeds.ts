@@ -1,5 +1,5 @@
 import { Graph } from '@fougere/graph';
-import { relationGraph } from '../descriptor/relationGraph.js';
+import { RelationGraph } from '../descriptor/RelationGraph.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { Fronds } from '../descriptor/Fronds.js';
 import type { SeedEntry } from '../descriptor/SeedEntry.js';
@@ -21,7 +21,7 @@ export class Seeds {
   /** Those of these fronds, a `ref()` target before its referrer. */
   static in(fronds: FrondDescriptor[]): Seeds {
     const byEntity = Map.groupBy(fronds.flatMap((frond) => frond.seeds), ({ entityName }) => entityName);
-    const relations = relationGraph(Fronds.list(fronds).schemas());
+    const relations = new RelationGraph(Fronds.list(fronds).schemas());
     const waiting = new Graph();
     for (const entity of byEntity.keys()) waiting.add(entity);
     for (const entity of byEntity.keys()) {

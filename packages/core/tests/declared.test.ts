@@ -8,14 +8,14 @@
 import crossFrond from './fixtures-cross-frond/fronds.js';
 import announced from './fixtures-announced/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { declaredTopologyOf, EffectiveOperationModel } from '../src/index.js';
+import { TopologyDeclaration, EffectiveOperationModel } from '../src/index.js';
 
 const between = (edges: readonly { from: string; to: string }[]): string[] =>
   edges.map((edge) => `${edge.from} → ${edge.to}`).sort();
 
 describe('the fronds', () => {
   it('calls a frond local when no address names it', async () => {
-    const declared = declaredTopologyOf({ fronds: crossFrond, remotes: {} });
+    const declared = TopologyDeclaration.read({ fronds: crossFrond, remotes: {} });
 
     expect(declared.fronds).toEqual([
       { frond: 'commande', placement: 'local' },
@@ -24,7 +24,7 @@ describe('the fronds', () => {
   });
 
   it('takes the address from the config, and keeps host and port only', async () => {
-    const declared = declaredTopologyOf({
+    const declared = TopologyDeclaration.read({
       fronds: crossFrond,
       remotes: { stock: 'https://user:secret@stock.example.com:8443/rpc?token=abc' },
     });
@@ -40,7 +40,7 @@ describe('the fronds', () => {
    * as remote. Reporting it twice would let a reader believe two of them exist.
    */
   it('names a scanned frond once when the config moved it out', async () => {
-    const declared = declaredTopologyOf({
+    const declared = TopologyDeclaration.read({
       fronds: crossFrond,
       remotes: { stock: 'http://127.0.0.1:4100' },
     });
@@ -51,7 +51,7 @@ describe('the fronds', () => {
   /** A frond an extension brought instruments this app; it is not part of what it depends on. */
   it('leaves out a frond an extension brought', async () => {
     const fronds = crossFrond;
-    const declared = declaredTopologyOf({
+    const declared = TopologyDeclaration.read({
       fronds: [...fronds, { ...fronds[0]!, name: 'ring', fromExtension: true }],
       remotes: {},
     });
@@ -62,7 +62,7 @@ describe('the fronds', () => {
 
 describe('the edges', () => {
   it('reads a crossing off the dependency that declares it', async () => {
-    const declared = declaredTopologyOf({ fronds: crossFrond, remotes: {} });
+    const declared = TopologyDeclaration.read({ fronds: crossFrond, remotes: {} });
 
     expect(declared.edges).toEqual([{ from: 'commande', to: 'stock' }]);
   });
@@ -77,7 +77,7 @@ describe('the edges', () => {
     const commande = fronds.find((frond) => frond.name === 'commande')!;
     const handler = commande.handlers[0]!;
 
-    const declared = declaredTopologyOf({
+    const declared = TopologyDeclaration.read({
       fronds: fronds.map((frond) => (frond.name !== 'commande' ? frond : {
         ...frond,
         handlers: [{ ...handler, deps: ['Repository<Commande>', 'Logger', 'Facade<CommandeHandler>'] }],
@@ -99,21 +99,21 @@ describe('the edges', () => {
    * the deps alone reports three fronds with nothing between them.
    */
   it('reads a crossing off an announcement, which no dependency names', async () => {
-    const declared = declaredTopologyOf({ fronds: announced, remotes: {} });
+    const declared = TopologyDeclaration.read({ fronds: announced, remotes: {} });
 
     expect(declared.edges).toEqual([{ from: 'blog', to: 'index', events: ['postPublished'] }]);
   });
 
   /** A delivery inside the announcer's own frond crosses nothing, and `ArchiveHandler` is one. */
   it('says nothing of a subscriber sitting in the frond that announces', async () => {
-    const declared = declaredTopologyOf({ fronds: announced, remotes: {} });
+    const declared = TopologyDeclaration.read({ fronds: announced, remotes: {} });
 
     expect(between(declared.edges)).not.toContain('blog → blog');
   });
 
   it('says nothing about a crossing whose far side was never scanned', async () => {
     const fronds = crossFrond;
-    const declared = declaredTopologyOf({
+    const declared = TopologyDeclaration.read({
       fronds: fronds.filter((frond) => frond.name === 'commande'),
       remotes: { stock: 'http://127.0.0.1:4100' },
     });
