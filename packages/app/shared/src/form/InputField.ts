@@ -1,4 +1,4 @@
-import { FieldSet, Lifecycle, lowerFirst, Role, Shapes, Visibility, type Field, type SchemaView, type ShapeType } from '@fougere/schema';
+import { FieldSet, Lifecycle, lowerFirst, Role, Shapes, Visibility, type Field, type ShapeType } from '@fougere/schema';
 import { FieldLabel } from './FieldLabel.js';
 import type { FormField, FormReference } from './FormField.js';
 
@@ -82,7 +82,7 @@ export class InputField {
     const target = this.role.relation?.to();
     if (!target) return undefined;
 
-    const fields = (target as Partial<SchemaView>).getFields?.() ?? {};
+    const fields = target.getFields?.() ?? {};
     const key = new FieldSet(fields).primary ?? 'id';
     const label = Object.entries(new Visibility(fields).output).find(([, field]) => InputField.namesRow(field))?.[0];
 

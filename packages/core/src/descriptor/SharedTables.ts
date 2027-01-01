@@ -49,15 +49,15 @@ export class SharedTables {
 
     const columns = new Map<string, { frond: string; field: Field }>();
     for (const { frond, schema, filePath } of views) {
-      for (const [key, field] of Object.entries(schema.getFields()) as [string, Field][]) {
+      for (const [key, field] of Object.entries(schema.getFields())) {
         const known = columns.get(key);
         if (!known) columns.set(key, { frond, field });
         else if (!SharedTables.isSame(known.field, field)) this.contradictions.push({ entity: name, field: key, fronds: [known.frond, frond], filePath });
       }
     }
     const isEverywhere = (key: string) => views.every(({ schema }) => key in schema.getFields());
-    const table = entity(Object.fromEntries([...columns].map(([key, { field }]) => [key, isEverywhere(key) ? field : optional(field)])) as never);
-    Object.defineProperty(table, 'name', { value: (views[0]!.schema as { name?: string }).name ?? name });
+    const table = entity(Object.fromEntries([...columns].map(([key, { field }]) => [key, isEverywhere(key) ? field : optional(field)])));
+    Object.defineProperty(table, 'name', { value: views[0]!.schema.name ?? name });
 
     return table as unknown as SchemaView;
   }
@@ -82,7 +82,7 @@ export class SharedTables {
   /** What a field points at is a function, compared by the entity it names. */
   private static isSame(one: Field, other: Field): boolean {
     const written = (field: Field) => JSON.stringify(field, (_key, value: unknown) =>
-      (typeof value === 'function' ? (value as () => { name?: string })().name ?? 'anonymous' : value));
+      (typeof value === 'function' ? value().name ?? 'anonymous' : value));
 
     return written(one) === written(other);
   }

@@ -65,7 +65,7 @@ export class Database {
     const kept = missing.unshortenable().map(({ table, column, reason }) => ({ entity: table.name, field: column.name, reason }));
     const long = await Promise.all(missing.bounded().map(async ({ table, column, length }) => {
       const row = await this.db.selectFrom(table.name).select(({ fn }) => fn.countAll().as('rows_long'))
-        .where(this.dialect.textLength(sql.ref(column.name)), '>', length).executeTakeFirstOrThrow() as Record<string, unknown>;
+        .where(this.dialect.textLength(sql.ref(column.name)), '>', length).executeTakeFirstOrThrow();
       const rows = Number(row.rows_long);
 
       return rows > 0 ? [{ entity: table.name, field: column.name, reason: textTooLong(length, rows) }] : [];
@@ -85,7 +85,7 @@ export class Database {
       const columns = [...index.columns];
       const held = columns.reduce((query, column) => query.where(column, 'is not', null), this.db.selectFrom(table.name).select(columns));
       const row = await held.select(({ fn }) => fn.countAll().as('rows_sharing')).groupBy(columns)
-        .having(({ fn }) => fn.countAll(), '>', 1).executeTakeFirst() as Record<string, unknown> | undefined;
+        .having(({ fn }) => fn.countAll(), '>', 1).executeTakeFirst();
 
       return row && { entity: table.name, field: columns.join(' + '), reason: sharedValue(columns.map((column) => String(row[column])).join(' + '), Number(row.rows_sharing)) };
     }));

@@ -2,7 +2,7 @@ import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typog
 import { useState, type ReactElement } from 'react';
 import { Form, useAuthProvider, useNotify, useRefresh, useTranslate, type RaRecord } from 'react-admin';
 import { EntityForm } from '@fougere/app/client';
-import { validationErrorsOf } from '@fougere/core/contract';
+import { FougereError, validationErrorsOf } from '@fougere/core/contract';
 import type { AdminAction } from '../resource/AdminAction.js';
 import type { AdminResource } from '../resource/AdminResource.js';
 import { useAdmin, useWords } from './AdminContext.js';
@@ -38,7 +38,7 @@ export function ActionDialog({ action, resource, row, onClose }: { action: Admin
     } catch (failure) {
       const refusals = validationErrorsOf(failure);
       if (refusals && refusals.some(({ path }) => action.fields.some(({ name }) => name === path[0]))) return EntityForm.errorsByField(refusals);
-      setRefusal((failure as Error).message);
+      setRefusal(FougereError.from(failure).message);
       await authProvider?.checkError(failure);
     } finally {
       setRunning(false);

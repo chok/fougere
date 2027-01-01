@@ -4,7 +4,6 @@ import { relationGraph } from '../descriptor/relationGraph.js';
 import type { FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import { Fronds } from '../descriptor/Fronds.js';
 import type { SeedEntry } from '../descriptor/SeedEntry.js';
-import type { SeedFactory } from '../descriptor/SeedFactory.js';
 import type { App } from './App.js';
 import type { Extension } from './Extension.js';
 
@@ -59,7 +58,7 @@ export async function runSeeds(
     }
 
     const resolve = <T>(name: string) => app.resolve<T>(name + 'Handler');
-    const data = typeof seed.data === 'function' ? await (seed.data as SeedFactory)(resolve) : seed.data;
+    const data = typeof seed.data === 'function' ? await seed.data(resolve) : seed.data;
 
     const planted = await rows.plant(data);
     report(`  ${seed.entityName}: ${planted ? `${data.length} records` : 'skipped (another process planted it)'}`);

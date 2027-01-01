@@ -1,3 +1,4 @@
+import { FougereError } from '@fougere/error';
 import { Registry, type RegisterOptions } from '@fougere/registry';
 import { Role, type Format, type OnDelete, type SchemaView } from '@fougere/schema';
 import { BootError } from '../BootError.js';
@@ -67,7 +68,7 @@ class SourceRegistry extends Registry<SourceType> {
     } catch (cause) {
       if (cause instanceof BootError) throw cause;
 
-      return new ConfigEntry(path).refuse('source-unopened', `It could not be opened: ${(cause as Error).message}`, cause);
+      return new ConfigEntry(path).refuse('source-unopened', `It could not be opened: ${FougereError.from(cause).message}`, cause);
     }
   }
 

@@ -1,4 +1,4 @@
-import { lowerFirst, Role, type SchemaView } from '@fougere/schema';
+import { lowerFirst, Role } from '@fougere/schema';
 import type { EntityEntry } from '../descriptor/EntityEntry.js';
 import { SharedTables } from '../descriptor/SharedTables.js';
 import type { SourceView } from '../extension/SourceView.js';
@@ -19,7 +19,7 @@ export function sourceViewOf(
   const entities = new Map([...all].filter(([name]) => holds(name)));
   const references = [...entities.values()].flatMap((schema) => Object.values(schema.getFields())).map((field) => new Role(field));
   const referencesOtherSource = references.some((role) => role.relation?.kind === 'one' && !holds(lowerFirst(role.relation?.to()?.name ?? '')));
-  if (locks && referencesOtherSource) entities.set(locks.table.name, locks.table.entityClass as SchemaView);
+  if (locks && referencesOtherSource) entities.set(locks.table.name, locks.table.entityClass);
 
   return { entities, inOtherSources: [...all.keys()].filter((name) => !holds(name)).sort() };
 }

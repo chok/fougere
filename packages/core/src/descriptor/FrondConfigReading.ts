@@ -22,7 +22,7 @@ export class FrondConfigReading {
     const exposed = this.config?.expose;
     if (exposed) {
       const named = new Set<string>(exposed);
-      for (const entity of entities) entity.exposed = named.has((entity.entityClass as { name: string }).name);
+      for (const entity of entities) entity.exposed = named.has(entity.entityClass.name);
       for (const handler of handlers) handler.exposed = named.has(handler.ctor.name);
 
       return;

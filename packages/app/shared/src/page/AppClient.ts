@@ -26,7 +26,7 @@ export class AppClient {
       return call.address === RPC_ADDRESS ? this.readingOf(call, answer) : await this.decode(call, answer);
     } catch (failure) {
       if (failure instanceof FougereError) throw failure;
-      const message = (failure as Error)?.message ?? String(failure);
+      const message = FougereError.from(failure).message;
       throw new ServiceUnavailableError(message, { address: call.address, operation: call.op, cause: failure });
     }
   }

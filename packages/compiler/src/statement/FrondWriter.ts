@@ -18,7 +18,7 @@ export class FrondWriter {
   render(): string {
     const { frond, imports } = this;
     const config = frondConfigFileIn(frond.source.path);
-    const scope = (frond.source.package as string | undefined)?.split('/')[0];
+    const scope = frond.source.package?.split('/')[0];
     const members = [
       this.list('entities', frond.entities, ({ filePath, entityClass, name }) => {
         const importName = imports.default(filePath, frond, entityClass);

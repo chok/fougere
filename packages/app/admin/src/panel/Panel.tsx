@@ -1,3 +1,4 @@
+import { FougereError } from '@fougere/core/contract';
 import { Dialog } from '@mui/material';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import type { AuthProvider } from 'react-admin';
@@ -25,7 +26,7 @@ export function Panel({ endpoint, fetcher, signIn }: { endpoint: string; fetcher
       setSession((current) => (current && current.user?.email === answer.user?.email ? current : answer));
       setRefusal(undefined);
     } catch (failure) {
-      setRefusal({ message: (failure as Error).message, email: await signIn.email() });
+      setRefusal({ message: FougereError.from(failure).message, email: await signIn.email() });
     }
   };
   const leave = async () => {

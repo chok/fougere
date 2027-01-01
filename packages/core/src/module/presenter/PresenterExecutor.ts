@@ -48,7 +48,7 @@ export class PresenterExecutor {
 
       return answer;
     } catch (cause) {
-      throw new FougereError(`Computed field '${name}' failed: ${(cause as Error)?.message ?? cause}`, { cause });
+      throw new FougereError(`Computed field '${name}' failed: ${FougereError.from(cause).message}`, { cause });
     }
   }
 

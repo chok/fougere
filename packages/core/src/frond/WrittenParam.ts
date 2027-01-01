@@ -26,7 +26,7 @@ export class WrittenParam {
   static unwrap(declared: DeclaredParam): Written {
     const isWrapped = typeof declared === 'object' && declared !== null && !Array.isArray(declared) && 'type' in declared;
 
-    return isWrapped ? declared as Written : { type: declared as DeclaredType };
+    return isWrapped ? declared : { type: declared as DeclaredType };
   }
 
   /** The body it states, unless a collector fills it. */
@@ -37,7 +37,7 @@ export class WrittenParam {
   binding(collected: Collected): BindingPlan[number] {
     const { nullable, optional = false } = this.written;
     const source = this.type.source(collected);
-    if (source.kind !== 'param') return { name: this.name, source, optional } as BindingPlan[number];
+    if (source.kind !== 'param') return { name: this.name, source, optional };
 
     const shape = nullable ? Shapes.nullable(source.shape!) : source.shape;
 

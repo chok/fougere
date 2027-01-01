@@ -15,7 +15,7 @@ export class SourceEntry {
   private readonly options: Entry;
 
   constructor(private readonly name: string, config: SourceConfig, private readonly root?: string) {
-    const { rows, values, ...options } = config as { rows?: string[]; values?: string[] } & Entry;
+    const { rows, values, ...options } = config;
     this.rows = rows;
     this.values = values;
     this.options = options;

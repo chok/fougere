@@ -11,7 +11,7 @@ export class ValueModule extends Module {
   static override readonly keeps = 'value';
 
   static override extension({ values }: CreateAppOptions): Extension {
-    return valuing(values) as Extension;
+    return valuing(values);
   }
 
   static override holds({ values }: CreateAppOptions, entity: string): boolean {

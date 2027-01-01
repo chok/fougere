@@ -43,7 +43,7 @@ export class NamedTerm {
       encoder: typeof rules?.out === 'object' ? rules.out.encode : undefined,
     };
 
-    return (Object.entries(names) as [Kind, string | undefined][]).filter((entry): entry is [Kind, string] => entry[1] !== undefined);
+    return Object.entries(names).filter((entry): entry is [Kind, string] => entry[1] !== undefined);
   }
 
   isRegistered(): boolean {

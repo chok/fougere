@@ -117,7 +117,7 @@ export class OperationArguments {
         + 'GraphQL takes how a list is paged and sorted under that name.');
     }
 
-    return Object.entries(fields).filter(([name]) => !usedNames.has(name) && name !== PAGINATION) as [string, Shape][];
+    return Object.entries(fields).filter(([name]) => !usedNames.has(name) && name !== PAGINATION);
   }
 
   private criteriaOwner(): string {
@@ -134,7 +134,7 @@ export class OperationArguments {
       return this.draft.inputType('Pagination', (t) => Object.fromEntries(LIST_OPTION_KEYS.flatMap((name) => {
         const shape = LIST_OPTION_SHAPES[name];
 
-        return shape ? [[name, t.field({ type: this.types.typeFor(shape as Shape) })]] : [];
+        return shape ? [[name, t.field({ type: this.types.typeFor(shape) })]] : [];
       })));
     });
   }

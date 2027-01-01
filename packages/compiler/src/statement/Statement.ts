@@ -1,5 +1,5 @@
 import type { ScanResult } from '@fougere/core';
-import { BootError, type FrondDescriptor } from '@fougere/core/descriptor';
+import { BootError } from '@fougere/core/descriptor';
 import { FrondWriter } from './FrondWriter.js';
 import { Imports } from './Imports.js';
 
@@ -18,7 +18,7 @@ export class Statement {
   }
 
   render(): string {
-    const fronds = this.scan.fronds as readonly FrondDescriptor[];
+    const fronds = this.scan.fronds;
     const terms = (this.scan.vocabulary ?? []).flatMap(({ filePath, name }) => {
       const frond = fronds.find((one) => filePath.startsWith(`${one.source.path}/`));
 

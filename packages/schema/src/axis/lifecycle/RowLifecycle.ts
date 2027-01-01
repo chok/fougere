@@ -5,6 +5,7 @@ import { FieldSet } from '../../field/FieldSet.js';
 import type { Field } from '../../field/Field.js';
 import type { Fields } from '../../field/Fields.js';
 import { dotted } from '../../lib/ValidationResult.js';
+import { isObject } from '../../lib/utils.js';
 import { InputRefusal } from '../../lib/InputRefusal.js';
 import { Boundary } from '../boundary/Boundary.js';
 import { Role } from '../role/Role.js';
@@ -70,9 +71,13 @@ export class RowLifecycle {
 
   private static byPosition(items: Row, stored: readonly unknown[], key: string | undefined): Row {
     if (key === undefined) return {};
-    const byKey = new Map(stored.map((item) => [EmbeddedFields.keyText((item as Row | null)?.[key]), item]));
+    const byKey = new Map(stored.map((item) => [RowLifecycle.keyOf(item, key), item]));
 
-    return Object.fromEntries(Object.entries(items).map(([position, item]) => [position, byKey.get(EmbeddedFields.keyText((item as Row | null | undefined)?.[key]))]));
+    return Object.fromEntries(Object.entries(items).map(([position, item]) => [position, byKey.get(RowLifecycle.keyOf(item, key))]));
+  }
+
+  private static keyOf(item: unknown, key: string): string | undefined {
+    return isObject(item) ? EmbeddedFields.keyText(item[key]) : undefined;
   }
 
   private change(row: Row, stored: Row, instant: number): Row {

@@ -1,8 +1,6 @@
 import type { JsonSchema } from './JsonSchema.js';
 import { SchemaError } from '../SchemaError.js';
 
-type JsonFormat = JsonSchema | boolean;
-
 const BASE_URL = 'https://fougere.dev/schema/';
 
 /**
@@ -16,7 +14,7 @@ export type Accepted<F> = F extends Format<infer T> ? T : never;
  * Ex: `Format.object('tenancy').key('scope', Format.tokens(['team', 'user'])).closed()`.
  */
 export class Format<T = unknown> {
-  static readonly anything = new Format<unknown>(true);
+  static readonly anything = new Format<unknown>(true as unknown as JsonSchema);
   static readonly text = new Format<string>({ type: 'string' });
   static readonly flag = new Format<boolean>({ type: 'boolean' });
   static readonly number = new Format<number>({ type: 'number' });
@@ -25,7 +23,7 @@ export class Format<T = unknown> {
   declare readonly _admits?: T;
 
   protected constructor(
-    private readonly json: JsonFormat,
+    private readonly json: JsonSchema,
     readonly id?: string,
   ) {}
 
@@ -59,8 +57,8 @@ export class Format<T = unknown> {
   static either<Word, Other>(word: Format<Word>, otherwise: Format<Other>): Format<Word | Other> {
     return new Format({
       if: { type: 'string' },
-      then: word.schema as JsonSchema,
-      else: otherwise.schema as JsonSchema,
+      then: word.schema,
+      else: otherwise.schema,
     });
   }
 
@@ -85,7 +83,7 @@ export class Format<T = unknown> {
   static named<Value>(id: string, format: Format<Value>): Format<Value> {
     const absoluteId = Format.absolute(id);
 
-    return new Format({ $id: absoluteId, ...(format.schema as JsonSchema) }, absoluteId);
+    return new Format({ $id: absoluteId, ...format.schema }, absoluteId);
   }
 
   private static absolute(id: string): string {
@@ -96,18 +94,18 @@ export class Format<T = unknown> {
     return this as unknown as Format<Value>;
   }
 
-  get schema(): JsonFormat {
+  get schema(): JsonSchema {
     return this.json;
   }
 }
 
 export class ObjectFormat<T extends object> extends Format<T> {
-  private readonly keys = new Map<string, JsonFormat>();
+  private readonly keys = new Map<string, JsonSchema>();
   private readonly citedFormats = new Map<string, JsonSchema>();
   private readonly requiredKeys: string[] = [];
 
   constructor(id?: string) {
-    super(true, id);
+    super(Format.anything.schema, id);
   }
 
   key<Name extends string, Value>(
@@ -116,7 +114,7 @@ export class ObjectFormat<T extends object> extends Format<T> {
   ): ObjectFormat<T & { [K in Name]?: Value }> {
     this.keys.set(name, format.schema);
 
-    return this as ObjectFormat<T & { [K in Name]?: Value }>;
+    return this;
   }
 
   cites<Name extends string, Value>(
@@ -129,9 +127,9 @@ export class ObjectFormat<T extends object> extends Format<T> {
       );
     }
     this.keys.set(name, { $ref: format.id });
-    this.citedFormats.set(name, format.schema as JsonSchema);
+    this.citedFormats.set(name, format.schema);
 
-    return this as ObjectFormat<T & { [K in Name]?: Value }>;
+    return this;
   }
 
   needs<Name extends keyof T & string>(

@@ -46,14 +46,14 @@ export function loadedFronds<Frond extends { name: string }>(
   }
   const extended = keyedFrondEntries(entries)
     .filter((entry) => entry.extends !== undefined && only.includes(entry.key))
-    .map((entry) => entry.extends as string);
+    .map((entry) => entry.extends);
 
   return fronds.filter((frond) => only.includes(frond.name) || extended.includes(frond.name));
 }
 
 /** Every frond the config states, the ones inheriting from nothing first. */
 export function keyedFrondEntries(fronds: FrondEntries | undefined): KeyedFrondEntry[] {
-  const entries = Object.entries(fronds ?? {}) as [string, FrondEntry | undefined][];
+  const entries = Object.entries(fronds ?? {});
 
   const read = ([key, value]: [string, FrondEntry | undefined]): KeyedFrondEntry | undefined => {
     if (value === undefined) return undefined;

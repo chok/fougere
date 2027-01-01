@@ -1,3 +1,4 @@
+import { FougereError } from '@fougere/core/contract';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import MoreIcon from '@mui/icons-material/MoreVert';
@@ -74,7 +75,7 @@ export function DeleteDialog({ resource, row, onClose }: { resource: AdminResour
 
   const confirm = () => remove(resource.name, { id: row.id, previousData: row }, {
     onSuccess: () => { notify(words('row.deleted', `${title} is deleted`, { title }), { type: 'success' }); onClose(); redirect('list', resource.name); },
-    onError: (failure) => { notify((failure as Error).message, { type: 'error' }); onClose(); },
+    onError: (failure) => { notify(FougereError.from(failure).message, { type: 'error' }); onClose(); },
   });
 
   return (

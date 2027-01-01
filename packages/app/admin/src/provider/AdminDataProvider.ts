@@ -1,5 +1,5 @@
 import { AppClient, EntityForm, ResultPage, type CallInput } from '@fougere/app/client';
-import { validationErrorsOf } from '@fougere/core/contract';
+import { FougereError, validationErrorsOf } from '@fougere/core/contract';
 import type { DataProvider, GetListParams, Identifier, RaRecord } from 'react-admin';
 import type { AdminModel } from '../resource/AdminModel.js';
 import type { AdminResource } from '../resource/AdminResource.js';
@@ -109,7 +109,7 @@ export class AdminDataProvider {
     } catch (failure) {
       const refusals = validationErrorsOf(failure);
       if (!refusals) throw failure;
-      throw Object.assign(new Error((failure as Error).message), { status: 400, body: { errors: EntityForm.errorsByField(refusals) } });
+      throw Object.assign(new Error(FougereError.from(failure).message), { status: 400, body: { errors: EntityForm.errorsByField(refusals) } });
     }
   }
 

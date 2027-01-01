@@ -81,7 +81,7 @@ export class ShapeReader {
     }
     const type = await this.reader.read(node, typeArguments);
     if (type === 'string' || type === 'number' || type === 'boolean') return { type };
-    if (isSchema(type)) return { ...json(type as unknown as Entity).shape, additionalProperties: false } as Shape;
+    if (isSchema(type)) return { ...json(type as unknown as Entity).shape, additionalProperties: false };
     if (Array.isArray(type) && type.length === 2) return (type[0] as SchemaView).getFields()[type[1] as string]?.shape;
 
     return undefined;
@@ -90,7 +90,7 @@ export class ShapeReader {
   private async list(element: ts.TypeNode, typeArguments: TypeArguments): Promise<Shape | undefined> {
     const items = await this.shape(element, typeArguments);
 
-    return items && { type: 'array', items } as Shape;
+    return items && { type: 'array', items };
   }
 
   private async union(node: ts.UnionTypeNode, typeArguments: TypeArguments): Promise<Shape | undefined> {
@@ -113,7 +113,7 @@ export class ShapeReader {
       if ((symbol.name === 'Array' || symbol.name === 'ReadonlyArray') && first) return this.list(first, typeArguments);
       const values = symbol.name === 'Record' && second ? await this.shape(second, typeArguments) : undefined;
 
-      return values && { type: 'object', additionalProperties: values } as Shape;
+      return values && { type: 'object', additionalProperties: values };
     }
     if (!symbol || symbol.flags & ts.SymbolFlags.Value) return undefined;
     const object = symbol.declarations?.find(ts.isInterfaceDeclaration);

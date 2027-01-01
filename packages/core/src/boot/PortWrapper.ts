@@ -74,7 +74,7 @@ export class PortWrapper {
         if (name === 'constructor' || name in written) continue;
         const method = (inner as Members)[name];
         if (typeof method !== 'function') continue;
-        Object.defineProperty(written, name, { value: (method as (...args: unknown[]) => unknown).bind(inner), configurable: true });
+        Object.defineProperty(written, name, { value: method.bind(inner), configurable: true });
       }
     }
   }

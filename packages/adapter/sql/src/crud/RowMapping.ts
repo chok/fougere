@@ -77,7 +77,7 @@ export class RowMapping {
 
   private referencesUuids(field: Field | undefined): boolean {
     if (!field || new Role(field).relation?.kind !== 'one') return false;
-    const target = new Role(field).relation?.to() as Partial<SchemaView> | undefined;
+    const target = new Role(field).relation?.to();
     const fields = target?.getFields?.() ?? {};
     const key = fields[new FieldSet(fields).primary ?? ''];
     const generator = key && new Lifecycle(key).create?.generate;

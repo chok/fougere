@@ -58,7 +58,7 @@ export class RouteTable {
     const asked = candidates.find(({ route }) => route.method === method);
     if (asked) return { kind: 'match', route: asked.route, params: asked.params };
 
-    return { kind: 'method-not-allowed', allow: [...new Set(candidates.map(({ route }) => route.method as string))].sort() };
+    return { kind: 'method-not-allowed', allow: [...new Set(candidates.map(({ route }) => route.method))].sort() };
   }
 
   /** The operations that answer one address: the first would, and the others never. */

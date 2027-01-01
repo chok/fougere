@@ -64,7 +64,7 @@ export class WrittenType {
 
     return new WrittenType(
       { ...ref, raw: `${ref.raw}[]`, array: true },
-      filling.kind === 'param' ? { kind: 'param', shape: { type: 'array', items: filling.shape } as Shape } : { kind: 'unknown' },
+      filling.kind === 'param' ? { kind: 'param', shape: { type: 'array', items: filling.shape } } : { kind: 'unknown' },
     );
   }
 

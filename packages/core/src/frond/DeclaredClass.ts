@@ -23,7 +23,7 @@ export class DeclaredClass<D extends Declared | DeclaredHandler | DeclaredSubjec
 
   /** What it asks for and what it extends; a repository asking for several storages says which are its own. */
   asked(): Pick<Subject, 'asks' | 'deps' | 'extends'> {
-    const { deps: written = [], extends: extended } = this.written as Partial<DeclaredSubject>;
+    const { deps: written = [], extends: extended } = this.written;
     const asks = written.map(parsed);
     const deps = asks.map(keyOf);
     if (!extended) this.refuseAmbiguousStorages(deps);
@@ -33,7 +33,7 @@ export class DeclaredClass<D extends Declared | DeclaredHandler | DeclaredSubjec
 
   /** What a collector or a presenter is built on its base for: `User`, of `Collect<User>`. */
   subject(base: string): AbstractCtor {
-    const [, subject] = (this.written as Partial<DeclaredSubject>).extends ?? [];
+    const [, subject] = this.written.extends ?? [];
     if (subject) return subject;
     const { name } = this.ctor;
 
@@ -46,7 +46,7 @@ export class DeclaredClass<D extends Declared | DeclaredHandler | DeclaredSubjec
 
   /** The view its base serves, which is then what it answers. */
   view(): SchemaView | undefined {
-    const { extends: extended } = this.written as Partial<DeclaredSubject>;
+    const { extends: extended } = this.written;
 
     return extended && viewIn(extended) as SchemaView | undefined;
   }

@@ -1,3 +1,4 @@
+import { FougereError } from '@fougere/error';
 import { Invocation } from '../wire/Invocation.js';
 import type { IdentityCard } from '../wire/card/IdentityCard.js';
 import { IdentityCardReader } from '../wire/card/IdentityCardReader.js';
@@ -32,7 +33,7 @@ export class RemoteProcess {
     try {
       answer = await this.transport({ address, op: 'discover' }, Invocation.empty);
     } catch (error) {
-      this.failure = (error as Error)?.message ?? String(error);
+      this.failure = FougereError.from(error).message;
 
       return;
     }

@@ -60,7 +60,7 @@ export class Announcement {
       throw new AggregateError(refusals.map(({ cause }) => cause), `${this.event} — ${refusals.length} of ${says(names, this.deliveries.length)}`);
     }
 
-    return settled.flatMap((result) => (result.status === 'fulfilled' && result.value != null ? [result.value as unknown] : []));
+    return settled.flatMap((result) => (result.status === 'fulfilled' && result.value != null ? [result.value] : []));
   }
 
   private async call({ facade, op }: Listener, payload: unknown): Promise<unknown> {

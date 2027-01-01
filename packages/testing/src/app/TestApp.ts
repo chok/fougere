@@ -1,7 +1,6 @@
 import { createAppRunner, Invocation, type App, type InvocationContext } from '@fougere/core';
 import { lowerFirst } from '@fougere/schema';
 import { Doubles, type Stub } from '../stub/Doubles.js';
-import type { Port } from '../stub/Port.js';
 import { Calls } from './Calls.js';
 import type { Answered, Operation } from './Operation.js';
 import { OutputJudge } from './OutputJudge.js';
@@ -37,7 +36,7 @@ export async function testApp(options: TestAppOptions = {}): Promise<TestApp> {
   const run = createAppRunner(app);
 
   return Object.assign(app, {
-    stub: <T>(port: abstract new (...args: never[]) => T): Stub<T> => doubles.for<T>(port as Port),
+    stub: <T>(port: abstract new (...args: never[]) => T): Stub<T> => doubles.for<T>(port),
     announced: (event: { name: string } | string): unknown[] => {
       const name = lowerFirst(typeof event === 'string' ? event : event.name);
 

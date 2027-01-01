@@ -1,5 +1,5 @@
 import { Collect, type FrondDeclaration, type InvocationContext } from '@fougere/core';
-import { entity, json, nullable, type Entity, type Schema } from '@fougere/schema';
+import { entity, json, nullable, type Entity } from '@fougere/schema';
 
 /** Who is signed in on a call, as the auth frond's `session.get`; nobody is `{ user: null }`. */
 export class SessionOperation {
@@ -8,7 +8,7 @@ export class SessionOperation {
   get declaration(): Required<Pick<FrondDeclaration, 'collectors' | 'handlers'>> {
     const { user } = this;
 
-    class Session extends entity({ user: nullable(json(user as typeof Schema)) }) {}
+    class Session extends entity({ user: nullable(json(user)) }) {}
 
     return {
       collectors: [{ ctor: SessionCollector, extends: [Collect, user] }],

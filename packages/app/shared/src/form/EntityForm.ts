@@ -14,7 +14,7 @@ export class EntityForm<E extends SchemaView> {
 
   constructor(private readonly entity: E, key: string = lowerFirst(entity.name)) {
     this.fields = Object.entries(new Visibility(entity.getFields()).input)
-      .map(([name, field]) => new InputField(name, field).describe(key)) as FormField<FormFieldName<E>>[];
+      .map(([name, field]) => new InputField(name, field).describe(key));
   }
 
   get fieldsByName(): Partial<Record<FormFieldName<E>, FormField<FormFieldName<E>>>> {

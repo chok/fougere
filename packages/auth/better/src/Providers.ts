@@ -39,7 +39,7 @@ export class Providers {
   get social(): NonNullable<BetterAuthOptions['socialProviders']> {
     const { credential: _password, oidc: _companies, ...social } = this.options;
 
-    return social as NonNullable<BetterAuthOptions['socialProviders']>;
+    return social;
   }
 
   /** The providers better-auth does not know by name, each found from where it says it is. */

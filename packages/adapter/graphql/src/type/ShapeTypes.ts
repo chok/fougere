@@ -21,7 +21,7 @@ export class ShapeTypes {
   typeFor(shape: Shape | undefined, name?: string): any {
     const base = Shapes.withoutNull(shape);
 
-    return base?.type === 'array' ? [this.single(base.items as Shape | undefined, name && `${name}Item`)] : this.single(base, name);
+    return base?.type === 'array' ? [this.single(base.items, name && `${name}Item`)] : this.single(base, name);
   }
 
   /** The value as its type says it: a date in ISO, and what has no type of its own as JSON. */
@@ -74,7 +74,7 @@ export class ShapeTypes {
   }
 
   private static requiredIn(shape: Shape): Set<string> {
-    return new Set('required' in shape ? (shape.required as string[] | undefined) ?? [] : []);
+    return new Set('required' in shape ? shape.required ?? [] : []);
   }
 
   private static choicesOf(shape: Shape): string[] | undefined {

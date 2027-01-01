@@ -1,5 +1,6 @@
 'use client';
 /** The form contract — state, validation, submission, error mapping. */
+import { FougereError } from '@fougere/core/contract';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Choices,
@@ -39,7 +40,7 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
       setChoices((current) => ({ ...current, [name]: offer.choices }));
       if (!text) setSearchable((current) => ({ ...current, [name]: offer.more }));
     } catch (refusal) {
-      setErrors((current) => ({ ...current, [name]: (refusal as Error).message }));
+      setErrors((current) => ({ ...current, [name]: FougereError.from(refusal).message }));
     }
   }, [references]);
 

@@ -28,8 +28,8 @@ export class ReferenceTargets {
   referenceOf(field: Field): ColumnReference | undefined {
     const role = new Role(field);
     if (role.relation?.kind !== 'one') return undefined;
-    const target = role.relation?.to() as Target;
-    const table = this.tables.get(target as SchemaView) ?? this.resolveTableName(target);
+    const target = role.relation?.to();
+    const table = this.tables.get(target) ?? this.resolveTableName(target);
     if (table === undefined) return undefined;
 
     const [name, key] = this.keyOf(target) ?? ['id'];
@@ -47,7 +47,7 @@ export class ReferenceTargets {
     const generator = new Lifecycle(field).create?.generate;
     if (generator !== undefined) return UUID_GENERATORS.has(generator);
     if (new Role(field).relation?.kind !== 'one') return false;
-    const { name } = (new Role(field).relation?.to() ?? {}) as Target;
+    const { name } = new Role(field).relation?.to() ?? {};
     const target = [...this.tables.keys()].find((schema) => schema.name === name);
     const key = target && this.keyOf(target)?.[1];
 

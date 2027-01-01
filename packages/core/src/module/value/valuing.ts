@@ -33,7 +33,7 @@ export function valuing(values?: ValueSources): Valuing {
           if (values.sourceOf(name) === undefined) continue;
           const fields = entityClass.getFields();
           const env = scope.has(Key.join('Env', entityClass.name)) ? scope.resolve<Env<unknown>>(Key.join('Env', entityClass.name)) : undefined;
-          const read = env ? await env.read() as Record<string, unknown> | undefined : await values.read(name, entityClass);
+          const read = env ? await env.read() : await values.read(name, entityClass);
           const verdict = new InputValidator(fields).validate(read ?? {});
           if (!verdict.success) {
             reasons.push(...verdict.errors.map((error) => ({
@@ -41,7 +41,7 @@ export function valuing(values?: ValueSources): Valuing {
               subject: `${name}.${dotted(error.path)}`,
               frond: frond.name,
               message: error.message,
-              filePath: values.where(name, entityClass, error.path[0] as string | undefined),
+              filePath: values.where(name, entityClass, error.path[0]),
             })));
             continue;
           }

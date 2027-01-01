@@ -55,6 +55,6 @@ export class AuthEngine {
       user: { additionalFields: new UserFields(this.models.user).additional },
     });
 
-    return { handler: engine.handler, api: engine.api as Record<string, unknown>, basePath: this.basePath };
+    return { handler: engine.handler, api: engine.api, basePath: this.basePath };
   }
 }

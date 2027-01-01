@@ -44,7 +44,7 @@ export class AppSchemas {
 
   private build(surface: Surface): GraphQLSchema {
     const builder = new SchemaBuilder({});
-    const draft = SchemaDraft.for(builder as never);
+    const draft = SchemaDraft.for(builder);
     builder.queryType({});
     new AppSchema(draft, this.app, { surface }).register();
     if (draft.serves('command')) builder.mutationType({});
@@ -52,6 +52,6 @@ export class AppSchemas {
       _empty: fields.boolean({ nullable: true, description: 'Nothing is read here: every operation is a mutation.', resolve: () => null }),
     }));
 
-    return builder.toSchema() as GraphQLSchema;
+    return builder.toSchema();
   }
 }

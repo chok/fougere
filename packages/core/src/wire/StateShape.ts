@@ -21,7 +21,7 @@ export class StateShape {
   /** Two extensions declaring one member refuse: the field that judges it would depend on wiring order. */
   static fromDeclarations(declarations: readonly StateDeclaration[]): StateShape {
     const owners = new Map<string, string>();
-    let schema: SchemaConstructor<Fields> = Schema.fromFields({ fields: {} as Fields });
+    let schema: SchemaConstructor<Fields> = Schema.fromFields({ fields: {} });
     for (const { name, state } of declarations) {
       const fields: Fields = {};
       for (const [member, field] of Object.entries(state ?? {})) {

@@ -1,4 +1,4 @@
-import { ConflictError } from '@fougere/error';
+import { ConflictError, FougereError } from '@fougere/error';
 import { Role, lowerFirst, type SchemaView } from '@fougere/schema';
 import type { Storage } from '../storage/Storage.js';
 import { Page } from '../wire/Page.js';
@@ -52,6 +52,6 @@ export class SeedRows {
   private failed(batch: readonly Row[], cause: unknown): Error {
     const row = batch.length === 1 ? ` on ${JSON.stringify(batch[0])}` : '';
 
-    return new Error(`Seed '${this.entity}' failed${row}: ${(cause as Error)?.message ?? cause}`, { cause });
+    return new Error(`Seed '${this.entity}' failed${row}: ${FougereError.from(cause).message}`, { cause });
   }
 }

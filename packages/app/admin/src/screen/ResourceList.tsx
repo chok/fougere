@@ -120,5 +120,5 @@ function ListRefusal(): ReactElement {
   const { error } = useListContext();
   const words = useWords();
 
-  return <Alert severity="error" sx={{ mt: 2 }}>{words('list.refused', 'This list could not be read.')} {(error as Error | null)?.message}</Alert>;
+  return <Alert severity="error" sx={{ mt: 2 }}>{words('list.refused', 'This list could not be read.')} {error?.message}</Alert>;
 }

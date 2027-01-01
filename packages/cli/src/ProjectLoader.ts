@@ -13,7 +13,7 @@ export class ProjectLoader {
     const { createJiti } = await import('jiti');
     const use = (options: Parameters<typeof createJiti>[1]): void => {
       const jiti = createJiti(from, { ...JITI_OPTIONS, ...options });
-      setModuleLoader((path) => jiti.import(path) as Promise<Record<string, unknown>>);
+      setModuleLoader((path) => jiti.import(path));
     };
 
     use({});

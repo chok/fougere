@@ -32,7 +32,7 @@ export class BuildConfig {
     resolve.tsconfigPaths ??= true;
     resolve.alias = Array.isArray(resolve.alias)
       ? [...resolve.alias, ...Object.entries(fronds).map(([find, replacement]) => ({ find, replacement }))]
-      : { ...resolve.alias as Aliases | undefined, ...fronds };
+      : { ...resolve.alias, ...fronds };
   }
 
   private namesOf(project: HostedProject, conventions: Conventions): string[] {

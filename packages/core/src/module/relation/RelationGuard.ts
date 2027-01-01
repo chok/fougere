@@ -35,7 +35,7 @@ export class RelationGuard {
   }
 
   private async release(write: StorageWrite): Promise<unknown> {
-    const id = write.args[0] as string;
+    const id = write.args[0];
     if (!this.releasing || Release.isRunning(this.entity, id)) return write.land();
 
     let gone: unknown = false;

@@ -63,7 +63,7 @@ export class Table {
     if (dialect.skipsExistingTable) table = table.ifNotExists();
 
     for (const column of columns) {
-      table = table.addColumn(column.name, sql.raw(this.typeOf(column, dialect)) as never, (builder) => {
+      table = table.addColumn(column.name, sql.raw(this.typeOf(column, dialect)), (builder) => {
         const withKey = column.primary ? builder.primaryKey() : builder;
         const withNullability = column.nullable ? withKey : withKey.notNull();
         const withDefault = column.default === undefined ? withNullability : withNullability.defaultTo(dialect.defaultOf(column));
@@ -85,7 +85,7 @@ export class Table {
 
   addColumnSQL(column: Column, dialect: Dialect): string {
     return dialect.compiler.schema.alterTable(this.name)
-      .addColumn(column.name, sql.raw(this.typeOf(column, dialect)) as never, (builder) => {
+      .addColumn(column.name, sql.raw(this.typeOf(column, dialect)), (builder) => {
         const withDefault = column.default === undefined ? builder : builder.defaultTo(dialect.defaultOf(column));
         const withNullability = column.nullable ? withDefault : withDefault.notNull();
         const withForeignKey = dialect.readsColumnReferences ? this.withReference(withNullability, column) : withNullability;

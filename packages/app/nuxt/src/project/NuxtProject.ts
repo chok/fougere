@@ -48,6 +48,6 @@ export class NuxtProject {
 
   private static loadModulesWith(alias: Record<string, string> = {}): void {
     const jiti = createJiti(import.meta.url, { ...JITI_OPTIONS, alias });
-    setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);
+    setModuleLoader((filePath) => jiti.import(filePath));
   }
 }

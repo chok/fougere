@@ -7,5 +7,5 @@ import { roleOnCard } from './RoleDescriptor.js';
  * Ex: `CardForms.register('tenancy', tenancyOnCard)`.
  */
 export const CardForms = new Registry<CardForm>('card form', 'call CardForms.register(name, form)', [
-  ['role', roleOnCard as CardForm],
+  ['role', roleOnCard],
 ]);

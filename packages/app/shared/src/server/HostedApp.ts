@@ -53,7 +53,7 @@ export class HostedApp {
   }
 
   private async readConfig(): Promise<FougereConfig> {
-    if (this.options.config) return this.options.config as FougereConfig;
+    if (this.options.config) return this.options.config;
 
     await this.loadSourcesWith();
 
@@ -110,6 +110,6 @@ export class HostedApp {
 
     const { createJiti } = await import('jiti');
     const jiti = createJiti(pathToFileURL(resolve(this.directory) + sep).href, { ...JITI_OPTIONS, ...(alias ? { alias } : {}) });
-    setModuleLoader((filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>);
+    setModuleLoader((filePath) => jiti.import(filePath));
   }
 }

@@ -29,7 +29,7 @@ export class TestBoot {
   private readonly hasPlatform: boolean;
 
   private constructor(private readonly options: TestAppOptions, private readonly project: TestProject, private readonly frond?: string) {
-    const doubles = Array.isArray(options.stub) ? options.stub as readonly (Port | Answers)[] : [(options.stub ?? {}) as Answers];
+    const doubles = Array.isArray(options.stub) ? options.stub as readonly (Port | Answers)[] : [options.stub ?? {}];
     this.ports = doubles.filter((double): double is Port => typeof double === 'function');
     this.answers = Object.assign({}, ...doubles.filter((double) => typeof double !== 'function')) as Answers;
     this.card = options.card === undefined ? undefined : IdentityCardReader.read(options.card, 'The card handed to testApp');

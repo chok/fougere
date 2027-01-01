@@ -41,7 +41,7 @@ export class ListQuery {
 
   private static propertiesOf(shape: Shape): Record<string, Shape> {
     const base = Shapes.withoutNull(shape);
-    if (base?.type === 'array' && base.items) return ListQuery.propertiesOf(base.items as Shape);
+    if (base?.type === 'array' && base.items) return ListQuery.propertiesOf(base.items);
     const properties = Object.entries((base?.properties ?? {}) as Record<string, Shape & { writeOnly?: boolean }>);
 
     return Object.fromEntries(properties.filter(([, { writeOnly }]) => !writeOnly));
@@ -91,7 +91,7 @@ export class ListQuery {
       if (shape && typeof value !== 'object') where[key] = Shapes.fromText(shape, value);
       else options[key] = Shapes.fromText(LIST_OPTION_SHAPES[key], value);
     }
-    const converted = Object.entries((options.where ?? {}) as Record<string, unknown>)
+    const converted = Object.entries(options.where ?? {})
       .map(([name, value]) => [name, typeof value === 'string' ? Shapes.fromText(seen?.[name], value) : value]);
     const criteria = { ...Object.fromEntries(converted), ...where };
     const asked = Object.keys(criteria).length === 0 ? options : { ...options, where: criteria };
@@ -110,5 +110,5 @@ const COMPARED = new Set(['string', 'integer', 'number', 'boolean']);
 export function criteriaOf(output: SchemaView): Record<string, Shape> {
   return Object.fromEntries(Object.entries(ListQuery.visibleShapesOf(output))
     .filter(([, shape]) => COMPARED.has(String(Shapes.withoutNull(shape)?.type)))
-    .map(([name, { readOnly: _written, ...shape }]: [string, Shape & { readOnly?: boolean }]) => [name, shape as Shape]));
+    .map(([name, { readOnly: _written, ...shape }]: [string, Shape & { readOnly?: boolean }]) => [name, shape]));
 }

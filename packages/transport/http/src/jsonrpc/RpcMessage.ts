@@ -9,7 +9,7 @@ export class RpcMessage {
   private readonly request: Partial<RpcRequest>;
 
   constructor(raw: unknown) {
-    this.request = (raw ?? {}) as Partial<RpcRequest>;
+    this.request = raw ?? {};
   }
 
   /** The operation it names and what it sends, or a refusal saying what is wrong with it. */

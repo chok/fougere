@@ -21,7 +21,7 @@ export class EntityTables {
   constructor(private readonly options: ConnectOptions) {
     const { reads, tableName = SqlName.table } = options;
     this.tables = new Map(reads.map((entity) => {
-      const name = lowerFirst((entity as { name?: string }).name ?? '');
+      const name = lowerFirst(entity.name ?? '');
 
       return [entity, this.sourceOf(name).table(tableName(name))];
     }));

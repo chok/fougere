@@ -72,8 +72,7 @@ export class Shapes {
     }
     if (typeof value !== 'object' || value === null) return;
 
-    const { pattern } = value as { pattern?: unknown };
-    if (typeof pattern === 'string') found.push(pattern);
+    if ('pattern' in value && typeof value.pattern === 'string') found.push(value.pattern);
 
     for (const member of Object.values(value)) Shapes.collectPatterns(member, found);
   }
@@ -118,9 +117,9 @@ export class Shapes {
     if (!parts) {
       if (Array.isArray(shape.type)) {
         const baseType = shape.type.find((t) => t !== 'null');
-        const base = { ...shape, type: baseType } as BaseShape;
+        const base = { ...shape, type: baseType };
         if ('enum' in base && base.enum) {
-          (base as { enum: readonly (string | number | null)[] }).enum = base.enum.filter(
+          base.enum = base.enum.filter(
             (v) => v !== null,
           );
         }
@@ -162,7 +161,7 @@ export class Shapes {
     const read = this.fromText(shape, value);
     if (base?.type !== 'array' || read === undefined) return read;
 
-    return (Array.isArray(read) ? read : [read]).map((one) => this.fromText(base.items as Shape | undefined, one));
+    return (Array.isArray(read) ? read : [read]).map((one) => this.fromText(base.items, one));
   }
 
   private static readonly BOOLEANS: Readonly<Record<string, boolean>> = { true: true, false: false, 1: true, 0: false };

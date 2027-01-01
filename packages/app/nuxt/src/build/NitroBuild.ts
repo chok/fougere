@@ -2,7 +2,6 @@ import type { Nuxt } from '@nuxt/schema';
 import type { Nitro, NitroConfig } from 'nitropack';
 import { RegisteringFiles } from './RegisteringFiles.js';
 
-type SideEffects = (id: string, external: boolean) => boolean;
 
 /** What Nitro has to be told so the server it builds still holds an app: names, contexts, and files imported for what they register. */
 export class NitroBuild {
@@ -14,7 +13,7 @@ export class NitroBuild {
   }
 
   private configure(config: NitroConfig): void {
-    const rollup = (config.rollupConfig ??= {} as NonNullable<NitroConfig['rollupConfig']>);
+    const rollup = (config.rollupConfig ??= {});
     rollup.external ??= [];
     if (Array.isArray(rollup.external)) rollup.external.push('@fougere/compiler');
 
@@ -28,7 +27,7 @@ export class NitroBuild {
       const listed = treeshake?.moduleSideEffects;
       if (!treeshake || typeof listed !== 'function') return;
 
-      treeshake.moduleSideEffects = (id: string, external: boolean) => external || (listed as SideEffects)(id, external) || this.registering.has(id);
+      treeshake.moduleSideEffects = (id: string, external: boolean) => external || listed(id, external) || this.registering.has(id);
     });
   }
 }

@@ -262,7 +262,7 @@ export class OperationResolution {
       overrides[door] = { ...overrides[door], responses: [...responses, ...answers] };
     }
 
-    return Object.fromEntries(Object.entries(overrides).filter(([key]) => Protocols.find(key))) as FougereOperationProtocols;
+    return Object.fromEntries(Object.entries(overrides).filter(([key]) => Protocols.find(key)));
   }
 
   private wrapperAnswers(): { door: string; answers: DeclaredAnswer[] }[] {

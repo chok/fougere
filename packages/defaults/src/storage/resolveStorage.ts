@@ -42,7 +42,7 @@ export function layerOf(storage: ResolvedStorage) {
     transacts: storage.transacts,
     enforces: storage.enforces,
     references: storage.references,
-    transacted: storage.transacted as never,
+    transacted: storage.transacted,
     pending: storage.pending,
     values: storage.values,
   };

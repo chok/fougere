@@ -27,7 +27,7 @@ export class Role {
 
   static refusals(value: unknown, declaration: Record<string, unknown> = {}): ValidationError[] {
     const { lifecycle } = declaration;
-    const role = new Role({ role: isObject(value) ? (value as RoleRules) : undefined });
+    const role = new Role({ role: isObject(value) ? value : undefined });
     const errors: ValidationError[] = [];
     const relation = isObject(value) ? value.relation : undefined;
 

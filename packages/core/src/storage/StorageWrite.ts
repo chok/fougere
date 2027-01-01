@@ -22,7 +22,7 @@ export class StorageWrite {
       const method = (storage as Gestures)[gesture];
       if (typeof method !== 'function') continue;
       passing[gesture] = async function (this: unknown, ...args) {
-        return pass(new StorageWrite(gesture, args, { [gesture]: method.bind(this) as Gesture }));
+        return pass(new StorageWrite(gesture, args, { [gesture]: method.bind(this) }));
       };
     }
 

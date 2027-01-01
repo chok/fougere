@@ -26,7 +26,7 @@ export function betterAuth(options: BetterAuthOptions): FrondDescriptor {
     ...new SessionOperation(models.user).declaration,
     extensions: [{
       name: AuthEngine.FROND,
-      state: { user: json(models.user as typeof Schema), session: json((models.session as typeof Schema).omit('token')) },
+      state: { user: json(models.user), session: json((models.session as typeof Schema).omit('token')) },
       mount: {
         path: () => engine.basePath,
         answer: (app: App, request) => app.container.resolve<AuthRuntime>(AUTH).handler(request),

@@ -1,3 +1,4 @@
+import { FougereError } from '@fougere/error';
 import type { Logger } from '../../builtin/Logger.js';
 
 /** One write that landed, and how to take it back. */
@@ -22,7 +23,7 @@ export class UndoJournal {
       try {
         await undo.run();
       } catch (failure) {
-        stuck.push(`${undo.what} — ${(failure as Error).message}`);
+        stuck.push(`${undo.what} — ${FougereError.from(failure).message}`);
         log.error(`The Transaction could not undo ${undo.what}`, failure);
       }
     }
@@ -30,7 +31,7 @@ export class UndoJournal {
 
     throw new Error(
       `The Transaction failed, and ${stuck.length} of ${this.entries.length} write(s) could not be undone and stay in the database: `
-      + `${stuck.join('; ')}. The failure was: ${(cause as Error)?.message ?? String(cause)}`,
+      + `${stuck.join('; ')}. The failure was: ${FougereError.from(cause).message}`,
       { cause },
     );
   }

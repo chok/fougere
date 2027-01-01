@@ -52,9 +52,9 @@ export class CommandLine {
       args: command.arguments.lenient(),
       run: ({ args }) => {
         if (command.arguments.isMissing(args)) throw new Error(command.arguments.usage(command.name));
-        if (!CommandOf.readsFlags) this.refuseUnknown(command, args as Typed & { _: string[] });
+        if (!CommandOf.readsFlags) this.refuseUnknown(command, args);
 
-        return printed.run(command.arguments.read(args as Typed));
+        return printed.run(command.arguments.read(args));
       },
     });
 

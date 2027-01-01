@@ -39,7 +39,7 @@ export class AnswerFields {
 
   /** The shape of a value once it left: `json(User)` without the `password` the door takes out. */
   private static open(shape: Shape): Shape {
-    if (shape.items) return { ...shape, items: AnswerFields.open(shape.items as Shape) } as Shape;
+    if (shape.items) return { ...shape, items: AnswerFields.open(shape.items) };
     if (!shape.properties) return shape;
     const visible = Object.entries(shape.properties as Record<string, Shape & { writeOnly?: boolean }>).filter(([, property]) => !property.writeOnly);
     const names = visible.map(([name]) => name);
@@ -47,7 +47,7 @@ export class AnswerFields {
     return {
       ...shape,
       properties: Object.fromEntries(visible.map(([name, property]) => [name, AnswerFields.open(property)])),
-      ...(shape.required && { required: (shape.required as string[]).filter((name) => names.includes(name)) }),
-    } as Shape;
+      ...(shape.required && { required: shape.required.filter((name) => names.includes(name)) }),
+    };
   }
 }

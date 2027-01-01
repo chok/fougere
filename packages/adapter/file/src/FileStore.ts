@@ -1,3 +1,4 @@
+import { FougereError } from '@fougere/core';
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
@@ -81,7 +82,7 @@ export class FileStore implements Store {
       return this.valuesOf(FileFormat.for(file)!.parse(await readFile(file, 'utf8')), key);
     } catch (failure) {
       if (FileStore.isAbsence(failure)) return undefined;
-      throw new Error(`source 'file': ${file} cannot be read. ${(failure as Error).message}`, { cause: failure });
+      throw new Error(`source 'file': ${file} cannot be read. ${FougereError.from(failure).message}`, { cause: failure });
     }
   }
 

@@ -18,7 +18,7 @@ export class Heritage {
   /** What a class extends — `@extends {Crud<Note>}` in JavaScript, which has no type arguments. */
   static baseOf(declaration: ts.ClassDeclaration): ts.ExpressionWithTypeArguments | undefined {
     const tag = ts.getJSDocAugmentsTag(declaration);
-    if (tag) return tag.class as ts.ExpressionWithTypeArguments;
+    if (tag) return tag.class;
 
     return declaration.heritageClauses?.find((clause) => clause.token === ts.SyntaxKind.ExtendsKeyword)?.types[0];
   }
@@ -57,7 +57,7 @@ export class Heritage {
     if (args.length === 0) return undefined;
     const [ctor, ...subjects] = await Promise.all([this.scanned.modules.valueOf(base), ...args.map((one) => this.resolveClass(one, typeArguments))]);
 
-    return this.isClass(ctor) && subjects.every((subject) => this.isClass(subject)) ? [ctor, ...subjects as Class[]] : undefined;
+    return this.isClass(ctor) && subjects.every((subject) => this.isClass(subject)) ? [ctor, ...subjects] : undefined;
   }
 
   private async resolveClass(node: ts.TypeNode, typeArguments: TypeArguments): Promise<unknown> {

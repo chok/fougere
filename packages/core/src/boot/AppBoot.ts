@@ -1,3 +1,4 @@
+import { FougereError } from '@fougere/error';
 import { Findings } from '../Findings.js';
 import { Container } from '@fougere/container';
 import type { Registry } from '@fougere/registry';
@@ -193,7 +194,7 @@ export class AppBoot {
       // oxlint-disable-next-line preserve-caught-error -- its `errors` hold both
       throw new AggregateError(
         [cause, ...(refused instanceof AggregateError ? refused.errors : [refused])],
-        `The boot failed and could not release everything it had taken: ${(cause as Error)?.message ?? String(cause)}`,
+        `The boot failed and could not release everything it had taken: ${FougereError.from(cause).message}`,
       );
     }
     throw cause;

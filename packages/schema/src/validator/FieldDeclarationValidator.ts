@@ -48,12 +48,17 @@ export class FieldDeclarationValidator {
       errors.push(...(axis.refusals?.(declaration[name], declaration) ?? []));
     }
 
-    if (errors.length === 0) errors.push(...this.boundRefusals(declaration as unknown as Field), ...this.defaultRefusals(declaration as unknown as Field));
+    if (errors.length === 0) errors.push(...this.valueRefusals(declaration as unknown as Field));
 
     return errors.length
       ? { success: false, errors }
       : { success: true, data: declaration };
   }
+
+  private valueRefusals(field: Field): ValidationError[] {
+    return [...this.boundRefusals(field), ...this.defaultRefusals(field)];
+  }
+
   private boundRefusals({ shape }: Field): ValidationError[] {
     const message = Shapes.crossedBounds(shape);
 

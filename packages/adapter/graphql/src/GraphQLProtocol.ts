@@ -45,7 +45,7 @@ class GraphQLProtocol {
     if (refusal instanceof BootError) return refusal.reasons;
     const message = refusal instanceof Error ? refusal.message : String(refusal);
 
-    return [{ code: 'graphql-schema-refused', subject: 'protocols.graphql', message, cause: refusal } as Reason];
+    return [{ code: 'graphql-schema-refused', subject: 'protocols.graphql', message, cause: refusal }];
   }
 }
 

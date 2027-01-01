@@ -25,7 +25,7 @@ export function comparisonOf(field: Field | undefined, asked: unknown): Comparis
   if (asked === null || typeof asked !== 'object' || Array.isArray(asked) || asked instanceof Date) return undefined;
   if (!field || Shapes.typeOf(field.shape) === 'object') return undefined;
 
-  return asked as Comparison;
+  return asked;
 }
 
 /** The comparisons a criterion names, in the order the caller wrote them. */

@@ -94,7 +94,7 @@ export async function loadConfig(root: string, { fresh }: { fresh?: boolean } = 
 
   const exported = await new ProjectFile(path).load(fresh ? { fresh } : undefined);
 
-  return ((exported as { default?: FougereConfig }).default ?? exported) as FougereConfig;
+  return exported.default ?? exported;
 }
 
 /** The config an app reads: the nearest file, from `dir` up. */

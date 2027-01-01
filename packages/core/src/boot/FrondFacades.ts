@@ -90,7 +90,7 @@ export class FrondFacades {
 
   private sayFacade(key: string, address: string): void {
     const { frond, log, assembly: { container } } = this.installed;
-    const operations = Object.keys(container.resolve(key) as object).join(', ');
+    const operations = Object.keys(container.resolve(key)).join(', ');
 
     log.debug(`${key} [${operations}]`
       + (frond.entity(address) ? '' : ' — no entity of that name: no storage, no projection, no presenter'));

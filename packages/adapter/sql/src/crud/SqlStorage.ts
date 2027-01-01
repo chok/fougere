@@ -79,7 +79,7 @@ export class SqlStorage {
     });
     const db = this.db.withPlugin(NamedTables.plugin(new Map(read)));
 
-    return { selectFrom: db.selectFrom.bind(db) as Kysely<any>['selectFrom'] };
+    return { selectFrom: db.selectFrom.bind(db) };
   }
 
   async list(options: ListOptions & SelectOption = {}): Promise<ListResult<Values>> {

@@ -38,7 +38,7 @@ export const roleOnCard: CardForm<RoleRules, RoleDescriptor> = {
     if (role.unique) descriptor.unique = [[key]];
     if (role.index) descriptor.index = [[key]];
     if (role.relation) {
-      const target = role.relation.to() as { name?: string };
+      const target = role.relation.to();
       descriptor.relation = {
         to: lowerFirst(target.name ?? ''),
         kind: role.relation.kind,

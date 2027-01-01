@@ -23,7 +23,7 @@ export class NamedSchemas {
   private add(view: SchemaView, usedAs: string): string {
     const { 'x-fougere-derived': derived, ...card } = Card.fromSchema(view).descriptor;
     const isPatch = view.getOpts().patch === true;
-    const descriptor = { ...card, properties: NamedSchemas.propertiesOf(card.properties as Record<string, JsonObject>, isPatch) };
+    const descriptor = { ...card, properties: NamedSchemas.propertiesOf(card.properties, isPatch) };
     const text = JSON.stringify(descriptor);
     const same = Object.keys(this.all).find((name) => JSON.stringify(this.all[name]) === text);
     if (same) return same;

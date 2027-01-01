@@ -18,7 +18,7 @@ export const nodeCrypto = ({ createHash, createHmac, createPrivateKey, createPub
   async verifierOf(key): Promise<Verifier> {
     const parsed = typeof key === 'string'
       ? createPublicKey(key)
-      : createPublicKey({ key: key as never, format: 'jwk' });
+      : createPublicKey({ key, format: 'jwk' });
 
     return { async verify(data, signature) { return verify(null, data, parsed, signature); } };
   },

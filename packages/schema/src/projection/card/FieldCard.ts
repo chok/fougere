@@ -1,8 +1,9 @@
 import { Axes } from '../../axis/Axes.js';
 import type { Resolver } from '../../axis/Resolver.js';
 import { Shapes } from '../../axis/shape/Shape.js';
-import { Field, type FieldDeclaration } from '../../field/Field.js';
+import { Field } from '../../field/Field.js';
 import type { JsonSchema } from '../../lib/JsonSchema.js';
+import { FougereError } from '@fougere/error';
 import { isObject } from '../../lib/utils.js';
 import { dotted } from '../../lib/ValidationResult.js';
 import type { ConstraintKind } from '../../SchemaConstraints.js';
@@ -12,7 +13,6 @@ import type { CardForm } from './CardForm.js';
 import { CardForms } from './CardForms.js';
 import { CardError } from './CardError.js';
 import type { FieldDescriptor } from './FieldDescriptor.js';
-import type { FieldExtension } from './FieldExtension.js';
 
 export class FieldCard {
   constructor(private readonly name: string, readonly descriptor: FieldDescriptor) {}
@@ -26,8 +26,8 @@ export class FieldCard {
     }
 
     return new FieldCard(name, {
-      ...FieldCard.withoutUndefined(field.shape) as FieldDescriptor,
-      ...(Object.keys(extension).length > 0 && { 'x-fougere': extension as FieldExtension }),
+      ...FieldCard.withoutUndefined(field.shape),
+      ...(Object.keys(extension).length > 0 && { 'x-fougere': extension }),
     });
   }
 
@@ -45,7 +45,7 @@ export class FieldCard {
     const shape = this.shape();
     this.refuseInvalidPatterns(shape);
 
-    return new Field({ shape, ...this.axes(resolve) } as FieldDeclaration, this.name);
+    return new Field({ shape, ...this.axes(resolve) }, this.name);
   }
 
   private shape(): Field['shape'] {
@@ -79,7 +79,7 @@ export class FieldCard {
       } catch (error) {
         throw new CardError(
           `Field '${this.name}' states \`pattern: ${JSON.stringify(pattern)}\`, which is not a regular expression`,
-          (error as Error).message,
+          FougereError.from(error).message,
         );
       }
     }

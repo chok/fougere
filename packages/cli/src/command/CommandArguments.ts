@@ -23,18 +23,18 @@ export class CommandArguments {
 
   /** How the command is written, less what may be left out. */
   usage(command: string): string {
-    const required = Object.entries(this.definitions as Record<string, ArgDef>).filter(([, { required: isRequired }]) => isRequired);
+    const required = Object.entries(this.definitions).filter(([, { required: isRequired }]) => isRequired);
 
     return ['Usage: fougere', command, ...required.map(([name, { type }]) => (type === 'positional' ? `<${name}>` : `--${name} …`))].join(' ');
   }
 
   isMissing(typed: Record<string, unknown>): boolean {
-    return Object.entries(this.definitions as Record<string, ArgDef>).some(([name, { required: isRequired }]) => isRequired && (typed[name] ?? '') === '');
+    return Object.entries(this.definitions).some(([name, { required: isRequired }]) => isRequired && (typed[name] ?? '') === '');
   }
 
   /** The definitions with nothing required, for a parser whose refusal names no usage. */
   lenient(): ArgsDef {
-    return Object.fromEntries(Object.entries(this.definitions).map(([name, definition]) => [name, { ...definition, required: false }])) as ArgsDef;
+    return Object.fromEntries(Object.entries(this.definitions).map(([name, definition]) => [name, { ...definition, required: false }]));
   }
 
   positionals(): string[] {
@@ -57,7 +57,7 @@ export class CommandArguments {
   }
 
   private namesOf(isWanted: (type: ArgDef['type']) => boolean): string[] {
-    return Object.entries(this.definitions as Record<string, ArgDef>).filter(([, { type }]) => isWanted(type)).map(([name]) => name);
+    return Object.entries(this.definitions).filter(([, { type }]) => isWanted(type)).map(([name]) => name);
   }
 
   private canBePositional(name: string, field: Field): boolean {

@@ -25,7 +25,7 @@ export class CommandHelp {
   }
 
   private flags(): Flag[] {
-    const all = Object.entries(this.command.arguments.definitions as Record<string, ArgDef>)
+    const all = Object.entries(this.command.arguments.definitions)
       .filter(([name]) => !this.shown.hidden?.includes(name))
       .map(([name, definition]) => this.flagOf(name, definition));
 

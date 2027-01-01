@@ -1,4 +1,5 @@
 /** The form contract — state, validation, submission, error mapping. */
+import { FougereError } from '@fougere/core/contract';
 import { writable, derived, get, type Readable, type Writable } from 'svelte/store';
 import {
   Choices,
@@ -36,7 +37,7 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
       choices.update((current) => ({ ...current, [name]: offer.choices }));
       if (!text) searchable.update((current) => ({ ...current, [name]: offer.more }));
     } catch (refusal) {
-      errors.update((current) => ({ ...current, [name]: (refusal as Error).message }));
+      errors.update((current) => ({ ...current, [name]: FougereError.from(refusal).message }));
     }
   }
 

@@ -1,3 +1,4 @@
+import { FougereError } from '@fougere/core/contract';
 import { Alert, Box, Button, TextField, Typography } from '@mui/material';
 import { useState, type FormEvent, type ReactElement } from 'react';
 import type { SignIn } from './SignIn.js';
@@ -23,7 +24,7 @@ export function SignInCard({ signIn, refusal, email, onEntered, onLeft }: SignIn
     try {
       await gesture();
     } catch (error) {
-      setFailure((error as Error).message);
+      setFailure(FougereError.from(error).message);
     } finally {
       setSending(false);
     }

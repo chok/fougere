@@ -1,4 +1,4 @@
-import { Logger } from '@fougere/core';
+import { FougereError, Logger } from '@fougere/core';
 import type { HostedProject } from '../project/HostedProject.js';
 import { ProjectSources } from '../project/ProjectSources.js';
 
@@ -35,7 +35,7 @@ export class Restarts {
       await this.reload();
       this.log.info(`reloaded in ${(performance.now() - start).toFixed(0)}ms`);
     } catch (refusal) {
-      this.log.error(`reload refused — ${(refusal as Error).message}`);
+      this.log.error(`reload refused — ${FougereError.from(refusal).message}`);
     }
   }
 }

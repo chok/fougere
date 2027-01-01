@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createJiti } from 'jiti';
-import { resolveConventions, type Conventions } from '@fougere/core';
+import { type Conventions, FougereError, resolveConventions } from '@fougere/core';
 import { JITI_OPTIONS, REMOTES, configFileIn } from '@fougere/core/node';
 
 /** The project a host builds. */
@@ -39,7 +39,7 @@ export class HostedProject {
       const { writeDerived } = await import('@fougere/compiler');
       await writeDerived(this.root);
     } catch (error) {
-      console.warn(`[fougere] the scan failed, so @fronds/facade was not written: ${(error as Error).message}`);
+      console.warn(`[fougere] the scan failed, so @fronds/facade was not written: ${FougereError.from(error).message}`);
     }
   }
 }

@@ -168,7 +168,7 @@ export class TypeReader {
 
     const sources = await Promise.all((node.typeArguments ?? []).map((argument) => this.readType(argument, typeArguments)));
     const args = sources.flatMap(({ type }) => (isSchema(type) ? [type] : []));
-    const result: unknown = (value as (...schemas: SchemaView[]) => unknown)(...args);
+    const result: unknown = value(...args);
 
     if (!isTypeNode(result)) return undefined;
     const type: TypeNode = { of: result.of, args };
@@ -181,7 +181,7 @@ export class TypeReader {
     const { type } = await this.readType(element, typeArguments);
     const isListable = type !== undefined && (isSchema(type) || typeof type === 'string' || this.isField(type) || (typeof type === 'object' && 'raw' in type));
 
-    return isListable ? [type] as DeclaredType : [this.raw(element)];
+    return isListable ? [type] : [this.raw(element)];
   }
 
   /** `Partial<Post>`, `Pick<Post, 'title'>` and `Omit<Post, 'title'>`, each the derivation an entity has for it. */

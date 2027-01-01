@@ -40,7 +40,7 @@ export class SyncedFrond {
   write({ entities, facades, events }: CardFrond): { entities: string[]; removed: string[] } {
     for (const { name, schema } of entities) this.addRow(name, schema);
     for (const facade of facades) this.addHandler(facade, Object.fromEntries(entities.map(({ name }) => [name, SyncedFrond.classOf(name)])));
-    for (const { name, schema } of events ?? []) if (schema !== undefined) this.addRow(name, schema as SchemaDescriptor);
+    for (const { name, schema } of events ?? []) if (schema !== undefined) this.addRow(name, schema);
     this.files.set('facade.ts', this.facade(facades));
     this.files.set('index.ts', this.index());
 

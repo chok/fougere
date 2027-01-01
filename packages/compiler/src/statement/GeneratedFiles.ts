@@ -47,6 +47,6 @@ export class GeneratedFiles {
 
   private static loadWith(alias: Record<string, string>): void {
     const jiti = createJiti(import.meta.url, { ...JITI_OPTIONS, alias });
-    setModuleLoader((filePath: string) => jiti.import(filePath) as Promise<Record<string, unknown>>);
+    setModuleLoader((filePath: string) => jiti.import(filePath));
   }
 }

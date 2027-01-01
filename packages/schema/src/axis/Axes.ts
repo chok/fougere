@@ -28,7 +28,7 @@ class AxisRegistry extends Registry<Axis> {
   get fieldFormat(): JsonSchema {
     this.cachedFormat ??= this.entries
       .reduce((format, [name, axis]) => format.cites(name, axis.format), Format.object('field').cites('shape', SHAPE_FORMAT))
-      .closed().schema as JsonSchema;
+      .closed().schema;
 
     return this.cachedFormat;
   }

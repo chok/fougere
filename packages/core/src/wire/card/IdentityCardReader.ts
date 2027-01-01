@@ -1,5 +1,5 @@
 import { FougereError } from '@fougere/error';
-import { dotted, Format, JsonSchemaValidator, type JsonSchema } from '@fougere/schema';
+import { dotted, Format, JsonSchemaValidator } from '@fougere/schema';
 import { CARDINALITIES } from '../Cardinality.js';
 import { OPERATION_KINDS } from '../OperationKind.js';
 import type { CardOp } from './CardOp.js';
@@ -44,7 +44,7 @@ const card = Format.object('card').key('x-fougere-card', Format.text).key('frond
 
 /** Reads the card another process answered: judged whole at this version's format or below, its unknown words set aside when newer. */
 export class IdentityCardReader {
-  private static readonly judge = JsonSchemaValidator.for(card.schema as JsonSchema);
+  private static readonly judge = JsonSchemaValidator.for(card.schema);
 
   private constructor(
     private readonly answer: unknown,

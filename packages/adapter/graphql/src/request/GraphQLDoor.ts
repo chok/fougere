@@ -1,4 +1,4 @@
-import { BadRequestError, MethodNotAllowedError, type Door, type FougereError } from '@fougere/core';
+import { BadRequestError, MethodNotAllowedError, type Door, FougereError } from '@fougere/core';
 import { statusOf, type HttpCarrier, type ResponseResult } from '@fougere/http';
 import { getOperationAST, parse, type DocumentNode, type ExecutionResult, type GraphQLSchema } from 'graphql';
 import { GraphQLRun, type GraphQLDocument } from './GraphQLRun.js';
@@ -63,7 +63,7 @@ export class GraphQLDoor implements GraphQLDoorType {
     try {
       return parse(query);
     } catch (cause) {
-      throw new BadRequestError((cause as Error).message, { cause });
+      throw new BadRequestError(FougereError.from(cause).message, { cause });
     }
   }
 }

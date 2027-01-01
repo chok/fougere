@@ -31,7 +31,7 @@ class ConfigModule {
   private async load(): Promise<Record<string, unknown>> {
     const { key, path } = this.module;
     try {
-      return await this.loader(key) as Record<string, unknown>;
+      return await this.loader(key);
     } catch (cause) {
       if (!ConfigModule.UNREACHABLE.has((cause as { code?: string })?.code ?? '')) throw cause;
       const named = path === key ? `'${key}'` : `'${path}' extends '${key}'`;

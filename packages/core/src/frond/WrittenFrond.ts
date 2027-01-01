@@ -51,7 +51,7 @@ export class WrittenFrond {
   private entities(): EntityEntry[] {
     return (this.declared.entities ?? []).map((declared) => {
       const isNamed = typeof declared === 'object' && 'entity' in declared;
-      const entityClass: SchemaView = isNamed ? declared.entity : declared as SchemaView;
+      const entityClass: SchemaView = isNamed ? declared.entity : declared;
 
       return { name: isNamed ? declared.name : lowerFirst(entityClass.name), entityClass, filePath: this.fileOf(entityClass), exposed: true };
     });
@@ -84,14 +84,14 @@ export class WrittenFrond {
     const entries: [string, OperationContract | DeclaredOperation][] = operations instanceof Map ? [...operations] : Object.entries(operations);
 
     return new Map(entries.map(([name, operation]) =>
-      [name, 'params' in operation ? new WrittenOperation(name, operation, collected).contract() : operation as OperationContract] as const));
+      [name, 'params' in operation ? new WrittenOperation(name, operation, collected).contract() : operation] as const));
   }
 
   private presenters(): PresenterEntry[] {
     return (this.declared.presenters ?? []).map((declared) => {
       const presenter = new DeclaredClass(declared);
       const { ctor } = presenter;
-      const { fieldMeta = [] } = presenter.written as { fieldMeta?: PresenterEntry['fieldMeta'] };
+      const { fieldMeta = [] } = presenter.written;
       const fields = getPresenterFields(ctor);
 
       return {
@@ -108,7 +108,7 @@ export class WrittenFrond {
   private collectors(): CollectorEntry[] {
     return (this.declared.collectors ?? []).map((declared) => {
       const collector = new DeclaredClass(declared);
-      const { errors } = collector.written as Pick<CollectorEntry, 'errors'>;
+      const { errors } = collector.written;
 
       return {
         typeName: this.collectedBy(collector),

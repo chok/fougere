@@ -56,7 +56,7 @@ export class AdminAction {
     const named = new Set(this.parameters.fields.map(({ name }) => name));
     const split = (isParameter: boolean) => Object.fromEntries(Object.entries(values).filter(([name]) => named.has(name) === isParameter));
     const call: CallInput = {
-      params: { ...this.parameters.payload(split(true)), ...(this.rowParameter && row !== undefined ? { [this.rowParameter]: String(row) } : {}) } as Record<string, string>,
+      params: { ...this.parameters.payload(split(true)), ...(this.rowParameter && row !== undefined ? { [this.rowParameter]: String(row) } : {}) },
       ...(this.body ? { input: this.body.payload(split(false)) } : {}),
     };
 

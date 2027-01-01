@@ -32,7 +32,7 @@ export class EmbeddedFields {
   }
 
   static in(shape: Shape | undefined): EmbeddedFields | undefined {
-    const base = Shapes.withoutNull(shape) as Shape | undefined;
+    const base = Shapes.withoutNull(shape);
     if (base?.type !== 'object' && base?.type !== 'array') return undefined;
     const embedded = this.known.get(base) ?? new EmbeddedFields(base);
     this.known.set(base, embedded);

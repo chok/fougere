@@ -47,7 +47,7 @@ export class ObservedApp {
   }
 
   private send(metrics: Metrics): void {
-    const environment = this.options.environment ?? (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+    const environment = this.options.environment ?? globalThis.process?.env ?? {};
     const collector = Collector.in(environment, this.log);
     if (!collector) {
       this.log.info('nothing is sent: OTEL_EXPORTER_OTLP_ENDPOINT names no collector.');

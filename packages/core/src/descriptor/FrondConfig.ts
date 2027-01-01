@@ -38,7 +38,7 @@ export async function loadFrondConfig(frondPath: string): Promise<FrondConfig | 
   if (!path) return undefined;
   const mod = await new ProjectFile(path).load();
 
-  return (mod.default ?? mod) as FrondConfig;
+  return mod.default ?? mod;
 }
 
 /** The `frond.config.ts` a frond directory holds, if it holds one. */

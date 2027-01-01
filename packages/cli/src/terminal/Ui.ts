@@ -94,7 +94,7 @@ export class Ui {
   }
 
   private orCancel<T>(answer: T | symbol): T {
-    return this.clack.isCancel(answer) ? this.cancel() : answer as T;
+    return this.clack.isCancel(answer) ? this.cancel() : answer;
   }
 
   /** The lines after the first, aligned under it. */

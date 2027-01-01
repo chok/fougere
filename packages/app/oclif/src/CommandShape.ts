@@ -19,7 +19,7 @@ export class CommandShape {
     this.fields = new CallFields(contract);
     const [byPosition, byFlag] = [this.byPosition, this.fields.all.filter((field) => !this.byPosition.includes(field))];
     this.args = Object.fromEntries(byPosition.map((field) => [field.name, CommandShape.argOf(field)]));
-    this.flags = Object.fromEntries(byFlag.map((field) => [kebabOf(field.name), CommandShape.flagOf(field)])) as FlagInput;
+    this.flags = Object.fromEntries(byFlag.map((field) => [kebabOf(field.name), CommandShape.flagOf(field)]));
   }
 
   /** The call a parsed command line makes. */
@@ -51,7 +51,7 @@ export class CommandShape {
   }
 
   private static itemOf(shape: CallField['shape']): string {
-    return CommandShape.kindOf(Shapes.typeOf(Shapes.withoutNull(shape)?.items as CallField['shape']));
+    return CommandShape.kindOf(Shapes.typeOf(Shapes.withoutNull(shape)?.items));
   }
 
   /** What to type, a date being written whole. */

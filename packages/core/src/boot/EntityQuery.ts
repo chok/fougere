@@ -40,7 +40,7 @@ export class EntityQuery {
 
   /** Whether a class writes `client` itself: the one it inherits from `Storage` only hands on. */
   private isAnsweringQueries({ prototype }: { prototype: object }): boolean {
-    return 'client' in prototype && (prototype as Storage).client !== Storage.prototype.client;
+    return 'client' in prototype && prototype.client !== Storage.prototype.client;
   }
 
   private query(entities: QueriedEntities, realization: Storage): unknown {

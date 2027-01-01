@@ -28,7 +28,7 @@ export async function invokeOn<T = unknown>(
 ): Promise<T> {
   const { call, invocation } = callValueOf(target, opOrInput, input);
   const sent = { ...invocation, state: (typeof opOrInput === 'string' ? input : opOrInput)?.state ?? state };
-  const operation = app.facadeFor(call.address)?.[call.op] as ((sent: InvocationContext) => Promise<T>) | undefined;
+  const operation = app.facadeFor(call.address)?.[call.op];
 
   return operation ? operation(sent) : (createAppRunner(app)(call, sent) as Promise<T>);
 }
