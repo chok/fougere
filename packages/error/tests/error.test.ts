@@ -98,11 +98,13 @@ describe('what arrives', () => {
     expect(error.code).toBe('TEAPOT_EMPTY');
   });
 
-  it('has an object for details, and leaves out what is not one', () => {
+  it('has an object for details, and keeps what is not one under `received`', () => {
     const detailsOf = (details: unknown) => ErrorParser.parse({ code: 'CONFLICT', message: 'taken', details }).details;
 
     expect(detailsOf({ reason: 'held' })).toEqual({ reason: 'held' });
-    expect(['held', ['held'], null, 12].map(detailsOf)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(detailsOf(['held'])).toEqual({ received: ['held'] });
+    expect(detailsOf('held')).toEqual({ received: 'held' });
+    expect(detailsOf(null)).toBeUndefined();
   });
 
   it('survives anything', () => {
