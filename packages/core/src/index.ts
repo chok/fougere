@@ -120,7 +120,7 @@ export type {
 export { listens, type Emit } from './wire/Emit.js';
 export { Event } from './wire/Event.js';
 export { callValueOf } from './contract.js';
-export { default as ErrorDescriptor } from './wire/ErrorDescriptor.js';
+export { default as ErrorRecord } from './wire/ErrorRecord.js';
 export { toPublicError } from './contract.js';
 export { LineBuffer } from './builtin/LineBuffer.js';
 export { Logger, logLevel, setLogLevel } from './builtin/Logger.js';

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemorySource } from '@fougere/adapter-memory';
 import { openApiOf } from '@fougere/adapter-rest';
-import { ConflictError, ErrorDescriptor, FougereError, toPublicError, ValidationFailedError } from '@fougere/core';
+import { ConflictError, ErrorRecord, FougereError, toPublicError, ValidationFailedError } from '@fougere/core';
 import { testApp } from '../src/index.js';
 
 class SoldOutError extends ConflictError {
@@ -14,7 +14,7 @@ const soldOut = () => new SoldOutError('No seat left', { details: { waitingList:
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('ErrorDescriptor', () => {
+describe('ErrorRecord', () => {
   it.each([
     ['a refusal of the app', soldOut()],
     ['a refused input', new ValidationFailedError('title: Required', { details: { errors: [{ path: ['title'], message: 'Required' }] } })],
@@ -25,19 +25,19 @@ describe('ErrorDescriptor', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const answered = JSON.parse(JSON.stringify(toPublicError(thrown)));
 
-    expect(ErrorDescriptor.validate(answered)).toEqual({ success: true, data: answered });
+    expect(ErrorRecord.validate(answered)).toEqual({ success: true, data: answered });
   });
 
   it('is what OpenAPI publishes, every field of an answer described', async () => {
     const app = await testApp({ root: join(import.meta.dirname, 'fixtures'), fronds: ['press'] });
-    const { ErrorDescriptor: published } = openApiOf(app).components.schemas as Record<string, { properties: object }>;
+    const { ErrorRecord: published } = openApiOf(app).components.schemas as Record<string, { properties: object }>;
     await app.dispose();
 
     expect(Object.keys(published!.properties).sort()).toEqual(Object.keys(toPublicError(soldOut())).sort());
   });
 
   it('is kept like any row, and found by its trackingId', async () => {
-    const errors = createMemorySource().storageFactory(ErrorDescriptor as never, 'errorDescriptor');
+    const errors = createMemorySource().storageFactory(ErrorRecord as never, 'errorRecord');
     const answered = toPublicError(soldOut());
     await errors.create(answered as never);
     await errors.create(toPublicError(soldOut()) as never);

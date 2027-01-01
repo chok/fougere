@@ -1,4 +1,4 @@
-import { codeOf, eachOnce, ErrorDescriptor, ErrorParser, kindOf, refusalsOf, type TypeRef } from '@fougere/core';
+import { codeOf, eachOnce, ErrorRecord, ErrorParser, kindOf, refusalsOf, type TypeRef } from '@fougere/core';
 import { statusOf } from '@fougere/http';
 import { upperFirst } from '@fougere/schema';
 import type { OperationMeta } from '../route/OperationMeta.js';
@@ -71,7 +71,7 @@ export class OperationResponses {
       description: `Refused: ${codes.join(', ')}.`,
       content: {
         'application/json': {
-          schema: { allOf: [this.schemas.refOf(ErrorDescriptor, 'Refusal'), { properties: { code: { enum: codes } } }] },
+          schema: { allOf: [this.schemas.refOf(ErrorRecord, 'Refusal'), { properties: { code: { enum: codes } } }] },
           example: { code: codes[0], message: 'What was refused, in words.' },
         },
       },
