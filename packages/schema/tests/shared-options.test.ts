@@ -73,7 +73,7 @@ describe('what every word admits', () => {
     );
     // @ts-expect-error a stamp states `create: 'now'`, so there is no value to offer
     expect(() => created({ default: new Date(0) })).toThrow(
-      /The server fills this field/,
+      /`created` states lifecycle.create/,
     );
   });
 

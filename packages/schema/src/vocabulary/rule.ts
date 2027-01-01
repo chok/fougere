@@ -11,8 +11,9 @@ export function rule<const Added extends Partial<FieldDeclaration>>(
   changesOf: (field: Field) => Added,
 ): Rule<Added> {
   return (declared) => {
-    const field = declared instanceof Field ? declared : new Field(declared);
+    const field =
+      declared instanceof Field ? declared : (new Field(declared) as typeof declared);
 
-    return field.withRule(name, changesOf(field)) as typeof declared & Stated<Added>;
+    return field.withRule(name, changesOf(field));
   };
 }

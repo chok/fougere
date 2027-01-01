@@ -1,4 +1,4 @@
-import { Field, type Described } from '../../field/Field.js';
+import type { Described, Field } from '../../field/Field.js';
 import { date } from '../primitive/date.js';
 
 export interface Updated {
@@ -7,9 +7,7 @@ export interface Updated {
 
 /** The date a row last changed, set by the server. */
 export function updated(opts?: Described): Field<Date> & Updated {
-  return Field.create(opts, (options) => ({
-    shape: date().shape,
+  return date(opts).withRule('updated', {
     lifecycle: { create: 'now', update: 'now' },
-    options,
-  }));
+  });
 }

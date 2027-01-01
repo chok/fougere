@@ -113,14 +113,18 @@ export class Field<T = unknown> {
     return new Field<T>({ ...this, ...overrides });
   }
 
-  withRule(rule: string, changes: Partial<FieldDeclaration>): Field {
-    const { shape = this.shape, ...axes } = changes;
+  /** Refuses what the field already states otherwise. Ex: `text().withRule('unique', { role: { unique: true } })`. */
+  withRule<const Added extends Partial<FieldDeclaration>>(
+    rule: string,
+    changes: Added,
+  ): this & Stated<Added> {
+    const { shape = this.shape, ...axes }: Partial<FieldDeclaration> = changes;
     const merged = Object.entries(axes).map(([axis, value]) => [
       axis,
       this.mergedAxis(rule, axis as keyof FougereFieldAxes, value),
     ]);
 
-    return this.with({ shape, ...Object.fromEntries(merged) });
+    return this.with({ shape, ...Object.fromEntries(merged) }) as this & Stated<Added>;
   }
 
   private mergedAxis(
